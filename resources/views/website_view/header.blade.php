@@ -33,7 +33,7 @@
 <x-top-bar/>
 <?php if(sizeof($url)==2) { ?>
     <x-home-view/>
-    <?php } else if ($url[3]=="about-us"){ ?>
+    <?php } else if (sizeof($url)==2 && $url[3]=="about-us"){ ?>
         <x-main-about-us/>
         <?php } ?>
 <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
