@@ -9,7 +9,7 @@
             </div>
             <div class="col-lg-6" style="text-align:center;align-self: center;">
             <img src="assets/img/Picture1.png" style="width:30%">
-                <div class="stopText btn-primary py-md-3 px-md-5">One Stop Solution For Your Concerns</div>
+                <div style="width:100%"><div class="stopText stopTextset py-md-3 px-md-5">One Stop Solution For Your Concerns</div></div>
                 <!-- <div class="h-100 d-flex flex-column justify-content-center bg-primary p-5">
                     <div class="d-flex text-white mb-5">
                         <div class="d-flex flex-shrink-0 align-items-center justify-content-center bg-white text-primary rounded-circle mx-auto mb-4" style="width: 60px; height: 60px;">
