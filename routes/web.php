@@ -9,3 +9,7 @@ Route::get('/', function () {
 Route::get('/about-us', function () {
     return view('website_view/header');
 });
+
+Route::get('/service', function () {
+    return view('website_view/header');
+});

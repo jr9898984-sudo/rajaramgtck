@@ -1,21 +1,23 @@
+<?php $url = explode("/",url()->current());
+    ?>
 <div class="container-fluid bg-secondary ps-5 pe-0 d-none d-lg-block">
         <div class="row gx-0">
             <div class="col-md-6 text-center text-lg-start mb-2 mb-lg-0">
-                <div class="d-inline-flex align-items-center">
+                <!-- <div class="d-inline-flex align-items-center">
                     <a class="text-body py-2 pe-3 border-end" href=""><small>FAQs</small></a>
                     <a class="text-body py-2 px-3 border-end" href=""><small>Support</small></a>
                     <a class="text-body py-2 px-3 border-end" href=""><small>Privacy</small></a>
                     <a class="text-body py-2 px-3 border-end" href=""><small>Policy</small></a>
                     <a class="text-body py-2 ps-3" href=""><small>Career</small></a>
-                </div>
+                </div> -->
             </div>
             <div class="col-md-6 text-center text-lg-end">
                 <div class="position-relative d-inline-flex align-items-center bg-primary text-white top-shape px-5">
                     <div class="me-3 pe-3 border-end py-2">
-                        <p class="m-0"><i class="fa fa-envelope-open me-2"></i>info@example.com</p>
+                        <p class="m-0"><i class="fa fa-envelope-open me-2"></i>info@greentickhr.com</p>
                     </div>
                     <div class="py-2">
-                        <p class="m-0"><i class="fa fa-phone-alt me-2"></i>+012 345 6789</p>
+                        <p class="m-0"><i class="fa fa-phone-alt me-2"></i>+91 99014 33003</p>
                     </div>
                 </div>
             </div>
@@ -26,7 +28,7 @@
 
     <!-- Navbar Start -->
     <nav class="navbar navbar-expand-lg bg-white navbar-light shadow-sm px-5 py-3 py-lg-0">
-        <a href="index.html" class="navbar-brand p-0">
+        <a href="/" class="navbar-brand p-0">
             <img style="height:60px" src="assets/img/logo.svg">
         </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
@@ -34,10 +36,10 @@
         </button>
         <div class="collapse navbar-collapse" id="navbarCollapse">
             <div class="navbar-nav ms-auto py-0 me-n3">
-                <a href="/" class="nav-item nav-link active">Home</a>
-                <a href="/about-us" class="nav-item nav-link">About</a>
-                <a href="service.html" class="nav-item nav-link">Service</a>
-                <div class="nav-item dropdown">
+                <a href="/" class="nav-item nav-link <?php if (sizeof($url)==3) echo "active" ?>">Home</a>
+                <a href="/about-us" class="nav-item nav-link <?php if (sizeof($url)>3 && $url[3]=="about-us") echo "active" ?>">About</a>
+                <a href="service" class="nav-item nav-link <?php if (sizeof($url)>3 && $url[3]=="service") echo "active" ?>">Service</a>
+                <!-- <div class="nav-item dropdown">
                     <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">Pages</a>
                     <div class="dropdown-menu m-0">
                         <a href="blog.html" class="dropdown-item">Blog Grid</a>
@@ -47,8 +49,8 @@
                         <a href="team.html" class="dropdown-item">The Team</a>
                         <a href="testimonial.html" class="dropdown-item">Testimonial</a>
                     </div>
-                </div>
-                <a href="contact.html" class="nav-item nav-link">Contact</a>
+                </div> -->
+                <a href="contact.html" class="nav-item nav-link <?php if (sizeof($url)>3 && $url[3]=="contact") echo "active" ?>">Contact</a>
             </div>
         </div>
     </nav>

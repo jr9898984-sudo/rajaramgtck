@@ -28,13 +28,14 @@
 
 <body>
     <?php $url = explode("/",url()->current());
-   
     ?>
 <x-top-bar/>
 <?php if(sizeof($url)==3) { ?>
     <x-home-view/>
-    <?php } else if (sizeof($url)>2 && $url[3]=="about-us"){ ?>
+    <?php } else if (sizeof($url)>3 && $url[3]=="about-us"){ ?>
         <x-main-about-us/>
+        <?php } else if (sizeof($url)>3 && $url[3]=="service"){ ?>
+        <x-main-service-view/>
         <?php } ?>
         <x-footer-view/>
 <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
