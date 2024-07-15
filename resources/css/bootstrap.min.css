@@ -3041,20 +3041,21 @@ textarea.form-control.is-invalid {
 }
 
 .btn {
+    pointer-events: none;
     display: inline-block;
     font-weight: 400;
     line-height: 1.5;
     color: #6B6A75;
     text-align: center;
     vertical-align: middle;
-    cursor: pointer;
-    user-select: none;
+    /* cursor: pointer;
+    user-select: none; */
     background-color: transparent;
     border: 1px solid transparent;
     padding: .375rem .75rem;
     font-size: 1rem;
     border-radius: .25rem;
-    transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out
+    /* transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out */
 }
 .stopText {
     display: inline-block;
@@ -3114,9 +3115,9 @@ fieldset:disabled .btn {
 
 
 .btn-primary:hover {
-    color: #000;
-    background-color: #f56c73;
-    border-color: #f4636b
+    color: #fff;
+    background-color: #33CC33;
+    border-color: #33CC33;
 }
 
 .btn-check:focus+.btn-primary,
@@ -7239,6 +7240,12 @@ fieldset:disabled .btn {
 
 .top-50 {
     top: 50% !important
+}
+.bottom-0{
+    bottom: 0% !important;
+}
+.top-70 {
+    top: 70% !important
 }
 
 .top-100 {

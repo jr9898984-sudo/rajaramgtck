@@ -38,7 +38,7 @@
     <div class="col-lg-4">
         <div class="row g-5">
             <div class="col-12">
-                <h3 style="text-align: center;padding: 10px">Contract Staff Management</h3>
+                <h3 style="text-align: center;padding: 10px">Staff Management</h3>
                 <ul>
                     <li>
                     Staff On-boarding
@@ -103,7 +103,7 @@
                 <div class="d-flex text-white mb-5">
                     <div class="d-flex flex-shrink-0 align-items-center justify-content-center bg-white text-primary rounded-circle mx-auto mb-4"
                         style="width: 60px; height: 60px;">
-                        <i class="fa fa-exchange fs-4"></i>
+                        <i class="fa fa-exchange-alt fs-4"></i>
                     </div>
                     <div class="ps-4">
                         <h3>Forward and Backward</h3>

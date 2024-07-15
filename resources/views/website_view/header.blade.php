@@ -36,6 +36,7 @@
     <?php } else if (sizeof($url)>2 && $url[3]=="about-us"){ ?>
         <x-main-about-us/>
         <?php } ?>
+        <x-footer-view/>
 <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
     @vite(['resources/lib/easing/easing.min.js','resources/lib/waypoints/waypoints.min.js','resources/lib/owlcarousel/owl.carousel.min.js','resources/js/main.js'])

@@ -5,10 +5,10 @@
                     <img class="w-100" src="assets/img/carousel-1.jpg" alt="Image">
                     <div class="carousel-caption d-flex flex-column align-items-center justify-content-center">
                         <div class="p-3" style="max-width: 900px;">
-                            <h5 class="text-white text-uppercase">HR Solutions</h5>
+                        <a href="" class="btn btn-primary py-md-3 px-md-5 me-3 rounded-pill">GreenTick HR Solutions</a>
                             <h1 class="display-1 text-white mb-md-4">Get You Ready For a Brighter Tomorrow</h1>
-                            <a href="" class="btn btn-primary py-md-3 px-md-5 me-3 rounded-pill">Get Quote</a>
-                            <a href="" class="btn btn-secondary py-md-3 px-md-5 rounded-pill">Contact Us</a>
+                            <!-- <a href="" class="btn btn-primary py-md-3 px-md-5 me-3 rounded-pill">Get Quote</a>
+                            <a href="" class="btn btn-secondary py-md-3 px-md-5 rounded-pill">Contact Us</a> -->
                         </div>
                     </div>
                 </div>
@@ -16,10 +16,11 @@
                     <img class="w-100" src="assets/img/carousel-2.jpg" alt="Image">
                     <div class="carousel-caption d-flex flex-column align-items-center justify-content-center">
                         <div class="p-3" style="max-width: 900px;">
-                            <h5 class="text-white text-uppercase">HR Solutions</h5>
+                            <!-- <h5 class="text-white text-uppercase">GreenTick HR Solutions</h5> -->
+                            <a href="" class="btn btn-primary py-md-3 px-md-5 me-3 rounded-pill">GreenTick HR Solutions</a>
                             <h1 class="display-1 text-white mb-md-4">Simplify The Complexity. Free Up Your Mind</h1>
-                            <a href="" class="btn btn-primary py-md-3 px-md-5 me-3 rounded-pill">Get Quote</a>
-                            <a href="" class="btn btn-secondary py-md-3 px-md-5 rounded-pill">Contact Us</a>
+                            <!-- <a href="" class="btn btn-primary py-md-3 px-md-5 me-3 rounded-pill">Get Quote</a>
+                            <a href="" class="btn btn-secondary py-md-3 px-md-5 rounded-pill">Contact Us</a> -->
                         </div>
                     </div>
                 </div>
@@ -132,32 +133,24 @@
                         <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
                             <i class="fa fa-user-tie fs-4 text-white"></i>
                         </div>
-                        <h3>Professional Advisors</h3>
-                        <p class="mb-0">Management Team with 80+ years of rich experience. SMEs in Compliance and Contract Staff Operations. 
-                        </p>
+                        <h3>Industry Expertise  </h3>
+                        <p class="mb-0">Management Team with 80+ years of rich experience. SMEs in Compliance and Contract Staff Operations.</p>
                     </div>
                     <div class="col-12">
                         <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
                             <i class="fa fa-check fs-4 text-white"></i>
                         </div>
-                        <h3>Assessment</h3>
-                        <p class="mb-0">We do a preliminary assessment of risk and exposures and advice you if and why you need our services.
-                        </p>
+                        <h3>Assess First</h3>
+                        <p class="mb-0">We do a preliminary assessment of risk and exposures and advice you if and why you need our services.</p>
                     </div>
-                    <div class="col-12">
-                        <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
-                            <i class="fa fa-award fs-4 text-white"></i>
-                        </div>
-                        <h3>Award Winning</h3>
-                        <p class="mb-0">Magna sea eos sit dolor, ipsum amet ipsum lorem diam dolor eos diam et diam dolor ea</p>
-                    </div>
+                    
                 </div>
             </div>
             <div class="col-lg-4">
                 <div class="d-block bg-primary h-100 text-center">
                     <img class="img-fluid" src="assets/img/feature.jpg" alt="">
                     <div class="p-4">
-                        <p class="text-white mb-4">Clita nonumy sanctus nonumy et clita tempor, et sea amet ut et sadipscing rebum amet takimata amet, sed accusam eos eos dolores dolore et. Et ea ea dolor rebum invidunt clita eos. Sea accusam stet stet ipsum, sit ipsum et ipsum kasd</p>
+                        <p class="text-white mb-4">Our vision is to help companies achieve operational excellence in HR. We aim at relieving the management from the concerns of Financial, Regulatory and Operational exposures in Human Resources Management.</p>
                         <a href="" class="btn btn-light py-md-3 px-md-5 rounded-pill mb-2">Learn More</a>
                     </div>
                 </div>
@@ -176,17 +169,16 @@
                         <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
                             <i class="fa fa-tasks fs-4 text-white"></i>
                         </div>
-                        <h3>Professional Advisors</h3>
-                        <p class="mb-0">Outstanding approach of mitigating the risks for current and future thereafter clearing the legacy issues 
-                        </p>
+                        <h3>360&deg;C  Approach </h3>
+                        <p class="mb-0">Outstanding approach of mitigating the risks for current and future thereafter clearing the legacy issues.</p>
                     </div>
-                    <div class="col-12">
+                    <!-- <div class="col-12">
                         <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
                             <i class="fa fa-headset fs-4 text-white"></i>
                         </div>
                         <h3>24/7 Customer Support</h3>
                         <p class="mb-0">Magna sea eos sit dolor, ipsum amet ipsum lorem diam dolor eos diam et diam dolor ea</p>
-                    </div>
+                    </div> -->
                 </div>
             </div>
         </div>
@@ -198,20 +190,38 @@
     <div class="container-fluid bg-secondary px-0">
         <div class="row g-0">
             <div class="col-lg-6 py-6 px-5">
-                <h1 class="display-5 mb-4">Request A Free Quote</h1>
-                <p class="mb-4">Kasd vero erat ea amet justo no stet, et elitr no dolore no elitr sea kasd et dolor diam tempor. Nonumy sed dolore no eirmod sit nonumy vero lorem amet stet diam at. Ea at lorem sed et, lorem et rebum ut eirmod gubergren, dolor ea duo diam justo dolor diam ipsum dolore stet stet elitr ut. Ipsum amet labore lorem lorem diam magna sea, eos sed dolore elitr.</p>
+                <h1 class="display-5 mb-4">Request an Assessment</h1>
+                <p class="mb-4">Based on the past information, we do an assessment of your current process efficiency on Regulatory and Financial exposure perspectives. This will give you a fair idea of current and future risks and if you need any assistance in mitigating these risks, our service is at your door.</p>
                 <form>
                     <div class="row gx-3">
                         <div class="col-6">
                             <div class="form-floating">
-                                <input type="text" class="form-control" id="form-floating-1" placeholder="John Doe">
+                                <input type="text" class="form-control" id="name" required placeholder="XYZ">
                                 <label for="form-floating-1">Full Name</label>
                             </div>
                         </div>
                         <div class="col-6">
                             <div class="form-floating mb-3">
-                                <input type="email" class="form-control" id="form-floating-2" placeholder="name@example.com">
+                                <input type="text" class="form-control" id="designation" placeholder="Designation">
+                                <label for="form-floating-2">Designation</label>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="form-floating mb-3">
+                                <input type="email" class="form-control" id="email" placeholder="name@example.com">
                                 <label for="form-floating-2">Email address</label>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="form-floating mb-3">
+                                <input type="phone" class="form-control" id="phone" placeholder="+91XXXXXXXXXX">
+                                <label for="form-floating-2">Mobile No.</label>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="form-floating mb-3">
+                                <input type="text" class="form-control" id="company" placeholder="XYZ">
+                                <label for="form-floating-2">Company Name</label>
                             </div>
                         </div>
                         <div class="col-6">
@@ -221,11 +231,11 @@
                                     <option value="1">Strategy Consultancy</option>
                                     <option value="2">Tax Consultancy</option>
                                 </select>
-                                <label for="floatingSelect">Select A Service</label>
+                                <label for="floatingSelect">Assessment Required</label>
                             </div>
                         </div>
-                        <div class="col-6">
-                            <button class="btn btn-primary w-100 h-100" type="submit">Request A Quote</button>
+                        <div class="col-12">
+                            <button class="btn btn-primary w-100 h-100" type="submit">Submit</button>
                         </div>
                     </div>
                 </form>

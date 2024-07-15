@@ -181,12 +181,12 @@ h6,
 .service-item:hover p {
     margin-bottom: 25px !important;
 }
-
+/* 
 .team-item img {
     transform: scale(1.15);
     margin-left: -30px;
     transition: .5s;
-}
+} */
 
 .team-item:hover img {
     margin-left: 0;
