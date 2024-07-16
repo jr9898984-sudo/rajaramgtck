@@ -8,7 +8,7 @@
                         <div class="col-6">
                             <div class="form-floating">
                                 <input type="text" class="form-control" id="name" required placeholder="XYZ">
-                                <label for="form-floating-1">Full Name</label>
+                                <label for="form-floating-1">Your Name</label>
                             </div>
                         </div>
                         <div class="col-6">
@@ -37,12 +37,12 @@
                         </div>
                         <div class="col-6">
                             <div class="form-floating">
-                                <select class="form-select" id="floatingSelect" aria-label="Financial Consultancy">
-                                    <option selected>Financial Consultancy</option>
-                                    <option value="1">Strategy Consultancy</option>
-                                    <option value="2">Tax Consultancy</option>
+                                <select class="form-select" id="floatingSelect" aria-label="Your Requirement">
+                                    <option value="Labour Compliance Services">Labour Compliance Services </option>
+                                    <option value="Contract Staffing Operations">Contract Staffing Operations</option>
+                                    <option value="HR Process Health Assessment">HR Process Health Assessment</option>
                                 </select>
-                                <label for="floatingSelect">Assessment Required</label>
+                                <label for="floatingSelect">Your Requirement</label>
                             </div>
                         </div>
                         <div class="col-12">

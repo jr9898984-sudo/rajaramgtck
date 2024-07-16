@@ -37,6 +37,11 @@ h6,
     padding-bottom: 90px;
 }
 
+.py-4 {
+    padding-top: 60px;
+    padding-bottom: 60px;
+}
+
 .btn {
     font-family: 'Barlow', sans-serif;
     font-weight: 600;

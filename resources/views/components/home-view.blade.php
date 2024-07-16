@@ -134,7 +134,7 @@
                             <i class="fa fa-user-tie fs-4 text-white"></i>
                         </div>
                         <h3>Industry Expertise  </h3>
-                        <p class="mb-0">Management Team with 80+ years of rich experience. SMEs in Compliance and Contract Staff Operations.</p>
+                        <p class="mb-0">Management Team with 80+ years of rich experience. SMEs in Compliance and Contract Staffing Operations.</p>
                     </div>
                     <div class="col-12">
                         <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
@@ -151,7 +151,7 @@
                     <img class="img-fluid" src="assets/img/feature.jpg" alt="">
                     <div class="p-4">
                         <p class="text-white mb-4">Our vision is to help companies achieve operational excellence in HR. We aim at relieving the management from the concerns of Financial, Regulatory and Operational exposures in Human Resources Management.</p>
-                        <a href="" class="btn btn-light py-md-3 px-md-5 rounded-pill mb-2">Learn More</a>
+                        <a href="" class="btn btn-light py-md-3 px-md-5 rounded-pill mb-2">Our Vision</a>
                     </div>
                 </div>
             </div>
@@ -161,7 +161,7 @@
                         <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
                             <i class="far fa-smile-beam fs-4 text-white"></i>
                         </div>
-                        <h3>Track Records</h3>
+                        <h3>Track Record</h3>
                         <p class="mb-0">Proven Track Record of establishing cost efficient and compliant processes for small and large organizations.
                         </p>
                     </div>
@@ -169,7 +169,7 @@
                         <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
                             <i class="fa fa-tasks fs-4 text-white"></i>
                         </div>
-                        <h3>360&deg;C  Approach </h3>
+                        <h3>360&deg;  Approach </h3>
                         <p class="mb-0">Outstanding approach of mitigating the risks for current and future thereafter clearing the legacy issues.</p>
                     </div>
                     <!-- <div class="col-12">

@@ -1,7 +1,7 @@
 <div class="container-fluid bg-secondary p-0">
     <div class="col-lg-12" style="background: #33CC33;padding:10px">
         <div class="text-center mx-auto">
-            <h6 class="display-5 mb-0" style="color:white">Contract Staff Operations</h6>
+            <h6 class="display-5 mb-0" style="color:white">Contract Staffing Operations</h6>
         </div>
     </div>
     <div class="row g-5">
@@ -71,14 +71,14 @@
     </div>
     <div class="row g-0">
 
-        <div class="col-lg-6 py-6 px-5">
+        <div class="col-lg-6 py-4 px-5">
             <img src="assets/img/risk.png" style="width:60%">
         </div>
         <div class="col-lg-6">
 
 
             <div class="h-100 d-flex flex-column justify-content-center bg-primary p-5">
-                <div class="d-flex text-white mb-5">
+                <div class="d-flex text-white mb-4">
                     <div class="d-flex flex-shrink-0 align-items-center justify-content-center bg-white text-primary rounded-circle mx-auto mb-4"
                         style="width: 60px; height: 60px;">
                         <i class="fa fa-medkit fs-4"></i>
@@ -89,7 +89,7 @@
                             Financial, Regulatory and Operational angles.</p>
                     </div>
                 </div>
-                <div class="d-flex text-white mb-5">
+                <div class="d-flex text-white mb-4">
                     <div class="d-flex flex-shrink-0 align-items-center justify-content-center bg-white text-primary rounded-circle mx-auto mb-4"
                         style="width: 60px; height: 60px;">
                         <i class="fa fa-chart-line fs-4"></i>
@@ -100,7 +100,7 @@
                             cost optimization and compliance.</p>
                     </div>
                 </div>
-                <div class="d-flex text-white mb-5">
+                <div class="d-flex text-white mb-4">
                     <div class="d-flex flex-shrink-0 align-items-center justify-content-center bg-white text-primary rounded-circle mx-auto mb-4"
                         style="width: 60px; height: 60px;">
                         <i class="fa fa-exchange-alt fs-4"></i>
@@ -111,7 +111,7 @@
                             closing the legacy issues and gaps.</p>
                     </div>
                 </div>
-                <div class="d-flex text-white mb-5">
+                <div class="d-flex text-white">
                     <div class="d-flex flex-shrink-0 align-items-center justify-content-center bg-white text-primary rounded-circle mx-auto mb-4"
                         style="width: 60px; height: 60px;">
                         <i class="fa fa-balance-scale fs-4"></i>
@@ -123,11 +123,6 @@
                 </div>
             </div>
         </div>
-        <div class="col-lg-12" style="background: #33CC33;padding:10px">
-            <div class="text-center mx-auto">
-                <p class="display-10 mb-3" style="color:white">We do a preliminary assessment of exposures to enable you
-                    to decide whether you need our services.</p>
-            </div>
-        </div>
+        
     </div>
 </div>
