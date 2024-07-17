@@ -17,3 +17,7 @@ Route::get('/service', function () {
 Route::get('/contact', function () {
     return view('website_view/header');
 });
+
+Route::post('/sendDeatils', function () {
+    return view('website_view/header');
+});

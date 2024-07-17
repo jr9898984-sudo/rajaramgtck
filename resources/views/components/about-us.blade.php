@@ -17,7 +17,7 @@
                             
                         </div>
                         <div class="ps-4">
-                            <h3>Lobour Compliance Services</h3>
+                            <h3>Labour Compliance Services</h3>
                             <p class="mb-0">End to End compliance services on Labour Laws.</p>
                         </div>
                     </div>    

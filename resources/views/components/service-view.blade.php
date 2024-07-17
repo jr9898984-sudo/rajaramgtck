@@ -6,7 +6,7 @@
     <div class="container-fluid bg-secondary p-0">
         <div class="col-lg-12" style="background: #33CC33;padding:10px">
             <div class="text-center mx-auto">
-                <h6 class="display-5 mb-0" style="color:white">Labour Compliance</h6>
+                <h6 class="display-5 mb-0" style="color:white">Labour Compliance Services</h6>
             </div>
         </div>
     <div class="row g-5">
