@@ -50,7 +50,7 @@
                         <a href="testimonial.html" class="dropdown-item">Testimonial</a>
                     </div>
                 </div> -->
-                <a href="contact.html" class="nav-item nav-link <?php if (sizeof($url)>3 && $url[3]=="contact") echo "active" ?>">Contact</a>
+                <a href="contact" class="nav-item nav-link <?php if (sizeof($url)>3 && $url[3]=="contact") echo "active" ?>">Contact</a>
             </div>
         </div>
     </nav>

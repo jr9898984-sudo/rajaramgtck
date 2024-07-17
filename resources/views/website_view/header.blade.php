@@ -36,6 +36,8 @@
         <x-main-about-us/>
         <?php } else if (sizeof($url)>3 && $url[3]=="service"){ ?>
         <x-main-service-view/>
+        <?php } else if (sizeof($url)>3 && $url[3]=="contact"){ ?>
+        <x-main-contact-view/>
         <?php } ?>
         <x-footer-view/>
 <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>

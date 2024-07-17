@@ -13,3 +13,7 @@ Route::get('/about-us', function () {
 Route::get('/service', function () {
     return view('website_view/header');
 });
+
+Route::get('/contact', function () {
+    return view('website_view/header');
+});
