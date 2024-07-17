@@ -13,12 +13,12 @@
                 <div style="width:100%"><div class="stopText stopTextset py-md-3 px-md-5">One Stop Solution For Your Concerns</div></div> -->
                 <div class="h-100 d-flex flex-column justify-content-center bg-primary p-5">
                 <div class="d-flex text-white mb-5">
-                        <div class="d-flex flex-shrink-0 align-items-center justify-content-center bg-white text-primary rounded-circle mx-auto mb-4" style="width: 60px; height: 60px;">
+                        <div class="d-flex flex-shrink-0 align-items-center justify-content-center bg-white text-primary rounded-circle  mb-4" style="width: 60px; height: 60px;">
                             
                         </div>
                         <div class="ps-4">
                             <h3>Lobour Compliance Services</h3>
-                            <p class="mb-0">Tempor erat elitr rebum at clita. Diam dolor ipsum amet eos erat ipsum lorem et sit sed stet lorem sit clita duo</p>
+                            <p class="mb-0">End to End compliance services on Labour Laws.</p>
                         </div>
                     </div>    
                 <div class="d-flex text-white mb-5">

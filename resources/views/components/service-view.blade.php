@@ -111,7 +111,17 @@
                             closing the legacy issues and gaps.</p>
                     </div>
                 </div>
-                <div class="d-flex text-white">
+                <div class="d-flex text-white mb-4">
+                    <div class="d-flex flex-shrink-0 align-items-center justify-content-center bg-white text-primary rounded-circle mb-4"
+                        style="width: 60px; height: 60px;">
+                        <i class="fa fa-balance-scale fs-4"></i>
+                    </div>
+                    <div class="ps-4">
+                        <h3>Cost Efficient and Complied</h3>
+                        <p class="mb-0">Focus on making the operations most cost efficient and compliant.</p>
+                    </div>
+                </div>
+                <!-- <div class="d-flex text-white">
                     <div class="d-flex flex-shrink-0 align-items-center justify-content-center bg-white text-primary rounded-circle mx-auto mb-4"
                         style="width: 60px; height: 60px;">
                         <i class="fa fa-balance-scale fs-4"></i>
@@ -121,7 +131,7 @@
                         <p class="mb-0">Focus on making the operations most cost efficient and compliant.</p>
                     </div>
                 </div>
-            </div>
+            </div> -->
         </div>
         
     </div>
