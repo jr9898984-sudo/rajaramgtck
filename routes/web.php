@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\FormController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -18,6 +19,4 @@ Route::get('/contact', function () {
     return view('website_view/header');
 });
 
-Route::post('/sendDeatils', function () {
-    return view('website_view/header');
-});
+Route::post('/sendDeatils',[FormController::class,'index']);
