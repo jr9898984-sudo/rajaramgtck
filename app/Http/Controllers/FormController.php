@@ -19,7 +19,7 @@ class FormController extends Controller
             CURLOPT_FOLLOWLOCATION => true,
             CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
             CURLOPT_CUSTOMREQUEST => 'POST',
-            CURLOPT_POSTFIELDS => '{"from":{"email":"website@greentickhr.com","name":"New Post Your Requirement"},"to":[{"email":"'.env('email','techsupport@greentickhr.com').'"}],"subject":"New Lead ' . date('Y-m-d H:i:s') . '","text":"Name: ' . $request->input('name') . ' <br> Phone: ' . $request->input('phone') . ' <br> Company: ' . $request->input('company') . '","category":'.$request->input('floatingSelect').'}',
+            CURLOPT_POSTFIELDS => '{"from":{"email":"mailtrap@greentickhr.com","name":"New Post Your Requirement"},"to":[{"email":"'.env('email','techsupport@greentickhr.com').'"}],"subject":"New Lead ' . date('Y-m-d H:i:s') . '","text":"Name: ' . $request->input('name') . ' <br> Phone: ' . $request->input('phone') . ' <br> Company: ' . $request->input('company') . '"<br>"category":'.$request->input('floatingSelect').'","Designation":'.$request->input('designation').'}',
             CURLOPT_HTTPHEADER => array(
                 'Authorization: Bearer 3363dfe1c35c6cc498837c8b653c910f',
                 'Content-Type: application/json'
