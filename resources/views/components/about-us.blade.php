@@ -27,7 +27,7 @@
                         </div>
                         <div class="ps-4">
                             <h3>Contract Staffing Operations</h3>
-                            <p class="mb-0">We take care of all Contract Staffing Operations from staff onboarding to vendor invoice processing. Potential save of 5% to 8% on contractor invoice.</p>
+                            <p class="mb-0">We take care of all Contract Staffing Operations from staff onboarding to vendor invoice processing. Potential saves of over 5% on contractor invoice.</p>
                         </div>
                     </div>
                     <div class="d-flex text-white">
