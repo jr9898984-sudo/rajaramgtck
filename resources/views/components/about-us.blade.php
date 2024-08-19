@@ -14,7 +14,7 @@
                 <div class="h-100 d-flex flex-column justify-content-center bg-primary p-5">
                 <div class="d-flex text-white mb-5">
                         <div class="d-flex flex-shrink-0 align-items-center justify-content-center bg-white text-primary rounded-circle  mb-4" style="width: 60px; height: 60px;">
-                            
+                        <i class="fa fa-check fs-4" style="color:#33CC33"></i>
                         </div>
                         <div class="ps-4">
                             <h3>Labour Compliance Services</h3>
@@ -24,19 +24,29 @@
                 <div class="d-flex text-white mb-5">
                         <div class="d-flex flex-shrink-0 align-items-center justify-content-center bg-white text-primary rounded-circle mx-auto mb-4" style="width: 60px; height: 60px;">
                             <!-- <i class="fa fa-user-tie fs-4"></i> -->
+                            <i class="fa fa-check fs-4" style="color:#33CC33"></i>
                         </div>
                         <div class="ps-4">
                             <h3>Contract Staffing Operations</h3>
                             <p class="mb-0">We take care of all Contract Staffing Operations from staff onboarding to vendor invoice processing. Potential saves of over 5% on contractor invoice.</p>
                         </div>
                     </div>
-                    <div class="d-flex text-white">
+                    <div class="d-flex text-white mb-5">
                         <div class="d-flex flex-shrink-0 align-items-center justify-content-center bg-white text-primary rounded-circle mx-auto mb-4" style="width: 60px; height: 60px;">
-                            
+                        <i class="fa fa-check fs-4" style="color:#33CC33"></i>
                         </div>
                         <div class="ps-4">
                             <h3>Risk Assessment & Mitigation</h3>
                             <p class="mb-0">We do a health assessment of your HR processes primarily focusing on financial and regulatory exposures.</p>
+                        </div>
+                    </div>
+                    <div class="d-flex text-white">
+                        <div class="d-flex flex-shrink-0 align-items-center justify-content-center bg-white text-primary rounded-circle mx-auto mb-4" style="width: 60px; height: 60px;">
+                        <i class="fa fa-check fs-4" style="color:#33CC33"></i>
+                        </div>
+                        <div class="ps-4">
+                            <h3>Employment Advisory Services</h3>
+                            <p class="mb-0">Solution focused advisory service on Employee Relations, IR, PoSH, CoC, Policy Design etc.</p>
                         </div>
                     </div>
                     

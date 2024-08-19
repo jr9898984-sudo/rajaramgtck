@@ -6,7 +6,7 @@
                     <div class="carousel-caption d-flex flex-column align-items-center justify-content-center">
                         <div class="p-3" style="max-width: 900px;">
                         <a href="" class="btn btn-primary py-md-3 px-md-5 me-3 rounded-pill">GreenTick HR Solutions</a>
-                            <h1 class="display-1 text-white mb-md-4">Get You Ready For a Brighter Tomorrow</h1>
+                            <h1 class="display-1 text-white mb-md-4">Gets You Ready For a Brighter Tomorrow</h1>
                             <!-- <a href="" class="btn btn-primary py-md-3 px-md-5 me-3 rounded-pill">Get Quote</a>
                             <a href="" class="btn btn-secondary py-md-3 px-md-5 rounded-pill">Contact Us</a> -->
                         </div>
