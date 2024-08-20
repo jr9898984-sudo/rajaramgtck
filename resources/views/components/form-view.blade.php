@@ -1,5 +1,5 @@
-<?php  $col= $agent==0 ?"col-6":"col-12 mb-3";
- $formfloating= $agent==0 ?"form-floating mb-3":"form-floating" ?>
+<?php  $col= "col-6";//$agent==0 ?"col-6":"col-12 mb-3";
+ $formfloating= "form-floating mb-3"; $agent==0 ?"form-floating mb-3":"form-floating" ?>
 <div class="col-lg-6 py-6 px-5">
     <h1 class="display-5 mb-4">Post Your Requirement</h1>
     <p class="mb-4">Based on the past information, we do an assessment of your current process efficiency on Regulatory
@@ -48,6 +48,7 @@
                         <option value="Labour Compliance Services">Labour Compliance Services </option>
                         <option value="Contract Staffing Operations">Contract Staffing Operations</option>
                         <option value="HR Process Health Assessment">HR Process Health Assessment</option>
+                        <option value="Employment Advisory Services">Employment Advisory Services</option>
                     </select>
                     <label for="floatingSelect">Your Requirement</label>
                 </div>
