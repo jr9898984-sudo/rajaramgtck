@@ -86,22 +86,10 @@
             </div>
         </div>
         <div class="row" style="margin-left: 0px !important;margin-right: 0px !important; margin-top: 10px; margin-bottom:10px">
-            <div class="col-lg-4 bg-white" style="">
-                <div class="row">
+            <div class="col-lg-6 bg-white" style="">
+                <div class="row" style="height:100%">
 
-                    <div class="col-4">
-                        <div class="d-flex text-white" style="writing-mode: sideways-lr;">
-                            <div class="d-flex flex-shrink-0 align-items-center justify-content-center bg-primary text-primary rounded-circle mx-auto"
-                                style="width: 60px; height: 60px;">
-                                <i class="fa fa-medkit fs-4"></i>
-                            </div>
-                            <div class="align-content-center">
-                                <h3>Vendor Management</h3>
-
-                            </div>
-                        </div>
-
-                    </div>
+                    
                     <div class="col-8 h-100 d-flex text-white flex-column justify-content-center  p-4 bg-primary"
                         style="align-self: center;">
                         <div class="d-flex text-white align-items-center">
@@ -162,30 +150,31 @@
                         </div>
                         
                     </div>
-                </div>
-            </div>
-            <div class="col-lg-4 bg-white">
-                <div class="d-block  h-100 text-center">
-                    <img class="img-fluid" src="assets/img/contract.png" alt="" style="width:65%">
-
-                </div>
-            </div>
-            <div class="col-lg-4 bg-white" style="">
-                <div class="row">
-
-                    <div class="col-4 ">
-                        <div class="d-flex text-white" style="writing-mode: sideways-lr;">
+                    <div class="col-4">
+                        <div class="d-flex text-white" style="writing-mode: tb;width: 100%;">
                             <div class="d-flex flex-shrink-0 align-items-center justify-content-center bg-primary text-primary rounded-circle mx-auto"
                                 style="width: 60px; height: 60px;">
                                 <i class="fa fa-medkit fs-4"></i>
                             </div>
                             <div class="align-content-center">
-                                <h3>Staff Management</h3>
+                                <h3>Vendor Management</h3>
 
                             </div>
                         </div>
 
                     </div>
+                </div>
+            </div>
+            <!-- <div class="col-lg-4 bg-white">
+                <div class="d-block  h-100 text-center">
+                    <img class="img-fluid" src="assets/img/contract.png" alt="" style="width:65%">
+
+                </div>
+            </div> -->
+            <div class="col-lg-6 bg-white" style="">
+                <div class="row" style="height:100%">
+
+                    
                     <div class="col-8 h-100 d-flex text-white flex-column justify-content-center  p-4 bg-primary"
                         style="align-self: center;">
                         <p class="mb-2"><i class="fa fa-circle fs-10" style="margin-right: 10px;"></i>
@@ -209,6 +198,19 @@
                         </p>
                         <p class="mb-2"><i class="fa fa-circle fs-10" style="margin-right: 10px;"></i>PF & ESI Tracking
                         </p>
+                    </div>
+                    <div class="col-4 ">
+                        <div class="d-flex text-white" style="writing-mode: tb;width: 100%;">
+                            <div class="d-flex flex-shrink-0 align-items-center justify-content-center bg-primary text-primary rounded-circle mx-auto"
+                                style="width: 60px; height: 60px;">
+                                <i class="fa fa-medkit fs-4"></i>
+                            </div>
+                            <div class="align-content-center">
+                                <h3>Staff Management</h3>
+
+                            </div>
+                        </div>
+
                     </div>
                 </div>
             </div>
