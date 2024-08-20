@@ -5,15 +5,19 @@ namespace App\View\Components;
 use Closure;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
+use Phattarachai\LaravelMobileDetect\Agent;
 
-class top_bar extends Component
+class Formview extends Component
 {
     /**
      * Create a new component instance.
      */
+    public $data;
+
     public function __construct()
     {
         //
+       // $this->data=$data;
     }
 
     /**
@@ -21,6 +25,8 @@ class top_bar extends Component
      */
     public function render(): View|Closure|string
     {
-        return view('components.top-bar');
+        $agent=new Agent();
+        $ismobile=$agent->isMobile()?"1":"0";
+        return view('components.form-view')->with(['agent'=>$ismobile]);
     }
 }

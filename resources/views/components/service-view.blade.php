@@ -1,9 +1,10 @@
+
 <div class="container-fluid">
     <div class="text-center mx-auto mb-5" style="max-width: 600px;">
         <h1 class="display-5 mb-0">What We Offer</h1>
         <hr class="w-25 mx-auto bg-primary">
     </div>
-    <div class="container-fluid bg-secondary p-0">
+    <div class="container-fluid bg-secondary p-0" style="margin-top: 3px;">
         <div class="col-lg-12" style="background: #33CC33;padding:10px">
             <div class="text-center mx-auto">
                 <h6 class="display-5 mb-0" style="color:white">Labour Compliance Services</h6>
@@ -79,7 +80,7 @@
             </div>
         </div>
     </div>
-    <div class="container-fluid bg-primary p-0">
+    <div class="container-fluid bg-primary p-0" style="margin-top: 3px;">
         <div class="col-lg-12" style="background: #33CC33;padding:10px">
             <div class="text-center mx-auto">
                 <h6 class="display-5 mb-0" style="color:white">Contract Staffing Operations</h6>
@@ -217,7 +218,7 @@
         </div>
     </div>
 
-    <div class="container-fluid bg-secondary p-0">
+    <div class="container-fluid bg-secondary p-0"style="margin-top: 3px;">
         <div class="col-lg-12" style="background: #33CC33;padding:10px">
             <div class="text-center mx-auto">
                 <h6 class="display-5 mb-0" style="color:white">Risk Assessment & Mitigation</h6>
@@ -290,6 +291,68 @@
                 </div>
 
             </div>
+        </div>
+    </div>
+
+    <div class="container-fluid bg-secondary p-0"style="margin-top: 3px;">
+        <div class="col-lg-12" style="background: #33CC33;padding:10px">
+            <div class="text-center mx-auto">
+                <h6 class="display-5 mb-0" style="color:white">Employment Advisory</h6>
+            </div>
+        </div>
+        <div class="row g-5">
+            
+            <div class="col-lg-4 col-md-6">
+                <div class="service-item bg-secondary text-center px-5">
+                    <!-- <div class="d-flex align-items-center justify-content-center bg-primary text-white rounded-circle mx-auto mb-4"
+                        style="width: 90px; height: 90px;">
+                        <i class="fa fa-users fa-2x"></i>
+                    </div> -->
+                    <h3 class="mb-3">Policy & Process Design</h3>
+                    <p class="mb-0">Designing all mandatory and good to have policies and establishing processes around those.</p>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="service-item bg-secondary text-center px-5">
+                    <!-- <div class="d-flex align-items-center justify-content-center bg-primary text-white rounded-circle mx-auto mb-4"
+                        style="width: 90px; height: 90px;">
+                        <i class="fa fa-list fa-2x"></i>
+                    </div> -->
+                    <h3 class="mb-3">Industrial Relations</h3>
+                    <p class="mb-0">Advisory on IR interventions on all collective bargaining issues involving employees.</p>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="service-item bg-secondary text-center px-5">
+                    <!-- <div class="d-flex align-items-center justify-content-center bg-primary text-white rounded-circle mx-auto mb-4"
+                        style="width: 90px; height: 90px;">
+                        <i class="fa fa-check fa-2x"></i>
+                    </div> -->
+                    <h3 class="mb-3">Code of Conduct</h3>
+                    <p class="mb-0">From designing CoC to administering whistleblower mechanism.</p>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="service-item bg-secondary text-center px-5">
+                    <!-- <div class="d-flex align-items-center justify-content-center bg-primary text-white rounded-circle mx-auto mb-4"
+                        style="width: 90px; height: 90px;">
+                        <i class="fa fa-university fa-2x"></i>
+                    </div> -->
+                    <h3 class="mb-3">Employee Relations</h3>
+                    <p class="mb-0">From designing Employment Frameworks, Documents to Disciplinary Policy and Framework</p>
+                </div>
+            </div>
+            <div class="col-lg-4 col-md-6">
+                <div class="service-item bg-secondary text-center px-5">
+                    <!-- <div class="d-flex align-items-center justify-content-center bg-primary text-white rounded-circle mx-auto mb-4"
+                        style="width: 90px; height: 90px;">
+                        <i class="fa fa-certificate fa-2x"></i>
+                    </div> -->
+                    <h3 class="mb-3">PoSH</h3>
+                    <p class="mb-0">Designing framework, constitution of IC, External Member, Training etc. on PoSH Act.</p>
+                </div>
+            </div>
+            
         </div>
     </div>
 </div>
