@@ -9,6 +9,7 @@ use Phattarachai\LaravelMobileDetect\Agent;
 
 class Formview extends Component
 {
+    
     /**
      * Create a new component instance.
      */
