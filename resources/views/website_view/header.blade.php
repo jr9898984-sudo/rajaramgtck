@@ -47,7 +47,7 @@
         <x-main-contact-view/>
         <?php } else if (sizeof($url)>3 && $url[3]=="calender"){ ?>
            
-            <livewire:dropdown-component />
+            <livewire:DropdownComponent />
 
         <?php } ?>
         <x-footer-view/>
