@@ -28,6 +28,9 @@
     @vite(['resources/lib/owlcarousel/assets/owl.carousel.min.css', 'resources/css/bootstrap.min.css', 'resources/css/bootstrap.min.css', 'resources/css/style.css'])
     <!-- Libraries Stylesheet -->
 
+@livewireStyles
+
+
 </head>
 
 <body>
@@ -43,13 +46,15 @@
         <?php } else if (sizeof($url)>3 && $url[3]=="contact"){ ?>
         <x-main-contact-view/>
         <?php } else if (sizeof($url)>3 && $url[3]=="calender"){ ?>
-            <x-Calender/>
+           
+            <livewire:dropdown-component />
+
         <?php } ?>
         <x-footer-view/>
 <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
     @vite(['resources/lib/easing/easing.min.js','resources/lib/waypoints/waypoints.min.js','resources/lib/owlcarousel/owl.carousel.min.js','resources/js/main.js'])
-
+@livewireScripts
 </body>
 
 </html>

@@ -126,6 +126,19 @@ h6,
     padding: 20px 15px;
 }
 
+.calender_h6{
+    background: var(--primary);
+    padding:3px;
+   color: var(--light);
+}
+
+.divider::after {
+    content: "";
+    display: block;
+    border-top: 1px solid #333;
+    margin: 20px 0;
+}
+
 .navbar-light .navbar-nav .nav-link:hover,
 .navbar-light .navbar-nav .nav-link.active {
     color: var(--primary);
