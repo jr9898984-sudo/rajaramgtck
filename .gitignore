@@ -5,7 +5,7 @@
 /public/storage
 /storage/*.key
 /storage/database.sqlite
-/vendor
+vendor
 .env
 .env.backup
 .env.production

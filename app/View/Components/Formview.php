@@ -7,7 +7,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
 use Phattarachai\LaravelMobileDetect\Agent;
 
-class Formview extends Component
+class formview extends Component
 {
     
     /**
@@ -17,7 +17,7 @@ class Formview extends Component
 
     public function __construct()
     {
-        dd("aaa");
+        
         //
        // $this->data=$data;
     }

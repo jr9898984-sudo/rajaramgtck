@@ -19,4 +19,8 @@ Route::get('/contact', function () {
     return view('website_view/header');
 });
 
+Route::get('/calender', function () {
+    return view('website_view/header');
+});
+
 Route::post('/sendDeatils',[FormController::class,'index']);

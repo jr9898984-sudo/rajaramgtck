@@ -19,6 +19,10 @@
         rel="stylesheet">
         
     <!-- Icon Font Stylesheet -->
+    <link href="vendor/bladewind/css/animate.min.css" rel="stylesheet" />
+    <link href="vendor/bladewind/css/bladewind-ui.min.css" rel="stylesheet" />
+    <script src="vendor/bladewind/js/helpers.js"></script>
+    <script src="//unpkg.com/alpinejs" defer></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
     @vite(['resources/lib/owlcarousel/assets/owl.carousel.min.css', 'resources/css/bootstrap.min.css', 'resources/css/bootstrap.min.css', 'resources/css/style.css'])
@@ -38,6 +42,8 @@
         <x-main-service-view/>
         <?php } else if (sizeof($url)>3 && $url[3]=="contact"){ ?>
         <x-main-contact-view/>
+        <?php } else if (sizeof($url)>3 && $url[3]=="calender"){ ?>
+            <x-calender/>
         <?php } ?>
         <x-footer-view/>
 <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
