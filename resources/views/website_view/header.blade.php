@@ -43,7 +43,7 @@
         <?php } else if (sizeof($url)>3 && $url[3]=="contact"){ ?>
         <x-main-contact-view/>
         <?php } else if (sizeof($url)>3 && $url[3]=="calender"){ ?>
-            <x-calender/>
+            <x-Calender/>
         <?php } ?>
         <x-footer-view/>
 <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
