@@ -35,7 +35,7 @@ if (sizeof($items) > 0)
                                 <h6 class="calender_h6 text-center">State : {{$key[$i]}}</h6>
 
                                 <?php        foreach ($calender as $cal) {?>
-                                <div  style="display: flex;border:2px solid #000000">
+                                <div class="show_act"  style="border:2px solid #000000">
                                     <div class="col-md-6 align-content-center calender_h6">
                                         <p style="font-size:20px;"><b>{{$cal->name_of_act}}</b>
                                         </p>
