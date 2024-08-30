@@ -31,12 +31,20 @@ if(sizeof($items)>0)
 foreach ($items as $calender) {?>
                 <div class="col-md-6">
                     <h6 class="calender_h6">{{$key[$i]}}</h6>
+                    
                     <?php foreach($calender as $cal){?>
-                        <span><em>Due Date<b style="color:red">*</b>: </em>{{date('d F, Y', strtotime($cal->due_date))}}</span>
-                        <br><span><em>Payment Mode: </em><em style="color:#33CC33">{{$cal->payment_mode}}</em> ({{$cal->frequency}} {{$cal->period}})</span>
-                    <p class="divider"><b>{{$cal->name_of_act}}</b>
-                        
+                        <p style="font-size:20px;color:crimson"><b>{{$cal->name_of_act}}</b>
                     </p>
+                    <div>
+                        <span><em style="background:#7F8000;color:#ffffff">Activity Type: </em>&nbsp;&nbsp;{{$cal->type}} Filing</span>
+                        <br><span><em style="background:#7F8000;color:#ffffff">Frequency/Periodicity: </em>&nbsp;&nbsp;{{$cal->frequency}}</span>
+                        <br><span><em style="background:#007F81;color:#ffffff">Period: </em>&nbsp;&nbsp;{{$cal->period}}</span>
+                        <br/>
+                    <span><em style="background:red;color:#ffffff">Due Date: </em>&nbsp;&nbsp;{{date('d F, Y', strtotime($cal->due_date))}}</span>
+                    <br><span class="divider"><em style="background:#057D00;color:#ffffff">Payment Mode: </em><em>&nbsp;&nbsp;{{$cal->payment_mode}}</em></span>
+                    </div>
+                        
+                    
                     
                     <?php  
 }?>
