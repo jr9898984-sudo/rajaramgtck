@@ -44,7 +44,7 @@ if (sizeof($items) > 0)
                                         <table style="color:#000">
                                             <tr>
                                                 <td style="padding: 5px;border-right: 2px solid #000000"> Activity Type</td>
-                                                <td style="padding: 5px;">{{$cal->activity_type}} Filing</td>
+                                                <td style="padding: 5px;">{{$cal->activity_type}}</td>
                                             </tr>
                                             <tr>
                                                 <td style="padding: 5px;border-right: 2px solid #000000">Frequency/Periodicity</td>
@@ -56,7 +56,7 @@ if (sizeof($items) > 0)
                                             </tr>
                                             <tr>
                                                 <td style="padding: 5px;border-right: 2px solid #000000">Due Date</td>
-                                                <td style="padding: 5px;">{{$cal->due_date}}</td>
+                                                <td style="padding: 5px;">{{date('M j, Y',strtotime($cal->due_date))}}</td>
                                             </tr>
                                             <tr>
                                                 <td style="padding: 5px;border-right: 2px solid #000000">Payment Mode</td>
