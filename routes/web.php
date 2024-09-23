@@ -1,6 +1,12 @@
 <?php
 
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CompanyController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FormController;
+use App\Http\Controllers\LoginController;
+use App\Http\Controllers\ViewCompany;
+use App\Http\Middleware\LoginAuth;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -23,4 +29,22 @@ Route::get('/calender', function () {
     return view('website_view/header');
 });
 
+
+Route::view('/admin', 'frontend.home')->name('home');
+Route::post('/login', [LoginController::class, 'authenticate'])->name('login');
+
 Route::post('/sendDeatils',[FormController::class,'index']);
+
+Route::middleware([LoginAuth::class])->group(function(){
+
+    Route::get('/dashboard', action: [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/companies_list', [ViewCompany::class,'index'])->name('companies_list');
+    Route::view('/companies_add', 'companies_add')->name('companies_add');
+    Route::resources([
+        'company' => CompanyController::class,
+        'posts' => CompanyController::class,
+    ]);
+
+    // Route::post('/company/store',[CompanyController::class, 'store'])->name ('createCompany');
+
+});
