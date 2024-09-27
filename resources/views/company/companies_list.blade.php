@@ -31,20 +31,42 @@
                         <div class="table-responsive">
                             <table id="user-list-table" class="table table-striped table-bordered mt-4">
                                 <thead>
+                             
                                     <tr>
                                         <th scope="col">S.No</th>
-                                        <th scope="col">Company Name</th>
-                                        <th scope="col">View</th>
+                                        <th scope="col">Entity Name</th>
+                                        <th scope="col">Location</th>
+                                        <th scope="col" style="text-align: center";>View</th>
                                     </tr>
                                 </thead>
                                 <tbody>
+                                 <tr>
+                                 <td>1</td>
+                              <td>Sample Company</td>
+                              <td>Location</td>
+                              <td>
+                             <div class="d-flex justify-content-around">
+          
+                             <button class="btn btn-primary btn-sm" > <i class="ri-eye-line"></i> 
+                            </button>
+
+          
+                           <button class="btn btn-secondary btn-sm">
+                           <i class="ri-pencil-line"></i></button>
+                            </div>
+                            </td>
+                             </tr>
+                            </tbody>
+     
+     
+
                                     <tr>
                                         <td>1</td>
                                         <td>GreenTick HR Solutions</td>
                                         <td>
                                             <div class="flex align-items-center list-user-action">
                                                 <a class="iq-bg-primary" data-toggle="tooltip" data-placement="middle"
-                                                    title="view" href="#"><i class="ri-eye-line"></i></a>
+                                                    title="view" href="#"></a>
                                             </div>
                                         </td>
                                     </tr>
@@ -54,7 +76,7 @@
                                         <td>
                                             <div class="flex align-items-center list-user-action">
                                                 <a class="iq-bg-primary" data-toggle="tooltip" data-placement="middle"
-                                                    title="view" href="#"><i class="ri-eye-line"></i></a>
+                                                    title="view" href="#"></a>
                                             </div>
                                         </td>
                                     </tr>
@@ -64,7 +86,7 @@
                                         <td>
                                             <div class="flex align-items-center list-user-action">
                                                 <a class="iq-bg-primary" data-toggle="tooltip" data-placement="middle"
-                                                    title="view" href="#"><i class="ri-eye-line"></i></a>
+                                                    title="view" href="#"></a>
                                             </div>
                                         </td>
                                     </tr>

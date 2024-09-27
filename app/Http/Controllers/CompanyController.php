@@ -13,6 +13,7 @@ class CompanyController extends Controller
     public function index(){
 
         $data['page']="company.companies_list";
+        
         return view('admin-main-view')->with($data);
     }
 
@@ -20,6 +21,7 @@ class CompanyController extends Controller
     {
         echo 'sss';
         $data['page']="company.add_company";
+        
         return view('admin-main-view')->with($data);
     }
 
