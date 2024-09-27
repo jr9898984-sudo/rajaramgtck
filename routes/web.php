@@ -28,9 +28,16 @@ Route::get('/contact', function () {
 Route::get('/calender', function () {
     return view('website_view/header');
 });
-Route::view('/update-entity',function() {
-    return view('edit_entity');
+
+Route::get('/branch_name', function () {
+    return view('branch.branch_name');
 });
+
+Route::get('/Entity_name', function () {
+    return view('entity.entity_name');
+});
+
+Route::view('/update-entity','edit_entity');
 
 Route::view('/admin', 'frontend.home')->name('home');
 Route::post('/login', [LoginController::class, 'authenticate'])->name('login');
