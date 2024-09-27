@@ -28,7 +28,9 @@ Route::get('/contact', function () {
 Route::get('/calender', function () {
     return view('website_view/header');
 });
-
+Route::view('/update-entity',function() {
+    return view('edit_entity');
+});
 
 Route::view('/admin', 'frontend.home')->name('home');
 Route::post('/login', [LoginController::class, 'authenticate'])->name('login');
@@ -44,6 +46,7 @@ Route::middleware([LoginAuth::class])->group(function(){
         'company' => CompanyController::class,
         'posts' => CompanyController::class,
     ]);
+
 
     // Route::post('/company/store',[CompanyController::class, 'store'])->name ('createCompany');
 
