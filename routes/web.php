@@ -29,12 +29,27 @@ Route::get('/calender', function () {
     return view('website_view/header');
 });
 
-Route::get('/branch_name', function () {
-    return view('branch.branch_name');
+Route::get('/add_branch', function () {
+    return view('branch.add_branch');
 });
 
-Route::get('/Entity_name', function () {
-    return view('entity.entity_name');
+Route::get('/branch_list', function () {
+    return view('branch.branch_list');
+});
+
+Route::get('/add_Entity', function () {
+    return view('entity.add_entity');
+});
+
+Route::get('/Entity_list', function () {
+    return view('entity.entity_list');
+});
+
+Route::get('/AddCompany', function () {
+    return view('company.companies_name');
+});
+Route::get('/companylist', function () {
+    return view('company.companies_list');
 });
 
 Route::view('/update-entity','edit_entity');

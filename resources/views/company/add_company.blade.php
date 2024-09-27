@@ -1,6 +1,3 @@
-
-
-
 <div class="wrapper">
     <div class="content-page">
         <div class="container-fluid">
@@ -12,9 +9,6 @@
                                 <h4 class="card-title"> Add New Company</h4>
                             </div>
                         </div>
-
-
-
                         <div class="card-body">
                             <div class="new-user-info">
                                 <form action="{{'/company'}}" method="post">
