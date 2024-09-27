@@ -34,7 +34,7 @@
                      </div>
                      <div class="card-body">
                            <div class="row justify-content-between">
-                              
+
                            <div class="table-responsive">
                               <table id="user-list-table" class="table table-striped table-bordered mt-4 " role="grid" aria-describedby="user-list-page-info">
                               <thead>
@@ -42,6 +42,10 @@
                                        <th scope="col">S.No</th>
                                        <th scope="col">Company Name</th>
                                        <th scope="col">View</th>
+                                        <th scope="col">S.No</th>
+                                        <th scope="col">Entity Name</th>
+                                        <th scope="col">Location</th>
+                                        <th scope="col" style="text-align: center";>View</th>
                                     </tr>
                               </thead>
                               <tbody>
@@ -79,13 +83,13 @@
                                             </div>
                                        </td>
                                     </tr>
-                                    
-                                    
+
+
                               </tbody>
                               </table>
                            </div>
-                           
-                              
+
+
                            </div>
                      </div>
                   </div>
@@ -99,4 +103,3 @@
 
 <!-- End Footer -->
 
-    

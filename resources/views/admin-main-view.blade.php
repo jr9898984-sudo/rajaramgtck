@@ -12,7 +12,6 @@
     <link rel="stylesheet" href="../assets/css/backend-plugin.min.css?v=1">
     <link rel="stylesheet" href="../assets/css/backende209.css?v=1.0.0">
     <link rel="stylesheet" href="../assets/vendor/remixicon/fonts/remixicon.css">
-    <link rel="stylesheet" href="../assets/vendor/remixicon/fonts/remixicon.css">
 
 </head>
 
