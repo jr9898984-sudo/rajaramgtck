@@ -12,33 +12,34 @@
     <link rel="stylesheet" href="../assets/css/backend-plugin.min.css?v=1">
     <link rel="stylesheet" href="../assets/css/backende209.css?v=1.0.0">
     <link rel="stylesheet" href="../assets/vendor/remixicon/fonts/remixicon.css">
+    <link rel="stylesheet" href="../assets/vendor/remixicon/fonts/remixicon.css">
 
 </head>
 
 <body>
 
-         @extends('admin-top-view') 
-        
+         @extends('admin-top-view')
+
             @if (session('success'))
                 <div class="alert alert-success">
                     {{ session('success') }}
                 </div>
             @endif
             @extends($page)
-       
 
-     
+
+
 <!-- End Footer -->
 
     <!-- Backend Bundle JavaScript -->
     <script src="../assets/js/backend-bundle.min.js"></script>
-    
+
     <!-- Chart Custom JavaScript -->
     <script src="../assets/js/customizer.js" defer></script>
-    
+
     <!-- Chart Custom JavaScript -->
     <script src="../assets/js/chart-custom.js" defer></script>
-    
+
     <!--PDF-->
     <script src="../assets/vendor/doc-viewer/include/pdf/pdf.js"></script>
     <!--Docs-->
@@ -61,6 +62,6 @@
     <script src="../assets/js/app.js" defer></script>
     <script src="../assets/js/doc-viewer.js" defer></script>
      <!-- Modal -->
-   
+
   </body>
 </html>
