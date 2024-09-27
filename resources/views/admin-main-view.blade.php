@@ -13,6 +13,7 @@
 
     <link rel="stylesheet" href="../assets/css/backend-plugin.min.css?v=1">
     <link rel="stylesheet" href="../assets/css/backende209.css?v=1.0.0">
+    <link rel="stylesheet" href="../assets/vendor/remixicon/fonts/remixicon.css">
 
 </head>
 
@@ -20,9 +21,9 @@
 
     <div class="wrapper">
 
-        @extends('admin-top-view')
+        <!-- @extends('admin-top-view') -->
 
-        <div class="content-page">
+        <div class="content-page"> 
             @if (session('success'))
                 <div class="alert alert-success">
                     {{ session('success') }}

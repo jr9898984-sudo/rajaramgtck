@@ -9,16 +9,23 @@
                             <h4 class="card-title"> Add New Company</h4>
                         </div>
                     </div>
+
+
+                    
                     <div class="card-body">
                         <div class="new-user-info">
                             <form action="{{'/company'}}" method="post">
                                 <div class="row">
-                                    <input type="hidden" name="_token" value="{{csrf_token()}}">
-                                    <div class="form-group col-md-6">
+                                <input type="hidden" name="_token" value="{{csrf_token()}}">
+                                    <div class="form-group col-md-6 position-relative">
                                         <label for="entity_name">Company Name:</label>
-                                        <input type="text" class="form-control" id="company" name="company" placeholder="Company Name">
+                                        <input type="text" class="form-control" id="company_name" name="company" placeholder="Company Name">
                                     </div>
-
+                                    <div class="form-group col-md-6 position-relative">
+                                        <label for="entity_name">Company Address:</label>
+                                        <input type="text" class="form-control" id="company_address" name="company" placeholder="Company Address">
+                                    </div>
+                                        
                                 </div>
                                 <button type="submit" class="btn btn-primary">Submit</button>
                             </form>
