@@ -39,25 +39,7 @@
                                         <th scope="col" style="text-align: center";>View</th>
                                     </tr>
                                 </thead>
-                                <tbody>
-                                 <tr>
-                                 <td>1</td>
-                              <td>Sample Company</td>
-                              <td>Location</td>
-                              <td>
-                             <div class="d-flex justify-content-around">
-          
-                             <button class="btn btn-primary btn-sm" > <i class="ri-eye-line"></i> 
-                            </button>
-
-          
-                           <button class="btn btn-secondary btn-sm">
-                           <i class="ri-pencil-line"></i></button>
-                            </div>
-                            </td>
-                             </tr>
-                            </tbody>
-     
+                               
      
 
                                     <tr>
@@ -69,6 +51,17 @@
                                                     title="view" href="#"></a>
                                             </div>
                                         </td>
+                                        <td>
+                             <div class="d-flex justify-content-around">
+          
+                             <button class="btn btn-primary btn-sm" > <i class="ri-eye-line"></i> 
+                            </button>
+
+          
+                           <button class="btn btn-secondary btn-sm">
+                           <i class="ri-pencil-line"></i></button>
+                            </div>
+                            </td>
                                     </tr>
                                     <tr>
                                         <td>2</td>
@@ -79,6 +72,17 @@
                                                     title="view" href="#"></a>
                                             </div>
                                         </td>
+                                        <td>
+                             <div class="d-flex justify-content-around">
+          
+                             <button class="btn btn-primary btn-sm" > <i class="ri-eye-line"></i> 
+                            </button>
+
+          
+                           <button class="btn btn-secondary btn-sm">
+                           <i class="ri-pencil-line"></i></button>
+                            </div>
+                            </td>
                                     </tr>
                                     <tr>
                                         <td>3</td>
@@ -89,6 +93,17 @@
                                                     title="view" href="#"></a>
                                             </div>
                                         </td>
+                                        <td>
+                             <div class="d-flex justify-content-around">
+          
+                             <button class="btn btn-primary btn-sm" > <i class="ri-eye-line"></i> 
+                            </button>
+
+          
+                           <button class="btn btn-secondary btn-sm">
+                           <i class="ri-pencil-line"></i></button>
+                            </div>
+                            </td>
                                     </tr>
                                 </tbody>
                             </table>
