@@ -28,6 +28,13 @@ Route::get('/contact', function () {
 Route::get('/calender', function () {
     return view('website_view/header');
 });
+Route::get('/branch_name', function () {
+    return view('branch.branch_name');
+});
+Route::get('/Entity_name', function () {
+    return view('entity.entity_name');
+});
+
 
 
 Route::view('/admin', 'frontend.home')->name('home');
