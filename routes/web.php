@@ -33,9 +33,11 @@ Route::get('/branch_name', function () {
     return view('branch.branch_name');
 });
 
+
 Route::get('/Entity_name', function () {
     return view('entity.entity_name');
 });
+
 
 Route::view('/update-entity','edit_entity');
 

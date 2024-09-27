@@ -13,7 +13,12 @@ class CompanyController extends Controller
     public function index(){
 
         $data['page']="company.companies_list";
-        
+        $data['companies'] = [
+            ['id' => 1, 'name' => 'GreenTick HR Solutions'],
+            ['id' => 2, 'name' => 'GreenTick HR Solutions Private Limited'],
+            ['id' => 3, 'name' => 'GTick Compliance Solutions Private Limited'],
+        ];
+        // $data['company_name']=["GreenTick HR Solutions","GreenTick HR Solutions Private Limited","GTick Compliance Solutions Private Limited"];
         return view('admin-main-view')->with($data);
     }
 

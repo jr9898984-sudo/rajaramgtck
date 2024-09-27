@@ -46,56 +46,27 @@
                                                 </tr>
                                             </thead>
                                             <tr>
-                                                <td>1</td>
-                                                <td>GreenTick HR Solutions</td>
+                                               
+                                            @foreach($companies as $company)
+                                                <tr>
+                                                    <td>{{ $company['id'] }}</td>
+                                                    <td>{{ $company['name'] }}</td>
+                                                    <td>
+                                                        <div class="d-flex justify-content-around">
+                                                            <button class="btn btn-primary btn-sm">
+                                                                <i class="ri-eye-line"></i>
+                                                            </button>
+                                                            <button class="btn btn-secondary btn-sm">
+                                                                <a href="update-entity"><i class="ri-pencil-line"></i></a>
+                                                            </button>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                                @endforeach
                                                 
-                                                <td>
-                                                    <div class="d-flex justify-content-around">
-
-                                                        <button class="btn btn-primary btn-sm"> <i
-                                                                class="ri-eye-line"></i>
-                                                        </button>
-
-
-                                                        <button class="btn btn-secondary btn-sm">
-                                                            <i class="ri-pencil-line"></i></button>
-                                                    </div>
-                                                </td>
                                             </tr>
-                                            <tr>
-                                                <td>2</td>
-                                                <td>GreenTick HR Solutions Private Limited</td>
-
-                                                <td>
-                                                    <div class="d-flex justify-content-around">
-
-                                                        <button class="btn btn-primary btn-sm"> <i
-                                                                class="ri-eye-line"></i>
-                                                        </button>
-
-
-                                                        <button class="btn btn-secondary btn-sm">
-                                                            <i class="ri-pencil-line"></i></button>
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <td>3</td>
-                                                <td>GTick Compliance Solutions Private Limited</td>
-
-                                                <td>
-                                                    <div class="d-flex justify-content-around">
-
-                                                        <button class="btn btn-primary btn-sm"> <i
-                                                                class="ri-eye-line"></i>
-                                                        </button>
-
-
-                                                        <button class="btn btn-secondary btn-sm">
-                                                            <i class="ri-pencil-line"></i></button>
-                                                    </div>
-                                                </td>
-                                            </tr>
+                                           
+                                           
 
 
                                             </tbody>
