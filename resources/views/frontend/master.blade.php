@@ -61,7 +61,7 @@
                                             <input class="floating-input form-control" name="password" type="password" placeholder=" " required>
                                             <label>Password</label>
                                         </div>
-                                    </div> 
+                                    </div>  
                                 </div>
                                 <button type="submit" class="btn btn-primary">Sign In</button>
                             </form>
