@@ -26,7 +26,7 @@
             @endif
             @extends($page)
         </div>
-        
+          
     </div>
     <!-- Wrapper End-->
     <!-- Backend Bundle JavaScript -->
