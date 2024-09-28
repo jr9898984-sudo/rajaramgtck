@@ -45,6 +45,7 @@ Route::get('/add_Entity', function () {
 
 
 
+
 Route::get('/AddCompany', function () {
     return view('company.companies_name');
 });
@@ -65,6 +66,7 @@ Route::middleware([LoginAuth::class])->group(function(){
     Route::get('/dashboard', action: [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/companies_list', [ViewCompany::class,'index'])->name('companies_list');
     Route::view('/companies_add', 'companies_add')->name('companies_add');
+    Route::view('/companies_add', 'companies_add')->name('companies_add');
     Route::resources([
         'company' => CompanyController::class,
         'posts' => CompanyController::class,
@@ -74,7 +76,10 @@ Route::middleware([LoginAuth::class])->group(function(){
     Route::resources([
         'company-entity'=>Entity_controller::class
     ]);
-
+    
+    Route::get('/add_Employees', function () {
+        return view('employees.add_employees');
+    });
 
     // Route::post('/company/store',[CompanyController::class, 'store'])->name ('createCompany');
 
