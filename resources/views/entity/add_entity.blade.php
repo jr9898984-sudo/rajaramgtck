@@ -1,39 +1,4 @@
-<!doctype html>
-<html lang="en">
-
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <title>{{ env('APP_NAME') }}</title>
-
-    <!-- Favicon -->
-    <link rel="shortcut icon" href="/assets/img/logo.ico" />
-
-    <!-- Stylesheets -->
-    <link rel="stylesheet" href="../assets/css/backend-plugin.min.css?v=1">
-    <link rel="stylesheet" href="../assets/css/backende209.css?v=1.0.0">
-
-    <style>
-        /* Style for the red star */
-        .required::after {
-            content: "*";
-            color: red;
-            margin-left: 4px;
-        }
-    </style>
-</head>
-
-<body>
-    <div class="wrapper">
-        <!-- Include the top view -->
-        @extends('admin-top-view')
-        @if(session('success'))
-            <div class="alert alert-success">
-                {{ session('success') }}
-            </div>
-        @endif
-
-        <div class="content-page">
+<div class="content-page">
             <div class="container-fluid">
                 <div class="row">
                     <div class="col-sm-12">
@@ -46,7 +11,7 @@
 
                             <div class="card-body">
                                 <div class="new-user-info">
-                                    <form action="{{route('company-entity.store')}}" method="post">
+                                    <form action="{{'/company-entity'}}" method="post">
                                         <!-- CSRF Token -->
                                         <input type="hidden" name="_token" value="{{ csrf_token() }}">
 
@@ -54,11 +19,11 @@
                                             <!-- Company List -->
                                             <div class="form-group col-md-4">
                                                 <label class="required" for="selectcountry">Company List:</label>
-                                                <select class="form-control" id="selectcountry" name="company_id" required>
+                                                <select class="form-control" id="company_id" name="company_id" required>
                                                     <option value="">Select company</option>
-                                                    <option value="1">company1</option>
-                                                    <option value="2">company2</option>
-                                                    <option value="3">company3</option>
+                                                    @foreach ($companies as $company)
+                                                    <option value="{{ $company->company_id}}">{{$company->company_name}}</option>
+                                                    @endforeach
                                                 </select>
                                             </div>
 
@@ -217,10 +182,3 @@
                 </div>
             </div>
         </div>
-
-        <!-- Include the footer view -->
-        @extends('admin-footer-view')
-    </div>
-</body>
-
-</html>

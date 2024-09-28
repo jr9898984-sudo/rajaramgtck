@@ -72,10 +72,11 @@ Route::middleware([LoginAuth::class])->group(function(){
 
 
     Route::resources([
-        'company-entity'=>Entity_controller::class
+        'company-entity'=>Entity_controller::class,
+        'posts'=>Entity_controller::class
     ]);
 
- 
+
 
     Route::get('/add_Entity', function () {
         return view('entity.add_entity');

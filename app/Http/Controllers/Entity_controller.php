@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\CompanyEntity; // Import the model
+use App\Models\CompanyModel;
 use Illuminate\Http\Request;
 
 class Entity_controller extends Controller
@@ -16,12 +17,18 @@ class Entity_controller extends Controller
     function create()
     {
         $data['page'] = "entity.add_entity";
+        $data['companies'] = CompanyModel::all()->where('status',1);
         return view('admin-main-view')->with($data);
     }
 
     public function store(Request $request)
     {
         // Validate the input data
+
+        $entityCount=CompanyEntity::all()->where('company_id',$request->company_id)->count();
+        $prefix=CompanyModel::find($request->company_id,'prefix');
+
+
         $request->validate([
             'company_id' => 'required',
             'entity_name' => 'required',
@@ -47,11 +54,13 @@ class Entity_controller extends Controller
             'nature_of_work' => 'nullable',
             'director_name' => 'nullable',
         ]);
-    
+
         // Create and save the entity
         $entity = new CompanyEntity(); // Use the correct model
-        
+
         // Fill the entity fields with the validated request data
+        $entity->company_entity_id=$prefix->prefix.($entityCount+1);
+
         $entity->company_id = $request->company_id;
         $entity->entity_name = $request->entity_name;
         $entity->registered_office_address = $request->registered_office_address;
@@ -78,14 +87,14 @@ class Entity_controller extends Controller
 
         // Save the entity to the database
         $entity->save();
-    
+
         // Flash success message
         session()->flash('success', 'Entity added successfully!');
-    
+
         // Redirect back to the form
-        return redirect()->route('add-Entity.create'); 
+        return redirect()->route('add-Entity.create');
     }
-    
+
     public function addEntity()
     {
         $data['page'] = "entity.entity_name";
