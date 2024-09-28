@@ -38,13 +38,28 @@
                         <div class="card-body">
                             <div class="new-user-info">
                                 <form action="" method="post">
+
+
+                                    
                                     <div class="row">
                                         <input type="hidden" name="_token" value="{{csrf_token()}}">
+                                        <div class="form-group col-md-6">
+                                        <label for="Company list">Company List:</label>
+                                        <select class="form-control" id="selectcountry">
+                                       <option>Select company</option>
+                                       <option>company1</option>
+                                       <option>company1</option>
+                                       <option>company1</option>
+                                       <option>company1</option>
+                                      
+                                    </select>
+                                        </div>
+                                        
                                         <div class="form-group col-md-6">
                                         <label for="entity_name">Entity Name:</label>
                                         <input type="text" class="form-control" id="entity_name"
                                             placeholder="Entity Name">
-                                    </div>
+                                        </div>
                                     <div class="form-group col-md-6">
                                         <label for="reg_office">Registered Office Address:</label>
                                         <input type="text" class="form-control" id="reg_office"
