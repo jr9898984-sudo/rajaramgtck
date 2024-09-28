@@ -53,7 +53,23 @@ Route::get('/companylist', function () {
 });
 
 
-Route::view('/update-entity','edit_entity');
+Route::get('/update-entity', function () {
+
+    $data['page']="edit_entity";
+    return view('admin-main-view')->with($data);
+
+    return view('edit_entity');
+});
+
+Route::get('/view-entity', function () {
+
+    $data['page']="company.view_entity";
+    return view('admin-main-view')->with($data);
+
+    return view('company.view_entity');
+});
+
+
 
 Route::get('/admin-login', [LoginController::class,'index'])->name('admin-login');
 Route::post('/login', [LoginController::class, 'authenticate'])->name('login');
@@ -75,7 +91,7 @@ Route::middleware([LoginAuth::class])->group(function(){
         'company-entity'=>Entity_controller::class
     ]);
 
-
+    
     // Route::post('/company/store',[CompanyController::class, 'store'])->name ('createCompany');
 
 });

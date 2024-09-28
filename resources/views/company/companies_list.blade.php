@@ -41,6 +41,8 @@
                                                 <tr>
                                                     <th scope="col">S.No</th>
                                                     <th scope="col">Company Name</th>
+                                                    <th scope="col">registered Address</th>
+                                                    <th scope="col">registered Date</th>
                                                     <th scope="col">View</th>
 
                                                 </tr>
@@ -51,14 +53,16 @@
                                                 <tr>
                                                     <td>{{ $i++ }}</td>
                                                     <td>{{ $company['company_name'] }}</td>
+                                                    <td>{{$company['registered Address']}}</td>
+                                                    <td>{{$company['registered Date']}}</td>
                                                     <td>
                                                         <div class="d-flex justify-content-around">
                                                             <a class="btn btn-primary btn-sm" href="{{'company-entity'}}">
-                                                                <i class="ri-eye-line"></i>
+                                                                <i class="ri-eye-line"></i>ViewEntity
                                                             </a>
                                                             <button class="btn btn-secondary btn-sm">
                                                                 <a href="update-entity" href="{{'company'}}"><i class="ri-pencil-line"></i></a>
-                                                            </button>
+                                                                EditCompany </button>
                                                         </div>
                                                     </td>
                                                 </tr>
