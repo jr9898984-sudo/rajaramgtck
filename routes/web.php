@@ -75,6 +75,12 @@ Route::middleware([LoginAuth::class])->group(function(){
         'company-entity'=>Entity_controller::class
     ]);
 
+ 
+
+    Route::get('/add_Entity', function () {
+        return view('entity.add_entity');
+    });
+        Route::post('/add-entity', [Entity_controller::class, 'store'])->name('entities.store');
 
     // Route::post('/company/store',[CompanyController::class, 'store'])->name ('createCompany');
 
