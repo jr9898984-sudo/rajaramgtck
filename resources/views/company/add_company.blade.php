@@ -14,15 +14,29 @@
                                 <form action="{{'/company'}}" method="post">
                                     <div class="row">
                                         <input type="hidden" name="_token" value="{{csrf_token()}}">
-                                        <div class="form-group col-md-6 position-relative">
-                                            <label for="entity_name">Company Name:</label>
-                                            <input type="text" class="form-control" id="company" name="company"
-                                                placeholder="Company Name">
+                                        <div class="col-md-12">
+                                            <div class="row">
+                                            <div class="col-md-3"></div>
+                                            <div class="col-md-6">
+                                                <div class="form-group col-md-12 position-relative">
+                                                    <label for="entity_name">Company Name:</label>
+                                                    <input type="text" class="form-control" id="company" name="company"
+                                                        placeholder="Company Name">
+                                                </div>
+                                                <div class="form-group col-md-12 position-relative">
+                                                    <label for="entity_name">Company registered Address:</label>
+                                                    <input type="text" class="form-control" id="company_address"
+                                                        name="company_address" placeholder="Company Address">
+                                                </div>
+                                                <div class="col-md-12 text-center"><button type="submit" class="btn btn-primary">Submit</button></div>
+                                            </div>
+                                            <div class="col-md-3"></div>
+                                            </div>
                                         </div>
 
 
                                     </div>
-                                    <button type="submit" class="btn btn-primary">Submit</button>
+
                                 </form>
                             </div>
                         </div>

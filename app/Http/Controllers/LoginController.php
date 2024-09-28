@@ -11,6 +11,19 @@ class LoginController extends Controller
 {
 
 
+
+    public function index(){
+        if(!Auth::guest())
+        {
+            return redirect()->intended('dashboard');
+        }
+
+       // $data['page']="dashboard";
+        return view('frontend.master');
+
+    }
+
+
     public function authenticate(Request $request)
     {
         // Validate the request

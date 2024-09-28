@@ -18,7 +18,7 @@ class LoginAuth
     {
         if(Auth::guest())
         {
-            return redirect()->intended('/admin');
+            return redirect()->intended('/admin-login');
         }
         return $next($request);
     }

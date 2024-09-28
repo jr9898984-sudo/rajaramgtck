@@ -54,7 +54,7 @@ Route::get('/companylist', function () {
 
 Route::view('/update-entity','edit_entity');
 
-Route::view('/admin', 'frontend.home')->name('home');
+Route::get('/admin-login', [LoginController::class,'index'])->name('admin-login');
 Route::post('/login', [LoginController::class, 'authenticate'])->name('login');
 
 Route::post('/sendDeatils',[FormController::class,'index']);
