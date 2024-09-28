@@ -13,15 +13,16 @@ class CompanyController extends Controller
     public function index(){
 
         $data['page']="company.companies_list";
+        $data['companies'] = CompanyModel::all()->where('status',1);
         
         return view('admin-main-view')->with($data);
     }
 
     public function addCompany()
     {
-        echo 'sss';
+
         $data['page']="company.add_company";
-        
+
         return view('admin-main-view')->with($data);
     }
 
@@ -40,7 +41,9 @@ class CompanyController extends Controller
     public function store(Request $request)
     {
         CompanyModel::createOrFirst([
-            'company_name' =>  $request->post('company'), # declared as fillable on Product model
+            'company_name' =>  $request->post('company'),
+            'company_registered_date'=>$request->post('company_registered_date'),
+            'company_address'=>$request->post('company_address'),
             'created_at' => now(),
             'updated_at'=>now()
         ]);

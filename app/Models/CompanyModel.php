@@ -11,7 +11,7 @@ class CompanyModel extends Model
     protected $table = 'company';
 
     protected $fillable = [
-        'company_name'
+        'company_name','company_address','company_registered_date'
     ];
 
 

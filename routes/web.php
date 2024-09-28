@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Entity_controller;
 use App\Http\Controllers\FormController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\ViewCompany;
@@ -41,9 +42,8 @@ Route::get('/add_Entity', function () {
     return view('entity.add_entity');
 });
 
-Route::get('/Entity_list', function () {
-    return view('entity.entity_list');
-});
+
+
 
 Route::get('/AddCompany', function () {
     return view('company.companies_name');
@@ -51,6 +51,7 @@ Route::get('/AddCompany', function () {
 Route::get('/companylist', function () {
     return view('company.companies_list');
 });
+
 
 Route::view('/update-entity','edit_entity');
 
@@ -67,6 +68,11 @@ Route::middleware([LoginAuth::class])->group(function(){
     Route::resources([
         'company' => CompanyController::class,
         'posts' => CompanyController::class,
+    ]);
+
+
+    Route::resources([
+        'company-entity'=>Entity_controller::class
     ]);
 
 

@@ -24,7 +24,7 @@
                                 </div>
                                 <div class="col-sm-6 col-md-6">
                                     <div class="user-list-files d-flex">
-                                        <a class="bg-primary" href="{{'/company/create'}}">
+                                        <a class="bg-primary" href="{{'/company-entity/create'}}">
                                             Add Entity
                                             </a>
 
@@ -48,7 +48,7 @@
                                             <tr>
                                                 <td>1</td>
                                                 <td>GreenTick HR Solutions</td>
-                                                
+
                                                 <td>
                                                     <div class="d-flex justify-content-around">
                                                     <button class="btn btn-primary btn-sm"> <i
@@ -60,8 +60,8 @@
                                                     </div>
                                                 </td>
                                             </tr>
-                                           
-                                               
+
+
 
 
                                             </tbody>

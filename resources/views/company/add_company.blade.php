@@ -28,7 +28,12 @@
                                                     <input type="text" class="form-control" id="company_address"
                                                         name="company_address" placeholder="Company Address">
                                                 </div>
-                                                <div class="col-md-12 text-center"><button type="submit" class="btn btn-primary">Submit</button></div>
+                                                <div class="form-group col-md-12 position-relative">
+                                                    <label for="entity_name">Company registered Date:</label>
+                                                    <input type="date" class="form-control" id="company_registered_date"
+                                                        name="company_registered_date" placeholder="01-01-1990">
+                                                </div>
+                                                <div class="col-md-12 text-center"><button type="submit" class="btn btn-primary">Submit</button><button type="button" onclick="window.history.go(-1); return false;" class="btn btn-primary">Cancel</button></div>
                                             </div>
                                             <div class="col-md-3"></div>
                                             </div>
