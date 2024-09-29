@@ -14,16 +14,18 @@
     <link rel="stylesheet" href="../assets/css/backend-plugin.min.css?v=1">
     <link rel="stylesheet" href="../assets/css/backende209.css?v=1.0.0">
     <script>
-    const div1 = document.getElementById("contract");
-    const selectdiv = document.getElementById("check");
-
-    selectdiv.addEventListener("change", function(event) {
-        if (event.target.value == "1" || event.target.value == "2" || event.target.value == "3") {
-            div1.style.visibility = "hidden";
-        } else if (event.target.value == "4") {
-            div1.style.visibility = "visible";
+    
+    function changeStatus(){
+        var status=document.getElementById("selectid");
+        if(status.value=="4"){
+            document.getElementById("contract-group").style.visibility="visible";
+            document.getElementById("contract-group1").style.visibility="visible";
         }
-    });
+        else{
+            document.getElementById("contract-group").style.visibility="hidden";
+            document.getElementById("contract-group1").style.visibility="hidden";
+        }
+    }
 </script>
 
 </head>
@@ -117,7 +119,7 @@
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label for="employee_type">Employment Type:</label>
-                                        <select class="form-control" aria-label="Default select example" id="check">
+                                        <select class="form-control" aria-label="Default select example" onchange="changeStatus()" id="selectid">
                                             <option selected>--select--</option>
                                             <option value="1">Full Time</option>
                                             <option value="2">FTC</option>
@@ -146,7 +148,7 @@
                                         <input type="date" class="form-control" id="contract_start_date"
                                             placeholder="Contract Start Date">
                                     </div>
-                                    <div class="form-group col-md-4" id="contract-group">
+                                    <div class="form-group col-md-4" id="contract-group1">
                                         <label for="contract_end_date">Contract End Date:</label>
                                         <input type="date" class="form-control" id="contract_end_date"
                                             placeholder="Contract End Date">
