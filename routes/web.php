@@ -40,7 +40,7 @@ Route::get('/branch_list', function () {
 
 // Route::get('/add_Entity', function () {
 //     return view('entity.add_entity');
-// }); 
+// });
 
 
 
@@ -56,9 +56,15 @@ Route::get('/update-entity', function () {
 
     $data['page']="edit_entity";
     return view('admin-main-view')->with($data);
-
-    return view('edit_entity');
 });
+
+Route::get('/view-entity', function () {
+
+    $data['page']="company.view_entity";
+    return view('admin-main-view')->with($data);
+});
+
+
 
 Route::get('/admin-login', [LoginController::class,'index'])->name('admin-login');
 Route::post('/login', [LoginController::class, 'authenticate'])->name('login');
