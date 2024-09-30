@@ -101,4 +101,10 @@ class Entity_controller extends Controller
         $data['page'] = "entity.entity_name";
         return view('admin-main-view')->with($data);
     }
+    
+    public function getCompanyEntities($company_id)
+    {
+        $entities = CompanyEntity::where('company_id', $company_id)->get();
+        return response()->json($entities);
+    }
 }
