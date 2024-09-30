@@ -1,7 +1,7 @@
 
 <div class="wrapper">
     <div class="content-page">
-        <div class="container-fluid">
+        <div class="container-fluid">  
             <div class="row">
                 <div class="col-sm-12">
                     <div class="card">
@@ -10,9 +10,6 @@
                                 <h4 class="card-title">Update Entity</h4>
                             </div>
                         </div>
-
-
-
                         <div class="card-body">
                             <div class="new-user-info">
                                 <form action="{{'/company'}}" method="post">
