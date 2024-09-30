@@ -21,7 +21,7 @@
                                                 <div class="form-group col-md-12 position-relative">
                                                     <label for="entity_name">Company Name:</label>
                                                     <input type="text" class="form-control" id="company" name="company"
-                                                        placeholder="Company Name">
+                                                        placeholder="Company Name" value="{{ isset($companyData)?$companyData->company_name:''}}">
                                                 </div>
                                                 <div class="form-group col-md-12 position-relative">
                                                     <label for="entity_name">Company registered Address:</label>

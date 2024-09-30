@@ -18,13 +18,7 @@ class CompanyController extends Controller
         return view('admin-main-view')->with($data);
     }
 
-    public function addCompany()
-    {
 
-        $data['page']="company.add_company";
-
-        return view('admin-main-view')->with($data);
-    }
 
     /**
      * Show the form for creating a new resource.
@@ -56,7 +50,10 @@ class CompanyController extends Controller
      */
     public function show(string $id)
     {
-        //
+        $data['page']="company.add_company";
+        
+        $data['companyData']=CompanyModel::find($id);
+        return view('admin-main-view')->with($data);
     }
 
     /**
