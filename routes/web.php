@@ -69,6 +69,7 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::resources([
         'company' => CompanyController::class,
         'posts' => CompanyController::class,
+        'put'=>CompanyController::class
     ]);
 
 
@@ -81,7 +82,7 @@ Route::middleware([LoginAuth::class])->group(function () {
 
         $data['page'] = "employees.add_employees";
         return view('admin-main-view')->with($data);
-        
+
     });
     Route::get('/add-entity', [Entity_controller::class, 'create'])->name('add-entity');
 

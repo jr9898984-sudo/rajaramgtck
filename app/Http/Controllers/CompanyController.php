@@ -34,15 +34,25 @@ class CompanyController extends Controller
      */
     public function store(Request $request)
     {
-        CompanyModel::createOrFirst([
-            'company_name' =>  $request->post('company'),
+        if($request->post(key: 'company_id')==0)
+        {
+            CompanyModel::createOrFirst([
+                'company_name' =>  $request->post('company'),
+                'company_registered_date'=>$request->post('company_registered_date'),
+                'company_address'=>$request->post('company_address'),
+                'prefix'=>$request->post('companyshortform'),
+                'created_at' => now(),
+                'updated_at'=>now()
+            ]);
+        }else{
+            CompanyModel::where('company_id',$request->post(key: 'company_id'))->update(['company_name' =>  $request->post('company'),
             'company_registered_date'=>$request->post('company_registered_date'),
             'company_address'=>$request->post('company_address'),
             'prefix'=>$request->post('companyshortform'),
-            'created_at' => now(),
-            'updated_at'=>now()
-        ]);
-       return redirect('/company/create')->with('success', 'Item successfully created!');
+            'updated_at'=>now()]);
+        }
+
+       return redirect('/company')->with('success', 'Item successfully created!');
     }
 
     /**
@@ -51,7 +61,7 @@ class CompanyController extends Controller
     public function show(string $id)
     {
         $data['page']="company.add_company";
-        
+        $data['edit']=1;
         $data['companyData']=CompanyModel::find($id);
         return view('admin-main-view')->with($data);
     }
@@ -69,7 +79,11 @@ class CompanyController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        //
+        CompanyModel::where('company_id',$id)->update(['company_name' =>  $request->post('company'),
+            'company_registered_date'=>$request->post('company_registered_date'),
+            'company_address'=>$request->post('company_address'),
+            'prefix'=>$request->post('companyshortform'),
+            'updated_at'=>now()]);
     }
 
     /**

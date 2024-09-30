@@ -6,18 +6,20 @@
                     <div class="card">
                         <div class="card-header d-flex justify-content-between">
                             <div class="header-title">
-                                <h4 class="card-title"> Add New Company</h4>
+                                <h4 class="card-title"> {{isset($edit)?"Edit Company":"Add New Company"}}</h4>
                             </div>
                         </div>
                         <div class="card-body">
                             <div class="new-user-info">
-                                <form action="{{'/company'}}" method="post">
+                                <form action="{{'/company'}}" method="{{'post'}}">
                                     <div class="row">
                                         <input type="hidden" name="_token" value="{{csrf_token()}}">
                                         <div class="col-md-12">
                                             <div class="row">
                                             <div class="col-md-3"></div>
                                             <div class="col-md-6">
+                                            <input type="hidden" class="form-control" id="company_id" name="company_id"
+                                            placeholder="Company Name" value="{{ isset($companyData)?$companyData->company_id:'0'}}">
                                                 <div class="form-group col-md-12 position-relative">
                                                     <label for="entity_name">Company Name:</label>
                                                     <input type="text" class="form-control" id="company" name="company"
