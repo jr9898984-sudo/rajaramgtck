@@ -14,7 +14,7 @@ class CompanyController extends Controller
 
         $data['page']="company.companies_list";
         $data['companies'] = CompanyModel::all()->where('status',1);
-        
+
         return view('admin-main-view')->with($data);
     }
 
@@ -44,6 +44,7 @@ class CompanyController extends Controller
             'company_name' =>  $request->post('company'),
             'company_registered_date'=>$request->post('company_registered_date'),
             'company_address'=>$request->post('company_address'),
+            'prefix'=>$request->post('companyshortform'),
             'created_at' => now(),
             'updated_at'=>now()
         ]);
