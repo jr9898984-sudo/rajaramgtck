@@ -7,7 +7,7 @@
                                 <div class="header-title">
                                     <h4 class="card-title text-white">Add Entity</h4>
                                 </div>
-                            </div>
+                            </div>  
 
                             <div class="card-body bg-primary">
                                 <div class="new-user-info">

@@ -40,7 +40,7 @@ Route::get('/branch_list', function () {
 
 // Route::get('/add_Entity', function () {
 //     return view('entity.add_entity');
-// });
+// }); 
 
 
 

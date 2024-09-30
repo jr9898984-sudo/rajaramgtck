@@ -53,7 +53,7 @@ class Entity_controller extends Controller
             'number_of_contractors' => 'nullable|integer',
             'number_of_contract_employees' => 'nullable|integer',
             'nature_of_work' => 'nullable',
-            'director_name' => 'nullable',
+            'director_name' => 'nullable',  
         ]);
 
         // Create and save the entity
