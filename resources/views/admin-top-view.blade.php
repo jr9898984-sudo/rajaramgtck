@@ -32,9 +32,9 @@
                               <i class="las la-angle-right iq-arrow-right arrow-active"></i>
                               <i class="las la-angle-down iq-arrow-right arrow-hover"></i>
                           </a>
-                          <ul id="mydrive" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle" style="">
+                          <ul id="mydrive" class="iq-submenu collapse @if (Request::is('company')||Request::is('company-entity')||Request::is('add-entity')){{'show'}}@endif" data-parent="#iq-sidebar-toggle" style="">
 
-                                <li class=" ">
+                                <li class="@if (Request::is('company')){{'active'}}@endif">
                                          <a href="{{'/company'}}" class="">
                                             <i class="lab la-blogger-b"></i><span>Companies List</span>
                                           </a>
