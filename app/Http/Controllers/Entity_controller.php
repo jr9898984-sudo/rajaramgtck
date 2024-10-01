@@ -8,7 +8,7 @@ use Illuminate\Http\Request;
 
 class Entity_controller extends Controller
 {
-    function index()
+    function index() 
     {
         $data['page'] = "entity.entity_list";
         $data['companies'] = CompanyModel::all()->where('status',1);

@@ -11,7 +11,7 @@ use App\Http\Controllers\LoginController;
 use App\Http\Controllers\ViewCompany;
 use App\Http\Middleware\LoginAuth;
 use Illuminate\Support\Facades\Route;
-
+ 
 Route::get('/', function () {
     return view('website_view/header');
 });

@@ -11,7 +11,7 @@
                             </div>
                         </div>
                         <div class="card-body">
-                            <div class="row justify-content-between">
+                            <div class="row justify-content-between"> 
                                 <div class="col-sm-6 col-md-6">
                                     <div id="user_list_datatable_info" class="dataTables_filter">
                                         <form class="mr-3 position-relative">

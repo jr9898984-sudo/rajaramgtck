@@ -24,7 +24,7 @@
 
                         <li class="active">
                           <a href="#mydrive" class="collapsed" data-toggle="collapse" aria-expanded="false">
-                              <i class="las la-hdd"></i><span>Comapny</span>
+                              <i class="las la-hdd"></i><span>Company</span>
                               <i class="las la-angle-right iq-arrow-right arrow-active"></i>
                               <i class="las la-angle-down iq-arrow-right arrow-hover"></i>
                           </a>
