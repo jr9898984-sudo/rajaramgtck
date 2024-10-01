@@ -19,11 +19,7 @@
 
         @extends('admin-top-view')
 
-            @if (session('success'))
-                <div class="alert alert-success">
-                    {{ session('success') }}
-                </div>
-            @endif
+            
             @extends($page)
         </div>
 

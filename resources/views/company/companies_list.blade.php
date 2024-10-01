@@ -1,6 +1,12 @@
 <!-- Wrapper Start -->
 <div class="wrapper">
+
     <div class="content-page">
+    @if (session('success'))
+                <div class="alert alert-success">
+                    {{ session('success') }}
+                </div>
+            @endif
         <div class="container-fluid">
             <div class="row">
                 <div class="col-sm-12">
@@ -35,7 +41,7 @@
                                 <div class="row justify-content-between">
 
                                     <div class="table-responsive">
-                                        <table id="user-list-table" class="table table-striped table-bordered mt-4 "
+                                        <table id="user-list-table" class="table table-striped table-bordered mt-4"
                                             role="grid" aria-describedby="user-list-page-info">
                                             <thead>
                                                 <tr>
@@ -85,5 +91,6 @@
                 </div>
             </div>
         </div>
+    </div>
     </div>
 
