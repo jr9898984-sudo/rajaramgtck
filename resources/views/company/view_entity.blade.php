@@ -9,7 +9,7 @@
                 <div class="col-sm-12">
                     <div class="card">
                         <div class="card-header d-flex justify-content-between">
-                            <div class="header-title">
+                            <div class="header-title">  
                                 <h4 class="card-title">Entity List</h4>
                             </div>
                         </div>
@@ -42,7 +42,7 @@
                                             role="grid" aria-describedby="user-list-page-info">
                                             <thead>
                                                 <tr>
-                                                    <th scope="col">S.No</th>
+                                                    <th scope="col">S.No </th>
                                                     <th scope="col">Entity Name</th>
                                                     <th scope="col">Type of Entity</th>
                                                     <th scope="col">Entity Director Name</th>

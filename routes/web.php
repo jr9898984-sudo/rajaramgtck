@@ -62,6 +62,13 @@ Route::middleware([LoginAuth::class])->group(function () {
         return view('admin-main-view')->with($data);
     });
 
+   
+
+    Route::post('/check-data', [companyController::class, 'check'])->name('check.data');
+
+
+
+
     Route::get('/view-entity', function () {
 
         $data['page'] = "company.view_entity";
@@ -112,3 +119,6 @@ Route::middleware([LoginAuth::class])->group(function () {
     // Route::post('/company/store',[CompanyController::class, 'store'])->name ('createCompany');
 
 });
+
+
+

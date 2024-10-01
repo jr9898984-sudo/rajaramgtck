@@ -2,14 +2,14 @@
             <div class="container-fluid">
                 <div class="row">
                     <div class="col-sm-12">
-                        <div class="card bg-secondary">
+                        <div class="card">
                             <div class="card-header d-flex justify-content-between">
                                 <div class="header-title">
-                                    <h4 class="card-title text-white">Add Entity</h4>
+                                    <h4 class="card-title">Add Entity</h4>
                                 </div>
-                            </div>  
+                            </div>
 
-                            <div class="card-body bg-primary">
+                            <div class="card-body">
                                 <div class="new-user-info">
                                     <form action="{{'/company-entity'}}" method="post">
                                         <!-- CSRF Token -->
@@ -23,7 +23,7 @@
                                                     <option value="">Select company</option>
                                                     @foreach ($companies as $company)
                                                     <option value="{{ $company->company_id}}">{{$company->company_name}}</option>
-                                                    @endforeach 
+                                                    @endforeach
                                                 </select>
                                             </div>
 
@@ -63,7 +63,12 @@
                                                 <input type="text" class="form-control" id="branch_address" name="branch_address" placeholder="Branch Address" required>
                                             </div>
 
-                                           
+                                            <!-- Branch Password -->
+                                            <div class="form-group col-md-4">
+                                                <label for="branch_password">Branch Password:</label>
+                                                <input type="password" class="form-control" id="branch_password" name="branch_password" placeholder="Branch Password">
+                                            </div>
+
                                             <!-- Number of States -->
                                             <div class="form-group col-md-4">
                                                 <label class="required" for="number_of_states">Number of States:</label>
@@ -168,7 +173,7 @@
                                         </div>
 
                                         <!-- Submit Button -->
-                                        <button class="btn btn-secondary" type="submit">Submit</button>
+                                        <button class="btn btn-primary" type="submit">Submit</button>
                                     </form>
                                 </div>
                             </div>

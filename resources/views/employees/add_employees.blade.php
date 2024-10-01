@@ -25,7 +25,7 @@
                                                 <option selected>--select--</option>
                                                 @foreach ($company as $companies)
                                                     <option value="{{$companies->company_id}}">{{$companies->company_name}}</option>
-                                                @endforeach 
+                                                @endforeach
 
                                             </select>
                                         </div>
@@ -36,7 +36,7 @@
                                                 <option selected>--select--</option>
                                                 @foreach ($company as $entity)
                                                     <option value="{{$entity->entity_id}}">{{$entity->entity_name}}</option>
-                                                @endforeach 
+                                                @endforeach
 
                                             </select>
                                         </div>

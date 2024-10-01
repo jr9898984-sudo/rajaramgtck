@@ -58,11 +58,11 @@
                                                     <td>
                                                         <div class="d-flex justify-content-around">
                                                             <a class="btn btn-primary btn-sm" href="{{'company-entity'}}">
-                                                                <i class="ri-eye-line"></i>View Entity
+                                                                <i class="ri-eye-line"></i>ViewEntity
                                                             </a>
-
-                                                                <a class="btn btn-primary btn-sm" href="{{'company/'}}{{$company["company_id"]}}"><i class="ri-pencil-line"></i>Edit Company</a>
-
+                                                            <button class="btn btn-secondary btn-sm">
+                                                                <a href="update-entity" href="{{'company'}}"><i class="ri-pencil-line"></i></a>
+                                                                EditCompany </button>
                                                         </div>
                                                     </td>
                                                 </tr>
