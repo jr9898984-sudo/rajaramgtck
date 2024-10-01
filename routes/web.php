@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\employee_controller;
 use App\Http\Controllers\Entity_controller;
 use App\Http\Controllers\BranchController;
 use App\Http\Controllers\FormController;
@@ -78,6 +79,12 @@ Route::middleware([LoginAuth::class])->group(function () {
         'company-entity' => Entity_controller::class,
         'posts' => Entity_controller::class
     ]);
+    Route::resources([
+        'employees' => employee_controller::class,
+        'posts' => Employee_controller::class
+    ]);
+
+
 
     Route::get('/add_Employees', function () {
 
@@ -85,6 +92,9 @@ Route::middleware([LoginAuth::class])->group(function () {
         return view('admin-main-view')->with($data);
 
     });
+    
+    Route::get('/add_Employees', [employee_controller::class, 'create'])->name('add_Employees');
+
     Route::get('/add-entity', [Entity_controller::class, 'create'])->name('add-entity');
 
     Route::post('/add-entity', [Entity_controller::class, 'store'])->name('entities.store');

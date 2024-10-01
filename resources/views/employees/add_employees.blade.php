@@ -19,17 +19,24 @@
                                         <input type="hidden" name="_token" value="{{csrf_token()}}">
                                         <div class="form-group col-md-4">
                                             <label for="entity_name">Company Name:</label>
-                                            <input type="text" class="form-control" id="entity_name"
-                                                placeholder="Company Name">
+                                            <!-- <input type="text" class="form-control" id="entity_name"
+                                                placeholder="Company Name"> -->
+                                                <select class="form-control" aria-label="Default select example">
+                                                <option selected>--select--</option>
+                                                @foreach ($company as $companies)
+                                                    <option value="{{$companies->company_id}}">{{$companies->company_name}}</option>
+                                                @endforeach 
+
+                                            </select>
                                         </div>
                                         <div class="form-group col-md-4">
                                             <label for="employee_type">Entity Name:</label>
 
                                             <select class="form-control" aria-label="Default select example">
                                                 <option selected>--select--</option>
-                                                <option value="1">GTick HR Solutions Private Limited</option>
-                                                <option value="2">GTick HR Solutions Private Limited</option>
-                                                <option value="3">GTick HR Solutions Private Limited</option>
+                                                @foreach ($company as $entity)
+                                                    <option value="{{$entity->entity_id}}">{{$entity->entity_name}}</option>
+                                                @endforeach 
 
                                             </select>
                                         </div>
