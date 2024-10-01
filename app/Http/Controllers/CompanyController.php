@@ -33,28 +33,46 @@ class CompanyController extends Controller
      * Store a newly created resource in storage.
      */
     public function store(Request $request)
-    {
-        if($request->post(key: 'company_id')==0)
-        {
-            CompanyModel::createOrFirst([
-                'company_name' =>  $request->post('company'),
-                'company_registered_date'=>$request->post('company_registered_date'),
-                'company_address'=>$request->post('company_address'),
-                'prefix'=>$request->post('companyshortform'),
+{
+    // Validate the incoming request data
+    $request->validate([
+        'company' => 'required|string|max:255',
+        'company_registered_date' => 'required|date',
+        'company_address' => 'required|string|max:255',
+        'companyshortform' => 'required|string|max:10',
+    ]);
+
+    // Check if the company already exists by name
+    $companyExists = CompanyModel::where('company_name', $request->post('company'))->first();
+
+    if ($request->post('company_id') == 0) {
+        // If company doesn't exist, create a new company
+        if (!$companyExists) {
+            CompanyModel::create([
+                'company_name' => $request->post('company'),
+                'company_registered_date' => $request->post('company_registered_date'),
+                'company_address' => $request->post('company_address'),
+                'prefix' => $request->post('companyshortform'),
                 'created_at' => now(),
-                'updated_at'=>now()
+                'updated_at' => now(),
             ]);
-        }else{
-            CompanyModel::where('company_id',$request->post(key: 'company_id'))->update(['company_name' =>  $request->post('company'),
-            'company_registered_date'=>$request->post('company_registered_date'),
-            'company_address'=>$request->post('company_address'),
-            'prefix'=>$request->post('companyshortform'),
-            'updated_at'=>now()]);
+            return redirect('/company')->with('success', 'Company successfully created!');
+        } else {
+            return redirect('/company')->with('error', 'Company already exists!');
         }
-
-       return redirect('/company')->with('success', 'Item successfully created!');
+    } else {
+        // If company ID is not 0, update the existing company
+        CompanyModel::where('company_id', $request->post('company_id'))->update([
+            'company_name' => $request->post('company'),
+            'company_registered_date' => $request->post('company_registered_date'),
+            'company_address' => $request->post('company_address'),
+            'prefix' => $request->post('companyshortform'),
+            'updated_at' => now(),
+        ]);
+        return redirect('/company')->with('success', 'Company information successfully updated!');
     }
-
+}
+    
     /**
      * Display the specified resource.
      */
@@ -84,6 +102,22 @@ class CompanyController extends Controller
             'company_address'=>$request->post('company_address'),
             'prefix'=>$request->post('companyshortform'),
             'updated_at'=>now()]);
+    }
+    
+    public function checkShortcode(Request $request) {
+        $companyShortForm = $request->input('companyshortform');
+        $companyId = $request->input('company_id');
+    
+        $query = CompanyModel::where('prefix', $companyShortForm);
+    
+        // Exclude the current company in case of editing
+        if ($companyId != 0) {
+            $query->where('company_id', '!=', $companyId);
+        }
+    
+        $exists = $query->exists();
+    
+        return response()->json(['exists' => $exists]);
     }
 
     /**

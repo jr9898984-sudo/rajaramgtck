@@ -58,11 +58,11 @@
                                                     <td>
                                                         <div class="d-flex justify-content-around">
                                                             <a class="btn btn-primary btn-sm" href="{{'company-entity'}}">
-                                                                <i class="ri-eye-line"></i>ViewEntity
+                                                                <i class="ri-eye-line"></i>View Entity
                                                             </a>
-                                                            <button class="btn btn-secondary btn-sm">
-                                                                <a href="update-entity" href="{{'company'}}"><i class="ri-pencil-line"></i></a>
-                                                                EditCompany </button>
+
+                                                                <a class="btn btn-primary btn-sm" href="{{'company/'}}{{$company["company_id"]}}"><i class="ri-pencil-line"></i>Edit Company</a>
+
                                                         </div>
                                                     </td>
                                                 </tr>
@@ -86,7 +86,3 @@
             </div>
         </div>
     </div>
-    <!-- Wrapper End-->
-    @extends('admin-footer-view')
-
-    <!-- End Footer -->
