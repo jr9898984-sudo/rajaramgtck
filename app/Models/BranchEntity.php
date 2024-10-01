@@ -9,8 +9,10 @@ class BranchEntity extends Model
 {
     use HasFactory;
 
-    
     protected $table = 'company_branch'; 
+
+    // Specify the primary key field
+    protected $primaryKey = 'branch_entity_id'; // Set your primary key here
 
     protected $fillable = [
         'company_entity_id',
@@ -35,7 +37,5 @@ class BranchEntity extends Model
         'location_code'
     ];
 
-    // If you want to manage timestamps manually
     public $timestamps = true; // This will use created_at and updated_at fields
-
 }

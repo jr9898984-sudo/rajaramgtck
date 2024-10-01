@@ -13,7 +13,7 @@
                         <div class="new-user-info">
                             <form action="{{ url('/branch-entity') }}" method="post">
                                 <!-- CSRF Token -->
-                                @csrf
+                                @csrf 
 
                                 <div class="row">
                                     <!-- Company List -->

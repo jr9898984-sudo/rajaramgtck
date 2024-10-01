@@ -86,7 +86,4 @@
             </div>
         </div>
     </div>
-    <!-- Wrapper End-->
-    @extends('admin-footer-view')
-
-    <!-- End Footer -->
+  

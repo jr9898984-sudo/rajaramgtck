@@ -12,34 +12,36 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('company_branch', function (Blueprint $table) {
-            $table->string('branch_entity_id')->unique()->index();
-            $table->integer('company_entity_id')->index();
-            $table->string('branch_name')->nullable();
-            $table->text('registered_office_address')->nullable();
-            $table->string('branch_address')->nullable();
-            $table->string('branch_code')->nullable();
-            $table->string('branch_state')->nullable();
-            $table->string('branch_city')->nullable();
-            $table->integer('number_of_states')->nullable();
-            $table->integer('number_of_branch_offices')->nullable();
-            $table->string('gst_number')->nullable();
+            $table->increments('branch_entity_id'); // Auto-incrementing primary key
+            $table->string('company_entity_id');
+            $table->string('registered_office_address');
+            $table->string('branch_address');
+            $table->string('branch_code');
+            $table->string('branch_name');
+            $table->string('branch_state');
+            $table->string('branch_city');
+            $table->integer('number_of_states');
+            $table->integer('number_of_branch_offices');
+            $table->string('gst_number');
             $table->string('pf_code_number')->nullable();
             $table->string('pan')->nullable();
             $table->string('lin_number')->nullable();
             $table->string('tan')->nullable();
-            $table->date('incorporation_date')->nullable();
-            $table->date('commencement_date')->nullable();
-            $table->integer('number_of_employees')->nullable();
-            $table->integer('number_of_contractors')->nullable();
-            $table->integer('number_of_contract_employees')->nullable();
-            $table->string('location_code')->nullable();
-
+            $table->date('incorporation_date');
+            $table->date('commencement_date');
+            $table->integer('number_of_employees');
+            $table->integer('number_of_contractors');
+            $table->integer('number_of_contract_employees');
+            $table->string('location_code');
             $table->timestamps();
+            
+            // Set primary key explicitly
+            $table->primary('branch_entity_id');
         });
     }
 
     /**
-     * Reverse the migrations. 
+     * Reverse the migrations.
      */
     public function down(): void
     {
