@@ -48,7 +48,7 @@
                                                     <th scope="col">Entity Director Name</th>
                                                     <th scope="col">Registered office Address</th>
                                                     <th scope="col">Branch Address</th>
-                                                    <th scope="col"> Office Address</th>
+                                                    <th scope="col">Office Address</th>
                                                     <th scope="col">Total Number of Branches</th>
                                                     <th scope="col">Number of branch offices</th>
                                                     <th scope="col">Number of states</th>

@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\BranchEntity;
 use App\Models\CompanyModel;
+use App\Models\CompanyEntity;
+
 
 class BranchController extends Controller
 {
@@ -12,6 +14,7 @@ class BranchController extends Controller
     {
         $data['page'] = "branch.branch_list";
         $data['companies'] = CompanyModel::where('status', 1)->get();
+        $data['brachentity'] = BranchEntity::all();
         return view('admin-main-view')->with($data);
     }
 

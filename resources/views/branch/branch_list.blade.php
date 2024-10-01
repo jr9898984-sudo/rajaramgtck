@@ -42,19 +42,19 @@
                                                     <th scope="col">S.No</th>
                                                     <th scope="col">Branch Name</th>
                                                     <th scope="col">registered Address</th>
-                                                    <th scope="col">registered Date</th>
+                                                    
                                                     <th scope="col">View</th>
 
                                                 </tr>
                                             </thead>
                                             <tr>
                                                 <?= $i=1; ?>
-                                            @foreach($companies as $company)
+                                            @foreach($brachentity as $branch)
                                                 <tr>
                                                     <td>{{ $i++ }}</td>
-                                                    <td>{{ $company['company_name'] }}</td>
-                                                    <td>{{$company['registered Address']}}</td>
-                                                    <td>{{$company['registered Date']}}</td>
+                                                    <td>{{ $branch['branch_name'] }}</td>
+                                                    <td>{{$branch['registered_office_address']}}</td>
+                                                    
                                                     <td>
                                                         <div class="d-flex justify-content-around">
                                                             <a class="btn btn-primary btn-sm" href="{{'company-entity'}}">

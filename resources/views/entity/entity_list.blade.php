@@ -55,8 +55,13 @@
                                                 </tr>
                                             </thead>
                                             <tr>
-                                                <td>1</td>
-                                                <td>GreenTick HR Solutions</td>
+                                            <?php $i=1; ?>
+                                            @foreach($entity as $entities)
+                                                <tr>
+                                                    <td>{{ $i++ }}</td>
+                                                    <td>{{$entities['entity_name']}}</td>
+                                                    
+                                                                
 
                                                 <td>
                                                         <div class="d-flex justify-content-around">
@@ -69,6 +74,9 @@
                                                         </div>
                                                     </td>
                                             </tr>
+                                            @endforeach
+
+                                        </tr>
 
 
 

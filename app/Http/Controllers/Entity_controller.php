@@ -113,4 +113,12 @@ class Entity_controller extends Controller
         $companies = CompanyModel::all();
         return response()->json($companies);
     }
+    public function view()
+    {
+        $data['page'] = "company.view_entity";
+        $data['companies'] = CompanyModel::all()->where('status',1);
+        $data['entity'] = CompanyEntity::all();
+        return view('admin-main-view')->with($data);
+
+    }
 }

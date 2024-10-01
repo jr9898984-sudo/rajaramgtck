@@ -44,25 +44,55 @@
                                                 <tr>
                                                     <th scope="col">S.No </th>
                                                     <th scope="col">Entity Name</th>
-                                                    <th scope="col">Type of Entity</th>
-                                                    <th scope="col">Entity Director Name</th>
-                                                    <th scope="col">Registered office Address</th>
+                                                    <th scope="col">Branch Name</th>
+                                                    <th scope="col">Branch Code</th>
+                                                    <th scope="col">Branch State</th>
                                                     <th scope="col">Branch Address</th>
-                                                    <th scope="col"> Office Address</th>
-                                                    <th scope="col">Total Number of Branches</th>
-                                                    <th scope="col">Number of branch offices</th>
+                                                    <th scope="col">Number of States</th>
+                                                    <th scope="col">Number of Branch Offices</th>
                                                     <th scope="col">Number of states</th>
-                                                    <th scope="col">Company Type</th>
+                                                    <th scope="col">View</th>
+                                                   
+                                                
 
 
                                                 </tr>
                                             </thead>
+                                            
                                             <tr>
-                                                <td>1</td>
-                                                <td>GreenTick HR Solutions</td>
+                                            <?php $i=1; ?>
+                                            @foreach($entity as $entities)
+                                                <tr>
+                                                    <td>{{ $i++ }}</td>
+                                                    <td>{{$entities['entity_name']}}</td>
+                                                    <td>{{$entities['branch_name']}}</td>
+                                                    <td>{{$entities['branch_code']}}</td>
+                                                    <td>{{$entities['branch_state']}}</td>
+                                                    <td>{{$entities['branch_address']}}</td>
+                                                    <td>{{$entities['number_of_states']}}</td>
+                                                    <td>{{$entities['number_of_branch_offices']}}</td>
+                                                    <td>{{$entities['number_of_states']}}</td>
+                                                    
+                                                    
+                                                                
 
+                                                <td>
+                                                        <div class="d-flex justify-content-around">
+                                                            <a class="btn btn-primary btn-sm" href="{{'view-entity'}}">
+                                                                <i class="ri-eye-line"></i>View Entity
+                                                            </a>
 
+                                                                <a class="btn btn-primary btn-sm" href="{{'update-entity'}}"><i class="ri-pencil-line"></i>Edit Entity</a>
+
+                                                        </div>
+                                                    </td>
                                             </tr>
+                                            @endforeach
+
+                                        </tr>
+
+
+                                    
 
 
 

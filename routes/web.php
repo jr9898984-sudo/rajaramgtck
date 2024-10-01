@@ -69,11 +69,11 @@ Route::middleware([LoginAuth::class])->group(function () {
 
 
 
-    Route::get('/view-entity', function () {
+    // Route::get('/view-entity', function () {
 
-        $data['page'] = "company.view_entity";
-        return view('admin-main-view')->with($data);
-    });
+    //     $data['page'] = "company.view_entity";
+    //     return view('admin-main-view')->with($data);
+    // });
 
     Route::resources([
         'company' => CompanyController::class,
@@ -118,6 +118,7 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/add-Employees', [employee_controller::class, 'create'])->name('add_Employees');
 
     Route::get('/add-entity', [Entity_controller::class, 'create'])->name('add-entity');
+    Route::get('/view-entity', [Entity_controller::class, 'view'])->name('view-entity');
 
     Route::post('/add-entity', [Entity_controller::class, 'store'])->name('entities.store');
 
