@@ -7,7 +7,7 @@
                     <div class="card">
                         <div class="card-header d-flex justify-content-between">
                             <div class="header-title">
-                                <h4 class="card-title">Update Company</h4>
+                                <h4 class="card-title">Edit Entity</h4>
                             </div>
                         </div>
 
@@ -19,10 +19,10 @@
                                     <div class="row">
                                         <input type="hidden" name="_token" value="{{csrf_token()}}">
                                         <div class="form-group col-md-6 position-relative">
-                                            <label for="company_name">Company Name:</label>
+                                            <label for="entity_name">Entity Name:</label>
                                             <input type="text" class="form-control" id="entity" name="entity"
                                                 placeholder="company Name">
-                                                <label for="entity_name">Location:</label>
+                                                <label for="entity_loc">Location:</label>
                                             <input type="text" class="form-control" id="location" name="Location"
                                                 placeholder="Location">
                                         </div>

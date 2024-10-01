@@ -64,7 +64,7 @@
                                                                 <i class="ri-eye-line"></i>View Entity
                                                             </a>
 
-                                                                <a class="btn btn-primary btn-sm" href=""><i class="ri-pencil-line"></i>Edit Entity</a>
+                                                                <a class="btn btn-primary btn-sm" href="{{'update-entity'}}"><i class="ri-pencil-line"></i>Edit Entity</a>
 
                                                         </div>
                                                     </td>
