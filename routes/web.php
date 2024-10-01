@@ -101,3 +101,5 @@ Route::middleware([LoginAuth::class])->group(function () {
     // Route::post('/company/store',[CompanyController::class, 'store'])->name ('createCompany');
 
 });
+Route::get('/get-all-company-entities', [employee_controller::class, 'getAllEntities']);
+Route::get('/get-all-company', [employee_controller::class, 'getAllCompany']);

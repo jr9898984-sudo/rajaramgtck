@@ -14,11 +14,25 @@ class employee_controller extends Controller
     {
         $data['page'] = "employees.add_employees"; 
         $data['company'] = CompanyModel::all()->where('status',1);
-        //return view('admin-main-view')->with($data);
+        return view('admin-main-view')->with($data);
         
         $data['page'] = "employees.add_employees"; 
         $data['company'] = CompanyEntity::all()->where('status',1);
         return view('admin-main-view')->with($data);
     }
+    public function getAllEntities()
+    {
+        $entities = CompanyEntity::all();
+        return response()->json($entities);
+    }
+
+    public function getAllCompany()
+    {
+        $companies = CompanyModel::all();
+        return response()->json($companies);
+    }
+
+    
+    
     
 }
