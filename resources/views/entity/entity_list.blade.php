@@ -22,7 +22,9 @@
                                             <label for="company_id">Select Company:</label>
                                             <select id="company_id" name="company_id" class="form-control">
                                                 <option value="">Select Company</option>
-                                                <!-- This will be populated with the entities -->
+                                                    @foreach ($companies as $company)
+                                                        <option value="{{ $company->company_id }}">{{ $company->company_name }}</option>
+                                                    @endforeach
                                             </select>
                                       
                                             </div>
@@ -84,28 +86,6 @@
             </div>
         </div>
     </div>
-
-    <script>
-$(document).ready(function () {
-    $.ajax({
-        url: '/get-all-companies', 
-        type: 'GET',
-        dataType: 'json',
-        success: function (data) {
-            if (data.length > 0) {
-                $.each(data, function (key, value) {
-                    $('#company_id').append('<option value="' + value.company_id + '">' + value.company_name + '</option>');
-                });
-            } else {
-                alert('We don\'t have any entity names available.');
-            }
-        },
-        error: function () {
-            alert('Error retrieving company entities.');
-        }
-    });
-});
-</script>  
     <!-- Wrapper End-->
     @extends('admin-footer-view')
 

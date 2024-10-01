@@ -11,6 +11,7 @@ class Entity_controller extends Controller
     function index()
     {
         $data['page'] = "entity.entity_list";
+        $data['companies'] = CompanyModel::all()->where('status',1);
         return view('admin-main-view')->with($data);
     }
 
