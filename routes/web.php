@@ -142,3 +142,4 @@ Route::middleware([LoginAuth::class])->group(function () {
 Route::get('/get-all-company-entities', [employee_controller::class, 'getAllEntities']);
 
 Route::get('/get-all-companies', [Entity_controller::class, 'getAllCompany']);
+

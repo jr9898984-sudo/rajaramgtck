@@ -44,15 +44,31 @@ class CompanyController extends Controller
 
 
     if ($request->post('company_id') == 0) {
-        CompanyModel::create([
-            'company_name' => $request->post('company'),
-            'company_registered_date' => $request->post('company_registered_date'),
-            'company_address' => $request->post('company_address'),
-            'prefix' => $request->post('companyshortform'),
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
-        return redirect('/company')->with('success', 'Company successfully created!');
+        $existingCompany = CompanyModel::where('company_name', $request->post('company'))
+        ->orWhere('prefix', $request->post('companyshortform'))
+        ->first();
+    
+    if ($existingCompany) {
+        // Company name or prefix already exists, handle the error
+
+        return redirect('/company')->with(response()->json([
+            'message' => 'The company name or prefix already exists in the database.'
+        ], 400)); // You can adjust the response and status code based on your needs
+    }
+    
+    // If it doesn't exist, create the new record
+    CompanyModel::create([
+        'company_name' => $request->post('company'),
+        'company_registered_date' => $request->post('company_registered_date'),
+        'company_address' => $request->post('company_address'),
+        'prefix' => $request->post('companyshortform'),
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+    
+
+    return redirect('/company')->with('message', 'Company successfully created');
+
     } else {
         // If company ID is not 0, update the existing company
         CompanyModel::where('company_id', $request->post('company_id'))->update([
