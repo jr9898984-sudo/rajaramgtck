@@ -5,6 +5,7 @@ use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\employee_controller;
 use App\Http\Controllers\Entity_controller;
+use App\Http\Controllers\BranchController;
 use App\Http\Controllers\FormController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\ViewCompany;
@@ -61,6 +62,13 @@ Route::middleware([LoginAuth::class])->group(function () {
         return view('admin-main-view')->with($data);
     });
 
+   
+
+    Route::post('/check-data', [companyController::class, 'check'])->name('check.data');
+
+
+
+
     Route::get('/view-entity', function () {
 
         $data['page'] = "company.view_entity";
@@ -98,6 +106,16 @@ Route::middleware([LoginAuth::class])->group(function () {
 
     Route::post('/add-entity', [Entity_controller::class, 'store'])->name('entities.store');
 
+    Route::get('/add-branch', [BranchController::class, 'create'])->name('add-branch');
+
+    Route::resources([
+        'branch-entity' => BranchController::class,
+        'posts' => BranchController::class
+    ]);
+    
+    Route::get('/get-company-entities/{company_id}', [Entity_controller::class, 'getCompanyEntities']);
+
+    
     // Route::post('/company/store',[CompanyController::class, 'store'])->name ('createCompany');
 
 });
