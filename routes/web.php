@@ -106,6 +106,7 @@ Route::middleware([LoginAuth::class])->group(function () {
         return view('admin-main-view')->with($data);
 
     });
+
     
     Route::get('/add_Employees', [employee_controller::class, 'create'])->name('add_Employees');
 
@@ -114,6 +115,7 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::post('/add-entity', [Entity_controller::class, 'store'])->name('entities.store');
 
     Route::get('/add-branch', [BranchController::class, 'create'])->name('add-branch');
+    Route::get('/view-branch', [BranchController::class, 'view'])->name('view-branch');
 
     
 

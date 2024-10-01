@@ -55,5 +55,10 @@ class BranchController extends Controller
         // Redirect or return a response
         return redirect()->back()->with('success', 'Branch Entity has been added successfully.');
     }
-
+    public function view()
+    {
+        $data['page'] = "branch.view_branch";
+        $data['companies'] = CompanyModel::where('status', 1)->get();
+        return view('admin-main-view')->with($data);
+    }
 }
