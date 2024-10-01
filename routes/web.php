@@ -80,6 +80,7 @@ Route::middleware([LoginAuth::class])->group(function () {
         'posts' => CompanyController::class,
         'put'=>CompanyController::class
     ]);
+    Route::post('/check-shortcode', [CompanyController::class, 'checkShortcode'])->name('check.shortcode');
 
 
     Route::resources([
