@@ -37,7 +37,7 @@ Route::get('/add_branch', function () {
 });
 
 Route::get('/branch_list', function () {
-    return view('branch.branch_list');
+    return view('branch.branch_list'); 
 });
 
 

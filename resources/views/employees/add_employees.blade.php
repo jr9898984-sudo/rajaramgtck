@@ -397,7 +397,7 @@
 </script>
 
 <script>
-$(document).ready(function () {
+$(document).ready(function () { 
     $.ajax({
         url: '/get-all-company', 
         type: 'GET',
