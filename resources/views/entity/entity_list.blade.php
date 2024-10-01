@@ -59,15 +59,15 @@
                                                 <td>GreenTick HR Solutions</td>
 
                                                 <td>
-                                                    <div class="d-flex justify-content-around">
-                                                    <button class="btn btn-primary btn-sm"> <i
-                                                                class="ri-eye-line"></i>
-                                                        </button>
+                                                        <div class="d-flex justify-content-around">
+                                                            <a class="btn btn-primary btn-sm" href="{{'view-entity'}}">
+                                                                <i class="ri-eye-line"></i>View Entity
+                                                            </a>
 
+                                                                <a class="btn btn-primary btn-sm" href=""><i class="ri-pencil-line"></i>Edit Entity</a>
 
-                                                        <button class="btn btn-secondary btn-sm"><a href="update-entity"><i class="ri-pencil-line"></i></button></a>
-                                                    </div>
-                                                </td>
+                                                        </div>
+                                                    </td>
                                             </tr>
 
 

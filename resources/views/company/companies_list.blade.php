@@ -48,7 +48,7 @@
                                                 </tr>
                                             </thead>
                                             <tr>
-                                                <?= $i=1; ?>
+                                                <?php $i=1; ?>
                                             @foreach($companies as $company)
                                                 <tr>
                                                     <td>{{ $i++ }}</td>
@@ -61,7 +61,7 @@
                                                                 <i class="ri-eye-line"></i>View Entity
                                                             </a>
 
-                                                                <a class="btn btn-primary btn-sm" href="{{'company/'}}{{$company["company_id"]}}"><i class="ri-pencil-line"></i>Edit Company</a>
+                                                                <a class="btn btn-primary btn-sm" href="{{'company/'}}{{$company['company_id']}}"><i class="ri-pencil-line"></i>Edit Company</a>
 
                                                         </div>
                                                     </td>
