@@ -16,9 +16,8 @@ class Entity_controller extends Controller
 
     function create()
     {
-        $data['page'] = "entity.add_entity"; 
+        $data['page'] = "entity.add_entity";
         $data['companies'] = CompanyModel::all()->where('status',1);
-       
         return view('admin-main-view')->with($data);
     }
 
@@ -53,7 +52,7 @@ class Entity_controller extends Controller
             'number_of_contractors' => 'nullable|integer',
             'number_of_contract_employees' => 'nullable|integer',
             'nature_of_work' => 'nullable',
-            'director_name' => 'nullable',  
+            'director_name' => 'nullable',
         ]);
 
         // Create and save the entity
@@ -93,12 +92,23 @@ class Entity_controller extends Controller
         session()->flash('success', 'Entity added successfully!');
 
         // Redirect back to the form
-        return redirect()->route('add-entity');
+        return redirect()->route('add-Entity.create');
     }
 
     public function addEntity()
     {
         $data['page'] = "entity.entity_name";
         return view('admin-main-view')->with($data);
+    }
+    
+    public function getCompanyEntities($company_id)
+    {
+        $entities = CompanyEntity::where('company_id', $company_id)->get();
+        return response()->json($entities);
+    }
+    public function getAllCompany()
+    {
+        $companies = CompanyModel::all();
+        return response()->json($companies);
     }
 }

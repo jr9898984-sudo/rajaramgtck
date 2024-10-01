@@ -399,7 +399,7 @@
 <script>
 $(document).ready(function () { 
     $.ajax({
-        url: '/get-all-company', 
+        url: '/get-all-companies', 
         type: 'GET',
         dataType: 'json',
         success: function (data) {

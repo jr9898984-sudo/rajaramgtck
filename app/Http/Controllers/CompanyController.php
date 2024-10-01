@@ -17,7 +17,7 @@ class CompanyController extends Controller
 
         return view('admin-main-view')->with($data);
     }
-
+     
 
 
     /**
@@ -93,4 +93,6 @@ class CompanyController extends Controller
     {
         //
     }
+
+    
 }

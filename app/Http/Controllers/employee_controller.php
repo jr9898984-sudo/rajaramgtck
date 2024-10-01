@@ -23,7 +23,7 @@ class employee_controller extends Controller
     public function getAllEntities()
     {
         $entities = CompanyEntity::all();
-        return response()->json($entities); 
+        return response()->json($entities);
     }
 
     public function getAllCompany()

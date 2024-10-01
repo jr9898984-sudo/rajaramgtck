@@ -15,9 +15,16 @@
                                 <div class="col-sm-6 col-md-6">
                                     <div id="user_list_datatable_info" class="dataTables_filter">
                                         <form class="mr-3 position-relative">
-                                            <div class="form-group mb-0">
-                                                <input type="search" class="form-control" id="exampleInputSearch"
-                                                    placeholder="Search" aria-controls="user-list-table">
+                                            <div class="form-group mb-4">
+                                                <!-- <input type="search" class="form-control" id="exampleInputSearch"
+                                                    placeholder="Search" aria-controls="user-list-table"> -->
+                                            
+                                            <label for="company_id">Select Company:</label>
+                                            <select id="company_id" name="company_id" class="form-control">
+                                                <option value="">Select Company</option>
+                                                <!-- This will be populated with the entities -->
+                                            </select>
+                                      
                                             </div>
                                         </form>
                                     </div>
@@ -77,6 +84,28 @@
             </div>
         </div>
     </div>
+
+    <script>
+$(document).ready(function () {
+    $.ajax({
+        url: '/get-all-companies', 
+        type: 'GET',
+        dataType: 'json',
+        success: function (data) {
+            if (data.length > 0) {
+                $.each(data, function (key, value) {
+                    $('#company_id').append('<option value="' + value.company_id + '">' + value.company_name + '</option>');
+                });
+            } else {
+                alert('We don\'t have any entity names available.');
+            }
+        },
+        error: function () {
+            alert('Error retrieving company entities.');
+        }
+    });
+});
+</script>  
     <!-- Wrapper End-->
     @extends('admin-footer-view')
 
