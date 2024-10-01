@@ -23,12 +23,12 @@
             <ul id="iq-sidebar-toggle" class="iq-menu">
 
                         <li class="active">
-                          <a href="#mydrive" class="collapsed" data-toggle="collapse" aria-expanded="@if (Request::is('company')){{'true'}}@else{{'false'}} @endif">
+                          <a href="#mydrive" class="collapsed" data-toggle="collapse" aria-expanded="@if (Request::is('company')||Request::is('company-entity')||Request::is('add-entity')){{'true'}}@else{{'false'}} @endif">
                               <i class="las la-hdd"></i><span>Comapny</span>
                               <i class="las la-angle-right iq-arrow-right arrow-active"></i>
                               <i class="las la-angle-down iq-arrow-right arrow-hover"></i>
                           </a>
-                          <ul id="mydrive" class="iq-submenu collapse @if (Request::is('company')){{'show'}}@endif" data-parent="#iq-sidebar-toggle" style="">
+                          <ul id="mydrive" class="iq-submenu collapse @if (Request::is('company')||Request::is('company-entity')||Request::is('add-entity')){{'show'}}@endif" data-parent="#iq-sidebar-toggle" style="">
 
                                 <li class="@if (Request::is('company')){{'active'}}@endif">
                                          <a href="{{'/company'}}" class="">
@@ -36,12 +36,12 @@
                                           </a>
                                   </li>
 
-                                <li class="">
+                                <li class="@if (Request::is('company-entity')){{'active'}}@endif">
                                           <a href="{{'company-entity'}}">
                                               <i class="lab la-blogger-b"></i><span>View Entity</span>
                                           </a>
                                   </li>
-                                  <li class=" ">
+                                  <li class="@if (Request::is('add-entity')){{'active'}}@endif">
                                           <a href="{{'add-entity'}}">
                                               <i class="las la-share-alt"></i><span>Add Entity</span>
                                           </a>
