@@ -1,3 +1,5 @@
+
+ <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
 <div class="iq-sidebar  sidebar-default ">
     <div class="iq-sidebar-logo d-flex align-items-center justify-content-between">
         <a href="/admin" class="header-logo">
@@ -12,9 +14,11 @@
         <div class="new-create select-dropdown input-prepend input-append">
             <div class="btn-group">
                 <div data-toggle="dropdown">
-                    <div class="search-query selet-caption"><i class="las la-plus pr-2"></i>Dashboard</div><span
-                        class="search-replace"></span>
-                    <span class="caret"><!--icon--></span>
+                <div class="search-query selet-caption">
+                    <i class="bi bi-house-fill pr-2"></i> <!-- Home icon -->
+                    <a href="{{'/dashboard'}}" class="">
+                    Dashboard</a>
+                    <span class="search-replace"></span>
                 </div>
 
             </div>
@@ -28,9 +32,9 @@
                               <i class="las la-angle-right iq-arrow-right arrow-active"></i>
                               <i class="las la-angle-down iq-arrow-right arrow-hover"></i>
                           </a>
-                          <ul id="mydrive" class="iq-submenu collapse @if (Request::is('company')||Request::is('company-entity')||Request::is('add-entity')){{'show'}}@endif" data-parent="#iq-sidebar-toggle" style="">
+                          <ul id="mydrive" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle" style="">
 
-                                <li class="@if (Request::is('company')){{'active'}}@endif">
+                                <li class=" ">
                                          <a href="{{'/company'}}" class="">
                                             <i class="lab la-blogger-b"></i><span>Companies List</span>
                                           </a>
