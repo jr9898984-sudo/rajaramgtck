@@ -21,16 +21,49 @@
         </div>
         <nav class="iq-sidebar-menu">
             <ul id="iq-sidebar-toggle" class="iq-menu">
-                <li class="active">
+
+                        <li class="active">
+                          <a href="#mydrive" class="collapsed" data-toggle="collapse" aria-expanded="false">
+                              <i class="las la-hdd"></i><span>Comapny</span>
+                              <i class="las la-angle-right iq-arrow-right arrow-active"></i>
+                              <i class="las la-angle-down iq-arrow-right arrow-hover"></i>
+                          </a>
+                          <ul id="mydrive" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle" style="">
+                                 
+                                <li class=" ">
+                                         <a href="{{'/company'}}" class="">
+                                            <i class="lab la-blogger-b"></i><span>Companies List</span>
+                                          </a>
+                                  </li>
+                          
+                                <li class=" ">
+                                          <a href="{{'company-entity'}}">
+                                              <i class="lab la-blogger-b"></i><span>View Entity</span>
+                                          </a>
+                                  </li>
+                                  <li class=" ">
+                                          <a href="{{'add-entity'}}">
+                                              <i class="las la-share-alt"></i><span>Add Entity</span>
+                                          </a>
+                                  </li>
+                                  
+                          </ul>
+                       </li>
+                       
+                <!-- <li class="active">
+                    
                     <a href="{{'/company'}}" class="">
                         <i class="las la-home iq-arrow-left"></i><span>Companies</span>
+                        
                     </a>
+
+                    
                     <ul id="dashboard" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle">
                     </ul>
-                </li>
-
+                </li> -->
 
         </nav>
+        
     </div>
 </div>
 <div class="iq-top-navbar">
