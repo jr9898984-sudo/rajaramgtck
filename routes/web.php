@@ -54,7 +54,7 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/dashboard', action: [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/companies_list', [ViewCompany::class, 'index'])->name('companies_list');
     Route::view('/companies_add', 'companies_add')->name('companies_add');
-    Route::view('/companies_add', 'companies_add')->name('companies_add');
+    // Route::view('/companies_add', 'companies_add')->name('companies_add');
 
     Route::get('/update-entity', function () {
 

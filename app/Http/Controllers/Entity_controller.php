@@ -8,10 +8,11 @@ use Illuminate\Http\Request;
 
 class Entity_controller extends Controller
 {
-    function index() 
+    function index()
     {
         $data['page'] = "entity.entity_list";
         $data['companies'] = CompanyModel::all()->where('status',1);
+        $data['entity'] = CompanyEntity::all();
         return view('admin-main-view')->with($data);
     }
 
@@ -101,7 +102,7 @@ class Entity_controller extends Controller
         $data['page'] = "entity.entity_name";
         return view('admin-main-view')->with($data);
     }
-    
+
     public function getCompanyEntities($company_id)
     {
         $entities = CompanyEntity::where('company_id', $company_id)->get();

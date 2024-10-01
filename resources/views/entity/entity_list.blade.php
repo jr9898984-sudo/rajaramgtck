@@ -11,14 +11,14 @@
                             </div>
                         </div>
                         <div class="card-body">
-                            <div class="row justify-content-between"> 
+                            <div class="row justify-content-between">
                                 <div class="col-sm-6 col-md-6">
                                     <div id="user_list_datatable_info" class="dataTables_filter">
                                         <form class="mr-3 position-relative">
                                             <div class="form-group mb-4">
                                                 <!-- <input type="search" class="form-control" id="exampleInputSearch"
                                                     placeholder="Search" aria-controls="user-list-table"> -->
-                                            
+
                                             <label for="company_id">Select Company:</label>
                                             <select id="company_id" name="company_id" class="form-control">
                                                 <option value="">Select Company</option>
@@ -26,7 +26,7 @@
                                                         <option value="{{ $company->company_id }}">{{ $company->company_name }}</option>
                                                     @endforeach
                                             </select>
-                                      
+
                                             </div>
                                         </form>
                                     </div>
@@ -59,15 +59,15 @@
                                                 <td>GreenTick HR Solutions</td>
 
                                                 <td>
-                                                    <div class="d-flex justify-content-around">
-                                                    <button class="btn btn-primary btn-sm"> <i
-                                                                class="ri-eye-line"></i>
-                                                        </button>
+                                                        <div class="d-flex justify-content-around">
+                                                            <a class="btn btn-primary btn-sm" href="{{'view-entity'}}">
+                                                                <i class="ri-eye-line"></i>View Entity
+                                                            </a>
 
+                                                                <a class="btn btn-primary btn-sm" href="{{'update-entity'}}"><i class="ri-pencil-line"></i>Edit Entity</a>
 
-                                                        <button class="btn btn-secondary btn-sm"><a href="update-entity"><i class="ri-pencil-line"></i></button></a>
-                                                    </div>
-                                                </td>
+                                                        </div>
+                                                    </td>
                                             </tr>
 
 
@@ -86,9 +86,6 @@
             </div>
         </div>
     </div>
-    <!-- Wrapper End-->
-    @extends('admin-footer-view')
 
-    <!-- End Footer -->
 
 

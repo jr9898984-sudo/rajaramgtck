@@ -9,7 +9,7 @@
                 <div class="col-sm-12">
                     <div class="card">
                         <div class="card-header d-flex justify-content-between">
-                            <div class="header-title">  
+                            <div class="header-title">
                                 <h4 class="card-title">Entity List</h4>
                             </div>
                         </div>
@@ -60,16 +60,8 @@
                                             <tr>
                                                 <td>1</td>
                                                 <td>GreenTick HR Solutions</td>
-                                                <td>1</td>
-                                                <td>1</td>
-                                                <td>1</td>
-                                                <td>1</td>
-                                                <td>1</td>
-                                                <td>1</td>
-                                                <td>1</td>
-                                                <td>1</td>
 
-                                               
+
                                             </tr>
 
 
@@ -88,8 +80,8 @@
             </div>
         </div>
     </div>
-    <!-- Wrapper End-->   
-  
+    <!-- Wrapper End-->
+
 
     <!-- End Footer -->
 
