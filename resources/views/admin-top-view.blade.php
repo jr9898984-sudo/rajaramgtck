@@ -1,3 +1,5 @@
+
+ <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
 <div class="iq-sidebar  sidebar-default ">
     <div class="iq-sidebar-logo d-flex align-items-center justify-content-between">
         <a href="/admin" class="header-logo">
@@ -12,23 +14,25 @@
         <div class="new-create select-dropdown input-prepend input-append">
             <div class="btn-group">
                 <div data-toggle="dropdown">
-                    <div class="search-query selet-caption"><i class="las la-plus pr-2"></i>Dashboard</div><span
-                        class="search-replace"></span>
-                    <span class="caret"><!--icon--></span>
-                </div>
+                <div class="search-query selet-caption">
+                    <i class="bi bi-house-fill pr-2"></i> <!-- Home icon -->
+                    <a href="{{'/dashboard'}}" class="">
+                    Dashboard</a>
+                    <span class="search-replace"></span>
+                </div> 
 
-            </div>
+            </div> 
         </div>
         <nav class="iq-sidebar-menu">
             <ul id="iq-sidebar-toggle" class="iq-menu">
 
                         <li class="active">
                           <a href="#mydrive" class="collapsed" data-toggle="collapse" aria-expanded="false">
-                              <i class="las la-hdd"></i><span>Comapny</span>
-                              <i class="las la-angle-right iq-arrow-right arrow-active"></i>
+                          <i class=" bi bi-hdd"></i><span>Company</span>
+                          <i class="las la-angle-right iq-arrow-right arrow-active"></i>
                               <i class="las la-angle-down iq-arrow-right arrow-hover"></i>
                           </a>
-                          <ul id="mydrive" class="iq-submenu collapse" data-parent="#iq-sidebar-toggle" style="">
+                          <ul id="mydrive" class="fa-regular fa-building" data-parent="#iq-sidebar-toggle" style="">
                                  
                                 <li class=" ">
                                          <a href="{{'/company'}}" class="">
@@ -41,7 +45,7 @@
                                               <i class="lab la-blogger-b"></i><span>View Entity</span>
                                           </a>
                                   </li>
-                                  <li class=" ">
+                                  <li class=" ">   
                                           <a href="{{'add-entity'}}">
                                               <i class="las la-share-alt"></i><span>Add Entity</span>
                                           </a>
