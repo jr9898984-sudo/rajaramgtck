@@ -106,6 +106,13 @@ Route::middleware([LoginAuth::class])->group(function () {
         return view('admin-main-view')->with($data);
 
     });
+    Route::get('/branch-list', function () {
+
+        $data['page'] = "branch.branch-list";
+        return view('admin-main-view')->with($data);
+
+    });
+
 
     
     Route::get('/add-Employees', [employee_controller::class, 'create'])->name('add_Employees');
@@ -117,6 +124,7 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/add-branch', [BranchController::class, 'create'])->name('add-branch');
     Route::get('/view-branch', [BranchController::class, 'view'])->name('view-branch');
 
+    Route::get('/branch', [BranchController::class, 'index'])->name('branch');
     
 
     Route::resources([

@@ -11,6 +11,7 @@ class BranchController extends Controller
     public function index()
     {
         $data['page'] = "branch.branch_list";
+        $data['companies'] = CompanyModel::where('status', 1)->get();
         return view('admin-main-view')->with($data);
     }
 
