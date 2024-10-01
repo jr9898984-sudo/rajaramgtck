@@ -21,23 +21,19 @@
                                             <label for="entity_name">Company Name:</label>
                                             <!-- <input type="text" class="form-control" id="entity_name"
                                                 placeholder="Company Name"> -->
-                                                <select class="form-control" aria-label="Default select example">
+                                                <select id="company_id" name="company_id" class="form-control">
                                                 <option selected>--select--</option>
-                                                @foreach ($company as $companies)
+                                                <!-- @foreach ($company as $companies)
                                                     <option value="{{$companies->company_id}}">{{$companies->company_name}}</option>
-                                                @endforeach
+                                                @endforeach  -->
 
                                             </select>
                                         </div>
                                         <div class="form-group col-md-4">
-                                            <label for="employee_type">Entity Name:</label>
-
-                                            <select class="form-control" aria-label="Default select example">
-                                                <option selected>--select--</option>
-                                                @foreach ($company as $entity)
-                                                    <option value="{{$entity->entity_id}}">{{$entity->entity_name}}</option>
-                                                @endforeach
-
+                                            <label for="company_entity_id">Select Entity:</label>
+                                            <select id="company_entity_id" name="company_entity_id" class="form-control">
+                                                <option value="">Select Entity</option>
+                                                <!-- This will be populated with the entities -->
                                             </select>
                                         </div>
                                         <div class="form-group col-md-4">
@@ -398,4 +394,50 @@
             document.getElementById("contract-group1").style.visibility = "hidden";
         }
     }
+</script>
+
+<script>
+$(document).ready(function () { 
+    $.ajax({
+        url: '/get-all-companies', 
+        type: 'GET',
+        dataType: 'json',
+        success: function (data) {
+            if (data.length > 0) {
+                $.each(data, function (key, value) {
+                    $('#company_id').append('<option value="' + value.company_id + '">' + value.company_name + '</option>');
+                });
+            } else {
+                alert('We don\'t have any company names available.');
+            }
+        },
+        error: function () {
+            alert('Error retrieving companies.');
+        }
+    });
+    $('#company_id').change(function () {
+        var companyId = $(this).val(); 
+        $('#company_entity_id').empty().append('<option value="">Select a Company Entity</option>');
+
+        if (companyId) {
+            $.ajax({
+                url: '/get-company-entities/' + companyId,
+                type: 'GET',
+                dataType: 'json',
+                success: function (data) {
+                    if (data.length > 0) {
+                        $.each(data, function (key, value) {
+                            $('#company_entity_id').append('<option value="' + value.company_entity_id + '">' + value.entity_name + '</option>');
+                        });
+                    } else {
+                        alert('We don\'t have any entity names for this company.');
+                    }
+                },
+                error: function () {
+                    alert('Error retrieving company entities.');
+                }
+            });
+        }
+    });
+});
 </script>

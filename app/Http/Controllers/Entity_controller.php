@@ -106,4 +106,9 @@ class Entity_controller extends Controller
         $entities = CompanyEntity::where('company_id', $company_id)->get();
         return response()->json($entities);
     }
+    public function getAllCompany()
+    {
+        $companies = CompanyModel::all();
+        return response()->json($companies);
+    }
 }
