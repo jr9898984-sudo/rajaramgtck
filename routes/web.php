@@ -11,7 +11,7 @@ use App\Http\Controllers\LoginController;
 use App\Http\Controllers\ViewCompany;
 use App\Http\Middleware\LoginAuth;
 use Illuminate\Support\Facades\Route;
-
+ 
 Route::get('/', function () {
     return view('website_view/header');
 });
@@ -94,7 +94,7 @@ Route::middleware([LoginAuth::class])->group(function () {
 
 
 
-    Route::get('/add_Employees', function () {
+    Route::get('/add-Employees', function () {
 
         $data['page'] = "employees.add_employees";
         return view('admin-main-view')->with($data);
@@ -108,7 +108,7 @@ Route::middleware([LoginAuth::class])->group(function () {
     });
 
     
-    Route::get('/add_Employees', [employee_controller::class, 'create'])->name('add_Employees');
+    Route::get('/add-Employees', [employee_controller::class, 'create'])->name('add_Employees');
 
     Route::get('/add-entity', [Entity_controller::class, 'create'])->name('add-entity');
 
