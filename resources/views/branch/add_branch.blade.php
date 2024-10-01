@@ -9,11 +9,11 @@
                         </div>
                     </div>
 
-                    <div class="card-body bg-primary"> 
+                    <div class="card-body bg-primary">
                         <div class="new-user-info">
                             <form action="{{ url('/branch-entity') }}" method="post">
                                 <!-- CSRF Token -->
-                                @csrf 
+                                @csrf
 
                                 <div class="row">
                                     <!-- Company List -->
@@ -65,7 +65,7 @@
                                         <label class="required" for="branch_state">Branch State:</label>
                                         <input type="text" class="form-control" id="branch_state" name="branch_state" placeholder="Branch State" required>
                                     </div>
- 
+
                                     <!-- Branch Address -->
                                     <div class="form-group col-md-4">
                                         <label class="required" for="branch_address">Branch Address:</label>
@@ -164,33 +164,6 @@
 
 <script>
 $(document).ready(function () {
-    $('#company_id').change(function () {
-        var companyId = $(this).val();
-
-        // Clear previous entity options
-        $('#company_entity_id').html('<option value="">Select Entity</option>');
-
-        if (companyId) {
-            $.ajax({
-                url: '/get-company-entities/' + companyId, // The route to fetch entities
-                type: 'GET',
-                dataType: 'json',
-                success: function (data) {
-                    if (data.length > 0) {
-                        // Populate the entity dropdown with received data
-                        $.each(data, function (key, value) {
-                            $('#company_entity_id').append('<option value="' + value.company_entity_id + '">' + value.entity_name + '</option>');
-                        });
-                    } else {
-                        // Alert if there are no entities
-                        alert('We don\'t have any entity names for this company.');
-                    }
-                },
-                error: function () {
-                    alert('Error retrieving company entities.');
-                }
-            });
-        }
-    });
+    
 });
 </script>

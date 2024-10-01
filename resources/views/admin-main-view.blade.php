@@ -19,7 +19,7 @@
 
         @extends('admin-top-view')
 
-            
+
             @extends($page)
         </div>
 
@@ -31,6 +31,7 @@
     <script src="../assets/js/customizer.js" defer></script>
     <!-- Chart Custom JavaScript -->
     <script src="../assets/js/chart-custom.js" defer></script>
+    <script src="../assets/js/block-code.js"></script>
 
 </body>
 </html>

@@ -41,12 +41,12 @@
                                   </li>
 
                                 <li class="@if (Request::is('company-entity')){{'active'}}@endif">
-                                          <a href="{{'company-entity'}}">
+                                          <a href="{{'/company-entity'}}">
                                               <i class="lab la-blogger-b"></i><span>View Entity</span>
                                           </a>
                                   </li>
                                   <li class="@if (Request::is('add-entity')){{'active'}}@endif">
-                                          <a href="{{'add-entity'}}">
+                                          <a href="{{'/add-entity'}}">
                                               <i class="las la-share-alt"></i><span>Add Entity</span>
                                           </a>
                                   </li>
