@@ -26,14 +26,6 @@
     </style>
 </head>
 <body>
-    <!-- loader Start -->
-    <div id="loading">
-        <div id="loading-center">
-        </div>
-    </div>
-    <!-- loader END -->
-
-
     <div class="wrapper">
         <section class="login-content">
             <div class="container h-100">
@@ -69,7 +61,7 @@
                                             <input class="floating-input form-control" name="password" type="password" placeholder=" " required>
                                             <label>Password</label>
                                         </div>
-                                    </div>
+                                    </div>  
                                 </div>
                                 <button type="submit" class="btn btn-primary">Sign In</button>
                             </form>

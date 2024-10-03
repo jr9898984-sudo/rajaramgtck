@@ -1,0 +1,117 @@
+<!-- Wrapper Start -->
+<div class="wrapper">
+    <div class="content-page">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-sm-12">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between">
+                            <div class="header-title">
+                                <h4 class="card-title">Branch List</h4>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="row justify-content-between">
+                                <div class="col-sm-6 col-md-6">
+                                    <div id="user_list_datatable_info" class="dataTables_filter">
+                                        <form class="mr-3 position-relative">
+                                            <div class="form-group mb-0">
+                                            <label class="required" for="company_id">Company List:</label>
+                                        <select class="form-control" id="company_id" name="company_id" required>
+                                            <option value="">Select company</option>
+                                            @foreach ($companies as $company)
+                                                <option value="{{ $company->company_id }}">{{ $company->company_name }}</option>
+                                            @endforeach
+                                        </select>
+                                        <label class="required" for="company_entity_id">Entity List:</label>
+                                        <select class="form-control" id="company_entity_id" name="company_entity_id" required>
+                                            <option value="">Select Entity</option>
+
+                                        </select>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6 col-md-6">
+                                    <div class="user-list-files d-flex">
+                                        <a class="bg-primary" href="{{'/branch/create'}}">
+                                            Add new Branch
+                                        </a>
+
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="row justify-content-between">
+
+                                    <div class="table-responsive">
+                                        <table id="user-list-table" class="table table-striped table-bordered mt-4 "
+                                            role="grid" aria-describedby="user-list-page-info">
+                                            <thead>
+                                                <tr>
+                                                    <th scope="col">S.No</th>
+                                                    <th scope="col">Branch Name</th>
+                                                    <th scope="col">registered Address</th>
+
+                                                    <th scope="col">View</th>
+
+                                                </tr>
+                                            </thead>
+                                            <tr>
+                                                <?php $i=1; ?>
+                                            @foreach($brachentity as $branch)
+                                                <tr>
+                                                    <td>{{$i++ }}</td>
+                                                    <td>{{$branch['branch_name'] }}</td>
+                                                    <td>{{$branch['registered_office_address']}}</td>
+
+                                                    <td>
+                                                        <div class="d-flex justify-content-around">
+                                                            <a class="btn btn-primary btn-sm" href="{{'view-branch'}}">
+                                                                <i class="ri-eye-line"></i>View Branch
+                                                            </a>
+
+                                                                <a class="btn btn-primary btn-sm" href="{{'branch/'}}{{$branch['branch_entity_id']}}"><i class="ri-pencil-line"></i>Edit Branch</a>
+
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                                @endforeach
+
+                                            </tr>
+
+
+
+
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+$(document).ready(function () {
+    $.ajax({
+        url: '/get-all-company-entity',
+        type: 'GET',
+        dataType: 'json',
+        success: function (data) {
+            if (data.length > 0) {
+                $.each(data, function (key, value) {
+                    $('#company_entity_id').append('<option value="' + value.company_entity_id + '">' + value.entity_name + '</option>');
+                });
+            } else {
+                alert('We don\'t have any company names available.');
+            }
+        },
+    });
+});
+</script>

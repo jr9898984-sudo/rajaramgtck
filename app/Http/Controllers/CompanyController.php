@@ -10,25 +10,22 @@ class CompanyController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(){
-
-        $data['page']="company.companies_list";
-        return view('admin-main-view')->with($data);
-    }
-
-    public function addCompany()
+    public function index()
     {
-        echo 'sss';
-        $data['page']="company.add_company";
+
+        $data['page'] = "company.companies_list";
+        $data['companies'] = CompanyModel::all()->where('status', 1);
         return view('admin-main-view')->with($data);
     }
+
+
 
     /**
      * Show the form for creating a new resource.
      */
     public function create()
     {
-        $data['page']="company.add_company";
+        $data['page'] = "company.add_company";
         return view('admin-main-view')->with($data);
     }
 
@@ -37,12 +34,41 @@ class CompanyController extends Controller
      */
     public function store(Request $request)
     {
-        CompanyModel::createOrFirst([
-            'company_name' =>  $request->post('company'), # declared as fillable on Product model
-            'created_at' => now(),
-            'updated_at'=>now()
+        // Validate the incoming request data
+        $request->validate([
+            'company' => 'required|string|max:255',
+            'company_registered_date' => 'required|date',
+            'company_address' => 'required|string|max:255',
+            'prefix' => 'required|unique:company|string|min:4|max:4',
         ]);
-       return redirect('/company/create')->with('success', 'Item successfully created!');
+
+
+        if ($request->post('company_id') == 0) {
+            // If it doesn't exist, create the new record
+            CompanyModel::create([
+                'company_name' => $request->post('company'),
+                'company_registered_date' => $request->post('company_registered_date'),
+                'company_address' => $request->post('company_address'),
+                'prefix' => $request->post('companyshortform'),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+
+            return redirect('/company')->with('message', 'Company successfully created');
+
+        } else {
+            // If company ID is not 0, update the existing company
+            CompanyModel::where('company_id', $request->post('company_id'))->update([
+                'company_name' => $request->post('company'),
+                'company_registered_date' => $request->post('company_registered_date'),
+                'company_address' => $request->post('company_address'),
+                'updated_at' => now(),
+            ]);
+            return redirect('/company')->with('success', 'Company information successfully updated!');
+        }
+
+
     }
 
     /**
@@ -50,7 +76,10 @@ class CompanyController extends Controller
      */
     public function show(string $id)
     {
-        //
+        $data['page'] = "company.add_company";
+        $data['edit'] = 1;
+        $data['companyData'] = CompanyModel::find($id);
+        return view('admin-main-view')->with($data);
     }
 
     /**
@@ -66,7 +95,30 @@ class CompanyController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        //
+        CompanyModel::where('company_id', $id)->update([
+            'company_name' => $request->post('company'),
+            'company_registered_date' => $request->post('company_registered_date'),
+            'company_address' => $request->post('company_address'),
+            'prefix' => $request->post('companyshortform'),
+            'updated_at' => now()
+        ]);
+    }
+
+    public function checkShortcode(Request $request)
+    {
+        $companyShortForm = $request->input('companyshortform');
+        $companyId = $request->input('company_id');
+
+        $query = CompanyModel::where('prefix', $companyShortForm);
+
+        // Exclude the current company in case of editing
+        if ($companyId != 0) {
+            $query->where('company_id', '!=', $companyId);
+        }
+
+        $exists = $query->exists();
+
+        return response()->json(['exists' => $exists]);
     }
 
     /**
@@ -76,4 +128,6 @@ class CompanyController extends Controller
     {
         //
     }
+
+
 }
