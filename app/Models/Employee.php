@@ -9,18 +9,14 @@ class Employee extends Model
 {
     use HasFactory;
 
-    // Specify the table name if it's not the plural form of the model name
+    // Specify the table name if it doesn't follow the convention
     protected $table = 'employee';
 
-    // Specify the primary key for the model
+    // Specify the primary key if it is not 'id'
     protected $primaryKey = 'system_emp_id';
 
-    // Indicate if the primary key is auto-incrementing (set to false if not auto-incrementing)
-    public $incrementing = false; // Change this to true if system_emp_id is auto-incrementing
-
-    // Specify the fillable fields for mass assignment
+    // The attributes that are mass assignable
     protected $fillable = [
-        'system_emp_id',        // Primary key
         'employee_id',
         'first_name',
         'middle_name',
@@ -60,5 +56,69 @@ class Employee extends Model
         'country_permanent_address',
         'international_worker',
         'blood_group',
+        'group_date_of_joining',
+        'entity_date_of_joining',
+        'employment_type',
+        'employee_status',
+        'date_of_resignation',
+        'last_working_day',
+        'contract_start_date',
+        'contract_end_date',
+        'entity_name',
+        'business_unit',
+        'department',
+        'sub_department',
+        'function',
+        'sub_function',
+        'zone',
+        'grade',
+        'band',
+        'designation',
+        'category',
+        'role',
+        'reporting_manager_name',
+        'reporting_manager_email',
+        'hrbp_name',
+        'hrbp_email',
+        'work_state',
+        'work_city',
+        'work_location_code',
+        'work_location_name',
+        'statutory_state',
+        'statutory_city',
+        'statutory_location_code',
+        'statutory_location_name',
+        'probation_confirmed_date',
+        'notice_period_days',
+        'experience',
+        'current_experience',
+        'total_experience',
+        'current_company_pf_number',
+        'pf_member',
+        'uan_number',
+        'pf_type',
+        'uan_linked',
+        'pension_fund_member',
+        'esic_member',
+        'esi_number',
+        'esic_linked',
+    ];
+
+    // Optionally, you can define casting for specific fields
+    protected $casts = [
+        'date_of_birth' => 'date',
+        'group_date_of_joining' => 'date',
+        'entity_date_of_joining' => 'date',
+        'date_of_resignation' => 'date',
+        'last_working_day' => 'date',
+        'contract_start_date' => 'date',
+        'contract_end_date' => 'date',
+        'probation_confirmed_date' => 'date',
+        'experience' => 'boolean',
+        'pf_member' => 'boolean',
+        'uan_linked' => 'boolean',
+        'pension_fund_member' => 'boolean',
+        'esic_member' => 'boolean',
+        'esic_linked' => 'boolean',
     ];
 }

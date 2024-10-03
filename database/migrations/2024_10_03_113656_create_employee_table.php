@@ -52,6 +52,55 @@ return new class extends Migration
             $table->string('country_permanent_address');
             $table->enum('international_worker', ['No', 'Yes']);
             $table->string('blood_group')->nullable(); // Nullable blood group
+            
+            // Additional fields from your previous employee structure
+            $table->date('group_date_of_joining');
+            $table->date('entity_date_of_joining');
+            $table->enum('employment_type', ['Full Time', 'FTC', 'Offroll', 'Consultant']);
+            $table->enum('employee_status', ['Active', 'Inactive']);
+            $table->date('date_of_resignation')->nullable();
+            $table->date('last_working_day')->nullable();
+            $table->date('contract_start_date')->nullable();
+            $table->date('contract_end_date')->nullable();
+            $table->string('entity_name');
+            $table->string('business_unit');
+            $table->string('department');
+            $table->string('sub_department')->nullable();
+            $table->string('function')->nullable();
+            $table->string('sub_function')->nullable();
+            $table->string('zone');
+            $table->string('grade');
+            $table->string('band');
+            $table->string('designation');
+            $table->string('category')->nullable();
+            $table->string('role')->nullable();
+            $table->string('reporting_manager_name');
+            $table->string('reporting_manager_email')->nullable();
+            $table->string('hrbp_name')->nullable();
+            $table->string('hrbp_email')->nullable();
+            $table->string('work_state');
+            $table->string('work_city');
+            $table->string('work_location_code');
+            $table->string('work_location_name');
+            $table->string('statutory_state');
+            $table->string('statutory_city');
+            $table->string('statutory_location_code');
+            $table->string('statutory_location_name');
+            $table->date('probation_confirmed_date')->nullable();
+            $table->integer('notice_period_days')->nullable();
+            $table->boolean('experience')->default(false);
+            $table->integer('current_experience')->nullable();
+            $table->integer('total_experience')->nullable();
+            $table->string('current_company_pf_number')->nullable();
+            $table->boolean('pf_member')->default(false);
+            $table->string('uan_number')->nullable();
+            $table->string('pf_type')->nullable();
+            $table->boolean('uan_linked')->default(false);
+            $table->boolean('pension_fund_member')->default(false);
+            $table->boolean('esic_member')->default(false);
+            $table->string('esi_number')->nullable();
+            $table->boolean('esic_linked')->default(false);
+
             $table->timestamps();
         });
     }
