@@ -12,7 +12,7 @@ use App\Http\Controllers\ViewCompany;
 use App\Http\Middleware\LoginAuth;
 use App\Models\BranchEntity;
 use Illuminate\Support\Facades\Route;
- 
+
 Route::get('/', function () {
     return view('website_view/header');
 });
@@ -38,7 +38,7 @@ Route::get('/add_branch', function () {
 });
 
 Route::get('/branch_list', function () {
-    return view('branch.branch_list'); 
+    return view('branch.branch_list');
 });
 
 
@@ -63,7 +63,7 @@ Route::middleware([LoginAuth::class])->group(function () {
         return view('admin-main-view')->with($data);
     });
 
-   
+
 
     Route::post('/check-data', [companyController::class, 'check'])->name('check.data');
 
@@ -84,7 +84,12 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::resources([
         'branch' => BranchController::class,
         'posts' => BranchController::class
-       
+
+    ]);
+    Route::resources([
+        'entity' => entity_controller::class,
+        'posts' => entity_controller::class,
+
     ]);
     Route::post('/check-shortcode', [CompanyController::class, 'checkShortcode'])->name('check.shortcode');
 
@@ -117,21 +122,21 @@ Route::middleware([LoginAuth::class])->group(function () {
         return view('admin-main-view')->with($data);
 
     });
-    
+
     Route::get('/branch-list', function () {
 
         $data['page'] = "branch.branch-list";
         return view('admin-main-view')->with($data);
 
     });
-    
 
-    
+
+
     // Route::get('/add-Employees', [EmployeeController::class, 'create'])->name('add_Employees');
     Route::get('/employee-details', [EmployeeController::class, 'edit'])->name('employee-details');
     Route::get('/add-employee', [EmployeeController::class, 'create'])->name('add-employee');
 
-     
+
     Route::get('/add-entity', [Entity_controller::class, 'create'])->name('add-entity');
 
     Route::post('/add-entity', [Entity_controller::class, 'store'])->name('entities.store');
@@ -139,23 +144,23 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/add-branch', [BranchController::class, 'create'])->name('add-branch');
     Route::get('/view-branch', [BranchController::class, 'view'])->name('view-branch');
     Route::get('/get-all-company-entity', [BranchController::class, 'getCompanyEntities']);
-   
-    
+
+
 
     Route::get('/branch', [BranchController::class, 'index'])->name('branch');
-    
 
-    
+
+
 
     Route::resources([
         'branch-entity' => BranchController::class,
         'posts' => BranchController::class
     ]);
 
-    
+
     Route::get('/get-company-entities/{company_id}', [Entity_controller::class, 'getCompanyEntities']);
 
-    
+
     // Route::post('/company/store',[CompanyController::class, 'store'])->name ('createCompany');
 
 });

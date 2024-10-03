@@ -2,18 +2,18 @@
 <div class="wrapper">
 
     <div class="content-page">
-    @if (session('success'))
-                <div class="alert alert-success">
-                    {{ session('success') }}
-                </div>
-            @endif
+        @if (session('success'))
+            <div class="alert alert-success">
+                {{ session('success') }}
+            </div>
+        @endif
         <div class="container-fluid">
             <div class="row">
                 <div class="col-sm-12">
                     <div class="card">
                         <div class="card-header d-flex justify-content-between">
                             <div class="header-title">
-                                <h4 class="card-title">Group Company</h4>
+                                <h4 class="card-title">Group of Company</h4>
                             </div>
                         </div>
                         <div class="card-body">
@@ -47,32 +47,34 @@
                                                 <tr>
                                                     <th scope="col">S.No</th>
                                                     <th scope="col">Company Name</th>
-                                                    <th scope="col">registered Address</th>
-                                                    <th scope="col">registered Date</th>
+                                                    <th scope="col">Registered Address</th>
+                                                    <th scope="col">Registered Date</th>
                                                     <th scope="col">Company Prefix</th>
                                                     <th scope="col">View</th>
 
                                                 </tr>
                                             </thead>
                                             <tr>
-                                                <?php $i=1; ?>
-                                            @foreach($companies as $company)
-                                                <tr>
-                                                    <td>{{ $i++ }}</td>
-                                                    <td>{{ $company['company_name'] }}</td>
-                                                    <td>{{$company['company_address']}}</td>
-                                                    <td>{{$company['company_registered_date']}}</td>
-                                                    <td>{{$company['prefix']}}</td>                                                    <td>
-                                                        <div class="d-flex justify-content-around">
-                                                            <a class="btn btn-primary btn-sm" href="{{'company-entity'}}">
-                                                                <i class="ri-eye-line"></i>View Entity
-                                                            </a>
-
-                                                                <a class="btn btn-primary btn-sm" href="{{'company/'}}{{$company['company_id']}}"><i class="ri-pencil-line"></i>Edit Company</a>
-
-                                                        </div>
-                                                    </td>
-                                                </tr>
+                                                <?php $i = 1; ?>
+                                                @foreach($companies as $company)
+                                                    <tr>
+                                                        <td>{{ $i++ }}</td>
+                                                        <td>{{ $company['company_name'] }}</td>
+                                                        <td>{{$company['company_address']}}</td>
+                                                        <td>{{date('d M, Y', strtotime($company['company_registered_date']))}}
+                                                        </td>
+                                                        <td>{{$company['prefix']}}</td>
+                                                        <td>
+                                                            <div class="d-flex justify-content-around">
+                                                                <a class="btn btn-primary btn-sm" href="{{'company-entity'}}">
+                                                                    <i class="ri-eye-line"></i>View Entity
+                                                                </a>
+                                                                <a class="btn btn-primary btn-sm"
+                                                                    href="{{'company/'.$company['company_id'].''}}"><i
+                                                                        class="ri-pencil-line"></i>Edit Company</a>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
                                                 @endforeach
 
                                             </tr>
@@ -93,5 +95,4 @@
             </div>
         </div>
     </div>
-    </div>
-
+</div>

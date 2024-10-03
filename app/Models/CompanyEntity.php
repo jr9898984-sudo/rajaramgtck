@@ -9,9 +9,8 @@ class CompanyEntity extends Model
 {
     use HasFactory;
 
-    protected $table = 'company_entity'; 
-    protected $primaryKey = 'company_entity_id'; // Set your primary key here
-
+    protected $table = 'company_entity';
+    protected $primaryKey = 'company_entity_id';
 
     protected $fillable = [
         'company_id',

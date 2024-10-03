@@ -62,18 +62,14 @@
                 <i class="las la-angle-right iq-arrow-right arrow-active"></i>
                 <i class="las la-angle-down iq-arrow-right arrow-hover"></i>
             </a>
-            <ul id="branch-menu" class="iq-submenu collapse {{ Request::is('branch', 'view-branch', 'add-branch') ? 'show' : '' }}">
-                <li class="{{ Request::is('branch') ? 'active' : '' }}">
+            <ul id="branch-menu" class="iq-submenu collapse {{ Request::is('branch','branch/*', 'view-branch', 'add-branch') ? 'show' : '' }}">
+                <li class="{{ Request::is('branch','branch/*') ? 'active' : '' }}">
                     <a href="{{'/branch'}}">
                         <i class="lab la-blogger-b"></i><span>Branch List</span>
                     </a>
                 </li>
-                <li class="{{ Request::is('view-branch') ? 'active' : '' }}">
-                    <a href="{{'/view-branch'}}">
-                        <i class="lab la-blogger-b"></i><span>View Branch Entity</span>
-                    </a>
-                </li>
-                <li class="{{ Request::is('add-branch') ? 'active' : '' }}">
+
+                <li class="{{ Request::is('branch/create') ? 'active' : '' }}">
                     <a href="{{'/add-branch'}}">
                         <i class="las la-plus-circle"></i><span>Add Branch</span>
                     </a>

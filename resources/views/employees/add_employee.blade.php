@@ -102,7 +102,7 @@
                                 </div>
 
                                 <!-- Button Group for Primary Details -->
-                                <div class="form-group text-center"> 
+                                <div class="form-group text-center">
                                     <button type="button" class="btn btn-dark mt-2 mx-4" id="saveNextBtn">Save & Next</button>
                                     <button type="submit" class="btn btn-success mt-2 mx-4">Save</button>
                                     <button type="button" class="btn btn-danger mt-2 mx-4">Cancel</button>
@@ -162,7 +162,7 @@
                                         <label class="required" for="current_address_line1">Address Line 1:</label>
                                         <textarea class="form-control" id="current_address_line1" name="current_address_line1" placeholder="Enter Address Line 1" required></textarea>
                                     </div>
-                                    
+
                                 </div>
 
                                 <div class="form-group">
@@ -188,7 +188,7 @@
                                         <label class="required" for="permanent_zip_code">Zip Code:</label>
                                         <input type="text" class="form-control" id="permanent_zip_code" name="permanent_zip_code" placeholder="Zip Code" required>
                                     </div>
-                                    
+
                                     <div class="form-group col-md-4">
                                         <label class="required" for="permanent_country">Country:</label>
                                         <input type="text" class="form-control" id="permanent_country" name="permanent_country" placeholder="Country" required>
@@ -201,7 +201,7 @@
                                 </div>
 
                                 <!-- Button Group for Address Details -->
-                                <div class="form-group text-center"> 
+                                <div class="form-group text-center">
                                 <button type="button" class="btn btn-dark mt-2 mx-4" id="contactBackBtn">Back</button>
                                     <button type="button" class="btn btn-dark mt-2 mx-4" id="addressSaveNextBtn">Save & Next</button>
                                     <button type="button" class="btn btn-danger mt-2 mx-4">Cancel</button>
@@ -269,7 +269,7 @@
                                 </div>
 
                                 <!-- Button Group for Contact Details -->
-                                <div class="form-group text-center"> 
+                                <div class="form-group text-center">
                                     <button type="button" class="btn btn-dark mt-2 mx-4" id="contactBackBtn">Back</button>
                                     <button type="submit" class="btn btn-success mt-2 mx-4">Save Contact</button>
                                     <button type="button" class="btn btn-danger mt-2 mx-4">Cancel</button>
@@ -332,10 +332,10 @@
                                         <input type="text" class="form-control" id="pan_number" name="pan_number" placeholder="Pan Number">
                                     </div>
 
-                                  
+
 
                                 <!-- Button Group for Contact Details -->
-                                <div class="form-group text-center"> 
+                                <div class="form-group text-center">
                                     <button type="button" class="btn btn-dark mt-2 mx-4" id="contactBackBtn">Back</button>
                                     <button type="submit" class="btn btn-success mt-2 mx-4">Save Contact</button>
                                     <button type="button" class="btn btn-danger mt-2 mx-4">Cancel</button>
@@ -456,7 +456,7 @@
                                 </div>
 
                                 <!-- Button Group for Contact Details -->
-                                <div class="form-group text-center"> 
+                                <div class="form-group text-center">
                                     <button type="button" class="btn btn-dark mt-2 mx-4" id="contactBackBtn">Back</button>
                                     <button type="submit" class="btn btn-success mt-2 mx-4">Save Contact</button>
                                     <button type="button" class="btn btn-danger mt-2 mx-4">Cancel</button>

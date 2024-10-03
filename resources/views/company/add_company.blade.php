@@ -22,30 +22,31 @@
                                             placeholder="Company Name" value="{{ isset($companyData)?$companyData->company_id:'0'}}">
                                                 <div class="form-group col-md-12 position-relative">
                                                     <label for="entity_name">Company Name:</label>
-                                                    <input type="text" class="form-control" id="company" name="company"
-                                                        placeholder="Company Name" value="{{ isset($companyData)?$companyData->company_name:''}}">
+                                                    <input type="text" class="form-control @error('company') is-invalid @enderror"  id="company" name="company"
+                                                        placeholder="Company Name" value="{{ isset($companyData)?$companyData->company_name:old('company')}}">
                                                 </div>
                                                 <div class="form-group col-md-12 position-relative">
                                                     <label for="entity_name">Company registered Address:</label>
-                                                    <input type="text" class="form-control" id="company_address"
-                                                        name="company_address" placeholder="Company Address"value="{{ isset($companyData)?$companyData->company_address:''}}"> 
+                                                    <input type="text" class="form-control @error('company_address') is-invalid @enderror"  id="company_address"
+                                                        name="company_address" placeholder="Company Address"value="{{ isset($companyData)?$companyData->company_address:old('company_address')}}">
                                                 </div>
                                                 <div class="form-group col-md-12 position-relative">
                                                     <label for="entity_name">Company registered Date:</label>
-                                                    <input type="date" class="form-control" id="company_registered_date"
-                                                        name="company_registered_date" placeholder="01-01-1990"value="{{ isset($companyData)?$companyData->company_registered_date:''}}">
+                                                    <input type="date" class="form-control"  id="company_registered_date"
+                                                        name="company_registered_date" placeholder="01-01-1990"value="{{ isset($companyData)?$companyData->company_registered_date:old('company_registered_date')}}">
                                                 </div>
                                                 <div class="form-group col-md-12 position-relative">
                                                         <label for="companyshortform">Company Short Form:</label>
-                                                        <input type="text" class="form-control" id="companyshortform"
-                                                                name="companyshortform" placeholder="XYZ"
-                                                                value="{{ isset($companyData) ? $companyData->prefix : '' }}" onchange="checkShortForm()">
+                                                        <input type="text" {{isset($companyData)?"readonly":""}} min="4" max="4"  class="form-control @error('prefix') is-invalid @enderror" id="prefix"
+                                                                name="prefix" placeholder="XYZ"
+                                                                value="{{ isset($companyData) ? $companyData->prefix : old('prefix') }}" onchange="checkShortForm()">
+                                                                
 
                                                     </div>
-                                                <div class="col-md-12 text-center"><button type="submit" class="btn btn-primary">Submit</button><button type="button" onclick="window.history.go(-1); return false;" class="btn btn-primary">Cancel</button></div>
+                                                <div class="col-md-12 text-center"><button type="submit" class="btn btn-primary" >{{isset($edit)?"Update":"Save"}}</button><button type="button" onclick="window.history.go(-1); return false;" class="btn btn-primary">Cancel</button></div>
                                             </div>
                                             <div class="col-md-3"></div>
-                                            </div>
+                                            </div
                                         </div>
 
 
@@ -72,12 +73,12 @@
 
         if (shortForm.length > 0) {
             $.ajax({
-                url: '{{ route("check.shortcode") }}', 
+                url: '{{ route("check.shortcode") }}',
                 type: 'POST',
                 data: {
                     _token: '{{ csrf_token() }}',
                     companyshortform: shortForm,
-                    company_id: companyId 
+                    company_id: companyId
                 },
                 success: function(response) {
                     if (response.exists) {
@@ -92,7 +93,7 @@
             });
         } else {
             // Enable the submit button if the short form field is empty
-            $('button[type="submit"]').prop('disabled', false); 
+            $('button[type="submit"]').prop('disabled', false);
         }
     }
 

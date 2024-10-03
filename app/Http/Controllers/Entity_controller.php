@@ -14,7 +14,12 @@ class Entity_controller extends Controller
         $data['companies'] = CompanyModel::all()->where('status',1);
         $data['entity'] = CompanyEntity::all();
         return view('admin-main-view')->with($data);
+
+
+
     }
+
+
 
     function create()
     {
@@ -22,13 +27,21 @@ class Entity_controller extends Controller
         $data['companies'] = CompanyModel::all()->where('status',1);
         return view('admin-main-view')->with($data);
     }
+    public function show(string $id)
+    {
+        $data['page']="entity.add_entity";
+        $data['edit']=1;
+        $data['companies'] = CompanyModel::all()->where('status',1);
+        $data['companyData']=CompanyEntity::find($id);
+        return view('admin-main-view')->with($data);
+    }
+
+
+
 
     public function store(Request $request)
     {
         // Validate the input data
-
-        $entityCount=CompanyEntity::all()->where('company_id',$request->company_id)->count();
-        $prefix=CompanyModel::find($request->company_id,'prefix');
 
 
         $request->validate([
@@ -57,11 +70,12 @@ class Entity_controller extends Controller
             'director_name' => 'nullable',
         ]);
 
+
+
         // Create and save the entity
         $entity = new CompanyEntity(); // Use the correct model
 
         // Fill the entity fields with the validated request data
-        $entity->company_entity_id=$prefix->prefix.($entityCount+1);
 
         $entity->company_id = $request->company_id;
         $entity->entity_name = $request->entity_name;
@@ -75,6 +89,7 @@ class Entity_controller extends Controller
         $entity->gst_number = $request->gst_number;
         $entity->pf_code_number = $request->pf_code_number;
         $entity->pan = $request->pan;
+
         $entity->lin_number = $request->lin_number;
         $entity->tan = $request->tan;
         $entity->incorporation_date = $request->incorporation_date;
@@ -86,21 +101,10 @@ class Entity_controller extends Controller
         $entity->number_of_contract_employees = $request->number_of_contract_employees;
         $entity->nature_of_work = $request->nature_of_work;
         $entity->director_name = $request->director_name;
-
-        // Save the entity to the database
         $entity->save();
 
         // Flash success message
-        session()->flash('success', 'Entity added successfully!');
-
-        // Redirect back to the form
-        return redirect()->route('add-Entity.create');
-    }
-
-    public function addEntity()
-    {
-        $data['page'] = "entity.entity_name";
-        return view('admin-main-view')->with($data);
+        return redirect('/company')->with('message', 'Company Entity successfully created');
     }
 
     public function getCompanyEntities($company_id)

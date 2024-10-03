@@ -19,13 +19,14 @@
                                                 <!-- <input type="search" class="form-control" id="exampleInputSearch"
                                                     placeholder="Search" aria-controls="user-list-table"> -->
 
-                                            <label for="company_id">Select Company:</label>
-                                            <select id="company_id" name="company_id" class="form-control">
-                                                <option value="">Select Company</option>
+                                                <label for="company_id">Select Company:</label>
+                                                <select id="company_id" name="company_id" class="form-control">
+                                                    <option value="">Select Company</option>
                                                     @foreach ($companies as $company)
-                                                        <option value="{{ $company->company_id }}">{{ $company->company_name }}</option>
+                                                        <option value="{{ $company->company_id }}">
+                                                            {{ $company->company_name }}</option>
                                                     @endforeach
-                                            </select>
+                                                </select>
 
                                             </div>
                                         </form>
@@ -35,13 +36,13 @@
                                     <div class="user-list-files d-flex">
                                         <a class="bg-primary" href="{{'/company-entity/create'}}">
                                             Add Entity
-                                            </a>
+                                        </a>
 
                                     </div>
-                                    </div>
-                                    </div>
-                                    <div class="card-body">
-                                    <div class="row justify-content-between">
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="row justify-content-between">
 
                                     <div class="table-responsive">
                                         <table id="user-list-table" class="table table-striped table-bordered mt-4 "
@@ -50,33 +51,36 @@
                                                 <tr>
                                                     <th scope="col">S.No</th>
                                                     <th scope="col">Entity Name</th>
+
                                                     <th scope="col">View</th>
 
                                                 </tr>
                                             </thead>
                                             <tr>
-                                            <?php $i=1; ?>
-                                            @foreach($entity as $entities)
-                                                <tr>
-                                                    <td>{{ $i++ }}</td>
-                                                    <td>{{$entities['entity_name']}}</td>
-                                                    
-                                                                
+                                                <?php $i = 1; ?>
+                                                @foreach($entity as $entities)
+                                                    <tr>
+                                                        <td>{{ $i++ }}</td>
+                                                        <td>{{$entities['entity_name']}}</td>
 
-                                                <td>
-                                                        <div class="d-flex justify-content-around">
-                                                            <a class="btn btn-primary btn-sm" href="{{'view-entity'}}">
-                                                                <i class="ri-eye-line"></i>View Entity
-                                                            </a>
 
-                                                                <a class="btn btn-primary btn-sm" href="{{'update-entity'}}"><i class="ri-pencil-line"></i>Edit Entity</a>
 
-                                                        </div>
-                                                    </td>
+                                                        <td>
+                                                            <div class="d-flex justify-content-around">
+                                                                <a class="btn btn-primary btn-sm" href="{{'view-entity'}}">
+                                                                    <i class="ri-eye-line"></i>View Entity
+                                                                </a>
+
+                                                                <a class="btn btn-primary btn-sm"
+                                                                    href="{{'company-entity/'}}{{$entities['company_entity_id']}}"><i
+                                                                        class="ri-pencil-line"></i>Edit entity</a>
+
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                @endforeach
+
                                             </tr>
-                                            @endforeach
-
-                                        </tr>
 
 
 
@@ -87,13 +91,10 @@
 
 
                                 </div>
-                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-
-
-

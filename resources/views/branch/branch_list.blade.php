@@ -26,7 +26,7 @@
                                         <label class="required" for="company_entity_id">Entity List:</label>
                                         <select class="form-control" id="company_entity_id" name="company_entity_id" required>
                                             <option value="">Select Entity</option>
-                                        
+
                                         </select>
                                             </div>
                                         </form>
@@ -34,7 +34,7 @@
                                 </div>
                                 <div class="col-sm-6 col-md-6">
                                     <div class="user-list-files d-flex">
-                                        <a class="bg-primary" href="{{'/company/create'}}">
+                                        <a class="bg-primary" href="{{'/branch/create'}}">
                                             Add new Branch
                                         </a>
 
@@ -52,7 +52,7 @@
                                                     <th scope="col">S.No</th>
                                                     <th scope="col">Branch Name</th>
                                                     <th scope="col">registered Address</th>
-                                                    
+
                                                     <th scope="col">View</th>
 
                                                 </tr>
@@ -64,7 +64,7 @@
                                                     <td>{{$i++ }}</td>
                                                     <td>{{$branch['branch_name'] }}</td>
                                                     <td>{{$branch['registered_office_address']}}</td>
-                                                    
+
                                                     <td>
                                                         <div class="d-flex justify-content-around">
                                                             <a class="btn btn-primary btn-sm" href="{{'view-branch'}}">
@@ -98,9 +98,9 @@
     </div>
 
     <script>
-$(document).ready(function () { 
+$(document).ready(function () {
     $.ajax({
-        url: '/get-all-company-entity', 
+        url: '/get-all-company-entity',
         type: 'GET',
         dataType: 'json',
         success: function (data) {
