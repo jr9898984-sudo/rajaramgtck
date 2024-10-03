@@ -16,8 +16,18 @@
                                     <div id="user_list_datatable_info" class="dataTables_filter">
                                         <form class="mr-3 position-relative">
                                             <div class="form-group mb-0">
-                                                <input type="search" class="form-control" id="exampleInputSearch"
-                                                    placeholder="Search" aria-controls="user-list-table">
+                                            <label class="required" for="company_id">Company List:</label>
+                                        <select class="form-control" id="company_id" name="company_id" required>
+                                            <option value="">Select company</option>
+                                            @foreach ($companies as $company)
+                                                <option value="{{ $company->company_id }}">{{ $company->company_name }}</option>
+                                            @endforeach
+                                        </select>
+                                        <label class="required" for="company_entity_id">Entity List:</label>
+                                        <select class="form-control" id="company_entity_id" name="company_entity_id" required>
+                                            <option value="">Select Entity</option>
+                                        
+                                        </select>
                                             </div>
                                         </form>
                                     </div>
@@ -48,20 +58,20 @@
                                                 </tr>
                                             </thead>
                                             <tr>
-                                                <?= $i=1; ?>
+                                                <?php $i=1; ?>
                                             @foreach($brachentity as $branch)
                                                 <tr>
-                                                    <td>{{ $i++ }}</td>
-                                                    <td>{{ $branch['branch_name'] }}</td>
+                                                    <td>{{$i++ }}</td>
+                                                    <td>{{$branch['branch_name'] }}</td>
                                                     <td>{{$branch['registered_office_address']}}</td>
                                                     
                                                     <td>
                                                         <div class="d-flex justify-content-around">
-                                                            <a class="btn btn-primary btn-sm" href="{{'company-entity'}}">
-                                                                <i class="ri-eye-line"></i>View Entity
+                                                            <a class="btn btn-primary btn-sm" href="{{'view-branch'}}">
+                                                                <i class="ri-eye-line"></i>View Branch
                                                             </a>
 
-                                                                <a class="btn btn-primary btn-sm" href="{{'company/'}}{{$company['topcompany_id']}}"><i class="ri-pencil-line"></i>Edit Company</a>
+                                                                <a class="btn btn-primary btn-sm" href="{{'branch/'}}{{$branch['branch_entity_id']}}"><i class="ri-pencil-line"></i>Edit Branch</a>
 
                                                         </div>
                                                     </td>
@@ -87,3 +97,21 @@
         </div>
     </div>
 
+    <script>
+$(document).ready(function () { 
+    $.ajax({
+        url: '/get-all-company-entity', 
+        type: 'GET',
+        dataType: 'json',
+        success: function (data) {
+            if (data.length > 0) {
+                $.each(data, function (key, value) {
+                    $('#company_entity_id').append('<option value="' + value.company_entity_id + '">' + value.entity_name + '</option>');
+                });
+            } else {
+                alert('We don\'t have any company names available.');
+            }
+        },
+    });
+});
+</script>
