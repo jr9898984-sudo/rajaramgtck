@@ -63,6 +63,21 @@ class BranchController extends Controller
     {
         $data['page'] = "branch.view_branch";
         $data['companies'] = CompanyModel::where('status', 1)->get();
+         $data['brachentity'] = BranchEntity::all();
+        return view('admin-main-view')->with($data);
+    }
+    public function getCompanyEntities($company_id)
+    {
+        $entities = CompanyEntity::where('company_id', $company_id)->get();
+        return response()->json($entities);
+    }
+    public function show(string $id)
+    {
+        $data['page']="branch.add_branch";
+        $data['edit']=1;
+        $data['branchData']=BranchEntity::find($id);
+        $data['companies'] = CompanyModel::where('status', 1)->get();
+
         return view('admin-main-view')->with($data);
     }
 }

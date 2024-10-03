@@ -10,6 +10,7 @@ use App\Http\Controllers\FormController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\ViewCompany;
 use App\Http\Middleware\LoginAuth;
+use App\Models\BranchEntity;
 use Illuminate\Support\Facades\Route;
  
 Route::get('/', function () {
@@ -80,6 +81,11 @@ Route::middleware([LoginAuth::class])->group(function () {
         'posts' => CompanyController::class,
         'put'=>CompanyController::class
     ]);
+    Route::resources([
+        'branch' => BranchController::class,
+        'posts' => BranchController::class
+       
+    ]);
     Route::post('/check-shortcode', [CompanyController::class, 'checkShortcode'])->name('check.shortcode');
 
 
@@ -91,7 +97,12 @@ Route::middleware([LoginAuth::class])->group(function () {
         'employees' => employee_controller::class,
         'posts' => Employee_controller::class
     ]);
+    Route::get('/branch', function () {
 
+        $data['page'] = "branch.add_branch";
+        return view('admin-main-view')->with($data);
+
+    });
 
 
     // Route::get('/add-Employees', function () {
@@ -106,13 +117,14 @@ Route::middleware([LoginAuth::class])->group(function () {
         return view('admin-main-view')->with($data);
 
     });
+    
     Route::get('/branch-list', function () {
 
         $data['page'] = "branch.branch-list";
         return view('admin-main-view')->with($data);
 
     });
-
+    
 
     
     // Route::get('/add-Employees', [EmployeeController::class, 'create'])->name('add_Employees');
@@ -126,14 +138,20 @@ Route::middleware([LoginAuth::class])->group(function () {
 
     Route::get('/add-branch', [BranchController::class, 'create'])->name('add-branch');
     Route::get('/view-branch', [BranchController::class, 'view'])->name('view-branch');
+    Route::get('/get-all-company-entity', [BranchController::class, 'getCompanyEntities']);
+   
+    
 
     Route::get('/branch', [BranchController::class, 'index'])->name('branch');
+    
+
     
 
     Route::resources([
         'branch-entity' => BranchController::class,
         'posts' => BranchController::class
     ]);
+
     
     Route::get('/get-company-entities/{company_id}', [Entity_controller::class, 'getCompanyEntities']);
 

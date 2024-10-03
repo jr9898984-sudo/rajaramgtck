@@ -43,39 +43,34 @@
                                             <thead>
                                                 <tr>
                                                     <th scope="col">S.No </th>
-                                                    <th scope="col">Entity Name</th>
-                                                    <th scope="col">Type of Entity</th>
-                                                    <th scope="col">Entity Director Name</th>
+                                                    <th scope="col">Branch Name</th>
                                                     <th scope="col">Registered office Address</th>
                                                     <th scope="col">Branch Address</th>
-                                                    <th scope="col">Office Address</th>
-                                                    <th scope="col">Total Number of Branches</th>
-                                                    <th scope="col">Number of branch offices</th>
+                                                    <th scope="col">Branch State</th>
                                                     <th scope="col">Number of states</th>
-                                                    <th scope="col">Company Type</th>
+                                                    <th scope="col">Branch Code</th>
 
 
                                                 </tr>
                                             </thead>
+                                            <?php $i=1; ?>
+                                            @foreach($brachentity as $entities)
                                             <tr>
-                                                <td>1</td>
-                                                <td>GreenTick HR Solutions</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
+                                                <td>{{ $i++ }}</td>
+                                                   
+                                                    <td>{{$entities['branch_name']}}</td>
+                                                    <td>{{$entities['registered_office_address']}}</td>
+                                                    <td>{{$entities['branch_address']}}</td>
+                                                    <td>{{$entities['branch_state']}}</td>
+                                                    <td>{{$entities['number_of_states']}}</td>
+                                                    <td>{{$entities['branch_code']}}</td>
+                                                    
                                                 
                                                 
 
                                                
                                             </tr>
-
-
+                                            @endforeach
 
 
                                             </tbody>
