@@ -50,24 +50,30 @@
                                                 <tr>
                                                     <th scope="col">S.No</th>
                                                     <th scope="col">Entity Name</th>
+                                                    
                                                     <th scope="col">View</th>
 
                                                 </tr>
                                             </thead>
                                             <tr>
-                                                <td>1</td>
-                                                <td>GreenTick HR Solutions</td>
-
-                                                <td>
-                                                        <div class="d-flex justify-content-around">
-                                                            <a class="btn btn-primary btn-sm" href="{{'view-entity'}}">
+                                                <?php $i=1; ?>
+                                            @foreach($entity as $entites)
+                                                <tr>
+                                                    <td>{{ $i++ }}</td>
+                                                    <td>{{ $entites['entity_name'] }}</td>
+                                                    <td>
+                                                         <div class="d-flex justify-content-around">
+                                                            <a class="btn btn-primary btn-sm" href="{{'view-entity/'}}">
                                                                 <i class="ri-eye-line"></i>View Entity
                                                             </a>
 
-                                                                <a class="btn btn-primary btn-sm" href="{{'update-entity'}}"><i class="ri-pencil-line"></i>Edit Entity</a>
+                                                                <a class="btn btn-primary btn-sm" href="{{'company-entity/'}}{{$entites['company_entity_id']}}"><i class="ri-pencil-line"></i>Edit entity</a>
 
-                                                        </div>
-                                                    </td>
+                                                        </div> 
+                                                    </td>
+                                                </tr> 
+                                                @endforeach
+
                                             </tr>
 
 

@@ -14,14 +14,37 @@ class Entity_controller extends Controller
         $data['companies'] = CompanyModel::all()->where('status',1);
         $data['entity'] = CompanyEntity::all();
         return view('admin-main-view')->with($data);
-    }
 
+    
+
+    }
+    
+   
+    
     function create()
     {
         $data['page'] = "entity.add_entity";
         $data['companies'] = CompanyModel::all()->where('status',1);
+        $data['entity'] = CompanyEntity::all();
+
         return view('admin-main-view')->with($data);
     }
+    public function show(string $id)
+    {
+        $data['page']="entity.add_entity";
+        $data['edit']=1;
+        $data['companies'] = CompanyModel::all()->where('status',1);
+        $data['companyData']=CompanyEntity::find($id);
+        return view('admin-main-view')->with($data);
+    }
+    // function edit()
+    // {
+    //     $data['page'] = "entity.edit_entity";
+    //     $data['companies'] = CompanyModel::all()->where('status',1);
+    //     return view('admin-main-view')->with($data);     
+    // }
+
+    
 
     public function store(Request $request)
     {
@@ -94,23 +117,7 @@ class Entity_controller extends Controller
         session()->flash('success', 'Entity added successfully!');
 
         // Redirect back to the form
-        return redirect()->route('add-Entity.create');
+        return redirect()->route('add-entity');
     }
 
-    public function addEntity()
-    {
-        $data['page'] = "entity.entity_name";
-        return view('admin-main-view')->with($data);
-    }
-
-    public function getCompanyEntities($company_id)
-    {
-        $entities = CompanyEntity::where('company_id', $company_id)->get();
-        return response()->json($entities);
-    }
-    public function getAllCompany()
-    {
-        $companies = CompanyModel::all();
-        return response()->json($companies);
-    }
 }

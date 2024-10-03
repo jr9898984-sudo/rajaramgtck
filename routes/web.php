@@ -80,6 +80,11 @@ Route::middleware([LoginAuth::class])->group(function () {
         'posts' => CompanyController::class,
         'put'=>CompanyController::class
     ]);
+    Route::resources([
+        'entity' => entity_controller::class,
+        'posts' => entity_controller::class,
+        
+    ]);
     Route::post('/check-shortcode', [CompanyController::class, 'checkShortcode'])->name('check.shortcode');
 
 
@@ -140,5 +145,12 @@ Route::middleware([LoginAuth::class])->group(function () {
 });
 Route::get('/get-all-company-entities', [employee_controller::class, 'getAllEntities']);
 
+
+
 Route::get('/get-all-companies', [Entity_controller::class, 'getAllCompany']);
+// Route for displaying entity list
+Route::get('/entity-list', [Entity_Controller::class, 'index']);
+
+// Route for handling form submission (creating or editing entity)
+// Route::post('/company-entity', [Entity_Controller::class, 'store']);
 
