@@ -64,12 +64,12 @@
 
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 
+
 <script>
     function checkShortForm() {
         var shortForm = $('#companyshortform').val();
         var companyId = $('#company_id').val();
 
-       
         if (shortForm.length > 0) {
             $.ajax({
                 url: '{{ route("check.shortcode") }}', 
@@ -81,14 +81,29 @@
                 },
                 success: function(response) {
                     if (response.exists) {
-                        
+                        // If the short form exists, alert the user and disable the submit button
                         alert('This short form already exists. Please choose another.');
+                        $('button[type="submit"]').prop('disabled', true);
                     } else {
+                        // If the short form does not exist, enable the submit button
+                        $('button[type="submit"]').prop('disabled', false);
                     }
                 }
             });
         } else {
+            // Enable the submit button if the short form field is empty
             $('button[type="submit"]').prop('disabled', false); 
         }
     }
+
+    // Bind the form submission event to prevent submission if the short form is invalid
+    $('form').on('submit', function(event) {
+        var submitButton = $('button[type="submit"]');
+        if (submitButton.prop('disabled')) {
+            // Prevent form submission if the submit button is disabled
+            event.preventDefault();
+            alert('Please provide a valid and unique short form before submitting.');
+        }
+    });
 </script>
+
