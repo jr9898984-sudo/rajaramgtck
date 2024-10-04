@@ -397,9 +397,9 @@
 </script>
 
 <script>
-$(document).ready(function () { 
+$(document).ready(function () {
     $.ajax({
-        url: '/get-all-companies', 
+        url: '/get-all-companies',
         type: 'GET',
         dataType: 'json',
         success: function (data) {
@@ -416,7 +416,7 @@ $(document).ready(function () {
         }
     });
     $('#company_id').change(function () {
-        var companyId = $(this).val(); 
+        var companyId = $(this).val();
         $('#company_entity_id').empty().append('<option value="">Select a Company Entity</option>');
 
         if (companyId) {

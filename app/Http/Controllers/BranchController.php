@@ -29,6 +29,7 @@ class BranchController extends Controller
     {
         // Validate the incoming request
         $validated = $request->validate([
+            'company_id' => 'required|string',
             'company_entity_id' => 'required|string',
             'registered_office_address' => 'required|string',
             'branch_name' => 'required|string',
@@ -39,10 +40,10 @@ class BranchController extends Controller
             'number_of_states' => 'required|integer',
             'number_of_branch_offices' => 'required|integer',
             'gst_number' => 'required|string',
-            'pf_code_number' => 'nullable|string',
-            'pan' => 'nullable|string',
-            'lin_number' => 'nullable|string',
-            'tan' => 'nullable|string',
+            'pf_code_number' => 'required|nullable|string',
+            'pan' => 'required|nullable|string',
+            'lin_number' => 'required|nullable|string',
+            'tan' => 'required|nullable|string',
             'incorporation_date' => 'required|date',
             'commencement_date' => 'required|date',
             'number_of_employees' => 'required|integer',

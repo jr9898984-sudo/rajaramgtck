@@ -2,6 +2,15 @@
 <div class="wrapper">
     <div class="content-page">
         <div class="container-fluid">
+        @if ($errors->any())
+            <div class="alert alert-danger">
+                <ul>
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
             <div class="row">
                 <div class="col-sm-12">
                     <div class="card">
@@ -17,14 +26,14 @@
                                         <form class="mr-3 position-relative">
                                             <div class="form-group mb-0">
                                             <label class="required" for="company_id">Company List:</label>
-                                        <select class="form-control" id="company_id" name="company_id" required>
+                                        <select class="form-control @error('company_id') is-invalid @enderror" id="company_id" name="company_id" required>
                                             <option value="">Select company</option>
                                             @foreach ($companies as $company)
                                                 <option value="{{ $company->company_id }}">{{ $company->company_name }}</option>
                                             @endforeach
                                         </select>
                                         <label class="required" for="company_entity_id">Entity List:</label>
-                                        <select class="form-control" id="company_entity_id" name="company_entity_id" required>
+                                        <select class="form-control @error('company_entity_id') is-invalid @enderror" id="company_entity_id" name="company_entity_id" required>
                                             <option value="">Select Entity</option>
 
                                         </select>
