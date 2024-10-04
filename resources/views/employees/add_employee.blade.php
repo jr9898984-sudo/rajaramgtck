@@ -249,31 +249,31 @@
                                     <!-- Phone Number -->
                                     <div class="form-group col-md-4">
                                         <label class="required" for="phone_number">Phone Number:</label>
-                                        <input type="text" class="form-control  @error('company') is-invalid @enderror" id="phone_number" name="phone_number" placeholder="Phone Number" >
+                                        <input type="text" class="form-control  @error('phone_number') is-invalid @enderror" id="phone_number" name="phone_number" placeholder="Phone Number" >
                                     </div>
 
                                     <!-- Email -->
                                     <div class="form-group col-md-4">
                                         <label class="required" for="email">Email:</label>
-                                        <input type="email" class="form-control @error('company') is-invalid @enderror " id="email" name="email" placeholder="Email" >
+                                        <input type="email" class="form-control @error('email') is-invalid @enderror " id="email" name="email" placeholder="Email" >
                                     </div>
 
                                     <!-- Emergency Contact Name -->
                                     <div class="form-group col-md-4">
                                         <label for="emergency_contact_name">Emergency Contact Name:</label>
-                                        <input type="text" class="form-control @error('company') is-invalid @enderror" id="emergency_contact_name" name="emergency_contact_name" placeholder="Emergency Contact Name">
+                                        <input type="text" class="form-control @error('emergency_contact_name') is-invalid @enderror" id="emergency_contact_name" name="emergency_contact_name" placeholder="Emergency Contact Name">
                                     </div>
 
                                     <!-- Emergency Contact Phone -->
                                     <div class="form-group col-md-4">
                                         <label for="emergency_contact_phone">Emergency Contact Phone:</label>
-                                        <input type="text" class="form-control @error('company') is-invalid @enderror" id="emergency_contact_phone" name="emergency_contact_phone" placeholder="Emergency Contact Phone">
+                                        <input type="text" class="form-control @error('emergency_contact_phone') is-invalid @enderror" id="emergency_contact_phone" name="emergency_contact_phone" placeholder="Emergency Contact Phone">
                                     </div>
 
                                     <!-- Relationship -->
                                     <div class="form-group col-md-4">
                                         <label for="relationship">Relationship:</label>
-                                        <input type="text" class="form-control @error('company') is-invalid @enderror" id="relationship" name="relationship" placeholder="Relationship">
+                                        <input type="text" class="form-control @error('relationship') is-invalid @enderror" id="relationship" name="relationship" placeholder="Relationship">
                                     </div>
                                 </div>
 
@@ -332,13 +332,13 @@
                                 <div class="row">
                                     <!-- Phone Number -->
                                     <div class="form-group col-md-4">
-                                        <label class="required" for="phone_number">AADHAAR Number:</label>
-                                        <input type="text" class="form-control @error('company') is-invalid @enderror" id="aadhar_number" name="aadhar_number" placeholder="Aadhar Number" >
+                                        <label class="required" for="aadhar_number">AADHAAR Number:</label>
+                                        <input type="text" class="form-control @error('aadhar_number') is-invalid @enderror" id="aadhar_number" name="aadhar_number" placeholder="Aadhar Number" >
                                     </div>
 
                                     <div class="form-group col-md-4">
-                                        <label for="emergency_contact_name">PAN NUMBER:</label>
-                                        <input type="text" class="form-control @error('company') is-invalid @enderror" id="pan_number" name="pan_number" placeholder="Pan Number">
+                                        <label for="pan">PAN NUMBER:</label>
+                                        <input type="text" class="form-control @error('pan') is-invalid @enderror" id="pan" name="pan" placeholder="Pan Number">
                                     </div>
 
 
@@ -387,79 +387,79 @@
                                     <!-- Phone Number -->
                                     <div class="form-group col-md-4">
                                         <label class="required" for="entity_name">Entity/Company Name:</label>
-                                        <input type="text" class="form-control @error('company') is-invalid @enderror" id="entity_anme" name="entity_name" placeholder="Entity Name" >
+                                        <input type="text" class="form-control @error('entity_name') is-invalid @enderror" id="entity_anme" name="entity_name" placeholder="Entity Name" >
                                     </div>
 
                                     <!-- Email -->
                                     <div class="form-group col-md-4">
-                                        <label class="business_unit" for="email">Bussiness Unit:</label>
-                                        <input type="email" class="form-control  @error('company') is-invalid @enderror" id="business_unit" name="business_unit" placeholder="Bussiness Unit" >
+                                        <label class="business_unit" for="business_unit">Bussiness Unit:</label>
+                                        <input type="email" class="form-control  @error('business_unit') is-invalid @enderror" id="business_unit" name="business_unit" placeholder="Bussiness Unit" >
                                     </div>
 
                                     <!-- Emergency Contact Name -->
                                     <div class="form-group col-md-4">
                                         <label for="department">Department:</label>
-                                        <input type="text" class="form-control @error('company') is-invalid @enderror" id="department" name="department" placeholder="Department">
+                                        <input type="text" class="form-control @error('department') is-invalid @enderror" id="department" name="department" placeholder="Department">
                                     </div>
 
                                     <!-- Emergency Contact Phone -->
                                     <div class="form-group col-md-4">
                                         <label for="sub_department">Sub Department:</label>
-                                        <input type="text" class="form-control @error('company') is-invalid @enderror" id="sub_department" name="sub_department" placeholder="Sub Department">
+                                        <input type="text" class="form-control @error('sub_department') is-invalid @enderror" id="sub_department" name="sub_department" placeholder="Sub Department">
                                     </div>
 
                                     <!-- Relationship -->
                                     <div class="form-group col-md-4">
                                         <label for="function">Function:</label>
-                                        <input type="text" class="form-control @error('company') is-invalid @enderror" id="function" name="function" placeholder="Function">
+                                        <input type="text" class="form-control @error('function') is-invalid @enderror" id="function" name="function" placeholder="Function">
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label for="sub_function"> Sub Function:</label>
-                                        <input type="text" class="form-control @error('company') is-invalid @enderror" id="sub_function" name="relationship" placeholder="Relationship">
+                                        <input type="text" class="form-control @error('sub_function') is-invalid @enderror" id="sub_function" name="relationship" placeholder="Relationship">
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label for="zone">Zone:</label>
-                                        <input type="text" class="form-control @error('company') is-invalid @enderror" id="zone" name="zone" placeholder="Zone">
+                                        <input type="text" class="form-control @error('zone') is-invalid @enderror" id="zone" name="zone" placeholder="Zone">
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label for="grade">Grade:</label>
-                                        <input type="text" class="form-control @error('company') is-invalid @enderror" id="grade" name="grade" placeholder="Grade">
+                                        <input type="text" class="form-control @error('grade') is-invalid @enderror" id="grade" name="grade" placeholder="Grade">
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label for="band">Band:</label>
-                                        <input type="text" class="form-control @error('company') is-invalid @enderror" id="band" name="band" placeholder="Band">
+                                        <input type="text" class="form-control @error('band') is-invalid @enderror" id="band" name="band" placeholder="Band">
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label for="designation">Designation:</label>
-                                        <input type="text" class="form-control @error('company') is-invalid @enderror" id="designation" name="designation" placeholder="designation">
+                                        <input type="text" class="form-control @error('designation') is-invalid @enderror" id="designation" name="designation" placeholder="designation">
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label for="reporting_mngr">Reporting Manager:</label>
-                                        <input type="text" class="form-control @error('company') is-invalid @enderror" id="reporting_mngr" name="reporting_mngr" placeholder="Reporting Manager">
+                                        <input type="text" class="form-control @error('reporting_mngr') is-invalid @enderror" id="reporting_mngr" name="reporting_mngr" placeholder="Reporting Manager">
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label for="work_location">Work Location:</label>
-                                        <input type="text" class="form-control @error('company') is-invalid @enderror" id="work_location" name="work_location" placeholder="Work Location">
+                                        <input type="text" class="form-control @error('work_location') is-invalid @enderror" id="work_location" name="work_location" placeholder="Work Location">
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label for="statutory_city">Statutory City:</label>
-                                        <input type="text" class="form-control @error('company') is-invalid @enderror" id="statutory_city" name="statutory_city" placeholder="Statutory City">
+                                        <input type="text" class="form-control @error('statutory_city') is-invalid @enderror" id="statutory_city" name="statutory_city" placeholder="Statutory City">
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label for="statutory_location_code">Statutory Location Code:</label>
-                                        <input type="text" class="form-control @error('company') is-invalid @enderror" id="statutory_location_code" name="statutory_location_code" placeholder="Statutory Location Code">
+                                        <input type="text" class="form-control @error('statutory_location_code') is-invalid @enderror" id="statutory_location_code" name="statutory_location_code" placeholder="Statutory Location Code">
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label for="statutory_location_name">Statutory Location Name:</label>
-                                        <input type="text" class="form-control @error('company') is-invalid @enderror" id="statutory_location_name" name="statutory_location_name" placeholder="Statutory Location Name">
+                                        <input type="text" class="form-control @error('statutory_location_name') is-invalid @enderror" id="statutory_location_name" name="statutory_location_name" placeholder="Statutory Location Name">
                                     </div>
                                     <div class="form-group col-md-4">
-                                        <label for="Employee_status">Employee Status:</label>
-                                        <input type="text" class="form-control @error('company') is-invalid @enderror" id="relationship" name="Employee_status" placeholder="Employee Status">
+                                        <label for="employee_status">Employee Status:</label>
+                                        <input type="text" class="form-control @error('employee_status') is-invalid @enderror" id="employee_status" name="Employee_status" placeholder="employee Status">
                                     </div>
                                     <div class="form-group col-md-4">
-                                        <label for="Employee_Type">Employee Type:</label>
-                                        <input type="text" class="form-control @error('company') is-invalid @enderror" id="Employee_Type" name="Employee_Type" placeholder="Employee Type">
+                                        <label for="employee_type">Employee Type:</label>
+                                        <input type="text" class="form-control @error('employee_type') is-invalid @enderror" id="employee_type" name="employee_type" placeholder="Employee Type">
                                     </div>
 
                                 </div>

@@ -29,13 +29,14 @@
                                     <div class="form-group col-md-4">
                                         <label class="required" for="company_id">Company List:</label>
                                         <select class="form-control  @error('company_id') is-invalid @enderror" name="company_id" 
-                                            value="{{ isset($companyData) ? $companyData->company_id : '0'}}">
+                                            value="{{ isset($companyData) ? $companyData->company_id : '1'}}">
                                             <option value="">Select company</option>
                                             @foreach ($companies as $company)
-                                          <option value="{{ $company->id }}" {{ isset($companyData) && $companyData->company_id == $company->id ? 'selected' :old('company_id') }}>
+                                          <option value="{{ $company->company_id }}" 
+                                          {{ isset($companyData) && $companyData->company_id == $company->company_id ? 'selected' :old('company_id') }}>
                                           {{ $company->company_name }}
                                           </option>
-                                           @endforeach
+                                          @endforeach
                                             <!-- @foreach ($companies as $company)
                                                 <option value="{{ $company->company_id}}">{{$company->company_name}}
                                                 </option>
