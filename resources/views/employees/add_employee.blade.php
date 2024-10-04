@@ -1,5 +1,14 @@
 <div class="content-page">
     <div class="container-fluid">
+         @if ($errors->any())
+            <div class="alert alert-danger">
+                <ul>
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
         <div class="row">
             <div class="col-sm-12">
                 <!-- Primary Details Card -->
@@ -18,31 +27,31 @@
                                     <!-- Employee ID -->
                                     <div class="form-group col-md-4">
                                         <label class="required" for="employee_id">Employee ID:</label>
-                                        <input type="text" class="form-control" id="employee_id" name="employee_id" placeholder="Employee ID" required>
+                                        <input type="text" class="form-control @error('employee_id') is-invalid @enderror" id="employee_id" name="employee_id" placeholder="Employee ID">
                                     </div>
 
                                     <!-- First Name -->
                                     <div class="form-group col-md-4">
                                         <label class="required" for="first_name">First Name:</label>
-                                        <input type="text" class="form-control" id="first_name" name="first_name" placeholder="First Name" required>
+                                        <input type="text" class="form-control @error('first_name') is-invalid @enderror" id="first_name" name="first_name" placeholder="First Name">
                                     </div>
 
                                     <!-- Middle Name -->
                                     <div class="form-group col-md-4">
                                         <label for="middle_name">Middle Name:</label>
-                                        <input type="text" class="form-control" id="middle_name" name="middle_name" placeholder="Middle Name">
+                                        <input type="text" class="form-control @error('middle_name') is-invalid @enderror" id="middle_name" name="middle_name" placeholder="Middle Name">
                                     </div>
 
                                     <!-- Last Name -->
                                     <div class="form-group col-md-4">
                                         <label class="required" for="last_name">Last Name:</label>
-                                        <input type="text" class="form-control" id="last_name" name="last_name" placeholder="Last Name" required>
+                                        <input type="text" class="form-control @error('last_name') is-invalid @enderror" id="last_name" name="last_name" placeholder="Last Name">
                                     </div>
 
                                     <!-- Gender -->
                                     <div class="form-group col-md-4">
                                         <label for="gender">Gender:</label>
-                                        <select class="form-control" id="gender" name="gender">
+                                        <select class="form-control @error('gender') is-invalid @enderror" id="gender" name="gender">
                                             <option value="">Select Gender</option>
                                             <option value="male">Male</option>
                                             <option value="female">Female</option>
@@ -53,13 +62,13 @@
                                     <!-- Date of Birth -->
                                     <div class="form-group col-md-4">
                                         <label for="dob">Date of Birth:</label>
-                                        <input type="date" class="form-control" id="dob" name="dob">
+                                        <input type="date" class="form-control @error('dob') is-invalid @enderror" id="dob" name="dob">
                                     </div>
 
                                     <!-- Marital Status -->
                                     <div class="form-group col-md-4">
                                         <label for="marital_status">Marital Status:</label>
-                                        <select class="form-control" id="marital_status" name="marital_status">
+                                        <select class="form-control @error('marital_status') is-invalid @enderror" id="marital_status" name="marital_status">
                                             <option value="">Select Status</option>
                                             <option value="single">Single</option>
                                             <option value="married">Married</option>
@@ -71,7 +80,7 @@
                                     <!-- Blood Group -->
                                     <div class="form-group col-md-4">
                                         <label for="blood_group">Blood Group:</label>
-                                        <select class="form-control" id="blood_group" name="blood_group">
+                                        <select class="form-control @error('blood_group') is-invalid @enderror" id="blood_group" name="blood_group">
                                             <option value="">Select Blood Group</option>
                                             <option value="A+">A+</option>
                                             <option value="A-">A-</option>
@@ -87,7 +96,7 @@
                                     <!-- Physically Handicapped -->
                                     <div class="form-group col-md-4">
                                         <label for="handicapped">Physically Handicapped:</label>
-                                        <select class="form-control" id="handicapped" name="handicapped">
+                                        <select class="form-control @error('handicapped') is-invalid @enderror" id="handicapped" name="handicapped">
                                             <option value="">Select Option</option>
                                             <option value="yes">Yes</option>
                                             <option value="no">No</option>
@@ -97,7 +106,7 @@
                                     <!-- Nationality -->
                                     <div class="form-group col-md-4">
                                         <label for="nationality">Nationality:</label>
-                                        <input type="text" class="form-control" id="nationality" name="nationality" placeholder="Nationality">
+                                        <input type="text" class="form-control @error('nationality') is-invalid @enderror" id="nationality" name="nationality" placeholder="Nationality">
                                     </div>
                                 </div>
 
@@ -124,7 +133,7 @@
                                             <h4 class="card-title text-white">Primary Details</h4>
                                         </a>
                                     </li>
-                                    <li class="breadcrumb-item active text-white" aria-current="page">
+                                    <li class="breadcrumb-item active text-white" aria-current="page" id="addressDetailsLink">
                                         <h4 class="card-title text-white">Address Details</h4>
                                     </li>
                                 </ul>
@@ -144,23 +153,23 @@
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label class="required" for="current_city">City:</label>
-                                        <input type="text" class="form-control" id="current_city" name="current_city" placeholder="City" required>
+                                        <input type="text" class="form-control @error('current_city') is-invalid @enderror" id="current_city" name="current_city" placeholder="City">
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label class="required" for="current_state">State:</label>
-                                        <input type="text" class="form-control" id="current_state" name="current_state" placeholder="State" required>
+                                        <input type="text" class="form-control @error('current_state') is-invalid @enderror" id="current_state" name="current_state" placeholder="State">
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label class="required" for="current_zip_code">Zip Code:</label>
-                                        <input type="text" class="form-control" id="current_zip_code" name="current_zip_code" placeholder="Zip Code" required>
+                                        <input type="text" class="form-control @error('current_zip_code') is-invalid @enderror" id="current_zip_code" name="current_zip_code" placeholder="Zip Code">
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label class="required" for="current_country">Country:</label>
-                                        <input type="text" class="form-control" id="current_country" name="current_country" placeholder="Country" required>
+                                        <input type="text" class="form-control @error('current_country') is-invalid @enderror" id="current_country" name="current_country" placeholder="Country">
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label class="required" for="current_address_line1">Address Line 1:</label>
-                                        <textarea class="form-control" id="current_address_line1" name="current_address_line1" placeholder="Enter Address Line 1" required></textarea>
+                                        <textarea class="form-control @error('current_address_line1') is-invalid @enderror" id="current_address_line1" name="current_address_line1" placeholder="Enter Address Line 1"></textarea>
                                     </div>
 
                                 </div>
@@ -178,24 +187,24 @@
                                 </div>
                                 <div class="form-group col-md-4">
                                         <label class="required" for="permanent_city">City:</label>
-                                        <input type="text" class="form-control" id="permanent_city" name="permanent_city" placeholder="City" required>
+                                        <input type="text" class="form-control @error('permanent_city') is-invalid @enderror" id="permanent_city" name="permanent_city" placeholder="City">
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label class="required" for="permanent_state">State:</label>
-                                        <input type="text" class="form-control" id="permanent_state" name="permanent_state" placeholder="State" required>
+                                        <input type="text" class="form-control @error('cpermanent_state') is-invalid @enderror" id="permanent_state" name="permanent_state" placeholder="State">
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label class="required" for="permanent_zip_code">Zip Code:</label>
-                                        <input type="text" class="form-control" id="permanent_zip_code" name="permanent_zip_code" placeholder="Zip Code" required>
+                                        <input type="text" class="form-control @error('permanent_zip_code') is-invalid @enderror" id="permanent_zip_code" name="permanent_zip_code" placeholder="Zip Code">
                                     </div>
 
                                     <div class="form-group col-md-4">
                                         <label class="required" for="permanent_country">Country:</label>
-                                        <input type="text" class="form-control" id="permanent_country" name="permanent_country" placeholder="Country" required>
+                                        <input type="text" class="form-control @error('permanent_country') is-invalid @enderror" id="permanent_country" name="permanent_country" placeholder="Country">
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label class="required" for="permanent_address_line1">Address Line 1:</label>
-                                        <textarea class="form-control" id="permanent_address_line1" name="permanent_address_line1" placeholder="Enter Permanent Address Line 1" required></textarea>
+                                        <textarea class="form-control @error('permanent_address_line1') is-invalid @enderror" id="permanent_address_line1" name="permanent_address_line1" placeholder="Enter Permanent Address Line 1"></textarea>
                                     </div>
 
                                 </div>
@@ -203,7 +212,7 @@
                                 <!-- Button Group for Address Details -->
                                 <div class="form-group text-center">
                                 <button type="button" class="btn btn-dark mt-2 mx-4" id="contactBackBtn">Back</button>
-                                    <button type="button" class="btn btn-dark mt-2 mx-4" id="addressSaveNextBtn">Save & Next</button>
+                                    <button type="button" class="btn btn-success mt-2 mx-4" id="addressSaveNextBtn">Save & Next</button>
                                     <button type="button" class="btn btn-danger mt-2 mx-4">Cancel</button>
                                 </div>
                             </form>
@@ -223,8 +232,15 @@
                                             <h4 class="card-title text-white">Primary Details</h4>
                                         </a>
                                     </li>
-                                    <li class="breadcrumb-item active text-white" aria-current="page">
+                                    <li class="breadcrumb-item active text-white" aria-current="page" >
+                                        <a href="javascript:void(0)" class="text-white" id="addressDetailsLinkContact">
+                                        <h4 class="card-title text-white">Address Details</h4>
+                                    </a>
+                                    </li>
+                                    <li class="breadcrumb-item active text-white" aria-current="page" >
+                                        <a href="javascript:void(0)" class="text-white" id="contactDetailsLinkContact">
                                         <h4 class="card-title text-white">Contact Details</h4>
+                                    </a>
                                     </li>
                                 </ul>
                             </nav>
@@ -271,7 +287,7 @@
                                 <!-- Button Group for Contact Details -->
                                 <div class="form-group text-center">
                                     <button type="button" class="btn btn-dark mt-2 mx-4" id="contactBackBtn">Back</button>
-                                    <button type="submit" class="btn btn-success mt-2 mx-4">Save Contact</button>
+                                    <button type="button" class="btn btn-success mt-2 mx-4" id="contactSaveNextBtn">Save & Next</button>
                                     <button type="button" class="btn btn-danger mt-2 mx-4">Cancel</button>
                                 </div>
                             </form>
@@ -279,44 +295,35 @@
                     </div>
                 </div>
 
-            </div>
-        </div>
-    </div>
-</div>
 
-<div class="card bg-secondary mt-4" id="identityinformation" style="display:none;">
+                <div class="card bg-secondary mt-4" id="identityinformationCard" style="display:none;">
                     <div class="card-header d-flex justify-content-between align-items-center">
                         <!-- Breadcrumb Navigation -->
                         <div class="navbar-breadcrumb">
                             <nav aria-label="breadcrumb">
-                                <ul class="breadcrumb">
+                            <ul class="breadcrumb">
                                     <li class="breadcrumb-item">
                                         <a href="javascript:void(0)" class="text-white" id="primaryDetailsLinkContact">
                                             <h4 class="card-title text-white">Primary Details</h4>
                                         </a>
                                     </li>
-                                    <li class="breadcrumb-item">
-                                        <a href="javascript:void(0)" class="text-white" id="primaryDetailsLinkContact">
-                                            <h4 class="card-title text-white">Primary Details</h4>
-                                        </a>
+                                    <li class="breadcrumb-item active text-white" aria-current="page" >
+                                        <a href="javascript:void(0)" class="text-white" id="addressDetailsLinkContact">
+                                        <h4 class="card-title text-white">Address Details</h4>
+                                    </a>
                                     </li>
-                                    <li class="breadcrumb-item">
-                                        <a href="javascript:void(0)" class="text-white" id="primaryDetailsLinkContact">
-                                            <h4 class="card-title text-white">Address Details</h4>
-                                        </a>
-                                    </li>
-
-                                    <li class="breadcrumb-item active text-white" aria-current="page">
+                                    <li class="breadcrumb-item active text-white" aria-current="page" >
+                                        <a href="javascript:void(0)" class="text-white" id="contactDetailsLinkContact">
                                         <h4 class="card-title text-white">Contact Details</h4>
+                                    </a>
                                     </li>
-
                                 </ul>
                             </nav>
                         </div>
                     </div>
                     <div class="card-body bg-primary">
                         <div class="contact-info">
-                            <form action="{{ url('/branch-entity/Identity Information') }}" method="post" id="contactDetailsForm">
+                            <form action="{{ url('/branch-entity/identity-information') }}" method="post" id="identityDetailsForm">
                                 <!-- CSRF Token -->
                                 @csrf
 
@@ -337,7 +344,7 @@
                                 <!-- Button Group for Contact Details -->
                                 <div class="form-group text-center">
                                     <button type="button" class="btn btn-dark mt-2 mx-4" id="contactBackBtn">Back</button>
-                                    <button type="submit" class="btn btn-success mt-2 mx-4">Save Contact</button>
+                                    <button type="submit" class="btn btn-success mt-2 mx-4" id="identitySaveBtn">Save Contact</button>
                                     <button type="button" class="btn btn-danger mt-2 mx-4">Cancel</button>
                                 </div>
                             </form>
@@ -345,12 +352,8 @@
                     </div>
                 </div>
 
-            </div>
-        </div>
-    </div>
-</div>
 
-<div class="card bg-secondary mt-4" id="contactDetailsCard" style="display:none;">
+                <div class="card bg-secondary mt-4" id="jobDetailsCard" style="display:none;">
                     <div class="card-header d-flex justify-content-between align-items-center">
                         <!-- Breadcrumb Navigation -->
                         <div class="navbar-breadcrumb">
@@ -458,13 +461,18 @@
                                 <!-- Button Group for Contact Details -->
                                 <div class="form-group text-center">
                                     <button type="button" class="btn btn-dark mt-2 mx-4" id="contactBackBtn">Back</button>
-                                    <button type="submit" class="btn btn-success mt-2 mx-4">Save Contact</button>
+                                    <button type="submit" class="btn btn-success mt-2 mx-4">Save</button>
                                     <button type="button" class="btn btn-danger mt-2 mx-4">Cancel</button>
                                 </div>
                             </form>
                         </div>
                     </div>
                 </div>
+
+            </div>
+        </div>
+    </div>
+</div>
 
             </div>
         </div>
@@ -486,6 +494,10 @@ $(document).ready(function () {
     $('#addressSaveNextBtn').click(function () {
         $('#addressDetailsCard').hide(); // Hide Address Details card
         $('#contactDetailsCard').show();  // Show Contact Details card
+    });
+    $('#contactSaveNextBtn').click(function () {
+        $('#identityinformationCard').show(); 
+        $('#contactDetailsCard').hide();  
     });
 
     // When "Back" is clicked on Contact Details, hide Contact Details and show Address Details
@@ -512,6 +524,19 @@ $(document).ready(function () {
         $('#addressDetailsCard').hide();  // Hide Address Details card
         $('#contactDetailsCard').hide();  // Hide Contact Details card
         $('#primaryDetailsCard').show();  // Show Primary Details card
+    });
+
+    $('#addressDetailsLinkContact').click(function () {
+        $('#addressDetailsCard').show();  // Hide Address Details card
+        $('#contactDetailsCard').hide();  // Hide Contact Details card
+        $('#primaryDetailsCard').hide();  // Show Primary Details card
+    });
+    
+    $('#addressDetailsLinkContact').click(function () {
+        $('#addressDetailsCard').show();  // Hide Address Details card
+        $('#contactDetailsCard').hide();  // Hide Contact Details card
+        $('#primaryDetailsCard').hide();  // Show Primary Details card
+        $('#identityinformation').hide(); 
     });
 });
 </script>

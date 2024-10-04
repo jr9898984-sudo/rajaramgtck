@@ -49,7 +49,7 @@ class CompanyController extends Controller
                 'company_name' => $request->post('company'),
                 'company_registered_date' => $request->post('company_registered_date'),
                 'company_address' => $request->post('company_address'),
-                'prefix' => $request->post('companyshortform'),
+                'prefix' => $request->post('prefix'),
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
