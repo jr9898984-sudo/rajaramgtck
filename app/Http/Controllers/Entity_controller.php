@@ -55,26 +55,27 @@ class Entity_controller extends Controller
             'number_of_states' => 'required|integer',
             'number_of_branch_offices' => 'required|integer',
             'gst_number' => 'required',
-            'pf_code_number' => 'nullable',
-            'pan' => 'nullable',
-            'lin_number' => 'nullable',
-            'tan' => 'nullable',
-            'incorporation_date' => 'nullable|date',
-            'commencement_date' => 'nullable|date',
-            'entity_type' => 'nullable',
-            'entity_category' => 'nullable',
-            'number_of_employees' => 'nullable|integer',
-            'number_of_contractors' => 'nullable|integer',
-            'number_of_contract_employees' => 'nullable|integer',
-            'nature_of_work' => 'nullable',
-            'director_name' => 'nullable',
+            'pf_code_number' => 'required',
+            'pan' => 'required',
+            'lin_number' => 'required',
+            'tan' => 'required',
+            'incorporation_date' => 'required|date',
+            'commencement_date' => 'required|date',
+            'entity_type' => 'required',
+            'entity_category' => 'required',
+            'number_of_employees' => 'required|integer',
+            'number_of_contractors' => 'required|integer',
+            'number_of_contract_employees' => 'required|integer',
+            'nature_of_work' => 'required',
+            'director_name' => 'required',
+           
         ]);
 
 
 
         // Create and save the entity
         $entity = new CompanyEntity(); // Use the correct model
-
+        
         // Fill the entity fields with the validated request data
 
         $entity->company_id = $request->company_id;
