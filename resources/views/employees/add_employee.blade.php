@@ -285,7 +285,7 @@
 </div>
 
 <div class="card bg-secondary mt-4" id="identityinformation" style="display:none;">
-                    <div class="card-header d-flex justify-content-between align-items-center">
+    <div class="card-header d-flex justify-content-between align-items-center">
                         <!-- Breadcrumb Navigation -->
                         <div class="navbar-breadcrumb">
                             <nav aria-label="breadcrumb">
@@ -351,124 +351,124 @@
 </div>
 
 <div class="card bg-secondary mt-4" id="contactDetailsCard" style="display:none;">
-                    <div class="card-header d-flex justify-content-between align-items-center">
-                        <!-- Breadcrumb Navigation -->
-                        <div class="navbar-breadcrumb">
-                            <nav aria-label="breadcrumb">
-                                <ul class="breadcrumb">
-                                    <li class="breadcrumb-item">
-                                        <a href="javascript:void(0)" class="text-white" id="primaryDetailsLinkContact">
-                                            <h4 class="card-title text-white">Primary Details</h4>
-                                        </a>
-                                    </li>
-                                    <li class="breadcrumb-item active text-white" aria-current="page">
-                                        <h4 class="card-title text-white">Contact Details</h4>
-                                    </li>
-                                </ul>
-                            </nav>
-                        </div>
-                    </div>
-                    <div class="card-body bg-primary">
-                        <div class="contact-info">
-                            <form action="{{ url('/branch-entity/contact') }}" method="post" id="contactDetailsForm">
-                                <!-- CSRF Token -->
-                                @csrf
-
-                                <div class="row">
-                                    <!-- Phone Number -->
-                                    <div class="form-group col-md-4">
-                                        <label class="required" for="entity_name">Entity/Company Name:</label>
-                                        <input type="text" class="form-control" id="entity_anme" name="entity_name" placeholder="Entity Name" required>
-                                    </div>
-
-                                    <!-- Email -->
-                                    <div class="form-group col-md-4">
-                                        <label class="business_unit" for="email">Bussiness Unit:</label>
-                                        <input type="email" class="form-control" id="business_unit" name="business_unit" placeholder="Bussiness Unit" required>
-                                    </div>
-
-                                    <!-- Emergency Contact Name -->
-                                    <div class="form-group col-md-4">
-                                        <label for="department">Department:</label>
-                                        <input type="text" class="form-control" id="department" name="department" placeholder="Department">
-                                    </div>
-
-                                    <!-- Emergency Contact Phone -->
-                                    <div class="form-group col-md-4">
-                                        <label for="sub_department">Sub Department:</label>
-                                        <input type="text" class="form-control" id="sub_department" name="sub_department" placeholder="Sub Department">
-                                    </div>
-
-                                    <!-- Relationship -->
-                                    <div class="form-group col-md-4">
-                                        <label for="function">Function:</label>
-                                        <input type="text" class="form-control" id="function" name="function" placeholder="Function">
-                                    </div>
-                                    <div class="form-group col-md-4">
-                                        <label for="sub_function"> Sub Function:</label>
-                                        <input type="text" class="form-control" id="sub_function" name="relationship" placeholder="Relationship">
-                                    </div>
-                                    <div class="form-group col-md-4">
-                                        <label for="zone">Zone:</label>
-                                        <input type="text" class="form-control" id="zone" name="zone" placeholder="Zone">
-                                    </div>
-                                    <div class="form-group col-md-4">
-                                        <label for="grade">Grade:</label>
-                                        <input type="text" class="form-control" id="grade" name="grade" placeholder="Grade">
-                                    </div>
-                                    <div class="form-group col-md-4">
-                                        <label for="band">Band:</label>
-                                        <input type="text" class="form-control" id="band" name="band" placeholder="Band">
-                                    </div>
-                                    <div class="form-group col-md-4">
-                                        <label for="designation">Designation:</label>
-                                        <input type="text" class="form-control" id="designation" name="designation" placeholder="designation">
-                                    </div>
-                                    <div class="form-group col-md-4">
-                                        <label for="reporting_mngr">Reporting Manager:</label>
-                                        <input type="text" class="form-control" id="reporting_mngr" name="reporting_mngr" placeholder="Reporting Manager">
-                                    </div>
-                                    <div class="form-group col-md-4">
-                                        <label for="work_location">Work Location:</label>
-                                        <input type="text" class="form-control" id="work_location" name="work_location" placeholder="Work Location">
-                                    </div>
-                                    <div class="form-group col-md-4">
-                                        <label for="statutory_city">Statutory City:</label>
-                                        <input type="text" class="form-control" id="statutory_city" name="statutory_city" placeholder="Statutory City">
-                                    </div>
-                                    <div class="form-group col-md-4">
-                                        <label for="statutory_location_code">Statutory Location Code:</label>
-                                        <input type="text" class="form-control" id="statutory_location_code" name="statutory_location_code" placeholder="Statutory Location Code">
-                                    </div>
-                                    <div class="form-group col-md-4">
-                                        <label for="statutory_location_name">Statutory Location Name:</label>
-                                        <input type="text" class="form-control" id="statutory_location_name" name="statutory_location_name" placeholder="Statutory Location Name">
-                                    </div>
-                                    <div class="form-group col-md-4">
-                                        <label for="Employee_status">Employee Status:</label>
-                                        <input type="text" class="form-control" id="relationship" name="Employee_status" placeholder="Employee Status">
-                                    </div>
-                                    <div class="form-group col-md-4">
-                                        <label for="Employee_Type">Employee Type:</label>
-                                        <input type="text" class="form-control" id="Employee_Type" name="Employee_Type" placeholder="Employee Type">
-                                    </div>
-
-                                </div>
-
-                                <!-- Button Group for Contact Details -->
-                                <div class="form-group text-center">
-                                    <button type="button" class="btn btn-dark mt-2 mx-4" id="contactBackBtn">Back</button>
-                                    <button type="submit" class="btn btn-success mt-2 mx-4">Save Contact</button>
-                                    <button type="button" class="btn btn-danger mt-2 mx-4">Cancel</button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <!-- Breadcrumb Navigation -->
+        <div class="navbar-breadcrumb">
+            <nav aria-label="breadcrumb">
+                <ul class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a href="javascript:void(0)" class="text-white" id="primaryDetailsLinkContact">
+                            <h4 class="card-title text-white">Primary Details</h4>
+                        </a>
+                    </li>
+                    <li class="breadcrumb-item active text-white" aria-current="page">
+                        <h4 class="card-title text-white">Contact Details</h4>
+                    </li>
+                </ul>
+            </nav>
         </div>
     </div>
+    <div class="card-body bg-primary">
+        <div class="contact-info">
+            <form action="{{ url('/branch-entity/contact') }}" method="post" id="contactDetailsForm">
+                <!-- CSRF Token -->
+                @csrf
+
+                <div class="row">
+                    <!-- Phone Number -->
+                    <div class="form-group col-md-4">
+                        <label class="required" for="entity_name">Entity/Company Name:</label>
+                        <input type="text" class="form-control" id="entity_anme" name="entity_name" placeholder="Entity Name" required>
+                    </div>
+
+                    <!-- Email -->
+                    <div class="form-group col-md-4">
+                        <label class="business_unit" for="email">Bussiness Unit:</label>
+                        <input type="email" class="form-control" id="business_unit" name="business_unit" placeholder="Bussiness Unit" required>
+                    </div>
+
+                    <!-- Emergency Contact Name -->
+                    <div class="form-group col-md-4">
+                        <label for="department">Department:</label>
+                        <input type="text" class="form-control" id="department" name="department" placeholder="Department">
+                    </div>
+
+                    <!-- Emergency Contact Phone -->
+                    <div class="form-group col-md-4">
+                        <label for="sub_department">Sub Department:</label>
+                        <input type="text" class="form-control" id="sub_department" name="sub_department" placeholder="Sub Department">
+                    </div>
+
+                    <!-- Relationship -->
+                    <div class="form-group col-md-4">
+                        <label for="function">Function:</label>
+                        <input type="text" class="form-control" id="function" name="function" placeholder="Function">
+                    </div>
+                    <div class="form-group col-md-4">
+                        <label for="sub_function"> Sub Function:</label>
+                        <input type="text" class="form-control" id="sub_function" name="relationship" placeholder="Relationship">
+                    </div>
+                    <div class="form-group col-md-4">
+                        <label for="zone">Zone:</label>
+                        <input type="text" class="form-control" id="zone" name="zone" placeholder="Zone">
+                    </div>
+                    <div class="form-group col-md-4">
+                        <label for="grade">Grade:</label>
+                        <input type="text" class="form-control" id="grade" name="grade" placeholder="Grade">
+                    </div>
+                    <div class="form-group col-md-4">
+                        <label for="band">Band:</label>
+                        <input type="text" class="form-control" id="band" name="band" placeholder="Band">
+                    </div>
+                    <div class="form-group col-md-4">
+                        <label for="designation">Designation:</label>
+                        <input type="text" class="form-control" id="designation" name="designation" placeholder="designation">
+                    </div>
+                    <div class="form-group col-md-4">
+                        <label for="reporting_mngr">Reporting Manager:</label>
+                        <input type="text" class="form-control" id="reporting_mngr" name="reporting_mngr" placeholder="Reporting Manager">
+                    </div>
+                    <div class="form-group col-md-4">
+                        <label for="work_location">Work Location:</label>
+                        <input type="text" class="form-control" id="work_location" name="work_location" placeholder="Work Location">
+                    </div>
+                    <div class="form-group col-md-4">
+                        <label for="statutory_city">Statutory City:</label>
+                        <input type="text" class="form-control" id="statutory_city" name="statutory_city" placeholder="Statutory City">
+                    </div>
+                    <div class="form-group col-md-4">
+                        <label for="statutory_location_code">Statutory Location Code:</label>
+                        <input type="text" class="form-control" id="statutory_location_code" name="statutory_location_code" placeholder="Statutory Location Code">
+                    </div>
+                    <div class="form-group col-md-4">
+                        <label for="statutory_location_name">Statutory Location Name:</label>
+                        <input type="text" class="form-control" id="statutory_location_name" name="statutory_location_name" placeholder="Statutory Location Name">
+                    </div>
+                    <div class="form-group col-md-4">
+                        <label for="Employee_status">Employee Status:</label>
+                        <input type="text" class="form-control" id="relationship" name="Employee_status" placeholder="Employee Status">
+                    </div>
+                    <div class="form-group col-md-4">
+                        <label for="Employee_Type">Employee Type:</label>
+                        <input type="text" class="form-control" id="Employee_Type" name="Employee_Type" placeholder="Employee Type">
+                    </div>
+
+                </div>
+
+                <!-- Button Group for Contact Details -->
+                <div class="form-group text-center">
+                    <button type="button" class="btn btn-dark mt-2 mx-4" id="contactBackBtn">Back</button>
+                    <button type="submit" class="btn btn-success mt-2 mx-4">Save Contact</button>
+                    <button type="button" class="btn btn-danger mt-2 mx-4">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+</div>
+</div>
+</div>
 </div>
 
 
