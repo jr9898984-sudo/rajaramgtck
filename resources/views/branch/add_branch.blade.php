@@ -28,11 +28,11 @@
                                     <!-- Company List -->
                                     <div class="form-group col-md-4">
                                         <label class="required" for="company_id">Company List:</label>
-                                        <select class="form-control @error('company_id') is-invalid @enderror" id="company_id" name="company_id" >
+                                        <select class="form-control @error('company_id') is-invalid @enderror" id="company_id" name="company_id"> 
                                             <option value="">Select company</option>
                                             @foreach ($companies as $company)
                                             <option value="{{ $company->company_id }}" 
-                                                {{ isset($branchData) && $branchData->company_entity_id == $company->company_id ? 'selected' : old('company_id') }}>
+                                                {{ isset($branchData) && $branchData->company_entity_id == $company->company_id ? 'selected' : old('company_entity_id') }}>
                                                 {{ $company->company_name }}
                                             </option>
                                         @endforeach
@@ -45,6 +45,7 @@
                                         <select class="form-control @error('company_entity_id') is-invalid @enderror" id="company_entity_id" name="company_entity_id">
                                             <option value="">Select Entity</option>
                                             <!-- AJAX populated options will appear here -->
+                                            
                                         </select>
                                     </div>
 
