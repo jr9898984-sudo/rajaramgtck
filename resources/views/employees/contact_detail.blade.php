@@ -16,8 +16,8 @@
 
                     <div class="card-body bg-primary" id="contactDetailsForm">
                         <div class="contact-info">
-                        <form action="{{ url('/store-contact-info') }}" method="post" id="detailsForm" novalidate>
-                        @csrf
+                            <form action="{{ url('/store-contact-info') }}" method="post" id="detailsForm" novalidate>
+                                @csrf
                                 <div class="row">
                                     <div class="form-group col-md-4">
                                         <label class="required" for="mobile_number">Mobile Number:</label>
@@ -28,12 +28,12 @@
                                         <input type="text" class="form-control" id="alternate_mobile_number" name="alternate_mobile_number" placeholder="Enter Alternate Mobile Number">
                                     </div>
                                     <div class="form-group col-md-4">
-                                        <label class="required" for="official_email">Official Email ID:</label>
-                                        <input type="email" class="form-control" id="official_email" name="official_email" placeholder="Enter Official Email ID" required>
+                                        <label class="required" for="official_email_id">Official Email ID:</label>
+                                        <input type="email" class="form-control" id="official_email_id" name="official_email_id" placeholder="Enter Official Email ID" required>
                                     </div>
                                     <div class="form-group col-md-4">
-                                        <label class="required" for="personal_email">Personal Email ID:</label>
-                                        <input type="email" class="form-control" id="personal_email" name="personal_email" placeholder="Enter Personal Email ID" required>
+                                        <label class="required" for="personal_email_id">Personal Email ID:</label>
+                                        <input type="email" class="form-control" id="personal_email_id" name="personal_email_id" placeholder="Enter Personal Email ID" required>
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label for="work_phone_number">Work Phone Number:</label>

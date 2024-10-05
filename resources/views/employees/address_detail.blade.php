@@ -16,8 +16,8 @@
 
                     <div class="card-body bg-primary" id="addressDetailsForm">
                         <div class="address-info">
-                        <form action="{{ url('/store-address') }}" method="post" id="detailsForm" novalidate>
-                        @csrf
+                            <form action="{{ url('/store-address') }}" method="post" id="detailsForm" novalidate>
+                                @csrf
                                 <div class="row">
                                     <!-- Current Address Section -->
                                     <div class="form-group col-md-12">
@@ -80,8 +80,8 @@
 
                                 <!-- Button Group for Address Details -->
                                 <div class="form-group text-center">
-                                    <button type="submit" class="btn btn-dark mt-2 mx-4" id="submitAddressBtn">Save & Next</button>
-                                    <button type="button" class="btn btn-danger mt-2 mx-4" id="contactBackBtn" onclick="window.location='{{ url('/employees') }}';">Back</button>
+                                    <button type="submit" class="btn btn-dark mt-2 mx-4" id="submitAddressBtn">Submit</button>
+                                    <button type="button" class="btn btn-danger mt-2 mx-4" id="contactBackBtn" onclick="window.location='{{ url('/employees') }}';">cancel</button>
                                 </div>
                             </form>
                         </div>

@@ -34,9 +34,10 @@ class JobDetail extends Model
         'work_location',
         'statutory_state',
         'statutory_city',
-        'statutorylocation_code',
-        'statutorylocation_name',
-        'employment_type',
+        'statutory_location_code',
+        'statutory_location_name',
+        'employment_type', // Include the employment type
+        'employee_status',
     ];
 
     // Specify hidden attributes (optional)

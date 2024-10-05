@@ -22,18 +22,18 @@
                                         <h5 class="text-white">Identity Details</h5>
                                     </div>
                                     <div class="form-group col-md-6">
-                                        <label class="required" for="aadhaar_number">Aadhaar Card Number:</label>
-                                        <input type="text" class="form-control" id="aadhaar_number" name="aadhaar_number" placeholder="Enter Aadhaar Card Number" required>
+                                        <label class="required" for="aadhaar_card_number">Aadhaar Card Number:</label>
+                                        <input type="text" class="form-control" id="aadhaar_card_number" name="aadhaar_card_number" placeholder="Enter Aadhaar Card Number" required>
                                     </div>
                                     <div class="form-group col-md-6">
-                                        <label class="required" for="pan_number">PAN Card Number:</label>
-                                        <input type="text" class="form-control" id="pan_number" name="pan_number" placeholder="Enter PAN Card Number" required>
+                                        <label class="required" for="pan_card_number">PAN Card Number:</label>
+                                        <input type="text" class="form-control" id="pan_card_number" name="pan_card_number" placeholder="Enter PAN Card Number" required>
                                     </div>
                                 </div>
 
                                 <!-- Button Group for Identity Information -->
                                 <div class="form-group text-center">
-                                    <button type="submit" class="btn btn-dark mt-2 mx-4" id="submitIdentityBtn">Save & Next</button>
+                                    <button type="submit" class="btn btn-dark mt-2 mx-4" id="submitIdentityBtn">Submit</button>
                                     <button type="button" class="btn btn-danger mt-2 mx-4" id="identityBackBtn">Back</button>
                                 </div>
                             </form>
