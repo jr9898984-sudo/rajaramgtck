@@ -136,8 +136,8 @@
                                         <label for="pan">PAN:</label>
                                         <input type="text" class="form-control  @error('pan') is-invalid @enderror" id="pan" name="pan" placeholder="PAN"
                                             value="{{ isset($companyData) ? $companyData->pan : old('pan')}}">
-                                            <div id="panError" class="text-dark" style="display: none;">Invalid PAN format. correct format: ABCDE1234F</div>
-                                    </div>
+                                            <div id="panError" class="text-dark" style="display: none;"> PAN format. correct format: ABCDE1234F</div>
+                                    </div>Invalid
 
                                     <!-- LIN -->
                                     <div class="form-group col-md-4">

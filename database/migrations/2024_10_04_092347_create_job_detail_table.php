@@ -29,6 +29,8 @@ return new class extends Migration
             $table->string('statutory_city')->nullable();
             $table->string('statutorylocation_code')->nullable();
             $table->string('statutorylocation_name')->nullable();
+            $table->string('employment_status')->nullable();
+
 
             // Corrected employment_type syntax and values
             $table->enum('employment_type', ['fulltime', 'FTC', 'offroll', 'consultant'])->nullable();

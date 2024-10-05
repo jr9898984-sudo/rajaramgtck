@@ -151,8 +151,8 @@ class EmployeeController extends Controller
     public function storeIdentityInfo(Request $request)
     {
         $validatedData = $request->validate([
-            'identity_number' => 'required|string|max:50',
-            'identity_type' => 'required|string|max:50',
+            'aadhaar_card_number' => 'required|string|max:50',
+            'pan_card_number' => 'required|string|max:50',
         ]);
 
         IdentityInformation::create($validatedData);
@@ -167,7 +167,7 @@ class EmployeeController extends Controller
             'job_title' => 'required|string|max:255',
             'department' => 'required|string|max:100',
             'start_date' => 'required|date',
-            'entity_name'=>'required|string|max:100',
+            'company_entity_name'=>'required|string|max:100',
             'business_unit'=>'required|string|max:100',
             'department'=>'required|string|max:100',
             'sub_department'=>'required|string|max:100',
@@ -175,17 +175,16 @@ class EmployeeController extends Controller
             'sub_function'=>'required|string|max:100',
             'zone'=>'required|string|max:100',
             'grade'=>'required|string|max:100',
-            'band'=>'required|string|max:100',
+            'brand'=>'required|string|max:100',
             'designation'=>'required|string|max:100',
-            'reporting_manager'=>'required|string|max:100',
+            'reporting_manager-name'=>'required|string|max:100',
             'work_location'=>'required|string|max:100',
             'statutory_state'=>'required|string|max:100',
             'statutory_city'=>'required|string|max:100',
-            'statutory_location_code'=>'required|string|max:100',
+            'statutorylocation_code'=>'required|string|max:100',
             'statutory_location_name'=>'required|string|max:100',
-            'employee_status'=>'required|string|max:100',
             'employment_type'=>'required|string|max:100',
-            
+            'employment_status'=>'required|string|max:100',
             
             
 
