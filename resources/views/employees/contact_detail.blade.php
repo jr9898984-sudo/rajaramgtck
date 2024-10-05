@@ -30,7 +30,7 @@
                                 <div class="row">
                                     <div class="form-group col-md-4">
                                         <label class="required" for="mobile_number">Mobile Number:</label>
-                                        <input type="text" class="form-control @error('mobile_number') is-invalid @enderror" id="mobile_number" name="mobile_number" placeholder="Enter Mobile Number" minlength="10" maxlength="10"
+                                        <input type="text" class="form-control @error('mobile_number') is-invalid @enderror" id="mobile_number" name="mobile_number" placeholder="Enter Mobile Number" min="10" max="10" pattern="[0-9]{10}"
                                         value="{{ isset($employeeData)?$employeeData->mobile_number:old('mobile_number')}}">
                                         
                                     </div>
@@ -70,4 +70,13 @@
         </div>
     </div>
 </div>
-
+<script>
+$('form').on('submit', function(event) {
+        var submitButton = $('button[type="submit"]');
+        if (submitButton.prop('disabled')) {
+            // Prevent form submission if the submit button is disabled
+            event.preventDefault();
+            alert('Please provide a number.');
+        }
+    });
+     </script>

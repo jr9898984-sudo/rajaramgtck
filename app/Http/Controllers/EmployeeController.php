@@ -136,11 +136,11 @@ class EmployeeController extends Controller
     { 
         // Validate incoming request data
         $validatedData = $request->validate([
-            'mobile_number' => 'required|string|max:15',
-            'alternate_mobile_number' => 'required|nullable|string|max:15',
+            'mobile_number' => 'required|string|min:10|max:10',
+            'alternate_mobile_number' => 'required|nullable|string|min:10|max:10',
             'official_email_id' => 'required|email|max:255',
             'personal_email_id' => 'required|email|max:255',
-            'work_phone_number' => 'required|nullable|string|max:15',
+            'work_phone_number' => 'required|nullable|string|min:10|max:10',
         ]);
     
         // Create a new record in the contact_detail table
