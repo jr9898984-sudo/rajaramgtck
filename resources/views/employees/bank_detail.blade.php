@@ -1,9 +1,14 @@
 <div class="content-page">
-    @if (session('success'))
-        <div class="alert alert-success">
-            {{ session('success') }}
-        </div>
-    @endif
+@if ($errors->any())
+            <div class="alert alert-danger">
+                <ul>
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+   
 
     <div class="container-fluid">
         <div class="row">
@@ -23,19 +28,19 @@
                                     </div>
                                     <div class="form-group col-md-6">
                                         <label class="required" for="bank_name">Bank Name:</label>
-                                        <input type="text" class="form-control" id="bank_name" name="bank_name" placeholder="Enter Bank Name" required>
+                                        <input type="text" class="form-control  @error('bank_name') is-invalid @enderror" id="bank_name" name="bank_name" placeholder="Enter Bank Name" >
                                     </div>
                                     <div class="form-group col-md-6">
                                         <label class="required" for="account_holder_name">Account Holder Name:</label>
-                                        <input type="text" class="form-control" id="account_holder_name" name="account_holder_name" placeholder="Enter Account Holder Name" required>
+                                        <input type="text" class="form-control r@error('account_holder_name') is-invalid @enderro" id="account_holder_name" name="account_holder_name" placeholder="Enter Account Holder Name" >
                                     </div>
                                     <div class="form-group col-md-6">
                                         <label class="required" for="bank_account_number">Bank Account Number:</label>
-                                        <input type="text" class="form-control" id="bank_account_number" name="bank_account_number" placeholder="Enter Bank Account Number" required>
+                                        <input type="text" class="form-control @error('bank_account_number') is-invalid @enderror" id="bank_account_number" name="bank_account_number" placeholder="Enter Bank Account Number" >
                                     </div>
                                     <div class="form-group col-md-6">
                                         <label class="required" for="ifsc_code">IFSC Code:</label>
-                                        <input type="text" class="form-control" id="ifsc_code" name="ifsc_code" placeholder="Enter IFSC Code" required>
+                                        <input type="text" class="form-control @error('ifsc_code') is-invalid @enderror"   id="ifsc_code" name="ifsc_code" placeholder="Enter IFSC Code" >
                                     </div>
                                 </div>
 

@@ -1,4 +1,9 @@
 <div class="content-page">
+@if (session('success'))
+        <div class="alert alert-success">
+            {{ session('success') }}
+        </div>
+    @endif
 @if ($errors->any())
             <div class="alert alert-danger">
                 <ul>
@@ -32,12 +37,12 @@
                                         <input type="text" class="form-control @error('alternate_mobile_number') is-invalid @enderror" id="alternate_mobile_number" name="alternate_mobile_number" placeholder="Enter Alternate Mobile Number">
                                     </div>
                                     <div class="form-group col-md-4">
-                                        <label class="required" for="official_email_id">Official Email ID:</label>
-                                        <input type="email" class="form-control @error('official_email_id') is-invalid @enderror" id="official_email_id" name="official_email_id" placeholder="Enter Official Email ID">
+                                        <label class="required" for="official_email">Official Email ID:</label>
+                                        <input type="email" class="form-control @error('official_email') is-invalid @enderror" id="official_email" name="official_email" placeholder="Enter Official Email ID">
                                     </div>
                                     <div class="form-group col-md-4">
-                                        <label class="required" for="personal_email_id">Personal Email ID:</label>
-                                        <input type="email" class="form-control @error('personal_email_id') is-invalid @enderror" id="personal_email_id" name="personal_email_id" placeholder="Enter Personal Email ID">
+                                        <label class="required" for="personal_email">Personal Email ID:</label>
+                                        <input type="email" class="form-control @error('personal_email') is-invalid @enderror" id="personal_email" name="personal_email" placeholder="Enter Personal Email ID">
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label for="work_phone_number">Work Phone Number:</label>

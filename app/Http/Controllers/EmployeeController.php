@@ -6,7 +6,7 @@ use App\Models\CompanyModel;
 use App\Models\CompanyEntity;
 use App\Models\Employee;
 use App\Models\PersonalDetail;
-use App\Models\ContactDetail;
+use App\Models\EmpContactInfo;
 use App\Models\AddressDetail;
 use App\Models\IdentityInformation;
 use App\Models\JobDetail;
@@ -138,13 +138,13 @@ class EmployeeController extends Controller
         $validatedData = $request->validate([
             'mobile_number' => 'required|string|max:15',
             'alternate_mobile_number' => 'required|nullable|string|max:15',
-            'official_email_id' => 'required|email|max:255',
-            'personal_email_id' => 'required|email|max:255',
+            'official_email' => 'required|email|max:255',
+            'personal_email' => 'required|email|max:255',
             'work_phone_number' => 'required|nullable|string|max:15',
         ]);
     
         // Create a new record in the contact_detail table
-        ContactDetail::create($validatedData);
+        EmpContactInfo::create($validatedData);
     
         // Redirect back with success message
         return redirect()->back()->with('success', 'Contact details stored successfully!');
@@ -230,6 +230,7 @@ class EmployeeController extends Controller
             'account_holder_name' => 'required|string|max:100',
             'bank_account_number' => 'required|string|max:20|unique:bank_detail,bank_account_number',
             'ifsc_code' => 'required|string|max:11',
+            'account_holder_name'=>'required|string|max:11',
         ]);
         BankDetail::create($validatedData);
 

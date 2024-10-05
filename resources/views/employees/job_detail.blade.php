@@ -1,9 +1,14 @@
 <div class="content-page">
-    @if (session('success'))
-        <div class="alert alert-success">
-            {{ session('success') }}
-        </div>
-    @endif
+@if ($errors->any())
+            <div class="alert alert-danger">
+                <ul>
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+   
 
     <div class="container-fluid">
         <div class="row">
@@ -29,11 +34,11 @@
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label class="required" for="business_unit">Business Unit:</label>
-                                        <input type="text" class="form-control" id="business_unit" name="business_unit" placeholder="Enter Business Unit" required>
+                                        <input type="text" class="form-control  @error('business_unit') is-invalid @enderror" id="business_unit" name="business_unit" placeholder="Enter Business Unit" >
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label class="required" for="department">Department:</label>
-                                        <input type="text" class="form-control" id="department" name="department" placeholder="Enter Department" required>
+                                        <input type="text" class="form-control   @error('department') is-invalid @enderror" id="department" name="department" placeholder="Enter Department" >
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label class="required" for="sub_department">Sub Department:</label>
@@ -41,7 +46,7 @@
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label class="required" for="function">Function:</label>
-                                        <input type="text" class="form-control" id="function" name="function" placeholder="Enter Function" required>
+                                        <input type="text" class="form-control  @error('function') is-invalid @enderror" id="function" name="function" placeholder="Enter Function" >
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label class="required" for="sub_function">Sub Function:</label>
@@ -61,7 +66,7 @@
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label class="required" for="designation">Designation:</label>
-                                        <input type="text" class="form-control" id="designation" name="designation" placeholder="Enter Designation" required>
+                                        <input type="text" class="form-control  @error('designation') is-invalid @enderror" id="designation" name="designation" placeholder="Enter Designation" >
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label class="required" for="reporting_manager_name">Reporting Manager Name:</label>
@@ -69,7 +74,7 @@
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label class="required" for="work_location">Work Location:</label>
-                                        <input type="text" class="form-control" id="work_location" name="work_location" placeholder="Enter Work Location" required>
+                                        <input type="text" class="form-control  @error('work_location') is-invalid @enderror" id="work_location" name="work_location" placeholder="Enter Work Location" >
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label class="required" for="statutory_state">Statutory State:</label>
