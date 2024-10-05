@@ -41,7 +41,7 @@
 
                                 <!-- Button Group for Bank Information -->
                                 <div class="form-group text-center">
-                                    <button type="submit" class="btn btn-dark mt-2 mx-4" id="submitBankInfoBtn">Save & Next</button>
+                                    <button type="submit" class="btn btn-dark mt-2 mx-4" id="submitBankInfoBtn">Submit</button>
                                     <button type="button" class="btn btn-danger mt-2 mx-4" id="bankBackBtn">Back</button>
                                 </div>
                             </form>

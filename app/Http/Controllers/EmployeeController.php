@@ -93,7 +93,7 @@ class EmployeeController extends Controller
     }
 
     // Job Information View
-    public function job()
+    public function job() 
     {
         $data['page'] = "employees.job_detail"; 
         return view('admin-main-view')->with($data); 
@@ -109,50 +109,80 @@ class EmployeeController extends Controller
     // Store Personal Information
     public function storePersonalInfo(Request $request)
     {
+        // Validate incoming request data
         $validatedData = $request->validate([
-            'name' => 'required|string|max:255',
-            'dob' => 'required|date',
-            'gender' => 'required|string|max:10',
+            'employee_id' => 'required|integer|unique:personal_detail,employee_id',
+            'first_name' => 'nullable|string|max:255',
+            'middle_name' => 'nullable|string|max:255',
+            'last_name' => 'nullable|string|max:255',
+            'full_name' => 'nullable|string|max:255',
+            'date_of_birth' => 'nullable|date',
+            'age' => 'nullable|integer',
+            'place_of_birth' => 'nullable|string|max:255',
+            'father_name' => 'nullable|string|max:255',
+            'mother_name' => 'nullable|string|max:255',
+            'marital_status' => 'nullable|string|in:single,married,divorced,widowed',
         ]);
-
+    
+        // Insert validated data into the personal_detail table
         PersonalDetail::create($validatedData);
-
+    
+        // Redirect back with success message
         return redirect()->back()->with('success', 'Personal details stored successfully!');
     }
+    
 
-    // Store Contact Information
     public function storeContactInfo(Request $request)
-    {
+    { 
+        // Validate incoming request data
         $validatedData = $request->validate([
-            'phone' => 'required|string|max:15',
-            'email' => 'required|email|max:255',
+            'mobile_number' => 'required|string|max:15',
+            'alternate_mobile_number' => 'nullable|string|max:15',
+            'official_email_id' => 'required|email|max:255',
+            'personal_email_id' => 'required|email|max:255',
+            'work_phone_number' => 'nullable|string|max:15',
         ]);
-
+    
+        // Create a new record in the contact_detail table
         ContactDetail::create($validatedData);
-
+    
+        // Redirect back with success message
         return redirect()->back()->with('success', 'Contact details stored successfully!');
     }
+    
 
     // Store Address Information
     public function storeAddress(Request $request)
-    {
-        $validatedData = $request->validate([
-            'address' => 'required|string|max:255',
-            'city' => 'required|string|max:100',
-            'zip_code' => 'required|string|max:10',
-        ]);
+{
+    // Validate the incoming request data
+    $validatedData = $request->validate([
+        'current_city' => 'required|string|max:100',
+        'current_state' => 'required|string|max:100',
+        'current_zip_code' => 'required|string|max:10',
+        'current_country' => 'required|string|max:100',
+        'current_address_line1' => 'required|string|max:255',
+        
+        'permanent_city' => 'required|string|max:100',
+        'permanent_state' => 'required|string|max:100',
+        'permanent_zip_code' => 'required|string|max:10',
+        'permanent_country' => 'required|string|max:100',
+        'permanent_address_line1' => 'required|string|max:255',
+    ]);
 
-        AddressDetail::create($validatedData);
+    // Create a new AddressDetail record with validated data
+    AddressDetail::create($validatedData);
 
-        return redirect()->back()->with('success', 'Address details stored successfully!');
-    }
+    // Redirect back with a success message
+    return redirect()->back()->with('success', 'Address details stored successfully!');
+}
+
 
     // Store Identity Information
     public function storeIdentityInfo(Request $request)
     {
         $validatedData = $request->validate([
-            'identity_number' => 'required|string|max:50',
-            'identity_type' => 'required|string|max:50',
+            'aadhaar_card_number' => 'required',
+            'pan_card_number' => 'required',
         ]);
 
         IdentityInformation::create($validatedData);
@@ -163,26 +193,44 @@ class EmployeeController extends Controller
     // Store Job Information
     public function storeJobInfo(Request $request)
     {
+        // Validate the incoming request data
         $validatedData = $request->validate([
-            'job_title' => 'required|string|max:255',
+            'company_entity_name' => 'required|string|max:255',
+            'business_unit' => 'required|string|max:100',
             'department' => 'required|string|max:100',
-            'start_date' => 'required|date',
+            'sub_department' => 'nullable|string|max:100',
+            'function' => 'required|string|max:100',
+            'sub_function' => 'nullable|string|max:100',
+            'zone' => 'nullable|string|max:100',
+            'grade' => 'nullable|string|max:100',
+            'brand' => 'nullable|string|max:100',
+            'designation' => 'required|string|max:100',
+            'reporting_manager_name' => 'nullable|string|max:100',
+            'work_location' => 'required|string|max:255',
+            'statutory_state' => 'nullable|string|max:100',
+            'statutory_city' => 'nullable|string|max:100',
+            'statutory_location_code' => 'nullable|string|max:50',
+            'statutory_location_name' => 'nullable|string|max:100',
+            'employment_type' => 'required|in:fulltime,FTC,offroll,consultant', // Ensure it's one of the allowed values
+            'employee_status' => 'nullable|string|max:100',
         ]);
 
+        // Create a new job detail record in the database
         JobDetail::create($validatedData);
 
+        // Redirect back with a success message
         return redirect()->back()->with('success', 'Job details stored successfully!');
     }
-
+    
     // Store Bank Information
     public function storeBankInfo(Request $request)
     {
         $validatedData = $request->validate([
             'bank_name' => 'required|string|max:100',
-            'account_number' => 'required|string|max:20',
+            'account_holder_name' => 'required|string|max:100',
+            'bank_account_number' => 'required|string|max:20|unique:bank_detail,bank_account_number',
             'ifsc_code' => 'required|string|max:11',
         ]);
-
         BankDetail::create($validatedData);
 
         return redirect()->back()->with('success', 'Bank information stored successfully!');

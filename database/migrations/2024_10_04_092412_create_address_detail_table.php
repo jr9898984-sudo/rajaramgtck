@@ -7,21 +7,26 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Run the migrations.
+     * Run the migrations. 
      */
     public function up(): void
     {
-        Schema::create('address_detail', function (Blueprint $table) {
-            $table->increments('address_id'); // Auto-incrementing primary key, no nullable
-            $table->string('present_address')->nullable();
-            $table->string('present_address_postal_code')->nullable();
-            $table->string('present_address_state')->nullable();
-            $table->string('present_address_country')->nullable();
+        Schema::create('address_details', function (Blueprint $table) {
+            $table->increments('address_id'); // Auto-incrementing primary key
+
+            // Current Address Fields
+            $table->string('current_address_line1')->nullable(); // Current Address Line 1
+            $table->string('current_city')->nullable(); // Current City
+            $table->string('current_state')->nullable(); // Current State
+            $table->string('current_zip_code')->nullable(); // Current Zip Code
+            $table->string('current_country')->nullable(); // Current Country
             
-            $table->string('permanent_address')->nullable();
-            $table->string('permanent_address_postal_code')->nullable();
-            $table->string('permanent_address_state')->nullable();
-            $table->string('permanent_address_country')->nullable();
+            // Permanent Address Fields
+            $table->string('permanent_address_line1')->nullable(); // Permanent Address Line 1
+            $table->string('permanent_city')->nullable(); // Permanent City
+            $table->string('permanent_state')->nullable(); // Permanent State
+            $table->string('permanent_zip_code')->nullable(); // Permanent Zip Code
+            $table->string('permanent_country')->nullable(); // Permanent Country
 
             $table->timestamps(); // Automatically managed created_at and updated_at columns
         });
@@ -32,6 +37,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('address_detail');
+        Schema::dropIfExists('address_details');
     }
 };
