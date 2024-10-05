@@ -64,6 +64,7 @@ class Entity_controller extends Controller
             'tan' => 'required',
             'incorporation_date' => 'required|date',
             'commencement_date' => 'required|date',
+            'agreement_date'=> 'required|date',
             'entity_type' => 'required',
             'entity_category' => 'required',
             'number_of_employees' => 'required|integer',
