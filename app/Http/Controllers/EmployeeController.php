@@ -235,4 +235,12 @@ class EmployeeController extends Controller
 
         return redirect()->back()->with('success', 'Bank information stored successfully!');
     }
+    public function show(string $id)
+    {
+        $data['page']="branch.add_branch";
+        $data['edit']=1;
+        $data['employeeData']=Employee::find($id);
+       
+        return view('admin-main-view')->with($data);
+    }
 }
