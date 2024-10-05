@@ -94,10 +94,10 @@ Route::middleware([LoginAuth::class])->group(function () {
         'company-entity' => Entity_controller::class,
         'posts' => Entity_controller::class
     ]);
-    Route::resources([
-        'employees' => employee_controller::class,
-        'posts' => Employee_controller::class
-    ]);
+    // Route::resources([
+    //     'employees' => employee_controller::class,
+    //     'posts' => Employee_controller::class
+    // ]);
     Route::get('/branch', function () {
 
         $data['page'] = "branch.add_branch";

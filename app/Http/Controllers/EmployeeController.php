@@ -112,16 +112,16 @@ class EmployeeController extends Controller
         // Validate incoming request data
         $validatedData = $request->validate([
             'employee_id' => 'required|integer|unique:personal_detail,employee_id',
-            'first_name' => 'nullable|string|max:255',
-            'middle_name' => 'nullable|string|max:255',
-            'last_name' => 'nullable|string|max:255',
-            'full_name' => 'nullable|string|max:255',
-            'date_of_birth' => 'nullable|date',
-            'age' => 'nullable|integer',
-            'place_of_birth' => 'nullable|string|max:255',
-            'father_name' => 'nullable|string|max:255',
-            'mother_name' => 'nullable|string|max:255',
-            'marital_status' => 'nullable|string|in:single,married,divorced,widowed',
+            'first_name' => 'required|nullable|string|max:255',
+            'middle_name' => 'required|nullable|string|max:255',
+            'last_name' => 'required|nullable|string|max:255',
+            'full_name' => 'required|nullable|string|max:255',
+            'date_of_birth' => 'required|nullable|date',
+            'age' => 'required|nullable|integer',
+            'place_of_birth' => 'required|nullable|string|max:255',
+            'father_name' => 'required|nullable|string|max:255',
+            'mother_name' => 'required|nullable|string|max:255',
+            'marital_status' => 'required|nullable|string|in:single,married,divorced,widowed',
         ]);
     
         // Insert validated data into the personal_detail table
@@ -137,10 +137,10 @@ class EmployeeController extends Controller
         // Validate incoming request data
         $validatedData = $request->validate([
             'mobile_number' => 'required|string|max:15',
-            'alternate_mobile_number' => 'nullable|string|max:15',
+            'alternate_mobile_number' => 'required|nullable|string|max:15',
             'official_email_id' => 'required|email|max:255',
             'personal_email_id' => 'required|email|max:255',
-            'work_phone_number' => 'nullable|string|max:15',
+            'work_phone_number' => 'required|nullable|string|max:15',
         ]);
     
         // Create a new record in the contact_detail table
