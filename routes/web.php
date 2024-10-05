@@ -70,11 +70,7 @@ Route::middleware([LoginAuth::class])->group(function () {
 
 
 
-    Route::get('/view-entity', function () {
 
-        $data['page'] = "company.view_entity";
-        return view('admin-main-view')->with($data);
-    });
 
     Route::resources([
         'company' => CompanyController::class,
@@ -138,8 +134,9 @@ Route::middleware([LoginAuth::class])->group(function () {
 
 
     Route::get('/add-entity', [Entity_controller::class, 'create'])->name('add-entity');
+    Route::get('/add-entity', [Entity_controller::class, 'create'])->name('add-entity');
 
-    Route::post('/add-entity', [Entity_controller::class, 'store'])->name('entities.store');
+    Route::get('/view-entity', [Entity_controller::class, 'view'])->name('view-entity');
 
     Route::get('/add-branch', [BranchController::class, 'create'])->name('add-branch');
     Route::get('/view-branch', [BranchController::class, 'view'])->name('view-branch');
@@ -169,7 +166,41 @@ Route::get('/get-all-company-entities', [EmployeeController::class, 'getAllEntit
 
 Route::get('/employees/create', [EmployeeController::class, 'create'])->name('employees.create'); // Route to show the form for creating a new employee
 
+Route::post('/employees/store', [EmployeeController::class, 'store'])->name('employees.store'); // Route to store the new employee data
+// Personal Details
+Route::get('/personal-detail', [EmployeeController::class, 'personal'])->name('personal-detail');
+
+// Contact Details
+Route::get('/contact-detail', [EmployeeController::class, 'contact'])->name('contact-detail');
+
+// Address Details
+Route::get('/address-detail', [EmployeeController::class, 'address'])->name('address-detail');
+
+// Identification Information
+Route::get('/identity-info', [EmployeeController::class, 'identity'])->name('identity-info');
+
+// Job Details
+Route::get('/job-info', [EmployeeController::class, 'job'])->name('job-info');
+
+// Bank Information
+Route::get('/bank-info', [EmployeeController::class, 'bank'])->name('bank-info');
 
 
+Route::post('/store-personal-info', [EmployeeController::class, 'storePersonalInfo'])->name('employees.storePersonalInfo');
+
+// Contact Details
+Route::post('/store-contact-info', [EmployeeController::class, 'storeContactInfo'])->name('employees.storeContactInfo');
+
+// Address Details
+Route::post('/employees/store-address', [EmployeeController::class, 'storeAddress'])->name('employees.storeAddress');
+
+// Identification Information
+Route::post('/store-identity-info', [EmployeeController::class, 'storeIdentityInfo'])->name('employees.storeIdentityInfo');
+
+// Job Details
+Route::post('/store-job-info', [EmployeeController::class, 'storeJobInfo'])->name('employees.storeJobInfo');
+
+// Bank Information
+Route::post('/store-bank-info', [EmployeeController::class, 'storeBankInfo'])->name('employees.storeBankInfo');
 
 // Route::get('/get-all-companies', [Entity_controller::class, 'getAllCompany']);

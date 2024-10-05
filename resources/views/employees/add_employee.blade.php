@@ -1,4 +1,9 @@
 <div class="content-page">
+    @if (session('success'))
+        <div class="alert alert-success">
+            {{ session('success') }}
+        </div>
+    @endif
     <div class="container-fluid">
          @if ($errors->any())
             <div class="alert alert-danger">
@@ -14,17 +19,16 @@
                 <!-- Primary Details Card -->
                 <div class="card bg-secondary" id="primaryDetailsCard">
                     <div class="card-header d-flex justify-content-between align-items-center">
-                        <h4 class="card-title text-white">Primary Details</h4>
+                        <h4 class="card-title text-white">Personal Details</h4>
                     </div>
 
                     <div class="card-body bg-primary">
                         <div class="new-user-info">
-                            <form id="primaryDetailsForm">
+                            <form action="{{ url('/employees/store') }}" method="post" id="detailsForm" novalidate>
                                 <!-- CSRF Token -->
                                 @csrf
 
                                 <div class="row">
-                                    <!-- Employee ID -->
                                     <div class="form-group col-md-4">
                                         <label class="required" for="employee_id">Employee ID:</label>
                                         <input type="text" class="form-control @error('employee_id') is-invalid @enderror" id="employee_id" name="employee_id" placeholder="Employee ID">
@@ -33,6 +37,7 @@
                                     <!-- First Name -->
                                     <div class="form-group col-md-4">
                                         <label class="required" for="first_name">First Name:</label>
+                                        <input type="text" class="form-control" id="first_name" name="first_name" placeholder="Enter First Name" required>
                                         <input type="text" class="form-control @error('first_name') is-invalid @enderror" id="first_name" name="first_name" placeholder="First Name">
                                     </div>
 
@@ -59,10 +64,28 @@
                                         </select>
                                     </div>
 
+                                    <!-- Father Name -->
+                                    <div class="form-group col-md-4">
+                                        <label for="father_name">Father Name:</label>
+                                        <input type="text" class="form-control" id="father_name" name="father_name" placeholder="Enter Father's Name">
+                                    </div>
+
+                                    <!-- Mother Name -->
+                                    <div class="form-group col-md-4">
+                                        <label for="mother_name">Mother Name:</label>
+                                        <input type="text" class="form-control" id="mother_name" name="mother_name" placeholder="Enter Mother's Name">
+                                    </div>
+
                                     <!-- Date of Birth -->
                                     <div class="form-group col-md-4">
                                         <label for="dob">Date of Birth:</label>
                                         <input type="date" class="form-control @error('dob') is-invalid @enderror" id="dob" name="dob">
+                                    </div>
+
+                                    <!-- Place of Birth -->
+                                    <div class="form-group col-md-4">
+                                        <label for="place_of_birth">Place of Birth:</label>
+                                        <input type="text" class="form-control" id="place_of_birth" name="place_of_birth" placeholder="Enter Place of Birth">
                                     </div>
 
                                     <!-- Marital Status -->
@@ -112,9 +135,8 @@
 
                                 <!-- Button Group for Primary Details -->
                                 <div class="form-group text-center">
-                                    <button type="button" class="btn btn-dark mt-2 mx-4" id="saveNextBtn">Save & Next</button>
-                                    <button type="submit" class="btn btn-success mt-2 mx-4">Save</button>
-                                    <button type="button" class="btn btn-danger mt-2 mx-4">Cancel</button>
+                                    <button type="submit" class="btn btn-dark mt-2 mx-4" id="saveNextBtn">Save & Next</button>
+                                    <button type="button" class="btn btn-danger mt-2 mx-4" onclick="window.location='{{ url('/employees') }}';">Cancel</button>
                                 </div>
                             </form>
                         </div>
@@ -130,25 +152,22 @@
                                 <ul class="breadcrumb">
                                     <li class="breadcrumb-item">
                                         <a href="javascript:void(0)" class="text-white" id="primaryDetailsLink">
-                                            <h4 class="card-title text-white">Primary Details</h4>
+                                            <h4 class="card-title text-dark">Primary Details</h4>
                                         </a>
                                     </li>
                                     <li class="breadcrumb-item active text-white" aria-current="page" id="addressDetailsLink">
+                                    <li class="breadcrumb-item active text-white" aria-current="page" id="addressDetailsLink">
                                         <h4 class="card-title text-white">Address Details</h4>
                                     </li>
-                                </ul>
+                                </ul> 
                             </nav>
                         </div>
                     </div>
-                    <div class="card-body bg-primary">
+                    <div class="card-body bg-primary" id="addressDetailsForm">
                         <div class="address-info">
-                            <form action="{{ url('/branch-entity/address') }}" method="post" id="addressDetailsForm">
-                                <!-- CSRF Token -->
-                                @csrf
-
-                                <div class="row">
-                                    <!-- Current Address Section -->
-                                    <div class="form-group col-md-12">
+                            <div class="row">
+                                <!-- Current Address Section -->
+                                <div class="form-group col-md-12">
                                     <h5 class="text-white">Current Address</h5>
                                     </div>
                                     <div class="form-group col-md-4">
@@ -174,14 +193,14 @@
 
                                 </div>
 
-                                <div class="form-group">
-                                    <!-- Checkbox to Copy Current Address to Permanent Address -->
-                                    <input type="checkbox" id="copyAddress" name="copyAddress">
-                                    <label for="copyAddress" class="text-white">Same as Current Address</label>
-                                </div>
+                            <div class="form-group">
+                                <!-- Checkbox to Copy Current Address to Permanent Address -->
+                                <input type="checkbox" id="copyAddress" name="copyAddress">
+                                <label for="copyAddress" class="text-white">Same as Current Address</label>
+                            </div>
 
-                                <!-- Permanent Address Section -->
-                                <div class="row" id="permanentAddressSection">
+                            <!-- Permanent Address Section -->
+                            <div class="row" id="permanentAddressSection">
                                 <div class="form-group col-md-12">
                                     <h5 class="text-white">Permanent Address</h5>
                                 </div>
@@ -248,40 +267,18 @@
                     </div>
                     <div class="card-body bg-primary">
                         <div class="contact-info">
-                            <form action="{{ url('/branch-entity/contact') }}" method="post" id="contactDetailsForm">
-                                <!-- CSRF Token -->
-                                @csrf
-
-                                <div class="row">
-                                    <!-- Phone Number -->
-                                    <div class="form-group col-md-4">
-                                        <label class="required" for="phone_number">Phone Number:</label>
-                                        <input type="text" class="form-control" id="phone_number" name="phone_number" placeholder="Phone Number" required>
-                                    </div>
-
-                                    <!-- Email -->
-                                    <div class="form-group col-md-4">
-                                        <label class="required" for="email">Email:</label>
-                                        <input type="email" class="form-control" id="email" name="email" placeholder="Email" required>
-                                    </div>
-
-                                    <!-- Emergency Contact Name -->
-                                    <div class="form-group col-md-4">
-                                        <label for="emergency_contact_name">Emergency Contact Name:</label>
-                                        <input type="text" class="form-control" id="emergency_contact_name" name="emergency_contact_name" placeholder="Emergency Contact Name">
-                                    </div>
-
-                                    <!-- Emergency Contact Phone -->
-                                    <div class="form-group col-md-4">
-                                        <label for="emergency_contact_phone">Emergency Contact Phone:</label>
-                                        <input type="text" class="form-control" id="emergency_contact_phone" name="emergency_contact_phone" placeholder="Emergency Contact Phone">
-                                    </div>
-
-                                    <!-- Relationship -->
-                                    <div class="form-group col-md-4">
-                                        <label for="relationship">Relationship:</label>
-                                        <input type="text" class="form-control" id="relationship" name="relationship" placeholder="Relationship">
-                                    </div>
+                            <div class="row">
+                                <div class="form-group col-md-4">
+                                    <label class="required" for="mobile_number">Mobile Number:</label>
+                                    <input type="text" class="form-control" id="mobile_number" name="mobile_number" placeholder="Enter Mobile Number" required>
+                                </div>
+                                <div class="form-group col-md-4">
+                                    <label for="alternate_mobile_number">Alternate Mobile Number:</label>
+                                    <input type="text" class="form-control" id="alternate_mobile_number" name="alternate_mobile_number" placeholder="Enter Alternate Mobile Number">
+                                </div>
+                                <div class="form-group col-md-4">
+                                    <label class="required" for="official_email">Official Email ID:</label>
+                                    <input type="email" class="form-control" id="official_email" name="official_email" placeholder="Enter Official Email ID" required>
                                 </div>
 
                                 <!-- Button Group for Contact Details -->
@@ -479,16 +476,19 @@
     </div>
 </div>
 
-
-
-<!-- JavaScript for section navigation -->
+<!-- JavaScript for handling form transitions -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script>
-$(document).ready(function () {
-    // When "Save & Next" is clicked, hide the Primary Details form and show the Address Details form
-    $('#saveNextBtn').click(function () {
-        $('#primaryDetailsCard').hide(); // Hide Primary Details card
-        $('#addressDetailsCard').show();  // Show Address Details card
-    });
+    $(document).ready(function() {
+        $('#saveNextBtn').on('click', function(event) {
+            event.preventDefault(); // Prevent the form from submitting
+            
+            // Optionally validate the form here if needed
+            
+            // Hide personal details form and show address details form
+            $('#primaryDetailsCard').hide();
+            $('#addressDetailsCard').show();
+        });
 
     // When "Save & Next" is clicked on Address Details, hide Address Details and show Contact Details
     $('#addressSaveNextBtn').click(function () {
@@ -500,11 +500,14 @@ $(document).ready(function () {
         $('#contactDetailsCard').hide();  
     });
 
-    // When "Back" is clicked on Contact Details, hide Contact Details and show Address Details
-    $('#contactBackBtn').click(function () {
-        $('#contactDetailsCard').hide(); // Hide Contact Details card
-        $('#addressDetailsCard').show();  // Show Address Details card
-    });
+        // Show Contact Details form after Address Details
+        $('#submitAddressBtn').on('click', function(event) {
+            event.preventDefault(); // Prevent the form from submitting
+
+            // Hide address details form and show contact details form
+            $('#addressDetailsCard').hide();
+            $('#contactDetailsCard').show();
+        });
 
     // When "Back" is clicked, hide Address Details and show Primary Details
     $('#backBtn').click(function () {
