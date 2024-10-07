@@ -44,7 +44,7 @@
                                     </div>
                                     <div class="form-group col-md-6">
                                         <label class="required" for="bank_account_number">Bank Account Number:</label>
-                                        <input type="text" class="form-control @error('bank_account_number') is-invalid @enderror"    maxlength="18" minlength="9" name="bank_account_number" placeholder="Enter Bank Account Number" 
+                                        <input type="text" class="form-control @error('bank_account_number') is-invalid @enderror"    name="bank_account_number" placeholder="Enter Bank Account Number" 
                                         value="{{ isset($companyData) ? $companyData->bank_account_number : old('bank_account_number')}}">
                                     </div>
                                     <div class="form-group col-md-6">

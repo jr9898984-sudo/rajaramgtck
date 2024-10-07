@@ -177,7 +177,7 @@ class EmployeeController extends Controller
             'grade'=>'required|string|max:100',
             'brand'=>'required|string|max:100',
             'designation'=>'required|string|max:100',
-            'reporting_manager-name'=>'required|string|max:100',
+            'reporting_manager_name'=>'required|string|max:100',
             'work_location'=>'required|string|max:100',
             'statutory_state'=>'required|string|max:100',
             'statutory_city'=>'required|string|max:100',
@@ -200,7 +200,7 @@ class EmployeeController extends Controller
     {
         $validatedData = $request->validate([
             'bank_name' => 'required|string|max:100',
-            'bank_account_number' => 'required|string|max:20',
+            'bank_account_number' => 'required|string|max:18|min:9',
             'ifsc_code' => 'required|string|max:11',
             'account_holder_name'=>'required|string|max:11',
         ]);
