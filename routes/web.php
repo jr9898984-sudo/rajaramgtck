@@ -11,6 +11,7 @@ use App\Http\Controllers\LoginController;
 use App\Http\Controllers\ViewCompany;
 use App\Http\Middleware\LoginAuth;
 use App\Models\BranchEntity;
+use App\Models\CompanyEntity;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -104,6 +105,7 @@ Route::middleware([LoginAuth::class])->group(function () {
         return view('admin-main-view')->with($data);
 
     });
+    Route::get('branch/', [CompanyEntity::class, 'showBranches'])->name('branch.showBranches');
 
 
     // Route::get('/add-Employees', function () {

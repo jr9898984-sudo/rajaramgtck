@@ -31,6 +31,7 @@ class Entity_controller extends Controller
         $data['page']="entity.add_entity";
         $data['edit']=1;
         $data['companies'] = CompanyModel::where('status',1)->get();
+        
         $data['companyData']=CompanyEntity::find($id);
        
 
@@ -129,4 +130,6 @@ class Entity_controller extends Controller
         return view('admin-main-view')->with($data);
 
     }
+    
+
 }

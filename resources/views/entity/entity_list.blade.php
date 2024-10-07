@@ -14,8 +14,8 @@
                             <div class="row justify-content-between">
                                 <div class="col-sm-6 col-md-6">
                                     <div id="user_list_datatable_info" class="dataTables_filter">
-                                        <form class="mr-3 position-relative">
-                                            <div class="form-group mb-4">
+                                        <form action="{{'/branch'}}" method="get" class="mr-3 position-relative">
+                                            <div  class="form-group mb-4">
                                                 <!-- <input type="search" class="form-control" id="exampleInputSearch"
                                                     placeholder="Search" aria-controls="user-list-table"> -->
 
@@ -62,8 +62,14 @@
                                                     <tr>
                                                         <td>{{ $i++ }}</td>
                                                         <td>{{$entities['entity_name']}}</td>
-                                                        <td>{{ $entities->branches_count }}</td>
-
+                                                        <td>
+                                                        <div class="d-flex justify-content-around">
+                                                        
+                                                        <a class="btn btn-primary btn-sm" href="{{ 'branch/' . $entities->company_entity_id }}">
+                                                        <i class="ri-eye-line"></i>{{ $entities->branches_count }}
+                                                                </a>
+                                                        </div>
+                                                        </td>
 
 
                                                         <td>

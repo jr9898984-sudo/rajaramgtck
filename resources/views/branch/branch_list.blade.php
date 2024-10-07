@@ -26,17 +26,20 @@
                                         <form class="mr-3 position-relative">
                                             <div class="form-group mb-0">
                                             <label class="required" for="company_id">Company List:</label>
-                                        <select class="form-control @error('company_id') is-invalid @enderror" id="company_id" name="company_id" required>
+                                        <select class="form-control @error('company_id') is-invalid @enderror" id="company_id" name="company_id" required
+                                        value="{{ isset($branchData) ? $branchData->company_entity_id : old('company_entity_id')}}">
                                             <option value="">Select company</option>
-                                            @foreach ($companies as $company)
-                                                <option value="{{ $company->company_id }}">{{ $company->company_name }}</option>
-                                            @endforeach
+                                    
                                         </select>
                                         <label class="required" for="company_entity_id">Entity List:</label>
                                         <select class="form-control @error('company_entity_id') is-invalid @enderror" id="company_entity_id" name="company_entity_id" required>
                                             <option value="">Select Entity</option>
 
                                         </select>
+                                        <br>
+                                                <input type="search" class="form-control" id="exampleInputSearch"
+                                                    placeholder="Search" aria-controls="user-list-table">
+                
                                             </div>
                                         </form>
                                     </div>
