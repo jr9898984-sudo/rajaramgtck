@@ -87,7 +87,7 @@
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label class="required" for="reporting_manager_name">Reporting Manager Name:</label>
-<<<<<<<<< Temporary merge branch 1
+
                                         <input type="text" class="form-control @error('reporting_manager_name') is-invalid @enderror " id="reporting_manager_name" name="reporting_manager_name" placeholder="Enter Reporting Manager Name"
                                         value="{{ isset($companyData) ? $companyData->reporting_manager_name : old('reporting_manager_name')}}">
                                     </div>
@@ -121,7 +121,7 @@
                                         <label class="required" for="employment_type">Employment Type:</label>
                                         <input type="text" class="form-control  @error('employment_type') is-invalid @enderror" id="employment_type" name="employment_type" placeholder="Enter Employment Type"
                                         value="{{ isset($companyData) ? $companyData->employment_type : old('employment_type')}}" >
-=========
+
                                         <input type="text" class="form-control" id="statutory_state" name="statutory_state" placeholder="Enter Statutory State">
                                     </div>
                                     <div class="form-group col-md-4">
@@ -149,7 +149,7 @@
                                     <div class="form-group col-md-4">
                                         <label class="required" for="employee_status">Employee Status:</label>
                                         <input type="text" class="form-control" id="employee_status" name="employee_status" placeholder="Enter Employee Status">
->>>>>>>>> Temporary merge branch 2
+
                                     </div>
                                 </div>
 

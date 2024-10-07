@@ -218,26 +218,6 @@ class EmployeeController extends Controller
             'employee_status'=>'required|string|max:100',
             'employment_type'=>'required|string|max:100',
             'employment_status'=>'required|string|max:100',
-
-
-
-=========
-            'sub_department' => 'nullable|string|max:100',
-            'function' => 'required|string|max:100',
-            'sub_function' => 'nullable|string|max:100',
-            'zone' => 'nullable|string|max:100',
-            'grade' => 'nullable|string|max:100',
-            'brand' => 'nullable|string|max:100',
-            'designation' => 'required|string|max:100',
-            'reporting_manager_name' => 'nullable|string|max:100',
-            'work_location' => 'required|string|max:255',
-            'statutory_state' => 'nullable|string|max:100',
-            'statutory_city' => 'nullable|string|max:100',
-            'statutory_location_code' => 'nullable|string|max:50',
-            'statutory_location_name' => 'nullable|string|max:100',
-            'employment_type' => 'required|in:fulltime,FTC,offroll,consultant', // Ensure it's one of the allowed values
-            'employee_status' => 'nullable|string|max:100',
->>>>>>>>> Temporary merge branch 2
         ]);
 
         // Create a new job detail record in the database

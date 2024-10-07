@@ -29,7 +29,7 @@
                                     <!-- First Name -->
                                     <div class="form-group col-md-4">
                                         <label class="required" for="first_name">First Name:</label>
-                                        <input type="text" class="form-control" id="first_name" name="first_name" placeholder="Enter First Name" required>
+                                        
                                         <input type="text" class="form-control @error('first_name') is-invalid @enderror" id="first_name" name="first_name" placeholder="First Name">
                                     </div>
 
@@ -495,13 +495,13 @@
         $('#identityinformationCard').show();
         $('#contactDetailsCard').hide();
     });
-=========
+
         // Optional: Implement the "Back" button functionality for Address Details
         $('#contactBackBtn').on('click', function() {
             $('#addressDetailsCard').hide();
             $('#primaryDetailsCard').show();
         });
->>>>>>>>> Temporary merge branch 2
+
 
         // Show Contact Details form after Address Details
         $('#submitAddressBtn').on('click', function(event) {
@@ -534,7 +534,7 @@
             }
         });
     });
-<<<<<<<<< Temporary merge branch 1
+
 
     // Clicking on Primary Details in the Contact breadcrumb returns to the Primary Details form
     $('#primaryDetailsLinkContact').click(function () {
@@ -556,6 +556,5 @@
         $('#identityinformation').hide();
     });
 });
-=========
->>>>>>>>> Temporary merge branch 2
+
 </script>
