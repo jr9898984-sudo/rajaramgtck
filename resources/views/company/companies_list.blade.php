@@ -50,7 +50,9 @@
                                                     <th scope="col">Registered Address</th>
                                                     <th scope="col">Registered Date</th>
                                                     <th scope="col">Company Prefix</th>
-                                                    <th scope="col">View</th>
+                                                
+                                                    <th scope="col">Entity Count</th>
+                                                    <th scope="col">Action</th>
 
                                                 </tr>
                                             </thead>
@@ -61,14 +63,17 @@
                                                         <td>{{ $i++ }}</td>
                                                         <td>{{ $company['company_name'] }}</td>
                                                         <td>{{$company['company_address']}}</td>
-                                                        <td>{{date('d M, Y', strtotime($company['company_registered_date']))}}
-                                                        </td>
+                                                        <td>{{date('d M, Y', strtotime($company['company_registered_date']))}} </td>
                                                         <td>{{$company['prefix']}}</td>
+                                                     
+                                                        <td>{{ $company->entities_count }}</td>
+                                                      
+                                                      
                                                         <td>
                                                             <div class="d-flex justify-content-around">
-                                                                <a class="btn btn-primary btn-sm" href="{{'company-entity'}}">
+                                                                <!-- <a class="btn btn-primary btn-sm" href="{{'company-entity'}}">
                                                                     <i class="ri-eye-line"></i>View Entity
-                                                                </a>
+                                                                </a> -->
                                                                 <a class="btn btn-primary btn-sm"
                                                                     href="{{'company/'.$company['company_id'].''}}"><i
                                                                         class="ri-pencil-line"></i>Edit Company</a>

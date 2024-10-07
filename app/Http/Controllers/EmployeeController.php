@@ -213,9 +213,8 @@ class EmployeeController extends Controller
             'work_location'=>'required|string|max:100',
             'statutory_state'=>'required|string|max:100',
             'statutory_city'=>'required|string|max:100',
-            'statutory_location_code'=>'required|string|max:100',
-            'statutory_location_name'=>'required|string|max:100',
-            'employee_status'=>'required|string|max:100',
+            'statutorylocation_code'=>'required|string|max:100',
+
             'employment_type'=>'required|string|max:100',
             'employment_status'=>'required|string|max:100',
         ]);
