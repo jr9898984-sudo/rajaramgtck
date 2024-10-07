@@ -209,7 +209,7 @@ class EmployeeController extends Controller
             'grade'=>'required|string|max:100',
             'brand'=>'required|string|max:100',
             'designation'=>'required|string|max:100',
-            'reporting_manager-name'=>'required|string|max:100',
+            'reporting_manager_name'=>'required|string|max:100',
             'work_location'=>'required|string|max:100',
             'statutory_state'=>'required|string|max:100',
             'statutory_city'=>'required|string|max:100',
