@@ -164,9 +164,9 @@ class EmployeeController extends Controller
     public function storeJobInfo(Request $request)
     {
         $validatedData = $request->validate([
-            'job_title' => 'required|string|max:255',
+           
             'department' => 'required|string|max:100',
-            'start_date' => 'required|date',
+        
             'company_entity_name'=>'required|string|max:100',
             'business_unit'=>'required|string|max:100',
             'department'=>'required|string|max:100',
@@ -182,7 +182,7 @@ class EmployeeController extends Controller
             'statutory_state'=>'required|string|max:100',
             'statutory_city'=>'required|string|max:100',
             'statutorylocation_code'=>'required|string|max:100',
-            'statutory_location_name'=>'required|string|max:100',
+           
             'employment_type'=>'required|string|max:100',
             'employment_status'=>'required|string|max:100',
             
@@ -200,7 +200,7 @@ class EmployeeController extends Controller
     {
         $validatedData = $request->validate([
             'bank_name' => 'required|string|max:100',
-            'bank_account_number' => 'required|string|max:18|min:9',
+            'bank_account_number' => 'required|string|max:20',
             'ifsc_code' => 'required|string|max:11',
             'account_holder_name'=>'required|string|max:11',
         ]);

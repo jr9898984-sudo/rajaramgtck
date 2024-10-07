@@ -110,13 +110,22 @@
                                   
                                     <div class="form-group col-md-4">
                                         <label class="required" for="employee_status">Employee Status:</label>
+                                       
+                                
                                         <input type="text" class="form-control  @error('employee_status') is-invalid @enderror" id="employee_status" name="employee_status" placeholder="Enter Employee Status" 
-                                        value="{{ isset($companyData) ? $companyData->employee_status : old('statutorylocation_code')}}">
+                                        value="{{ isset($companyData) ? $companyData->employee_status : old('employee_status')}}">
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label class="required" for="employment_type">Employment Type:</label>
-                                        <input type="text" class="form-control  @error('employment_type') is-invalid @enderror" id="employment_type" name="employment_type" placeholder="Enter Employment Type"
-                                        value="{{ isset($companyData) ? $companyData->employment_type : old('employment_type')}}" >
+                                        <select class="form-control" aria-label="Default select example">
+                                                <option selected>--select--</option>
+                                                <option>FTC</option>
+                                                <option>Fulltime</option>
+                                                <option>offroll</option>
+                                                <option>Consultant</option>
+                                            </select>
+                                        <!-- <input type="text" class="form-control  @error('employment_type') is-invalid @enderror" id="employment_type" name="employment_type" placeholder="Enter Employment Type"
+                                        value="{{ isset($companyData) ? $companyData->employment_type : old('employment_type')}}" > -->
                                     </div>
                                 </div>
 

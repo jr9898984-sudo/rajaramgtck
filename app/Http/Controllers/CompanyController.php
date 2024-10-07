@@ -15,6 +15,7 @@ class CompanyController extends Controller
 
         $data['page'] = "company.companies_list";
         $data['companies'] = CompanyModel::all()->where('status', 1);
+        $data['companies'] = CompanyModel::withCount('entities')->get();
         return view('admin-main-view')->with($data);
     }
 
