@@ -12,7 +12,29 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('job_detail', function (Blueprint $table) {
+<<<<<<<<< Temporary merge branch 1
+            $table->increments('job_id'); // Auto-incrementing primary key, no nullable
+            $table->string('company_entity_name')->nullable();
+            $table->string('business_unit')->nullable();
+            $table->string('department')->nullable();
+            $table->string('sub_department')->nullable();
+            $table->string('function')->nullable();
+            $table->string('sub_function')->nullable();
+            $table->string('zone')->nullable(); // Changed 'Zone' to lowercase to follow convention
+            $table->string('grade')->nullable();
+            $table->string('brand')->nullable();
+            $table->string('designation')->nullable();
+            $table->string('reporting_manager_name')->nullable(); // Corrected 'repoting_manger_name'
+            $table->string('work_location')->nullable();
+            $table->string('statutory_state')->nullable();
+            $table->string('statutory_city')->nullable();
+            $table->string('statutorylocation_code')->nullable();
+            $table->string('statutorylocation_name')->nullable();
+            $table->string('employment_status')->nullable();
+
+=========
             $table->increments('job_id'); // Auto-incrementing primary key
+>>>>>>>>> Temporary merge branch 2
 
             // Job Details Fields
             $table->string('company_entity_name')->nullable(); // Entity / Company Name

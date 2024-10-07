@@ -136,11 +136,11 @@ class EmployeeController extends Controller
     {
         // Validate incoming request data
         $validatedData = $request->validate([
-            'mobile_number' => 'required|string|max:15',
-            'alternate_mobile_number' => 'required|nullable|string|max:15',
+            'mobile_number' => 'required|string|min:10|max:10',
+            'alternate_mobile_number' => 'required|nullable|string|min:10|max:10',
             'official_email' => 'required|email|max:255',
             'personal_email' => 'required|email|max:255',
-            'work_phone_number' => 'required|nullable|string|max:15',
+            'work_phone_number' => 'required|nullable|string|min:10|max:10',
         ]);
 
         // Create a new record in the contact_detail table
@@ -181,8 +181,8 @@ class EmployeeController extends Controller
     public function storeIdentityInfo(Request $request)
     {
         $validatedData = $request->validate([
-            'aadhaar_card_number' => 'required',
-            'pan_card_number' => 'required',
+            'aadhaar_card_number' => 'required|string|max:50',
+            'pan_card_number' => 'required|string|max:50',
         ]);
 
         IdentityInformation::create($validatedData);
@@ -209,7 +209,7 @@ class EmployeeController extends Controller
             'grade'=>'required|string|max:100',
             'band'=>'required|string|max:100',
             'designation'=>'required|string|max:100',
-            'reporting_manager'=>'required|string|max:100',
+            'reporting_manager_name'=>'required|string|max:100',
             'work_location'=>'required|string|max:100',
             'statutory_state'=>'required|string|max:100',
             'statutory_city'=>'required|string|max:100',
@@ -217,12 +217,30 @@ class EmployeeController extends Controller
             'statutory_location_name'=>'required|string|max:100',
             'employee_status'=>'required|string|max:100',
             'employment_type'=>'required|string|max:100',
+            'employment_status'=>'required|string|max:100',
 
 
 
-
+=========
+            'sub_department' => 'nullable|string|max:100',
+            'function' => 'required|string|max:100',
+            'sub_function' => 'nullable|string|max:100',
+            'zone' => 'nullable|string|max:100',
+            'grade' => 'nullable|string|max:100',
+            'brand' => 'nullable|string|max:100',
+            'designation' => 'required|string|max:100',
+            'reporting_manager_name' => 'nullable|string|max:100',
+            'work_location' => 'required|string|max:255',
+            'statutory_state' => 'nullable|string|max:100',
+            'statutory_city' => 'nullable|string|max:100',
+            'statutory_location_code' => 'nullable|string|max:50',
+            'statutory_location_name' => 'nullable|string|max:100',
+            'employment_type' => 'required|in:fulltime,FTC,offroll,consultant', // Ensure it's one of the allowed values
+            'employee_status' => 'nullable|string|max:100',
+>>>>>>>>> Temporary merge branch 2
         ]);
 
+        // Create a new job detail record in the database
         JobDetail::create($validatedData);
 
         // Redirect back with a success message
