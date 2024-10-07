@@ -1,11 +1,19 @@
 <div class="content-page">
-    @if (session('success'))
+@if (session('success'))
         <div class="alert alert-success">
             {{ session('success') }}
         </div>
-    @endif
-
+    @endif
     <div class="container-fluid">
+    @if ($errors->any())
+            <div class="alert alert-danger">
+                <ul>
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
         <div class="row">
             <div class="col-sm-12">
                 <!-- Address Details Card -->
@@ -16,8 +24,8 @@
 
                     <div class="card-body bg-primary" id="addressDetailsForm">
                         <div class="address-info">
-                        <form action="{{ url('/store-address') }}" method="post" id="detailsForm" novalidate>
-                        @csrf
+                            <form action="{{ url('/store-address') }}" method="post" id="detailsForm" novalidate>
+                                @csrf
                                 <div class="row">
                                     <!-- Current Address Section -->
                                     <div class="form-group col-md-12">
@@ -25,23 +33,28 @@
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label class="required" for="current_city">City:</label>
-                                        <input type="text" class="form-control" id="current_city" name="current_city" placeholder="Enter City" required>
+                                        <input type="text" class="form-control @error('current_city') is-invalid @enderror" id="current_city" name="current_city" placeholder="Enter City"
+                                        value="{{ isset($employeeData)?$employeeData->current_city:old('current_city')}}">
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label class="required" for="current_state">State:</label>
-                                        <input type="text" class="form-control" id="current_state" name="current_state" placeholder="Enter State" required>
+                                        <input type="text" class="form-control @error('current_state') is-invalid @enderror" id="current_state" name="current_state" placeholder="Enter State"
+                                        value="{{ isset($employeeData)?$employeeData->current_state:old('current_state')}}">
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label class="required" for="current_zip_code">Zip Code:</label>
-                                        <input type="text" class="form-control" id="current_zip_code" name="current_zip_code" placeholder="Enter Zip Code" required>
+                                        <input type="text" class="form-control @error('current_zip_code') is-invalid @enderror" id="current_zip_code" name="current_zip_code" placeholder="Enter Zip Code"
+                                        value="{{ isset($employeeData)?$employeeData->current_zip_code:old('current_zip_code')}}">
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label class="required" for="current_country">Country:</label>
-                                        <input type="text" class="form-control" id="current_country" name="current_country" placeholder="Enter Country" required>
+                                        <input type="text" class="form-control @error('current_country') is-invalid @enderror" id="current_country" name="current_country" placeholder="Enter Country"
+                                        value="{{ isset($employeeData)?$employeeData->current_country:old('current_country')}}">
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label class="required" for="current_address_line1">Address Line 1:</label>
-                                        <textarea class="form-control" id="current_address_line1" name="current_address_line1" placeholder="Enter Address Line 1" required></textarea>
+                                        <textarea class="form-control @error('current_address_line1') is-invalid @enderror" id="current_address_line1" name="current_address_line1" placeholder="Enter Address Line 1"
+                                        value="{{ isset($employeeData)?$employeeData->current_address_line1:old('current_address_line1')}}"></textarea>
                                     </div>
                                 </div>
 
@@ -58,30 +71,35 @@
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label class="required" for="permanent_city">City:</label>
-                                        <input type="text" class="form-control" id="permanent_city" name="permanent_city" placeholder="Enter City" required>
+                                        <input type="text" class="form-control @error('permanent_city') is-invalid @enderror" id="permanent_city" name="permanent_city" placeholder="Enter City" 
+                                        value="{{ isset($employeeData)?$employeeData->permanent_city:old('permanent_city')}}">
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label class="required" for="permanent_state">State:</label>
-                                        <input type="text" class="form-control" id="permanent_state" name="permanent_state" placeholder="Enter State" required>
+                                        <input type="text" class="form-control @error('permanent_state') is-invalid @enderror" id="permanent_state" name="permanent_state" placeholder="Enter State"
+                                        value="{{ isset($employeeData)?$employeeData->permanent_state:old('permanent_state')}}">
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label class="required" for="permanent_zip_code">Zip Code:</label>
-                                        <input type="text" class="form-control" id="permanent_zip_code" name="permanent_zip_code" placeholder="Enter Zip Code" required>
+                                        <input type="text" class="form-control @error('permanent_zip_code') is-invalid @enderror" id="permanent_zip_code" name="permanent_zip_code" placeholder="Enter Zip Code"
+                                        value="{{ isset($employeeData)?$employeeData->permanent_zip_code:old('permanent_zip_code')}}">
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label class="required" for="permanent_country">Country:</label>
-                                        <input type="text" class="form-control" id="permanent_country" name="permanent_country" placeholder="Enter Country" required>
+                                        <input type="text" class="form-control @error('permanent_country') is-invalid @enderror" id="permanent_country" name="permanent_country" placeholder="Enter Country"
+                                        value="{{ isset($employeeData)?$employeeData->permanent_address_line1:old('permanent_address_line1')}}">
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label class="required" for="permanent_address_line1">Address Line 1:</label>
-                                        <textarea class="form-control" id="permanent_address_line1" name="permanent_address_line1" placeholder="Enter Address Line 1" required></textarea>
+                                        <textarea class="form-control @error('permanent_address_line1') is-invalid @enderror" id="permanent_address_line1" name="permanent_address_line1" placeholder="Enter Address Line 1"
+                                        value="{{ isset($employeeData)?$employeeData->permanent_address_line1:old('permanent_address_line1')}}"></textarea>
                                     </div>
                                 </div>
 
                                 <!-- Button Group for Address Details -->
                                 <div class="form-group text-center">
-                                    <button type="submit" class="btn btn-dark mt-2 mx-4" id="submitAddressBtn">Save & Next</button>
-                                    <button type="button" class="btn btn-danger mt-2 mx-4" id="contactBackBtn" onclick="window.location='{{ url('/employees') }}';">Back</button>
+                                    <button type="submit" class="btn btn-dark mt-2 mx-4" id="submitAddressBtn">Submit</button>
+                                    <button type="button" class="btn btn-danger mt-2 mx-4" id="contactBackBtn" onclick="window.location='{{ url('/employees')}}';">cancel</button>
                                 </div>
                             </form>
                         </div>

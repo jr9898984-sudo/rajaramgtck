@@ -28,11 +28,11 @@
                                     <!-- Company List -->
                                     <div class="form-group col-md-4">
                                         <label class="required" for="company_id">Company List:</label>
-                                        <select class="form-control @error('company_id') is-invalid @enderror" id="company_id" name="company_id" >
+                                        <select class="form-control @error('company_id') is-invalid @enderror" id="company_id" name="company_id"> 
                                             <option value="">Select company</option>
                                             @foreach ($companies as $company)
                                             <option value="{{ $company->company_id }}" 
-                                                {{ isset($branchData) && $branchData->company_entity_id == $company->company_id ? 'selected' : old('company_id') }}>
+                                                {{ isset($branchData) && $branchData->company_entity_id == $company->company_id ? 'selected' : old('company_entity_id') }}>
                                                 {{ $company->company_name }}
                                             </option>
                                         @endforeach
@@ -45,6 +45,7 @@
                                         <select class="form-control @error('company_entity_id') is-invalid @enderror" id="company_entity_id" name="company_entity_id">
                                             <option value="">Select Entity</option>
                                             <!-- AJAX populated options will appear here -->
+                                            
                                         </select>
                                     </div>
 
@@ -109,6 +110,7 @@
                                         <label class="required" for="gst_number">GST Number:</label>
                                         <input type="text" class="form-control @error('gst_number') is-invalid @enderror" id="gst_number" name="gst_number" placeholder="GST Number"
                                         value="{{isset($branchData)?$branchData->gst_number:old('gst_number')}}">
+                                        <div id="gstError" class="text-dark" style="display: none;">Invalid GST Number format. The correct format is: 22AAAAA0000A1Z1</div>
                                     </div>
 
                                     <!-- PF Code Number -->
@@ -116,13 +118,15 @@
                                         <label class="required" for="pf_code_number">PF Code Number:</label>
                                         <input type="text" class="form-control @error('pf_code_number') is-invalid @enderror" id="pf_code_number" name="pf_code_number" placeholder="PF Code Number"
                                         value="{{isset($branchData)?$branchData->pf_code_number:old('pf_code_number')}}">
+                                        <div id="pfCodeError" class="text-dark" style="display: none;">Invalid PF Code format. It should be in the format: AAABC1234567X1 or similar</div>
                                     </div>
 
                                     <!-- PAN -->
                                     <div class="form-group col-md-4">
                                         <label class="required" for="pan">PAN:</label>
-                                        <input type="text" class="form-control @error('pan') is-invalid @enderror" id="pan" name="pan" placeholder="PAN"
+                                        <input type="text" class="form-control @error('pan') is-invalid @enderror" id="pan" name="pan" placeholder="PAN" maxlength="10"
                                         value="{{ isset($branchData)?$branchData->pan:old('pan')}}">
+                                        <div id="panError" class="text-dark" style="display: none;">Invalid PAN format. It should be in the format: ABCDE1234F</div>
                                     </div>
 
                                     <!-- LIN -->
@@ -130,6 +134,7 @@
                                         <label class="required" for="lin_number">LIN #:</label>
                                         <input type="text" class="form-control @error('lin_number') is-invalid @enderror" id="lin_number" name="lin_number" placeholder="LIN"
                                         value="{{ isset($branchData)?$branchData->lin_number:old('lin_number')}}">
+                                        <div id="linError" class="text-dark" style="display: none;">Invalid LIN format. It should be in the format: L1234567</div>
                                     </div>
 
                                     <!-- TAN -->
@@ -137,6 +142,7 @@
                                         <label class="required" for="tan">TAN:</label>
                                         <input type="text" class="form-control @error('tan') is-invalid @enderror" id="tan" name="tan" placeholder="TAN" 
                                         value="{{ isset($branchData)?$branchData->tan:old('tan')}}">
+                                        <div id="tanError" class="text-dark" style="display: none;">Invalid TAN format. It should be in the format: ABCD12345E</div>
                                     </div>
 
                                     <!-- Incorporation Date -->

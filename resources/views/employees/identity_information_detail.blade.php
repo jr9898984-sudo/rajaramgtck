@@ -4,7 +4,7 @@
             {{ session('success') }}
         </div>
     @endif
-   
+
 
     <div class="container-fluid">
 
@@ -35,7 +35,7 @@
                                     </div>
                                     <div class="form-group col-md-6">
                                         <label class="required" for="aadhaar_card_number">Aadhaar Card Number:</label>
-                                        <input type="text" class="form-control   @error('aadhaar_card_number') is-invalid @enderror" id="aadhaar_card_number" name="aadhaar_card_number" placeholder="Enter Aadhaar Card Number" 
+                                        <input type="text" class="form-control   @error('aadhaar_card_number') is-invalid @enderror" id="aadhaar_card_number" name="aadhaar_card_number" placeholder="Enter Aadhaar Card Number"
                                         value="{{ isset($companyData) ? $companyData->aadhaar_card_number : old('aadhaar_card_number')}}" maxlength="12">
                                         <div id="aadharError" class="text-dark" style="display: none;">Invalid Aadhar number. It must be exactly 12 digits and numeric.</div>
                                     </div>
@@ -49,7 +49,7 @@
 
                                 <!-- Button Group for Identity Information -->
                                 <div class="form-group text-center">
-                                    <button type="submit" class="btn btn-dark mt-2 mx-4" id="submitIdentityBtn">Save & Next</button>
+                                    <button type="submit" class="btn btn-dark mt-2 mx-4" id="submitIdentityBtn">Submit</button>
                                     <button type="button" class="btn btn-danger mt-2 mx-4" id="identityBackBtn">Back</button>
                                 </div>
                             </form>
@@ -64,7 +64,7 @@
 document.getElementById('pan_card_number').addEventListener('input', function() {
         var panInput = this.value;
         var panError = document.getElementById('panError');
-        
+
         // Regular expression for valid PAN format
         var panRegex = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
 

@@ -13,7 +13,7 @@
                 </ul>
             </div>
         @endif
-   
+
 
     <div class="container-fluid">
         <div class="row">
@@ -25,36 +25,37 @@
                     </div>
                     <div class="card-body bg-primary" id="jobDetailsForm">
                         <div class="job-info">
-                        <form action="{{ url('/store-job-info') }}" method="post" id="detailsForm" novalidate>
-                        @csrf
+                            <form action="{{ url('/store-job-info') }}" method="post" id="detailsForm" novalidate>
+                                @csrf
                                 <div class="row">
-                                    <!-- Job Details Section -->
+                                    <!-- Job Information Section -->
                                     <div class="form-group col-md-12">
                                         <h5 class="text-white">Job Information</h5>
                                     </div>
+
                                     <div class="form-group col-md-4">
                                         <label class="required" for="company_entity_name">Entity / Company Name:</label>
-                                        <input type="text" class="form-control  @error('company_entity_name') is-invalid @enderror" id="company_entity_name" name="company_entity_name" placeholder="Enter Entity / Company Name" 
+                                        <input type="text" class="form-control  @error('company_entity_name') is-invalid @enderror" id="company_entity_name" name="company_entity_name" placeholder="Enter Entity / Company Name"
                                         value="{{ isset($companyData) ? $companyData->company_entity_name : old('company_entity_name')}}">
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label class="required" for="business_unit">Business Unit:</label>
-                                        <input type="text" class="form-control  @error('business_unit') is-invalid @enderror" id="business_unit" name="business_unit" placeholder="Enter Business Unit" 
+                                        <input type="text" class="form-control  @error('business_unit') is-invalid @enderror" id="business_unit" name="business_unit" placeholder="Enter Business Unit"
                                         value="{{ isset($companyData) ? $companyData->business_unit : old('business_unit')}}">
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label class="required" for="department">Department:</label>
-                                        <input type="text" class="form-control   @error('department') is-invalid @enderror" id="department" name="department" placeholder="Enter Department" 
+                                        <input type="text" class="form-control   @error('department') is-invalid @enderror" id="department" name="department" placeholder="Enter Department"
                                         value="{{ isset($companyData) ? $companyData->department : old('department')}}">
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label class="required" for="sub_department">Sub Department:</label>
-                                        <input type="text" class="form-control  @error('sub_department') is-invalid @enderror" id="sub_department" name="sub_department" placeholder="Enter Sub Department" 
+                                        <input type="text" class="form-control  @error('sub_department') is-invalid @enderror" id="sub_department" name="sub_department" placeholder="Enter Sub Department"
                                         value="{{ isset($companyData) ? $companyData->sub_department : old('sub_department')}}">
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label class="required" for="function">Function:</label>
-                                        <input type="text" class="form-control  @error('function') is-invalid @enderror" id="function" name="function" placeholder="Enter Function" 
+                                        <input type="text" class="form-control  @error('function') is-invalid @enderror" id="function" name="function" placeholder="Enter Function"
                                         value="{{ isset($companyData) ? $companyData->function : old('function')}}">
                                     </div>
                                     <div class="form-group col-md-4">
@@ -74,22 +75,22 @@
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label class="required" for="brand">Band:</label>
-                                        <input type="text" class="form-control  @error('brand') is-invalid @enderror" id="brand" name="brand" placeholder="Enter Band" 
+                                        <input type="text" class="form-control  @error('brand') is-invalid @enderror" id="brand" name="brand" placeholder="Enter Band"
                                         value="{{ isset($companyData) ? $companyData->brand : old('brand')}}">
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label class="required" for="designation">Designation:</label>
-                                        <input type="text" class="form-control  @error('designation') is-invalid @enderror" id="designation" name="designation" placeholder="Enter Designation" 
+                                        <input type="text" class="form-control  @error('designation') is-invalid @enderror" id="designation" name="designation" placeholder="Enter Designation"
                                         value="{{ isset($companyData) ? $companyData->designation : old('designation')}}">
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label class="required" for="reporting_manager_name">Reporting Manager Name:</label>
-                                        <input type="text" class="form-control @error('reporting_manager_name') is-invalid @enderror " id="reporting_manager_name" name="reporting_manager_name" placeholder="Enter Reporting Manager Name" 
+                                        <input type="text" class="form-control @error('reporting_manager_name') is-invalid @enderror " id="reporting_manager_name" name="reporting_manager_name" placeholder="Enter Reporting Manager Name"
                                         value="{{ isset($companyData) ? $companyData->reporting_manager_name : old('reporting_manager_name')}}">
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label class="required" for="work_location">Work Location:</label>
-                                        <input type="text" class="form-control  @error('work_location') is-invalid @enderror" id="work_location" name="work_location" placeholder="Enter Work Location" 
+                                        <input type="text" class="form-control  @error('work_location') is-invalid @enderror" id="work_location" name="work_location" placeholder="Enter Work Location"
                                         value="{{ isset($companyData) ? $companyData->work_location : old('work_location')}}">
                                     </div>
                                     <div class="form-group col-md-4">
@@ -99,19 +100,24 @@
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label class="required" for="statutory_city">Statutory City:</label>
-                                        <input type="text" class="form-control  @error('statutory_city') is-invalid @enderror" id="statutory_city" name="statutory_city" placeholder="Enter Statutory City" 
+                                        <input type="text" class="form-control  @error('statutory_city') is-invalid @enderror" id="statutory_city" name="statutory_city" placeholder="Enter Statutory City"
                                         value="{{ isset($companyData) ? $companyData->statutory_city : old('statutorylocation_code')}}">
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label class="required" for="statutorylocation_code">Statutory Location Code:</label>
-                                        <input type="text" class="form-control  @error('statutorylocation_code') is-invalid @enderror" id="statutorylocation_code" name="statutorylocation_code" placeholder="Enter Statutory Location Code" 
+                                        <input type="text" class="form-control  @error('statutorylocation_code') is-invalid @enderror" id="statutorylocation_code" name="statutorylocation_code" placeholder="Enter Statutory Location Code"
                                         value="{{ isset($companyData) ? $companyData->statutorylocation_code : old('statutorylocation_code')}}">
                                     </div>
-                                  
+
                                     <div class="form-group col-md-4">
-                                        <label class="required" for="employee_status">Employee Status:</label>
-                                        <input type="text" class="form-control  @error('employee_status') is-invalid @enderror" id="employee_status" name="employee_status" placeholder="Enter Employee Status" 
-                                        value="{{ isset($companyData) ? $companyData->employee_status : old('statutorylocation_code')}}">
+                                        <label class="required" for="employment_type">Employment Type:</label>
+                                        <select class="form-control" id="employment_type" name="employment_type" required>
+                                            <option value="" disabled selected>Select Employment Type</option>
+                                            <option value="fulltime">Full Time</option>
+                                            <option value="FTC">FTC</option>
+                                            <option value="offroll">Off Roll</option>
+                                            <option value="consultant">Consultant</option>
+                                        </select>
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label class="required" for="employment_type">Employment Type:</label>
@@ -120,9 +126,11 @@
                                     </div>
                                 </div>
 
+
+
                                 <!-- Button Group for Job Details -->
                                 <div class="form-group text-center">
-                                    <button type="submit" class="btn btn-dark mt-2 mx-4" id="submitJobDetailsBtn">Save & Next</button>
+                                    <button type="submit" class="btn btn-dark mt-2 mx-4" id="submitJobDetailsBtn">Submit</button>
                                     <button type="button" class="btn btn-danger mt-2 mx-4" id="jobBackBtn">Back</button>
                                 </div>
                             </form>
