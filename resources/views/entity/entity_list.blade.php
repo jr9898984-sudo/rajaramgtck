@@ -51,8 +51,8 @@
                                                 <tr>
                                                     <th scope="col">S.No</th>
                                                     <th scope="col">Entity Name</th>
-
-                                                    <th scope="col">View</th>
+                                                    <th scope="col">Branch Count</th>
+                                                    <th scope="col">Action</th>
 
                                                 </tr>
                                             </thead>
@@ -62,14 +62,13 @@
                                                     <tr>
                                                         <td>{{ $i++ }}</td>
                                                         <td>{{$entities['entity_name']}}</td>
+                                                        <td>{{ $entities->branches_count }}</td>
 
 
 
                                                         <td>
                                                             <div class="d-flex justify-content-around">
-                                                                <a class="btn btn-primary btn-sm" href="{{'view-entity'}}">
-                                                                    <i class="ri-eye-line"></i>View Entity
-                                                                </a>
+                                                               
 
                                                                 <a class="btn btn-primary btn-sm"
                                                                     href="{{'company-entity/'}}{{$entities['company_entity_id']}}"><i

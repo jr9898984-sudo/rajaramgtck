@@ -137,7 +137,7 @@
                                         <input maxlength="10" pattern="[a-zA-Z]{5}[0-9]{4}[a-zA-Z]{1}" title="Please enter valid PAN number. E.g. AAAAA9999A" type="text" class="form-control  @error('pan') is-invalid @enderror" id="pan" name="pan" placeholder="PAN"
                                             value="{{ isset($companyData) ? $companyData->pan : old('pan')}}">
                                             <div id="panError" class="text-dark" style="display: none;"> PAN format. correct format: ABCDE1234F</div>
-                                    </div>Invalid
+                                    </div>
 
                                     <!-- LIN -->
                                     <div class="form-group col-md-4">

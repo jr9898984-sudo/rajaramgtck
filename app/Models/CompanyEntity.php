@@ -46,4 +46,8 @@ class CompanyEntity extends Model
     {
         return $this->belongsTo(CompanyModel::class, 'company_id');
     }
+    public function branches()
+    {
+        return $this->hasMany(BranchEntity::class, 'company_entity_id');  // Adjust foreign key if necessary
+    }
 }
