@@ -8,6 +8,7 @@
                         <div class="card-header d-flex justify-content-between">
                             <div class="header-title">
                                 <h4 class="card-title">Entity List</h4>
+                                
                             </div>
                         </div>
                         <div class="card-body">
@@ -27,8 +28,13 @@
                                                             {{ $company->company_name }}</option>
                                                     @endforeach
                                                 </select>
-
+                                                
                                             </div>
+                                            <div class="form-group mb-0">
+                                                <input type="search" class="form-control" id="exampleInputSearch"
+                                                    placeholder="Search" aria-controls="user-list-table">
+                                            </div>
+                                
                                         </form>
                                     </div>
                                 </div>
@@ -58,7 +64,7 @@
                                             </thead>
                                             <tr>
                                                 <?php $i = 1; ?>
-                                                @foreach($entity as $entities)
+                                                @foreach($companies as $entities)
                                                     <tr>
                                                         <td>{{ $i++ }}</td>
                                                         <td>{{$entities['entity_name']}}</td>
