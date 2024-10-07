@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BranchEntity;
 use App\Models\CompanyEntity; // Import the model
 use App\Models\CompanyModel;
 use Illuminate\Http\Request;
@@ -12,11 +13,9 @@ class Entity_controller extends Controller
     {
         $data['page'] = "entity.entity_list";
         $data['companies'] = CompanyModel::all()->where('status',1);
-        $data['entity'] = CompanyEntity::all();
+        $data['entity'] = CompanyEntity::all(); 
+        $data['entity'] = CompanyEntity::withCount('branches')->get(); 
         return view('admin-main-view')->with($data);
-
-
-
     }
 
 

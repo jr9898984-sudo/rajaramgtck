@@ -38,4 +38,9 @@ class BranchEntity extends Model
     ];
 
     public $timestamps = true; // This will use created_at and updated_at fields
+    public function companyEntity()
+    {
+        return $this->belongsTo(CompanyEntity::class, 'company_entity_id');  // Adjust foreign key if necessary
+    }
+    
 }
