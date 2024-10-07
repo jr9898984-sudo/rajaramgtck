@@ -32,10 +32,11 @@
                                             value="{{ isset($companyData) ? $companyData->company_id : '0'}}">
                                             <option value="">Select company</option>
                                             @foreach ($companies as $company)
-                                          <option value="{{ $company->id }}" {{ isset($companyData) && $companyData->company_id == $company->id ? 'selected' :old('company_id') }}>
+                                          <option value="{{ $company->company_id }}"
+                                          {{ isset($companyData) && $companyData->company_id == $company->company_id ? 'selected' :old('company_id') }}>
                                           {{ $company->company_name }}
                                           </option>
-                                           @endforeach
+                                          @endforeach
                                             <!-- @foreach ($companies as $company)
                                                 <option value="{{ $company->company_id}}">{{$company->company_name}}
                                                 </option>
@@ -92,13 +93,7 @@
                                             value="{{ isset($companyData) ? $companyData->branch_address : old('branch_address')}}">
                                     </div>
 
-                                    <!-- Branch Password -->
-                                    <!-- <div class="form-group col-md-4">
-                                        <label for="branch_password">Branch Password:</label>
-                                        <input type="password" class="form-control  @error('branch_password') is-invalid @enderror" id="branch_password"
-                                            name="branch_password" placeholder="branch Password"
-                                            value="{{ isset($companyData) ? $companyData->branch_password :old('branch_password')}}">
-                                    </div> -->
+
 
                                     <!-- Number of States -->
                                     <div class="form-group col-md-4">
@@ -124,6 +119,7 @@
                                         <input type="text" class="form-control  @error('gst_number') is-invalid @enderror" id="gst_number" name="gst_number"
                                             placeholder="GST Number"
                                             value="{{ isset($companyData) ? $companyData->gst_number : old('gst_number')}}">
+                                            <div id="gstError" class="text-dark" style="display: none;">Invalid GST Number format. The correct format is: 22AAAAA0000A1Z1</div>
                                     </div>
 
                                     <!-- PF Code Number -->
@@ -132,6 +128,7 @@
                                         <input type="text" class="form-control  @error('pf_code_number') is-invalid @enderror" id="pf_code_number"
                                             name="pf_code_number" placeholder="PF Code Number"
                                             value="{{ isset($companyData) ? $companyData->pf_code_number : old('pf_code_number')}}">
+                                            <div id="pfCodeError" class="text-dark" style="display: none;">Invalid PF Code format. corrrect format: AAABC1234567X1 </div>
                                     </div>
 
                                     <!-- PAN -->
@@ -139,7 +136,8 @@
                                         <label for="pan">PAN:</label>
                                         <input maxlength="10" pattern="[a-zA-Z]{5}[0-9]{4}[a-zA-Z]{1}" title="Please enter valid PAN number. E.g. AAAAA9999A" type="text" class="form-control  @error('pan') is-invalid @enderror" id="pan" name="pan" placeholder="PAN"
                                             value="{{ isset($companyData) ? $companyData->pan : old('pan')}}">
-                                    </div>
+                                            <div id="panError" class="text-dark" style="display: none;"> PAN format. correct format: ABCDE1234F</div>
+                                    </div>Invalid
 
                                     <!-- LIN -->
                                     <div class="form-group col-md-4">
@@ -147,6 +145,7 @@
                                         <input type="text" class="form-control  @error('lin_number') is-invalid @enderror" id="lin_number" name="lin_number"
                                             placeholder="LIN"
                                             value="{{ isset($companyData) ? $companyData->lin_number : old('lin_number')}}">
+                                            <div id="linError" class="text-dark" style="display: none;">Invalid LIN format. correct format: L1234567</div>
 
                                     </div>
 
@@ -155,6 +154,8 @@
                                         <label for="tan">TAN:</label>
                                         <input type="text" class="form-control  @error('tan') is-invalid @enderror" id="tan" name="tan" placeholder="TAN"
                                             value="{{ isset($companyData) ? $companyData->tan : old('tan')}}">
+                                            <div id="tanError" class="text-dark" style="display: none;">Invalid TAN format. correct format: ABCD12345E</div>
+
                                     </div>
 
                                     <!-- COI Date -->
@@ -249,3 +250,96 @@
         </div>
     </div>
 </div>
+<script>
+document.getElementById('pan').addEventListener('input', function() {
+        var panInput = this.value;
+        var panError = document.getElementById('panError');
+
+        // Regular expression for valid PAN format
+        var panRegex = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
+
+        // Validate PAN as the user types
+        if (panRegex.test(panInput)) {
+            panError.style.display = "none"; // Hide error message
+            this.classList.remove('is-invalid'); // Remove invalid class
+            this.classList.add('is-valid'); // Add valid class
+        } else {
+            panError.style.display = "block"; // Show error message
+            this.classList.remove('is-valid'); // Remove valid class
+            this.classList.add('is-invalid'); // Add invalid class
+        }
+    });
+
+    document.getElementById('tan').addEventListener('input', function() {
+    var tanInput = this.value;
+    var tanError = document.getElementById('tanError');
+
+    // Regular expression for valid TAN format
+    var tanRegex = /^[A-Z]{4}[0-9]{5}[A-Z]{1}$/;
+
+    // Validate TAN as the user types
+    if (tanRegex.test(tanInput)) {
+        tanError.style.display = "none"; // Hide error message
+        this.classList.remove('is-invalid'); // Remove invalid class
+        this.classList.add('is-valid'); // Add valid class
+    } else {
+        tanError.style.display = "block"; // Show error message
+        this.classList.remove('is-valid'); // Remove valid class
+        this.classList.add('is-invalid'); // Add invalid class
+    }
+});
+document.getElementById('lin_number').addEventListener('input', function() {
+        var linInput = this.value;
+        var linError = document.getElementById('linError');
+        // Regular expression for valid LIN format (example: L1234567)
+        var linRegex = /^[A-Z]{1}[0-9]{7}$/;
+
+        // Validate LIN as the user types
+        if (linRegex.test(linInput)) {
+            linError.style.display = "none"; // Hide error message
+            this.classList.remove('is-invalid'); // Remove invalid class
+            this.classList.add('is-valid'); // Add valid class
+        } else {
+            linError.style.display = "block"; // Show error message
+            this.classList.remove('is-valid'); // Remove valid class
+            this.classList.add('is-invalid'); // Add invalid class
+        }
+    });
+    document.getElementById('pf_code_number').addEventListener('input', function() {
+        var pfCodeInput = this.value;
+        var pfCodeError = document.getElementById('pfCodeError');
+
+        // Regular expression for valid PF Code format
+        var pfCodeRegex = /^[A-Z]{2}[A-Z]{3}[0-9]{7}[A-Z0-9]{0,3}$/;
+
+        // Validate PF Code as the user types
+        if (pfCodeRegex.test(pfCodeInput)) {
+            pfCodeError.style.display = "none"; // Hide error message
+            this.classList.remove('is-invalid'); // Remove invalid class
+            this.classList.add('is-valid'); // Add valid class
+        } else {
+            pfCodeError.style.display = "block"; // Show error message
+            this.classList.remove('is-valid'); // Remove valid class
+            this.classList.add('is-invalid'); // Add invalid class
+        }
+    });
+    document.getElementById('gst_number').addEventListener('input', function() {
+        var gstInput = this.value;
+        var gstError = document.getElementById('gstError');
+
+        // Regular expression for valid GST Number format
+        var gstRegex = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
+
+        // Validate GST Number as the user types
+        if (gstRegex.test(gstInput)) {
+            gstError.style.display = "none"; // Hide error message
+            this.classList.remove('is-invalid'); // Remove invalid class
+            this.classList.add('is-valid'); // Add valid class
+        } else {
+            gstError.style.display = "block"; // Show error message
+            this.classList.remove('is-valid'); // Remove valid class
+            this.classList.add('is-invalid'); // Add invalid class
+        }
+    });
+
+    </script>

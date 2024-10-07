@@ -31,8 +31,11 @@ class Entity_controller extends Controller
     {
         $data['page']="entity.add_entity";
         $data['edit']=1;
-        $data['companies'] = CompanyModel::all()->where('status',1);
+        $data['companies'] = CompanyModel::where('status',1)->get();
         $data['companyData']=CompanyEntity::find($id);
+       
+
+
         return view('admin-main-view')->with($data);
     }
 
@@ -61,6 +64,7 @@ class Entity_controller extends Controller
             'tan' => 'required',
             'incorporation_date' => 'required|date',
             'commencement_date' => 'required|date',
+            'agreement_date'=> 'required|date',
             'entity_type' => 'required',
             'entity_category' => 'required',
             'number_of_employees' => 'required|integer',
