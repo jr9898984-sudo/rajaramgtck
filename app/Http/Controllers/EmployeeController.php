@@ -181,8 +181,8 @@ class EmployeeController extends Controller
     public function storeIdentityInfo(Request $request)
     {
         $validatedData = $request->validate([
-            'aadhaar_card_number' => 'required',
-            'pan_card_number' => 'required',
+            'aadhaar_card_number' => 'required|string|max:50',
+            'pan_card_number' => 'required|string|max:50',
         ]);
 
         IdentityInformation::create($validatedData);
@@ -198,24 +198,30 @@ class EmployeeController extends Controller
             'company_entity_name' => 'required|string|max:255',
             'business_unit' => 'required|string|max:100',
             'department' => 'required|string|max:100',
-            'sub_department' => 'nullable|string|max:100',
-            'function' => 'required|string|max:100',
-            'sub_function' => 'nullable|string|max:100',
-            'zone' => 'nullable|string|max:100',
-            'grade' => 'nullable|string|max:100',
-            'brand' => 'nullable|string|max:100',
-            'designation' => 'required|string|max:100',
-            'reporting_manager_name' => 'nullable|string|max:100',
-            'work_location' => 'required|string|max:255',
-            'statutory_state' => 'nullable|string|max:100',
-            'statutory_city' => 'nullable|string|max:100',
-            'statutory_location_code' => 'nullable|string|max:50',
-            'statutory_location_name' => 'nullable|string|max:100',
-            'employment_type' => 'required|in:fulltime,FTC,offroll,consultant', // Ensure it's one of the allowed values
-            'employee_status' => 'nullable|string|max:100',
+            'start_date' => 'required|date',
+            'company_entity_name'=>'required|string|max:100',
+            'business_unit'=>'required|string|max:100',
+            'department'=>'required|string|max:100',
+            'sub_department'=>'required|string|max:100',
+            'function'=>'required|string|max:100',
+            'sub_function'=>'required|string|max:100',
+            'zone'=>'required|string|max:100',
+            'grade'=>'required|string|max:100',
+            'brand'=>'required|string|max:100',
+            'designation'=>'required|string|max:100',
+            'reporting_manager-name'=>'required|string|max:100',
+            'work_location'=>'required|string|max:100',
+            'statutory_state'=>'required|string|max:100',
+            'statutory_city'=>'required|string|max:100',
+            'statutorylocation_code'=>'required|string|max:100',
+            'statutory_location_name'=>'required|string|max:100',
+            'employment_type'=>'required|string|max:100',
+            'employment_status'=>'required|string|max:100',
+            
+            
+
         ]);
 
-        // Create a new job detail record in the database
         JobDetail::create($validatedData);
 
         // Redirect back with a success message
