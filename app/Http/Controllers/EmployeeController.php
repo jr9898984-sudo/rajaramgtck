@@ -138,8 +138,8 @@ class EmployeeController extends Controller
         $validatedData = $request->validate([
             'mobile_number' => 'required|string|min:10|max:10',
             'alternate_mobile_number' => 'required|nullable|string|min:10|max:10',
-            'official_email_id' => 'required|email|max:255',
-            'personal_email_id' => 'required|email|max:255',
+            'official_email' => 'required|email|max:255',
+            'personal_email' => 'required|email|max:255',
             'work_phone_number' => 'required|nullable|string|min:10|max:10',
         ]);
     
