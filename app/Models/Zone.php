@@ -4,12 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-
+ 
 class Zone extends Model
 {
-    use HasFactory;
+    use HasFactory; 
 
-    protected $fillable = ['zone_name'];
+    protected $fillable = ['zone_id', 'state_name'];
 
     // Specify the primary key
     protected $primaryKey = 'id';
