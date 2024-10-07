@@ -28,7 +28,7 @@
                                     <!-- Company List -->
                                     <div class="form-group col-md-4">
                                         <label class="required" for="company_id">Company List:</label>
-                                        <select class="form-control  @error('company_id') is-invalid @enderror" name="company_id" 
+                                        <select class="form-control  @error('company_id') is-invalid @enderror" name="company_id"
                                             value="{{ isset($companyData) ? $companyData->company_id : '0'}}">
                                             <option value="">Select company</option>
                                             @foreach ($companies as $company)
@@ -47,7 +47,7 @@
                                     <div class="form-group col-md-4">
                                         <label class="required" for="entity_name">Entity Name:</label>
                                         <input type="text" class="form-control @error('entity_name') is-invalid @enderror" id="entity_name" name="entity_name"
-                                            placeholder="Entity Name" 
+                                            placeholder="Entity Name"
                                             value="{{ isset($companyData) ? $companyData->entity_name : old('entity_name')}}">
                                     </div>
 
@@ -56,7 +56,7 @@
                                         <label class="required" for="registered_office_address">Registered Office Address:</label>
                                         <input type="text" class="form-control  @error('registered_office_address') is-invalid @enderror" id="registered_office_address"
                                             name="registered_office_address" placeholder="registered Office Address"
-                                          
+
                                             value="{{ isset($companyData) ? $companyData->registered_office_address :old('registered_office_address')}}">
                                     </div>
 
@@ -64,7 +64,7 @@
                                     <div class="form-group col-md-4">
                                         <label class="required" for="branch_name">Branch Name:</label>
                                         <input type="text" class="form-control  @error('branch_name') is-invalid @enderror" id="branch_name" name="branch_name"
-                                            placeholder="branch Name" 
+                                            placeholder="branch Name"
                                             value="{{ isset($companyData) ? $companyData->branch_name : old('branch_name')}}">
                                     </div>
 
@@ -72,7 +72,7 @@
                                     <div class="form-group col-md-4">
                                         <label class="required" for="branch_code">Branch Code:</label>
                                         <input type="text" class="form-control  @error('branch_code') is-invalid @enderror" id="branch_code" name="branch_code"
-                                            placeholder="branch Code" 
+                                            placeholder="branch Code"
                                             value="{{ isset($companyData) ? $companyData->branch_code : old('branch_code')}}">
                                     </div>
 
@@ -104,7 +104,7 @@
                                     <div class="form-group col-md-4">
                                         <label class="required" for="number_of_states">Number of States:</label>
                                         <input type="number" class="form-control @error('number_of_states') is-invalid @enderror" id="number_of_states"
-                                            name="number_of_states" placeholder="Number of States" 
+                                            name="number_of_states" placeholder="Number of States"
                                             value="{{ isset($companyData) ? $companyData->number_of_states : old('number_of_states')}}">
                                     </div>
 
@@ -114,7 +114,7 @@
                                             Offices:</label>
                                         <input type="number" class="form-control  @error('number_of_branch_offices') is-invalid @enderror" id="number_of_branch_offices"
                                             name="number_of_branch_offices" placeholder="Number of Branch Offices"
-                                          
+
                                             value="{{ isset($companyData) ? $companyData->number_of_branch_offices : old('number_of_branch_offices')}}">
                                     </div>
 
@@ -122,7 +122,7 @@
                                     <div class="form-group col-md-4">
                                         <label class="required" for="gst_number">GST Number:</label>
                                         <input type="text" class="form-control  @error('gst_number') is-invalid @enderror" id="gst_number" name="gst_number"
-                                            placeholder="GST Number" 
+                                            placeholder="GST Number"
                                             value="{{ isset($companyData) ? $companyData->gst_number : old('gst_number')}}">
                                     </div>
 
@@ -137,7 +137,7 @@
                                     <!-- PAN -->
                                     <div class="form-group col-md-4">
                                         <label for="pan">PAN:</label>
-                                        <input type="text" class="form-control  @error('pan') is-invalid @enderror" id="pan" name="pan" placeholder="PAN"
+                                        <input maxlength="10" pattern="[a-zA-Z]{5}[0-9]{4}[a-zA-Z]{1}" title="Please enter valid PAN number. E.g. AAAAA9999A" type="text" class="form-control  @error('pan') is-invalid @enderror" id="pan" name="pan" placeholder="PAN"
                                             value="{{ isset($companyData) ? $companyData->pan : old('pan')}}">
                                     </div>
 
@@ -161,7 +161,7 @@
                                     <div class="form-group col-md-4">
                                         <label for="incorporation_date">Incorporation Date:</label>
                                         <input type="date" class="form-control  @error('incorporation_date') is-invalid @enderror" id="incorporation_date"
-                                            name="incorporation_date" 
+                                            name="incorporation_date"
                                             value="{{ isset($companyData) ? $companyData->incorporation_date : old('incorporation_date')}}">
                                     </div>
 
@@ -169,7 +169,7 @@
                                     <div class="form-group col-md-4">
                                         <label for="commencement_date">Commencement Date:</label>
                                         <input type="date" class="form-control  @error('commencement_date') is-invalid @enderror" id="commencement_date"
-                                            name="commencement_date" 
+                                            name="commencement_date"
                                             value="{{ isset($companyData) ? $companyData->commencement_date : old('commencement_date')}}">
                                     </div>
 
@@ -177,7 +177,7 @@
                                     <div class="form-group col-md-4">
                                         <label for="agreement_date">Agreement Effective Date:</label>
                                         <input type="date" class="form-control  @error('agreement_date') is-invalid @enderror" id="agreement_date"
-                                            name="agreement_date" 
+                                            name="agreement_date"
                                             value="{{ isset($companyData) ? $companyData->entity_name : old('agreement_date')}}">
                                     </div>
 
@@ -193,7 +193,7 @@
                                     <div class="form-group col-md-4">
                                         <label for="entity_category">Entity Category:</label>
                                         <input type="text" class="form-control  @error('entity_category') is-invalid @enderror" id="entity_category"
-                                            name="entity_category" placeholder="Category" 
+                                            name="entity_category" placeholder="Category"
                                             value="{{ isset($companyData) ? $companyData->	entity_category :old('entity_category')}}">
                                     </div>
 
@@ -201,7 +201,7 @@
                                     <div class="form-group col-md-4">
                                         <label for="number_of_employees">No. of Employees:</label>
                                         <input type="number" class="form-control  @error('number_of_employees') is-invalid @enderror" id="number_of_employees"
-                                            name="number_of_employees" placeholder="No. of Employees" 
+                                            name="number_of_employees" placeholder="No. of Employees"
                                             value="{{ isset($companyData) ? $companyData->number_of_employees : old('number_of_employees')}}">
                                     </div>
 
@@ -209,7 +209,7 @@
                                     <div class="form-group col-md-4">
                                         <label for="number_of_contractors">Number of Contractors:</label>
                                         <input type="number" class="form-control  @error('number_of_contractors') is-invalid @enderror" id="number_of_contractors"
-                                            name="number_of_contractors" placeholder="Number of Contractors" 
+                                            name="number_of_contractors" placeholder="Number of Contractors"
                                             value="{{ isset($companyData) ? $companyData->number_of_contractors : old('number_of_contractors')}}">
                                     </div>
 
@@ -234,7 +234,7 @@
                                     <div class="form-group col-md-4">
                                         <label for="director_name">Director Name:</label>
                                         <input type="text" class="form-control  @error('director_name') is-invalid @enderror" id="director_name" name="director_name"
-                                            placeholder="Director Name" 
+                                            placeholder="Director Name"
                                             value="{{ isset($companyData) ? $companyData->director_name : old('director_name')}}">
                                     </div>
                                 </div>
