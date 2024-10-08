@@ -15,7 +15,7 @@
                             <div class="row justify-content-between">
                                 <div class="col-sm-6 col-md-6">
                                     <div id="user_list_datatable_info" class="dataTables_filter">
-                                        <form action="{{'/branch'}}" method="get" class="mr-3 position-relative">
+                                        <form action="{{'/company-entity'}}" method="get" class="mr-3 position-relative">
                                             <div  class="form-group mb-4">
                                                 <!-- <input type="search" class="form-control" id="exampleInputSearch"
                                                     placeholder="Search" aria-controls="user-list-table"> -->
@@ -31,11 +31,9 @@
 
                                             </div>
                                             <div class="form-group mb-0">
-                                                <input type="search" class="form-control" id="exampleInputSearch"
-                                                    placeholder="Search" aria-controls="user-list-table">
+                                            <button class="btn btn-primary" type="submit">Search</button>
                                             </div>
-
-                                        </form>
+                                    </form>
                                     </div>
                                 </div>
                                 <div class="col-sm-6 col-md-6">
@@ -73,7 +71,7 @@
                                                         <td>
                                                         <div class="d-flex justify-content-around">
 
-                                                        <a class="btn btn-primary btn-sm" href="{{ 'branch/' . $entities->company_entity_id }}">
+                                                        <a class="btn btn-primary btn-sm"  href="{{ ('branch?company_entity_id=' . $entities->company_entity_id) }}">
                                                         <i class="ri-eye-line"></i>{{ $entities->branches_count }}
                                                                 </a>
                                                         </div>

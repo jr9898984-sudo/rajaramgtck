@@ -108,7 +108,6 @@ Route::middleware([LoginAuth::class])->group(function () {
         return view('admin-main-view')->with($data);
 
     });
-    Route::get('branch/', [CompanyEntity::class, 'showBranches'])->name('branch.showBranches');
 
 
     // Route::get('/add-Employees', function () {
@@ -146,6 +145,7 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/add-branch', [BranchController::class, 'create'])->name('add-branch');
     Route::get('/view-branch', [BranchController::class, 'view'])->name('view-branch');
     Route::get('/get-all-company-entity', [BranchController::class, 'getCompanyEntities']);
+    Route::get('/company-entity{company_name}', [BranchController::class, 'index'])->name('company-entity');
 
 
 

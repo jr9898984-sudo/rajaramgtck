@@ -14,8 +14,10 @@ class BranchController extends Controller
     {
         $data['page'] = "branch.branch_list";
         $data['companies'] = CompanyModel::where('status', 1)->get();
-        $data['brachentity'] = BranchEntity::all();
-
+        if (isset($_GET['company_entity_id']))
+            $data['brachentity'] = BranchEntity::select(['company_branch.*','company_entity.company_entity_id'])->withCount('branches')->join('company_entity','company_entity.company_entity_id','=','company_branch.company_entity_id')->where('company_branch.company_entity_id', $_GET['company_entity_id'])->get();
+        else
+            $data['brachentity'] = BranchEntity::select(['company_branch.*','company_entity.company_entity_id'])->withCount('branches')->join('company_entity','company_entity.company_entity_id','=','company_branch.company_entity_id')->get();
         return view('admin-main-view')->with($data);
     }
 
@@ -75,15 +77,11 @@ class BranchController extends Controller
     }
     public function show(string $id)
     {
-        // Set the view page to branch_list
-        $data['page'] = "branch.branch_list";
-    
-        // Fetch the branch entities related to the company ID
-        $data['brachentity'] = BranchEntity::with('CompanyEntity')->where('company_entity_id', $id)->get();
-    
-        // Return the view with the data
+        $data['page']="branch.add_branch";
+        $data['edit']=1;
+        $data['branchData']=BranchEntity::find($id);
+        $data['companies'] = CompanyModel::where('status', 1)->get();
+
         return view('admin-main-view')->with($data);
     }
-    
-   
 }
