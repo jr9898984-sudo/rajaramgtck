@@ -92,15 +92,16 @@ class BranchController extends Controller
     }
     public function show(string $id)
     {
-        // Set the view page to branch_list
-        $data['page'] = "branch.branch_list";
+        $data['page'] = "branch.add_branch";
+        $data['edit'] = 1;
+        $data['states'] = State::select('id as state_id', 'state_name')->get();
+        $data['branchData'] = BranchEntity::findOrFail($id);
+        $data['companies'] = CompanyModel::where('status', 1)->get();
 
-        // Fetch the branch entities related to the company ID
-        $data['brachentity'] = BranchEntity::with('CompanyEntity')->where('company_entity_id', $id)->get();
-
-        // Return the view with the data
+        $data['companyData'] = CompanyEntity::find($id);
         return view('admin-main-view')->with($data);
     }
+     
 
     public function createBranch()
     {

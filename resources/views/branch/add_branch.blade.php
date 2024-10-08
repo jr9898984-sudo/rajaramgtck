@@ -86,17 +86,22 @@
                                      </select>
                                   </div>
                             
-                                   <div class="form-group col-md-4">
-                                <label class="required" for="branch_city">Branch City:</label>
-                        <select class="form-control @error('branch_city') is-invalid @enderror" id="branch_city" name="branch_city" required>
-                            <option value="">Select City</option>
-                           @foreach ($cities as $city)
-                              <option value="{{ $city->city_id }}" {{ old('branch_city') == $city->city_id ? 'selected' : '' }}>
-                            {{ $city->city_name }}
-                         </option>
-                         @endforeach
-                            </select>
-                                    </div> 
+                                  <div class="form-group col-md-4">
+    <label class="required" for="branch_city">Branch City:</label>
+    <select class="form-control @error('branch_city') is-invalid @enderror" id="branch_city" name="branch_city" required>
+        <option value="">Select City</option>
+        @if (isset($cities) && $cities->isNotEmpty())
+            @foreach ($cities as $city)
+                <option value="{{ $city->city_id }}" {{ old('branch_city') == $city->city_id ? 'selected' : '' }}>
+                    {{ $city->city_name }}
+                </option>
+            @endforeach
+        @else
+            <option value="">No cities available</option>
+        @endif
+    </select>
+</div>
+
                                     <!-- Branch Address -->
                                     <div class="form-group col-md-4">
                                         <label class="required" for="branch_address">Branch Address:</label>
