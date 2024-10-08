@@ -16,8 +16,7 @@ class CompanyController extends Controller
     {
 
         $data['page'] = "company.companies_list";
-        $data['companies'] = CompanyModel::all()->where('status', 1);
-        $data['companies'] = CompanyModel::withCount('entities')->get();
+        $data['companies'] = CompanyModel::withCount('entities')->where('status', 1)->get();
         return view('admin-main-view')->with($data);
     }
 
@@ -32,9 +31,7 @@ class CompanyController extends Controller
         return view('admin-main-view')->with($data);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
+
     public function store(Request $request)
     {
         // Validate the incoming request data
@@ -80,18 +77,18 @@ class CompanyController extends Controller
     public function show(string $id)
     {
         // Define the page for the view
-        $data['page'] = "entity.entity_list";
-        
+        $data['page'] = "company.add_company";
+
         // Retrieve CompanyEntity records based on the company_id and eager load the company relationship
-        $data['companies'] = CompanyEntity::with('company')->where('company_id', $id)->get();
-        
+        $data['companyData'] = CompanyModel::find($id);
+
         // Return the view with the data
         return view('admin-main-view')->with($data);
     }
-    
-    
 
-        
+
+
+
     /**
      * Show the form for editing the specified resource.
      */

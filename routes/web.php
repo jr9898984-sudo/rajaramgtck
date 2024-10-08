@@ -9,9 +9,12 @@ use App\Http\Controllers\BranchController;
 use App\Http\Controllers\FormController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\ViewCompany;
+use App\Http\Controllers\StateController;
+use App\Http\Controllers\CityController;
+use App\Http\Controllers\ZoneController;
 use App\Http\Middleware\LoginAuth;
 use App\Models\BranchEntity;
-use App\Models\CompanyEntity;
+
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -181,7 +184,7 @@ Route::get('/address-detail', [EmployeeController::class, 'address'])->name('add
 // Identification Information
 Route::get('/identity-info', [EmployeeController::class, 'identity'])->name('identity-info');
 
-// Job Details 
+// Job Details
 Route::get('/job-info', [EmployeeController::class, 'job'])->name('job-info');
 
 // Bank Information
@@ -206,3 +209,10 @@ Route::post('/store-job-info', [EmployeeController::class, 'storeJobInfo'])->nam
 Route::post('/store-bank-info', [EmployeeController::class, 'storeBankInfo'])->name('storeBankInfo');
 
 // Route::get('/get-all-companies', [Entity_controller::class, 'getAllCompany']);
+
+
+
+Route::resource('states', StateController::class);
+Route::resource('cities', CityController::class);
+Route::resource('zones', ZoneController::class);
+

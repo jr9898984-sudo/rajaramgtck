@@ -8,7 +8,7 @@
                         <div class="card-header d-flex justify-content-between">
                             <div class="header-title">
                                 <h4 class="card-title">Entity List</h4>
-                                
+
                             </div>
                         </div>
                         <div class="card-body">
@@ -24,17 +24,17 @@
                                                 <select id="company_id" name="company_id" class="form-control">
                                                     <option value="">Select Company</option>
                                                     @foreach ($companies as $company)
-                                                        <option value="{{ $company->company_id }}">
+                                                        <option value="{{ $company->company_id }}"  @if(isset($_GET['company_id']) && $_GET['company_id']== $company->company_id)  {{'selected'}} @endif >
                                                             {{ $company->company_name }}</option>
                                                     @endforeach
                                                 </select>
-                                                
+
                                             </div>
                                             <div class="form-group mb-0">
                                                 <input type="search" class="form-control" id="exampleInputSearch"
                                                     placeholder="Search" aria-controls="user-list-table">
                                             </div>
-                                
+
                                         </form>
                                     </div>
                                 </div>
@@ -56,6 +56,7 @@
                                             <thead>
                                                 <tr>
                                                     <th scope="col">S.No</th>
+                                                    <th scope="col">ClientID</th>
                                                     <th scope="col">Entity Name</th>
                                                     <th scope="col">Branch Count</th>
                                                     <th scope="col">Action</th>
@@ -64,13 +65,14 @@
                                             </thead>
                                             <tr>
                                                 <?php $i = 1; ?>
-                                                @foreach($companies as $entities)
+                                                @foreach($entity as $entities)
                                                     <tr>
                                                         <td>{{ $i++ }}</td>
+                                                        <td>{{$entities['prefix'].'#'.$entities['company_entity_id']}}</td>
                                                         <td>{{$entities['entity_name']}}</td>
                                                         <td>
                                                         <div class="d-flex justify-content-around">
-                                                        
+
                                                         <a class="btn btn-primary btn-sm" href="{{ 'branch/' . $entities->company_entity_id }}">
                                                         <i class="ri-eye-line"></i>{{ $entities->branches_count }}
                                                                 </a>
@@ -80,7 +82,7 @@
 
                                                         <td>
                                                             <div class="d-flex justify-content-around">
-                                                               
+
 
                                                                 <a class="btn btn-primary btn-sm"
                                                                     href="{{'company-entity/'}}{{$entities['company_entity_id']}}"><i

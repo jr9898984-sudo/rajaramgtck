@@ -27,6 +27,6 @@ class CompanyModel extends Model
     }
     public function entities()
     {
-        return $this->hasMany(CompanyEntity::class, 'company_id'); // Adjust if your foreign key is different
+        return $this->hasMany(CompanyEntity::class, foreignKey: 'company_id'); // Adjust if your foreign key is different
     }
 }

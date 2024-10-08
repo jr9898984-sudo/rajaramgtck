@@ -12,9 +12,12 @@ class Entity_controller extends Controller
     function index()
     {
         $data['page'] = "entity.entity_list";
-        $data['companies'] = CompanyModel::all()->where('status',1);
-        $data['entity'] = CompanyEntity::all(); 
-        $data['entity'] = CompanyEntity::withCount('branches')->get(); 
+        $data['companies'] = CompanyModel::all()->where('status', 1);
+        //echo CompanyEntity::select(['company_entity.*','company.prefix'])->withCount('branches')->join('company','company.company_id','=','company_entity.company_id')->where('company_entity.company_id', $_GET['company_id'])->toSql();
+        if (isset($_GET['company_id']))
+            $data['entity'] = CompanyEntity::select(['company_entity.*','company.prefix'])->withCount('branches')->join('company','company.company_id','=','company_entity.company_id')->where('company_entity.company_id', $_GET['company_id'])->get();
+        else
+            $data['entity'] = CompanyEntity::select(['company_entity.*','company.prefix'])->withCount('branches')->join('company','company.company_id','=','company_entity.company_id')->get();
         return view('admin-main-view')->with($data);
     }
 
@@ -23,16 +26,16 @@ class Entity_controller extends Controller
     function create()
     {
         $data['page'] = "entity.add_entity";
-        $data['companies'] = CompanyModel::all()->where('status',1);
+        $data['companies'] = CompanyModel::all()->where('status', 1);
         return view('admin-main-view')->with($data);
     }
     public function show(string $id)
     {
-        $data['page']="entity.add_entity";
-        $data['edit']=1;
-        $data['companies'] = CompanyModel::where('status',1)->get();
-        
-        $data['companyData']=CompanyEntity::find($id);
+        $data['page'] = "entity.add_entity";
+        $data['edit'] = 1;
+        $data['companies'] = CompanyModel::where('status', 1)->get();
+
+        $data['companyData'] = CompanyEntity::find($id);
         return view('admin-main-view')->with($data);
     }
 
@@ -61,7 +64,7 @@ class Entity_controller extends Controller
             'tan' => 'required|nullable|regex:/^[A-Z]{4}[0-9]{5}[A-Z]{1}$/',
             'incorporation_date' => 'required|date',
             'commencement_date' => 'required|date',
-            'agreement_date'=> 'required|date',
+            'agreement_date' => 'required|date',
             'entity_type' => 'required',
             'entity_category' => 'required',
             'number_of_employees' => 'required|integer',
@@ -69,14 +72,14 @@ class Entity_controller extends Controller
             'number_of_contract_employees' => 'required|integer',
             'nature_of_work' => 'required',
             'director_name' => 'required',
-           
+
         ]);
 
 
 
         // Create and save the entity
         $entity = new CompanyEntity(); // Use the correct model
-        
+
         // Fill the entity fields with the validated request data
 
         $entity->company_id = $request->company_id;
@@ -122,11 +125,11 @@ class Entity_controller extends Controller
     public function view()
     {
         $data['page'] = "company.view_entity";
-        $data['companies'] = CompanyModel::all()->where('status',1);
+        $data['companies'] = CompanyModel::all()->where('status', 1);
         $data['entity'] = CompanyEntity::all();
         return view('admin-main-view')->with($data);
 
     }
-    
+
 
 }
