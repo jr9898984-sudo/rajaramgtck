@@ -6,10 +6,10 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class State extends Model
-{
+{ 
     use HasFactory;
 
-    protected $fillable = ['zone_id', 'state_name'];
+    protected $fillable = ['zone_id', 'state_name','is_active'];
 
     // Specify the primary key
     protected $primaryKey = 'id';
@@ -18,7 +18,6 @@ class State extends Model
     {
         return $this->belongsTo(Zone::class);
     }
-
     public function cities()
     {
         return $this->hasMany(City::class);

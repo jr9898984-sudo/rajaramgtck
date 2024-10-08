@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id(); // Auto-incrementing primary key 'id'
             $table->foreignId('state_id')->constrained('states')->onDelete('cascade'); // Foreign key referencing states
             $table->string('city_name'); // Name of the city
+            $table->integer('is_active')->default(1); // New column to indicate if the zone is active (0 = inactive, 1 = active)
             $table->timestamps(); // Created and updated timestamps
         });
     }

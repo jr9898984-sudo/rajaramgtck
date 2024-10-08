@@ -22,7 +22,7 @@
                             <div class="new-user-info">
                                 <form action="{{ '/zones' }}" method="post">
                                     @csrf
-                                    <input type="hidden" name="zone_id" value="{{ isset($zoneData) ? $zoneData->id : '0' }}">
+                                    <input type="hidden" name="id" value="{{ isset($zoneData) ? $zoneData->id : '0' }}">
                                     <div class="row">
                                         <div class="col-md-12">
                                             <div class="form-group col-md-6 position-relative">
