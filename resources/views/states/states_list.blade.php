@@ -47,25 +47,23 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        @foreach($zones as $zone)
-                                            @foreach($zone->states as $state)
-                                                <tr>
-                                                    <td>{{ $zone->zone_name }}</td> <!-- Zone Name -->
-                                                    <td>{{ $state->state_name }}</td> <!-- State Name -->
-                                                    <td>
-                                                        <div class="d-flex justify-content-around">
-                                                            <a class="btn btn-primary btn-sm" href="{{ route('states.show', $state->id) }}">
-                                                                <i class="ri-pencil-line"></i>Edit State
-                                                            </a>
-                                                            <form action="{{ route('states.destroy', $state->id) }}" method="POST" style="display:inline-block;">
-                                                                @csrf
-                                                                @method('DELETE')
-                                                                <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure?')">Delete</button>
-                                                            </form>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                            @endforeach
+                                        @foreach($states as $state)
+                                            <tr>
+                                                <td>{{ $state->zone->zone_name }}</td> <!-- Zone Name -->
+                                                <td>{{ $state->state_name }}</td> <!-- State Name -->
+                                                <td>
+                                                    <div class="d-flex justify-content-around"> 
+                                                        <a class="btn btn-primary btn-sm" href="{{ route('states.show', $state->id) }}">
+                                                            <i class="ri-pencil-line"></i>Edit State
+                                                        </a>
+                                                        <form action="{{ route('states.destroy', $state->id) }}" method="POST" style="display:inline-block;">
+                                                            @csrf
+                                                            @method('DELETE')
+                                                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure?')">Delete</button>
+                                                        </form>
+                                                    </div>
+                                                </td>
+                                            </tr>
                                         @endforeach
                                     </tbody>
                                 </table>

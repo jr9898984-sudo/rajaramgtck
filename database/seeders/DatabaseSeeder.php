@@ -43,10 +43,17 @@ class DatabaseSeeder extends Seeder
         );
  
         // Call the Zone, State, and City Seeders
-        $this->call([
-            ZoneSeeder::class,
-            StateSeeder::class,
-            CitySeeder::class,
-        ]);
+            $this->call([
+                ZoneSeeder::class,
+                StateSeeder::class,
+                CitySeeder::class,
+            ]);
+
+
+            $this->call([
+                BloodGroupSeeder::class,
+            ]);
+
+
     }
 }

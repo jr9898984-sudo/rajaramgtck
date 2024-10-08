@@ -11,6 +11,7 @@ class CreateZonesTable extends Migration
         Schema::create('zones', function (Blueprint $table) {
             $table->id(); // Auto-incrementing primary key 'id'
             $table->string('zone_name'); // Name of the zone
+            $table->integer('is_active')->default(1); // New column to indicate if the zone is active (0 = inactive, 1 = active)
             $table->timestamps(); // Created and updated timestamps
         });
     }

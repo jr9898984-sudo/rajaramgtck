@@ -14,6 +14,6 @@ class ZoneSeeder extends Seeder
         Zone::create(['zone_name' => 'South Zone']);
         Zone::create(['zone_name' => 'East Zone']);
         Zone::create(['zone_name' => 'West Zone']);
-        Zone::create(['zone_name' => 'Central Zone']); // Adding Central Zone
+        Zone::create(['zone_name' => 'Central Zone']); 
     }
 }

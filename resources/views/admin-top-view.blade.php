@@ -100,57 +100,40 @@
                             </li>
                         </ul>
                     </li>
+                  <!-- Master Sidebar Navigation -->
+                <li class="active">
+                    <a href="#master-menu" class="collapsed" data-toggle="collapse"
+                    aria-expanded="{{ Request::is('zones', 'states', 'city') ? 'true' : 'false' }}">
+                        <i class="las la-cogs"></i>
+                        <span>Master</span>
+                        <i class="las la-angle-right iq-arrow-right arrow-active"></i>
+                        <i class="las la-angle-down iq-arrow-right arrow-hover"></i>
+                    </a>
+                    <ul id="master-menu" class="iq-submenu collapse {{ Request::is('zones', 'states', 'cities') ? 'show' : '' }}">
+                        
+                        <!-- Zones Sidebar Navigation -->
+                        <li class="{{ Request::is('zones') ? 'active' : '' }}">
+                            <a href="{{ url('/zones') }}">
+                                <i class="las la-map"></i><span>Zones</span>
+                            </a>
+                        </li>
 
-                    <!-- Zones Sidebar Navigation -->
-                    <li class="active">
-                        <a href="#zones-menu" class="collapsed" data-toggle="collapse"
-                           aria-expanded="{{ Request::is('zones', 'zones/create') ? 'true' : 'false' }}">
-                            <i class="las la-map"></i><span>Zones</span>
-                            <i class="las la-angle-right iq-arrow-right arrow-active"></i>
-                            <i class="las la-angle-down iq-arrow-right arrow-hover"></i>
-                        </a>
-                        <ul id="zones-menu" class="iq-submenu collapse {{ Request::is('zones', 'zones/create') ? 'show' : '' }}">
-                            <li class="{{ Request::is('zones') ? 'active' : '' }}">
-                                <a href="{{'/zones'}}">
-                                    <i class="lab la-list"></i><span>Zones List</span>
-                                </a>
-                            </li>
-                        </ul>
-                    </li>
+                        <!-- States Sidebar Navigation -->
+                        <li class="{{ Request::is('states') ? 'active' : '' }}">
+                            <a href="{{ url('/states') }}">
+                                <i class="las la-flag"></i><span>States</span>
+                            </a>
+                        </li>
 
-                    <!-- States Sidebar Navigation -->
-                    <li class="active">
-                        <a href="#state-menu" class="collapsed" data-toggle="collapse"
-                           aria-expanded="{{ Request::is('state', 'state/create') ? 'true' : 'false' }}">
-                            <i class="las la-flag"></i><span>States</span>
-                            <i class="las la-angle-right iq-arrow-right arrow-active"></i>
-                            <i class="las la-angle-down iq-arrow-right arrow-hover"></i>
-                        </a>
-                        <ul id="state-menu" class="iq-submenu collapse {{ Request::is('state', 'state/create') ? 'show' : '' }}">
-                            <li class="{{ Request::is('state') ? 'active' : '' }}">
-                                <a href="{{'/state'}}">
-                                    <i class="lab la-list"></i><span>State List</span>
-                                </a>
-                            </li>
-                        </ul>
-                    </li>
+                        <!-- Cities Sidebar Navigation -->
+                        <li class="{{ Request::is('cities') ? 'active' : '' }}">
+                            <a href="{{ url('/cities') }}">
+                                <i class="las la-city"></i><span>Cities</span>
+                            </a>
+                        </li>
 
-                    <!-- Cities Sidebar Navigation -->
-                    <li class="active">
-                        <a href="#city-menu" class="collapsed" data-toggle="collapse"
-                           aria-expanded="{{ Request::is('city', 'city/create') ? 'true' : 'false' }}">
-                            <i class="las la-city"></i><span>Cities</span>
-                            <i class="las la-angle-right iq-arrow-right arrow-active"></i>
-                            <i class="las la-angle-down iq-arrow-right arrow-hover"></i>
-                        </a>
-                        <ul id="city-menu" class="iq-submenu collapse {{ Request::is('city', 'city/create') ? 'show' : '' }}">
-                            <li class="{{ Request::is('city') ? 'active' : '' }}">
-                                <a href="{{'/city'}}">
-                                    <i class="lab la-list"></i><span>City List</span>
-                                </a>
-                            </li>
-                        </ul>
-                    </li>
+                    </ul>
+                </li>
 
                 </ul>
             </nav>
