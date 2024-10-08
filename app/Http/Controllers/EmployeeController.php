@@ -181,8 +181,8 @@ class EmployeeController extends Controller
     public function storeIdentityInfo(Request $request)
     {
         $validatedData = $request->validate([
-            'aadhaar_card_number' => 'required|string|max:50',
-            'pan_card_number' => 'required|string|max:50',
+            'aadhaar_card_number' => 'required|string|max:12|min:12',
+            'pan_card_number' => 'required|string||nullable|regex:/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/',
         ]);
 
         IdentityInformation::create($validatedData);
@@ -217,6 +217,9 @@ class EmployeeController extends Controller
 
             'employment_type'=>'required|string|max:100',
             'employment_status'=>'required|string|max:100',
+
+
+
         ]);
 
         // Create a new job detail record in the database

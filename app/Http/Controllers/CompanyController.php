@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\CompanyModel;
+use App\Models\CompanyEntity;
+
 use Illuminate\Http\Request;
 
 class CompanyController extends Controller
@@ -77,12 +79,19 @@ class CompanyController extends Controller
      */
     public function show(string $id)
     {
-        $data['page'] = "company.add_company";
-        $data['edit'] = 1;
-        $data['companyData'] = CompanyModel::find($id);
+        // Define the page for the view
+        $data['page'] = "entity.entity_list";
+        
+        // Retrieve CompanyEntity records based on the company_id and eager load the company relationship
+        $data['companies'] = CompanyEntity::with('company')->where('company_id', $id)->get();
+        
+        // Return the view with the data
         return view('admin-main-view')->with($data);
     }
+    
+    
 
+        
     /**
      * Show the form for editing the specified resource.
      */

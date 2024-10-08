@@ -66,14 +66,17 @@
                                                         <td>{{date('d M, Y', strtotime($company['company_registered_date']))}} </td>
                                                         <td>{{$company['prefix']}}</td>
                                                      
-                                                        <td>{{ $company->entities_count }}</td>
+                                                        <td>
+                                                        <a class="btn btn-primary btn-sm" href="{{ ('company/'.$company->company_id) }}">
+                                                            <i class="ri-eye-line"></i>{{ $company->entities_count }}
+                                                        </a>
+                                                        
+                                                        </td>
                                                       
                                                       
                                                         <td>
                                                             <div class="d-flex justify-content-around">
-                                                                <!-- <a class="btn btn-primary btn-sm" href="{{'company-entity'}}">
-                                                                    <i class="ri-eye-line"></i>View Entity
-                                                                </a> -->
+                                                               
                                                                 <a class="btn btn-primary btn-sm"
                                                                     href="{{'company/'.$company['company_id'].''}}"><i
                                                                         class="ri-pencil-line"></i>Edit Company</a>

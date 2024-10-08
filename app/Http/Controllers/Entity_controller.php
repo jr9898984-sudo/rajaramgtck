@@ -33,9 +33,6 @@ class Entity_controller extends Controller
         $data['companies'] = CompanyModel::where('status',1)->get();
         
         $data['companyData']=CompanyEntity::find($id);
-       
-
-
         return view('admin-main-view')->with($data);
     }
 
@@ -57,11 +54,11 @@ class Entity_controller extends Controller
             'branch_state' => 'required',
             'number_of_states' => 'required|integer',
             'number_of_branch_offices' => 'required|integer',
-            'gst_number' => 'required',
-            'pf_code_number' => 'required',
-            'pan' => 'required',
-            'lin_number' => 'required',
-            'tan' => 'required',
+            'gst_number' => 'required|regex:/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/',
+            'pf_code_number' => 'required |nullable|regex:/^[A-Z]{2}[A-Z]{3}[0-9]{7}[A-Z0-9]{0,3}$/',
+            'pan' => 'required|nullable|regex:/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/',
+            'lin_number' => 'required|nullable|regex:/^[A-Z]{1}[0-9]{7}$/',
+            'tan' => 'required|nullable|regex:/^[A-Z]{4}[0-9]{5}[A-Z]{1}$/',
             'incorporation_date' => 'required|date',
             'commencement_date' => 'required|date',
             'agreement_date'=> 'required|date',

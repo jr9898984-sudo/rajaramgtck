@@ -114,24 +114,22 @@
 
                                     <div class="form-group col-md-4">
                                         <label class="required" for="employee_status">Employee Status:</label>
-                                        <input type="text" class="form-control  @error('employee_status') is-invalid @enderror" id="employee_status" name="employee_status" placeholder="Enter Employee Status"
-                                        value="{{ isset($companyData) ? $companyData->employee_status : old('statutorylocation_code')}}">
 
 
                                         <input type="text" class="form-control  @error('employee_status') is-invalid @enderror" id="employee_status" name="employee_status" placeholder="Enter Employee Status"
                                         value="{{ isset($companyData) ? $companyData->employee_status : old('employee_status')}}">
-                                    </div>
+                                    </div> -->
                                     <div class="form-group col-md-4">
                                         <label class="required" for="employment_type">Employment Type:</label>
-                                        <select class="form-control" aria-label="Default select example">
+                                        <select class="form-control  @error('employment_type') is-invalid @enderror" aria-label="Default select example"
+                                        value="{{ isset($companyData) ? $companyData->employment_type : old('employment_type')}}">
                                                 <option selected>--select--</option>
+                                                <option>fulltime</option>
                                                 <option>FTC</option>
-                                                <option>Fulltime</option>
                                                 <option>offroll</option>
-                                                <option>Consultant</option>
+                                                <option>consultant</option>
                                             </select>
-                                        <!-- <input type="text" class="form-control  @error('employment_type') is-invalid @enderror" id="employment_type" name="employment_type" placeholder="Enter Employment Type"
-                                        value="{{ isset($companyData) ? $companyData->employment_type : old('employment_type')}}" > -->
+
                                     </div>
                                 </div>
 
