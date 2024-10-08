@@ -102,5 +102,29 @@ class BranchController extends Controller
         return view('admin-main-view')->with($data);
     }
 
+    public function createBranch()
+    {
+        // Fetch the companies and states
+        $companies = CompanyModel::all();
+        $states = State::select('id as state_id', 'state_name', 'zone_id')->get(); // Fetching state_id, state_name, and zone_id
+
+        // Pass the data to the view
+        return view('branch.create', compact('companies', 'states'));
+    }
+    public function edit($id)
+    {
+        $data['branchData'] = BranchEntity::findOrFail($id);
+        $data['companies'] = CompanyModel::where('status', 1)->get();
+        $data['states'] = State::select('id as state_id', 'state_name')->get(); // Fetching the states
+        $data['cities'] = City::select('id as city_id', 'city_name')->get();
+        $data['page'] = "branch.edit_branch";
+        return view('admin-main-view')->with($data);
+    }
+    public function getCities($state_id)
+    {
+        $cities = City::where('state_id', $state_id)->get(['id as city_id', 'city_name']);
+        return response()->json($cities);
+    }
+
 
 }

@@ -25,6 +25,6 @@ class BloodGroupSeeder extends Seeder
             ['blood_group_name' => 'O-', 'is_active' => 1],
         ];
 
-        DB::table('blood_group')->insert($bloodGroups);
+        DB::table('blood_group')->insertOrIgnore($bloodGroups);
     }
 }
