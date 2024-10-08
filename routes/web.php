@@ -150,6 +150,7 @@ Route::middleware([LoginAuth::class])->group(function () {
 
 
     Route::get('/branch', [BranchController::class, 'index'])->name('branch');
+    Route::post('/branch', [BranchController::class, 'store'])->name('branch.store');
 
 
 
@@ -215,4 +216,4 @@ Route::post('/store-bank-info', [EmployeeController::class, 'storeBankInfo'])->n
 Route::resource('states', StateController::class);
 Route::resource('cities', CityController::class);
 Route::resource('zones', ZoneController::class);
-
+Route::get('/get-cities/{state_id}', [BranchController::class, 'getCities']);

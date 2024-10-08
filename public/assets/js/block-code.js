@@ -117,7 +117,38 @@ document.getElementById('gst_number').addEventListener('input', function() {
         this.classList.add('is-invalid'); // Add invalid class
     }
 });
-});    
+    $(document).ready(function () {
+    if ($('#branch_city') !== undefined) {
+        $('#branch_state').change(function (event) {
+            event.preventDefault();  // Prevent the default form submission
+
+            var stateId = $(this).val();
+            $('#branch_city').empty().append('<option value="">Select a City</option>');
+
+            if (stateId) {
+                $.ajax({
+                    url: '/get-cities/' + stateId,
+                    type: 'GET',
+                    dataType: 'json',
+                    success: function (data) {
+                        if (data.length > 0) {
+                            $.each(data, function (key, value) {
+                                $('#branch_city').append('<option value="' + value.city_id + '">' + value.city_name + '</option>');
+                            });
+                        } else {
+                            alert('We don\'t have any cities for this state.');
+                        }
+                    },
+                    error: function () {
+                        alert('Error retrieving cities.');
+                    }
+                });
+            }
+        });
+    }
+});
+});
+    
 
 
 

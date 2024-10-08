@@ -6,6 +6,8 @@ use App\Models\BranchEntity;
 use App\Models\CompanyEntity; // Import the model
 use App\Models\CompanyModel;
 use Illuminate\Http\Request;
+use App\Models\State;
+
 
 class Entity_controller extends Controller
 {
@@ -27,12 +29,15 @@ class Entity_controller extends Controller
     {
         $data['page'] = "entity.add_entity";
         $data['companies'] = CompanyModel::all()->where('status', 1);
+        $data['states'] = State::select('id as state_id', 'state_name')->get();
         return view('admin-main-view')->with($data);
     }
     public function show(string $id)
     {
         $data['page'] = "entity.add_entity";
         $data['edit'] = 1;
+        $data['states'] = State::select('id as state_id', 'state_name')->get();
+
         $data['companies'] = CompanyModel::where('status', 1)->get();
 
         $data['companyData'] = CompanyEntity::find($id);
@@ -54,7 +59,7 @@ class Entity_controller extends Controller
             'branch_address' => 'required',
             'branch_code' => 'required',
             'branch_name' => 'required',
-            'branch_state' => 'required',
+            'branch_state' =>  'required|exists:states,id',
             'number_of_states' => 'required|integer',
             'number_of_branch_offices' => 'required|integer',
             'gst_number' => 'required|regex:/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/',
@@ -130,6 +135,14 @@ class Entity_controller extends Controller
         return view('admin-main-view')->with($data);
 
     }
-
+    public function createBranch()
+    {
+        // Fetch the companies and states
+        $companies = CompanyModel::all();
+        $states = State::select('id as state_id', 'state_name', 'zone_id')->get(); // Fetching state_id, state_name, and zone_id
+        
+        // Pass the data to the view
+        return view('branch.create', compact('companies', 'states'));
+    }
 
 }
