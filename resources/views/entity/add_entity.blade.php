@@ -28,7 +28,8 @@
                                     <!-- Company List -->
                                     <div class="form-group col-md-4">
                                         <label class="required" for="company_id">Company List:</label>
-                                        <select class="form-control  @error('company_id') is-invalid @enderror" name="company_id" id="company_id">
+                                        <select class="form-control  @error('company_id') is-invalid @enderror" name="company_id" id="company_id"
+                                        value="{{ isset($companyData) ? $companyData->company_id : old('company_id')}}">
                                             <option value="">Select company</option>
                                             @foreach ($companies as $company)
                                           <option value="{{ $company->company_id }}"
@@ -36,10 +37,6 @@
                                           {{ $company->company_name }}
                                           </option>
                                           @endforeach
-                                            <!-- @foreach ($companies as $company)
-                                                <option value="{{ $company->company_id}}">{{$company->company_name}}
-                                                </option>
-                                            @endforeach -->
                                         </select>
                                     </div>
 

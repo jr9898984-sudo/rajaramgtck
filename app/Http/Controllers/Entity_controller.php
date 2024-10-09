@@ -47,16 +47,17 @@ class Entity_controller extends Controller
     public function store(Request $request)
     {
         // Validate the input data
-
+        $entityCount=CompanyEntity::all()->where('company_id',$request->company_id)->count();
+        $prefix=CompanyModel::find($request->company_id,'prefix');
 
         $request->validate([
             'company_id' => 'required',
             'entity_name' => 'required',
-            'registered_office_address' => 'required',
+            'registered_office_address' => 'required', 
             'branch_address' => 'required',
             'branch_code' => 'required',
             'branch_name' => 'required',
-            'branch_state' => 'required|exists:states,id',
+            'branch_state' =>  'required|exists:states,id',
             'number_of_states' => 'required|integer',
             'number_of_branch_offices' => 'required|integer',
             'gst_number' => 'required|regex:/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/',
@@ -84,6 +85,7 @@ class Entity_controller extends Controller
 
         // Fill the entity fields with the validated request data
 
+        $entity->company_entity_id=$prefix->prefix.($entityCount+1);
         $entity->company_id = $request->company_id;
         $entity->entity_name = $request->entity_name;
         $entity->registered_office_address = $request->registered_office_address;
@@ -113,7 +115,7 @@ class Entity_controller extends Controller
         // Flash success message
         return redirect('/company')->with('message', 'Company Entity successfully created');
     }
-
+    
     public function getCompanyEntities($company_id)
     {
         $entities = CompanyEntity::where('company_id', $company_id)->get();

@@ -23,7 +23,7 @@
                             <div class="row justify-content-between">
                                 <div class="col-sm-6 col-md-6">
                                     <div id="user_list_datatable_info" class="dataTables_filter">
-                                        <form class="mr-3 position-relative">
+                                        <form action="{{'/branch'}}" method="get" class="mr-3 position-relative">
                                             <div class="form-group mb-0">
                                             <label class="required" for="company_id">Company List:</label>
                                                 <select class="form-control @error('company_id') is-invalid @enderror" id="company_id" name="company_id" required>
@@ -45,8 +45,9 @@
                                                     @endif
                                                 </select>
                                                 <br>
-                                                <input type="search" class="form-control" id="exampleInputSearch"
-                                                    placeholder="Search" aria-controls="user-list-table">
+                                                <div class="form-group mb-0">
+                                            <button class="btn btn-primary" type="submit">Search</button>
+                                            </div>
 
                                             </div>
                                         </form>
