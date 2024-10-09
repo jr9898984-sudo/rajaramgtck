@@ -111,7 +111,7 @@ class Entity_controller extends Controller
         $entity->save();
 
         // Flash success message
-        return redirect('/company')->with('message', 'Company Entity successfully created');
+        return redirect('/company-entity')->with('message', 'Company Entity successfully created');
     }
 
     public function getCompanyEntities($company_id)
