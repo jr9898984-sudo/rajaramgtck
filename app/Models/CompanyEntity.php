@@ -42,4 +42,17 @@ class CompanyEntity extends Model
 
     // If you want to manage timestamps manually
     public $timestamps = true; // This will use created_at and updated_at fields
+    public function company()
+    {
+        return $this->belongsTo(CompanyModel::class, 'company_id');
+    }
+    public function branches()
+    {
+        return $this->hasMany(BranchEntity::class, 'company_entity_id');  // Adjust foreign key if necessary
+    }
+    public function branch()
+    {
+        return $this->hasMany(BranchEntity::class, 'company_entity_id', 'company_entity_id');  // Adjust foreign key if necessary
+    } 
+
 }

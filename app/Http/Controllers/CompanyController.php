@@ -3,7 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\CompanyModel;
+use App\Models\CompanyEntity;
+
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class CompanyController extends Controller
 {
@@ -14,7 +17,7 @@ class CompanyController extends Controller
     {
 
         $data['page'] = "company.companies_list";
-        $data['companies'] = CompanyModel::all()->where('status', 1);
+        $data['companies'] = CompanyModel::withCount('entities')->where('status', 1)->get();
         return view('admin-main-view')->with($data);
     }
 
@@ -29,43 +32,37 @@ class CompanyController extends Controller
         return view('admin-main-view')->with($data);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
+
     public function store(Request $request)
     {
         // Validate the incoming request data
+
+
         $request->validate([
             'company' => 'required|string|max:255',
             'company_registered_date' => 'required|date',
             'company_address' => 'required|string|max:255',
-            'prefix' => 'required|unique:company|string|min:4|max:4',
+            'prefix' => 'required|string|min:4|max:4|'.Rule::unique('company')->whereNot('company_id',$request->post('company_id')),
         ]);
-
-
         if ($request->post('company_id') == 0) {
-            // If it doesn't exist, create the new record
             CompanyModel::create([
                 'company_name' => $request->post('company'),
                 'company_registered_date' => $request->post('company_registered_date'),
                 'company_address' => $request->post('company_address'),
-                'prefix' => $request->post('companyshortform'),
+                'prefix' => $request->post('prefix'),
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
-
-
-            return redirect('/company')->with('message', 'Company successfully created');
+            return redirect('/companies')->with('message', 'Company successfully created');
 
         } else {
-            // If company ID is not 0, update the existing company
             CompanyModel::where('company_id', $request->post('company_id'))->update([
                 'company_name' => $request->post('company'),
                 'company_registered_date' => $request->post('company_registered_date'),
                 'company_address' => $request->post('company_address'),
                 'updated_at' => now(),
             ]);
-            return redirect('/company')->with('success', 'Company information successfully updated!');
+            return redirect('/companies')->with('success', 'Company information successfully updated!');
         }
 
 
@@ -76,11 +73,18 @@ class CompanyController extends Controller
      */
     public function show(string $id)
     {
+        // Define the page for the view
         $data['page'] = "company.add_company";
-        $data['edit'] = 1;
+        $data['edit']=1;
+        // Retrieve CompanyEntity records based on the company_id and eager load the company relationship
         $data['companyData'] = CompanyModel::find($id);
+
+        // Return the view with the data
         return view('admin-main-view')->with($data);
     }
+
+
+
 
     /**
      * Show the form for editing the specified resource.

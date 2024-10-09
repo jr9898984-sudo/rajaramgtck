@@ -12,10 +12,11 @@
             <div class="col-lg-6 text-right">
                 <span class="mr-1">
                     <script>document.write(new Date().getFullYear())</script>©
-                </span> 
+                </span>
                 <a href="#">GreenTick HR</a>.
             </div>
         </div>
     </div>
 </footer>
+
 <!-- End Footer -->

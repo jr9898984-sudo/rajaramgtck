@@ -64,4 +64,3 @@
     </div>
 </div>
 
-@extends('admin-footer-view')

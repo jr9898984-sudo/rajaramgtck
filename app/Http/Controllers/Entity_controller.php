@@ -2,21 +2,24 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BranchEntity;
 use App\Models\CompanyEntity; // Import the model
 use App\Models\CompanyModel;
 use Illuminate\Http\Request;
+use App\Models\State;
+
 
 class Entity_controller extends Controller
 {
     function index()
     {
         $data['page'] = "entity.entity_list";
-        $data['companies'] = CompanyModel::all()->where('status',1);
-        $data['entity'] = CompanyEntity::all();
+        $data['companies'] = CompanyModel::all()->where('status', 1);
+        if (isset($_GET['company_id']))
+            $data['entity'] = CompanyEntity::select(['company_entity.*', 'company.prefix'])->withCount('branches')->join('company', 'company.company_id', '=', 'company_entity.company_id')->where('company_entity.company_id', $_GET['company_id'])->get();
+        else
+            $data['entity'] = CompanyEntity::select(['company_entity.*', 'company.prefix'])->withCount('branches')->join('company', 'company.company_id', '=', 'company_entity.company_id')->get();
         return view('admin-main-view')->with($data);
-
-
-
     }
 
 
@@ -24,15 +27,17 @@ class Entity_controller extends Controller
     function create()
     {
         $data['page'] = "entity.add_entity";
-        $data['companies'] = CompanyModel::all()->where('status',1);
+        $data['companies'] = CompanyModel::all()->where('status', 1);
+        $data['states'] = State::select('id as state_id', 'state_name')->get();
         return view('admin-main-view')->with($data);
     }
     public function show(string $id)
     {
-        $data['page']="entity.add_entity";
-        $data['edit']=1;
-        $data['companies'] = CompanyModel::all()->where('status',1);
-        $data['companyData']=CompanyEntity::find($id);
+        $data['page'] = "entity.add_entity";
+        $data['edit'] = 1;
+        $data['states'] = State::select('id as state_id', 'state_name')->get();
+        $data['companies'] = CompanyModel::where('status', 1)->get();
+        $data['companyData'] = CompanyEntity::find($id);
         return view('admin-main-view')->with($data);
     }
 
@@ -51,23 +56,25 @@ class Entity_controller extends Controller
             'branch_address' => 'required',
             'branch_code' => 'required',
             'branch_name' => 'required',
-            'branch_state' => 'required',
+            'branch_state' => 'required|exists:states,id',
             'number_of_states' => 'required|integer',
             'number_of_branch_offices' => 'required|integer',
-            'gst_number' => 'required',
-            'pf_code_number' => 'nullable',
-            'pan' => 'nullable',
-            'lin_number' => 'nullable',
-            'tan' => 'nullable',
-            'incorporation_date' => 'nullable|date',
-            'commencement_date' => 'nullable|date',
-            'entity_type' => 'nullable',
-            'entity_category' => 'nullable',
-            'number_of_employees' => 'nullable|integer',
-            'number_of_contractors' => 'nullable|integer',
-            'number_of_contract_employees' => 'nullable|integer',
-            'nature_of_work' => 'nullable',
-            'director_name' => 'nullable',
+            'gst_number' => 'required|regex:/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/',
+            'pf_code_number' => 'required |nullable|regex:/^[A-Z]{2}[A-Z]{3}[0-9]{7}[A-Z0-9]{0,3}$/',
+            'pan' => 'required|nullable|regex:/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/',
+            'lin_number' => 'required|nullable|regex:/^[A-Z]{1}[0-9]{7}$/',
+            'tan' => 'required|nullable|regex:/^[A-Z]{4}[0-9]{5}[A-Z]{1}$/',
+            'incorporation_date' => 'required|date',
+            'commencement_date' => 'required|date',
+            'agreement_date' => 'required|date',
+            'entity_type' => 'required',
+            'entity_category' => 'required',
+            'number_of_employees' => 'required|integer',
+            'number_of_contractors' => 'required|integer',
+            'number_of_contract_employees' => 'required|integer',
+            'nature_of_work' => 'required',
+            'director_name' => 'required',
+
         ]);
 
 
@@ -120,9 +127,19 @@ class Entity_controller extends Controller
     public function view()
     {
         $data['page'] = "company.view_entity";
-        $data['companies'] = CompanyModel::all()->where('status',1);
+        $data['companies'] = CompanyModel::all()->where('status', 1);
         $data['entity'] = CompanyEntity::all();
         return view('admin-main-view')->with($data);
 
     }
+    public function createBranch()
+    {
+        // Fetch the companies and states
+        $companies = CompanyModel::all();
+        $states = State::select('id as state_id', 'state_name', 'zone_id')->get(); // Fetching state_id, state_name, and zone_id
+
+        // Pass the data to the view
+        return view('branch.create', compact('companies', 'states'));
+    }
+
 }

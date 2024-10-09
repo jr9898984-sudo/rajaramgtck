@@ -25,4 +25,8 @@ class CompanyModel extends Model
             'updated_at'=>now()
         ]);
     }
+    public function entities()
+    {
+        return $this->hasMany(CompanyEntity::class, foreignKey: 'company_id'); // Adjust if your foreign key is different
+    }
 }

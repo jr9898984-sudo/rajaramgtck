@@ -1,0 +1,68 @@
+<div class="wrapper">
+    <div class="content-page">
+        <div class="container-fluid">
+            @if ($errors->any())
+                <div class="alert alert-danger">
+                    <ul>
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+            <div class="row">
+                <div class="col-sm-12">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between">
+                            <div class="header-title">
+                                <h4 class="card-title">{{ isset($edit) ? "Edit State" : "Add New State" }}</h4>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <form action="{{ route('states.store') }}" method="post"> {{-- Always point to store --}}
+                                @csrf
+                                <input type="hidden" name="id" value="{{ isset($stateData) ? $stateData->id : '0' }}">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="zone_id">Zone Name:</label>
+                                            <select id="zone_id" name="zone_id" class="form-control @error('zone_id') is-invalid @enderror">
+                                                <option value="">Select Zone</option>
+                                                @foreach ($zones as $zoneData)
+                                                    <option value="{{ $zoneData->id }}" 
+                                                        {{ (isset($stateData) && $stateData->zone_id == $zoneData->id) ? 'selected' : '' }}>
+                                                        {{ $zoneData->zone_name }}
+                                                    </option>
+                                                @endforeach
+                                            </select>
+                                            @error('zone_id')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="state_name">State Name:</label>
+                                            <input type="text" class="form-control @error('state_name') is-invalid @enderror" 
+                                                id="state_name" name="state_name" placeholder="State Name"
+                                                value="{{ isset($stateData) ? $stateData->state_name : old('state_name') }}">
+                                            @error('state_name')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-12">
+                                    <button type="submit" class="btn btn-primary">{{ isset($edit) ? "Update" : "Save" }}</button>
+                                    <button type="button" onclick="window.history.back();" class="btn btn-secondary">Cancel</button>
+                                </div>
+                            </form>
+                        </div> <!-- card-body -->
+                    </div> <!-- card -->
+                </div> <!-- col-sm-12 -->
+            </div> <!-- row -->
+        </div> <!-- container-fluid -->
+    </div> <!-- content-page -->
+</div> <!-- wrapper -->

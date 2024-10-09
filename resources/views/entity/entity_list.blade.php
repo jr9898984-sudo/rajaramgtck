@@ -8,14 +8,15 @@
                         <div class="card-header d-flex justify-content-between">
                             <div class="header-title">
                                 <h4 class="card-title">Entity List</h4>
+
                             </div>
                         </div>
                         <div class="card-body">
                             <div class="row justify-content-between">
                                 <div class="col-sm-6 col-md-6">
                                     <div id="user_list_datatable_info" class="dataTables_filter">
-                                        <form class="mr-3 position-relative">
-                                            <div class="form-group mb-4">
+                                        <form action="{{'/company-entity'}}" method="get" class="mr-3 position-relative">
+                                            <div  class="form-group mb-4">
                                                 <!-- <input type="search" class="form-control" id="exampleInputSearch"
                                                     placeholder="Search" aria-controls="user-list-table"> -->
 
@@ -23,13 +24,16 @@
                                                 <select id="company_id" name="company_id" class="form-control">
                                                     <option value="">Select Company</option>
                                                     @foreach ($companies as $company)
-                                                        <option value="{{ $company->company_id }}">
+                                                        <option value="{{ $company->company_id }}"  @if(isset($_GET['company_id']) && $_GET['company_id']== $company->company_id)  {{'selected'}} @endif >
                                                             {{ $company->company_name }}</option>
                                                     @endforeach
                                                 </select>
 
                                             </div>
-                                        </form>
+                                            <div class="form-group mb-0">
+                                            <button class="btn btn-primary" type="submit">Search</button>
+                                            </div>
+                                    </form>
                                     </div>
                                 </div>
                                 <div class="col-sm-6 col-md-6">
@@ -50,9 +54,10 @@
                                             <thead>
                                                 <tr>
                                                     <th scope="col">S.No</th>
+                                                    <th scope="col">ClientID</th>
                                                     <th scope="col">Entity Name</th>
-
-                                                    <th scope="col">View</th>
+                                                    <th scope="col">Branch Count</th>
+                                                    <th scope="col">Action</th>
 
                                                 </tr>
                                             </thead>
@@ -61,15 +66,21 @@
                                                 @foreach($entity as $entities)
                                                     <tr>
                                                         <td>{{ $i++ }}</td>
+                                                        <td>{{$entities['prefix'].'#'.$entities['company_entity_id']}}</td>
                                                         <td>{{$entities['entity_name']}}</td>
+                                                        <td>
+                                                        <div class="d-flex justify-content-around">
 
+                                                        <a class="btn btn-primary btn-sm"  href="{{ ('branch?company_entity_id=' . $entities->company_entity_id) }}">
+                                                        <i class="ri-eye-line"></i>{{ $entities->branches_count }}
+                                                                </a>
+                                                        </div>
+                                                        </td>
 
 
                                                         <td>
                                                             <div class="d-flex justify-content-around">
-                                                                <a class="btn btn-primary btn-sm" href="{{'view-entity'}}">
-                                                                    <i class="ri-eye-line"></i>View Entity
-                                                                </a>
+
 
                                                                 <a class="btn btn-primary btn-sm"
                                                                     href="{{'company-entity/'}}{{$entities['company_entity_id']}}"><i

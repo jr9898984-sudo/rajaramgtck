@@ -11,101 +11,113 @@
     </div>
 
     <div class="btn-group" data-scroll="1">
-        <!-- Dashboard Link -->
-
         <div class="data-scrollbar" data-scroll="1">
             <div class="new-create select-dropdown input-prepend input-append">
                 <div class="btn-group">
                     <div class="search-query selet-caption">
                         <i class="bi bi-house-fill pr-2"></i> <!-- Home icon -->
-                        <a href="{{ url('/dashboard') }}" class="">Dashboard</a> <!-- Fixed link to the dashboard -->
+                        <a href="{{ url('/dashboard') }}" class="">Dashboard</a>
                         <span class="search-replace"></span>
                     </div>
                 </div>
             </div>
 
             <nav class="iq-sidebar-menu">
-    <ul id="iq-sidebar-toggle" class="iq-menu">
+                <ul id="iq-sidebar-toggle" class="iq-menu">
 
-        <!-- Company Sidebar Navigation -->
-        <li class="active">
-            <a href="#company-menu" class="collapsed" data-toggle="collapse"
-               aria-expanded="{{ Request::is('company', 'company-entity', 'add-entity') ? 'true' : 'false' }}">
-                <i class="las la-hdd"></i><span>Company</span>
-                <i class="las la-angle-right iq-arrow-right arrow-active"></i>
-                <i class="las la-angle-down iq-arrow-right arrow-hover"></i>
-            </a>
-            <ul id="company-menu" class="iq-submenu collapse {{ Request::is('company', 'company-entity', 'add-entity') ? 'show' : '' }}">
-                <li class="{{ Request::is('company') ? 'active' : '' }}">
-                    <a href="{{'/company'}}">
-                        <i class="lab la-blogger-b"></i><span>Companies List</span>
-                    </a>
-                </li>
-                <li class="{{ Request::is('company-entity') ? 'active' : '' }}">
-                    <a href="{{'/company-entity'}}">
-                        <i class="lab la-blogger-b"></i><span>View Entity</span>
-                    </a>
-                </li>
-                <li class="{{ Request::is('add-entity') ? 'active' : '' }}">
-                    <a href="{{'/add-entity'}}">
-                        <i class="las la-plus-circle"></i><span>Add Entity</span>
-                    </a>
-                </li>
-            </ul>
-        </li>
+                    <!-- Company Sidebar Navigation -->
+                    <li class="active">
+                        <a href="#company-menu" class="collapsed" data-toggle="collapse"
+                           aria-expanded="{{ Request::is('company', 'company-entity', 'add-entity') ? 'true' : 'false' }}">
+                            <i class="las la-hdd"></i><span>Company</span>
+                            <i class="las la-angle-right iq-arrow-right arrow-active"></i>
+                            <i class="las la-angle-down iq-arrow-right arrow-hover"></i>
+                        </a>
+                        <ul id="company-menu" class="iq-submenu collapse {{ Request::is('companies*', 'company-entity*', 'branch*') ? 'show' : '' }}">
+                            <li class="{{ Request::is('companies') ? 'active' : '' }}">
+                                <a href="{{'/companies'}}">
+                                    <i class="lab la-blogger-b"></i><span>Group of Companies List</span>
+                                </a>
+                            </li>
+                            <li class="{{ Request::is('company-entity*') ? 'active' : '' }}">
+                                <a href="{{'/company-entity'}}">
+                                    <i class="lab la-blogger-b"></i><span>Company Entities</span>
+                                </a>
+                            </li>
+                            <li class="{{ Request::is('branch*') ? 'active' : '' }}">
+                                <a href="{{'/branch'}}">
+                                    <i class="lab la-blogger-b"></i><span>Entities Branch</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
 
-        <!-- Branch Sidebar Navigation -->
-        <li class="active">
-            <a href="#branch-menu" class="collapsed" data-toggle="collapse"
-               aria-expanded="{{ Request::is('branch', 'branch-entity', 'add-branch') ? 'true' : 'false' }}">
-                <i class="las la-warehouse"></i><span>Branch</span>
-                <i class="las la-angle-right iq-arrow-right arrow-active"></i>
-                <i class="las la-angle-down iq-arrow-right arrow-hover"></i>
-            </a>
-            <ul id="branch-menu" class="iq-submenu collapse {{ Request::is('branch','branch/*', 'view-branch', 'add-branch') ? 'show' : '' }}">
-                <li class="{{ Request::is('branch','branch/*') ? 'active' : '' }}">
-                    <a href="{{'/branch'}}">
-                        <i class="lab la-blogger-b"></i><span>Branch List</span>
+                    <!-- Branch Sidebar Navigation -->
+
+
+                    <!-- Employee Sidebar Navigation -->
+                    <li class="active">
+                        <a href="#employee-menu" class="collapsed" data-toggle="collapse"
+                           aria-expanded="{{ Request::is('employee', 'employee-entity', 'add-employee') ? 'true' : 'false' }}">
+                            <i class="las la-user"></i><span>Employee</span>
+                            <i class="las la-angle-right iq-arrow-right arrow-active"></i>
+                            <i class="las la-angle-down iq-arrow-right arrow-hover"></i>
+                        </a>
+                        <ul id="employee-menu" class="iq-submenu collapse {{ Request::is('employee', 'employee-entity', 'add-employee') ? 'show' : '' }}">
+                            <li class="{{ Request::is('employee') ? 'active' : '' }}">
+                                <a href="{{'/employee'}}">
+                                    <i class="lab la-blogger-b"></i><span>Employee List</span>
+                                </a>
+                            </li>
+                            <li class="{{ Request::is('employee-entity') ? 'active' : '' }}">
+                                <a href="{{'/employee-entity'}}">
+                                    <i class="lab la-blogger-b"></i><span>View Employee </span>
+                                </a>
+                            </li>
+                            <li class="{{ Request::is('add-employee') ? 'active' : '' }}">
+                                <a href="{{'/add-employee'}}">
+                                    <i class="las la-plus-circle"></i><span>Add Employee</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                  <!-- Master Sidebar Navigation -->
+                <li class="active">
+                    <a href="#master-menu" class="collapsed" data-toggle="collapse"
+                    aria-expanded="{{ Request::is('zones', 'states', 'city') ? 'true' : 'false' }}">
+                        <i class="las la-cogs"></i>
+                        <span>Master</span>
+                        <i class="las la-angle-right iq-arrow-right arrow-active"></i>
+                        <i class="las la-angle-down iq-arrow-right arrow-hover"></i>
                     </a>
+                    <ul id="master-menu" class="iq-submenu collapse {{ Request::is('zones', 'states', 'cities') ? 'show' : '' }}">
+
+                        <!-- Zones Sidebar Navigation -->
+                        <li class="{{ Request::is('zones') ? 'active' : '' }}">
+                            <a href="{{ url('/zones') }}">
+                                <i class="las la-map"></i><span>Zones</span>
+                            </a>
+                        </li>
+
+                        <!-- States Sidebar Navigation -->
+                        <li class="{{ Request::is('states') ? 'active' : '' }}">
+                            <a href="{{ url('/states') }}">
+                                <i class="las la-flag"></i><span>States</span>
+                            </a>
+                        </li>
+
+                        <!-- Cities Sidebar Navigation -->
+                        <li class="{{ Request::is('cities') ? 'active' : '' }}">
+                            <a href="{{ url('/cities') }}">
+                                <i class="las la-city"></i><span>Cities</span>
+                            </a>
+                        </li>
+
+                    </ul>
                 </li>
 
-                <li class="{{ Request::is('branch/create') ? 'active' : '' }}">
-                    <a href="{{'/add-branch'}}">
-                        <i class="las la-plus-circle"></i><span>Add Branch</span>
-                    </a>
-                </li>
-            </ul>
-        </li>
-
-        <!-- Employee Sidebar Navigation -->
-        <li class="active">
-            <a href="#employee-menu" class="collapsed" data-toggle="collapse"
-               aria-expanded="{{ Request::is('employee', 'employee-entity', 'add-employee') ? 'true' : 'false' }}">
-                <i class="las la-user"></i><span>Employee</span>
-                <i class="las la-angle-right iq-arrow-right arrow-active"></i>
-                <i class="las la-angle-down iq-arrow-right arrow-hover"></i>
-            </a>
-            <ul id="employee-menu" class="iq-submenu collapse {{ Request::is('employee', 'employee-entity', 'add-employee') ? 'show' : '' }}">
-                <li class="{{ Request::is('employee') ? 'active' : '' }}">
-                    <a href="{{'/employee'}}">
-                        <i class="lab la-blogger-b"></i><span>Employee List</span>
-                    </a>
-                </li>
-                <li class="{{ Request::is('employee-entity') ? 'active' : '' }}">
-                    <a href="{{'/employee-entity'}}">
-                        <i class="lab la-blogger-b"></i><span>View Employee </span>
-                    </a>
-                </li>
-                <li class="{{ Request::is('add-employee') ? 'active' : '' }}">
-                    <a href="{{'/add-employee'}}">
-                        <i class="las la-plus-circle"></i><span>Add Employee</span>
-                    </a>
-                </li>
-            </ul>
-        </li>
-
-    </ul>
-</nav>
-
+                </ul>
+            </nav>
+        </div>
     </div>
 </div>

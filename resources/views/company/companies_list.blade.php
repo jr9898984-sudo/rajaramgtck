@@ -30,7 +30,7 @@
                                 </div>
                                 <div class="col-sm-6 col-md-6">
                                     <div class="user-list-files d-flex">
-                                        <a class="bg-primary" href="{{'/company/create'}}">
+                                        <a class="bg-primary" href="{{'/companies/create'}}">
                                             Add new company
                                         </a>
 
@@ -50,7 +50,9 @@
                                                     <th scope="col">Registered Address</th>
                                                     <th scope="col">Registered Date</th>
                                                     <th scope="col">Company Prefix</th>
-                                                    <th scope="col">View</th>
+
+                                                    <th scope="col">Entity Count</th>
+                                                    <th scope="col">Action</th>
 
                                                 </tr>
                                             </thead>
@@ -61,16 +63,22 @@
                                                         <td>{{ $i++ }}</td>
                                                         <td>{{ $company['company_name'] }}</td>
                                                         <td>{{$company['company_address']}}</td>
-                                                        <td>{{date('d M, Y', strtotime($company['company_registered_date']))}}
-                                                        </td>
+                                                        <td>{{date('d M, Y', strtotime($company['company_registered_date']))}} </td>
                                                         <td>{{$company['prefix']}}</td>
+
+                                                        <td>
+                                                        <a class="btn btn-primary btn-sm" href="{{ ('company-entity?company_id='.$company->company_id) }}">
+                                                            <i class="ri-eye-line"></i>{{ $company->entities_count }}
+                                                        </a>
+
+                                                        </td>
+
+
                                                         <td>
                                                             <div class="d-flex justify-content-around">
-                                                                <a class="btn btn-primary btn-sm" href="{{'company-entity'}}">
-                                                                    <i class="ri-eye-line"></i>View Entity
-                                                                </a>
+
                                                                 <a class="btn btn-primary btn-sm"
-                                                                    href="{{'company/'.$company['company_id'].''}}"><i
+                                                                    href="{{'/companies/'.$company['company_id'].''}}"><i
                                                                         class="ri-pencil-line"></i>Edit Company</a>
                                                             </div>
                                                         </td>

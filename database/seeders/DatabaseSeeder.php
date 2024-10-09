@@ -3,9 +3,11 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
-use Str;
+use Illuminate\Support\Str;
+use Database\Seeders\ZoneSeeder; // Import the ZoneSeeder
+use Database\Seeders\StateSeeder; // Import the StateSeeder
+use Database\Seeders\CitySeeder; // Import the CitySeeder
 
 class DatabaseSeeder extends Seeder
 {
@@ -14,15 +16,13 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-          // Create or update user with John Doe
-          User::updateOrCreate(
+        // Create or update user with Admin GreenTickHR
+        User::updateOrCreate(
             ['email' => 'admin@greentickhr.com'], // Match by email
             [
                 'name' => 'Admin GreenTickHR',
                 'email_verified_at' => now(),
-                'password' => 'greentickhr', // Plain text password
+                'password' => bcrypt('greentickhr'), // Hashing the password
                 'remember_token' => Str::random(10),
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -35,11 +35,25 @@ class DatabaseSeeder extends Seeder
             [
                 'name' => 'Jane Smith',
                 'email_verified_at' => now(),
-                'password' => '12345', // Plain text password
+                'password' => bcrypt('12345'), // Hashing the password
                 'remember_token' => Str::random(10),
                 'created_at' => now(),
                 'updated_at' => now(),
             ]
         );
+ 
+        // Call the Zone, State, and City Seeders
+            $this->call([
+                ZoneSeeder::class,
+                StateSeeder::class,
+                CitySeeder::class,
+            ]);
+
+
+            $this->call([
+                BloodGroupSeeder::class,
+            ]);
+
+
     }
 }
