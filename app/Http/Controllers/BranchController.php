@@ -21,7 +21,7 @@ class BranchController extends Controller
             $data['brachentity'] = BranchEntity::select(['company_branch.*','company_entity.company_entity_id'])->withCount('branches')->join('company_entity','company_entity.company_entity_id','=','company_branch.company_entity_id')->where('company_branch.company_entity_id', $_GET['company_entity_id'])->get();
         else
             $data['brachentity'] = BranchEntity::select(['company_branch.*','company_entity.company_entity_id'])->withCount('branches')->join('company_entity','company_entity.company_entity_id','=','company_branch.company_entity_id')->get();
-        return view('admin-main-view')->with($data);
+            return view('admin-main-view')->with($data);
     }
 
     public function create(Request $request)
@@ -70,7 +70,6 @@ class BranchController extends Controller
         'number_of_contract_employees' => 'required|integer',
         'location_code' => 'required|string',
     ]);
-
     // Create and save the BranchEntity using mass assignment
     $branch = BranchEntity::create($validated);
 
@@ -94,6 +93,8 @@ class BranchController extends Controller
     {
         // Set the view page to branch_list
         $data['page'] = "branch.branch_list";
+        $data['companies'] = CompanyModel::where('status', 1)->get();
+        $data['states'] = State::select('id as state_id', 'state_name')->get();
 
         // Fetch the branch entities related to the company ID
         $data['brachentity'] = BranchEntity::with('CompanyEntity')->where('company_entity_id', $id)->get();
