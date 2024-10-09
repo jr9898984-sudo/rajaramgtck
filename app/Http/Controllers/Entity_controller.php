@@ -15,11 +15,10 @@ class Entity_controller extends Controller
     {
         $data['page'] = "entity.entity_list";
         $data['companies'] = CompanyModel::all()->where('status', 1);
-        //echo CompanyEntity::select(['company_entity.*','company.prefix'])->withCount('branches')->join('company','company.company_id','=','company_entity.company_id')->where('company_entity.company_id', $_GET['company_id'])->toSql();
         if (isset($_GET['company_id']))
-            $data['entity'] = CompanyEntity::select(['company_entity.*','company.prefix'])->withCount('branches')->join('company','company.company_id','=','company_entity.company_id')->where('company_entity.company_id', $_GET['company_id'])->get();
+            $data['entity'] = CompanyEntity::select(['company_entity.*', 'company.prefix'])->withCount('branches')->join('company', 'company.company_id', '=', 'company_entity.company_id')->where('company_entity.company_id', $_GET['company_id'])->get();
         else
-            $data['entity'] = CompanyEntity::select(['company_entity.*','company.prefix'])->withCount('branches')->join('company','company.company_id','=','company_entity.company_id')->get();
+            $data['entity'] = CompanyEntity::select(['company_entity.*', 'company.prefix'])->withCount('branches')->join('company', 'company.company_id', '=', 'company_entity.company_id')->get();
         return view('admin-main-view')->with($data);
     }
 
@@ -37,9 +36,7 @@ class Entity_controller extends Controller
         $data['page'] = "entity.add_entity";
         $data['edit'] = 1;
         $data['states'] = State::select('id as state_id', 'state_name')->get();
-
         $data['companies'] = CompanyModel::where('status', 1)->get();
-
         $data['companyData'] = CompanyEntity::find($id);
         return view('admin-main-view')->with($data);
     }
@@ -59,7 +56,7 @@ class Entity_controller extends Controller
             'branch_address' => 'required',
             'branch_code' => 'required',
             'branch_name' => 'required',
-            'branch_state' =>  'required|exists:states,id',
+            'branch_state' => 'required|exists:states,id',
             'number_of_states' => 'required|integer',
             'number_of_branch_offices' => 'required|integer',
             'gst_number' => 'required|regex:/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/',
@@ -140,7 +137,7 @@ class Entity_controller extends Controller
         // Fetch the companies and states
         $companies = CompanyModel::all();
         $states = State::select('id as state_id', 'state_name', 'zone_id')->get(); // Fetching state_id, state_name, and zone_id
-        
+
         // Pass the data to the view
         return view('branch.create', compact('companies', 'states'));
     }

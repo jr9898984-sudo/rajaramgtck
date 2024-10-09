@@ -9,7 +9,7 @@ class BranchEntity extends Model
 {
     use HasFactory;
 
-    protected $table = 'company_branch'; 
+    protected $table = 'company_branch';
 
     // Specify the primary key field
     protected $primaryKey = 'branch_entity_id'; // Set your primary key here
@@ -30,7 +30,7 @@ class BranchEntity extends Model
         'lin_number',
         'tan',
         'incorporation_date',
-        'commencement_date', 
+        'commencement_date',
         'number_of_employees',
         'number_of_contractors',
         'number_of_contract_employees',

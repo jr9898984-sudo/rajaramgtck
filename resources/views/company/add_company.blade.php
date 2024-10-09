@@ -20,7 +20,7 @@
                         </div>
                         <div class="card-body">
                             <div class="new-user-info">
-                                <form action="{{'/company'}}" method="{{'post'}}">
+                                <form action="{{'/companies'}}" method="{{'post'}}">
                                     <div class="row">
                                         <input type="hidden" name="_token" value="{{csrf_token()}}">
                                         <div class="col-md-12">
@@ -48,8 +48,8 @@
                                                         <label for="companyshortform">Company Short Form:</label>
                                                         <input type="text" {{isset($companyData)?"readonly":""}} min="4" max="4"  class="form-control @error('prefix') is-invalid @enderror" id="prefix"
                                                                 name="prefix" placeholder="XYZ"
-                                                                value="{{ isset($companyData) ? $companyData->prefix : old('prefix') }}" onchange="checkShortForm()">
-                                                                
+                                                                value="{{ isset($companyData) ? $companyData->prefix : old('prefix') }}">
+
 
                                                     </div>
                                                 <div class="col-md-12 text-center"><button type="submit" class="btn btn-primary" >{{isset($edit)?"Update":"Save"}}</button><button type="button" onclick="window.history.go(-1); return false;" class="btn btn-primary">Cancel</button></div>
@@ -76,44 +76,6 @@
 
 
 <script>
-    function checkShortForm() {
-        var shortForm = $('#companyshortform').val();
-        var companyId = $('#company_id').val();
 
-        if (shortForm.length > 0) {
-            $.ajax({
-                url: '{{ route("check.shortcode") }}',
-                type: 'POST',
-                data: {
-                    _token: '{{ csrf_token() }}',
-                    companyshortform: shortForm,
-                    company_id: companyId
-                },
-                success: function(response) {
-                    if (response.exists) {
-                        // If the short form exists, alert the user and disable the submit button
-                        alert('This short form already exists. Please choose another.');
-                        $('button[type="submit"]').prop('disabled', true);
-                    } else {
-                        // If the short form does not exist, enable the submit button
-                        $('button[type="submit"]').prop('disabled', false);
-                    }
-                }
-            });
-        } else {
-            // Enable the submit button if the short form field is empty
-            $('button[type="submit"]').prop('disabled', false);
-        }
-    }
-
-    // Bind the form submission event to prevent submission if the short form is invalid
-    $('form').on('submit', function(event) {
-        var submitButton = $('button[type="submit"]');
-        if (submitButton.prop('disabled')) {
-            // Prevent form submission if the submit button is disabled
-            event.preventDefault();
-            alert('Please provide a valid and unique short form before submitting.');
-        }
-    });
 </script>
 

@@ -29,7 +29,7 @@
                                                 <select class="form-control @error('company_id') is-invalid @enderror" id="company_id" name="company_id" required>
                                                 <option value="">Company List</option>
                                                     @foreach ($companies as $company)
-                                                        <option value="{{ $company->company_id }}"  @if(isset($_GET['company_entity_id']) && $_GET['company_entity_id'] == $company->company_id)  {{'selected'}} @endif >
+                                                        <option value="{{ $company->company_id }}"  @if(isset($_GET['company_entity_id']) && $brachentity[0]->company_id == $company->company_id)  {{'selected'}} @endif >
                                                             {{ $company->company_name }}</option>
                                                     @endforeach
 
@@ -37,12 +37,17 @@
                                                 <label class="required" for="company_entity_id">Entity List:</label>
                                                 <select class="form-control @error('company_entity_id') is-invalid @enderror" id="company_entity_id" name="company_entity_id" required>
                                                     <option value="">Select Entity</option>
-
+                                                    @if (isset($entities))
+                                                    @foreach ($entities as $entity )
+                                                    <option value="{{ $entity->company_entity_id }}"  @if(isset($_GET['company_entity_id']) && $_GET['company_entity_id'] == $entity->company_entity_id)  {{'selected'}} @endif >
+                                                    {{ $entity->entity_name }}</option>
+                                                    @endforeach
+                                                    @endif
                                                 </select>
                                                 <br>
                                                 <input type="search" class="form-control" id="exampleInputSearch"
                                                     placeholder="Search" aria-controls="user-list-table">
-                
+
                                             </div>
                                         </form>
                                     </div>

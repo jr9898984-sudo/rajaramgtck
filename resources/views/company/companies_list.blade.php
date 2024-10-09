@@ -30,7 +30,7 @@
                                 </div>
                                 <div class="col-sm-6 col-md-6">
                                     <div class="user-list-files d-flex">
-                                        <a class="bg-primary" href="{{'/company/create'}}">
+                                        <a class="bg-primary" href="{{'/companies/create'}}">
                                             Add new company
                                         </a>
 
@@ -78,7 +78,7 @@
                                                             <div class="d-flex justify-content-around">
 
                                                                 <a class="btn btn-primary btn-sm"
-                                                                    href="{{'company/'.$company['company_id'].''}}"><i
+                                                                    href="{{'/companies/'.$company['company_id'].''}}"><i
                                                                         class="ri-pencil-line"></i>Edit Company</a>
                                                             </div>
                                                         </td>

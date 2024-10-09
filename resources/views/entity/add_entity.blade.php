@@ -28,8 +28,7 @@
                                     <!-- Company List -->
                                     <div class="form-group col-md-4">
                                         <label class="required" for="company_id">Company List:</label>
-                                        <select class="form-control  @error('company_id') is-invalid @enderror" name="company_id"
-                                            value="{{ isset($companyData) ? $companyData->company_id : '0'}}">
+                                        <select class="form-control  @error('company_id') is-invalid @enderror" name="company_id" id="company_id">
                                             <option value="">Select company</option>
                                             @foreach ($companies as $company)
                                           <option value="{{ $company->company_id }}"
@@ -77,8 +76,8 @@
                                             value="{{ isset($companyData) ? $companyData->branch_code : old('branch_code')}}">
                                     </div>
 
-                                 
-                                      
+
+
                                     <div class="form-group col-md-4">
                                      <label class="required" for="branch_state">Branch State:</label>
                                      <select class="form-control @error('branch_state') is-invalid @enderror" id="branch_state" name="branch_state">

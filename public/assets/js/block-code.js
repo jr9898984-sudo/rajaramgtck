@@ -1,154 +1,160 @@
 $(document).ready(function () {
+    $("#branch_state").change(function () {
+        var state_id = $(this).val();
+        $("#branch_city")
+            .empty()
+            .append('<option value="">Select a City</option>');
+        $.ajax({
+            url: "/get-cities?state_id=" + state_id,
+            type: "GET",
+            success: function (data) {
+                if (data.length > 0) {
+                    $.each(data, function (key, value) {
+                        $("#branch_city").append(
+                            '<option value="' +
+                                value.id +
+                                '">' +
+                                value.city_name +
+                                "</option>"
+                        );
+                    });
+                    setCityData();
+                }
+            }
+        });
+    });
 
-    if($('#company_entity_id')!=undefined)
-    {
-        $('#company_id').change(function () {
+    if ($("#company_entity_id") != undefined) {
+        $("#company_id").change(function () {
             var companyId = $(this).val();
-            $('#company_entity_id').empty().append('<option value="">Select a Company Entity</option>');
+            $("#company_entity_id")
+                .empty()
+                .append('<option value="">Select a Company Entity</option>');
 
             if (companyId) {
                 $.ajax({
-                    url: '/get-company-entities/' + companyId,
-                    type: 'GET',
-                    dataType: 'json',
+                    url: "/get-company-entities/" + companyId,
+                    type: "GET",
+                    dataType: "json",
                     success: function (data) {
                         if (data.length > 0) {
                             $.each(data, function (key, value) {
-                                $('#company_entity_id').append('<option value="' + value.company_entity_id + '">' + value.entity_name + '</option>');
+                                $("#company_entity_id").append(
+                                    '<option value="' +
+                                        value.company_entity_id +
+                                        '">' +
+                                        value.entity_name +
+                                        "</option>"
+                                );
                             });
                         } else {
-                            alert('We don\'t have any entity names for this company.');
+                            alert(
+                                "We don't have any entity names for this company."
+                            );
                         }
                     },
                     error: function () {
-                        alert('Error retrieving company entities.');
-                    }
+                        alert("Error retrieving company entities.");
+                    },
                 });
             }
         });
-    } 
-           
-    document.getElementById('pan').addEventListener('input', function() {
+    }
+
+    document.getElementById("pan").addEventListener("input", function () {
         var panInput = this.value;
-        var panError = document.getElementById('panError');
-        
+        var panError = document.getElementById("panError");
+
         // Regular expression for valid PAN format
         var panRegex = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
 
         // Validate PAN as the user types
         if (panRegex.test(panInput)) {
             panError.style.display = "none"; // Hide error message
-            this.classList.remove('is-invalid'); // Remove invalid class
-            this.classList.add('is-valid'); // Add valid class
+            this.classList.remove("is-invalid"); // Remove invalid class
+            this.classList.add("is-valid"); // Add valid class
         } else {
             panError.style.display = "block"; // Show error message
-            this.classList.remove('is-valid'); // Remove valid class
-            this.classList.add('is-invalid'); // Add invalid class
+            this.classList.remove("is-valid"); // Remove valid class
+            this.classList.add("is-invalid"); // Add invalid class
         }
     });
-    document.getElementById('tan').addEventListener('input', function() {
+    document.getElementById("tan").addEventListener("input", function () {
         var tanInput = this.value;
-        var tanError = document.getElementById('tanError');
-        
+        var tanError = document.getElementById("tanError");
+
         // Regular expression for valid TAN format
         var tanRegex = /^[A-Z]{4}[0-9]{5}[A-Z]{1}$/;
 
         // Validate TAN as the user types
         if (tanRegex.test(tanInput)) {
             tanError.style.display = "none"; // Hide error message
-            this.classList.remove('is-invalid'); // Remove invalid class
-            this.classList.add('is-valid'); // Add valid class
+            this.classList.remove("is-invalid"); // Remove invalid class
+            this.classList.add("is-valid"); // Add valid class
         } else {
             tanError.style.display = "block"; // Show error message
-            this.classList.remove('is-valid'); // Remove valid class
-            this.classList.add('is-invalid'); // Add invalid class
+            this.classList.remove("is-valid"); // Remove valid class
+            this.classList.add("is-invalid"); // Add invalid class
         }
     });
-    document.getElementById('pf_code_number').addEventListener('input', function() {
-        var pfCodeInput = this.value;
-        var pfCodeError = document.getElementById('pfCodeError');
-        
-        // Regular expression for valid PF Code format
-        var pfCodeRegex = /^[A-Z]{2}[A-Z]{3}[0-9]{7}[A-Z0-9]{0,3}$/;
+    document
+        .getElementById("pf_code_number")
+        .addEventListener("input", function () {
+            var pfCodeInput = this.value;
+            var pfCodeError = document.getElementById("pfCodeError");
 
-        // Validate PF Code as the user types
-        if (pfCodeRegex.test(pfCodeInput)) {
-            pfCodeError.style.display = "none"; // Hide error message
-            this.classList.remove('is-invalid'); // Remove invalid class
-            this.classList.add('is-valid'); // Add valid class
-        } else {
-            pfCodeError.style.display = "block"; // Show error message
-            this.classList.remove('is-valid'); // Remove valid class
-            this.classList.add('is-invalid'); // Add invalid class
-        }
-    });
-    document.getElementById('lin_number').addEventListener('input', function() {
-        var linInput = this.value;
-        var linError = document.getElementById('linError');
-        // Regular expression for valid LIN format (example: L1234567)
-        var linRegex = /^[A-Z]{1}[0-9]{7}$/;
+            // Regular expression for valid PF Code format
+            var pfCodeRegex = /^[A-Z]{2}[A-Z]{3}[0-9]{7}[A-Z0-9]{0,3}$/;
 
-        // Validate LIN as the user types
-        if (linRegex.test(linInput)) {
-            linError.style.display = "none"; // Hide error message
-            this.classList.remove('is-invalid'); // Remove invalid class
-            this.classList.add('is-valid'); // Add valid class
-        } else {
-            linError.style.display = "block"; // Show error message
-            this.classList.remove('is-valid'); // Remove valid class
-            this.classList.add('is-invalid'); // Add invalid class
-        }
-    });
-document.getElementById('gst_number').addEventListener('input', function() {
-    var gstInput = this.value;
-    var gstError = document.getElementById('gstError');
-    
-    // Regular expression for valid GST Number format
-    var gstRegex = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
-
-    // Validate GST Number as the user types
-    if (gstRegex.test(gstInput)) {
-        gstError.style.display = "none"; // Hide error message
-        this.classList.remove('is-invalid'); // Remove invalid class
-        this.classList.add('is-valid'); // Add valid class
-    } else {
-        gstError.style.display = "block"; // Show error message
-        this.classList.remove('is-valid'); // Remove valid class
-        this.classList.add('is-invalid'); // Add invalid class
-    }
-});
-    $(document).ready(function () {
-    if ($('#branch_city') !== undefined) {
-        $('#branch_state').change(function (event) {
-            event.preventDefault();  // Prevent the default form submission
-
-            var stateId = $(this).val();
-            $('#branch_city').empty().append('<option value="">Select a City</option>');
-
-            if (stateId) {
-                $.ajax({
-                    url: '/get-cities/' + stateId,
-                    type: 'GET',
-                    dataType: 'json',
-                    success: function (data) {
-                        if (data.length > 0) {
-                            $.each(data, function (key, value) {
-                                $('#branch_city').append('<option value="' + value.city_id + '">' + value.city_name + '</option>');
-                            });
-                        } else {
-                            alert('We don\'t have any cities for this state.');
-                        }
-                    },
-                    error: function () {
-                        alert('Error retrieving cities.');
-                    }
-                });
+            // Validate PF Code as the user types
+            if (pfCodeRegex.test(pfCodeInput)) {
+                pfCodeError.style.display = "none"; // Hide error message
+                this.classList.remove("is-invalid"); // Remove invalid class
+                this.classList.add("is-valid"); // Add valid class
+            } else {
+                pfCodeError.style.display = "block"; // Show error message
+                this.classList.remove("is-valid"); // Remove valid class
+                this.classList.add("is-invalid"); // Add invalid class
             }
         });
-    }
+    document
+        .getElementById("lin_number")
+        .addEventListener("input", function () {
+            var linInput = this.value;
+            var linError = document.getElementById("linError");
+            // Regular expression for valid LIN format (example: L1234567)
+            var linRegex = /^[A-Z]{1}[0-9]{7}$/;
+
+            // Validate LIN as the user types
+            if (linRegex.test(linInput)) {
+                linError.style.display = "none"; // Hide error message
+                this.classList.remove("is-invalid"); // Remove invalid class
+                this.classList.add("is-valid"); // Add valid class
+            } else {
+                linError.style.display = "block"; // Show error message
+                this.classList.remove("is-valid"); // Remove valid class
+                this.classList.add("is-invalid"); // Add invalid class
+            }
+        });
+    document
+        .getElementById("gst_number")
+        .addEventListener("input", function () {
+            var gstInput = this.value;
+            var gstError = document.getElementById("gstError");
+
+            // Regular expression for valid GST Number format
+            var gstRegex =
+                /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
+
+            // Validate GST Number as the user types
+            if (gstRegex.test(gstInput)) {
+                gstError.style.display = "none"; // Hide error message
+                this.classList.remove("is-invalid"); // Remove invalid class
+                this.classList.add("is-valid"); // Add valid class
+            } else {
+                gstError.style.display = "block"; // Show error message
+                this.classList.remove("is-valid"); // Remove valid class
+                this.classList.add("is-invalid"); // Add invalid class
+            }
+        });
 });
-});
-    
-
-
-

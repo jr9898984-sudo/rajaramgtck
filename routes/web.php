@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CommanController;
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EmployeeController;
@@ -57,9 +58,6 @@ Route::post('/sendDeatils', [FormController::class, 'index']);
 Route::middleware([LoginAuth::class])->group(function () {
 
     Route::get('/dashboard', action: [DashboardController::class, 'index'])->name('dashboard');
-    Route::get('/companies_list', [ViewCompany::class, 'index'])->name('companies_list');
-    Route::view('/companies_add', 'companies_add')->name('companies_add');
-    // Route::view('/companies_add', 'companies_add')->name('companies_add');
 
     Route::get('/update-entity', function () {
 
@@ -77,51 +75,21 @@ Route::middleware([LoginAuth::class])->group(function () {
 
 
     Route::resources([
-        'company' => CompanyController::class,
-        'posts' => CompanyController::class,
-        'put'=>CompanyController::class
+        'companies' => CompanyController::class,
+        'posts' => CompanyController::class
+    ]);
+    Route::resources([
+        'company-entity' => Entity_controller::class,
+        'posts' => Entity_controller::class
     ]);
     Route::resources([
         'branch' => BranchController::class,
         'posts' => BranchController::class
 
     ]);
-    Route::resources([
-        'entity' => entity_controller::class,
-        'posts' => entity_controller::class,
-
-    ]);
-    Route::post('/check-shortcode', [CompanyController::class, 'checkShortcode'])->name('check.shortcode');
 
 
-    Route::resources([
-        'company-entity' => Entity_controller::class,
-        'posts' => Entity_controller::class
-    ]);
-    // Route::resources([
-    //     'employees' => employee_controller::class,
-    //     'posts' => Employee_controller::class
-    // ]);
-    Route::get('/branch', function () {
 
-        $data['page'] = "branch.add_branch";
-        return view('admin-main-view')->with($data);
-
-    });
-
-
-    // Route::get('/add-Employees', function () {
-
-    //     $data['page'] = "employees.add_employees";
-    //     return view('admin-main-view')->with($data);
-
-    // });
-    Route::get('/add-branch', function () {
-
-        $data['page'] = "branch.view_branch";
-        return view('admin-main-view')->with($data);
-
-    });
 
     Route::get('/branch-list', function () {
 
@@ -149,8 +117,6 @@ Route::middleware([LoginAuth::class])->group(function () {
 
 
 
-    Route::get('/branch', [BranchController::class, 'index'])->name('branch');
-    Route::post('/branch', [BranchController::class, 'store'])->name('branch.store');
 
 
 
@@ -162,7 +128,7 @@ Route::middleware([LoginAuth::class])->group(function () {
 
 
     Route::get('/get-company-entities/{company_id}', [Entity_controller::class, 'getCompanyEntities']);
-
+    Route::get('/get-cities', [CommanController::class, 'getCities']);
 
     // Route::post('/company/store',[CompanyController::class, 'store'])->name ('createCompany');
 

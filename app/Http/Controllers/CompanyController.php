@@ -53,7 +53,7 @@ class CompanyController extends Controller
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
-            return redirect('/company')->with('message', 'Company successfully created');
+            return redirect('/companies')->with('message', 'Company successfully created');
 
         } else {
             CompanyModel::where('company_id', $request->post('company_id'))->update([
@@ -62,7 +62,7 @@ class CompanyController extends Controller
                 'company_address' => $request->post('company_address'),
                 'updated_at' => now(),
             ]);
-            return redirect('/company')->with('success', 'Company information successfully updated!');
+            return redirect('/companies')->with('success', 'Company information successfully updated!');
         }
 
 

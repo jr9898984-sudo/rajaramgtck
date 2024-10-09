@@ -33,46 +33,27 @@
                             <i class="las la-angle-right iq-arrow-right arrow-active"></i>
                             <i class="las la-angle-down iq-arrow-right arrow-hover"></i>
                         </a>
-                        <ul id="company-menu" class="iq-submenu collapse {{ Request::is('company', 'company-entity', 'add-entity') ? 'show' : '' }}">
-                            <li class="{{ Request::is('company') ? 'active' : '' }}">
-                                <a href="{{'/company'}}">
-                                    <i class="lab la-blogger-b"></i><span>Companies List</span>
+                        <ul id="company-menu" class="iq-submenu collapse {{ Request::is('companies*', 'company-entity*', 'branch*') ? 'show' : '' }}">
+                            <li class="{{ Request::is('companies') ? 'active' : '' }}">
+                                <a href="{{'/companies'}}">
+                                    <i class="lab la-blogger-b"></i><span>Group of Companies List</span>
                                 </a>
                             </li>
-                            <li class="{{ Request::is('company-entity') ? 'active' : '' }}">
+                            <li class="{{ Request::is('company-entity*') ? 'active' : '' }}">
                                 <a href="{{'/company-entity'}}">
-                                    <i class="lab la-blogger-b"></i><span>View Entity</span>
+                                    <i class="lab la-blogger-b"></i><span>Company Entities</span>
                                 </a>
                             </li>
-                            <li class="{{ Request::is('add-entity') ? 'active' : '' }}">
-                                <a href="{{'/add-entity'}}">
-                                    <i class="las la-plus-circle"></i><span>Add Entity</span>
+                            <li class="{{ Request::is('branch*') ? 'active' : '' }}">
+                                <a href="{{'/branch'}}">
+                                    <i class="lab la-blogger-b"></i><span>Entities Branch</span>
                                 </a>
                             </li>
                         </ul>
                     </li>
 
                     <!-- Branch Sidebar Navigation -->
-                    <li class="active">
-                        <a href="#branch-menu" class="collapsed" data-toggle="collapse"
-                           aria-expanded="{{ Request::is('branch', 'branch-entity', 'add-branch') ? 'true' : 'false' }}">
-                            <i class="las la-warehouse"></i><span>Branch</span>
-                            <i class="las la-angle-right iq-arrow-right arrow-active"></i>
-                            <i class="las la-angle-down iq-arrow-right arrow-hover"></i>
-                        </a>
-                        <ul id="branch-menu" class="iq-submenu collapse {{ Request::is('branch','branch/*', 'view-branch', 'add-branch') ? 'show' : '' }}">
-                            <li class="{{ Request::is('branch','branch/*') ? 'active' : '' }}">
-                                <a href="{{'/branch'}}">
-                                    <i class="lab la-blogger-b"></i><span>Branch List</span>
-                                </a>
-                            </li>
-                            <li class="{{ Request::is('branch/create') ? 'active' : '' }}">
-                                <a href="{{'/add-branch'}}">
-                                    <i class="las la-plus-circle"></i><span>Add Branch</span>
-                                </a>
-                            </li>
-                        </ul>
-                    </li>
+
 
                     <!-- Employee Sidebar Navigation -->
                     <li class="active">
@@ -110,7 +91,7 @@
                         <i class="las la-angle-down iq-arrow-right arrow-hover"></i>
                     </a>
                     <ul id="master-menu" class="iq-submenu collapse {{ Request::is('zones', 'states', 'cities') ? 'show' : '' }}">
-                        
+
                         <!-- Zones Sidebar Navigation -->
                         <li class="{{ Request::is('zones') ? 'active' : '' }}">
                             <a href="{{ url('/zones') }}">
