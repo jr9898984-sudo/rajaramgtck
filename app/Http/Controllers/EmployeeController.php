@@ -15,6 +15,17 @@ use Illuminate\Http\Request;
 
 class EmployeeController extends Controller
 {
+
+
+    public function index()
+    {
+ 
+
+        $data['page'] = "employees.employee_list";
+        $data['employee'] = Employee::all();
+        // $data['employee'] = Employee::with('company')->get(); 
+        return view('admin-main-view')->with($data);
+    }
     // Edit Employee
     public function edit()
     {
@@ -250,5 +261,18 @@ class EmployeeController extends Controller
         $data['employeeData']=Employee::find($id);
 
         return view('admin-main-view')->with($data);
+
+
     }
+   
+    public function view()
+    {
+        $data['page'] = "employees.view_employee";
+        // $data['companies'] = CompanyModel::where('status', 1)->get();
+          $data['employee'] = Employee::with('company')->get(); 
+        // $data['employee'] =Employee::all();
+        return view('admin-main-view')->with($data);  
+    
+}
+
 }
