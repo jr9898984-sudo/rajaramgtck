@@ -114,7 +114,7 @@
                                 <!-- Button Group for Primary Details -->
                                 <div class="form-group text-center">
                                     <button type="submit" class="btn btn-dark mt-2 mx-4" id="saveNextBtn">Submit</button>
-                                    <button type="button" class="btn btn-danger mt-2 mx-4" onclick="window.location='{{ url('/employees') }}'">Cancel</button>
+                                    <button type="button" class="btn btn-danger mt-2 mx-4" onclick="window.location='{{ url('/employee') }}'">Cancel</button>
                                 </div>
                             </form>
                         </div>
