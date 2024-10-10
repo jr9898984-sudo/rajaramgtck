@@ -56,7 +56,7 @@
                                                 <td>{{ $i++ }}</td>
                                                 <td>{{ $employee->employee_id }}</td>
                                                 <td>{{ $employee->employee_name }}</td>
-                                                <td>{{ $employee->company->company_name }}</td>
+                                                <td>{{ $employee->company->company_name }}</td>    
                                                 <td>{{ $employee->phone_number }}</td> 
                                                 <td>{{ $employee->date_of_birth }}</td>
                                                 <td>{{ $employee->personal_email_id }}</td>
