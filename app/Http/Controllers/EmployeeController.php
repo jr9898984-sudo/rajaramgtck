@@ -16,6 +16,15 @@ use Illuminate\Http\Request;
 class EmployeeController extends Controller
 {
     // Edit Employee
+
+    public function index()
+    {
+        $data['page'] = "employees.employee_details";
+      
+        return view('admin-main-view')->with($data);
+    }
+
+
     public function edit()
     {
         $data['page'] = "employees.edit_employee";
