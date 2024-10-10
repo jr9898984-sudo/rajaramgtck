@@ -35,7 +35,6 @@
                                     </div>
                                     <div class="form-group col-md-6">
                                         <label class="required" for="aadhaar_card_number">Aadhaar Card Number:</label>
-<<<<<<<<< Temporary merge branch 1
                                         <input type="text" class="form-control   @error('aadhaar_card_number') is-invalid @enderror" id="aadhaar_card_number" name="aadhaar_card_number" placeholder="Enter Aadhaar Card Number"
                                         value="{{ isset($companyData) ? $companyData->aadhaar_card_number : old('aadhaar_card_number')}}" maxlength="12">
                                         <div id="aadharError" class="text-dark" style="display: none;">Invalid Aadhar number. It must be exactly 12 digits and numeric.</div>

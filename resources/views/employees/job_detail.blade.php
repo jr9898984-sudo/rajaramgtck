@@ -35,7 +35,6 @@
 
                                     <div class="form-group col-md-4">
                                         <label class="required" for="company_entity_name">Entity / Company Name:</label>
-<<<<<<<<< Temporary merge branch 1
                                         <input type="text" class="form-control  @error('company_entity_name') is-invalid @enderror" id="company_entity_name" name="company_entity_name" placeholder="Enter Entity / Company Name"
                                         value="{{ isset($companyData) ? $companyData->company_entity_name : old('company_entity_name')}}">
                                     </div>
@@ -51,7 +50,6 @@
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label class="required" for="sub_department">Sub Department:</label>
-<<<<<<<<< Temporary merge branch 1
                                         <input type="text" class="form-control  @error('sub_department') is-invalid @enderror" id="sub_department" name="sub_department" placeholder="Enter Sub Department"
                                         value="{{ isset($companyData) ? $companyData->sub_department : old('sub_department')}}">
                                     </div>
@@ -114,11 +112,9 @@
 
                                     <div class="form-group col-md-4">
                                         <label class="required" for="employee_status">Employee Status:</label>
-
-
                                         <input type="text" class="form-control  @error('employee_status') is-invalid @enderror" id="employee_status" name="employee_status" placeholder="Enter Employee Status"
                                         value="{{ isset($companyData) ? $companyData->employee_status : old('employee_status')}}">
-                                    </div> -->
+                                    </div> 
                                     <div class="form-group col-md-4">
                                         <label class="required" for="employment_type">Employment Type:</label>
                                         <select class="form-control  @error('employment_type') is-invalid @enderror" aria-label="Default select example"
