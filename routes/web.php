@@ -87,7 +87,7 @@ Route::middleware([LoginAuth::class])->group(function () {
         'posts' => BranchController::class
 
     ]);
-    
+
     Route::resources([
         'employee' => EmployeeController::class,
         'posts' =>EmployeeController::class
@@ -104,11 +104,11 @@ Route::middleware([LoginAuth::class])->group(function () {
 
 
 
- 
+
     Route::get('/employee-details', [EmployeeController::class, 'edit'])->name('employee-details');
     Route::get('/add-employee', [EmployeeController::class, 'create'])->name('add-employee');
 
-    
+
     Route::get('/add-entity', [Entity_controller::class, 'create'])->name('add-entity');
     Route::get('/add-entity', [Entity_controller::class, 'create'])->name('add-entity');
 
@@ -117,7 +117,7 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/add-branch', [BranchController::class, 'create'])->name('add-branch');
     Route::get('/view-branch', [BranchController::class, 'view'])->name('view-branch');
     Route::get('/get-all-company-entity', [BranchController::class, 'getCompanyEntities']);
-    
+
 
 
 
@@ -137,10 +137,20 @@ Route::middleware([LoginAuth::class])->group(function () {
     // Route::post('/company/store',[CompanyController::class, 'store'])->name ('createCompany');
 
 });
+
+
+
+ // Route::get('/add-Employees', [EmployeeController::class, 'create'])->name('add_Employees');
+ Route::get('/employee-details', [EmployeeController::class, 'edit'])->name('employee-details');
+ Route::get('/add-employee', [EmployeeController::class, 'create'])->name('add-employee');
+ Route::get('/employee/all-details', [EmployeeController::class, 'index'])->name('employee.all-details');
+
+
+
 Route::get('/get-all-company-entities', [EmployeeController::class, 'getAllEntities']);
 
-// Route::get('/employee', [EmployeeController::class, 'index']);  
-Route::get('/view-employee', [EmployeeController::class, 'view'])->name('view-employee');  
+// Route::get('/employee', [EmployeeController::class, 'index']);
+Route::get('/view-employee', [EmployeeController::class, 'view'])->name('view-employee');
 
 Route::get('/employees/create', [EmployeeController::class, 'create'])->name('employees.create'); // Route to show the form for creating a new employee
 

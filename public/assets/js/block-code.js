@@ -1,4 +1,8 @@
 $(document).ready(function () {
+
+
+
+
     $("#branch_state").change(function () {
         var state_id = $(this).val();
         $("#branch_city")
@@ -60,6 +64,8 @@ $(document).ready(function () {
             }
         });
     }
+
+    
 
     document.getElementById("pan").addEventListener("input", function () {
         var panInput = this.value;
