@@ -27,118 +27,105 @@
                                     <p>1</p>
                                     </div>
                                     <div class="tab-pane fade" id="profile-three" role="tabpanel" aria-labelledby="profile-tab-three">
-                                    <div class="col-md-16 col-sm-12"> <!-- Personal Details Card -->
-                                        <div class="card">
-                                            <div class="card-header blur-shadow p-2 shadow-showcase d-flex justify-content-between align-items-center">
-                                                <h4 class="card-title">Personal Details</h4>
-                                                <a href="#" class="card-link">Edit</a>
+                                        <div class="col-md-16 col-sm-12"> <!-- Personal Details Card -->
+                                            <div class="card">
+                                                <div class="card-header blur-shadow p-2 shadow-showcase d-flex justify-content-between align-items-center">
+                                                    <h4 class="card-title">Personal Details</h4>
+                                                    <a href="#" class="card-link">Edit</a>
+                                                </div>
+
+                                                <div class="card-body">
+                                            
+                                            <div class="row mt-2">
+                                                <div class="col-sm-6">
+                                                    <blockquote class="blockquote">
+                                                        <h5>Title</h5>
+                                                    </blockquote>
+                                                    <p class="text-muted">{{ isset($personal_data->title) ? $personal_data->title : 'Not set' }}</p>
+                                                    </div>
+                                                <div class="col-sm-6">
+                                                    <blockquote class="blockquote">
+                                                        <h5>First Name*</h5>
+                                                    </blockquote>
+                                                    <p class="text-muted">{{ isset($personal_data->first_name) ? $personal_data->first_name : 'Not set' }}</p>
+                                                    </div>
+                                            </div>
+                                            <div class="row mt-2">
+                                                <div class="col-sm-6">
+                                                    <blockquote class="blockquote">
+                                                        <h5>Middle Name</h5>
+                                                    </blockquote>
+                                                    <p class="text-muted">{{ isset($personal_data->middle_name) ? $personal_data->middle_name : 'Not set' }}</p>
+                                                    </div>
+                                                <div class="col-sm-6">
+                                                    <blockquote class="blockquote">
+                                                        <h5>Last Name*</h5>
+                                                    </blockquote>
+                                                    <p class="text-muted">{{ isset($personal_data->last_name) ? $personal_data->last_name : 'Not set' }}</p>
+                                                    </div>
                                             </div>
 
-                                            <div class="card-body">
-                                           
-                                           <div class="row mt-2">
-                                               <div class="col-sm-6">
-                                                   <blockquote class="blockquote">
-                                                       <h5>Title</h5>
-                                                   </blockquote>
-                                                   <p>Mr.</p>
-                                               </div>
-                                               <div class="col-sm-6">
-                                                   <blockquote class="blockquote">
-                                                       <h5>First Name*</h5>
-                                                   </blockquote>
-                                                   <p>Abhinav</p>
-                                               </div>
-                                           </div>
-                                           <div class="row mt-2">
-                                               <div class="col-sm-6">
-                                                   <blockquote class="blockquote">
-                                                       <h5>Middle Name</h5>
-                                                   </blockquote>
-                                                   <p>R.</p>
-                                               </div>
-                                               <div class="col-sm-6">
-                                                   <blockquote class="blockquote">
-                                                       <h5>Last Name*</h5>
-                                                   </blockquote>
-                                                   <p>Smith</p>
-                                               </div>
-                                           </div>
+                                            <div class="row mt-2">
+                                                        <div class="col-sm-6">
+                                                            <blockquote class="blockquote">
+                                                                <h5>Gender*</h5>
+                                                            </blockquote>
+                                                            <p class="text-muted">{{ isset($personal_data->gender) ? $personal_data->gender : 'Not set' }}</p>
+                                                            </div>
+                                                        <div class="col-sm-6">
+                                                            <blockquote class="blockquote">
+                                                                <h5>Father's Name*</h5>
+                                                            </blockquote>
+                                                            <p class="text-muted">{{ isset($personal_data->father_name) ? $personal_data->father_name : 'Not set' }}</p>
+                                                            </div>
+                                                    </div>
+                                                    <div class="row mt-2">
+                                                        <div class="col-sm-6">
+                                                            <blockquote class="blockquote">
+                                                                <h5>Mother's Name*</h5>
+                                                            </blockquote>
+                                                            <p class="text-muted">{{ isset($personal_data->mother_name) ? $personal_data->mother_name : 'Not set' }}</p>
+                                                            </div>
+                                                        <div class="col-sm-6">
+                                                            <blockquote class="blockquote">
+                                                                <h5>Date of Birth*</h5>
+                                                            </blockquote>
+                                                            <p class="text-muted">{{ isset($personal_data->date_of_birth) ? $personal_data->date_of_birth : 'Not set' }}</p>
+                                                            </div>
+                                                    </div>
+                                                    <div class="row mt-2">
+                                                        <div class="col-sm-6">
+                                                            <blockquote class="blockquote">
+                                                                <h5>Place of Birth</h5>
+                                                            </blockquote>
+                                                            <p class="text-muted">{{ isset($personal_data->place_of_birth) ? $personal_data->place_of_birth : 'Not set' }}</p>
+                                                            </div>
+                                                        <div class="col-sm-6">
+                                                            <blockquote class="blockquote">
+                                                                <h5>Nationality*</h5>
+                                                            </blockquote>
+                                                            <p class="text-muted">{{ isset($personal_data->nationality) ? $personal_data->nationality : 'Not set' }}</p>
+                                                            </div>
+                                                    </div>
+                                                    <div class="row mt-2">
+                                                        <div class="col-sm-6">
+                                                            <blockquote class="blockquote">
+                                                                <h5>Blood Group*</h5>
+                                                            </blockquote>
+                                                            <p class="text-muted">{{ isset($personal_data->blood_group) ? $personal_data->blood_group : 'Not set' }}</p>
+                                                            </div>
+                                                        <div class="col-sm-6">
+                                                            <blockquote class="blockquote">
+                                                                <h5>Marital Status*</h5>
+                                                            </blockquote>
+                                                            <p class="text-muted">{{ isset($personal_data->marital_status) ? $personal_data->marital_status : 'Not set' }}</p>
+                                                            </div>
+                                                    </div>
+                                                
 
-                                           <div class="row mt-2">
-                                                    <div class="col-sm-6">
-                                                        <blockquote class="blockquote">
-                                                            <h5>Gender*</h5>
-                                                        </blockquote>
-                                                        <p>Male</p>
-                                                    </div>
-                                                    <div class="col-sm-6">
-                                                        <blockquote class="blockquote">
-                                                            <h5>Father's Name*</h5>
-                                                        </blockquote>
-                                                        <p>John Smith</p>
-                                                    </div>
-                                                </div>
-                                                <div class="row mt-2">
-                                                    <div class="col-sm-6">
-                                                        <blockquote class="blockquote">
-                                                            <h5>Mother's Name*</h5>
-                                                        </blockquote>
-                                                        <p>Jane Smith</p>
-                                                    </div>
-                                                    <div class="col-sm-6">
-                                                        <blockquote class="blockquote">
-                                                            <h5>Date of Birth*</h5>
-                                                        </blockquote>
-                                                        <p>1990-01-01</p>
-                                                    </div>
-                                                </div>
-                                                <div class="row mt-2">
-                                                    <div class="col-sm-6">
-                                                        <blockquote class="blockquote">
-                                                            <h5>Place of Birth</h5>
-                                                        </blockquote>
-                                                        <p>New York</p>
-                                                    </div>
-                                                    <div class="col-sm-6">
-                                                        <blockquote class="blockquote">
-                                                            <h5>Nationality*</h5>
-                                                        </blockquote>
-                                                        <p>American</p>
-                                                    </div>
-                                                </div>
-                                                <div class="row mt-2">
-                                                    <div class="col-sm-6">
-                                                        <blockquote class="blockquote">
-                                                            <h5>Blood Group*</h5>
-                                                        </blockquote>
-                                                        <p>O+</p>
-                                                    </div>
-                                                    <div class="col-sm-6">
-                                                        <blockquote class="blockquote">
-                                                            <h5>Marital Status*</h5>
-                                                        </blockquote>
-                                                        <p>Single</p>
-                                                    </div>
-                                                </div>
-                                                <div class="row mt-2">
-                                                    <div class="col-sm-6">
-                                                        <blockquote class="blockquote">
-                                                            <h5>Email</h5>
-                                                        </blockquote>
-                                                        <p>abhinav@example.com</p>
-                                                    </div>
-                                                    <div class="col-sm-6">
-                                                        <blockquote class="blockquote">
-                                                            <h5>Phone</h5>
-                                                        </blockquote>
-                                                        <p>+1234567890</p>
-                                                    </div>
-                                                </div>
+                                            </div>
 
                                         </div>
-
-                                     </div>
 
                                      
                                 </div>

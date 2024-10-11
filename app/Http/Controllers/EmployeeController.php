@@ -6,36 +6,32 @@ use App\Models\CompanyModel;
 use App\Models\CompanyEntity;
 use App\Models\Employee;
 use App\Models\PersonalDetail;
+use App\Models\EmployeePersonalDetail;
 use App\Models\EmpContactInfo;
+use App\Models\BloodGroup;
 use App\Models\AddressDetail;
 use App\Models\IdentityInformation;
 use App\Models\JobDetail;
 use App\Models\BankDetail;
+
 use Illuminate\Http\Request;
 
 class EmployeeController extends Controller
 {
 
 
-    public function index()
-    {
- 
 
-        $data['page'] = "employees.employee_list";
-        $data['employee'] = Employee::all();
-        // $data['employee'] = Employee::with('company')->get(); 
-        return view('admin-main-view')->with($data);
-    }
-    // Edit Employee
 
-    public function index()
+    public function showEmpinfo()
     {
         $data['page'] = "employees.employee_details";
-      
+       $personal_data_id = session('personal_data');
+       $data['personal_data']  = EmployeePersonalDetail::where('emp_per_id', $personal_data_id)->first();
         return view('admin-main-view')->with($data);
     }
 
 
+    
     public function edit()
     {
         $data['page'] = "employees.edit_employee";
@@ -88,6 +84,7 @@ class EmployeeController extends Controller
     public function personal()
     {
         $data['page'] = "employees.personal_detail";
+        $data['bloodgroup'] = BloodGroup::where('is_active', 1)->get(['blood_group_name', 'id']);
         return view('admin-main-view')->with($data);
     }
 
@@ -126,31 +123,43 @@ class EmployeeController extends Controller
         return view('admin-main-view')->with($data);
     }
 
-    // Store Personal Information
+
+
+
+
     public function storePersonalInfo(Request $request)
     {
         // Validate incoming request data
         $validatedData = $request->validate([
-            'employee_id' => 'required|integer|unique:personal_detail,employee_id',
-            'first_name' => 'required|nullable|string|max:255',
-            'middle_name' => 'required|nullable|string|max:255',
-            'last_name' => 'required|nullable|string|max:255',
-            'full_name' => 'required|nullable|string|max:255',
-            'date_of_birth' => 'required|nullable|date',
-            'age' => 'required|nullable|integer',
-            'place_of_birth' => 'required|nullable|string|max:255',
-            'father_name' => 'required|nullable|string|max:255',
-            'mother_name' => 'required|nullable|string|max:255',
-            'marital_status' => 'required|nullable|string|in:single,married,divorced,widowed',
+            'title' => 'required|string|max:10',
+            'first_name' => 'required|string|max:50',
+            'middle_name' => 'nullable|string|max:50',
+            'last_name' => 'required|string|max:50',
+            'date_of_birth' => 'required|date',
+            'place_of_birth' => 'nullable|string|max:100',
+            'gender' => 'required|in:male,female,other',
+            'father_name' => 'required|string|max:100',
+            'mother_name' => 'required|string|max:100',
+            'marital_status' => 'nullable|in:single,married,divorced,widowed',
+            'nationality' => 'required|string|max:50',
+            'blood_group' => 'required|string|max:10',
+            'physical_handicapped' => 'required|in:yes,no',
         ]);
-
-        // Insert validated data into the personal_detail table
-        PersonalDetail::create($validatedData);
+        
+        // Store validated data
+        $employee_data = EmployeePersonalDetail::create($validatedData);
 
         // Redirect back with success message
-        return redirect()->back()->with('success', 'Personal details stored successfully!');
+        return redirect()->route('employee-all-details')->with('personal_data', $employee_data->emp_per_id);
     }
 
+    public function showEmployeeDetails($id)
+    {
+        // Fetch employee personal details by ID
+        $personalDetails = EmployeePersonalDetail::findOrFail($id);
+        
+        return view('employee.details', compact('personalDetails'));
+    }
 
     public function storeContactInfo(Request $request)
     {

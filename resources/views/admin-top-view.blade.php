@@ -74,8 +74,8 @@
                                     <i class="lab la-blogger-b"></i><span>View Employee </span>
                                 </a>
                             </li>
-                            <li class="{{ Request::is('add-employee') ? 'active' : '' }}">
-                                <a href="{{'/add-employee'}}">
+                            <li class="{{ Request::is('personal-detail') ? 'active' : '' }}">
+                                <a href="{{'/personal-detail'}}">
                                     <i class="las la-plus-circle"></i><span>Add Employee</span>
                                 </a>
                             </li>
