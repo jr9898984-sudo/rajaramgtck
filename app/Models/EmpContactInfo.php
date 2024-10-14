@@ -20,10 +20,18 @@ class EmpContactInfo extends Model
 
     // Fillable fields
     protected $fillable = [
+        'con_id',
         'mobile_number',
         'alternate_mobile_number',
         'official_email',
         'personal_email',
         'work_phone_number',
+        'emp_personal_details_id', // Ensure this is included
+
     ];
+
+    public function personalDetail()
+    {
+        return $this->belongsTo(EmployeePersonalDetail::class, 'emp_personal_details_id', 'emp_per_id');
+    }
 }

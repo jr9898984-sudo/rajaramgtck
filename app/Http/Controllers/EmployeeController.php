@@ -19,16 +19,37 @@ use Illuminate\Http\Request;
 class EmployeeController extends Controller
 {
 
-
-
-
     public function showEmpinfo()
-    {
-        $data['page'] = "employees.employee_details";
-       $personal_data_id = session('personal_data');
-       $data['personal_data']  = EmployeePersonalDetail::where('emp_per_id', $personal_data_id)->first();
-        return view('admin-main-view')->with($data);
+{
+    // Define the page to be rendered
+    $data['page'] = "employees.employee_details";
+    
+    // Retrieve the personal data ID from the session
+    $personal_data_id = session('personal_data');
+
+    // Debugging: Check what personal_data_id holds
+
+    // Check if session variable exists
+    if (!$personal_data_id) {
+        return redirect()->back()->withErrors(['error' => 'Personal data not found in session.']);
     }
+
+    // Fetch personal data using the emp_per_id from the session
+    $data['personal_data'] = EmployeePersonalDetail::where('emp_per_id', $personal_data_id)->first();
+
+    // Check if personal data exists
+    if (!$data['personal_data']) {
+        return redirect()->back()->withErrors(['error' => 'Employee personal details not found.']);
+    }
+
+    // Fetch contact data related to the employee personal details
+    $data['contact_data'] = EmpContactInfo::where('emp_personal_details_id', $personal_data_id)->first();
+
+    // Debugging: Check if contact data is fetched correctly
+
+    // Return the view with the fetched data
+    return view('admin-main-view')->with($data);
+}
 
 
     
@@ -125,8 +146,6 @@ class EmployeeController extends Controller
 
 
 
-
-
     public function storePersonalInfo(Request $request)
     {
         // Validate incoming request data
@@ -142,17 +161,25 @@ class EmployeeController extends Controller
             'mother_name' => 'required|string|max:100',
             'marital_status' => 'nullable|in:single,married,divorced,widowed',
             'nationality' => 'required|string|max:50',
-            'blood_group' => 'required|string|max:10',
+            'blood_group' => 'nullable|string|max:10',
             'physical_handicapped' => 'required|in:yes,no',
         ]);
         
-        // Store validated data
+        // Store validated data in EmployeePersonalDetail
         $employee_data = EmployeePersonalDetail::create($validatedData);
-
+    
+        // Assuming EmpContactInfo requires its own data
+        $contactData = [
+            'emp_personal_details_id' => $employee_data->emp_per_id,
+            // Add other fields specific to EmpContactInfo
+        ];
+    
+        EmpContactInfo::create($contactData);
+    
         // Redirect back with success message
         return redirect()->route('employee-all-details')->with('personal_data', $employee_data->emp_per_id);
     }
-
+    
     public function showEmployeeDetails($id)
     {
         // Fetch employee personal details by ID

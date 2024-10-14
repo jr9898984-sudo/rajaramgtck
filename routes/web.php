@@ -6,6 +6,7 @@ use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\Entity_controller;
+use App\Http\Controllers\EmpContactInfoController;
 use App\Http\Controllers\BranchController;
 use App\Http\Controllers\FormController;
 use App\Http\Controllers\LoginController;
@@ -157,9 +158,10 @@ Route::get('/employees/create', [EmployeeController::class, 'create'])->name('em
 Route::post('/employees/store', [EmployeeController::class, 'store'])->name('employees.store'); // Route to store the new employee data
 // Personal Details
 Route::get('/personal-detail', [EmployeeController::class, 'personal'])->name('personal-detail');
-
+      
 // Contact Details
-Route::get('/contact-detail', [EmployeeController::class, 'contact'])->name('contact-detail');
+Route::post('/contact-info', [EmpContactInfoController::class, 'show'])->name('contact-info');
+
 
 // Address Details
 Route::get('/address-detail', [EmployeeController::class, 'address'])->name('address-detail');
@@ -177,7 +179,8 @@ Route::get('/bank-info', [EmployeeController::class, 'bank'])->name('bank-info')
 Route::post('/store-personal-info', [EmployeeController::class, 'storePersonalInfo'])->name('storePersonalInfo');
 
 // Contact Details
-Route::post('/store-contact-info', [EmployeeController::class, 'storeContactInfo'])->name('storeContactInfo');
+// Route::post('/store-contact-info', [EmployeeController::class, 'storeContactInfo'])->name('storeContactInfo');
+Route::post('/contact-info/store', [EmpContactInfoController::class, 'store'])->name('storeContactInfo');
 
 // Address Details
 Route::post('/store-address', [EmployeeController::class, 'storeAddress'])->name('storeAddress');

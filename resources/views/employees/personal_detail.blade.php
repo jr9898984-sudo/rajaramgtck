@@ -26,10 +26,10 @@
 
                     <div class="card-body bg-primary">
                         <div class="new-user-info">
-                            <form action="{{ url('/store-personal-info') }}" method="post" id="detailsForm" novalidate>
+                        <form action="{{ url('/store-personal-info') }}" method="post" id="detailsForm" novalidate>
                                 @csrf
                                 <div class="row">
-                                 <!-- Title -->
+                                    <!-- Title -->
                                     <div class="form-group col-md-4">
                                         <label for="title">Title:</label>
                                         <select class="form-control @error('title') is-invalid @enderror" id="title" name="title">
@@ -41,7 +41,6 @@
                                             <option value="Prof" {{ (isset($employeeData) && $employeeData->title == 'Prof') ? 'selected' : '' }}>Prof</option>
                                         </select>
                                     </div>
-
 
                                     <!-- First Name -->
                                     <div class="form-group col-md-4">
@@ -77,84 +76,83 @@
                                         <input type="text" class="form-control @error('place_of_birth') is-invalid @enderror" id="place_of_birth" name="place_of_birth" placeholder="Enter Place of Birth"
                                         value="{{ isset($employeeData) ? $employeeData->place_of_birth : old('place_of_birth') }}">
                                     </div>
-                                        <!-- Gender -->
-                                        <div class="form-group col-md-4">
-                                            <label for="gender">Gender:</label>
-                                            <select class="form-control @error('gender') is-invalid @enderror" id="gender" name="gender">
-                                                <option value="">Select Gender</option>
-                                                <option value="male" {{ (isset($employeeData) && $employeeData->gender == 'male') ? 'selected' : '' }}>Male</option>
-                                                <option value="female" {{ (isset($employeeData) && $employeeData->gender == 'female') ? 'selected' : '' }}>Female</option>
-                                                <option value="other" {{ (isset($employeeData) && $employeeData->gender == 'other') ? 'selected' : '' }}>Other</option>
-                                            </select>
-                                        </div>
 
-                                            <!-- Father Name -->
-                                            <div class="form-group col-md-4">
-                                                <label for="father_name">Father Name:</label>
-                                                <input type="text" class="form-control @error('father_name') is-invalid @enderror" id="father_name" name="father_name" placeholder="Enter Father's Name"
-                                                value="{{ isset($employeeData) ? $employeeData->father_name : old('father_name') }}">
-                                            </div>
+                                    <!-- Gender -->
+                                    <div class="form-group col-md-4">
+                                        <label for="gender">Gender:</label>
+                                        <select class="form-control @error('gender') is-invalid @enderror" id="gender" name="gender">
+                                            <option value="">Select Gender</option>
+                                            <option value="male" {{ (isset($employeeData) && $employeeData->gender == 'male') ? 'selected' : '' }}>Male</option>
+                                            <option value="female" {{ (isset($employeeData) && $employeeData->gender == 'female') ? 'selected' : '' }}>Female</option>
+                                            <option value="other" {{ (isset($employeeData) && $employeeData->gender == 'other') ? 'selected' : '' }}>Other</option>
+                                        </select>
+                                    </div>
 
-                                            <!-- Mother Name -->
-                                            <div class="form-group col-md-4">
-                                                <label for="mother_name">Mother Name:</label>
-                                                <input type="text" class="form-control @error('mother_name') is-invalid @enderror" id="mother_name" name="mother_name" placeholder="Enter Mother's Name"
-                                                value="{{ isset($employeeData) ? $employeeData->mother_name : old('mother_name') }}">
-                                            </div>
+                                    <!-- Father Name -->
+                                    <div class="form-group col-md-4">
+                                        <label for="father_name">Father Name:</label>
+                                        <input type="text" class="form-control @error('father_name') is-invalid @enderror" id="father_name" name="father_name" placeholder="Enter Father's Name"
+                                        value="{{ isset($employeeData) ? $employeeData->father_name : old('father_name') }}">
+                                    </div>
 
-                                            <!-- Marital Status -->
-                                            <div class="form-group col-md-4">
-                                                <label for="marital_status">Marital Status:</label>
-                                                <select class="form-control @error('marital_status') is-invalid @enderror" id="marital_status" name="marital_status">
-                                                    <option value="">Select Status</option>
-                                                    <option value="single" {{ (isset($employeeData) && $employeeData->marital_status == 'single') ? 'selected' : '' }}>Single</option>
-                                                    <option value="married" {{ (isset($employeeData) && $employeeData->marital_status == 'married') ? 'selected' : '' }}>Married</option>
-                                                    <option value="divorced" {{ (isset($employeeData) && $employeeData->marital_status == 'divorced') ? 'selected' : '' }}>Divorced</option>
-                                                    <option value="widowed" {{ (isset($employeeData) && $employeeData->marital_status == 'widowed') ? 'selected' : '' }}>Widowed</option>
-                                                </select>
-                                            </div>
+                                    <!-- Mother Name -->
+                                    <div class="form-group col-md-4">
+                                        <label for="mother_name">Mother Name:</label>
+                                        <input type="text" class="form-control @error('mother_name') is-invalid @enderror" id="mother_name" name="mother_name" placeholder="Enter Mother's Name"
+                                        value="{{ isset($employeeData) ? $employeeData->mother_name : old('mother_name') }}">
+                                    </div>
 
-                                            <!-- Nationality -->
-                                            <div class="form-group col-md-4">
-                                                <label for="nationality">Nationality:</label>
-                                                <input type="text" class="form-control @error('nationality') is-invalid @enderror" id="nationality" name="nationality" placeholder="Enter Nationality"
-                                                value="{{ isset($employeeData) ? $employeeData->nationality : old('nationality') }}">
-                                            </div>
+                                    <!-- Marital Status -->
+                                    <div class="form-group col-md-4">
+                                        <label for="marital_status">Marital Status:</label>
+                                        <select class="form-control @error('marital_status') is-invalid @enderror" id="marital_status" name="marital_status">
+                                            <option value="">Select Status</option>
+                                            <option value="single" {{ (isset($employeeData) && $employeeData->marital_status == 'single') ? 'selected' : '' }}>Single</option>
+                                            <option value="married" {{ (isset($employeeData) && $employeeData->marital_status == 'married') ? 'selected' : '' }}>Married</option>
+                                            <option value="divorced" {{ (isset($employeeData) && $employeeData->marital_status == 'divorced') ? 'selected' : '' }}>Divorced</option>
+                                            <option value="widowed" {{ (isset($employeeData) && $employeeData->marital_status == 'widowed') ? 'selected' : '' }}>Widowed</option>
+                                        </select>
+                                    </div>
 
-                                            <!-- Blood Group -->
-                                            <div class="form-group col-md-4">
-                                            <label for="blood_group">Blood Group:</label>
-                                                <select class="form-control @error('blood_group') is-invalid @enderror" id="blood_group" name="blood_group">
-                                                    <option value="">Select Blood Group</option>
-                                                            @foreach($bloodgroup as $group)
-                                                                <option value="{{ $group->blood_group_name }}" 
-                                                                    {{ (isset($employeeData) && $employeeData->blood_group == $group->blood_group_name) ? 'selected' : '' }}>
-                                                                    {{ $group->blood_group_name }}
-                                                                </option>
-                                                            @endforeach
-                                                    </select>
+                                    <!-- Nationality -->
+                                    <div class="form-group col-md-4">
+                                        <label for="nationality">Nationality:</label>
+                                        <input type="text" class="form-control @error('nationality') is-invalid @enderror" id="nationality" name="nationality" placeholder="Enter Nationality"
+                                        value="{{ isset($employeeData) ? $employeeData->nationality : old('nationality') }}">
+                                    </div>
 
-                                                </div>
+                                    <!-- Blood Group -->
+                                    <div class="form-group col-md-4">
+                                        <label for="blood_group">Blood Group:</label>
+                                        <select class="form-control @error('blood_group') is-invalid @enderror" id="blood_group" name="blood_group">
+                                            <option value="">Select Blood Group</option>
+                                            @foreach($bloodgroup as $group)
+                                                <option value="{{ $group->blood_group_name }}" 
+                                                    {{ (isset($employeeData) && $employeeData->blood_group == $group->blood_group_name) ? 'selected' : '' }}>
+                                                    {{ $group->blood_group_name }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </div>
 
-                                        
+                                    <!-- Physical Handicapped -->
+                                    <div class="form-group col-md-4">
+                                        <label for="physical_handicapped">Physical Handicapped:</label>
+                                        <select class="form-control @error('physical_handicapped') is-invalid @enderror" id="physical_handicapped" name="physical_handicapped">
+                                            <option value="">Select Option</option>
+                                            <option value="yes" {{ (isset($employeeData) && $employeeData->physical_handicapped == 'yes') ? 'selected' : '' }}>Yes</option>
+                                            <option value="no" {{ (isset($employeeData) && $employeeData->physical_handicapped == 'no') ? 'selected' : '' }}>No</option>
+                                        </select>
+                                    </div>
+                                </div>
 
-                                            <!-- Physical Handicapped -->
-                                            <div class="form-group col-md-4">
-                                                <label for="physical_handicapped">Physical Handicapped:</label>
-                                                <select class="form-control @error('physical_handicapped') is-invalid @enderror" id="physical_handicapped" name="physical_handicapped">
-                                                    <option value="">Select Option</option>
-                                                    <option value="yes" {{ (isset($employeeData) && $employeeData->physical_handicapped == 'yes') ? 'selected' : '' }}>Yes</option>
-                                                    <option value="no" {{ (isset($employeeData) && $employeeData->physical_handicapped == 'no') ? 'selected' : '' }}>No</option>
-                                                </select>
-                                            </div>
-                                        </div>
+                                <!-- Button Group for Primary Details -->
+                                <div class="form-group text-center">
+                                    <button type="submit" class="btn btn-dark mt-2 mx-4" id="saveNextBtn">Submit</button>
+                                    <button type="button" class="btn btn-danger mt-2 mx-4" onclick="window.location='{{ url('/employee') }}'">Cancel</button>
+                                </div>
+                            </form>
 
-                                        <!-- Button Group for Primary Details -->
-                                        <div class="form-group text-center">
-                                            <button type="submit" class="btn btn-dark mt-2 mx-4" id="saveNextBtn">Submit</button>
-                                            <button type="button" class="btn btn-danger mt-2 mx-4" onclick="window.location='{{ url('/employee') }}'">Cancel</button>
-                                        </div>
-                                    </form>
                                 </div>
                             </div>
                         </div>

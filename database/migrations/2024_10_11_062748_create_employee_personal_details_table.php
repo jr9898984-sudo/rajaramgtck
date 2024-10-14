@@ -26,7 +26,7 @@ class CreateEmployeePersonalDetailsTable extends Migration
             $table->string('mother_name');
             $table->enum('marital_status', ['single', 'married', 'divorced', 'widowed'])->nullable();
             $table->string('nationality');
-            $table->string('blood_group');
+            $table->string('blood_group')->nullable(); // Modified to be nullable
             $table->enum('physical_handicapped', ['yes', 'no']); 
             $table->timestamps();
         });
