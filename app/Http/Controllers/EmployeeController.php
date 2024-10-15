@@ -23,31 +23,7 @@ class EmployeeController extends Controller
 {
     // Define the page to be rendered
     $data['page'] = "employees.employee_details";
-    
-    // Retrieve the personal data ID from the session
-    $personal_data_id = session('personal_data');
-
-    // Debugging: Check what personal_data_id holds
-
-    // Check if session variable exists
-    if (!$personal_data_id) {
-        return redirect()->back()->withErrors(['error' => 'Personal data not found in session.']);
-    }
-
-    // Fetch personal data using the emp_per_id from the session
-    $data['personal_data'] = EmployeePersonalDetail::where('emp_per_id', $personal_data_id)->first();
-
-    // Check if personal data exists
-    if (!$data['personal_data']) {
-        return redirect()->back()->withErrors(['error' => 'Employee personal details not found.']);
-    }
-
-    // Fetch contact data related to the employee personal details
-    $data['contact_data'] = EmpContactInfo::where('emp_personal_details_id', $personal_data_id)->first();
-
-    // Debugging: Check if contact data is fetched correctly
-
-    // Return the view with the fetched data
+  
     return view('admin-main-view')->with($data);
 }
 
@@ -167,8 +143,9 @@ class EmployeeController extends Controller
         
         // Store validated data in EmployeePersonalDetail
         $employee_data = EmployeePersonalDetail::create($validatedData);
-    
-        // Assuming EmpContactInfo requires its own data
+
+        session(['personal_data' => $employee_data]);
+
         $contactData = [
             'emp_personal_details_id' => $employee_data->emp_per_id,
             // Add other fields specific to EmpContactInfo
@@ -177,7 +154,7 @@ class EmployeeController extends Controller
         EmpContactInfo::create($contactData);
     
         // Redirect back with success message
-        return redirect()->route('employee-all-details')->with('personal_data', $employee_data->emp_per_id);
+    return redirect()->route('employee-all-details')->with('success', 'Personal information saved successfully!');
     }
     
     public function showEmployeeDetails($id)
@@ -193,19 +170,33 @@ class EmployeeController extends Controller
         // Validate incoming request data
         $validatedData = $request->validate([
             'mobile_number' => 'required|string|min:10|max:10',
-            'alternate_mobile_number' => 'required|nullable|string|min:10|max:10',
+            'alternate_mobile_number' => 'nullable|string|min:10|max:10',
             'official_email' => 'required|email|max:255',
             'personal_email' => 'required|email|max:255',
-            'work_phone_number' => 'required|nullable|string|min:10|max:10',
+            'work_phone_number' => 'nullable|string|min:10|max:10',
+            'per_id' => 'required|integer', // Adjust validation rules as necessary
         ]);
-
-        // Create a new record in the contact_detail table
-        EmpContactInfo::create($validatedData);
-
-        // Redirect back with success message
-        return redirect()->back()->with('success', 'Contact details stored successfully!');
+        // Find the record by emp_personal_details_id
+        $contactInfo = EmpContactInfo::where('emp_personal_details_id', $validatedData['per_id'])->first();
+        
+        if ($contactInfo) {
+            // Update the existing record
+            $contactInfo->update($validatedData);
+            
+            session(['contact_data' => array_merge($validatedData, [
+                'emp_per_id' => $contactInfo->emp_personal_details_id,
+                'con_id' => $contactInfo->con_id, // Include the con_id here
+            ])]);
+    
+    
+            // Redirect back with success message
+            return redirect()->route('employee-all-details')->with('success', 'Contact info updated successfully!');
+        } else {
+            // Redirect back with an error message if no record was found
+            return redirect()->route('employee-all-details')->with('error', 'Contact info not found!');
+        }
     }
-
+    
 
     // Store Address Information
     public function storeAddress(Request $request)
@@ -309,15 +300,16 @@ class EmployeeController extends Controller
 
 
     }
-   
+
     public function view()
     {
-        $data['page'] = "employees.view_employee";
-        // $data['companies'] = CompanyModel::where('status', 1)->get();
-          $data['employee'] = Employee::with('company')->get(); 
-        // $data['employee'] =Employee::all();
-        return view('admin-main-view')->with($data);  
+        $data = [
+            'page' => 'employees.view_employee',
+            'emp_personal_details' => EmployeePersonalDetail::all(),
+        ];
     
-}
+        return view('admin-main-view')->with($data);
+    }
+    
 
 }

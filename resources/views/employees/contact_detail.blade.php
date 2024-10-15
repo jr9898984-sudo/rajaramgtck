@@ -26,10 +26,14 @@
 
                     <div class="card-body bg-primary" id="contactDetailsForm">  
                         <div class="storeContactInfo">
-                            <form action="{{ route('storeContactInfo') }}" method="POST" id="detailsForm" novalidate>
-                                @csrf
-                                <input type="hidden" name="con_id" value="{{ $contact_info->con_id ?? '' }}">
-                                <div class="row">
+                        <form action="{{ url('/store-contact-info') }}" method="post" id="detailsForm" novalidate>
+                        @csrf
+                        @if(session('personal_data'))
+                                <input type="hidden" name="per_id" value="{{ session('personal_data.emp_per_id') }}">
+                            @else
+                                <input type="hidden" name="per_id" value="">
+                            @endif
+                           <div class="row">
                                     <div class="form-group col-md-4">
                                         <label class="required" for="mobile_number">Mobile Number:</label>
                                         <input type="text" class="form-control @error('mobile_number') is-invalid @enderror" id="mobile_number" name="mobile_number" placeholder="Enter Mobile Number" minlength="10" maxlength="10" pattern="[0-9]{10}"

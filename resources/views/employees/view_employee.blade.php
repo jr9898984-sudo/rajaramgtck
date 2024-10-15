@@ -49,21 +49,21 @@
                                             <th scope="col">Action</th>
 
                                                 </tr>
-                                                <tbody>
+                                                <tbody> 
                                         @php $i = 1; @endphp
-                                        @foreach($employee as $employees)
+                                        @foreach($emp_personal_details as $emp_per_details)
                                             <tr>
                                                 <td>{{ $i++ }}</td>
-                                                <td>{{ $employee->employee_id }}</td>
-                                                <td>{{ $employee->employee_name }}</td>
-                                                <td>{{ $employee->company->company_name }}</td>    
-                                                <td>{{ $employee->phone_number }}</td> 
-                                                <td>{{ $employee->date_of_birth }}</td>
-                                                <td>{{ $employee->personal_email_id }}</td>
+                                                <td>#</td>
+                                                <td>{{ $emp_per_details->title }} . {{ $emp_per_details->first_name }} {{ $emp_per_details->middle_name }} {{ $emp_per_details->last_name }}</td>
+                                                <td>#</td> 
+                                                <td>#</td> 
+                                                <td>{{ $emp_per_details->date_of_birth ? \Carbon\Carbon::parse($emp_per_details->date_of_birth)->format('d-m-Y') : '' }}</td>
+                                                <td>#</td>
                                                 <!-- Assuming relationship exists -->
                                                 <td>
                                                     <div class="d-flex justify-content-around">
-                                                        <a class="btn btn-warning btn-sm" href="{{ route('employee.show', $employee->id) }}">
+                                                        <a class="btn btn-primary btn-sm" href="">
                                                             <i class="ri-pencil-line"></i> Edit Employee
                                                         </a>
                                                     </div>

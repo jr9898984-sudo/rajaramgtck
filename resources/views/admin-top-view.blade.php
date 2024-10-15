@@ -63,14 +63,14 @@
                             <i class="las la-angle-right iq-arrow-right arrow-active"></i>
                             <i class="las la-angle-down iq-arrow-right arrow-hover"></i>
                         </a>
-                        <ul id="employee-menu" class="iq-submenu collapse {{ Request::is('employee', 'employee-entity', 'add-employee') ? 'show' : '' }}">
+                        <ul id="employee-menu" class="iq-submenu collapse {{ Request::is('employee', 'view-employee', 'add-employee') ? 'show' : '' }}">
                             <li class="{{ Request::is('employee') ? 'active' : '' }}">
                                 <a href="{{'/employee'}}">
                                     <i class="lab la-blogger-b"></i><span>Employee List</span>
                                 </a>
                             </li>
-                            <li class="{{ Request::is('employee-entity') ? 'active' : '' }}">
-                                <a href="{{'/employee-entity'}}">
+                            <li class="{{ Request::is('view-employee') ? 'active' : '' }}">
+                                <a href="{{'/view-employee'}}">
                                     <i class="lab la-blogger-b"></i><span>View Employee </span>
                                 </a>
                             </li>

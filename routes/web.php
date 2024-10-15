@@ -147,6 +147,7 @@ Route::middleware([LoginAuth::class])->group(function () {
  Route::get('/employee-all-details', [EmployeeController::class, 'showEmpinfo'])->name('employee-all-details');
 
   
+
  
 Route::get('/get-all-company-entities', [EmployeeController::class, 'getAllEntities']);
 
@@ -160,7 +161,7 @@ Route::post('/employees/store', [EmployeeController::class, 'store'])->name('emp
 Route::get('/personal-detail', [EmployeeController::class, 'personal'])->name('personal-detail');
       
 // Contact Details
-Route::post('/contact-info', [EmpContactInfoController::class, 'show'])->name('contact-info');
+Route::get('/contact-detail', [EmployeeController::class, 'contact'])->name('contact-detail');   
 
 
 // Address Details
@@ -177,10 +178,9 @@ Route::get('/bank-info', [EmployeeController::class, 'bank'])->name('bank-info')
 
 
 Route::post('/store-personal-info', [EmployeeController::class, 'storePersonalInfo'])->name('storePersonalInfo');
-
 // Contact Details
-// Route::post('/store-contact-info', [EmployeeController::class, 'storeContactInfo'])->name('storeContactInfo');
-Route::post('/contact-info/store', [EmpContactInfoController::class, 'store'])->name('storeContactInfo');
+Route::post('/store-contact-info', [EmployeeController::class, 'storeContactInfo'])->name('storeContactInfo');
+// Route::post('/contact-info/store', [EmpContactInfoController::class, 'store'])->name('storeContactInfo');
 
 // Address Details
 Route::post('/store-address', [EmployeeController::class, 'storeAddress'])->name('storeAddress');
