@@ -14,6 +14,7 @@ use App\Http\Controllers\ViewCompany;
 use App\Http\Controllers\StateController;
 use App\Http\Controllers\CityController;
 use App\Http\Controllers\ZoneController;
+
 use App\Http\Middleware\LoginAuth;
 use App\Models\BranchEntity;
 

@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\BranchEntity;
 use App\Models\CompanyModel;
 use App\Models\CompanyEntity;
+use App\Models\BussinessCategory;
 use App\Models\State;
 use App\Models\City;
 
@@ -33,6 +34,7 @@ class BranchController extends Controller
         $data['page'] = "branch.add_branch";
         $data['companies'] = CompanyModel::where('status', 1)->get();
         $data['states'] = State::select('id as state_id', 'state_name')->get();
+        $data['business_category'] = BussinessCategory::all()->where('is_active',1);
 
         // Initialize cities as an empty array
         return view('admin-main-view')->with($data);
@@ -46,19 +48,15 @@ class BranchController extends Controller
         $validated = $request->validate([
             'company_id' => 'required|string',
             'company_entity_id' => 'required|string',
-            'registered_office_address' => 'required|string',
+           
             'branch_name' => 'required|string',
             'branch_code' => 'required|string',
             'branch_city' => 'required|exists:cityes,id',
             'branch_state' => 'required|exists:states,id',  // Ensure the state exists in the states table
             'branch_address' => 'required|string',
-            'number_of_states' => 'required|integer',
-            'number_of_branch_offices' => 'required|integer',
-            'gst_number' => 'required|regex:/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/',
-            'pf_code_number' => 'required|nullable|regex:/^[A-Z]{2}[A-Z]{3}[0-9]{7}[A-Z0-9]{0,3}$/',
-            'pan' => 'nullable|regex:/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/',
-            'lin_number' => 'nullable|regex:/^[A-Z]{1}[0-9]{7}$/',
-            'tan' => 'required|nullable|regex:/^[A-Z]{4}[0-9]{5}[A-Z]{1}$/',
+           
+           
+            
             'incorporation_date' => 'required|date',
             'commencement_date' => 'required|date',
             'number_of_employees' => 'required|integer',
@@ -91,6 +89,8 @@ class BranchController extends Controller
         $data['page'] = "branch.add_branch";
         $data['edit'] = 1;
         $data['states'] = State::select('id as state_id', 'state_name')->get();
+      
+        $data['business_category'] = BussinessCategory::all()->where('is_active',1);
 
         $data['companies'] = CompanyModel::where('status', 1)->get();
 

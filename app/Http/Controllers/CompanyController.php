@@ -10,9 +10,7 @@ use Illuminate\Validation\Rule;
 
 class CompanyController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+
     public function index()
     {
 
@@ -20,6 +18,8 @@ class CompanyController extends Controller
         $data['companies'] = CompanyModel::withCount('entities')->where('status', 1)->get();
         return view('admin-main-view')->with($data);
     }
+
+
 
 
 

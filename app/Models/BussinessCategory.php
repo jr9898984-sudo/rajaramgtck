@@ -5,10 +5,10 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class BusinessCategory extends Model
+class BussinessCategory extends Model
 {
     use HasFactory;
-
+    protected $table = 'business_categories';
     // Specify the custom primary key
     protected $primaryKey = 'business_category_id';
 
