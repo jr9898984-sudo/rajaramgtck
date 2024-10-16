@@ -57,26 +57,12 @@
                                             value="{{ isset($companyData) ? $companyData->registered_office_address :old('registered_office_address')}}">
                                     </div>
 
-                                    <!-- Branch Name -->
-                                    <div class="form-group col-md-4">
-                                        <label class="required" for="branch_name">Branch Name:</label>
-                                        <input type="text" class="form-control  @error('branch_name') is-invalid @enderror" id="branch_name" name="branch_name"
-                                            placeholder="branch Name"
-                                            value="{{ isset($companyData) ? $companyData->branch_name : old('branch_name')}}">
-                                    </div>
-
-                                    <!-- Branch Code -->
-                                    <div class="form-group col-md-4">
-                                        <label class="required" for="branch_code">Branch Code:</label>
-                                        <input type="text" class="form-control  @error('branch_code') is-invalid @enderror" id="branch_code" name="branch_code"
-                                            placeholder="branch Code"
-                                            value="{{ isset($companyData) ? $companyData->branch_code : old('branch_code')}}">
-                                    </div>
+                                    
 
 
 
                                     <div class="form-group col-md-4">
-                                     <label class="required" for="branch_state">Branch State:</label>
+                                     <label class="required" for="branch_state">State:</label>
                                      <select class="form-control @error('branch_state') is-invalid @enderror" id="branch_state" name="branch_state">
                                       <option value="">Select State</option>
                                            @foreach ($states as $state)
@@ -87,14 +73,7 @@
                                      </select>
                                   </div>
 
-                                    <!-- Branch Address -->
-                                    <div class="form-group col-md-4">
-                                        <label class="required" for="branch_address">Branch Address:</label>
-                                        <input type="text" class="form-control  @error('branch_address') is-invalid @enderror" id="branch_address"
-                                            name="branch_address" placeholder="branch Address"
-                                            value="{{ isset($companyData) ? $companyData->branch_address : old('branch_address')}}">
-                                    </div>
-
+                                   
 
 
                                     <!-- Number of States -->
@@ -106,14 +85,7 @@
                                     </div>
 
                                     <!-- Number of Branch Offices -->
-                                    <div class="form-group col-md-4">
-                                        <label class="required" for="number_of_branch_offices">Number of Branch
-                                            Offices:</label>
-                                        <input type="number" class="form-control  @error('number_of_branch_offices') is-invalid @enderror" id="number_of_branch_offices"
-                                            name="number_of_branch_offices" placeholder="Number of Branch Offices"
-
-                                            value="{{ isset($companyData) ? $companyData->number_of_branch_offices : old('number_of_branch_offices')}}">
-                                    </div>
+                                    
 
                                     <!-- GST Number -->
                                     <div class="form-group col-md-4">
