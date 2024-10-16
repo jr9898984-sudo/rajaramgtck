@@ -9,6 +9,8 @@ class CompanyType extends Model
 {
     use HasFactory;
 
+    protected $table = 'company_types';
+
     // Specify the custom primary key
     protected $primaryKey = 'company_type_id';
 

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BloodGroupController;
 use App\Http\Controllers\CommanController;
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\DashboardController;
@@ -14,9 +15,14 @@ use App\Http\Controllers\ViewCompany;
 use App\Http\Controllers\StateController;
 use App\Http\Controllers\CityController;
 use App\Http\Controllers\ZoneController;
+use App\Http\Controllers\CompanyTypeController;
+use App\Http\Controllers\ServiceTypeController;
+use App\Http\Controllers\BusinessCategoryController;
 use App\Http\Middleware\LoginAuth;
 use App\Models\BranchEntity;
-
+use App\Models\BussinessCategory;
+use App\Models\CompanyType;
+use App\Models\ServiceType;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -203,3 +209,8 @@ Route::resource('cities', CityController::class);
 Route::resource('zones', ZoneController::class);
 Route::get('/get-cities/{state_id}', [BranchController::class, 'getCities']);
 // Route::get('/employeelist', [EmployeeController::class, 'employeelist']);
+// Route::get('/company-types', [CompanyTypeController::class, 'index']);
+Route::resource('company-types', CompanyTypeController::class);
+Route::resource('service-types', ServiceTypeController::class);
+Route::resource('business-category', BusinessCategoryController::class);
+Route::resource('bloodgroup', BloodGroupController::class);

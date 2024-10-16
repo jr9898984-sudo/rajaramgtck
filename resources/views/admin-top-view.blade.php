@@ -113,6 +113,30 @@
                             </a>
                         </li>
 
+                        <li class="{{ Request::is('company-types') ? 'active' : '' }}">
+                            <a href="{{ url('/company-types') }}">
+                                <i class="lab la-blogger-b"></i><span>Company Type</span>
+                            </a>
+                        </li>
+
+                        <li class="{{ Request::is('service-types') ? 'active' : '' }}">
+                            <a href="{{ url('/service-types') }}">
+                                <i class="las la-cogs"></i><span>Service Type</span>
+                            </a>
+                        </li>
+
+                        <li class="{{ Request::is('business-category') ? 'active' : '' }}">
+                            <a href="{{ url('/business-category') }}">
+                                <i class="las la-briefcase"></i><span>Business Category</span>
+                            </a>
+                        </li>
+
+                        <li class="{{ Request::is('bloodgroup') ? 'active' : '' }}">
+                            <a href="{{ url('/bloodgroup') }}">
+                                <i class="las la-tint"></i><span>Blood Group</span>
+                            </a>
+                        </li>
+
                     </ul>
                 </li>
 
