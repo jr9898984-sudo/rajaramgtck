@@ -144,14 +144,11 @@
                                                 <div class="card">
                                                     <div class="card-header blur-shadow p-2 shadow-showcase d-flex justify-content-between align-items-center">
                                                         <h4 class="card-title">Contact Details</h4>
-                                                        @php
-                                                            $contact_data = session('contact_data', []);
-                                                        @endphp
-                                                        @if(isset($contact_data) && !empty($contact_data))
-                                                            <a href="#" class="card-link" 
+                                                        @if(null !== session('contact_data') && !empty(session('contact_data')))
+                                                        <a href="#" class="card-link" 
                                                             data-toggle="modal" 
                                                             data-target="#editContactModal" 
-                                                            onclick="setContactData({{ json_encode($contact_data) }})">
+                                                            onclick="setContactData({{ json_encode(session('contact_data')) }})">
                                                                 Edit  
                                                             </a>
                                                         @else
@@ -208,188 +205,205 @@
 
 
 
+                                            <div class="col-md-6 col-sm-12"> <!-- Address Details Card -->
+                                                <div class="card">
+                                                    <div class="card-header blur-shadow p-2 shadow-showcase d-flex justify-content-between align-items-center">
+                                                        <h4 class="card-title">Address Details</h4>
+                                                        @php
+                                                            $address_data = session('address_data', []);
+                                                        @endphp
+                                                        <a href="#" class="card-link" 
+                                                            data-toggle="modal" 
+                                                            data-target="#editAddressModal" 
+                                                            onclick="setAddressData({{ json_encode($address_data) }})">
+                                                            {{ isset($address_data) && !empty($address_data) ? 'Edit' : 'Add' }}
+                                                        </a>
+                                                    </div>
+                                                    <div class="card-body">
+                                                        @if(isset($address_data) && !empty($address_data))
+                                                            <!-- Present Address -->
+                                                            <h5>Present Address</h5>
+                                                            <div class="row">
+                                                                <div class="col-sm-6">
+                                                                    <blockquote class="blockquote">
+                                                                        <h6>Street Address</h6>
+                                                                    </blockquote>
+                                                                    <p>{{ $address_data['present_street'] ?? 'N/A' }}</p>
+                                                                </div>
+                                                                <div class="col-sm-6">
+                                                                    <blockquote class="blockquote">
+                                                                        <h6>City</h6>
+                                                                    </blockquote>
+                                                                    <p>{{ $address_data['present_city'] ?? 'N/A' }}</p>
+                                                                </div>
+                                                            </div>
+                                                            <div class="row mt-2">
+                                                                <div class="col-sm-6">
+                                                                    <blockquote class="blockquote">
+                                                                        <h6>State</h6>
+                                                                    </blockquote>
+                                                                    <p>{{ $address_data['present_state'] ?? 'N/A' }}</p>
+                                                                </div>
+                                                                <div class="col-sm-6">
+                                                                    <blockquote class="blockquote">
+                                                                        <h6>Postal Code</h6>
+                                                                    </blockquote>
+                                                                    <p>{{ $address_data['present_postal_code'] ?? 'N/A' }}</p>
+                                                                </div>
+                                                            </div>
+                                                            <!-- Permanent Address -->
+                                                            <h5 class="mt-4">Permanent Address</h5>
+                                                            <div class="row">
+                                                                <div class="col-sm-6">
+                                                                    <blockquote class="blockquote">
+                                                                        <h6>Street Address</h6>
+                                                                    </blockquote>
+                                                                    <p>{{ $address_data['permanent_street'] ?? 'N/A' }}</p>
+                                                                </div>
+                                                                <div class="col-sm-6">
+                                                                    <blockquote class="blockquote">
+                                                                        <h6>City</h6>
+                                                                    </blockquote>
+                                                                    <p>{{ $address_data['permanent_city'] ?? 'N/A' }}</p>
+                                                                </div>
+                                                            </div>
+                                                            <div class="row mt-2">
+                                                                <div class="col-sm-6">
+                                                                    <blockquote class="blockquote">
+                                                                        <h6>State</h6>
+                                                                    </blockquote>
+                                                                    <p>{{ $address_data['permanent_state'] ?? 'N/A' }}</p>
+                                                                </div>
+                                                                <div class="col-sm-6">
+                                                                    <blockquote class="blockquote">
+                                                                        <h6>Postal Code</h6>
+                                                                    </blockquote>
+                                                                    <p>{{ $address_data['permanent_postal_code'] ?? 'N/A' }}</p>
+                                                                </div>
+                                                            </div>
+                                                        @else
+                                                            <p>No address details available.</p>
+                                                        @endif
+                                                    </div>
+                                                </div>
+                                            </div> <!-- End of Address Details Card -->
+                                            </div> <!-- End of Address Details Card -->
 
-                                
-
-                                    <div class="col-md-6 col-sm-12"> <!-- Address Details Card -->
-                                        <div class="card">
-                                            <div class="card-header blur-shadow p-2 shadow-showcase d-flex justify-content-between align-items-center">
-                                                <h4 class="card-title">Address Details</h4>
-                                                <a href="#" class="card-link">Edit</a>
-                                            </div>
-                                            <div class="card-body">
-                                                <!-- Present Address -->
-                                                <h5>Present Address</h5>
-                                                <div class="row">
-                                                    <div class="col-sm-6">
-                                                        <blockquote class="blockquote">
-                                                            <h6>Street Address</h6>
-                                                        </blockquote>
-                                                        <p>{{ '123 Main St, Apt 4B' }}</p>
-                                                    </div>
-                                                    <div class="col-sm-6">
-                                                        <blockquote class="blockquote">
-                                                            <h6>City</h6>
-                                                        </blockquote>
-                                                        <p>{{ 'New York' }}</p>
-                                                    </div>
-                                                </div>
-                                                <div class="row mt-2">
-                                                    <div class="col-sm-6">
-                                                        <blockquote class="blockquote">
-                                                            <h6>State</h6>
-                                                        </blockquote>
-                                                        <p>{{ 'NY' }}</p>
-                                                    </div>
-                                                    <div class="col-sm-6">
-                                                        <blockquote class="blockquote">
-                                                            <h6>Postal Code</h6>
-                                                        </blockquote>
-                                                        <p>{{ '10001' }}</p>
-                                                    </div>
-                                                </div>
-                                                <!-- Permanent Address -->
-                                                <h5 class="mt-4">Permanent Address</h5>
-                                                <div class="row">
-                                                    <div class="col-sm-6">
-                                                        <blockquote class="blockquote">
-                                                            <h6>Street Address</h6>
-                                                        </blockquote>
-                                                        <p>{{ '456 Elm St' }}</p>
-                                                    </div>
-                                                    <div class="col-sm-6">
-                                                        <blockquote class="blockquote">
-                                                            <h6>City</h6>
-                                                        </blockquote>
-                                                        <p>{{ 'Los Angeles' }}</p>
-                                                    </div>
-                                                </div>
-                                                <div class="row mt-2">
-                                                    <div class="col-sm-6">
-                                                        <blockquote class="blockquote">
-                                                            <h6>State</h6>
-                                                        </blockquote>
-                                                        <p>{{ 'CA' }}</p>
-                                                    </div>
-                                                    <div class="col-sm-6">
-                                                        <blockquote class="blockquote">
-                                                            <h6>Postal Code</h6>
-                                                        </blockquote>
-                                                        <p>{{ '90001' }}</p>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="row"> <!-- Start of row for layout -->
-                                        <div class="col-md-6 col-sm-12"> <!-- Payment Information Card -->
+                                        
+                                        <div class="row"> <!-- Start of row for layout -->
+                                            <div class="col-md-6 col-sm-12"> <!-- Payment Information Card -->
                                             <div class="card">
                                                 <div class="card-header blur-shadow p-2 shadow-showcase d-flex justify-content-between align-items-center">
                                                     <h4 class="card-title">Payment Information</h4>
-                                                    <a href="#" class="card-link">Edit</a>
+                                                    @php
+                                                        $payment_data = session('payment_data', []);
+                                                    @endphp
+                                                    <a href="#" class="card-link" 
+                                                        data-toggle="modal" 
+                                                        data-target="#editPaymentModal" 
+                                                        onclick="setPaymentData({{ json_encode($payment_data) }})">
+                                                        {{ isset($payment_data) && !empty($payment_data) ? 'Edit' : 'Add' }}
+                                                    </a>
                                                 </div>
                                                 <div class="card-body">
-                                                    <div class="row">
-                                                        <div class="col-sm-6">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Bank Name</h5>
-                                                            </blockquote>
-                                                            <!-- <p>{{ isset($employeeData) ? $employeeData->bank_name : 'N/A' }}</p> -->
-                                                            <!-- Example Data -->
-                                                            <p>{{ 'ABC Bank' }}</p>
+                                                    @if(isset($payment_data) && !empty($payment_data))
+                                                        <div class="row">
+                                                            <div class="col-sm-6">
+                                                                <blockquote class="blockquote">
+                                                                    <h5>Bank Name</h5>
+                                                                </blockquote>
+                                                                <p>{{ $payment_data['bank_name'] ?? 'N/A' }}</p>
+                                                            </div>
+                                                            <div class="col-sm-6">
+                                                                <blockquote class="blockquote">
+                                                                    <h5>Account Holder Name</h5>
+                                                                </blockquote>
+                                                                <p>{{ $payment_data['account_holder_name'] ?? 'N/A' }}</p>
+                                                            </div>
                                                         </div>
-                                                        <div class="col-sm-6">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Account Holder Name </h5>
-                                                            </blockquote>
-                                                            <!-- <p>{{ isset($employeeData) ? $employeeData->account_holder_name : 'N/A' }}</p> -->
-                                                            <!-- Example Data -->
-                                                            <p>{{ 'John Doe' }}</p>
+                                                        <div class="row mt-2">
+                                                            <div class="col-sm-6">
+                                                                <blockquote class="blockquote">
+                                                                    <h5>Bank Account Number</h5>
+                                                                </blockquote>
+                                                                <p>{{ $payment_data['account_number'] ?? 'N/A' }}</p>
+                                                            </div>
+                                                            <div class="col-sm-6">
+                                                                <blockquote class="blockquote">
+                                                                    <h5>IFSC Code</h5>
+                                                                </blockquote>
+                                                                <p>{{ $payment_data['ifsc_code'] ?? 'N/A' }}</p>
+                                                            </div>
                                                         </div>
-                                                    </div>
-                                                    <div class="row mt-2">
-                                                        <div class="col-sm-6">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Bank Account Number </h5>
-                                                            </blockquote>
-                                                            <!-- <p>{{ isset($employeeData) ? $employeeData->account_number : 'N/A' }}</p> -->
-                                                            <!-- Example Data -->
-                                                            <p>{{ '123456789012' }}</p>
+                                                        <div class="row mt-2">
+                                                            <div class="col-sm-6">
+                                                                <blockquote class="blockquote">
+                                                                    <h5>Payment Mode</h5>
+                                                                </blockquote>
+                                                                <p>{{ $payment_data['payment_mode'] ?? 'N/A' }}</p>
+                                                            </div>
                                                         </div>
-                                                        <div class="col-sm-6">
-                                                            <blockquote class="blockquote">
-                                                                <h5>IFSC Code </h5>
-                                                            </blockquote>
-                                                            <!-- <p>{{ isset($employeeData) ? $employeeData->ifsc_code : 'N/A' }}</p> -->
-                                                            <!-- Example Data -->
-                                                            <p>{{ 'ABC1234567' }}</p>
-                                                        </div>
-                                                    </div>
-                                                    <div class="row mt-2">
-                                                        <div class="col-sm-6">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Payment Mode</h5>
-                                                            </blockquote>
-                                                            <!-- <p>{{ isset($employeeData) ? $employeeData->payment_mode : 'N/A' }}</p> -->
-                                                            <!-- Example Data -->
-                                                            <p>{{ 'Bank Transfer' }}</p>
-                                                        </div>
-                                                    </div>
+                                                    @else
+                                                        <p>No payment information available.</p>
+                                                    @endif
                                                 </div>
                                             </div>
                                         </div> <!-- End of Payment Information Card -->
 
-                                        <div class="col-md-6 col-sm-12"> <!-- Identity Information Card -->
+                                            <div class="col-md-6 col-sm-12"> <!-- Identity Information Card -->
                                             <div class="card">
                                                 <div class="card-header blur-shadow p-2 shadow-showcase d-flex justify-content-between align-items-center">
                                                     <h4 class="card-title">Identity Information</h4>
-                                                    <a href="#" class="card-link">Edit</a>
+                                                    @php
+                                                        $identity_data = session('identity_data', []);
+                                                    @endphp
+                                                    <a href="#" class="card-link" 
+                                                        data-toggle="modal" 
+                                                        data-target="#editIdentityModal" 
+                                                        onclick="setIdentityData({{ json_encode($identity_data) }})">
+                                                        {{ isset($identity_data) && !empty($identity_data) ? 'Edit' : 'Add' }}
+                                                    </a>
                                                 </div>
                                                 <div class="card-body">
-                                                    <div class="row">
-                                                        <div class="col-sm-6">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Aadhaar Number</h5>
-                                                            </blockquote>
-                                                            <!-- <p>{{ isset($employeeData) ? $employeeData->aadhaar_number : 'N/A' }}</p> -->
-                                                            <!-- Example Data -->
-                                                            <p>{{ '1234-5678-9012' }}</p>
+                                                    @if(isset($identity_data) && !empty($identity_data))
+                                                        <div class="row">
+                                                            <div class="col-sm-6">
+                                                                <blockquote class="blockquote">
+                                                                    <h5>Aadhaar Number</h5>
+                                                                </blockquote>
+                                                                <p>{{ $identity_data['aadhaar_number'] ?? 'N/A' }}</p>
+                                                            </div>
+                                                            <div class="col-sm-6">
+                                                                <blockquote class="blockquote">
+                                                                    <h5>PAN Number</h5>
+                                                                </blockquote>
+                                                                <p>{{ $identity_data['pan_number'] ?? 'N/A' }}</p>
+                                                            </div>
                                                         </div>
-                                                        <div class="col-sm-6">
-                                                            <blockquote class="blockquote">
-                                                                <h5>PAN Number</h5>
-                                                            </blockquote>
-                                                            <!-- <p>{{ isset($employeeData) ? $employeeData->pan_number : 'N/A' }}</p> -->
-                                                            <!-- Example Data -->
-                                                            <p>{{ 'ABCDE1234F' }}</p>
+                                                        <div class="row mt-2">
+                                                            <div class="col-sm-6">
+                                                                <blockquote class="blockquote">
+                                                                    <h5>Passport Number</h5>
+                                                                </blockquote>
+                                                                <p>{{ $identity_data['passport_number'] ?? 'N/A' }}</p>
+                                                            </div>
+                                                            <div class="col-sm-6">
+                                                                <blockquote class="blockquote">
+                                                                    <h5>Driving License</h5>
+                                                                </blockquote>
+                                                                <p>{{ $identity_data['driving_license'] ?? 'N/A' }}</p>
+                                                            </div>
                                                         </div>
-                                                    </div>
-                                                    <div class="row mt-2">
-                                                        <div class="col-sm-6">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Passport Number</h5>
-                                                            </blockquote>
-                                                            <!-- <p>{{ isset($employeeData) ? $employeeData->passport_number : 'N/A' }}</p> -->
-                                                            <!-- Example Data -->
-                                                            <p>{{ 'P1234567' }}</p>
-                                                        </div>
-                                                        <div class="col-sm-6">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Driving License</h5>
-                                                            </blockquote>
-                                                            <!-- <p>{{ isset($employeeData) ? $employeeData->driving_license : 'N/A' }}</p> -->
-                                                            <!-- Example Data -->
-                                                            <p>{{ 'DL-123456789012' }}</p>
-                                                        </div>
-                                                    </div>
+                                                    @else
+                                                        <p>No identity information available.</p>
+                                                    @endif
                                                 </div>
                                             </div>
                                         </div> <!-- End of Identity Information Card -->
-                                        </div> <!-- End of Identity Information Card -->
 
-                                </div><!---main---->
+                                        </div> <!-- End of row -->
+
+                                    </div><!---main---->
                                     <div class="tab-pane fade" id="contact-three" role="tabpanel" aria-labelledby="contact-tab-three">
                                     <div class="col-md-6 col-sm-12"> <!-- Job Details Card -->
                                         <div class="card">
@@ -532,6 +546,9 @@
         </div>
     </div>
 </div>
+
+
+
 <!-- Edit Modal -->
 <div class="modal fade" id="editPersonalDetailsModal" tabindex="-1" aria-labelledby="editPersonalDetailsLabel" aria-hidden="true">
     <div class="modal-dialog">
@@ -657,70 +674,210 @@
             </div>
         </div>
     </div>
-</div><!-- Modal for adding/editing contact information -->
+</div>
+
+<!-- Modal for adding/editing contact information -->
 <div class="modal fade" id="editContactModal" tabindex="-1" role="dialog" aria-labelledby="editContactModalLabel" aria-hidden="true">
-    <div class="modal-dialog" role="document">
+    <div class="modal-dialog modal-lg" role="document"> <!-- Added 'modal-lg' here -->
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="editContactModalLabel">Edit Contact Information</h5>
+                <h5 class="modal-title" id="editContactModalLabel"></h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
             <div class="modal-body">
-                <form action="{{ url('/store-contact-info') }}" method="post" id="detailsForm" novalidate>
-                    @csrf
-                    @if(session('personal_data'))
-                        <input type="hidden" name="per_id" value="{{ session('personal_data.emp_per_id') }}">
-                    @else
-                        <input type="hidden" name="per_id" value="">
-                    @endif
+    <form action="{{ url('/store-contact-info') }}" method="post" id="contactForm" novalidate>
+        @csrf
+        <input type="hidden" name="per_id" value="{{ session('personal_data') ? session('personal_data.emp_per_id') : '' }}">
 
-                    <div class="row">
-                        <div class="form-group col-md-12">
-                            <label class="required" for="mobile_number">Mobile Number:</label>
-                            <input type="text" class="form-control @error('mobile_number') is-invalid @enderror" id="mobile_number" name="mobile_number" placeholder="Enter Mobile Number" minlength="10" maxlength="10" pattern="[0-9]{10}" required
-                                value="{{ old('mobile_number', $contact_info->mobile_number ?? '') }}">
-                            <div class="invalid-feedback">Please provide a valid 10-digit mobile number.</div>
-                        </div>
-
-                        <div class="form-group col-md-12">
-                            <label for="alternate_mobile_number">Alternate Mobile Number:</label>
-                            <input type="text" class="form-control @error('alternate_mobile_number') is-invalid @enderror" id="alternate_mobile_number" name="alternate_mobile_number" minlength="10" maxlength="10" pattern="[0-9]{10}" placeholder="Enter Alternate Mobile Number"
-                                value="{{ old('alternate_mobile_number', $contact_info->alternate_mobile_number ?? '') }}">
-                            <div class="invalid-feedback">Please provide a valid 10-digit alternate mobile number.</div>
-                        </div>
-
-                        <div class="form-group col-md-12">
-                            <label class="required" for="official_email">Official Email ID:</label>
-                            <input type="email" class="form-control @error('official_email') is-invalid @enderror" id="official_email" name="official_email" placeholder="Enter Official Email ID" required
-                                value="{{ old('official_email', $contact_info->official_email ?? '') }}">
-                            <div class="invalid-feedback">Please provide a valid official email address.</div>
-                        </div>
-
-                        <div class="form-group col-md-12">
-                            <label class="required" for="personal_email">Personal Email ID:</label>
-                            <input type="email" class="form-control @error('personal_email') is-invalid @enderror" id="personal_email" name="personal_email" placeholder="Enter Personal Email ID" required
-                                value="{{ old('personal_email', $contact_info->personal_email ?? '') }}">
-                            <div class="invalid-feedback">Please provide a valid personal email address.</div>
-                        </div>
-
-                        <div class="form-group col-md-12">
-                            <label for="work_phone_number">Work Phone Number:</label>
-                            <input type="text" class="form-control @error('work_phone_number') is-invalid @enderror" id="work_phone_number" name="work_phone_number" minlength="10" maxlength="10" pattern="[0-9]{10}" placeholder="Enter Work Phone Number"
-                                value="{{ old('work_phone_number', $contact_info->work_phone_number ?? '') }}">
-                            <div class="invalid-feedback">Please provide a valid 10-digit work phone number.</div>
-                        </div>
-                    </div>
-
-                    <!-- Button Group for Contact Details -->
-                    <div class="form-group text-center">
-
-                        <button type="submit" class="btn btn-dark mt-2 mx-4" id="submitContactBtn">Submit</button>
-                        <button type="button" class="btn btn-danger mt-2 "data-dismiss="modal">Cancel</button>
-                    </div>
-                </form>
+        <div class="row">
+            <div class="form-group col-md-6">
+                <label class="required" for="contact_name">Contact Name:</label>
+                <input type="text" class="form-control @error('contact_name') is-invalid @enderror" id="contact_name" name="contact_name" placeholder="Enter Contact Name" required value="{{ old('contact_name', $contact_info->contact_name ?? '') }}"require>
+                <div class="invalid-feedback">Please provide a valid contact name.</div>
             </div>
+
+            <div class="form-group col-md-6">
+                <label class="required" for="mobile_number">Mobile Number:</label>
+                <input type="text" class="form-control @error('mobile_number') is-invalid @enderror" id="mobile_number" name="mobile_number" placeholder="Enter Mobile Number" minlength="10" maxlength="10" pattern="[0-9]{10}" required value="{{ old('mobile_number', $contact_info->mobile_number ?? '') }}"require>
+                <div class="invalid-feedback">Please provide a valid 10-digit mobile number.</div>
+            </div>
+
+            <div class="form-group col-md-6">
+                <label for="alternate_mobile_number">Alternate Mobile Number:</label>
+                <input type="text" class="form-control @error('alternate_mobile_number') is-invalid @enderror" id="alternate_mobile_number" name="alternate_mobile_number" minlength="10" maxlength="10" pattern="[0-9]{10}" placeholder="Enter Alternate Mobile Number" value="{{ old('alternate_mobile_number', $contact_info->alternate_mobile_number ?? '') }}"require>
+                <div class="invalid-feedback">Please provide a valid 10-digit alternate mobile number.</div>
+            </div>
+
+            <div class="form-group col-md-6">
+                <label class="required" for="official_email">Official Email ID:</label>
+                <input type="email" class="form-control @error('official_email') is-invalid @enderror" id="official_email" name="official_email" placeholder="Enter Official Email ID" required value="{{ old('official_email', $contact_info->official_email ?? '') }}"require>
+                <div class="invalid-feedback">Please provide a valid official email address.</div>
+            </div>
+
+            <div class="form-group col-md-6">
+                <label class="required" for="personal_email">Personal Email ID:</label>
+                <input type="email" class="form-control @error('personal_email') is-invalid @enderror" id="personal_email" name="personal_email" placeholder="Enter Personal Email ID" required value="{{ old('personal_email', $contact_info->personal_email ?? '') }}"require>
+                <div class="invalid-feedback">Please provide a valid personal email address.</div>
+            </div>
+
+            <div class="form-group col-md-6">
+                <label for="work_phone_number">Work Phone Number:</label>
+                <input type="text" class="form-control @error('work_phone_number') is-invalid @enderror" id="work_phone_number" name="work_phone_number" minlength="10" maxlength="10" pattern="[0-9]{10}" placeholder="Enter Work Phone Number" value="{{ old('work_phone_number', $contact_info->work_phone_number ?? '') }}">
+                <div class="invalid-feedback">Please provide a valid 10-digit work phone number.</div>
+            </div>
+        </div>
+
+        <!-- Button Group for Contact Details -->
+        <div class="form-group text-center">
+            <button type="submit" class="btn btn-dark mt-2 mx-4" id="submitContactBtn">Submit</button>
+            <button type="button" class="btn btn-danger mt-2" data-dismiss="modal">Cancel</button>
+        </div>
+    </form>
+</div>
+</div></div></div>
+
+<!-- Modal for Adding/Editing Address -->
+<div class="modal fade" id="editAddressModal" tabindex="-1" role="dialog" aria-labelledby="editAddressModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editAddressModalLabel">Edit Address Details</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <form id="addressForm" method="POST" action="">
+                @csrf
+                <div class="modal-body">
+                    <!-- Present Address -->
+                    <h5>Present Address</h5>
+                    <div class="form-group">
+                        <label for="present_street">Street Address</label>
+                        <input type="text" class="form-control" id="present_street" name="present_address[street]" placeholder="Enter Street Address">
+                    </div>
+                    <div class="form-group">
+                        <label for="present_city">City</label>
+                        <input type="text" class="form-control" id="present_city" name="present_address[city]" placeholder="Enter City">
+                    </div>
+                    <div class="form-group">
+                        <label for="present_state">State</label>
+                        <input type="text" class="form-control" id="present_state" name="present_address[state]" placeholder="Enter State">
+                    </div>
+                    <div class="form-group">
+                        <label for="present_postal_code">Postal Code</label>
+                        <input type="text" class="form-control" id="present_postal_code" name="present_address[postal_code]" placeholder="Enter Postal Code">
+                    </div>
+
+                    <!-- Permanent Address -->
+                    <h5 class="mt-4">Permanent Address</h5>
+                    <div class="form-group">
+                        <label for="permanent_street">Street Address</label>
+                        <input type="text" class="form-control" id="permanent_street" name="permanent_address[street]" placeholder="Enter Street Address">
+                    </div>
+                    <div class="form-group">
+                        <label for="permanent_city">City</label>
+                        <input type="text" class="form-control" id="permanent_city" name="permanent_address[city]" placeholder="Enter City">
+                    </div>
+                    <div class="form-group">
+                        <label for="permanent_state">State</label>
+                        <input type="text" class="form-control" id="permanent_state" name="permanent_address[state]" placeholder="Enter State">
+                    </div>
+                    <div class="form-group">
+                        <label for="permanent_postal_code">Postal Code</label>
+                        <input type="text" class="form-control" id="permanent_postal_code" name="permanent_address[postal_code]" placeholder="Enter Postal Code">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Save changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+
+<!-- Modal for Editing Payment Information -->
+<div class="modal fade" id="editPaymentModal" tabindex="-1" role="dialog" aria-labelledby="editPaymentModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editPaymentModalLabel">Edit Payment Information</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <form id="paymentForm" method="POST" action="">
+                @csrf
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="bank_name">Bank Name</label>
+                        <input type="text" class="form-control" id="bank_name" name="bank_name" placeholder="Enter Bank Name">
+                    </div>
+                    <div class="form-group">
+                        <label for="account_holder_name">Account Holder Name</label>
+                        <input type="text" class="form-control" id="account_holder_name" name="account_holder_name" placeholder="Enter Account Holder Name">
+                    </div>
+                    <div class="form-group">
+                        <label for="account_number">Bank Account Number</label>
+                        <input type="text" class="form-control" id="account_number" name="account_number" placeholder="Enter Account Number">
+                    </div>
+                    <div class="form-group">
+                        <label for="ifsc_code">IFSC Code</label>
+                        <input type="text" class="form-control" id="ifsc_code" name="ifsc_code" placeholder="Enter IFSC Code">
+                    </div>
+                    <div class="form-group">
+                        <label for="payment_mode">Payment Mode</label>
+                        <input type="text" class="form-control" id="payment_mode" name="payment_mode" placeholder="Enter Payment Mode">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Save changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal for Editing Identity Information -->
+<div class="modal fade" id="editIdentityModal" tabindex="-1" role="dialog" aria-labelledby="editIdentityModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editIdentityModalLabel">Edit Identity Information</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <form id="identityForm" method="POST" action="">
+                @csrf
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="aadhaar_number">Aadhaar Number</label>
+                        <input type="text" class="form-control" id="aadhaar_number" name="aadhaar_number" placeholder="Enter Aadhaar Number">
+                    </div>
+                    <div class="form-group">
+                        <label for="pan_number">PAN Number</label>
+                        <input type="text" class="form-control" id="pan_number" name="pan_number" placeholder="Enter PAN Number">
+                    </div>
+                    <div class="form-group">
+                        <label for="passport_number">Passport Number</label>
+                        <input type="text" class="form-control" id="passport_number" name="passport_number" placeholder="Enter Passport Number">
+                    </div>
+                    <div class="form-group">
+                        <label for="driving_license">Driving License</label>
+                        <input type="text" class="form-control" id="driving_license" name="driving_license" placeholder="Enter Driving License Number">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Save changes</button>
+                </div>
+            </form>
         </div>
     </div>
 </div>
@@ -737,21 +894,23 @@ function clearOrPopulateFields(fields, data = {}) {
 }
 
 function setContactData(contact = {}) {
-    const contactFields = ['mobile_number', 'alternate_mobile_number', 'official_email', 'personal_email', 'work_phone_number'];
-    
+    const contactFields = ['contact_name', 'mobile_number', 'alternate_mobile_number', 'official_email', 'personal_email', 'work_phone_number'];
+
     // Clear or populate fields
     clearOrPopulateFields(contactFields, contact);
 
+    const modalTitle = document.getElementById('editContactModalLabel');
     if (Object.keys(contact).length > 0) {
         document.getElementById('contactForm').action = "{{ url('contact') }}/" + contact.con_id;
+        modalTitle.innerText = 'Edit Contact Information'; // Set title for editing
         document.getElementById('con_id').value = contact.con_id; // Set the contact ID
-        document.getElementById('editContactModalLabel').innerText = 'Edit Contact Information';
     } else {
         document.getElementById('contactForm').action = "{{ url('store-contact-info') }}"; // Default add action
+        modalTitle.innerText = 'Add Contact Information'; // Set title for adding
         document.getElementById('con_id').value = ''; // Clear con_id for adding
-        document.getElementById('editContactModalLabel').innerText = 'Add Contact Information';
     }
 }
+
 
 function setPersonalData(personal = {}) {
     const personalFields = ['title', 'first_name', 'middle_name', 'last_name', 'gender', 'father_name', 'mother_name', 'date_of_birth', 'place_of_birth', 'nationality', 'blood_group', 'marital_status'];
@@ -762,13 +921,47 @@ function setPersonalData(personal = {}) {
     if (Object.keys(personal).length > 0) {
         document.getElementById('personalForm').action = "{{ url('personal') }}/" + personal.per_id;
         document.getElementById('per_id').value = personal.per_id; // Set the personal ID
-        document.getElementById('editPersonalDetailsModalLabel').innerText = 'Edit Personal Details';
+     modalTitle.innerText ='Edit Personal Details';
     } else {
         document.getElementById('personalForm').action = "{{ url('personal') }}"; // Default add action
         document.getElementById('per_id').value = ''; // Clear per_id for adding
-        document.getElementById('editPersonalDetailsModalLabel').innerText = 'Add Personal Details';
+        modalTitle.innerText =  'Add Personal Details';
     }
 }
+function setAddressData(addressData, isEditing = false) {
+    // Set present address
+    document.getElementById('present_street').value = addressData.present_address?.street || '';
+    document.getElementById('present_city').value = addressData.present_address?.city || '';
+    document.getElementById('present_state').value = addressData.present_address?.state || '';
+    document.getElementById('present_postal_code').value = addressData.present_address?.postal_code || '';
+
+    // Set permanent address
+    document.getElementById('permanent_street').value = addressData.permanent_address?.street || '';
+    document.getElementById('permanent_city').value = addressData.permanent_address?.city || '';
+    document.getElementById('permanent_state').value = addressData.permanent_address?.state || '';
+    document.getElementById('permanent_postal_code').value = addressData.permanent_address?.postal_code || '';
+
+    // Set modal title based on whether it's editing or adding
+    const modalTitle = document.getElementById('editAddressModalLabel');
+    modalTitle.innerText = isEditing ? 'Edit Address Details' : 'Add Address Details';
+}
+
+
+function setPaymentData(paymentData) {
+    document.getElementById('bank_name').value = paymentData.bank_name || '';
+    document.getElementById('account_holder_name').value = paymentData.account_holder_name || '';
+    document.getElementById('account_number').value = paymentData.account_number || '';
+    document.getElementById('ifsc_code').value = paymentData.ifsc_code || '';
+    document.getElementById('payment_mode').value = paymentData.payment_mode || '';
+}
+
+function setIdentityData(identityData) {
+    document.getElementById('aadhaar_number').value = identityData.aadhaar_number || '';
+    document.getElementById('pan_number').value = identityData.pan_number || '';
+    document.getElementById('passport_number').value = identityData.passport_number || '';
+    document.getElementById('driving_license').value = identityData.driving_license || '';
+}
+
 
 </script>
 

@@ -46,12 +46,12 @@
                                             <th scope="col">Email id</th>
                                             <th scope="col">Date of Birth</th>
                                             <th scope="col">Company</th>
-                                            <th scope="col">Action</th>
+                                            <th scope="col" class="text-center" >Action</th>
 
                                                 </tr>
                                                 <tbody> 
-                                        @php $i = 1; @endphp
-                                        @foreach($emp_personal_details as $emp_per_details)
+                                                @php $i = 1; @endphp
+                                                @foreach($emp_personal_details as $emp_per_details)
                                             <tr>
                                                 <td>{{ $i++ }}</td>
                                                 <td>#</td>
@@ -62,11 +62,13 @@
                                                 <td>#</td>
                                                 <!-- Assuming relationship exists -->
                                                 <td>
-                                                    <div class="d-flex justify-content-around">
-                                                        <a class="btn btn-primary btn-sm" href="">
-                                                            <i class="ri-pencil-line"></i> Edit Employee
-                                                        </a>
-                                                    </div>
+                                                <div class="d-flex justify-content-around">
+                                                    <a class="btn btn-primary btn-sm" href="{{ url('employee-all-details?employee_id=' . $emp_per_details->emp_per_id) }}">
+                                                        View Details
+                                                    </a>
+                                                
+                                                </div>
+
                                                 </td>
                                             </tr>
                                         @endforeach
