@@ -27,6 +27,6 @@ class ServiceTypeSeeder extends Seeder
         ];
 
         // Insert sample data into the service_types table
-        DB::table('service_types')->insert($serviceTypes);
+        DB::table('service_types')->insertOrIgnore($serviceTypes);
     }
 }

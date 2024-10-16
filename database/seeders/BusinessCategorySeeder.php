@@ -22,6 +22,6 @@ class BusinessCategorySeeder extends Seeder
         ];
 
         // Insert sample data into the business_categories table
-        DB::table('business_categories')->insert($businessCategories);
+         DB::table('business_categories')->insertOrIgnore($businessCategories);
     }
 }

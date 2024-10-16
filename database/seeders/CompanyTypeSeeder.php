@@ -24,6 +24,6 @@ class CompanyTypeSeeder extends Seeder
         ];
 
         // Insert sample data into the company_types table
-        DB::table('company_types')->insert($companyTypes);
+        DB::table('company_types')->insertOrIgnore($companyTypes);
     }
 }
