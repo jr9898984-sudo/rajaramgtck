@@ -30,7 +30,7 @@
                                 </div>
                                 <div class="col-sm-6 col-md-6">
                                     <div class="user-list-files d-flex">
-                                        <a class="bg-primary" href="{{ route('states.create') }}">
+                                        <a class="bg-primary" href="{{ route('bloodgroup.create') }}">
                                             Add New BloodGroup
                                         </a>
                                     </div>
@@ -54,10 +54,10 @@
                                                 <td>{{ $group->blood_group_name}}</td>
                                                 <td>
                                                     <div class="d-flex justify-content-around"> 
-                                                    <a class="btn btn-primary btn-sm"  href="">
+                                                    <a class="btn btn-primary btn-sm"  href="{{'bloodgroup/'.$group['id'].''}}">
                                                             <i class="ri-pencil-line"></i>Edit Blood Group
                                                         </a>
-                                                        <form action= method="POST" style="display:inline-block;">
+                                                        <form action="{{ route('bloodgroup.destroy', $group->id) }}" method="POST" style="display:inline-block;">
                                                             @csrf
                                                             @method('DELETE')
                                                             <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure?')">Delete</button>

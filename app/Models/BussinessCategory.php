@@ -22,7 +22,7 @@ class BussinessCategory extends Model
 
     // Auto-incrementing primary key
     public $incrementing = true;
-
+    public $timestamps = false;
     // Specify the primary key type
     protected $keyType = 'int';
 
