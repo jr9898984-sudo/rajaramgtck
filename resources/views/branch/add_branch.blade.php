@@ -126,9 +126,9 @@
                                       <label class="required" for="entity_category">Entity Category:</label>
                                      <select class="form-control @error('entity_category') is-invalid @enderror" id="entity_category" name="entity_category">
                                       <option value="">Select entity category</option>
-                                       @foreach ($business_category as $category_name)
+                                       @foreach ($servicetype as $service_type)
                                     <option >
-                                     {{ $category_name->category_name }}
+                                     {{ $service_type->service_type_name }}
                                        </option>
                                 @endforeach
                                 </select>

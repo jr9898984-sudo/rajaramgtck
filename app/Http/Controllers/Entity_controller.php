@@ -39,6 +39,7 @@ class Entity_controller extends Controller
         $data['edit'] = 1;
         $data['states'] = State::select('id as state_id', 'state_name')->get();
         $data['companies'] = CompanyModel::where('status', 1)->get();
+        $data['companies_types'] = CompanyType::all()->where ('is_active',1);
         $data['companyData'] = CompanyEntity::find($id);
         return view('admin-main-view')->with($data);
     }

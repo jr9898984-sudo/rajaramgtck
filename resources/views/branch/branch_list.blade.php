@@ -72,7 +72,7 @@
                                                 <tr>
                                                     <th scope="col">S.No</th>
                                                     <th scope="col">Branch Name</th>
-                                                    <th scope="col">registered Address</th>
+                                                    <th scope="col">Branch Address</th>
 
                                                     <th scope="col">View</th>
 
@@ -84,7 +84,7 @@
                                                 <tr>
                                                     <td>{{$i++ }}</td>
                                                     <td>{{$branch['branch_name'] }}</td>
-                                                    <td>{{$branch['registered_office_address']}}</td>
+                                                    <td>{{$branch['branch_address']}}</td>
 
                                                     <td>
                                                         <div class="d-flex justify-content-around">

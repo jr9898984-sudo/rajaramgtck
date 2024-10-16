@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class ServiceType extends Model
 {
     use HasFactory;
-
+    protected $table = 'service_types';
     // Specify the custom primary key
     protected $primaryKey = 'service_type_id';
 

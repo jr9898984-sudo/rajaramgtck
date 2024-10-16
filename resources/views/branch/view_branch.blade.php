@@ -44,10 +44,10 @@
                                                 <tr>
                                                     <th scope="col">S.No </th>
                                                     <th scope="col">Branch Name</th>
-                                                    <th scope="col">Registered office Address</th>
+                                                    <!-- <th scope="col">Registered office Address</th> -->
                                                     <th scope="col">Branch Address</th>
                                                     <th scope="col">Branch State</th>
-                                                    <th scope="col">Number of states</th>
+                                                    <!-- <th scope="col">Number of states</th> -->
                                                     <th scope="col">Branch Code</th>
 
 
@@ -59,10 +59,10 @@
                                                 <td>{{ $i++ }}</td>
                                                    
                                                     <td>{{$entities['branch_name']}}</td>
-                                                    <td>{{$entities['registered_office_address']}}</td>
+                                                    <!-- <td>{{$entities['registered_office_address']}}</td> -->
                                                     <td>{{$entities['branch_address']}}</td>
                                                     <td>{{$entities['branch_state']}}</td>
-                                                    <td>{{$entities['number_of_states']}}</td>
+                                                    <!-- <td>{{$entities['number_of_states']}}</td> -->
                                                     <td>{{$entities['branch_code']}}</td>
                                                     
                                                 
