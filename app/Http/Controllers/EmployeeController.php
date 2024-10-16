@@ -6,6 +6,7 @@ use App\Models\CompanyModel;
 use App\Models\CompanyEntity;
 use App\Models\Employee;
 use App\Models\PersonalDetail;
+use App\Models\Nationality;
 use App\Models\EmployeePersonalDetail;
 use App\Models\EmpContactInfo;
 use App\Models\BloodGroup;
@@ -17,17 +18,40 @@ use App\Models\BankDetail;
 use Illuminate\Http\Request;
 
 class EmployeeController extends Controller
-{
 
+{
+        
     public function showEmpinfo()
-{
-    // Define the page to be rendered
-    $data['page'] = "employees.employee_details";
-  
-    return view('admin-main-view')->with($data);
-}
-
-
+    {
+        // Define the page to be rendered
+        $data['page'] = "employees.employee_details";
+    
+        // Check if employee_id is present in the query parameters
+        if (isset($_GET['employee_id'])) {
+            $employeeId = $_GET['employee_id'];
+    
+            // Fetch the personal details of the employee from the database
+            $data['personal_data'] = EmployeePersonalDetail::where('emp_per_id', $employeeId)->first();
+    
+            // Fetch the contact information of the employee from the database
+            $data['contact_data'] = EmpContactInfo::where('emp_personal_details_id', $employeeId)->first();
+    
+            // Store the retrieved data in the session (if needed)
+            if ($data['personal_data']) {
+                session(['personal_data' => $data['personal_data']]);
+            }
+    
+        
+            
+        } else {
+            // Handle the case when employee_id is not provided
+            $data['error'] = "No employee ID provided.";
+        }
+    
+        // Return the main admin view with the necessary data
+        return view('admin-main-view')->with($data);
+    }
+    
     
     public function edit()
     {
@@ -74,22 +98,7 @@ class EmployeeController extends Controller
     public function getAllCompany()
     {
         $companies = CompanyModel::all();
-        return response()->json($companies);
-    }
-
-    // Personal Information View
-    public function personal()
-    {
-        $data['page'] = "employees.personal_detail";
-        $data['bloodgroup'] = BloodGroup::where('is_active', 1)->get(['blood_group_name', 'id']);
-        return view('admin-main-view')->with($data);
-    }
-
-    // Contact Details View
-    public function contact()
-    {
-        $data['page'] = "employees.contact_detail";
-        return view('admin-main-view')->with($data);
+        return response()->json($companies);    
     }
 
     // Address Details View
@@ -122,6 +131,16 @@ class EmployeeController extends Controller
 
 
 
+    public function personal()
+    {
+        $data['page'] = "employees.personal_detail";
+        $data['bloodgroup'] = BloodGroup::where('is_active', 1)->get(['blood_group_name', 'id']);
+        $data['nationalities'] = Nationality::orderBy('nationality_name', 'asc')->get();
+
+        return view('admin-main-view')->with($data);
+    }
+
+
     public function storePersonalInfo(Request $request)
     {
         // Validate incoming request data
@@ -141,16 +160,12 @@ class EmployeeController extends Controller
             'physical_handicapped' => 'required|in:yes,no',
         ]);
         
-        // Store validated data in EmployeePersonalDetail
         $employee_data = EmployeePersonalDetail::create($validatedData);
-
-        session(['personal_data' => $employee_data]);
-
-        
-    
-        // Redirect back with success message
-    return redirect()->route('employee-all-details')->with('success', 'Personal information saved successfully!');
+     
+        return redirect()->route('employee-all-details', ['employee_id' => $employee_data->emp_per_id]);
     }
+    
+
     
     public function showEmployeeDetails($id)
     {

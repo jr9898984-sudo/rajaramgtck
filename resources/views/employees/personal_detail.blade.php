@@ -157,13 +157,20 @@
 
                                     <!-- Nationality -->
                                     <div class="form-group col-md-4">
-                                        <label for="nationality">Nationality:</label>
-                                        <input type="text" class="form-control @error('nationality') is-invalid @enderror" id="nationality" name="nationality" placeholder="Enter Nationality"
-                                               value="{{ old('nationality', $employeeData->nationality ?? '') }}">
-                                        @error('nationality')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
+                                    <label for="nationality">Nationality:</label>
+                                    <select class="form-control @error('nationality') is-invalid @enderror" id="nationality" name="nationality">
+                                        <option value="">Select Nationality</option>
+                                        @foreach ($nationalities as $nationality)
+                                            <option value="{{ $nationality->nationality_name }}" 
+                                                {{ old('nationality', $employeeData->nationality ?? '') == $nationality->nationality_name ? 'selected' : '' }}>
+                                                {{ $nationality->nationality_name }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                    @error('nationality')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
 
                                     <!-- Blood Group -->
                                     <div class="form-group col-md-4">

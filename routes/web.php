@@ -148,7 +148,7 @@ Route::middleware([LoginAuth::class])->group(function () {
 
 
  // Route::get('/add-Employees', [EmployeeController::class, 'create'])->name('add_Employees');
- Route::get('/employee-details', [EmployeeController::class, 'edit'])->name('employee-details');
+//  Route::get('/employee-details', [EmployeeController::class, 'edit'])->name('employee-details');
  Route::get('/add-employee', [EmployeeController::class, 'create'])->name('add-employee');
  Route::get('/employee-all-details', [EmployeeController::class, 'showEmpinfo'])->name('employee-all-details');
 
