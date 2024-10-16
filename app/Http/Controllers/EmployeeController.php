@@ -146,12 +146,7 @@ class EmployeeController extends Controller
 
         session(['personal_data' => $employee_data]);
 
-        $contactData = [
-            'emp_personal_details_id' => $employee_data->emp_per_id,
-            // Add other fields specific to EmpContactInfo
-        ];
-    
-        EmpContactInfo::create($contactData);
+        
     
         // Redirect back with success message
     return redirect()->route('employee-all-details')->with('success', 'Personal information saved successfully!');
