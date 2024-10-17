@@ -54,12 +54,12 @@
                                                 </tr>
                                                 <tbody>
                                         @php $i = 1; @endphp
-                                        @foreach($employee as $employees)
+                                        @foreach($employee as $employ)
                                             <tr>
                                                 <td>{{ $i++ }}</td>
-                                                <td>{{ $employee->employee_id }}</td>
-                                                <td>{{ $employee->employee_name }}</td>
-                                                <td>{{ $employee->company->company_name }}</td> <!-- Assuming relationship exists -->
+                                                <td>{{ $employ->employee_id }}</td>
+                                                <td>{{ $employ->employee_name }}</td>
+                                                <td>{{ $employ->company->company_name }}</td> <!-- Assuming relationship exists -->
                                                 <td>
                                                    
                                                 </td>
