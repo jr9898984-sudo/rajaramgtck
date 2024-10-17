@@ -54,12 +54,9 @@ class Entity_controller extends Controller
             'company_id' => 'required',
             'entity_name' => 'required',
             'registered_office_address' => 'required', 
-            'branch_address' => 'required',
-            'branch_code' => 'required',
-            'branch_name' => 'required',
+          
             'branch_state' =>  'required|exists:states,id',
             'number_of_states' => 'required|integer',
-            'number_of_branch_offices' => 'required|integer',
             'gst_number' => 'required|regex:/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/',
             'pf_code_number' => 'required |nullable|regex:/^[A-Z]{2}[A-Z]{3}[0-9]{7}[A-Z0-9]{0,3}$/',
             'pan' => 'required|nullable|regex:/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/',

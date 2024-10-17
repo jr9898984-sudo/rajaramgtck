@@ -5,6 +5,21 @@
             <div class="row">
                 <div class="col-sm-12">
                     <div class="card">
+                    @if (session('success'))
+                        <div class="alert alert-success">
+                            {{ session('success') }}
+                        </div>
+                    @endif
+
+                    @if($errors->any())
+                            <div class="alert alert-danger">
+                                <ul>
+                                    @foreach($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
                         <div class="card-header d-flex justify-content-between">
                             <h4 class="card-title">Employee Details</h4>
                         </div>
@@ -21,131 +36,135 @@
                                <div class="tab-content" id="myTabContent-4">
                       
                                     <div class="tab-pane fade active show" id="profile-three" role="tabpanel" aria-labelledby="profile-tab-three">
-                                        <div class="col-md-16 col-sm-12"> <!-- Personal Details Card -->
-                                            <div class="card">
-                                                <div class="card-header blur-shadow p-2 shadow-showcase d-flex justify-content-between align-items-center">
-                                                    <h4 class="card-title">Personal Details</h4>
-                                                    @if(null !== session('personal_data') && !empty(session('personal_data')))
-                                                    <a href="#" class="card-link" 
-                                                    data-toggle="modal" 
-                                                    data-target="#editPersonalDetailsModal" 
-                                                    onclick="setPersonalData({{ json_encode(session('personal_data')) }})">
-                                                        Edit  
-                                                    </a>
-                                                    @else
-                                                    <a href="#" class="card-link" 
-                                                    data-toggle="modal" 
-                                                    data-target="#editPersonalDetailsModal" 
-                                                    onclick="setPersonalData({})"> <!-- Empty object for adding -->
-                                                        Add
-                                                    </a>
-                                                    @endif
-     
-                                               </div>
+                                    <div class="col-md-16 col-sm-12"> <!-- Personal Details Card -->
+                                        <div class="card">
+                                            <div class="card-header blur-shadow p-2 shadow-showcase d-flex justify-content-between align-items-center">
+                                                <h4 class="card-title">Personal Details</h4>
+                                                @if(isset($personal_data) && !empty($personal_data))
+                                                <a href="#" class="card-link" 
+                                                data-toggle="modal" 
+                                                data-target="#editPersonalDetailsModal" 
+                                                onclick="setPersonalData({{ json_encode($personal_data) }})">
+                                                    Edit  
+                                                </a>
+                                                @else
+                                                <a href="#" class="card-link" 
+                                                data-toggle="modal" 
+                                                data-target="#editPersonalDetailsModal" 
+                                                onclick="setPersonalData({})"> <!-- Empty object for adding -->
+                                                    Add
+                                                </a>
+                                                @endif
+                                            </div>
 
-                                                <div class="card-body">
-                                                    <div class="row mt-2">
-                                                        <div class="col-sm-6">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Title</h5>
-                                                            </blockquote>
-                                                            <p class="text-muted">{{ session('personal_data.title', 'Not set') }}</p>
-                                                        </div>
-                                                        <div class="col-sm-6">
-                                                            <blockquote class="blockquote">
-                                                                <h5>First Name*</h5>
-                                                            </blockquote>
-                                                            <p class="text-muted">{{ session('personal_data.first_name', 'Not set') }}</p>
-                                                        </div>
+                                            <div class="card-body">
+                                                <div class="row mt-2">
+                                                    <div class="col-sm-6">
+                                                        <blockquote class="blockquote">
+                                                            <h5>Title</h5>
+                                                        </blockquote>
+                                                        <p class="text-muted">{{ isset($personal_data['title']) ? $personal_data['title'] : 'Not set' }}</p>
                                                     </div>
-                                                    <div class="row mt-2">
-                                                        <div class="col-sm-6">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Middle Name</h5>
-                                                            </blockquote>
-                                                            <p class="text-muted">{{ session('personal_data.middle_name', 'Not set') }}</p>
-                                                        </div>
-                                                        <div class="col-sm-6">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Last Name*</h5>
-                                                            </blockquote>
-                                                            <p class="text-muted">{{ session('personal_data.last_name', 'Not set') }}</p>
-                                                        </div>
+                                                    <div class="col-sm-6">
+                                                        <blockquote class="blockquote">
+                                                            <h5>First Name*</h5>
+                                                        </blockquote>
+                                                        <p class="text-muted">{{ isset($personal_data['first_name']) ? $personal_data['first_name'] : 'Not set' }}</p>
                                                     </div>
-                                                    <div class="row mt-2">
-                                                        <div class="col-sm-6">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Gender*</h5>
-                                                            </blockquote>
-                                                            <p class="text-muted">{{ session('personal_data.gender', 'Not set') }}</p>
-                                                        </div>
-                                                        <div class="col-sm-6">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Father's Name*</h5>
-                                                            </blockquote>
-                                                            <p class="text-muted">{{ session('personal_data.father_name', 'Not set') }}</p>
-                                                        </div>
+                                                </div>
+                                                <div class="row mt-2">
+                                                    <div class="col-sm-6">
+                                                        <blockquote class="blockquote">
+                                                            <h5>Middle Name</h5>
+                                                        </blockquote>
+                                                        <p class="text-muted">{{ isset($personal_data['middle_name']) ? $personal_data['middle_name'] : 'Not set' }}</p>
                                                     </div>
-                                                    <div class="row mt-2">
-                                                        <div class="col-sm-6">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Mother's Name*</h5>
-                                                            </blockquote>
-                                                            <p class="text-muted">{{ session('personal_data.mother_name', 'Not set') }}</p>
-                                                        </div>
-                                                        <div class="col-sm-6">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Date of Birth*</h5>
-                                                            </blockquote>
-                                                            <p class="text-muted">{{ session('personal_data.date_of_birth', 'Not set') }}</p>
-                                                        </div>
+                                                    <div class="col-sm-6">
+                                                        <blockquote class="blockquote">
+                                                            <h5>Last Name*</h5>
+                                                        </blockquote>
+                                                        <p class="text-muted">{{ isset($personal_data['last_name']) ? $personal_data['last_name'] : 'Not set' }}</p>
                                                     </div>
-                                                    <div class="row mt-2">
-                                                        <div class="col-sm-6">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Place of Birth</h5>
-                                                            </blockquote>
-                                                            <p class="text-muted">{{ session('personal_data.place_of_birth', 'Not set') }}</p>
-                                                        </div>
-                                                        <div class="col-sm-6">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Nationality*</h5>
-                                                            </blockquote>
-                                                            <p class="text-muted">{{ session('personal_data.nationality', 'Not set') }}</p>
-                                                        </div>
+                                                </div>
+                                                <div class="row mt-2">
+                                                    <div class="col-sm-6">
+                                                        <blockquote class="blockquote">
+                                                            <h5>Gender*</h5>
+                                                        </blockquote>
+                                                        <p class="text-muted">{{ isset($personal_data['gender']) ? $personal_data['gender'] : 'Not set' }}</p>
                                                     </div>
-                                                    <div class="row mt-2">
-                                                        <div class="col-sm-6">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Blood Group*</h5>
-                                                            </blockquote>
-                                                            <p class="text-muted">{{ session('personal_data.blood_group', 'Not set') }}</p>
-                                                        </div>
-                                                        <div class="col-sm-6">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Marital Status*</h5>
-                                                            </blockquote>
-                                                            <p class="text-muted">{{ session('personal_data.marital_status', 'Not set') }}</p>
-                                                        </div>
+                                                    <div class="col-sm-6">
+                                                        <blockquote class="blockquote">
+                                                            <h5>Father's Name*</h5>
+                                                        </blockquote>
+                                                        <p class="text-muted">{{ isset($personal_data['father_name']) ? $personal_data['father_name'] : 'Not set' }}</p>
+                                                    </div>
+                                                </div>
+                                                <div class="row mt-2">
+                                                    <div class="col-sm-6">
+                                                        <blockquote class="blockquote">
+                                                            <h5>Mother's Name*</h5>
+                                                        </blockquote>
+                                                        <p class="text-muted">{{ isset($personal_data['mother_name']) ? $personal_data['mother_name'] : 'Not set' }}</p>
+                                                    </div>
+                                                    <div class="col-sm-6">
+                                                        <blockquote class="blockquote">
+                                                            <h5>Date of Birth*</h5>
+                                                        </blockquote>
+                                                        <p class="text-muted">{{ isset($personal_data['date_of_birth']) ? $personal_data['date_of_birth'] : 'Not set' }}</p>
+                                                    </div>
+                                                </div>
+                                                <div class="row mt-2">
+                                                    <div class="col-sm-6">
+                                                        <blockquote class="blockquote">
+                                                            <h5>Place of Birth</h5>
+                                                        </blockquote>
+                                                        <p class="text-muted">{{ isset($personal_data['place_of_birth']) ? $personal_data['place_of_birth'] : 'Not set' }}</p>
+                                                    </div>
+                                                    <div class="col-sm-6">
+                                                        <blockquote class="blockquote">
+                                                            <h5>Nationality*</h5>
+                                                        </blockquote>
+                                                        <p class="text-muted">{{ isset($personal_data['nationality']) ? $personal_data['nationality'] : 'Not set' }}</p>
+                                                    </div>
+                                                </div>
+                                                <div class="row mt-2">
+                                                    <div class="col-sm-6">
+                                                        <blockquote class="blockquote">
+                                                            <h5>Blood Group*</h5>
+                                                        </blockquote>
+                                                        <p class="text-muted">{{ isset($personal_data['blood_group']) ? $personal_data['blood_group'] : 'Not set' }}</p>
+                                                    </div>
+                                                    <div class="col-sm-6">
+                                                        <blockquote class="blockquote">
+                                                            <h5>Marital Status*</h5>
+                                                        </blockquote>
+                                                        <p class="text-muted">{{ isset($personal_data['marital_status']) ? $personal_data['marital_status'] : 'Not set' }}</p>
+                                                    </div>
+                                                    <div class="col-sm-6">
+                                                        <blockquote class="blockquote">
+                                                            <h5>Physical Handicapped*</h5>
+                                                        </blockquote>
+                                                        <p class="text-muted">{{ isset($personal_data['physical_handicapped']) ? $personal_data['physical_handicapped'] : 'Not set' }}</p>
                                                     </div>
                                                 </div>
                                             </div>
                                         </div>
+                                    </div>
 
 
-                                        
-                                    <div class="row"> <!-- Parent Row for side by side cards -->
+                                     <div class="row"> <!-- Parent Row for side by side cards -->
                                             <div class="col-md-6 col-sm-12"> <!-- Contact Details Card -->
                                                 <div class="card">
                                                     <div class="card-header blur-shadow p-2 shadow-showcase d-flex justify-content-between align-items-center">
                                                         <h4 class="card-title">Contact Details</h4>
-                                                        @if(null !== session('contact_data') && !empty(session('contact_data')))
+                                                        @if(isset($contact_data) && !empty($contact_data))
                                                         <a href="#" class="card-link" 
                                                             data-toggle="modal" 
                                                             data-target="#editContactModal" 
-                                                            onclick="setContactData({{ json_encode(session('contact_data')) }})">
-                                                                Edit  
-                                                            </a>
+                                                            onclick="setContactData({{ json_encode($contact_data) }})">
+                                                            Edit  
+                                                        </a>
                                                         @else
                                                             <a href="#" class="card-link" 
                                                             data-toggle="modal" 
@@ -541,135 +560,213 @@
                 </div>
             </div>
         </div>
-    </div>              
+        </div>  
+        <!-- Edit Modal -->
+    <div class="modal fade" id="editPersonalDetailsModal" tabindex="-1" aria-labelledby="editPersonalDetailsLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editPersonalDetailsModalLabel">Edit Personal Details</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body" style="height: 550px; overflow-y: auto;">
+                    <form id="personalForm" method="POST" action="">
+                        @csrf
+                        <div class="row">
+                                    <!-- Title -->
+                                    <div class="form-group col-md-4">
+                                        <label for="title">Title:</label>
+                                        @php
+                                            $titles = ['Mr', 'Ms', 'Mrs', 'Dr', 'Prof']; // Hardcoded array of titles
+                                        @endphp
+                                        <select class="form-control @error('title') is-invalid @enderror" id="title" name="title">
+                                            <option value="">Select Title</option>
+                                            @foreach($titles as $title_data)
+                                                <option value="{{ $title_data }}" {{ old('title', $employeeData->title ?? '') == $title_data ? 'selected' : '' }}>
+                                                    {{ $title_data }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                        @error('title')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
 
 
-<!-- Edit Modal -->
-<div class="modal fade" id="editPersonalDetailsModal" tabindex="-1" aria-labelledby="editPersonalDetailsLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <div class="modal-header">
-            <h5 class="modal-title" id="editPersonalDetailsModalLabel">Edit Personal Details</h5> <!-- Title will change dynamically -->
-            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <div class="modal-body" style="height: 650px; overflow-y: auto;"> <!-- Changed overflow to auto -->
-                <form id="editPersonalDetailsForm" method="POST" action="{{ isset($personal_data) ? route('personal-detail', $personal_data->emp_per_id) : '#' }}">
-                    @csrf
-                    @method('PUT')
+                                    <!-- First Name -->
+                                    <div class="form-group col-md-4">
+                                        <label for="first_name">First Name:</label>
+                                        <input type="text" class="form-control @error('first_name') is-invalid @enderror" id="first_name" name="first_name" placeholder="Enter First Name"
+                                               value="{{ old('first_name', $employeeData->first_name ?? '') }}">
+                                        @error('first_name')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
 
-                    <div class="row">
-                        <!-- Title -->
-                        <div class="form-group col-md-6">
-                            <label for="title">Title</label>
-                            <select class="form-control" id="title" name="title">
-                                <option value="" disabled {{ !isset($personal_data->title) ? 'selected' : '' }}>Select Title</option>
-                                <option value="Mr" {{ isset($personal_data->title) && $personal_data->title == 'Mr' ? 'selected' : '' }}>Mr</option>
-                                <option value="Ms" {{ isset($personal_data->title) && $personal_data->title == 'Ms' ? 'selected' : '' }}>Ms</option>
-                                <option value="Mrs" {{ isset($personal_data->title) && $personal_data->title == 'Mrs' ? 'selected' : '' }}>Mrs</option>
-                                <option value="Dr" {{ isset($personal_data->title) && $personal_data->title == 'Dr' ? 'selected' : '' }}>Dr</option>
-                                <option value="Prof" {{ isset($personal_data->title) && $personal_data->title == 'Prof' ? 'selected' : '' }}>Prof</option>
-                                <!-- Add more titles as needed -->
-                            </select>
+                                    <!-- Middle Name -->
+                                    <div class="form-group col-md-4">
+                                        <label for="middle_name">Middle Name:</label>
+                                        <input type="text" class="form-control @error('middle_name') is-invalid @enderror" id="middle_name" name="middle_name" placeholder="Enter Middle Name"
+                                               value="{{ old('middle_name', $employeeData->middle_name ?? '') }}">
+                                        @error('middle_name')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
+                                    <!-- Last Name -->
+                                    <div class="form-group col-md-4">
+                                        <label for="last_name">Last Name:</label>
+                                        <input type="text" class="form-control @error('last_name') is-invalid @enderror" id="last_name" name="last_name" placeholder="Enter Last Name"
+                                               value="{{ old('last_name', $employeeData->last_name ?? '') }}">
+                                        @error('last_name')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
+                                    <!-- Date of Birth -->
+                                    <div class="form-group col-md-4">
+                                        <label for="date_of_birth">Date of Birth:</label>
+                                        <input type="date" class="form-control @error('date_of_birth') is-invalid @enderror" id="date_of_birth" name="date_of_birth"
+                                               value="{{ old('date_of_birth', $employeeData->date_of_birth ?? '') }}">
+                                        @error('date_of_birth')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
+                                    <!-- Place of Birth -->
+                                    <div class="form-group col-md-4">
+                                        <label for="place_of_birth">Place of Birth:</label>
+                                        <input type="text" class="form-control @error('place_of_birth') is-invalid @enderror" id="place_of_birth" name="place_of_birth" placeholder="Enter Place of Birth"
+                                               value="{{ old('place_of_birth', $employeeData->place_of_birth ?? '') }}">
+                                        @error('place_of_birth')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
+                                    <!-- Gender -->
+                                    <div class="form-group col-md-4">
+                                        <label for="gender">Gender:</label>
+                                        @php
+                                            $genders = ['male', 'female', 'other']; // Hardcoded array for gender
+                                        @endphp
+                                        <select class="form-control @error('gender') is-invalid @enderror" id="gender" name="gender">
+                                            <option value="">Select Gender</option>
+                                            @foreach($genders as $gender)
+                                                <option value="{{ $gender }}" {{ old('gender', $employeeData->gender ?? '') == $gender ? 'selected' : '' }}>
+                                                    {{ ucfirst($gender) }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                        @error('gender')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
+                                    <!-- Father Name -->
+                                    <div class="form-group col-md-4">
+                                        <label for="father_name">Father Name:</label>
+                                        <input type="text" class="form-control @error('father_name') is-invalid @enderror" id="father_name" name="father_name" placeholder="Enter Father's Name"
+                                               value="{{ old('father_name', $employeeData->father_name ?? '') }}">
+                                        @error('father_name')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
+                                    <!-- Mother Name -->
+                                    <div class="form-group col-md-4">
+                                        <label for="mother_name">Mother Name:</label>
+                                        <input type="text" class="form-control @error('mother_name') is-invalid @enderror" id="mother_name" name="mother_name" placeholder="Enter Mother's Name"
+                                               value="{{ old('mother_name', $employeeData->mother_name ?? '') }}">
+                                        @error('mother_name')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
+                                    <!-- Marital Status -->
+                                    <div class="form-group col-md-4">
+                                        <label for="marital_status">Marital Status:</label>
+                                        @php
+                                            $marital_statuses = ['single', 'married', 'divorced', 'widowed']; // Hardcoded array for marital status
+                                        @endphp
+                                        <select class="form-control @error('marital_status') is-invalid @enderror" id="marital_status" name="marital_status">
+                                            <option value="">Select Status</option>
+                                            @foreach($marital_statuses as $status)
+                                                <option value="{{ $status }}" {{ old('marital_status', $employeeData->marital_status ?? '') == $status ? 'selected' : '' }}>
+                                                    {{ ucfirst($status) }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                        @error('marital_status')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
+                                    <!-- Nationality -->
+                                    <div class="form-group col-md-4">
+                                    <label for="nationality">Nationality:</label>
+                                    <select class="form-control @error('nationality') is-invalid @enderror" id="nationality" name="nationality">
+                                        <option value="">Select Nationality</option>
+                                        @foreach ($nationalities as $nationality)
+                                            <option value="{{ $nationality->nationality_name }}" 
+                                                {{ old('nationality', $employeeData->nationality ?? '') == $nationality->nationality_name ? 'selected' : '' }}>
+                                                {{ $nationality->nationality_name }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                    @error('nationality')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+
+                                    <!-- Blood Group -->
+                                    <div class="form-group col-md-4">
+                                        <label for="blood_group">Blood Group:</label>
+                                        <select class="form-control @error('blood_group') is-invalid @enderror" id="blood_group" name="blood_group">
+                                            <option value="">Select Blood Group</option>
+                                            @foreach($bloodgroup as $group)
+                                                <option value="{{ $group->blood_group_name }}" {{ old('blood_group', $employeeData->blood_group ?? '') == $group->blood_group_name ? 'selected' : '' }}>
+                                                    {{ $group->blood_group_name }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                        @error('blood_group')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
+                                    <!-- Physical Handicapped -->
+                                    <div class="form-group col-md-4">
+                                        <label for="physical_handicapped">Physical Handicapped:</label>
+                                        @php
+                                            $handicapped_options = ['yes', 'no']; // Hardcoded array for physical handicapped
+                                        @endphp
+                                        <select class="form-control @error('physical_handicapped') is-invalid @enderror" id="physical_handicapped" name="physical_handicapped">
+                                            <option value="">Select Option</option>
+                                            @foreach($handicapped_options as $option)
+                                                <option value="{{ $option }}" {{ old('physical_handicapped', $employeeData->physical_handicapped ?? '') == $option ? 'selected' : '' }}>
+                                                    {{ ucfirst($option) }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                        @error('physical_handicapped')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
+                                </div>
+
+
+                        <div class="form-group text-center">
+                                <button type="submit" class="btn btn-dark mt-2 mx-4" id="updatepersonalBtn">Update</button>
+                            <button type="button" class="btn btn-danger mt-2" data-dismiss="modal">Cancel</button>
                         </div>
-
-                        <!-- First Name -->
-                        <div class="form-group col-md-6">
-                            <label for="first_name">First Name*</label>
-                            <input type="text" class="form-control" id="first_name" name="first_name" value="{{ isset($personal_data->first_name) ? $personal_data->first_name : '' }}" required>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <!-- Middle Name -->
-                        <div class="form-group col-md-6">
-                            <label for="middle_name">Middle Name</label>
-                            <input type="text" class="form-control" id="middle_name" name="middle_name" value="{{ isset($personal_data->middle_name) ? $personal_data->middle_name : '' }}">
-                        </div>
-
-                        <!-- Last Name -->
-                        <div class="form-group col-md-6">
-                            <label for="last_name">Last Name*</label>
-                            <input type="text" class="form-control" id="last_name" name="last_name" value="{{ isset($personal_data->last_name) ? $personal_data->last_name : '' }}" required>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <!-- Gender -->
-                        <div class="form-group col-md-6">
-                            <label for="gender">Gender*</label>
-                            <select class="form-control" id="gender" name="gender" required>
-                                <option value="male" {{ isset($personal_data->gender) && $personal_data->gender == 'male' ? 'selected' : '' }}>Male</option>
-                                <option value="female" {{ isset($personal_data->gender) && $personal_data->gender == 'female' ? 'selected' : '' }}>Female</option>
-                                <option value="other" {{ isset($personal_data->gender) && $personal_data->gender == 'other' ? 'selected' : '' }}>Other</option>
-                            </select>
-                        </div>
-
-                        <!-- Father's Name -->
-                        <div class="form-group col-md-6">
-                            <label for="father_name">Father's Name*</label>
-                            <input type="text" class="form-control" id="father_name" name="father_name" value="{{ isset($personal_data->father_name) ? $personal_data->father_name : '' }}" required>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <!-- Mother's Name -->
-                        <div class="form-group col-md-6">
-                            <label for="mother_name">Mother's Name*</label>
-                            <input type="text" class="form-control" id="mother_name" name="mother_name" value="{{ isset($personal_data->mother_name) ? $personal_data->mother_name : '' }}" required>
-                        </div>
-
-                        <!-- Date of Birth -->
-                        <div class="form-group col-md-6">
-                            <label for="date_of_birth">Date of Birth*</label>
-                            <input type="date" class="form-control" id="date_of_birth" name="date_of_birth" value="{{ isset($personal_data->date_of_birth) ? $personal_data->date_of_birth : '' }}" required>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <!-- Place of Birth -->
-                        <div class="form-group col-md-6">
-                            <label for="place_of_birth">Place of Birth</label>
-                            <input type="text" class="form-control" id="place_of_birth" name="place_of_birth" value="{{ isset($personal_data->place_of_birth) ? $personal_data->place_of_birth : '' }}">
-                        </div>
-
-                        <!-- Nationality -->
-                        <div class="form-group col-md-6">
-                            <label for="nationality">Nationality*</label>
-                            <input type="text" class="form-control" id="nationality" name="nationality" value="{{ isset($personal_data->nationality) ? $personal_data->nationality : '' }}" required>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <!-- Blood Group -->
-                        <div class="form-group col-md-6">
-                            <label for="blood_group">Blood Group</label>
-                            <input type="text" class="form-control" id="blood_group" name="blood_group" value="{{ isset($personal_data->blood_group) ? $personal_data->blood_group : '' }}">
-                        </div>
-
-                        <!-- Marital Status -->
-                        <div class="form-group col-md-6">
-                            <label for="marital_status">Marital Status*</label>
-                            <select class="form-control" id="marital_status" name="marital_status" required>
-                                <option value="single" {{ isset($personal_data->marital_status) && $personal_data->marital_status == 'single' ? 'selected' : '' }}>Single</option>
-                                <option value="married" {{ isset($personal_data->marital_status) && $personal_data->marital_status == 'married' ? 'selected' : '' }}>Married</option>
-                                <option value="divorced" {{ isset($personal_data->marital_status) && $personal_data->marital_status == 'divorced' ? 'selected' : '' }}>Divorced</option>
-                                <option value="widowed" {{ isset($personal_data->marital_status) && $personal_data->marital_status == 'widowed' ? 'selected' : '' }}>Widowed</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <!-- Buttons Container -->
-                    <div class="d-flex justify-content-end mt-3">
-                        <button type="button" class="btn btn-secondary mr-2" data-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-primary">Submit</button>
-                    </div>
-                </form>
+                    </form>
+                </div>
             </div>
         </div>
     </div>
-</div>
 
 
 
@@ -684,54 +781,56 @@
                 </button>
             </div>
             <div class="modal-body">
-        <form action="{{ url('/store-contact-info') }}" method="post" id="contactForm" novalidate>
-            @csrf
-            <input type="hidden" name="per_id" value="{{ session('personal_data') ? session('personal_data.emp_per_id') : '' }}">
+                <form action="" method="post" id="contactForm" novalidate>
+                    @csrf
+                    <input type="hidden" name="emp_personal_details_id" value="{{ isset($personal_data['emp_per_id']) ? $personal_data['emp_per_id'] : '' }}">
 
-            <div class="row">
-        
+                    <div class="row">
+                        <div class="form-group col-md-6">
+                            <label class="required" for="mobile_number">Mobile Number:</label>
+                            <input type="text" class="form-control @error('mobile_number') is-invalid @enderror" id="mobile_number" name="mobile_number" placeholder="Enter Mobile Number" minlength="10" maxlength="10" pattern="[0-9]{10}" required value="{{ old('mobile_number', $contact_info->mobile_number ?? '') }}" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                            <div class="invalid-feedback">Please provide a valid 10-digit mobile number.</div>
+                        </div>
 
-            <div class="form-group col-md-6">
-                <label class="required" for="mobile_number">Mobile Number:</label>
-                <input type="text" class="form-control @error('mobile_number') is-invalid @enderror" id="mobile_number" name="mobile_number" placeholder="Enter Mobile Number" minlength="10" maxlength="10" pattern="[0-9]{10}" required value="{{ old('mobile_number', $contact_info->mobile_number ?? '') }}"require>
-                <div class="invalid-feedback">Please provide a valid 10-digit mobile number.</div>
-            </div>
+                        <div class="form-group col-md-6">
+                            <label for="alternate_mobile_number">Alternate Mobile Number:</label>
+                            <input type="text" class="form-control @error('alternate_mobile_number') is-invalid @enderror" id="alternate_mobile_number" name="alternate_mobile_number" minlength="10" maxlength="10" pattern="[0-9]{10}" placeholder="Enter Alternate Mobile Number" value="{{ old('alternate_mobile_number', $contact_info->alternate_mobile_number ?? '') }}" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                            <div class="invalid-feedback">Please provide a valid 10-digit alternate mobile number.</div>
+                        </div>
 
-            <div class="form-group col-md-6">
-                <label for="alternate_mobile_number">Alternate Mobile Number:</label>
-                <input type="text" class="form-control @error('alternate_mobile_number') is-invalid @enderror" id="alternate_mobile_number" name="alternate_mobile_number" minlength="10" maxlength="10" pattern="[0-9]{10}" placeholder="Enter Alternate Mobile Number" value="{{ old('alternate_mobile_number', $contact_info->alternate_mobile_number ?? '') }}"require>
-                <div class="invalid-feedback">Please provide a valid 10-digit alternate mobile number.</div>
-            </div>
+                        <div class="form-group col-md-6">
+                            <label class="required" for="official_email">Official Email ID:</label>
+                            <input type="email" class="form-control @error('official_email') is-invalid @enderror" id="official_email" name="official_email" placeholder="Enter Official Email ID" required value="{{ old('official_email', $contact_info->official_email ?? '') }}">
+                            <div class="invalid-feedback">Please provide a valid official email address.</div>
+                        </div>
 
-            <div class="form-group col-md-6">
-                <label class="required" for="official_email">Official Email ID:</label>
-                <input type="email" class="form-control @error('official_email') is-invalid @enderror" id="official_email" name="official_email" placeholder="Enter Official Email ID" required value="{{ old('official_email', $contact_info->official_email ?? '') }}"require>
-                <div class="invalid-feedback">Please provide a valid official email address.</div>
-            </div>
+                        <div class="form-group col-md-6">
+                            <label class="required" for="personal_email">Personal Email ID:</label>
+                            <input type="email" class="form-control @error('personal_email') is-invalid @enderror" id="personal_email" name="personal_email" placeholder="Enter Personal Email ID" required value="{{ old('personal_email', $contact_info->personal_email ?? '') }}">
+                            <div class="invalid-feedback">Please provide a valid personal email address.</div>
+                        </div>
 
-            <div class="form-group col-md-6">
-                <label class="required" for="personal_email">Personal Email ID:</label>
-                <input type="email" class="form-control @error('personal_email') is-invalid @enderror" id="personal_email" name="personal_email" placeholder="Enter Personal Email ID" required value="{{ old('personal_email', $contact_info->personal_email ?? '') }}"require>
-                <div class="invalid-feedback">Please provide a valid personal email address.</div>
-            </div>
+                        <div class="form-group col-md-6">
+                            <label for="work_phone_number">Work Phone Number:</label>
+                            <input type="tel" class="form-control @error('work_phone_number') is-invalid @enderror" id="work_phone_number" name="work_phone_number" minlength="10" maxlength="10" pattern="[0-9]{10}" placeholder="Enter Work Phone Number" required value="{{ old('work_phone_number', $contact_info->work_phone_number ?? '') }}" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
 
-            <div class="form-group col-md-6">
-                <label for="work_phone_number">Work Phone Number:</label>
-                <input type="text" class="form-control @error('work_phone_number') is-invalid @enderror" id="work_phone_number" name="work_phone_number" minlength="10" maxlength="10" pattern="[0-9]{10}" placeholder="Enter Work Phone Number" value="{{ old('work_phone_number', $contact_info->work_phone_number ?? '') }}">
-                <div class="invalid-feedback">Please provide a valid 10-digit work phone number.</div>
+                            <div class="invalid-feedback">Please provide a valid 10-digit work phone number.</div>
+                        </div>
+
+                    </div>
+
+                    <!-- Button Group for Contact Details -->
+                    <div class="form-group text-center">
+                            <button type="submit" class="btn btn-dark mt-2 mx-4" id="updateContactBtn"></button>
+                        <button type="button" class="btn btn-danger mt-2" data-dismiss="modal">Cancel</button>
+                    </div>
+                </form>
             </div>
         </div>
+    </div>
+</div>
 
-        <!-- Button Group for Contact Details -->
-        <div class="form-group text-center">
-            <button type="submit" class="btn btn-dark mt-2 mx-4" id="submitContactBtn">Submit</button>
-            <button type="button" class="btn btn-danger mt-2" data-dismiss="modal">Cancel</button>
-        </div>
-    </form>
-</div>
-</div>
-</div>
-</div>
+
 <!-- Modal for Adding/Editing Address -->
 <div class="modal fade" id="editAddressModal" tabindex="-1" role="dialog" aria-labelledby="editAddressModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg" role="document">
@@ -742,55 +841,116 @@
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
-            <form id="addressForm" method="POST" action=""  novalidate>
+            <form id="addressForm" method="POST" action="" novalidate>
                 @csrf
                 <div class="modal-body">
                     <!-- Present Address -->
-                    <h5>Present Address</h5>
+                    <h5>Current Address</h5>
                     <div class="form-row">
                         <div class="form-group col-md-6">
-                            <label for="present_street">Street Address</label>
-                            <input type="text" class="form-control" id="present_street" name="present_address[street]" placeholder="Enter Street Address" required>
+                            <label for="current_country">Country</label>
+                            <select class="form-control @error('nationality') is-invalid @enderror" id="nationality" name="nationality" required>
+                                <option value="">Select Nationality</option>
+                                @foreach ($nationalities as $nationality)
+                                    <option value="{{ $nationality->nationality_name }}" 
+                                        {{ old('nationality', $employeeData->nationality ?? '') == $nationality->nationality_name ? 'selected' : '' }}>
+                                        {{ $nationality->nationality_name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            @error('nationality')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror   
                         </div>
+
                         <div class="form-group col-md-6">
-                            <label for="present_city">City</label>
-                            <input type="text" class="form-control" id="present_city" name="present_address[city]" placeholder="Enter City" required>
+                            <label for="current_state">State</label>
+                            <select class="form-control @error('current_address.state') is-invalid @enderror" id="current_state" name="current_address[state]" required>
+                                <option value="">Select State</option>
+                                @foreach ($states as $state)
+                                    <option value="{{ $state->id }}" 
+                                        {{ old('current_address.state', $employeeData->current_address['state'] ?? '') == $state->id ? 'selected' : '' }}>
+                                        {{ $state->state_name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            @error('current_address.state')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                         </div>
+
                         <div class="form-group col-md-6">
-                            <label for="present_state">State</label>
-                            <input type="text" class="form-control" id="present_state" name="present_address[state]" placeholder="Enter State" required>
+                            <label for="current_city">City</label>
+                            <select class="form-control @error('current_address.city') is-invalid @enderror" id="current_city" name="current_address[city]" required>
+                                <option value="">Select City</option>
+                                <!-- Cities will be populated based on selected state -->
+                            </select>
+                            @error('current_address.city')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                         </div>
+
                         <div class="form-group col-md-6">
-                            <label for="present_postal_code">Postal Code</label>
-                            <input type="text" class="form-control" id="present_postal_code" name="present_address[postal_code]" placeholder="Enter Postal Code" required>
+                            <label for="current_zip_code">Postal Code</label>
+                            <input type="text" class="form-control" id="current_zip_code" name="current_address[zip_code]" placeholder="Enter Postal Code" required>
                         </div>
+
+                        <div class="form-group col-md-6">
+                            <label for="current_address_line1">Street Address</label>
+                            <input type="text" class="form-control" id="current_address_line1" name="current_address[line1]" placeholder="Enter Street Address" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <!-- Checkbox to Copy Current Address to Permanent Address -->
+                        <input type="checkbox" id="copyAddress" name="copyAddress">
+                        <label for="copyAddress">Same as Current Address</label>
                     </div>
 
                     <!-- Permanent Address -->
                     <h5 class="mt-4">Permanent Address</h5>
                     <div class="form-row">
                         <div class="form-group col-md-6">
-                            <label for="permanent_street">Street Address</label>
-                            <input type="text" class="form-control" id="permanent_street" name="permanent_address[street]" placeholder="Enter Street Address" required>
+                            <label for="permanent_country">Country</label>
+                            <input type="text" class="form-control" id="permanent_country" name="permanent_address[country]" placeholder="Enter Country" required>
                         </div>
-                        <div class="form-group col-md-6">
-                            <label for="permanent_city">City</label>
-                            <input type="text" class="form-control" id="permanent_city" name="permanent_address[city]" placeholder="Enter City" required>
-                        </div>
+
                         <div class="form-group col-md-6">
                             <label for="permanent_state">State</label>
-                            <input type="text" class="form-control" id="permanent_state" name="permanent_address[state]" placeholder="Enter State" required>
+                            <select class="form-control" id="permanent_state" name="permanent_address[state]" required>
+                                <option value="">Select State</option>
+                                @foreach ($states as $state)
+                                    <option value="{{ $state->id }}">
+                                        {{ $state->state_name }}
+                                    </option>
+                                @endforeach
+                            </select>
                         </div>
+
                         <div class="form-group col-md-6">
-                            <label for="permanent_postal_code">Postal Code</label>
-                            <input type="text" class="form-control" id="permanent_postal_code" name="permanent_address[postal_code]" placeholder="Enter Postal Code" required>
+                            <label for="permanent_city">City</label>
+                            <select class="form-control" id="permanent_city" name="permanent_address[city]" required>
+                                <option value="">Select City</option>
+                                <!-- Cities will be populated based on selected permanent state -->
+                            </select>
+                        </div>
+
+                        <div class="form-group col-md-6">
+                            <label for="permanent_zip_code">Postal Code</label>
+                            <input type="text" class="form-control" id="permanent_zip_code" name="permanent_address[zip_code]" placeholder="Enter Postal Code" required>
+                        </div>
+
+                        <div class="form-group col-md-6">
+                            <label for="permanent_address_line1">Street Address</label>
+                            <input type="text" class="form-control" id="permanent_address_line1" name="permanent_address[line1]" placeholder="Enter Street Address" required>
                         </div>
                     </div>
                 </div>
+
                 <div class="form-group text-center">
-            <button type="submit" class="btn btn-dark mt-2 mx-4" id="submitContactBtn">Submit</button>
-            <button type="button" class="btn btn-danger mt-2" data-dismiss="modal">Cancel</button>
-        </div>
+                    <button type="submit" class="btn btn-dark mt-2 mx-4" id="submitContactBtn">Submit</button>
+                    <button type="button" class="btn btn-danger mt-2" data-dismiss="modal">Cancel</button>
+                </div>
             </form>
         </div>
     </div>
@@ -899,7 +1059,7 @@ function handleFormSubmit(form) {
         if (!form.checkValidity()) {
             event.preventDefault(); // Prevent form submission
             event.stopPropagation(); // Stop further event propagation
-            alert("Please fill out all required fields correctly."); // Optional: alert the user
+            // alert("Please fill out all required fields correctly."); // Optional: alert the user
         }
         form.classList.add('was-validated'); // Add validation class
     });
@@ -932,14 +1092,17 @@ function setContactData(contact = {}) {
 
     const modalTitle = document.getElementById('editContactModalLabel');
     const contactForm = document.getElementById('contactForm');
+    const submitbutton = document.getElementById('updateContactBtn');
 
     if (Object.keys(contact).length > 0) {
-        contactForm.action = `{{ url('contact') }}/${contact.con_id}`;
+        contactForm.action = `{{ url('store-contact-info') }}/${contact.con_id}`;
         modalTitle.innerText = 'Edit Contact Information';
+        submitbutton.innerText = 'Update',
         document.getElementById('con_id').value = contact.con_id;
     } else {
         contactForm.action = "{{ url('store-contact-info') }}";
         modalTitle.innerText = 'Add Contact Information';
+        submitbutton.innerText = 'Submit',
         document.getElementById('con_id').value = '';
     }
 }
@@ -958,45 +1121,70 @@ function setPersonalData(personal = {}) {
         'place_of_birth',
         'nationality',
         'blood_group',
-        'marital_status'
+        'marital_status',
+        'physical_handicapped'
+
     ];
 
     clearOrPopulateFields(personalFields, personal);
 
     const modalTitle = document.getElementById('editPersonalModalLabel');
     const personalForm = document.getElementById('personalForm');
+    
 
     if (Object.keys(personal).length > 0) {
-        personalForm.action = `{{ url('personal') }}/${personal.per_id}`;
-        document.getElementById('per_id').value = personal.per_id;
+        personalForm.action = `{{ url('store-personal-info') }}/${personal.emp_per_id}`;
+        document.getElementById('emp_per_id').value = personal.emp_per_id;
         modalTitle.innerText = 'Edit Personal Details';
-    } else {
-        personalForm.action = "{{ url('personal') }}";
-        document.getElementById('per_id').value = '';
-        modalTitle.innerText = 'Add Personal Details';
-    }
+    } 
 }
-
 // Function to set address data
-function setAddressData(addressData = {}, isEditing = false) {
-    // Set present address
-    clearOrPopulateFields([
-        'present_street',
-        'present_city',
-        'present_state',
-        'present_postal_code',
-        'permanent_street',
-        'permanent_city',
-        'permanent_state',
-        'permanent_postal_code'
-    ], {
-        ...addressData.present_address,
-        ...addressData.permanent_address
-    });
+function setAddressData(address = {}) {
+    const addressFields = {
+        current: {
+            country: 'nationality', // Assuming you want to set country with nationality
+            state: 'current_address[state]',
+            city: 'current_address[city]',
+            zip_code: 'current_address[zip_code]',
+            line1: 'current_address[line1]'
+        },
+        permanent: {
+            country: 'permanent_address[country]',
+            state: 'permanent_address[state]',
+            city: 'permanent_address[city]',
+            zip_code: 'permanent_address[zip_code]',
+            line1: 'permanent_address[line1]'
+        }
+    };
 
-    // Set modal title based on whether it's editing or adding
+    // Clear and populate current address fields
+    if (address.current) {
+        for (const [key, fieldName] of Object.entries(addressFields.current)) {
+            const field = document.querySelector(`[name="${fieldName}"]`);
+            if (field) {
+                field.value = address.current[key] || ''; // Set field value
+            }
+        }
+    }
+
+    // Clear and populate permanent address fields
+    if (address.permanent) {
+        for (const [key, fieldName] of Object.entries(addressFields.permanent)) {
+            const field = document.querySelector(`[name="${fieldName}"]`);
+            if (field) {
+                field.value = address.permanent[key] || ''; // Set field value
+            }
+        }
+    }
+
     const modalTitle = document.getElementById('editAddressModalLabel');
-    modalTitle.innerText = isEditing ? 'Edit Address Details' : 'Add Address Details';
+    const addressForm = document.getElementById('addressForm');
+
+    if (Object.keys(address).length > 0) {
+        addressForm.action = `{{ url('store-address-info') }}/${address.emp_addr_id}`; // Change to your actual route
+        document.getElementById('emp_addr_id').value = address.emp_addr_id; // Assuming you have this hidden input for address ID
+        modalTitle.innerText = 'Edit Address Details';
+    }
 }
 
 // Function to set payment data
@@ -1027,4 +1215,28 @@ function setIdentityData(identityData = {}, isEditing = false) {
     const modalTitle = document.getElementById('editIdentityModalLabel');
     modalTitle.innerText = isEditing ? 'Edit Identity Details' : 'Add Identity Details';
 }
+
+    $("#copyAddress").change(function () {
+        if ($(this).is(":checked")) {
+            // Set permanent address fields with current address values
+            $("#permanent_country").val($("#current_country").val());
+            $("#permanent_state").val($("#current_state").val()).change(); // Trigger change to load cities
+            $("#permanent_city").val($("#current_city").val()); // Set the value for permanent city
+
+            // Manually select the city if it matches the current city value
+            $("#permanent_city").val($("#current_city").val());
+            
+            $("#permanent_zip_code").val($("#current_zip_code").val());
+            $("#permanent_address_line1").val($("#current_address_line1").val());
+        } else {
+            // Clear permanent address fields if unchecked
+            $("#permanent_country").val('');
+            $("#permanent_state").val('').change();
+            $("#permanent_city").empty().append('<option value="">Select City</option>');
+            $("#permanent_zip_code").val('');
+            $("#permanent_address_line1").val('');
+        }
+    });
+
+
 </script>
