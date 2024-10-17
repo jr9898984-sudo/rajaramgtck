@@ -28,7 +28,7 @@
                                             <div class="form-group col-md-6 position-relative">
                                                 <label for="service_type_name">Service Type Name:</label>
                                                 <input type="text" class="form-control @error('service_type_name') is-invalid @enderror" id="service_type_name" name="service_type_name"
-                                                    placeholder="Company Type Name" value="{{ isset($serviceData) ? $serviceData->service_type_name : old('service_type_name') }}">
+                                                    placeholder="Service Type Name" value="{{ isset($serviceData) ? $serviceData->service_type_name : old('service_type_name') }}">
                                             </div>
 
                                             

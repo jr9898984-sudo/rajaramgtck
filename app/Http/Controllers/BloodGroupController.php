@@ -23,9 +23,8 @@ class BloodGroupController extends Controller
 
     public function store(Request $request)
     {
-        // Validate the incoming request data
         $request->validate([
-            'blood_group_name' => 'required|string|max:255|unique:blood_group,blood_group_name,' . $request->input('id '), // Ensure zone name is unique, ignoring current record if updating
+            'blood_group_name' => 'required|string|max:255|unique:blood_group,blood_group_name,' . $request->input('id') . ',id', // Ensure company type name is unique, ignoring current record if updating
         ]);
         // Check if company_type_id is provided for updating
         if ($request->input('id')) {
@@ -58,7 +57,6 @@ class BloodGroupController extends Controller
     }
     public function destroy(BloodGroup $bloodgroup)
     {
-        var_dump($bloodgroup);
         // Deactivate the zone instead of deleting
         $bloodgroup->update(['is_active' => 0]);
 

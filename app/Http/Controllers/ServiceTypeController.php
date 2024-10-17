@@ -57,11 +57,11 @@ class ServiceTypeController extends Controller
         $data['serviceData'] = $service; // Pass the active zone data to the view
         return view('admin-main-view')->with($data);
     }
-    public function destroy(ServiceType $service)
+    public function destroy(ServiceType $ServiceType)
     {
-        var_dump($service);
+        var_dump($ServiceType);
         // Deactivate the zone instead of deleting
-        $service->update(['is_active' => 0]);
+        $ServiceType->update(['is_active' => 0]);
 
         return redirect()->route('service-types.index')->with('success', 'Service Type deactivated successfully.');
     }

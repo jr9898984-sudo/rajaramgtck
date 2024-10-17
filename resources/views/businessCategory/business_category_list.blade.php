@@ -41,7 +41,7 @@
                                     role="grid" aria-describedby="user-list-page-info">
                                     <thead>
                                         <tr>
-                                        <th scope="col">S.No</th>
+                                            <th scope="col">S.No</th>
                                             <th scope="col">Business Category Name</th>
                                             <th scope="col" class="text-center">Actions</th>
                                         </tr>
@@ -57,7 +57,7 @@
                                                     <a class="btn btn-primary btn-sm"  href="{{'business-category/'.$category['business_category_id'].''}}">
                                                             <i class="ri-pencil-line"></i>Edit Business Categories
                                                         </a>
-                                                        <form action="{{ route('company-types.destroy', $category->business_category_id) }}" method="POST" style="display:inline-block;">
+                                                        <form action="{{route('business-category.destroy', $category->business_category_id )}}" method="POST" style="display:inline-block;">
                                                             @csrf
                                                             @method('DELETE')
                                                             <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure?')">Delete</button>

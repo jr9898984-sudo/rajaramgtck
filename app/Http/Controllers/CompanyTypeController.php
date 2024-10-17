@@ -61,10 +61,10 @@ class CompanyTypeController extends Controller
         $data['ComapnyTypeData'] = $companytype; // Pass the active zone data to the view
         return view('admin-main-view')->with($data);
     }
-    public function destroy(CompanyType $companytype)
+    public function destroy(CompanyType $companyType)
     {
         // Deactivate the zone instead of deleting
-        $companytype->update(['is_active' => 0]);
+        $companyType->update(['is_active' => 0]);
 
         return redirect()->route('company-types.index')->with('success', 'Company Type deactivated successfully.');
     }

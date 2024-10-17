@@ -26,9 +26,9 @@
                                     <div class="row">
                                         <div class="col-md-12">
                                             <div class="form-group col-md-6 position-relative">
-                                                <label for="company_type_name">Bussiness Category Name:</label>
+                                                <label for="category_name">Bussiness Category Name:</label>
                                                 <input type="text" class="form-control @error('category_name') is-invalid @enderror" id="category_name" name="category_name"
-                                                    placeholder="Company Type Name" value="{{ isset($businessData) ? $businessData->category_name : old('category_name') }}">
+                                                    placeholder="Bussiness Category Name" value="{{ isset($businessData) ? $businessData->category_name : old('category_name') }}">
                                             </div>
 
                                             
