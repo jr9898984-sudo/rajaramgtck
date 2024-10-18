@@ -24,16 +24,18 @@ class BankDetail extends Model
         'account_holder_name',
         'bank_account_number',
         'ifsc_code',
+        'emp_personal_details_id', // Include this field to match the request data
     ];
 
     // Validation rules for the model
-    public static function rules()
+    public static function rules($bank_id = null)
     {
         return [
-            'bank_name' => 'nullable|string|max:255',
-            'account_holder_name' => 'nullable|string|max:255',
-            'bank_account_number' => 'nullable|string|max:255|unique:bank_detail,bank_account_number',
-            'ifsc_code' => 'nullable|string|max:255',
+            'bank_name' => 'required|string|max:100',
+            'account_holder_name' => 'required|string|max:100',
+            'bank_account_number' => 'required|string|max:20|unique:bank_detail,bank_account_number' . ($bank_id ? ','.$bank_id.',bank_id' : ''),
+            'ifsc_code' => 'required|string|max:11',
+            'emp_personal_details_id' => 'required|integer',
         ];
     }
 }

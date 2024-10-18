@@ -310,10 +310,8 @@
                                             <div class="col-md-6 col-sm-12"> <!-- Payment Information Card -->
                                             <div class="card">
                                                 <div class="card-header blur-shadow p-2 shadow-showcase d-flex justify-content-between align-items-center">
-                                                    <h4 class="card-title">Payment Information</h4>
-                                                    @php
-                                                        $payment_data = session('payment_data', []);
-                                                    @endphp
+                                                    <h4 class="card-title">Bank Details</h4>
+                                                
                                                     <a href="#" class="card-link" 
                                                         data-toggle="modal" 
                                                         data-target="#editPaymentModal" 
@@ -342,7 +340,7 @@
                                                                 <blockquote class="blockquote">
                                                                     <h5>Bank Account Number</h5>
                                                                 </blockquote>
-                                                                <p>{{ $payment_data['account_number'] ?? 'N/A' }}</p>
+                                                                <p>{{ $payment_data['bank_account_number'] ?? 'N/A' }}</p>
                                                             </div>
                                                             <div class="col-sm-6">
                                                                 <blockquote class="blockquote">
@@ -351,16 +349,9 @@
                                                                 <p>{{ $payment_data['ifsc_code'] ?? 'N/A' }}</p>
                                                             </div>
                                                         </div>
-                                                        <div class="row mt-2">
-                                                            <div class="col-sm-6">
-                                                                <blockquote class="blockquote">
-                                                                    <h5>Payment Mode</h5>
-                                                                </blockquote>
-                                                                <p>{{ $payment_data['payment_mode'] ?? 'N/A' }}</p>
-                                                            </div>
-                                                        </div>
+
                                                     @else
-                                                        <p>No payment information available.</p>
+                                                        <p>No Bank information available.</p>
                                                     @endif
                                                 </div>
                                             </div>
@@ -957,18 +948,20 @@
 </div>
 
 
-<!-- Modal for Editing Payment Information -->
+<!-- Modal for Editing Bank Information -->
 <div class="modal fade" id="editPaymentModal" tabindex="-1" role="dialog" aria-labelledby="editPaymentModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="editPaymentModalLabel">Edit Payment Information</h5>
+                <h5 class="modal-title" id="editPaymentModalLabel">Edit Bank Information</h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
             <form id="paymentForm" method="POST" action="" novalidate>
                 @csrf
+                <input type="hidden" name="emp_personal_details_id" value="{{ isset($personal_data['emp_per_id']) ? $personal_data['emp_per_id'] : '' }}">
+
                 <div class="modal-body">
                     <div class="form-row">
                         <div class="form-group col-md-6">
@@ -980,29 +973,24 @@
                             <input type="text" class="form-control" id="account_holder_name" name="account_holder_name" placeholder="Enter Account Holder Name" required>
                         </div>
                         <div class="form-group col-md-6">
-                            <label for="account_number">Bank Account Number</label>
-                            <input type="text" class="form-control" id="account_number" name="account_number" placeholder="Enter Account Number" required>
+                            <label for="bank_account_number">Bank Account Number</label>
+                            <input type="text" class="form-control" id="bank_account_number" name="bank_account_number" placeholder="Enter Account Number" required>
                         </div>
                         <div class="form-group col-md-6">
                             <label for="ifsc_code">IFSC Code</label>
                             <input type="text" class="form-control" id="ifsc_code" name="ifsc_code" placeholder="Enter IFSC Code" required>
                         </div>
-                        <div class="form-group col-md-6">
-                            <label for="payment_mode">Payment Mode</label>
-                            <input type="text" class="form-control" id="payment_mode" name="payment_mode" placeholder="Enter Payment Mode" required>
-                        </div>
+                       
                     </div>
                 </div>
                 <div class="form-group text-center">
-            <button type="submit" class="btn btn-dark mt-2 mx-4" id="submitContactBtn">Submit</button>
+            <button type="submit" class="btn btn-dark mt-2 mx-4" id="submitpayemtBtn">Submit</button>
             <button type="button" class="btn btn-danger mt-2" data-dismiss="modal">Cancel</button>
         </div>
             </form>
         </div>
     </div>
-</div>
-
-<!-- Modal for Editing Identity Information -->
+</div><!-- Modal for Editing Identity Information -->
 <div class="modal fade" id="editIdentityModal" tabindex="-1" role="dialog" aria-labelledby="editIdentityModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
@@ -1017,32 +1005,37 @@
                 <div class="modal-body">
                     <div class="form-row">
                         <div class="form-group col-md-6">
-                            <label for="aadhaar_number">Aadhaar Number</label>
-                            <input type="text" class="form-control" id="aadhaar_number" name="aadhaar_number" placeholder="Enter Aadhaar Number" required>
+                            <label for="identity_type"> Identity Type</label>
+                            <select class="form-control" id="identity_type" name="identity_type" onchange="toggleDocumentUpload()" required>
+                                <option value="">Select Identity Type</option>
+                                <option value="aadhaar">Aadhaar</option>
+                                <option value="pan">PAN</option>
+                            </select>
                         </div>
-                        <div class="form-group col-md-6">
-                            <label for="pan_number">PAN Number</label>
-                            <input type="text" class="form-control" id="pan_number" name="pan_number" placeholder="Enter PAN Number" required>
+                    </div>
+                    <!-- Aadhaar Document Upload Section -->
+                    <div class="form-row" id="aadhaar_section" style="display:none;">
+                        <div class="form-group col-md-12">
+                            <label for="aadhaar_file">Upload Aadhaar Document (PDF/DOC, Max: 2MB)</label>
+                            <input type="file" class="form-control-file" id="aadhaar_file" name="aadhaar_file" accept=".pdf,.doc,.docx" onchange="validateFileSize(this, 2)">
                         </div>
-                        <div class="form-group col-md-6">
-                            <label for="passport_number">Passport Number</label>
-                            <input type="text" class="form-control" id="passport_number" name="passport_number" placeholder="Enter Passport Number" required>
-                        </div>
-                        <div class="form-group col-md-6">
-                            <label for="driving_license">Driving License</label>
-                            <input type="text" class="form-control" id="driving_license" name="driving_license" placeholder="Enter Driving License Number" required>
+                    </div>
+                    <!-- PAN Document Upload Section -->
+                    <div class="form-row" id="pan_section" style="display:none;">
+                        <div class="form-group col-md-12">
+                            <label for="pan_file">Upload PAN Document (PDF/DOC, Max: 2MB)</label>
+                            <input type="file" class="form-control-file" id="pan_file" name="pan_file" accept=".pdf,.doc,.docx" onchange="validateFileSize(this, 2)">
                         </div>
                     </div>
                 </div>
                 <div class="form-group text-center">
-            <button type="submit" class="btn btn-dark mt-2 mx-4" id="submitContactBtn">Submit</button>
-            <button type="button" class="btn btn-danger mt-2" data-dismiss="modal">Cancel</button>
-        </div>
+                    <button type="submit" class="btn btn-dark mt-2 mx-4" id="submitContactBtn">Submit</button>
+                    <button type="button" class="btn btn-danger mt-2" data-dismiss="modal">Cancel</button>
+                </div>
             </form>
         </div>
     </div>
 </div>
-
 
 <script>
 // Utility function to clear or populate form fields
@@ -1059,7 +1052,8 @@ function handleFormSubmit(form) {
         if (!form.checkValidity()) {
             event.preventDefault(); // Prevent form submission
             event.stopPropagation(); // Stop further event propagation
-            // alert("Please fill out all required fields correctly."); // Optional: alert the user
+            // Optional: alert the user
+            // alert("Please fill out all required fields correctly.");
         }
         form.classList.add('was-validated'); // Add validation class
     });
@@ -1091,18 +1085,17 @@ function setContactData(contact = {}) {
     clearOrPopulateFields(contactFields, contact);
 
     const modalTitle = document.getElementById('editContactModalLabel');
-    const contactForm = document.getElementById('contactForm');
-    const submitbutton = document.getElementById('updateContactBtn');
+    const submitButton = document.getElementById('updateContactBtn');
 
     if (Object.keys(contact).length > 0) {
         contactForm.action = `{{ url('store-contact-info') }}/${contact.con_id}`;
         modalTitle.innerText = 'Edit Contact Information';
-        submitbutton.innerText = 'Update',
+        submitButton.innerText = 'Update';
         document.getElementById('con_id').value = contact.con_id;
     } else {
         contactForm.action = "{{ url('store-contact-info') }}";
         modalTitle.innerText = 'Add Contact Information';
-        submitbutton.innerText = 'Submit',
+        submitButton.innerText = 'Submit';
         document.getElementById('con_id').value = '';
     }
 }
@@ -1123,14 +1116,12 @@ function setPersonalData(personal = {}) {
         'blood_group',
         'marital_status',
         'physical_handicapped'
-
     ];
 
     clearOrPopulateFields(personalFields, personal);
 
     const modalTitle = document.getElementById('editPersonalModalLabel');
     const personalForm = document.getElementById('personalForm');
-    
 
     if (Object.keys(personal).length > 0) {
         personalForm.action = `{{ url('store-personal-info') }}/${personal.emp_per_id}`;
@@ -1138,11 +1129,12 @@ function setPersonalData(personal = {}) {
         modalTitle.innerText = 'Edit Personal Details';
     } 
 }
+
 // Function to set address data
 function setAddressData(address = {}) {
     const addressFields = {
         current: {
-            country: 'nationality', // Assuming you want to set country with nationality
+            country: 'current_address[country]', // Assuming you want to set country with nationality
             state: 'current_address[state]',
             city: 'current_address[city]',
             zip_code: 'current_address[zip_code]',
@@ -1178,8 +1170,6 @@ function setAddressData(address = {}) {
     }
 
     const modalTitle = document.getElementById('editAddressModalLabel');
-    const addressForm = document.getElementById('addressForm');
-
     if (Object.keys(address).length > 0) {
         addressForm.action = `{{ url('store-address-info') }}/${address.emp_addr_id}`; // Change to your actual route
         document.getElementById('emp_addr_id').value = address.emp_addr_id; // Assuming you have this hidden input for address ID
@@ -1188,55 +1178,104 @@ function setAddressData(address = {}) {
 }
 
 // Function to set payment data
-function setPaymentData(paymentData = {}, isEditing = false) {
-    clearOrPopulateFields([
+function setPaymentData(paymentData = {}) {
+    const paymentFields = [
         'bank_name',
         'account_holder_name',
-        'account_number',
+        'bank_account_number',
         'ifsc_code',
-        'payment_mode'
-    ], paymentData);
+    ];
 
-    // Set modal title based on whether it's editing or adding
+    clearOrPopulateFields(paymentFields, paymentData);
+
     const modalTitle = document.getElementById('editPaymentModalLabel');
-    modalTitle.innerText = isEditing ? 'Edit Payment Details' : 'Add Payment Details';
+    const paymentForm = document.getElementById('paymentForm');
+    const submitButton = document.getElementById('submitPaymentBtn'); // Ensure the ID is correct
+
+    if (Object.keys(paymentData).length > 0) {
+        paymentForm.action = `{{ url('store-bank-info') }}/${paymentData.bank_id}`;
+        modalTitle.innerText = 'Edit Bank Information';
+        submitButton.innerText = 'Update'; // Ensure this matches your intent
+        document.getElementById('bank_id').value = paymentData.bank_id; // Assuming you have this hidden input for bank ID
+    } else {
+        paymentForm.action = "{{ url('store-bank-info') }}";
+        modalTitle.innerText = 'Add Bank Information';
+        submitButton.innerText = 'Submit';
+        document.getElementById('bank_id').value = ''; // Ensure this corresponds to the bank ID
+    }
 }
+
+
+// Copy address functionality
+$("#copyAddress").change(function () {
+    if ($(this).is(":checked")) {
+        // Set permanent address fields with current address values
+        $("#permanent_country").val($("#current_country").val());
+        $("#permanent_state").val($("#current_state").val()).change(); // Trigger change to load cities
+        $("#permanent_city").val($("#current_city").val());
+        $("#permanent_zip_code").val($("#current_zip_code").val());
+        $("#permanent_address_line1").val($("#current_address_line1").val());
+    } else {
+        // Clear permanent address fields if unchecked
+        $("#permanent_country").val('');
+        $("#permanent_state").val('').change();
+        $("#permanent_city").empty().append('<option value="">Select City</option>');
+        $("#permanent_zip_code").val('');
+        $("#permanent_address_line1").val('');
+    }
+});
+
+
+
 
 // Function to set identity data
-function setIdentityData(identityData = {}, isEditing = false) {
-    clearOrPopulateFields([
-        'aadhaar_number',
-        'pan_number',
-        'passport_number',
-        'driving_license'
-    ], identityData);
+function setIdentityData(identityData = {}) {
 
-    // Set modal title based on whether it's editing or adding
+
+
     const modalTitle = document.getElementById('editIdentityModalLabel');
-    modalTitle.innerText = isEditing ? 'Edit Identity Details' : 'Add Identity Details';
+    const identityForm = document.getElementById('identityForm');
+    const submitButton = document.getElementById('submitIdentityBtn'); // Ensure the ID is correct
+
+    // Set modal title and action based on whether identityData is provided
+    if (Object.keys(identityData).length > 0) {
+        identityForm.action = `{{ url('store-identity-info') }}/${identityData.idef_id}`; // Update action URL as needed
+        modalTitle.innerText = 'Edit Identity Details';
+        submitButton.innerText = 'Update'; // Set button text to 'Update'
+        document.getElementById('idef_id').value = identityData.idef_id; // Hidden input for identity ID
+    } else {
+        identityForm.action = "{{ url('store-identity-info') }}"; // URL for adding identity info
+        modalTitle.innerText = 'Add Identity Details';
+        submitButton.innerText = 'Submit'; // Set button text to 'Submit'
+        document.getElementById('idef_id').value = ''; // Clear hidden input
+    }
+
+    // Handle identity type if provided
+    if (identityData.identity_type) {
+        const identityTypeSelect = document.getElementById('identity_type'); // Ensure this ID matches your HTML
+        identityTypeSelect.value = identityData.identity_type; // Set selected identity type
+    }
 }
 
-    $("#copyAddress").change(function () {
-        if ($(this).is(":checked")) {
-            // Set permanent address fields with current address values
-            $("#permanent_country").val($("#current_country").val());
-            $("#permanent_state").val($("#current_state").val()).change(); // Trigger change to load cities
-            $("#permanent_city").val($("#current_city").val()); // Set the value for permanent city
 
-            // Manually select the city if it matches the current city value
-            $("#permanent_city").val($("#current_city").val());
-            
-            $("#permanent_zip_code").val($("#current_zip_code").val());
-            $("#permanent_address_line1").val($("#current_address_line1").val());
-        } else {
-            // Clear permanent address fields if unchecked
-            $("#permanent_country").val('');
-            $("#permanent_state").val('').change();
-            $("#permanent_city").empty().append('<option value="">Select City</option>');
-            $("#permanent_zip_code").val('');
-            $("#permanent_address_line1").val('');
-        }
-    });
+
+
+function toggleDocumentUpload() {
+    const identityType = document.getElementById('identity_type').value;
+    
+    // Hide all sections
+    document.getElementById('aadhaar_section').style.display = 'none';
+    document.getElementById('pan_section').style.display = 'none';
+
+    // Show the selected section
+    if (identityType === 'aadhaar') {
+        document.getElementById('aadhaar_section').style.display = 'block'; // Use 'block' to make it a block element
+    } else if (identityType === 'pan') {
+        document.getElementById('pan_section').style.display = 'block'; // Use 'block' to make it a block element
+    }
+}
+
+
 
 
 </script>
