@@ -6,11 +6,10 @@ use Illuminate\Http\Request;
 use App\Models\BranchEntity;
 use App\Models\CompanyModel;
 use App\Models\CompanyEntity;
-use App\Models\BussinessCategory;
+
 use App\Models\State;
 use App\Models\City;
-
-
+use App\Models\ServiceType;
 
 class BranchController extends Controller
 {
@@ -22,7 +21,15 @@ class BranchController extends Controller
         if (isset($_GET['company_entity_id']))
         {
             $data['brachentity'] = BranchEntity::select(['company_branch.*', 'company_entity.company_id'])->join('company_entity', 'company_entity.company_entity_id', '=', 'company_branch.company_entity_id')->where('company_branch.company_entity_id', $_GET['company_entity_id'])->get();
-            $data['entities']=CompanyEntity::select(['company_entity_id','entity_name'])->where('company_id',$data['brachentity'][0]->company_id)->get();
+            if(sizeof($data['brachentity'])>0)
+            {
+                echo 'ss';
+                $data['entities']=CompanyEntity::select(['company_entity_id','entity_name'])->where('company_id',$data['brachentity'][0]->company_id)->get();
+            }
+              
+            else{
+                
+            }
         }
         else
             $data['brachentity'] = BranchEntity::select(['company_branch.*', 'company_entity.company_id'])->join('company_entity', 'company_entity.company_entity_id', '=', 'company_branch.company_entity_id')->get();
@@ -34,7 +41,7 @@ class BranchController extends Controller
         $data['page'] = "branch.add_branch";
         $data['companies'] = CompanyModel::where('status', 1)->get();
         $data['states'] = State::select('id as state_id', 'state_name')->get();
-        $data['business_category'] = BussinessCategory::all()->where('is_active',1);
+        $data['servicetype'] = ServiceType::all()->where('is_active',1);
 
         // Initialize cities as an empty array
         return view('admin-main-view')->with($data);
@@ -90,7 +97,7 @@ class BranchController extends Controller
         $data['edit'] = 1;
         $data['states'] = State::select('id as state_id', 'state_name')->get();
       
-        $data['business_category'] = BussinessCategory::all()->where('is_active',1);
+        $data['servicetype'] =ServiceType::all()->where('is_active',1);
 
         $data['companies'] = CompanyModel::where('status', 1)->get();
 
@@ -123,6 +130,7 @@ class BranchController extends Controller
         $data['states'] = State::select('id as state_id', 'state_name')->get(); // Fetching the states
         $data['cities'] = City::select('id as city_id', 'city_name')->get();
         $data['page'] = "branch.edit_branch";
+       
         return view('admin-main-view')->with($data);
     }
     public function getCities($state_id)

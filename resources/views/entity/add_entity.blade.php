@@ -103,14 +103,7 @@
                                     </div>
 
                                     <!-- Number of Branch Offices -->
-                                    <div class="form-group col-md-4">
-                                        <label class="required" for="number_of_branch_offices">Number of Branch
-                                            Offices:</label>
-                                        <input type="number" class="form-control  @error('number_of_branch_offices') is-invalid @enderror" id="number_of_branch_offices"
-                                            name="number_of_branch_offices" placeholder="Number of Branch Offices"
-
-                                            value="{{ isset($companyData) ? $companyData->number_of_branch_offices : old('number_of_branch_offices')}}">
-                                    </div>
+                                   
 
                                     <!-- GST Number -->
                                     <div class="form-group col-md-4">

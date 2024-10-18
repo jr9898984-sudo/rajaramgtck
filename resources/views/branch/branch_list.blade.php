@@ -29,7 +29,7 @@
                                                 <select class="form-control @error('company_id') is-invalid @enderror" id="company_id" name="company_id" required>
                                                 <option value="">Company List</option>
                                                     @foreach ($companies as $company)
-                                                        <option value="{{ $company->company_id }}"  @if(isset($_GET['company_entity_id']) && $brachentity[0]->company_id == $company->company_id)  {{'selected'}} @endif >
+                                                        <option value="{{ $company->company_id }}"  @if(isset($_GET['company_entity_id']) && sizeof($brachentity)>0 && $brachentity[0]->company_id == $company->company_id)  {{'selected'}} @endif >
                                                             {{ $company->company_name }}</option>
                                                     @endforeach
 
@@ -72,7 +72,7 @@
                                                 <tr>
                                                     <th scope="col">S.No</th>
                                                     <th scope="col">Branch Name</th>
-                                                    <th scope="col">registered Address</th>
+                                                    <th scope="col">Branch Address</th>
 
                                                     <th scope="col">View</th>
 
@@ -84,7 +84,7 @@
                                                 <tr>
                                                     <td>{{$i++ }}</td>
                                                     <td>{{$branch['branch_name'] }}</td>
-                                                    <td>{{$branch['registered_office_address']}}</td>
+                                                    <td>{{$branch['branch_address']}}</td>
 
                                                     <td>
                                                         <div class="d-flex justify-content-around">

@@ -39,8 +39,10 @@ class Entity_controller extends Controller
         $data['edit'] = 1;
         $data['states'] = State::select('id as state_id', 'state_name')->get();
         $data['companies'] = CompanyModel::where('status', 1)->get();
+        $data['companies_types'] = CompanyType::all()->where ('is_active',1);
         $data['companyData'] = CompanyEntity::find($id);
         return view('admin-main-view')->with($data);
+        
     }
 
 
@@ -59,7 +61,7 @@ class Entity_controller extends Controller
            
             'branch_state' =>  'required|exists:states,id',
             'number_of_states' => 'required|integer',
-            'number_of_branch_offices' => 'required|integer',
+           
             'gst_number' => 'required|regex:/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/',
             'pf_code_number' => 'required |nullable|regex:/^[A-Z]{2}[A-Z]{3}[0-9]{7}[A-Z0-9]{0,3}$/',
             'pan' => 'required|nullable|regex:/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/',
@@ -111,6 +113,12 @@ class Entity_controller extends Controller
         $entity->nature_of_work = $request->nature_of_work;
         $entity->director_name = $request->director_name;
         $entity->save();
+     
+      
+
+
+
+
 
         // Flash success message
         return redirect('/company-entity')->with('message', 'Company Entity successfully created');

@@ -20,7 +20,19 @@ use Illuminate\Http\Request;
 class EmployeeController extends Controller
 
 {
-        
+
+    public function index()
+    {
+
+        $data['page'] = "employees.employee_list";
+        $data['employee'] = Employee::all()->where('status', 1);
+        return view('admin-main-view')->with($data);
+    }
+
+
+
+
+
     public function showEmpinfo()
     {
         // Define the page to be rendered
