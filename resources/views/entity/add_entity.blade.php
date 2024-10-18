@@ -179,7 +179,7 @@
                                      <select class="form-control @error('entity_type') is-invalid @enderror" id="entity_type" name="entity_type">
                                       <option value="">Select entity type</option>
                                        @foreach ($companies_types as $companyType)
-                                    <option >
+                                    <option value="{{ isset($companyType) ? $companyType->entity_type : old('entity_type')}}" >
                                      {{ $companyType->company_type_name }}
                                        </option>
                                 @endforeach

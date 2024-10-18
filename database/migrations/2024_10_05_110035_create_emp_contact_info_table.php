@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('emp_contact_info', function (Blueprint $table) {
             $table->bigIncrements('con_id'); // Primary key as con_id
-            $table->unsignedInteger('emp_personal_details_id')->after('contact_id'); // Add the new column
+            // $table->unsignedInteger('emp_personal_details_id')->after('contact_id'); // Add the new column
  
             $table->string('mobile_number')->nullable(); // Mobile Number
             $table->string('alternate_mobile_number')->nullable(); // Alternate Mobile Number
