@@ -183,13 +183,13 @@ Route::get('/job-info', [EmployeeController::class, 'job'])->name('job-info');
 Route::get('/bank-info', [EmployeeController::class, 'bank'])->name('bank-info');
 
 
-Route::post('/store-personal-info', [EmployeeController::class, 'storePersonalInfo'])->name('storePersonalInfo');
+Route::post('/store-personal-info/{emp_per_id?}', [EmployeeController::class, 'storePersonalInfo'])->name('storePersonalInfo');
 // Contact Details
-Route::post('/store-contact-info', [EmployeeController::class, 'storeContactInfo'])->name('storeContactInfo');
+Route::post('/store-contact-info/{con_id?}', [EmployeeController::class, 'storeContactInfo'])->name('storeContactInfo');
 // Route::post('/contact-info/store', [EmpContactInfoController::class, 'store'])->name('storeContactInfo');
 
 // Address Details
-Route::post('/store-address', [EmployeeController::class, 'storeAddress'])->name('storeAddress');
+Route::post('/store-address/{address_id?}', [EmployeeController::class, 'storeAddress'])->name('storeAddress');
 
 // Identification Information
 Route::post('/store-identity-info', [EmployeeController::class, 'storeIdentityInfo'])->name('storeIdentityInfo');

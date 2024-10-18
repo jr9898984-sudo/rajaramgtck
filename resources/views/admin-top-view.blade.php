@@ -11,7 +11,7 @@
     </div>
 
     <div class="btn-group" data-scroll="1">
-        <div class="data-scrollbar" data-scroll="1">
+        <div class="data-scrollbar" data-scroll="1" data-scroll="true" tabindex= "-1" style = "overflow: hidden; outline:none;">
             <div class="new-create select-dropdown input-prepend input-append">
                 <div class="btn-group">
                     <div class="search-query selet-caption">
