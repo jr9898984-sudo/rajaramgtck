@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Http\Controllers;
+use App\Models\CompanyType;
 
 use App\Models\BranchEntity;
 use App\Models\CompanyEntity; // Import the model
@@ -28,6 +29,7 @@ class Entity_controller extends Controller
     {
         $data['page'] = "entity.add_entity";
         $data['companies'] = CompanyModel::all()->where('status', 1);
+        $data['companies_types'] = CompanyType::all()->where ('is_active',1);
         $data['states'] = State::select('id as state_id', 'state_name')->get();
         return view('admin-main-view')->with($data);
     }
@@ -54,9 +56,7 @@ class Entity_controller extends Controller
             'company_id' => 'required',
             'entity_name' => 'required',
             'registered_office_address' => 'required', 
-            'branch_address' => 'required',
-            'branch_code' => 'required',
-            'branch_name' => 'required',
+           
             'branch_state' =>  'required|exists:states,id',
             'number_of_states' => 'required|integer',
             'number_of_branch_offices' => 'required|integer',
@@ -69,7 +69,7 @@ class Entity_controller extends Controller
             'commencement_date' => 'required|date',
             'agreement_date' => 'required|date',
             'entity_type' => 'required',
-            'entity_category' => 'required',
+         
             'number_of_employees' => 'required|integer',
             'number_of_contractors' => 'required|integer',
             'number_of_contract_employees' => 'required|integer',
@@ -113,7 +113,7 @@ class Entity_controller extends Controller
         $entity->save();
 
         // Flash success message
-        return redirect('/company')->with('message', 'Company Entity successfully created');
+        return redirect('/company-entity')->with('message', 'Company Entity successfully created');
     }
     
     public function getCompanyEntities($company_id)

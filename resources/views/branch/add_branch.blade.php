@@ -56,16 +56,7 @@
                                         </select>
                                     </div>
 
-                                    <!-- Registered Office Address -->
-                                    <div class="form-group col-md-4">
-                                        <label class="" for="registered_office_address">Registered Office
-                                            Address:</label>
-                                        <input type="text"
-                                            class="form-control @error('registered_office_address') is-invalid @enderror"
-                                            id="registered_office_address" name="registered_office_address"
-                                            placeholder="Registered Office Address"
-                                            value="{{ isset($branchData) ? $branchData->registered_office_address : old('registered_office_address')}}">
-                                    </div>
+                                   
 
                                     <!-- Branch Name -->
                                     <div class="form-group col-md-4">
@@ -85,7 +76,14 @@
                                             value="{{ isset($branchData) ? $branchData->branch_code : old('branch_code')}}">
                                     </div>
 
-
+                                    <div class="form-group col-md-4">
+                                        <label class="" for="location_code">Location Code:</label>
+                                        <input type="text"
+                                            class="form-control @error('location_code') is-invalid @enderror"
+                                            id="location_code" name="location_code"
+                                            value="{{ isset($branchData) ? $branchData->location_code : old('location_code')}}"
+                                            placeholder="Location Code">
+                                    </div>
 
 
                                     <!-- Branch State -->
@@ -123,78 +121,18 @@
                                             value="{{ isset($branchData) ? $branchData->branch_address : old('branch_address')}}">
                                     </div>
 
-                                    <!-- Number of States -->
+                                   
                                     <div class="form-group col-md-4">
-                                        <label class="" for="number_of_states">Number of States:</label>
-                                        <input type="number"
-                                            class="form-control @error('number_of_states') is-invalid @enderror"
-                                            id="number_of_states" name="number_of_states" placeholder="Number of States"
-                                            value="{{ isset($branchData) ? $branchData->number_of_states : old('number_of_states')}}">
-                                    </div>
-
-                                    <!-- Number of Branch Offices -->
-                                    <div class="form-group col-md-4">
-                                        <label class="" for="number_of_branch_offices">Number of Branch
-                                            Offices:</label>
-                                        <input type="number"
-                                            class="form-control @error('number_of_branch_offices') is-invalid @enderror"
-                                            id="number_of_branch_offices" name="number_of_branch_offices"
-                                            value="{{ isset($branchData) ? $branchData->number_of_branch_offices : old('number_of_branch_offices')}}"
-                                            placeholder="Number of Branch Offices">
-                                    </div>
-
-                                    <!-- GST Number -->
-                                    <div class="form-group col-md-4">
-                                        <label class="" for="gst_number">GST Number:</label>
-                                        <input type="text"
-                                            class="form-control @error('gst_number') is-invalid @enderror"
-                                            id="gst_number" name="gst_number" placeholder="GST Number"
-                                            value="{{isset($branchData) ? $branchData->gst_number : old('gst_number')}}">
-                                        <div id="gstError" class="text-dark" style="display: none;">Invalid GST Number
-                                            format. The correct format is: 22AAAAA0000A1Z1</div>
-                                    </div>
-
-                                    <!-- PF Code Number -->
-                                    <div class="form-group col-md-4">
-                                        <label class="" for="pf_code_number">PF Code Number:</label>
-                                        <input type="text"
-                                            class="form-control @error('pf_code_number') is-invalid @enderror"
-                                            id="pf_code_number" name="pf_code_number" placeholder="PF Code Number"
-                                            value="{{isset($branchData) ? $branchData->pf_code_number : old('pf_code_number')}}">
-                                        <div id="pfCodeError" class="text-dark" style="display: none;">Invalid PF Code
-                                            format. It should be in the format: AAABC1234567X1 or similar</div>
-                                    </div>
-
-                                    <!-- PAN -->
-                                    <div class="form-group col-md-4">
-                                        <label class="" for="pan">PAN:</label>
-                                        <input type="text" class="form-control @error('pan') is-invalid @enderror"
-                                            id="pan" name="pan" placeholder="PAN" maxlength="10"
-                                            value="{{ isset($branchData) ? $branchData->pan : old('pan')}}">
-                                        <div id="panError" class="text-dark" style="display: none;">Invalid PAN format.
-                                            It should be in the format: ABCDE1234F</div>
-                                    </div>
-
-                                    <!-- LIN -->
-                                    <div class="form-group col-md-4">
-                                        <label class="" for="lin_number">LIN #:</label>
-                                        <input type="text"
-                                            class="form-control @error('lin_number') is-invalid @enderror"
-                                            id="lin_number" name="lin_number" placeholder="LIN"
-                                            value="{{ isset($branchData) ? $branchData->lin_number : old('lin_number')}}">
-                                        <div id="linError" class="text-dark" style="display: none;">Invalid LIN format.
-                                            It should be in the format: L1234567</div>
-                                    </div>
-
-                                    <!-- TAN -->
-                                    <div class="form-group col-md-4">
-                                        <label class="" for="tan">TAN:</label>
-                                        <input type="text" class="form-control @error('tan') is-invalid @enderror"
-                                            id="tan" name="tan" placeholder="TAN"
-                                            value="{{ isset($branchData) ? $branchData->tan : old('tan')}}">
-                                        <div id="tanError" class="text-dark" style="display: none;">Invalid TAN format.
-                                            It should be in the format: ABCD12345E</div>
-                                    </div>
+                                      <label class="required" for="entity_category">Entity Category:</label>
+                                     <select class="form-control @error('entity_category') is-invalid @enderror" id="entity_category" name="entity_category">
+                                      <option value="">Select entity category</option>
+                                       @foreach ($business_category as $category_name)
+                                    <option >
+                                     {{ $category_name->category_name }}
+                                       </option>
+                                @endforeach
+                                </select>
+                                </div>
 
                                     <!-- Incorporation Date -->
                                     <div class="form-group col-md-4">
@@ -244,15 +182,7 @@
                                             placeholder="Number of Contract Employees">
                                     </div>
 
-                                    <!-- Location Code -->
-                                    <div class="form-group col-md-4">
-                                        <label class="" for="location_code">Location Code:</label>
-                                        <input type="text"
-                                            class="form-control @error('location_code') is-invalid @enderror"
-                                            id="location_code" name="location_code"
-                                            value="{{ isset($branchData) ? $branchData->location_code : old('location_code')}}"
-                                            placeholder="Location Code">
-                                    </div>
+                                   
                                 </div>
 
                                 <!-- Submit Button -->

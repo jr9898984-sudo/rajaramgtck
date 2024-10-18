@@ -14,6 +14,7 @@ class CompanyType extends Model
     // Specify the custom primary key
     protected $primaryKey = 'company_type_id';
 
+
     // Define the fillable fields
     protected $fillable = [
         'company_type_name',

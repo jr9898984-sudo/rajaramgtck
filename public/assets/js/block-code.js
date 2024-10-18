@@ -28,7 +28,7 @@ $(document).ready(function () {
         });
     });
 
-    if ($("#company_entity_id") != undefined) {
+    if ($("#company_entity_id").length != 0) {
         $("#company_id").change(function () {
             var companyId = $(this).val();
             $("#company_entity_id")

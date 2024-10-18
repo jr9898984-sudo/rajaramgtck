@@ -48,21 +48,26 @@
                                             value="{{ isset($companyData) ? $companyData->entity_name : old('entity_name')}}">
                                     </div>
 
+                                     <!-- Director Name -->
+                                     <div class="form-group col-md-4">
+                                        <label for="director_name">Director Name:</label>
+                                        <input type="text" class="form-control  @error('director_name') is-invalid @enderror" id="director_name" name="director_name"
+                                            placeholder="Director Name"
+                                            value="{{ isset($companyData) ? $companyData->director_name : old('director_name')}}">
+                                    </div>
                                     <!-- Registered Office Address -->
                                     <div class="form-group col-md-4">
-                                        <label class="required" for="registered_office_address">Registered Office Address:</label>
+                                        <label class="required" for="registered_office_address">Entity Registered  Address:</label>
                                         <input type="text" class="form-control  @error('registered_office_address') is-invalid @enderror" id="registered_office_address"
                                             name="registered_office_address" placeholder="registered Office Address"
 
                                             value="{{ isset($companyData) ? $companyData->registered_office_address :old('registered_office_address')}}">
                                     </div>
 
-                                    
-
-
-
+                                   
+                                    <!-- Branch State -->
                                     <div class="form-group col-md-4">
-                                     <label class="required" for="branch_state">State:</label>
+                                     <label class="required" for="branch_state"> State:</label>
                                      <select class="form-control @error('branch_state') is-invalid @enderror" id="branch_state" name="branch_state">
                                       <option value="">Select State</option>
                                            @foreach ($states as $state)
@@ -73,7 +78,20 @@
                                      </select>
                                   </div>
 
-                                   
+                                   <div class="form-group col-md-4">
+                                <label class="required" for="branch_city"> City:</label>
+                        <select class="form-control @error('branch_city') is-invalid @enderror" id="branch_city" name="branch_city" required>
+                            <option value="">Select City</option>
+                            @if(isset($cities))
+                           @foreach ($cities as $city)
+                              <option value="{{ $city->city_id }}" {{ old('branch_city') == $city->city_id ? 'selected' : '' }}>
+                            {{ $city->city_name }}
+                         </option>
+                         @endforeach
+                         @endif
+                            </select>
+                                    </div>
+
 
 
                                     <!-- Number of States -->
@@ -85,7 +103,14 @@
                                     </div>
 
                                     <!-- Number of Branch Offices -->
-                                    
+                                    <div class="form-group col-md-4">
+                                        <label class="required" for="number_of_branch_offices">Number of Branch
+                                            Offices:</label>
+                                        <input type="number" class="form-control  @error('number_of_branch_offices') is-invalid @enderror" id="number_of_branch_offices"
+                                            name="number_of_branch_offices" placeholder="Number of Branch Offices"
+
+                                            value="{{ isset($companyData) ? $companyData->number_of_branch_offices : old('number_of_branch_offices')}}">
+                                    </div>
 
                                     <!-- GST Number -->
                                     <div class="form-group col-md-4">
@@ -155,22 +180,35 @@
                                             name="agreement_date"
                                             value="{{ isset($companyData) ? $companyData->entity_name : old('agreement_date')}}">
                                     </div>
-
-                                    <!-- Type -->
+                     
                                     <div class="form-group col-md-4">
-                                        <label for="entity_type">Type:</label>
+                                      <label class="required" for="entity_type">Entity Type:</label>
+                                     <select class="form-control @error('entity_type') is-invalid @enderror" id="entity_type" name="entity_type">
+                                      <option value="">Select entity type</option>
+                                       @foreach ($companies_types as $companyType)
+                                    <option >
+                                     {{ $companyType->company_type_name }}
+                                       </option>
+                                @endforeach
+                                </select>
+                                </div>
+
+
+
+
+
+
+                                    <!-- 
+                                    
+                                    <div class="form-group col-md-4">
+                                        <label for="entity_type"> Entity Type:</label>
                                         <input type="text" class="form-control  @error('entity_type') is-invalid @enderror" id="entity_type" name="entity_type"
                                             placeholder="Entity Type"
                                             value="{{ isset($companyData) ? $companyData->entity_type : old('entity_type')}}">
-                                    </div>
+                                    </div> -->
 
                                     <!-- Category -->
-                                    <div class="form-group col-md-4">
-                                        <label for="entity_category">Entity Category:</label>
-                                        <input type="text" class="form-control  @error('entity_category') is-invalid @enderror" id="entity_category"
-                                            name="entity_category" placeholder="Category"
-                                            value="{{ isset($companyData) ? $companyData->	entity_category :old('entity_category')}}">
-                                    </div>
+                                  
 
                                     <!-- No. of Employees -->
                                     <div class="form-group col-md-4">
@@ -206,12 +244,7 @@
                                     </div>
 
                                     <!-- Director Name -->
-                                    <div class="form-group col-md-4">
-                                        <label for="director_name">Director Name:</label>
-                                        <input type="text" class="form-control  @error('director_name') is-invalid @enderror" id="director_name" name="director_name"
-                                            placeholder="Director Name"
-                                            value="{{ isset($companyData) ? $companyData->director_name : old('director_name')}}">
-                                    </div>
+                                   
                                 </div>
 
                                 <!-- Submit Button -->
