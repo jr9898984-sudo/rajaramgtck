@@ -208,8 +208,7 @@ Route::resource('states', StateController::class);
 Route::resource('cities', CityController::class);
 Route::resource('zones', ZoneController::class);
 Route::get('/get-cities/{state_id}', [BranchController::class, 'getCities']);
-// Route::get('/employeelist', [EmployeeController::class, 'employeelist']);
-// Route::get('/company-types', [CompanyTypeController::class, 'index']);
+
 Route::resource('company-types', CompanyTypeController::class);
 Route::resource('service-types', ServiceTypeController::class);
 Route::resource('business-category', BusinessCategoryController::class);

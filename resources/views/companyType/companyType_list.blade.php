@@ -57,7 +57,7 @@
                                                     <a class="btn btn-primary btn-sm"  href="{{'company-types/'.$type['company_type_id'].''}}">
                                                             <i class="ri-pencil-line"></i>Edit Company Type
                                                         </a>
-                                                        <form action= method="POST" style="display:inline-block;">
+                                                        <form action="{{ route('company-types.destroy', $type->company_type_id) }}" method="POST" style="display:inline-block;">
                                                             @csrf
                                                             @method('DELETE')
                                                             <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure?')">Delete</button>

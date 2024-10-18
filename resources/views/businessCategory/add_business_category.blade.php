@@ -22,13 +22,13 @@
                             <div class="new-user-info">
                                 <form action="{{ '/business-category' }}" method="post">
                                     @csrf
-                                    <input type="hidden" name="id" value="{{ isset($ComapnyTypeData) ? $ComapnyTypeData->company_type_id : '0' }}">
+                                    <input type="hidden" name="business_category_id" value="{{ isset($businessData) ? $businessData->business_category_id : '0' }}">
                                     <div class="row">
                                         <div class="col-md-12">
                                             <div class="form-group col-md-6 position-relative">
-                                                <label for="company_type_name">Bussiness Category Name:</label>
-                                                <input type="text" class="form-control @error('company_type_name') is-invalid @enderror" id="company_type_name" name="company_type_name"
-                                                    placeholder="Company Type Name" value="{{ isset($ComapnyTypeData) ? $ComapnyTypeData->company_type_name : old('company_type_name') }}">
+                                                <label for="category_name">Bussiness Category Name:</label>
+                                                <input type="text" class="form-control @error('category_name') is-invalid @enderror" id="category_name" name="category_name"
+                                                    placeholder="Bussiness Category Name" value="{{ isset($businessData) ? $businessData->category_name : old('category_name') }}">
                                             </div>
 
                                             

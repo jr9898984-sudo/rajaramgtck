@@ -23,7 +23,7 @@ class CompanyType extends Model
 
     // Optionally, disable auto-incrementing if needed
     public $incrementing = true;
-
+    public $timestamps = false;
     // Specify the type of the primary key if it's not an integer
     protected $keyType = 'int';
 

@@ -22,13 +22,13 @@
                             <div class="new-user-info">
                                 <form action="{{ '/bloodgroup' }}" method="post">
                                     @csrf
-                                    <input type="hidden" name="id" value="{{ isset($bloodgroupData) ? $bloodgroupData->company_type_id : '0' }}">
+                                    <input type="hidden" name="id" value="{{ isset($bloodgroupData) ? $bloodgroupData->id : '0' }}">
                                     <div class="row">
                                         <div class="col-md-12">
                                             <div class="form-group col-md-6 position-relative">
-                                                <label for="company_type_name">Blood Group Name:</label>
-                                                <input type="text" class="form-control @error('company_type_name') is-invalid @enderror" id="company_type_name" name="company_type_name"
-                                                    placeholder="Company Type Name" value="{{ isset($ComapnyTypeData) ? $ComapnyTypeData->company_type_name : old('company_type_name') }}">
+                                                <label for="blood_group_name">Blood Group Name:</label>
+                                                <input type="text" class="form-control @error('blood_group_name') is-invalid @enderror" id="blood_group_name" name="blood_group_name"
+                                                    placeholder="Blood Group Name" value="{{ isset($bloodgroupData) ? $bloodgroupData->blood_group_name : old('blood_group_name') }}">
                                             </div>
 
                                             

@@ -22,13 +22,13 @@
                             <div class="new-user-info">
                                 <form action="{{ '/service-types' }}" method="post">
                                     @csrf
-                                    <input type="hidden" name="id" value="{{ isset($ComapnyTypeData) ? $ComapnyTypeData->company_type_id : '0' }}">
+                                    <input type="hidden" name="service_type_id" value="{{ isset($serviceData) ? $serviceData->service_type_id : '0' }}">
                                     <div class="row">
                                         <div class="col-md-12">
                                             <div class="form-group col-md-6 position-relative">
-                                                <label for="company_type_name">Service Type Name:</label>
-                                                <input type="text" class="form-control @error('company_type_name') is-invalid @enderror" id="company_type_name" name="company_type_name"
-                                                    placeholder="Company Type Name" value="{{ isset($ComapnyTypeData) ? $ComapnyTypeData->company_type_name : old('company_type_name') }}">
+                                                <label for="service_type_name">Service Type Name:</label>
+                                                <input type="text" class="form-control @error('service_type_name') is-invalid @enderror" id="service_type_name" name="service_type_name"
+                                                    placeholder="Service Type Name" value="{{ isset($serviceData) ? $serviceData->service_type_name : old('service_type_name') }}">
                                             </div>
 
                                             
