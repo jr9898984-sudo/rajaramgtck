@@ -84,6 +84,7 @@
                                             value="{{ isset($branchData) ? $branchData->location_code : old('location_code')}}"
                                             placeholder="Location Code">
                                     </div>
+                                    
 
 
                                     <!-- Branch State -->
@@ -134,15 +135,7 @@
                                 </select>
                                 </div>
 
-                                    <!-- Incorporation Date -->
-                                    <div class="form-group col-md-4">
-                                        <label for="incorporation_date">Incorporation Date:</label>
-                                        <input type="date"
-                                            class="form-control @error('incorporation_date') is-invalid @enderror"
-                                            id="incorporation_date" name="incorporation_date"
-                                            value="{{ isset($branchData) ? $branchData->incorporation_date : old('incorporation_date')}}">
-                                    </div>
-
+                                 
                                     <!-- Commencement Date -->
                                     <div class="form-group col-md-4">
                                         <label for="commencement_date">Commencement Date:</label>
@@ -152,36 +145,7 @@
                                             value="{{ isset($branchData) ? $branchData->commencement_date : old('commencement_date')}}">
                                     </div>
 
-                                    <!-- No. of Employees -->
-                                    <div class="form-group col-md-4">
-                                        <label for="number_of_employees">No. of Employees:</label>
-                                        <input type="number"
-                                            class="form-control @error('number_of_employees') is-invalid @enderror"
-                                            id="number_of_employees" name="number_of_employees"
-                                            value="{{ isset($branchData) ? $branchData->number_of_employees : old('number_of_employees')}}"
-                                            placeholder="No. of Employees">
-                                    </div>
-
-                                    <!-- Number of Contractors -->
-                                    <div class="form-group col-md-4">
-                                        <label for="number_of_contractors">Number of Contractors:</label>
-                                        <input type="number"
-                                            class="form-control @error('number_of_contractors') is-invalid @enderror"
-                                            id="number_of_contractors" name="number_of_contractors"
-                                            value="{{ isset($branchData) ? $branchData->number_of_contractors : old('number_of_contractors')}}"
-                                            placeholder="Number of Contractors">
-                                    </div>
-
-                                    <!-- Number of Contract Employees -->
-                                    <div class="form-group col-md-4">
-                                        <label for="number_of_contract_employees">Number of Contract Employees:</label>
-                                        <input type="number"
-                                            class="form-control @error('number_of_contract_employees') is-invalid @enderror"
-                                            id="number_of_contract_employees" name="number_of_contract_employees"
-                                            value="{{ isset($branchData) ? $branchData->number_of_contract_employees : old('number_of_contract_employees')}}"
-                                            placeholder="Number of Contract Employees">
-                                    </div>
-
+                                  
                                    
                                 </div>
 

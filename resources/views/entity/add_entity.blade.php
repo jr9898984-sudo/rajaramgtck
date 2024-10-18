@@ -191,51 +191,7 @@
 
 
 
-                                    <!-- 
-                                    
-                                    <div class="form-group col-md-4">
-                                        <label for="entity_type"> Entity Type:</label>
-                                        <input type="text" class="form-control  @error('entity_type') is-invalid @enderror" id="entity_type" name="entity_type"
-                                            placeholder="Entity Type"
-                                            value="{{ isset($companyData) ? $companyData->entity_type : old('entity_type')}}">
-                                    </div> -->
-
-                                    <!-- Category -->
-                                  
-
-                                    <!-- No. of Employees -->
-                                    <div class="form-group col-md-4">
-                                        <label for="number_of_employees">No. of Employees:</label>
-                                        <input type="number" class="form-control  @error('number_of_employees') is-invalid @enderror" id="number_of_employees"
-                                            name="number_of_employees" placeholder="No. of Employees"
-                                            value="{{ isset($companyData) ? $companyData->number_of_employees : old('number_of_employees')}}">
-                                    </div>
-
-                                    <!-- Number of Contractors -->
-                                    <div class="form-group col-md-4">
-                                        <label for="number_of_contractors">Number of Contractors:</label>
-                                        <input type="number" class="form-control  @error('number_of_contractors') is-invalid @enderror" id="number_of_contractors"
-                                            name="number_of_contractors" placeholder="Number of Contractors"
-                                            value="{{ isset($companyData) ? $companyData->number_of_contractors : old('number_of_contractors')}}">
-                                    </div>
-
-                                    <!-- Number of Contract Employees -->
-                                    <div class="form-group col-md-4">
-                                        <label for="number_of_contract_employees">Number of Contract Employees:</label>
-                                        <input type="number" class="form-control  @error('number_of_contract_employees') is-invalid @enderror" id="number_of_contract_employees"
-                                            name="number_of_contract_employees"
-                                            placeholder="Number of Contract Employees"
-                                            value="{{ isset($companyData) ? $companyData->number_of_contract_employees : old('number_of_contract_employees')}}">
-                                    </div>
-
-                                    <!-- Nature of Work -->
-                                    <div class="form-group col-md-4">
-                                        <label for="nature_of_work">Nature of Work:</label>
-                                        <input type="text" class="form-control  @error('nature_of_work') is-invalid @enderror" id="nature_of_work"
-                                            name="nature_of_work" placeholder="Nature of Work"
-                                            value="{{ isset($companyData) ? $companyData->nature_of_work : old('nature_of_work')}}">
-                                    </div>
-
+                                   
                                     <!-- Director Name -->
                                    
                                 </div>
