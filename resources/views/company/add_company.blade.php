@@ -48,7 +48,7 @@
                                                         <label for="companyshortform">Company Short Form:</label>
                                                         <input type="text" {{isset($companyData)?"readonly":""}} min="4" max="4"  class="form-control @error('prefix') is-invalid @enderror" id="prefix"
                                                                 name="prefix" placeholder="XYZ"
-                                                                value="{{ isset($companyData) ? $companyData->prefix : old('prefix') }}">
+                                                                value="{{ isset($companyData) ? strtoupper($companyData->prefix) : strtoupper(old('prefix')) }}">
 
 
                                                     </div>

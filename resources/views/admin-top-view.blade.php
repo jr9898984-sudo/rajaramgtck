@@ -11,7 +11,7 @@
     </div>
 
     <div class="btn-group" data-scroll="1">
-        <div class="data-scrollbar" data-scroll="1">
+        <div class="data-scrollbar" data-scroll="1" data-scroll="true" tabindex= "-1" style = "overflow: hidden; outline:none;">
             <div class="new-create select-dropdown input-prepend input-append">
                 <div class="btn-group">
                     <div class="search-query selet-caption">
@@ -63,19 +63,19 @@
                             <i class="las la-angle-right iq-arrow-right arrow-active"></i>
                             <i class="las la-angle-down iq-arrow-right arrow-hover"></i>
                         </a>
-                        <ul id="employee-menu" class="iq-submenu collapse {{ Request::is('employee', 'employee-entity', 'add-employee') ? 'show' : '' }}">
+                        <ul id="employee-menu" class="iq-submenu collapse {{ Request::is('employee', 'view-employee', 'add-employee') ? 'show' : '' }}">
                             <li class="{{ Request::is('employee') ? 'active' : '' }}">
                                 <a href="{{'/employee'}}">
                                     <i class="lab la-blogger-b"></i><span>Employee List</span>
                                 </a>
                             </li>
-                            <li class="{{ Request::is('employee-entity') ? 'active' : '' }}">
-                                <a href="{{'/employee-entity'}}">
+                            <li class="{{ Request::is('view-employee') ? 'active' : '' }}">
+                                <a href="{{'/view-employee'}}">
                                     <i class="lab la-blogger-b"></i><span>View Employee </span>
                                 </a>
                             </li>
-                            <li class="{{ Request::is('add-employee') ? 'active' : '' }}">
-                                <a href="{{'/add-employee'}}">
+                            <li class="{{ Request::is('personal-detail') ? 'active' : '' }}">
+                                <a href="{{'/personal-detail'}}">
                                     <i class="las la-plus-circle"></i><span>Add Employee</span>
                                 </a>
                             </li>
@@ -110,6 +110,30 @@
                         <li class="{{ Request::is('cities') ? 'active' : '' }}">
                             <a href="{{ url('/cities') }}">
                                 <i class="las la-city"></i><span>Cities</span>
+                            </a>
+                        </li>
+
+                        <li class="{{ Request::is('company-types') ? 'active' : '' }}">
+                            <a href="{{ url('/company-types') }}">
+                                <i class="lab la-blogger-b"></i><span>Company Type</span>
+                            </a>
+                        </li>
+
+                        <li class="{{ Request::is('service-types') ? 'active' : '' }}">
+                            <a href="{{ url('/service-types') }}">
+                                <i class="las la-cogs"></i><span>Service Type</span>
+                            </a>
+                        </li>
+
+                        <li class="{{ Request::is('business-category') ? 'active' : '' }}">
+                            <a href="{{ url('/business-category') }}">
+                                <i class="las la-briefcase"></i><span>Business Category</span>
+                            </a>
+                        </li>
+
+                        <li class="{{ Request::is('bloodgroup') ? 'active' : '' }}">
+                            <a href="{{ url('/bloodgroup') }}">
+                                <i class="las la-tint"></i><span>Blood Group</span>
                             </a>
                         </li>
 

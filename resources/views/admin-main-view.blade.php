@@ -31,12 +31,25 @@
     <script src="../assets/js/customizer.js" defer></script>
     <!-- Chart Custom JavaScript -->
     <script src="../assets/js/chart-custom.js" defer></script>
-    <script src="../assets/js/block-code.js"></script>
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+    <script src="../assets/js/block-code.js?v=2"></script>
+
     <script>
-        function setCityData()
-        {
-            if($('#branch_city')!=undefined)
-            $('#branch_city').val({{old('branch_city')}})
+        $(document).ready(function () {
+            $('#table').DataTable({
+                "paging": true,
+                "searching": true,
+                "ordering": true,
+                "info": true,
+                "lengthChange": false,
+                "pageLength": 10 // Default number of rows per page
+            });
+        })
+        function setCityData() {
+            if ($('#branch_city') != undefined)
+                $('#branch_city').val({{old('branch_city')}})
         }
     </script>
 

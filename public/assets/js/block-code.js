@@ -1,4 +1,8 @@
 $(document).ready(function () {
+
+
+
+
     $("#branch_state").change(function () {
         var state_id = $(this).val();
         $("#branch_city")
@@ -23,8 +27,50 @@ $(document).ready(function () {
             }
         });
     });
+ // Current Address State Change
+ $("#current_state").change(function () {
+    var state_id = $(this).val();
+    $("#current_city")
+        .empty()
+        .append('<option value="">Select City</option>');
+    $.ajax({
+        url: "/get-cities?state_id=" + state_id,
+        type: "GET",
+        success: function (data) {
+            if (data.length > 0) {
+                $.each(data, function (key, value) {
+                    $("#current_city").append(
+                        '<option value="' + value.id + '">' + value.city_name + "</option>"
+                    );
+                });
+            }
+        }
+    });
+});
 
-    if ($("#company_entity_id") != undefined) {
+// Permanent Address State Change
+$("#permanent_state").change(function () {
+    var state_id = $(this).val();
+    $("#permanent_city")
+        .empty()
+        .append('<option value="">Select City</option>');
+    $.ajax({
+        url: "/get-cities?state_id=" + state_id,
+        type: "GET",
+        success: function (data) {
+            if (data.length > 0) {
+                $.each(data, function (key, value) {
+                    $("#permanent_city").append(
+                        '<option value="' + value.id + '">' + value.city_name + "</option>"
+                    );
+                });
+            }
+        }
+    });
+});
+
+
+    if ($("#company_entity_id").length != 0) {
         $("#company_id").change(function () {
             var companyId = $(this).val();
             $("#company_entity_id")
@@ -60,6 +106,8 @@ $(document).ready(function () {
             }
         });
     }
+
+    
 
     document.getElementById("pan").addEventListener("input", function () {
         var panInput = this.value;

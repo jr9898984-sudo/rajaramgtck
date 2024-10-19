@@ -41,7 +41,7 @@
                                 <div class="row justify-content-between">
 
                                     <div class="table-responsive">
-                                        <table id="user-list-table" class="table table-striped table-bordered mt-4"
+                                        <table id="table" class="table table-striped table-bordered mt-4"
                                             role="grid" aria-describedby="user-list-page-info">
                                             <thead>
                                                 <tr>
@@ -64,7 +64,7 @@
                                                         <td>{{ $company['company_name'] }}</td>
                                                         <td>{{$company['company_address']}}</td>
                                                         <td>{{date('d M, Y', strtotime($company['company_registered_date']))}} </td>
-                                                        <td>{{$company['prefix']}}</td>
+                                                        <td>{{strtoupper($company['prefix'])}}</td>
 
                                                         <td>
                                                         <a class="btn btn-primary btn-sm" href="{{ ('company-entity?company_id='.$company->company_id) }}">

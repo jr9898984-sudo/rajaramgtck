@@ -23,13 +23,13 @@
                             <div class="row justify-content-between">
                                 <div class="col-sm-6 col-md-6">
                                     <div id="user_list_datatable_info" class="dataTables_filter">
-                                        <form class="mr-3 position-relative">
+                                        <form action="{{'/branch'}}" method="get" class="mr-3 position-relative">
                                             <div class="form-group mb-0">
                                             <label class="required" for="company_id">Company List:</label>
                                                 <select class="form-control @error('company_id') is-invalid @enderror" id="company_id" name="company_id" required>
                                                 <option value="">Company List</option>
                                                     @foreach ($companies as $company)
-                                                        <option value="{{ $company->company_id }}"  @if(isset($_GET['company_entity_id']) && $brachentity[0]->company_id == $company->company_id)  {{'selected'}} @endif >
+                                                        <option value="{{ $company->company_id }}"  @if(isset($_GET['company_entity_id']) && sizeof($brachentity)>0 && $brachentity[0]->company_id == $company->company_id)  {{'selected'}} @endif >
                                                             {{ $company->company_name }}</option>
                                                     @endforeach
 
@@ -45,8 +45,9 @@
                                                     @endif
                                                 </select>
                                                 <br>
-                                                <input type="search" class="form-control" id="exampleInputSearch"
-                                                    placeholder="Search" aria-controls="user-list-table">
+                                                <div class="form-group mb-0">
+                                            <button class="btn btn-primary" type="submit">Search</button>
+                                            </div>
 
                                             </div>
                                         </form>
@@ -71,7 +72,7 @@
                                                 <tr>
                                                     <th scope="col">S.No</th>
                                                     <th scope="col">Branch Name</th>
-                                                    <th scope="col">registered Address</th>
+                                                    <th scope="col">Branch Address</th>
 
                                                     <th scope="col">View</th>
 
@@ -83,7 +84,7 @@
                                                 <tr>
                                                     <td>{{$i++ }}</td>
                                                     <td>{{$branch['branch_name'] }}</td>
-                                                    <td>{{$branch['registered_office_address']}}</td>
+                                                    <td>{{$branch['branch_address']}}</td>
 
                                                     <td>
                                                         <div class="d-flex justify-content-around">

@@ -8,6 +8,10 @@ use Illuminate\Support\Str;
 use Database\Seeders\ZoneSeeder; // Import the ZoneSeeder
 use Database\Seeders\StateSeeder; // Import the StateSeeder
 use Database\Seeders\CitySeeder; // Import the CitySeeder
+use Database\Seeders\BloodGroupSeeder; // Import the BloodGroupSeeder
+use Database\Seeders\BusinessCategorySeeder; // Import the BusinessCategorySeeder
+use Database\Seeders\ServiceTypeSeeder; // Import the ServiceTypeSeeder
+use Database\Seeders\CompanyTypeSeeder; // Import the CompanyTypeSeeder
 
 class DatabaseSeeder extends Seeder
 {
@@ -41,19 +45,16 @@ class DatabaseSeeder extends Seeder
                 'updated_at' => now(),
             ]
         );
- 
-        // Call the Zone, State, and City Seeders
-            $this->call([
-                ZoneSeeder::class,
-                StateSeeder::class,
-                CitySeeder::class,
-            ]);
 
-
-            $this->call([
-                BloodGroupSeeder::class,
-            ]);
-
-
+        // Call the necessary seeders
+        $this->call([
+            ZoneSeeder::class,
+            StateSeeder::class,
+            CitySeeder::class,
+            BloodGroupSeeder::class,
+            BusinessCategorySeeder::class,
+            ServiceTypeSeeder::class,
+            CompanyTypeSeeder::class,
+        ]);
     }
 }
