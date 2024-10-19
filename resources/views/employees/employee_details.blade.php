@@ -242,17 +242,18 @@
                                                                 </div>
                                                                 <div class="col-sm-6">
                                                                     <blockquote class="blockquote">
-                                                                        <h6>City</h6>
+                                                                        <h6>State</h6>
                                                                     </blockquote>
-                                                                    <p>{{ $address_data['current_city'] ?? 'N/A' }}</p>
+                                                                    <p>{{ $address_data['current_state'] ?? 'N/A' }}</p>
                                                                 </div>
+                                                                
                                                             </div>
                                                             <div class="row mt-2">
                                                                 <div class="col-sm-6">
                                                                     <blockquote class="blockquote">
-                                                                        <h6>State</h6>
+                                                                        <h6>City</h6>
                                                                     </blockquote>
-                                                                    <p>{{ $address_data['current_state'] ?? 'N/A' }}</p>
+                                                                    <p>{{ $address_data['current_city'] ?? 'N/A' }}</p>
                                                                 </div>
                                                                 <div class="col-sm-6">
                                                                     <blockquote class="blockquote">
@@ -272,17 +273,18 @@
                                                                 </div>
                                                                 <div class="col-sm-6">
                                                                     <blockquote class="blockquote">
-                                                                        <h6>City</h6>
+                                                                        <h6>State</h6>
                                                                     </blockquote>
-                                                                    <p>{{ $address_data['permanent_city'] ?? 'N/A' }}</p> <!-- Corrected key -->
+                                                                    <p>{{ $address_data['permanent_state'] ?? 'N/A' }}</p>
                                                                 </div>
+                                                    
                                                             </div>
                                                             <div class="row mt-2">
                                                                 <div class="col-sm-6">
                                                                     <blockquote class="blockquote">
-                                                                        <h6>State</h6>
+                                                                        <h6>City</h6>
                                                                     </blockquote>
-                                                                    <p>{{ $address_data['permanent_state'] ?? 'N/A' }}</p>
+                                                                    <p>{{ $address_data['permanent_city'] ?? 'N/A' }}</p> <!-- Corrected key -->
                                                                 </div>
                                                                 <div class="col-sm-6">
                                                                     <blockquote class="blockquote">
@@ -840,7 +842,7 @@
                                 <option value="">Select Country</option>
                                 @foreach ($nationalities as $nationality)
                                     <option value="{{ $nationality->nationality_name }}" 
-                                        {{ old('current_address.country', $address_data->current_city?? '') == $nationality->nationality_id ? 'selected' : '' }}>
+                                        {{ old('current_address.country', $address_data->current_country ?? '') == $nationality->nationality_name ? 'selected' : '' }}>
                                         {{ $nationality->nationality_name }}
                                     </option>
                                 @endforeach
@@ -875,7 +877,7 @@
                                 @foreach ($cities as $city)
                                     <option value="{{ $city->id }}" 
                                         {{ old('current_city', $address_data->current_city ?? '') == $city->id ? 'selected' : '' }}>
-                                        {{ $city->name }}
+                                        {{ $city->city_name }}
                                     </option>
                                 @endforeach
                             </select>
@@ -922,7 +924,7 @@
                                 <option value="">Select Country</option>
                                 @foreach ($nationalities as $nationality)
                                     <option value="{{ $nationality->nationality_name }}" 
-                                        {{ old('permanent_country', $address_data->permanent_country?? '') == $nationality->nationality_id ? 'selected' : '' }}>
+                                        {{ old('permanent_country', $address_data->permanent_country?? '') == $nationality->nationality_name ? 'selected' : '' }}>
                                         {{ $nationality->nationality_name }}
                                     </option>
                                 @endforeach
@@ -956,8 +958,8 @@
                                 <option value="">Select City</option>
                                 @foreach ($cities as $city)
                                     <option value="{{ $city->id }}" 
-                                        {{ old('permanent_address.city', $address_data->permanent_address['city'] ?? '') == $city->id ? 'selected' : '' }}>
-                                        {{ $city->name }}
+                                        {{ old('permanent_address.city', $address_data->permanent_city ?? '') == $city->id ? 'selected' : '' }}>
+                                        {{ $city->city_name }}
                                     </option>
                                 @endforeach
                             </select>
@@ -989,6 +991,7 @@
 
                 <div class="form-group text-center">
                     <button type="submit" class="btn btn-dark mt-2 mx-4" id="submitBtn">{{ isset($address_data['address_id']) ? 'Update Address' : 'Add Address' }}</button>
+                    <button type="button" class="btn btn-danger mt-2" data-dismiss="modal">Cancel</button>
                 </div>
             </form>
         </div>
