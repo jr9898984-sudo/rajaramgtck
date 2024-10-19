@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('employee', function (Blueprint $table) {
-            $table->increments('system_emp_id')->nullable(); // Auto-incrementing primary key
+            $table->increments('system_emp_id'); // Auto-incrementing primary key
             $table->integer('employee_id')->unique()->nullable(); // Assuming this should be unique
             $table->string('first_name')->nullable();
             $table->string('middle_name')->nullable();
