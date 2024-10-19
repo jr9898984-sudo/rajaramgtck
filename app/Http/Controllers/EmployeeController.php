@@ -48,7 +48,7 @@ class EmployeeController extends Controller
             $data['contact_data'] = EmpContactInfo::where('emp_personal_details_id', $employeeId)->first();
 
             $data['payment_data'] = BankDetail::where('emp_personal_details_id', $employeeId)->first();
-
+            $data['address_data'] = AddressDetail::where('emp_personal_details_id', $employeeId)->first();
             $data['identity_data'] = IdentityInformation::where('emp_personal_details_id', $employeeId)->first();
 
             // Store the retrieved data in the session (if needed)
@@ -249,6 +249,7 @@ class EmployeeController extends Controller
     }
     
 
+    
     public function storeAddress(Request $request, $addr_id = null)
     {
         // Validate the incoming request data
@@ -264,21 +265,23 @@ class EmployeeController extends Controller
             'permanent_zip_code' => 'required|string|max:10',
             'permanent_country' => 'required|string|max:100',
             'permanent_address_line1' => 'required|string|max:255',
+    
+            'emp_personal_details_id' => 'required|integer',
         ]);
     
         try {
             if ($addr_id) {
                 // Update existing address info
-                $address_data = AddressDetail::findOrFail($addr_id);
+                $address_data = AddressDetail::findOrFail($addr_id); // Make sure you're using the correct model
                 $address_data->update($validatedData);
     
-                return redirect()->route('employee-all-details', ['employee_id' => $address_data->employee_id]) // Change 'employee_id' based on your logic
+                return redirect()->route('employee-all-details', ['employee_id' => $address_data->emp_personal_details_id]) // Change to your logic for employee ID
                                  ->with('success', 'Address details updated successfully!');
             } else {
                 // Create a new address info
                 $address_data = AddressDetail::create($validatedData);
     
-                return redirect()->route('employee-all-details', ['employee_id' => $address_data->employee_id]) // Change 'employee_id' based on your logic
+                return redirect()->route('employee-all-details', ['employee_id' => $address_data->emp_personal_details_id]) // Change to your logic for employee ID
                                  ->with('success', 'Address details stored successfully!');
             }
         } catch (QueryException $e) {
@@ -286,7 +289,7 @@ class EmployeeController extends Controller
             return redirect()->back()->withErrors(['error' => 'An unexpected error occurred.']);
         }
     }
-   
+    
    
    
     public function storeIdentityInfo(Request $request, $idef_id = null)

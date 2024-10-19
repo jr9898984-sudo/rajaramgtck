@@ -30,6 +30,7 @@ class AddressDetail extends Model
         'permanent_state',
         'permanent_zip_code',
         'permanent_country',
+        'emp_personal_details_id',
     ];
 
     // Specify hidden attributes (optional)
