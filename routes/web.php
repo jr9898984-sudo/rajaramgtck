@@ -189,16 +189,16 @@ Route::post('/store-contact-info/{con_id?}', [EmployeeController::class, 'storeC
 // Route::post('/contact-info/store', [EmpContactInfoController::class, 'store'])->name('storeContactInfo');
 
 // Address Details
-Route::post('/store-address/{address_id?}', [EmployeeController::class, 'storeAddress'])->name('storeAddress');
+Route::post('store-address-info/{address_id?}', [EmployeeController::class, 'storeAddress'])->name('storeAddress');
 
 // Identification Information
-Route::post('/store-identity-info', [EmployeeController::class, 'storeIdentityInfo'])->name('storeIdentityInfo');
+Route::post('/store-identity-info/{idef_id?}', [EmployeeController::class, 'storeIdentityInfo'])->name('storeIdentityInfo');
 
-// Job Details
+// Job Details     
 Route::post('/store-job-info', [EmployeeController::class, 'storeJobInfo'])->name('storeJobInfo');
 
 // Bank Information
-Route::post('/store-bank-info', [EmployeeController::class, 'storeBankInfo'])->name('storeBankInfo');
+Route::post('/store-bank-info/{bank_id?}', [EmployeeController::class, 'storeBankInfo'])->name('storeBankInfo');
 
 // Route::get('/get-all-companies', [Entity_controller::class, 'getAllCompany']);
 
