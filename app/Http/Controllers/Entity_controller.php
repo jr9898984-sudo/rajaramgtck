@@ -70,7 +70,7 @@ class Entity_controller extends Controller
             'incorporation_date' => 'required|date',
             'commencement_date' => 'required|date',
             'agreement_date' => 'required|date',
-            'entity_type' => 'required',
+            // 'entity_type' => 'required',
          
            
             'director_name' => 'required',
