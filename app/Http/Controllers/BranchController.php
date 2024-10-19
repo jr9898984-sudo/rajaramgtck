@@ -54,21 +54,15 @@ class BranchController extends Controller
         // Validate the incoming request
         $validated = $request->validate([
             'company_id' => 'required|string',
-            'company_entity_id' => 'required|string',
-           
+            'company_entity_id' => 'required|string',   
             'branch_name' => 'required|string',
             'branch_code' => 'required|string',
             'branch_city' => 'required|exists:cityes,id',
             'branch_state' => 'required|exists:states,id',  // Ensure the state exists in the states table
             'branch_address' => 'required|string',
-           
-           
-            
             'incorporation_date' => 'required|date',
             'commencement_date' => 'required|date',
-            'number_of_employees' => 'required|integer',
-            'number_of_contractors' => 'required|integer',
-            'number_of_contract_employees' => 'required|integer',
+           
             'location_code' => 'required|string',
         ]);
 

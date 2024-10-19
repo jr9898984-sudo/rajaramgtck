@@ -72,10 +72,7 @@ class Entity_controller extends Controller
             'agreement_date' => 'required|date',
             'entity_type' => 'required',
          
-            'number_of_employees' => 'required|integer',
-            'number_of_contractors' => 'required|integer',
-            'number_of_contract_employees' => 'required|integer',
-            'nature_of_work' => 'required',
+           
             'director_name' => 'required',
 
         ]);
@@ -87,7 +84,6 @@ class Entity_controller extends Controller
 
         // Fill the entity fields with the validated request data
 
-        // $entity->company_entity_id=$prefix->prefix.($entityCount+1);
         $entity->company_id = $request->company_id;
         $entity->entity_name = $request->entity_name;
         $entity->registered_office_address = $request->registered_office_address;
