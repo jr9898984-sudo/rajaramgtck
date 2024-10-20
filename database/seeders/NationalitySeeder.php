@@ -12,7 +12,7 @@ class NationalitySeeder extends Seeder
      */
     public function run(): void
     {
-        DB::table('nationalities')->insert([
+        DB::table('nationalities')->insertOrIgnore([
             ['country_code' => 'AF', 'nationality_name' => 'Afghan'],
             ['country_code' => 'AL', 'nationality_name' => 'Albanian'],
             ['country_code' => 'DZ', 'nationality_name' => 'Algerian'],
