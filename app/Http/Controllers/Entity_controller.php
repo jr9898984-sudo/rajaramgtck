@@ -147,5 +147,10 @@ class Entity_controller extends Controller
         // Pass the data to the view
         return view('branch.create', compact('companies', 'states'));
     }
-
+    public function showUploadForm()
+    {
+        $data['page'] = "entity.upload_entity";
+        $data['companies'] = CompanyModel::all()->where('status', 1);
+        return view('admin-main-view')->with($data);
+    }
 }

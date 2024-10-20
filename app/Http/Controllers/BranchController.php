@@ -60,7 +60,6 @@ class BranchController extends Controller
             'branch_city' => 'required|exists:cityes,id',
             'branch_state' => 'required|exists:states,id',  // Ensure the state exists in the states table
             'branch_address' => 'required|string',
-            'incorporation_date' => 'required|date',
             'commencement_date' => 'required|date',
            
             'location_code' => 'required|string',
@@ -132,6 +131,10 @@ class BranchController extends Controller
         $cities = City::where('state_id', $state_id)->get(['id as city_id', 'city_name']);
         return response()->json($cities);
     }
-
-
+    public function showUploadForm()
+    {
+        $data['page'] = "branch.upload_branch";
+        $data['companies'] = CompanyModel::where('status', 1)->get();
+        return view('admin-main-view')->with($data);
+    }
 }
