@@ -61,10 +61,14 @@ class BranchController extends Controller
             'branch_state' => 'required|exists:states,id',  // Ensure the state exists in the states table
             'branch_address' => 'required|string',
             'commencement_date' => 'required|date',
-           
+           'entity_category' => 'required|string',
             'location_code' => 'required|string',
         ]);
-
+        $branch = new BranchEntity(); // or your branch model
+        $branch->entity_category = $request->input('entity_category');
+        // Save other fields if necessary
+        
+        $branch->save(); //
         // Create and save the BranchEntity using mass assignment
         $branch = BranchEntity::create($validated);
 
@@ -103,6 +107,7 @@ class BranchController extends Controller
 
             $data['entities']=CompanyEntity::select(['company_entity_id','entity_name'])->where('company_id',$data['branchData']->company_id)->get();
             $data['cities']=City::select(['id','city_name'])->where('state_id',$data['branchData']->branch_state)->get();
+         
         return view('admin-main-view')->with($data);
     }
 
@@ -122,6 +127,8 @@ class BranchController extends Controller
         $data['companies'] = CompanyModel::where('status', 1)->get();
         $data['states'] = State::select('id as state_id', 'state_name')->get(); // Fetching the states
         $data['cities'] = City::select('id as city_id', 'city_name')->get();
+        $data['servicetype'] = ServiceType::select('id as service_type_id', 'service_type_name')->get();
+
         $data['page'] = "branch.edit_branch";
        
         return view('admin-main-view')->with($data);

@@ -34,7 +34,8 @@ class BranchEntity extends Model
         'number_of_employees',
         'number_of_contractors',
         'number_of_contract_employees',
-        'location_code'
+        'location_code',
+         'entity_category'
     ];
 
     public $timestamps = true; // This will use created_at and updated_at fields

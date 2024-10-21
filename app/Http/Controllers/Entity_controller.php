@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 use App\Models\CompanyType;
 
 use App\Models\BranchEntity;
+use App\Models\City;
 use App\Models\CompanyEntity; // Import the model
 use App\Models\CompanyModel;
 use Illuminate\Http\Request;
@@ -38,10 +39,16 @@ class Entity_controller extends Controller
         $data['page'] = "entity.add_entity";
         $data['edit'] = 1;
         $data['states'] = State::select('id as state_id', 'state_name')->get();
+        $data['cities'] = City::select('id as city_id', 'city_name')->get();
+       
+
         $data['companies'] = CompanyModel::where('status', 1)->get();
         $data['companies_types'] = CompanyType::all()->where ('is_active',1);
         $data['companyData'] = CompanyEntity::find($id);
-        return view('admin-main-view')->with($data);
+
+    
+
+            return view('admin-main-view')->with($data);
         
     }
 
