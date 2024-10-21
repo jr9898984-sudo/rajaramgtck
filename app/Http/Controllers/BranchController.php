@@ -9,6 +9,8 @@ use App\Models\CompanyEntity;
 
 use App\Models\State;
 use App\Models\City;
+use App\Models\Zone;
+
 use App\Models\ServiceType;
 
 class BranchController extends Controller
@@ -26,9 +28,9 @@ class BranchController extends Controller
                 echo 'ss';
                 $data['entities']=CompanyEntity::select(['company_entity_id','entity_name'])->where('company_id',$data['brachentity'][0]->company_id)->get();
             }
-              
+
             else{
-                
+
             }
         }
         else
@@ -54,14 +56,14 @@ class BranchController extends Controller
         // Validate the incoming request
         $validated = $request->validate([
             'company_id' => 'required|string',
-            'company_entity_id' => 'required|string',   
+            'company_entity_id' => 'required|string',
             'branch_name' => 'required|string',
             'branch_code' => 'required|string',
             'branch_city' => 'required|exists:cityes,id',
             'branch_state' => 'required|exists:states,id',  // Ensure the state exists in the states table
             'branch_address' => 'required|string',
             'commencement_date' => 'required|date',
-           
+
             'location_code' => 'required|string',
         ]);
 
@@ -89,7 +91,7 @@ class BranchController extends Controller
         $data['page'] = "branch.add_branch";
         $data['edit'] = 1;
         $data['states'] = State::select('id as state_id', 'state_name')->get();
-      
+
         $data['servicetype'] =ServiceType::all()->where('is_active',1);
 
         $data['companies'] = CompanyModel::where('status', 1)->get();
@@ -123,7 +125,7 @@ class BranchController extends Controller
         $data['states'] = State::select('id as state_id', 'state_name')->get(); // Fetching the states
         $data['cities'] = City::select('id as city_id', 'city_name')->get();
         $data['page'] = "branch.edit_branch";
-       
+
         return view('admin-main-view')->with($data);
     }
     public function getCities($state_id)
@@ -137,4 +139,15 @@ class BranchController extends Controller
         $data['companies'] = CompanyModel::where('status', 1)->get();
         return view('admin-main-view')->with($data);
     }
+    public function getBranches($entityId)
+    {
+        // Fetch branches associated with the given entity ID
+        $branches = BranchEntity::where('company_entity_id', $entityId)->get();
+
+        // Return branches as a JSON response
+        return response()->json($branches);
+    }
+
+
+
 }
