@@ -118,7 +118,8 @@ Route::middleware([LoginAuth::class])->group(function () {
 
     Route::get('/add-entity', [Entity_controller::class, 'create'])->name('add-entity');
     Route::get('/add-entity', [Entity_controller::class, 'create'])->name('add-entity');
-
+    Route::get('/upload-entity', [Entity_controller::class, 'showUploadForm'])->name('upload-entity');
+    Route::get('/upload-branch', [BranchController::class, 'showUploadForm'])->name('upload-branch');
     Route::get('/view-entity', [Entity_controller::class, 'view'])->name('view-entity');
 
     Route::get('/add-branch', [BranchController::class, 'create'])->name('add-branch');

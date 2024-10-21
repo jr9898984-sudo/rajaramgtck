@@ -174,17 +174,21 @@
                                             value="{{ isset($companyData) ? $companyData->entity_name : old('agreement_date')}}">
                                     </div>
                      
-                                    <div class="form-group col-md-4">
-                                      <label class="required" for="entity_type">Entity Type:</label>
-                                     <select class="form-control @error('entity_type') is-invalid @enderror" id="entity_type" name="entity_type">
-                                      <option value="">Select entity type</option>
-                                       @foreach ($companies_types as $companyType)
-                                    <option value="{{ isset($companyType) ? $companyType->entity_type : old('entity_type')}}" >
-                                     {{ $companyType->company_type_name }}
-                                       </option>
-                                @endforeach
-                                </select>
-                                </div>
+                                   
+                                <div class="form-group col-md-4">
+                            <label class="required" for="entity_type">Entity Type:</label>
+                   <select class="form-control @error('entity_type') is-invalid @enderror" id="entity_type" name="entity_type" required>
+                           <option value="">Select entity type</option>
+                            @foreach ($companies_types as $companyType)
+                               <option value="{{ $companyType->entity_type }}"
+                                   {{ old('entity_type') == $companyType->entity_type ? 'selected' : (isset($companyData) && $companyData->entity_type == $companyType->entity_type ? 'selected' : '') }}>
+                                {{ $companyType->company_type_name }}
+                                  </option>
+                            @endforeach
+                          </select>
+                             </div>
+                            
+
 
 
 

@@ -22,6 +22,8 @@ class IdentityInformation extends Model
     protected $fillable = [
         'aadhaar_card_number',
         'pan_card_number',
+        'emp_personal_details_id',
+
     ];
 
     // Specify hidden attributes (optional)

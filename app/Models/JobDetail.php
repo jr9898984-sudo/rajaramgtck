@@ -38,6 +38,7 @@ class JobDetail extends Model
         'statutory_location_name',
         'employment_type', // Include the employment type
         'employee_status',
+        'emp_personal_details_id',
     ];
 
     // Specify hidden attributes (optional)

@@ -55,6 +55,7 @@ class DatabaseSeeder extends Seeder
             BusinessCategorySeeder::class,
             ServiceTypeSeeder::class,
             CompanyTypeSeeder::class,
+            NationalitySeeder::class
         ]);
     }
 }

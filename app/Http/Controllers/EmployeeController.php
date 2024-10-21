@@ -48,6 +48,7 @@ class EmployeeController extends Controller
         $data['nationalities'] = Nationality::orderBy('nationality_name', 'asc')->get();
         $data['states'] = State::orderBy('state_name', 'asc')->get();
         $data['cities'] = City::orderBy('city_name', 'asc')->get();
+        $data['zones'] = Zone::orderBy('zone_name', 'asc')->get();
 
         // Check if employee_id is present in the query parameters
         if (isset($_GET['employee_id'])) {
@@ -60,8 +61,9 @@ class EmployeeController extends Controller
             $data['contact_data'] = EmpContactInfo::where('emp_personal_details_id', $employeeId)->first();
 
             $data['payment_data'] = BankDetail::where('emp_personal_details_id', $employeeId)->first();
-
+            $data['address_data'] = AddressDetail::where('emp_personal_details_id', $employeeId)->first();
             $data['identity_data'] = IdentityInformation::where('emp_personal_details_id', $employeeId)->first();
+            $data['job_data'] = JobDetail::where('emp_personal_details_id', $employeeId)->first();
 
             // Store the retrieved data in the session (if needed)
             if ($data['personal_data']) {
@@ -261,6 +263,7 @@ class EmployeeController extends Controller
     }
     
 
+    
     public function storeAddress(Request $request, $addr_id = null)
     {
         // Validate the incoming request data
@@ -276,6 +279,8 @@ class EmployeeController extends Controller
             'permanent_zip_code' => 'required|string|max:10',
             'permanent_country' => 'required|string|max:100',
             'permanent_address_line1' => 'required|string|max:255',
+    
+            'emp_personal_details_id' => 'required|integer',
         ]);
     
         try {
@@ -284,74 +289,76 @@ class EmployeeController extends Controller
                 $address_data = AddressDetail::findOrFail($addr_id);
                 $address_data->update($validatedData);
     
-                return redirect()->route('employee-all-details', ['employee_id' => $address_data->employee_id]) // Change 'employee_id' based on your logic
+                return redirect()->route('employee-all-details', ['employee_id' => $address_data->emp_personal_details_id]) 
                                  ->with('success', 'Address details updated successfully!');
             } else {
-                // Create a new address info
                 $address_data = AddressDetail::create($validatedData);
     
-                return redirect()->route('employee-all-details', ['employee_id' => $address_data->employee_id]) // Change 'employee_id' based on your logic
+                return redirect()->route('employee-all-details', ['employee_id' => $address_data->emp_personal_details_id]) 
                                  ->with('success', 'Address details stored successfully!');
             }
         } catch (QueryException $e) {
-            // Handle potential errors
             return redirect()->back()->withErrors(['error' => 'An unexpected error occurred.']);
         }
     }
-   
-   
-   
     public function storeIdentityInfo(Request $request, $idef_id = null)
-{
-    // Validation rules: ensure only PDF, DOC, or DOCX files up to 2MB are allowed
-    $validatedData = $request->validate([
-        'aadhaar_file' => 'nullable|mimes:pdf,doc,docx|',
-        'pan_file' => 'nullable|mimes:pdf,doc,docx|',
-        'identity_type' => 'required|string|max:255', // Ensure identity_type is validated
-    ]);
-
-    // Handle file uploads
-    try {
-        if ($request->hasFile('aadhaar_file')) {
-            // Store the Aadhaar file in 'identity_documents' directory
-            $aadhaarFilePath = $request->file('aadhaar_file')->store('identity_documents');
-            $validatedData['aadhaar_file_path'] = $aadhaarFilePath; 
+    {
+        // Debugging: Check if the files are being sent
+        if (!$request->hasFile('aadhaar_file') && !$request->hasFile('pan_file')) {
+            dd('No files uploaded', $request->all());
         }
-
-        if ($request->hasFile('pan_file')) {
-            // Store the PAN file in 'identity_documents' directory
-            $panFilePath = $request->file('pan_file')->store('identity_documents');
-            $validatedData['pan_file_path'] = $panFilePath; 
-        }
-
-        // Check if an ID was provided for updating or creating a new record
-        if ($idef_id) {
-            // Update existing identity information
-            $identityInfo = IdentityInformation::findOrFail($idef_id); // Find the record by ID
-            $identityInfo->update($validatedData); // Update the record with the new data
-
-            // Redirect to employee details using emp_personal_details_id
-            return redirect()->route('employee-all-details', ['employee_id' => $identityInfo->emp_personal_details_id])
-                             ->with('success', 'Identity information updated successfully!');
-        } else {
-            // Create a new record for identity information
-            $identityInfo = IdentityInformation::create($validatedData);
-
-            // Redirect to employee details using emp_personal_details_id
-            return redirect()->route('employee-all-details', ['employee_id' => $identityInfo->emp_personal_details_id])
-                             ->with('success', 'Identity information added successfully!');
-        }
-    } catch (QueryException $e) {
-        if ($e->errorInfo[1] == 1062) { // Check for duplicate entry error code
-            return redirect()->back()->withErrors(['aadhaar_file' => 'An entry with this Aadhaar file already exists.']);
-        }
-
-        // Handle other potential errors
-        return redirect()->back()->withErrors(['error' => 'An unexpected error occurred.']);
-    }
-}
-
     
+        // Validation rules for input fields
+        $validatedData = $request->validate([
+            'aadhaar_card_number' => 'nullable|string|max:255',
+            'pan_card_number' => 'nullable|string|max:255',
+            'aadhaar_file' => 'nullable|mimes:pdf,doc,docx|max:2048',
+            'pan_file' => 'nullable|mimes:pdf,doc,docx|max:2048',
+            'emp_personal_details_id' => 'required|integer',
+        ]);
+    
+        // Initialize paths for files
+        $validatedData['aadhaar_file_path'] = null;
+        $validatedData['pan_file_path'] = null;
+    
+        try {
+            // Handle Aadhaar file upload if it exists
+            if ($request->hasFile('aadhaar_file')) {
+                // Generate a custom filename using the Aadhaar card number
+                $aadhaarCardNumber = $validatedData['aadhaar_card_number'] ?: 'default';
+                $aadhaarFileName = 'aadhaar_' . $aadhaarCardNumber . '.' . $request->file('aadhaar_file')->getClientOriginalExtension();
+                $aadhaarFilePath = $request->file('aadhaar_file')->storeAs('identity_documents', $aadhaarFileName);
+                $validatedData['aadhaar_file_path'] = $aadhaarFilePath;
+            }
+    
+            // Handle PAN file upload if it exists
+            if ($request->hasFile('pan_file')) {
+                $panFilePath = $request->file('pan_file')->store('identity_documents');
+                $validatedData['pan_file_path'] = $panFilePath;
+            }
+    
+            // Check if an ID was provided for updating or creating a new record
+            if ($idef_id) {
+                $identityInfo = IdentityInformation::findOrFail($idef_id);
+                $identityInfo->update($validatedData);
+                return redirect()->route('employee-all-details', ['employee_id' => $identityInfo->emp_personal_details_id])
+                                 ->with('success', 'Identity information updated successfully!');
+            } else {
+                $identityInfo = IdentityInformation::create($validatedData);
+                return redirect()->route('employee-all-details', ['employee_id' => $identityInfo->emp_personal_details_id])
+                                 ->with('success', 'Identity information added successfully!');
+            }
+        } catch (QueryException $e) {
+            if ($e->errorInfo[1] == 1062) {
+                return redirect()->back()->withErrors(['aadhaar_file' => 'An entry with this Aadhaar file already exists.']);
+            }
+            return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
+        } catch (\Exception $e) {
+            return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
+        }
+    }
+    
+
     // Store Job Information
     public function storeJobInfo(Request $request)
     {
