@@ -189,7 +189,7 @@ Route::post('store-address-info/{address_id?}', [EmployeeController::class, 'sto
 Route::post('/store-identity-info/{idef_id?}', [EmployeeController::class, 'storeIdentityInfo'])->name('storeIdentityInfo');
 
 // Job Details     
-Route::post('/store-job-info', [EmployeeController::class, 'storeJobInfo'])->name('storeJobInfo');
+Route::post('/store-job-info/{job_id?}', [EmployeeController::class, 'storeJobInfo'])->name('storeJobInfo');
 
 // Bank Information
 Route::post('/store-bank-info/{bank_id?}', [EmployeeController::class, 'storeBankInfo'])->name('storeBankInfo');
@@ -202,4 +202,6 @@ Route::resource('states', StateController::class);
 Route::resource('cities', CityController::class);
 Route::resource('zones', ZoneController::class);
 Route::get('/get-cities/{state_id}', [BranchController::class, 'getCities']);
+Route::get('/get-branches/{entityId}', [BranchController::class, 'getBranches']);
+
 // Route::get('/employeelist', [EmployeeController::class, 'employeelist']);

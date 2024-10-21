@@ -6,8 +6,11 @@ use Illuminate\Http\Request;
 use App\Models\BranchEntity;
 use App\Models\CompanyModel;
 use App\Models\CompanyEntity;
+
 use App\Models\State;
 use App\Models\City;
+use App\Models\Zone;
+
 
 
 
@@ -130,6 +133,17 @@ class BranchController extends Controller
         $cities = City::where('state_id', $state_id)->get(['id as city_id', 'city_name']);
         return response()->json($cities);
     }
+
+
+    public function getBranches($entityId)
+    {
+        // Fetch branches associated with the given entity ID
+        $branches = BranchEntity::where('company_entity_id', $entityId)->get();
+
+        // Return branches as a JSON response
+        return response()->json($branches);
+    }
+    
 
 
 }
