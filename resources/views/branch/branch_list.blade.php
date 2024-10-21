@@ -58,7 +58,9 @@
                                         <a class="bg-primary" href="{{'/branch/create'}}">
                                             Add new Branch
                                         </a>
-
+                                        <a class="bg-primary" href="{{ 'upload-branch' }}">
+                                            Upload File
+                                        </a>
                                     </div>
                                 </div>
                             </div>

@@ -244,7 +244,7 @@
                                                                     <blockquote class="blockquote">
                                                                         <h6>State</h6>
                                                                     </blockquote>
-                                                                    <p>{{ $address_data['current_state'] ?? 'N/A' }}</p>
+                                                                    <p>{{ $address_data['state_name'] ?? 'N/A' }}</p>
                                                                 </div>
                                                                 
                                                             </div>
@@ -253,7 +253,7 @@
                                                                     <blockquote class="blockquote">
                                                                         <h6>City</h6>
                                                                     </blockquote>
-                                                                    <p>{{ $address_data['current_city'] ?? 'N/A' }}</p>
+                                                                    <p>{{ $address_data['city_name'] ?? 'N/A' }}</p>
                                                                 </div>
                                                                 <div class="col-sm-6">
                                                                     <blockquote class="blockquote">
@@ -395,144 +395,7 @@
                               <!--section 1 end---->
                               <div class="tab-pane fade show" id="contact-three" role="tabpanel" aria-labelledby="contact-tab-three">
                                     <div class="col-md-12 col-sm-12"> <!-- Job Details Card -->
-                                        <div class="card">
-                                            <div class="card-header blur-shadow p-2 shadow-showcase d-flex justify-content-between align-items-center">
-                                                <h4 class="card-title">Job Details</h4>
-                                                <a href="#"
-                                                class="card-link" 
-                                                data-toggle="modal" 
-                                                data-target="#editJobModal"   
-                                                onclick="setjobData({{ json_encode($job_data) }})">
-                                                {{ (isset($job_data) && !empty($job_data)) ? 'Edit' : 'Add' }}
-                                            </a>
-
-                                            </div>
-                                            <div class="card-body">
-                                                @if(isset($job_data) && !empty($job_data))
-                                                    <div class="row">
-                                                        <div class="col-sm-6">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Entity / Company Name</h5>
-                                                            </blockquote>
-                                                            <p>{{ $jobData->company_entity_name ?? 'Not Set' }}</p>
-                                                        </div>
-                                                        <div class="col-sm-6">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Business Unit</h5>
-                                                            </blockquote>
-                                                            <p>{{ $jobData->business_unit ?? 'Not Set' }}</p>
-                                                        </div>
-                                                    </div>
-                                                    <div class="row mt-2">
-                                                        <div class="col-sm-6">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Department</h5>
-                                                            </blockquote>
-                                                            <p>{{ $jobData->department ?? 'Not Set' }}</p>
-                                                        </div>
-                                                        <div class="col-sm-6">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Sub Department</h5>
-                                                            </blockquote>
-                                                            <p>{{ $jobData->sub_department ?? 'Not Set' }}</p>
-                                                        </div>
-                                                    </div>
-                                                    <div class="row mt-2">
-                                                        <div class="col-sm-6">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Function</h5>
-                                                            </blockquote>
-                                                            <p>{{ $jobData->function ?? 'Not Set' }}</p>
-                                                        </div>
-                                                        <div class="col-sm-6">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Sub Function</h5>
-                                                            </blockquote>
-                                                            <p>{{ $jobData->sub_function ?? 'Not Set' }}</p>
-                                                        </div>
-                                                    </div>
-                                                    <div class="row mt-2">
-                                                        <div class="col-sm-6">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Zone</h5>
-                                                            </blockquote>
-                                                            <p>{{ $jobData->zone ?? 'Not Set' }}</p>
-                                                        </div>
-                                                        <div class="col-sm-6">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Grade</h5>
-                                                            </blockquote>
-                                                            <p>{{ $jobData->grade ?? 'Not Set' }}</p>
-                                                        </div>
-                                                    </div>
-                                                    <div class="row mt-2">
-                                                        <div class="col-sm-6">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Band</h5>
-                                                            </blockquote>
-                                                            <p>{{ $jobData->brand ?? 'Not Set' }}</p>
-                                                        </div>
-                                                        <div class="col-sm-6">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Designation</h5>
-                                                            </blockquote>
-                                                            <p>{{ $jobData->designation ?? 'Not Set' }}</p>
-                                                        </div>
-                                                    </div>
-                                                    <div class="row mt-2">
-                                                        <div class="col-sm-6">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Reporting Manager Name</h5>
-                                                            </blockquote>
-                                                            <p>{{ $jobData->reporting_manager_name ?? 'Not Set' }}</p>
-                                                        </div>
-                                                        <div class="col-sm-6">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Work Location</h5>
-                                                            </blockquote>
-                                                            <p>{{ $jobData->work_location ?? 'Not Set' }}</p>
-                                                        </div>
-                                                    </div>
-                                                    <div class="row mt-2">
-                                                        <div class="col-sm-6">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Statutory State</h5>
-                                                            </blockquote>
-                                                            <p>{{ $jobData->statutory_state ?? 'Not Set' }}</p>
-                                                        </div>
-                                                        <div class="col-sm-6">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Statutory City</h5>
-                                                            </blockquote>
-                                                            <p>{{ $jobData->statutory_city ?? 'Not Set' }}</p>
-                                                        </div>
-                                                    </div>
-                                                    <div class="row mt-2">
-                                                        <div class="col-sm-6">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Statutory Location Code</h5>
-                                                            </blockquote>
-                                                            <p>{{ $jobData->statutorylocation_code ?? 'Not Set' }}</p>
-                                                        </div>
-                                                        <div class="col-sm-6">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Employee Status</h5>
-                                                            </blockquote>
-                                                            <p>{{ $jobData->employee_status ?? 'Not Set' }}</p>
-                                                        </div>
-                                                    </div>
-                                                    <div class="row mt-2">
-                                                        <div class="col-sm-6">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Employment Type</h5>
-                                                            </blockquote>
-                                                            <p>{{ $jobData->employment_type ?? 'Not Set' }}</p>
-                                                        </div>
-                                                    </div>
-                                                @else
-                                                    <p>No Job information available.</p>
-                                                @endif
-                                            </div>
+                                      
                                         </div>
                                     </div>
 
@@ -924,7 +787,7 @@
                                 <option value="">Select Country</option>
                                 @foreach ($nationalities as $nationality)
                                     <option value="{{ $nationality->nationality_name }}" 
-                                        {{ old('permanent_country', $address_data->permanent_country?? '') == $nationality->nationality_name ? 'selected' : '' }}>
+                                        {{ old('permanent_country', $address_data->permanent_country ?? '') == $nationality->nationality_name ? 'selected' : '' }}>
                                         {{ $nationality->nationality_name }}
                                     </option>
                                 @endforeach
@@ -941,7 +804,7 @@
                                 <option value="">Select State</option>
                                 @foreach ($states as $state)
                                     <option value="{{ $state->id }}" 
-                                        {{ old('permanent_address.state', $address_data->permanent_state ?? '') == $state->id ? 'selected' : '' }}>
+                                        {{ old('permanent_address.state', $address_data->permanent_state ?? '') == $state->state_name ? 'selected' : '' }}>
                                         {{ $state->state_name }}
                                     </option>
                                 @endforeach
@@ -958,7 +821,7 @@
                                 <option value="">Select City</option>
                                 @foreach ($cities as $city)
                                     <option value="{{ $city->id }}" 
-                                        {{ old('permanent_address.city', $address_data->permanent_city ?? '') == $city->id ? 'selected' : '' }}>
+                                        {{ old('permanent_address.city', $address_data->permanent_city ?? '') == $city->city_name ? 'selected' : '' }}>
                                         {{ $city->city_name }}
                                     </option>
                                 @endforeach
@@ -1012,7 +875,7 @@
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
-            <form id="paymentForm" method="POST" action="{{ isset($payment_data['bank_id']) ? route('storeBankInfo', $payment_data['bank_id']) : route('storeBankInfo') }}" novalidate>
+            <form id="paymentForm" method="POST" action="{{ isset($payment_data['bank_id']) ? route('storeBankInfo', $payment_data['bank_id']) : route('storeBankInfo') }}" enctype="multipart/form-data" novalidate>
                 @csrf
                 <input type="hidden" name="emp_personal_details_id" value="{{ isset($personal_data['emp_per_id']) ? $personal_data['emp_per_id'] : '' }}">
 
@@ -1033,6 +896,16 @@
                         <div class="form-group col-md-6">
                             <label for="ifsc_code">IFSC Code</label>
                             <input type="text" class="form-control" id="ifsc_code" name="ifsc_code" placeholder="Enter IFSC Code" value="{{ isset($payment_data['ifsc_code']) ? $payment_data['ifsc_code'] : '' }}" required>
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label for="bank_file">Upload Bank Document (PDF/DOC, Max: 2MB)</label>
+                            <input type="file" class="form-control-file" id="bank_file" name="bank_file" accept=".pdf,.doc,.docx" >
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label for="download">Download</label>
+                            <a href="" class="form-control-file btn btn-primary" download>
+                                Download Bank File</a>   
+
                         </div>
                     </div>
                 </div>
@@ -1071,8 +944,8 @@
                                 <label for="identity_type">Identity Type</label>
                                 <select class="form-control" id="identity_type" name="identity_type" onchange="toggleDocumentUpload()" required>
                                     <option value="">Select Identity Type</option>
-                                    <option value="aadhaar">Aadhaar</option>
-                                    <option value="pan">PAN</option>
+                                    <option value="aadhaar"  {{ old('identity_type', $identity_data->identity_type ?? '') == 'aadhaar' ? 'selected' : '' }}>Aadhaar</option>
+                                    <option value="pan" {{ old('identity_type', $identity_data->identity_type ?? '') == 'pan' ? 'selected' : '' }}>PAN</option>
                                 </select>
                             </div>
                         </div>
@@ -1081,7 +954,7 @@
                         <div class="form-row" id="aadhaar_card_number" style="display:none;">
                             <div class="form-group col-md-12">
                                 <label for="aadhaar_card_number_input">Aadhaar Card Number</label>
-                                <input type="text" class="form-control" id="aadhaar_card_number_input" name="aadhaar_card_number" placeholder="Enter Aadhaar Number">
+                                <input type="text" class="form-control" id="aadhaar_card_number_input" name="aadhaar_card_number" placeholder="Enter Aadhaar Number" value="{{ old('aadhaar_card_number_input', $identity_data->aadhaar_card_number_input ?? '') == 'pan' ? 'selected' : '' }}">
                             </div>
                         </div>
 
@@ -1116,177 +989,6 @@
             </div>
         </div>
     </div>
-
-
-<!-- Modal -->
-<div class="modal fade" id="editJobModal" tabindex="-1" role="dialog" aria-labelledby="editJobModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="editJobModalLabel">Job Details</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <div class="modal-body">
-                <form id="jobForm">
-                    @csrf
-                    <input type="hidden" name="emp_personal_details_id" value="{{ isset($personal_data['emp_per_id']) ? $personal_data['emp_per_id'] : '' }}">
-
-                    <div class="row">
-                        <div class="col-lg-4">
-                            <div class="form-group">
-                                <label for="company_entity_name">Entity / Company Name</label>
-                                <input type="text" class="form-control" name="company_entity_name" id="company_entity_name" value="{{ isset($job_data) ? $job_data->company_entity_name : '' }}" required>
-                            </div>
-                        </div>
-                        <div class="col-lg-4">
-                            <div class="form-group">
-                                <label for="business_unit">Business Unit</label>
-                                <input type="text" class="form-control" name="business_unit" id="business_unit" value="{{ isset($job_data) ? $job_data->business_unit : '' }}" required>
-                            </div>
-                        </div>
-                        <div class="col-lg-4">
-                            <div class="form-group">
-                                <label for="department">Department</label>
-                                <input type="text" class="form-control" name="department" id="department" value="{{ isset($job_data) ? $job_data->department : '' }}" required>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-lg-4">
-                            <div class="form-group">
-                                <label for="sub_department">Sub Department</label>
-                                <input type="text" class="form-control" name="sub_department" id="sub_department" value="{{ isset($job_data) ? $job_data->sub_department : '' }}">
-                            </div>
-                        </div>
-                        <div class="col-lg-4">
-                            <div class="form-group">
-                                <label for="function">Function</label>
-                                <input type="text" class="form-control" name="function" id="function" value="{{ isset($job_data) ? $job_data->function : '' }}">
-                            </div>
-                        </div>
-                        <div class="col-lg-4">
-                            <div class="form-group">
-                                <label for="sub_function">Sub Function</label>
-                                <input type="text" class="form-control" name="sub_function" id="sub_function" value="{{ isset($job_data) ? $job_data->sub_function : '' }}">
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-lg-4">
-                            <div class="form-group">
-                                <label for="zone">Zone</label>
-                                <input type="text" class="form-control" name="zone" id="zone" value="{{ isset($job_data) ? $job_data->zone : '' }}">
-                            </div>
-                        </div>
-                        <div class="col-lg-4">
-                            <div class="form-group">
-                                <label for="grade">Grade</label>
-                                <input type="text" class="form-control" name="grade" id="grade" value="{{ isset($job_data) ? $job_data->grade : '' }}">
-                            </div>
-                        </div>
-                        <div class="col-lg-4">
-                            <div class="form-group">
-                                <label for="band">Band</label>
-                                <input type="text" class="form-control" name="band" id="band" value="{{ isset($job_data) ? $job_data->band : '' }}">
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-lg-4">
-                            <div class="form-group">
-                                <label for="designation">Designation</label>
-                                <input type="text" class="form-control" name="designation" id="designation" value="{{ isset($job_data) ? $job_data->designation : '' }}">
-                            </div>
-                        </div>
-                        <div class="col-lg-4">
-                            <div class="form-group">
-                                <label for="reporting_manager_name">Reporting Manager Name</label>
-                                <input type="text" class="form-control" name="reporting_manager_name" id="reporting_manager_name" value="{{ isset($job_data) ? $job_data->reporting_manager_name : '' }}">
-                            </div>
-                        </div>
-                        <div class="col-lg-4">
-                            <div class="form-group">
-                                <label for="work_location">Work Location</label>
-                                <input type="text" class="form-control" name="work_location" id="work_location" value="{{ isset($job_data) ? $job_data->work_location : '' }}">
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-lg-4">
-                            <div class="form-group">
-                                <label for="statutory_state">Statutory State</label>
-                                <select class="form-control" id="statutory_state" name="statutory_state" required>
-                                    <option value="">Select State</option>
-                                    @foreach ($states as $state)
-                                        <option value="{{ $state->id }}" 
-                                            {{ old('statutory_state', $job_data->statutory_state ?? '') == $state->id ? 'selected' : '' }}>
-                                            {{ $state->state_name }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="col-lg-4">
-                            <div class="form-group">
-                                <label for="statutory_city">Statutory City</label>
-                                <select class="form-control @error('statutory_city') is-invalid @enderror" id="statutory_city" name="statutory_city" required>
-                                    <option value="">Select City</option>
-                                    @foreach ($cities as $city)
-                                        <option value="{{ $city->id }}" 
-                                            {{ old('statutory_city', $job_data->statutory_city ?? '') == $city->id ? 'selected' : '' }}>
-                                            {{ $city->name }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                                @error('statutory_city')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-
-                        <div class="col-lg-4">
-                            <div class="form-group">
-                                <label for="statutory_location_code">Statutory Location Code</label>
-                                <input type="text" class="form-control" name="statutory_location_code" id="statutory_location_code" value="{{ isset($job_data) ? $job_data->statutory_location_code : '' }}">
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-lg-4">
-                            <div class="form-group">
-                                <label for="employee_status">Employee Status</label>
-                                <input type="text" class="form-control" name="employee_status" id="employee_status" value="{{ isset($job_data) ? $job_data->employee_status : '' }}">
-                            </div>
-                        </div>
-                        <div class="col-lg-4">
-                            <div class="form-group">
-                                <label for="employment_type">Employment Type</label>
-                                <input type="text" class="form-control" name="employment_type" id="employment_type" value="{{ isset($job_data) ? $job_data->employment_type : '' }}">
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Centered Buttons -->
-                    <div class="form-group text-center">
-                        <button type="submit" class="btn btn-dark mt-2 mx-4" id="submitJobBtn">
-                            {{ isset($job_data) ? 'Update' : 'Submit' }}
-                        </button>
-                        <button type="button" class="btn btn-danger mt-2" data-dismiss="modal">Cancel</button>
-                    </div>
-
-                </form>
-            </div>
-        </div>
-    </div>
-</div>
 
 
 
@@ -1396,7 +1098,7 @@ $("#copyAddress").change(function () {
         // Clear permanent address fields if unchecked
         $("#permanent_country").val('').change(); // Clear the value and trigger change
         $("#permanent_state").val('').change();
-        $("#permanent_city").empty().append('<option value="">Select City</option>');
+        $("#permanent_city").val('').change();
         $("#permanent_zip_code").val('');
         $("#permanent_address_line1").val('');
     }

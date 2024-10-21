@@ -35,6 +35,9 @@
                                         <a class="bg-primary" href="{{ '/company-entity/create' }}">
                                             Add Entity
                                         </a>
+                                        <a class="bg-primary" href="{{ 'upload-entity' }}">
+                                            Upload File
+                                        </a>
                                     </div>
                                 </div>
                             </div>

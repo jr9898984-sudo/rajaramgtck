@@ -61,9 +61,18 @@ class EmployeeController extends Controller
             $data['contact_data'] = EmpContactInfo::where('emp_personal_details_id', $employeeId)->first();
 
             $data['payment_data'] = BankDetail::where('emp_personal_details_id', $employeeId)->first();
-            $data['address_data'] = AddressDetail::where('emp_personal_details_id', $employeeId)->first();
+            // $data['address_data'] = AddressDetail::where('emp_personal_details_id', $employeeId)->first();
+            $data['address_data'] = AddressDetail::select('address_details.*', 'cityes.city_name', 'states.state_name', 'permanent_states.state_name as permanent_state','permanent_city.city_name as permanent_city')
+            ->leftJoin('states', 'address_details.current_state', '=', 'states.id')
+            ->leftJoin('cityes', 'address_details.current_city', '=', 'cityes.id')  
+            ->leftJoin('states as permanent_states', 'address_details.permanent_state', '=', 'permanent_states.id')
+            ->leftJoin('cityes as permanent_city', 'address_details.permanent_city', '=', 'permanent_city.id')           
+            ->where('address_details.emp_personal_details_id', $employeeId)
+            ->first();
+
+
             $data['identity_data'] = IdentityInformation::where('emp_personal_details_id', $employeeId)->first();
-            $data['job_data'] = JobDetail::where('emp_personal_details_id', $employeeId)->first();
+            // $data['job_data'] = JobDetail::where('emp_personal_details_id', $employeeId)->first();
 
             // Store the retrieved data in the session (if needed)
             if ($data['personal_data']) {
@@ -400,16 +409,29 @@ class EmployeeController extends Controller
 
     public function storeBankInfo(Request $request, $bank_id = null)
     {
+        if (!$request->hasFile('bank_file')) {
+            dd('No files uploaded', $request->all());
+        }
+    
         // Validate incoming request data
         $validatedData = $request->validate([
             'bank_name' => 'required|string|max:100',
             'account_holder_name' => 'required|string|max:100',
             'bank_account_number' => 'required|string|max:20|unique:bank_detail,bank_account_number' . ($bank_id ? ',' . $bank_id . ',bank_id' : ''),
             'ifsc_code' => 'required|string|max:11',
+            'bank_file' => 'nullable|mimes:pdf,doc,docx|max:2048',
             'emp_personal_details_id' => 'required|integer',
         ]);
-    
+        $validatedData['bank_file_path'] = null;
+
         try {
+            if ($request->hasFile('bank_file')) {
+                // Generate a custom filename using the Aadhaar card number
+                $accountNumber = $validatedData['bank_account_number'] ?: 'default';
+                $bankFileName = 'bank_' . $accountNumber . '.' . $request->file('bank_file')->getClientOriginalExtension();
+                $bankFilePath = $request->file('bank_file')->storeAs('BankInfo', $bankFileName);
+                $validatedData['bank_file_path'] = $bankFilePath;
+            }
             if ($bank_id) {
                 // Update existing bank info
                 $bankDetail = BankDetail::findOrFail($bank_id);
@@ -425,13 +447,17 @@ class EmployeeController extends Controller
                                  ->with('success', 'Bank information added successfully!');
             }
         } catch (QueryException $e) {
-            if ($e->errorInfo[1] == 1062) { // Check for duplicate entry error code
-                return redirect()->back()->withErrors(['bank_account_number' => 'This account number is already associated with another bank detail.']);
+            if ($e->errorInfo[1] == 1062) {
+                return redirect()->back()->withErrors(['bank_file' => 'An entry with this bank file already exists.']);
             }
+            return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
+        } catch (\Exception $e) {
+            return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
+        }
     
             // Handle other potential errors
-            return redirect()->back()->withErrors(['error' => 'An unexpected error occurred.']);
-        }
+            // return redirect()->back()->withErrors(['error' => 'An unexpected error occurred.']);
+
     }
     
     
