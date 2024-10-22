@@ -61,9 +61,10 @@ class Entity_controller extends Controller
         $request->validate([
             'company_id' => 'required',
             'entity_name' => 'required',
-            'registered_office_address' => 'required',
+            'entity_reg_office_address' => 'required',
 
-            'branch_state' =>  'required|exists:states,id',
+            'entity_state_id' =>  'required|exists:states,id',
+            'entity_city_id' =>  'required|exists:cityes,id',
             'gst_number' => 'required|regex:/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/',
             'pf_code_number' => 'required |nullable|regex:/^[A-Z]{2}[A-Z]{3}[0-9]{7}[A-Z0-9]{0,3}$/',
             'pan' => 'required|nullable|regex:/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/',
@@ -71,8 +72,8 @@ class Entity_controller extends Controller
             'tan' => 'required|nullable|regex:/^[A-Z]{4}[0-9]{5}[A-Z]{1}$/',
             'incorporation_date' => 'required|date',
             'commencement_date' => 'required|date',
-            'agreement_date' => 'required|date',
-            // 'entity_type' => 'required',
+          
+             'entity_type_id' => 'required|integer',
 
 
             'director_name' => 'required',
@@ -88,13 +89,10 @@ class Entity_controller extends Controller
 
         $entity->company_id = $request->company_id;
         $entity->entity_name = $request->entity_name;
-        $entity->registered_office_address = $request->registered_office_address;
-        $entity->branch_address = $request->branch_address;
-        $entity->branch_code = $request->branch_code;
-        $entity->branch_name = $request->branch_name;
-        $entity->branch_state = $request->branch_state;
-        $entity->number_of_states = $request->number_of_states;
-        $entity->number_of_branch_offices = $request->number_of_branch_offices;
+        $entity->entity_reg_office_address = $request->entity_reg_office_address;
+        $entity->entity_state_id = $request->entity_state_id;
+        $entity->entity_city_id = $request->entity_city_id;
+       
         $entity->gst_number = $request->gst_number;
         $entity->pf_code_number = $request->pf_code_number;
         $entity->pan = $request->pan;
@@ -103,12 +101,8 @@ class Entity_controller extends Controller
         $entity->tan = $request->tan;
         $entity->incorporation_date = $request->incorporation_date;
         $entity->commencement_date = $request->commencement_date;
-        $entity->entity_type = $request->entity_type;
-        $entity->entity_category = $request->entity_category;
-        $entity->number_of_employees = $request->number_of_employees;
-        $entity->number_of_contractors = $request->number_of_contractors;
-        $entity->number_of_contract_employees = $request->number_of_contract_employees;
-        $entity->nature_of_work = $request->nature_of_work;
+        $entity->entity_type_id = $request->entity_type_id;
+       
         $entity->director_name = $request->director_name;
         $entity->save();
 
