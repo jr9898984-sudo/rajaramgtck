@@ -344,55 +344,122 @@
                                                                 </blockquote>
                                                                 <p>{{ $payment_data['ifsc_code'] ?? 'N/A' }}</p>
                                                             </div>
+
+                                                            
                                                         </div>
+
+
+                                                        <div class="row mt-2">
+                                                            <div class="col-sm-12">
+                                                                <blockquote class="blockquote">
+                                                                    <h5>
+                                                                        Bank Document Uploaded
+                                                                    </h5>
+                                                                </blockquote>
+
+                                                                <div class="card-body image-thumb">
+                                                                    <div class="mb-4 text-center p-3 rounded iq-thumb"style="padding-left: 6px;right: 200px;margin-bottom: 4px;bottom: 30px;"  >
+                                                                        <a href="{{ route('downloadBankFile', ['bank_account_number' => $payment_data['bank_account_number']]) }}" target= '_blank'>
+                                                                            <img src="../assets/images/layouts/page-7/pdf.png" 
+                                                                                class="img-fluid" 
+                                                                                alt="PDF Document Icon" />
+
+                                                                                <h6>
+                                                                                {{ 'aadhaar_' . ($payment_data['bank_account_number'] ?? 'N/A') }}
+                                                                            </h6>
+                                                                        </a>
+                                                                    </div>
+                                                                              
+                                                                </div>
+                                                            </div>
+                                                        </div>
+
+
+
 
                                                     @else
                                                         <p>No Bank information available.</p>
                                                     @endif
                                                 </div>
                                             </div>
-                                        </div> <!-- End of Payment Information Card -->
+                                            </div>
 
-                                            <div class="col-md-6 col-sm-12"> <!-- Identity Information Card -->
-                                            <div class="card">
-                                                <div class="card-header blur-shadow p-2 shadow-showcase d-flex justify-content-between align-items-center">
-                                                    <h4 class="card-title">Identity Information</h4>
-
-                                                    <a href="#" class="card-link"
-                                                        data-toggle="modal"
-                                                        data-target="#editIdentityModal"
-                                                        onclick="setIdentityData({{ json_encode($identity_data) }})">
-                                                        {{ isset($identity_data) && !empty($identity_data) ? 'Edit' : 'Add' }}
-                                                    </a>
+                                <div class="col-md-6 col-sm-12"> <!-- Identity Information Card -->
+                                    <div class="card">
+                                        <div class="card-header blur-shadow p-2 shadow-showcase d-flex justify-content-between align-items-center">
+                                            <h4 class="card-title">Identity Information</h4>
+                                            <a href="#" class="card-link"
+                                            data-toggle="modal"
+                                            data-target="#editIdentityModal"
+                                            onclick="setIdentityData({{ json_encode($identity_data) }})">
+                                                {{ isset($identity_data) && !empty($identity_data) ? 'Edit' : 'Add' }}
+                                            </a>
+                                        </div>
+                                        <div class="card-body">
+                                            @if(isset($identity_data) && !empty($identity_data))
+                                                <div class="row">
+                                                    <div class="col-sm-6">
+                                                        <blockquote class="blockquote">
+                                                            <h5>Aadhaar Number</h5>
+                                                        </blockquote>
+                                                        <p>{{ $identity_data['aadhaar_card_number'] ?? 'N/A' }}</p>
+                                                    </div>
+                                                    <div class="col-sm-6">
+                                                        <blockquote class="blockquote">
+                                                            <h5>PAN Number</h5>
+                                                        </blockquote>
+                                                        <p>{{ $identity_data['pan_card_number'] ?? 'Not Set' }}</p>
+                                                    </div>
                                                 </div>
-                                                <div class="card-body">
-                                                    @if(isset($identity_data) && !empty($identity_data))
-                                                        <div class="row">
-                                                            <div class="col-sm-6">
-                                                                <blockquote class="blockquote">
-                                                                    <h5>Aadhaar Number</h5>
-                                                                </blockquote>
-                                                                <p>{{ $identity_data['aadhaar_card_number'] ?? 'N/A' }}</p>
-                                                            </div>
-                                                            <div class="col-sm-6">
-                                                                <blockquote class="blockquote">
-                                                                    <h5>PAN Number</h5>
-                                                                </blockquote>
-                                                                <p>{{ $identity_data['pan_card_number'] ?? 'Not Set' }}</p>
+
+                                                <div class="row mt-2">
+                                                    <div class="col-sm-6">
+                                                        <blockquote class="blockquote">
+                                                            <h5>Aadhaar Card Document Uploaded</h5>
+                                                        </blockquote>
+
+                                                        <div class="card-body image-thumb">
+                                                            <div class="mb-4 text-center p-3 rounded iq-thumb">
+                                                                <a href="{{ isset($identity_data['aadhaar_card_number']) ? route('downloadBankFile', ['bank_account_number' => $identity_data['aadhaar_card_number']]) : '#' }}" target="_blank">
+                                                                    <img src="../assets/images/layouts/page-7/pdf.png" 
+                                                                        class="img-fluid" 
+                                                                        alt="PDF Document Icon" />
+                                                                    <h6 class="mt-2">
+                                                                        {{ isset($identity_data['aadhaar_card_number']) ? 'aadhaar_' . $identity_data['aadhaar_card_number'] : 'N/A' }}
+                                                                    </h6>
+                                                                </a>
                                                             </div>
                                                         </div>
+                                                    </div>
 
-                                                    @else
-                                                        <p>No identity information available.</p>
-                                                    @endif
+                                                    <div class="col-sm-6">
+                                                        <blockquote class="blockquote">
+                                                            <h5>PAN Card Document Uploaded</h5>
+                                                        </blockquote>
+
+                                                        <div class="card-body image-thumb">
+                                                            <div class="mb-4 text-center p-3 rounded iq-thumb">
+                                                                <a href="{{ isset($identity_data['pan_card_number']) ? route('downloadBankFile', ['bank_account_number' => $identity_data['pan_card_number']]) : '#' }}" target="_blank">
+                                                                    <img src="../assets/images/layouts/page-1/no-document.png" 
+                                                                        class="img-fluid" 
+                                                                        alt="PDF Document Icon" />
+                                                                    <h6 class="mt-2">
+                                                                        {{ isset($identity_data['pan_card_number']) ? 'pan_' . $identity_data['pan_card_number'] : 'NOT SET' }}
+                                                                    </h6>
+                                                                </a>
+                                                            </div>
+                                                        </div>
+                                                    </div>
                                                 </div>
-                                            </div>
-                                        </div> <!-- End of Identity Information Card -->
+                                            @else
+                                                <p>No identity information available.</p>
+                                            @endif
+                                        </div>
+                                    </div>
+                                </div> <!-- End of Identity Information Card -->
 
-                                        </div> <!-- End of Identity Information Card -->
-
-                              </div>
-
+                        </div>
+                    </div> <!-- End of Identity Information Card -->
                               <!-- Section 1 End -->
                                 <div class="tab-pane fade show" id="contact-three" role="tabpanel" aria-labelledby="contact-tab-three">
                                     <div class="col-md-12 col-sm-12"> <!-- Job Details Card -->
@@ -819,6 +886,7 @@
         </div>
     </div>
 </div>
+
 <!-- Modal for Adding/Editing Address -->
 <div class="modal fade" id="editAddressModal" tabindex="-1" role="dialog" aria-labelledby="editAddressModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg" role="document">
@@ -1039,14 +1107,30 @@
                         </div>
                         <div class="form-group col-md-6">
                             <label for="bank_file">Upload Bank Document (PDF/DOC, Max: 2MB)</label>
-                            <input type="file" class="form-control-file" id="bank_file" name="bank_file" accept=".pdf,.doc,.docx" >
+                            <input type="file" class="form-control-file" id="bank_file" name="bank_file" accept=".pdf,.doc,.docx" required >
                         </div>
-                        <div class="form-group col-md-4">
-                            <label for="download">Download</label>
-                            <a href="" class="form-control-file btn btn-primary" download>
-                                Download Bank File</a>
 
-                        </div>
+                        @if(isset($payment_data['bank_id'])) 
+                        <div class="form-group col-md-6" style="height: 200px;bottom: 20px;">   
+
+
+                            <div class="card-body image-thumb">
+                                <label class="mb-4 text-center" for="ifsc_code" style="margin-left: 60px;">Bank Document Upload  <i class="las la-check  text-success" style="font-size: 50px;"></i></label>
+
+                                <div class="mb-4 text-center p-3 rounded iq-thumb">
+                                    <a href="{{ route('downloadBankFile', ['bank_account_number' => $payment_data['bank_account_number']]) }}" target = "_blank">
+                                        <img src="../assets/images/layouts/page-7/pdf.png" 
+                                            class="img-fluid" 
+                                            alt="PDF Document Icon" />
+                                        <h6>
+                                            {{ 'aadhaar_' . ($payment_data['bank_account_number'] ?? 'N/A') }}
+                                        </h6>
+                                    </a>
+                                </div>
+                            </div>
+                            </div>
+
+                        @endif
                     </div>
                 </div>
 
@@ -1090,6 +1174,15 @@
                                 </select>
                             </div>
                         </div>
+                        @if(isset($identity_data['aadhaar_number'])) 
+                            <div class="form-group col-md-4">
+                                <label for="download">Download Aadhaar PDF</label>       
+                                <a href="{{ route('downloadAadhaarFile', ['aadhaar_number' => $identity_data['aadhaar_number']]) }}" class="form-control-file btn btn-primary">
+                                    Download Aadhaar PDF File
+                                </a>
+                            </div>
+                        @endif
+
 
                         <!-- Aadhaar Document Upload Section -->
                         <div class="form-row" id="aadhaar_card_number" style="display:none;">

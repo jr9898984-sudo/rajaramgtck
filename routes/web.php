@@ -13,6 +13,7 @@ use App\Http\Controllers\FormController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\ViewCompany;
 use App\Http\Controllers\StateController;
+use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\CityController;
 use App\Http\Controllers\ZoneController;
 use App\Http\Controllers\CompanyTypeController;
@@ -200,6 +201,9 @@ Route::post('/store-job-info/{job_id?}', [EmployeeController::class, 'storeJobIn
 
 // Bank Information
 Route::post('/store-bank-info/{bank_id?}', [EmployeeController::class, 'storeBankInfo'])->name('storeBankInfo');
+
+Route::get('/download-bank-file/{bank_account_number}', [PaymentController::class, 'downloadBankFile'])->name('downloadBankFile');
+Route::get('/download-aadhaar-file/{aadhaar_number}', [PaymentController::class, 'downloadAadhaarFile'])->name('downloadAadhaarFile');
 
 // Route::get('/get-all-companies', [Entity_controller::class, 'getAllCompany']);
 
