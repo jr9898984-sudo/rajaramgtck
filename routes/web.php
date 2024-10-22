@@ -120,7 +120,10 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/add-entity', [Entity_controller::class, 'create'])->name('add-entity');
     Route::get('/upload-entity', [Entity_controller::class, 'showUploadForm'])->name('upload-entity');
     Route::get('/upload-branch', [BranchController::class, 'showUploadForm'])->name('upload-branch');
-    Route::get('/view-entity', [Entity_controller::class, 'view'])->name('view-entity');
+    // Route::get('/view-entity', [Entity_controller::class, 'showCompanyEntity']);
+    Route::get('/view-entity', [Entity_controller::class, 'showCompanyEntity'])->name('view_entity');
+    // Route::get('/view_entity/{id}', [Entity_controller::class, 'showCompanyEntity'])->name('company.entity.details');
+
 
     Route::get('/add-branch', [BranchController::class, 'create'])->name('add-branch');
     Route::get('/view-branch', [BranchController::class, 'view'])->name('view-branch');
@@ -128,7 +131,7 @@ Route::middleware([LoginAuth::class])->group(function () {
 
 
 
-
+ 
 
 
 
