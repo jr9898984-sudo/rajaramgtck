@@ -34,23 +34,23 @@
                                 </li>
                             </ul>
                                <div class="tab-content" id="myTabContent-4">
-                      
+
                                     <div class="tab-pane fade active show" id="profile-three" role="tabpanel" aria-labelledby="profile-tab-three">
                                     <div class="col-md-16 col-sm-12"> <!-- Personal Details Card -->
                                         <div class="card">
                                             <div class="card-header blur-shadow p-2 shadow-showcase d-flex justify-content-between align-items-center">
                                                 <h4 class="card-title">Personal Details</h4>
                                                 @if(isset($personal_data) && !empty($personal_data))
-                                                <a href="#" class="card-link" 
-                                                data-toggle="modal" 
-                                                data-target="#editPersonalDetailsModal" 
+                                                <a href="#" class="card-link"
+                                                data-toggle="modal"
+                                                data-target="#editPersonalDetailsModal"
                                                 onclick="setPersonalData({{ json_encode($personal_data) }})">
-                                                    Edit  
+                                                    Edit
                                                 </a>
                                                 @else
-                                                <a href="#" class="card-link" 
-                                                data-toggle="modal" 
-                                                data-target="#editPersonalDetailsModal" 
+                                                <a href="#" class="card-link"
+                                                data-toggle="modal"
+                                                data-target="#editPersonalDetailsModal"
                                                 onclick="setPersonalData({})"> <!-- Empty object for adding -->
                                                     Add
                                                 </a>
@@ -159,16 +159,16 @@
                                                     <div class="card-header blur-shadow p-2 shadow-showcase d-flex justify-content-between align-items-center">
                                                         <h4 class="card-title">Contact Details</h4>
                                                         @if(isset($contact_data) && !empty($contact_data))
-                                                        <a href="#" class="card-link" 
-                                                            data-toggle="modal" 
-                                                            data-target="#editContactModal" 
+                                                        <a href="#" class="card-link"
+                                                            data-toggle="modal"
+                                                            data-target="#editContactModal"
                                                             onclick="setContactData({{ json_encode($contact_data) }})">
-                                                            Edit  
+                                                            Edit
                                                         </a>
                                                         @else
-                                                            <a href="#" class="card-link" 
-                                                            data-toggle="modal" 
-                                                            data-target="#editContactModal" 
+                                                            <a href="#" class="card-link"
+                                                            data-toggle="modal"
+                                                            data-target="#editContactModal"
                                                             onclick="setContactData({})"> <!-- Pass an empty object to open the modal for adding -->
                                                                 Add
                                                             </a>
@@ -222,9 +222,9 @@
                                                 <div class="card">
                                                     <div class="card-header blur-shadow p-2 shadow-showcase d-flex justify-content-between align-items-center">
                                                         <h4 class="card-title">Address Details</h4>
-                                                        <a href="#" class="card-link" 
-                                                            data-toggle="modal" 
-                                                            data-target="#editAddressModal" 
+                                                        <a href="#" class="card-link"
+                                                            data-toggle="modal"
+                                                            data-target="#editAddressModal"
                                                             onclick="setAddressData({{ json_encode($address_data) }})">
                                                             {{ isset($address_data) && !empty($address_data) ? 'Edit' : 'Add' }}
                                                         </a>
@@ -244,16 +244,16 @@
                                                                     <blockquote class="blockquote">
                                                                         <h6>State</h6>
                                                                     </blockquote>
-                                                                    <p>{{ $address_data['current_state'] ?? 'N/A' }}</p>
+                                                                    <p>{{ $address_data['state_name'] ?? 'N/A' }}</p>
                                                                 </div>
-                                                                
+
                                                             </div>
                                                             <div class="row mt-2">
                                                                 <div class="col-sm-6">
                                                                     <blockquote class="blockquote">
                                                                         <h6>City</h6>
                                                                     </blockquote>
-                                                                    <p>{{ $address_data['current_city'] ?? 'N/A' }}</p>
+                                                                    <p>{{ $address_data['city_name'] ?? 'N/A' }}</p>
                                                                 </div>
                                                                 <div class="col-sm-6">
                                                                     <blockquote class="blockquote">
@@ -277,7 +277,7 @@
                                                                     </blockquote>
                                                                     <p>{{ $address_data['permanent_state'] ?? 'N/A' }}</p>
                                                                 </div>
-                                                    
+
                                                             </div>
                                                             <div class="row mt-2">
                                                                 <div class="col-sm-6">
@@ -301,16 +301,16 @@
                                             </div> <!-- End of Address Details Card -->
                                             </div> <!-- End of Address Details Card -->
 
-                                        
+
                                         <div class="row"> <!-- Start of row for layout -->
                                             <div class="col-md-6 col-sm-12"> <!-- Payment Information Card -->
                                             <div class="card">
                                                 <div class="card-header blur-shadow p-2 shadow-showcase d-flex justify-content-between align-items-center">
                                                     <h4 class="card-title">Bank Details</h4>
-                                                
-                                                    <a href="#" class="card-link" 
-                                                        data-toggle="modal" 
-                                                        data-target="#editPaymentModal" 
+
+                                                    <a href="#" class="card-link"
+                                                        data-toggle="modal"
+                                                        data-target="#editPaymentModal"
                                                         onclick="setPaymentData({{ json_encode($payment_data) }})">
                                                         {{ isset($payment_data) && !empty($payment_data) ? 'Edit' : 'Add' }}
                                                     </a>
@@ -357,10 +357,10 @@
                                             <div class="card">
                                                 <div class="card-header blur-shadow p-2 shadow-showcase d-flex justify-content-between align-items-center">
                                                     <h4 class="card-title">Identity Information</h4>
-                                               
-                                                    <a href="#" class="card-link" 
-                                                        data-toggle="modal" 
-                                                        data-target="#editIdentityModal" 
+
+                                                    <a href="#" class="card-link"
+                                                        data-toggle="modal"
+                                                        data-target="#editIdentityModal"
                                                         onclick="setIdentityData({{ json_encode($identity_data) }})">
                                                         {{ isset($identity_data) && !empty($identity_data) ? 'Edit' : 'Add' }}
                                                     </a>
@@ -381,7 +381,7 @@
                                                                 <p>{{ $identity_data['pan_card_number'] ?? 'Not Set' }}</p>
                                                             </div>
                                                         </div>
-                                                      
+
                                                     @else
                                                         <p>No identity information available.</p>
                                                     @endif
@@ -390,18 +390,19 @@
                                         </div> <!-- End of Identity Information Card -->
 
                                         </div> <!-- End of Identity Information Card -->
-                                            
+
                               </div>
-                              <!--section 1 end---->
-                              <div class="tab-pane fade show" id="contact-three" role="tabpanel" aria-labelledby="contact-tab-three">
+
+                              <!-- Section 1 End -->
+                                <div class="tab-pane fade show" id="contact-three" role="tabpanel" aria-labelledby="contact-tab-three">
                                     <div class="col-md-12 col-sm-12"> <!-- Job Details Card -->
                                         <div class="card">
                                             <div class="card-header blur-shadow p-2 shadow-showcase d-flex justify-content-between align-items-center">
                                                 <h4 class="card-title">Job Details</h4>
                                                 <a href="#"
-                                                class="card-link" 
-                                                data-toggle="modal" 
-                                                data-target="#editJobModal"   
+                                                class="card-link"
+                                                data-toggle="modal"
+                                                data-target="#editJobModal"
                                                 onclick="setjobData({{ json_encode($job_data) }})">
                                                 {{ (isset($job_data) && !empty($job_data)) ? 'Edit' : 'Add' }}
                                             </a>
@@ -537,7 +538,9 @@
                                     </div>
 
 
-       
+
+
+
                                     </div>
                                 </div>
                             </div>
@@ -547,7 +550,7 @@
                 </div>
             </div>
         </div>
-        </div>  
+        </div>
         <!-- Edit Modal -->
     <div class="modal fade" id="editPersonalDetailsModal" tabindex="-1" aria-labelledby="editPersonalDetailsLabel" aria-hidden="true">
         <div class="modal-dialog modal-lg">
@@ -696,7 +699,7 @@
                                     <select class="form-control @error('nationality') is-invalid @enderror" id="nationality" name="nationality">
                                         <option value="">Select Nationality</option>
                                         @foreach ($nationalities as $nationality)
-                                            <option value="{{ $nationality->nationality_name }}" 
+                                            <option value="{{ $nationality->nationality_name }}"
                                                 {{ old('nationality', $employeeData->nationality ?? '') == $nationality->nationality_name ? 'selected' : '' }}>
                                                 {{ $nationality->nationality_name }}
                                             </option>
@@ -841,7 +844,7 @@
                             <select class="form-control @error('current_address.country') is-invalid @enderror" id="current_country" name="current_country" required>
                                 <option value="">Select Country</option>
                                 @foreach ($nationalities as $nationality)
-                                    <option value="{{ $nationality->nationality_name }}" 
+                                    <option value="{{ $nationality->nationality_name }}"
                                         {{ old('current_address.country', $address_data->current_country ?? '') == $nationality->nationality_name ? 'selected' : '' }}>
                                         {{ $nationality->nationality_name }}
                                     </option>
@@ -849,7 +852,7 @@
                             </select>
                             @error('current_address.country')
                                 <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror   
+                            @enderror
                         </div>
 
                         <!-- State -->
@@ -858,7 +861,7 @@
                             <select class="form-control @error('current_address.state') is-invalid @enderror" id="current_state" name="current_state" required>
                                 <option value="">Select State</option>
                                 @foreach ($states as $state)
-                                    <option value="{{ $state->id }}" 
+                                    <option value="{{ $state->id }}"
                                         {{ old('current_address.state', $address_data->current_state ?? '') == $state->id ? 'selected' : '' }}>
                                         {{ $state->state_name }}
                                     </option>
@@ -875,7 +878,7 @@
                             <select class="form-control @error('current_city') is-invalid @enderror" id="current_city" name="current_city" required>
                                 <option value="">Select City</option>
                                 @foreach ($cities as $city)
-                                    <option value="{{ $city->id }}" 
+                                    <option value="{{ $city->id }}"
                                         {{ old('current_city', $address_data->current_city ?? '') == $city->id ? 'selected' : '' }}>
                                         {{ $city->city_name }}
                                     </option>
@@ -923,15 +926,15 @@
                             <select class="form-control @error('permanent_address.country') is-invalid @enderror" id="permanent_country" name="permanent_country" required>
                                 <option value="">Select Country</option>
                                 @foreach ($nationalities as $nationality)
-                                    <option value="{{ $nationality->nationality_name }}" 
-                                        {{ old('permanent_country', $address_data->permanent_country?? '') == $nationality->nationality_name ? 'selected' : '' }}>
+                                    <option value="{{ $nationality->nationality_name }}"
+                                        {{ old('permanent_country', $address_data->permanent_country ?? '') == $nationality->nationality_name ? 'selected' : '' }}>
                                         {{ $nationality->nationality_name }}
                                     </option>
                                 @endforeach
                             </select>
                             @error('permanent_address.country')
                                 <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror   
+                            @enderror
                         </div>
 
                         <!-- State -->
@@ -940,8 +943,8 @@
                             <select class="form-control @error('permanent_address.state') is-invalid @enderror" id="permanent_state" name="permanent_state" required>
                                 <option value="">Select State</option>
                                 @foreach ($states as $state)
-                                    <option value="{{ $state->id }}" 
-                                        {{ old('permanent_address.state', $address_data->permanent_state ?? '') == $state->id ? 'selected' : '' }}>
+                                    <option value="{{ $state->id }}"
+                                        {{ old('permanent_address.state', $address_data->permanent_state ?? '') == $state->state_name ? 'selected' : '' }}>
                                         {{ $state->state_name }}
                                     </option>
                                 @endforeach
@@ -957,8 +960,8 @@
                             <select class="form-control @error('permanent_address.city') is-invalid @enderror" id="permanent_city" name="permanent_city" required>
                                 <option value="">Select City</option>
                                 @foreach ($cities as $city)
-                                    <option value="{{ $city->id }}" 
-                                        {{ old('permanent_address.city', $address_data->permanent_city ?? '') == $city->id ? 'selected' : '' }}>
+                                    <option value="{{ $city->id }}"
+                                        {{ old('permanent_address.city', $address_data->permanent_city ?? '') == $city->city_name ? 'selected' : '' }}>
                                         {{ $city->city_name }}
                                     </option>
                                 @endforeach
@@ -1012,7 +1015,7 @@
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
-            <form id="paymentForm" method="POST" action="{{ isset($payment_data['bank_id']) ? route('storeBankInfo', $payment_data['bank_id']) : route('storeBankInfo') }}" novalidate>
+            <form id="paymentForm" method="POST" action="{{ isset($payment_data['bank_id']) ? route('storeBankInfo', $payment_data['bank_id']) : route('storeBankInfo') }}" enctype="multipart/form-data" novalidate>
                 @csrf
                 <input type="hidden" name="emp_personal_details_id" value="{{ isset($personal_data['emp_per_id']) ? $personal_data['emp_per_id'] : '' }}">
 
@@ -1034,6 +1037,16 @@
                             <label for="ifsc_code">IFSC Code</label>
                             <input type="text" class="form-control" id="ifsc_code" name="ifsc_code" placeholder="Enter IFSC Code" value="{{ isset($payment_data['ifsc_code']) ? $payment_data['ifsc_code'] : '' }}" required>
                         </div>
+                        <div class="form-group col-md-6">
+                            <label for="bank_file">Upload Bank Document (PDF/DOC, Max: 2MB)</label>
+                            <input type="file" class="form-control-file" id="bank_file" name="bank_file" accept=".pdf,.doc,.docx" >
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label for="download">Download</label>
+                            <a href="" class="form-control-file btn btn-primary" download>
+                                Download Bank File</a>
+
+                        </div>
                     </div>
                 </div>
 
@@ -1047,6 +1060,7 @@
         </div>
     </div>
 </div>
+
 
 
     <!-- Modal for Editing Identity Information -->
@@ -1071,8 +1085,8 @@
                                 <label for="identity_type">Identity Type</label>
                                 <select class="form-control" id="identity_type" name="identity_type" onchange="toggleDocumentUpload()" required>
                                     <option value="">Select Identity Type</option>
-                                    <option value="aadhaar">Aadhaar</option>
-                                    <option value="pan">PAN</option>
+                                    <option value="aadhaar"  {{ old('identity_type', $identity_data->identity_type ?? '') == 'aadhaar' ? 'selected' : '' }}>Aadhaar</option>
+                                    <option value="pan" {{ old('identity_type', $identity_data->identity_type ?? '') == 'pan' ? 'selected' : '' }}>PAN</option>
                                 </select>
                             </div>
                         </div>
@@ -1081,7 +1095,7 @@
                         <div class="form-row" id="aadhaar_card_number" style="display:none;">
                             <div class="form-group col-md-12">
                                 <label for="aadhaar_card_number_input">Aadhaar Card Number</label>
-                                <input type="text" class="form-control" id="aadhaar_card_number_input" name="aadhaar_card_number" placeholder="Enter Aadhaar Number">
+                                <input type="text" class="form-control" id="aadhaar_card_number_input" name="aadhaar_card_number" placeholder="Enter Aadhaar Number" value="{{ old('aadhaar_card_number_input', $identity_data->aadhaar_card_number_input ?? '') == 'pan' ? 'selected' : '' }}">
                             </div>
                         </div>
 
@@ -1224,7 +1238,7 @@
                                 <select class="form-control" id="statutory_state" name="statutory_state" required>
                                     <option value="">Select State</option>
                                     @foreach ($states as $state)
-                                        <option value="{{ $state->id }}" 
+                                        <option value="{{ $state->id }}"
                                             {{ old('statutory_state', $job_data->statutory_state ?? '') == $state->id ? 'selected' : '' }}>
                                             {{ $state->state_name }}
                                         </option>
@@ -1239,7 +1253,7 @@
                                 <select class="form-control @error('statutory_city') is-invalid @enderror" id="statutory_city" name="statutory_city" required>
                                     <option value="">Select City</option>
                                     @foreach ($cities as $city)
-                                        <option value="{{ $city->id }}" 
+                                        <option value="{{ $city->id }}"
                                             {{ old('statutory_city', $job_data->statutory_city ?? '') == $city->id ? 'selected' : '' }}>
                                             {{ $city->name }}
                                         </option>
@@ -1324,6 +1338,8 @@ handleFormSubmit(paymentForm);
 
 const identityForm = document.getElementById('identityForm');
 handleFormSubmit(identityForm);
+const jobForm = document.getElementById('jobForm');
+handleFormSubmit(jobForm);
 
 // Function to set contact data
 function setContactData(contact = {}) {
@@ -1380,8 +1396,10 @@ function setPersonalData(personal = {}) {
         personalForm.action = `{{ url('store-personal-info') }}/${personal.emp_per_id}`;
         document.getElementById('emp_per_id').value = personal.emp_per_id;
         modalTitle.innerText = 'Edit Personal Details';
-    } 
+    }
 }
+
+
 
 // Copy address functionality
 $("#copyAddress").change(function () {
@@ -1396,7 +1414,7 @@ $("#copyAddress").change(function () {
         // Clear permanent address fields if unchecked
         $("#permanent_country").val('').change(); // Clear the value and trigger change
         $("#permanent_state").val('').change();
-        $("#permanent_city").empty().append('<option value="">Select City</option>');
+        $("#permanent_city").val('').change();
         $("#permanent_zip_code").val('');
         $("#permanent_address_line1").val('');
     }
