@@ -14,13 +14,13 @@
                 <div class="card bg-secondary">
                     <div class="card-header d-flex justify-content-between">
                         <div class="header-title">
-                            <h4 class="card-title">{{isset($edit) ? "Edit Entity" : "Add Entity"}}</h4>
+                            <h4 class="card-title">{{ isset($edit) ? 'Edit Entity' : 'Add Entity' }}</h4>
                         </div>
                     </div>
 
                     <div class="card-body bg-primary">
                         <div class="new-user-info">
-                            <form action="{{'/company-entity'}}" method="post">
+                            <form action="{{ '/company-entity' }}" method="post">
                                 <!-- CSRF Token -->
                                 <input type="hidden" name="_token" value="{{ csrf_token() }}">
 
@@ -28,166 +28,186 @@
                                     <!-- Company List -->
                                     <div class="form-group col-md-4">
                                         <label class="required" for="company_id">Company List:</label>
-                                        <select class="form-control  @error('company_id') is-invalid @enderror" name="company_id" id="company_id"
-                                        value="{{ isset($companyData) ? $companyData->company_id : old('company_id')}}">
+                                        <select class="form-control  @error('company_id') is-invalid @enderror"
+                                            name="company_id" id="company_id"
+                                            value="{{ isset($companyData) ? $companyData->company_id : old('company_id') }}">
                                             <option value="">Select company</option>
                                             @foreach ($companies as $company)
-                                          <option value="{{ $company->company_id }}"
-                                          {{ isset($companyData) && $companyData->company_id == $company->company_id ? 'selected' :old('company_id') }}>
-                                          {{ $company->company_name }}
-                                          </option>
-                                          @endforeach
+                                                <option value="{{ $company->company_id }}"
+                                                    {{ isset($companyData) && $companyData->company_id == $company->company_id ? 'selected' : old('company_id') }}>
+                                                    {{ $company->company_name }}
+                                                </option>
+                                            @endforeach
                                         </select>
                                     </div>
 
                                     <!-- Entity Name -->
                                     <div class="form-group col-md-4">
                                         <label class="required" for="entity_name">Entity Name:</label>
-                                        <input type="text" class="form-control @error('entity_name') is-invalid @enderror" id="entity_name" name="entity_name"
-                                            placeholder="Entity Name"
-                                            value="{{ isset($companyData) ? $companyData->entity_name : old('entity_name')}}">
+                                        <input type="text"
+                                            class="form-control @error('entity_name') is-invalid @enderror"
+                                            id="entity_name" name="entity_name" placeholder="Entity Name"
+                                            value="{{ isset($companyData) ? $companyData->entity_name : old('entity_name') }}">
                                     </div>
 
-                                     <!-- Director Name -->
-                                     <div class="form-group col-md-4">
+                                    <!-- Director Name -->
+                                    <div class="form-group col-md-4">
                                         <label for="director_name">Director Name:</label>
-                                        <input type="text" class="form-control  @error('director_name') is-invalid @enderror" id="director_name" name="director_name"
-                                            placeholder="Director Name"
-                                            value="{{ isset($companyData) ? $companyData->director_name : old('director_name')}}">
+                                        <input type="text"
+                                            class="form-control  @error('director_name') is-invalid @enderror"
+                                            id="director_name" name="director_name" placeholder="Director Name"
+                                            value="{{ isset($companyData) ? $companyData->director_name : old('director_name') }}">
                                     </div>
                                     <!-- Registered Office Address -->
                                     <div class="form-group col-md-4">
-                                        <label class="required" for="registered_office_address">Entity Registered  Address:</label>
-                                        <input type="text" class="form-control  @error('registered_office_address') is-invalid @enderror" id="registered_office_address"
-                                            name="registered_office_address" placeholder="registered Office Address"
-
-                                            value="{{ isset($companyData) ? $companyData->registered_office_address :old('registered_office_address')}}">
+                                        <label class="required" for="registered_office_address">Entity Registered
+                                            Address:</label>
+                                        <input type="text"
+                                            class="form-control  @error('registered_office_address') is-invalid @enderror"
+                                            id="registered_office_address" name="registered_office_address"
+                                            placeholder="registered Office Address"
+                                            value="{{ isset($companyData) ? $companyData->registered_office_address : old('registered_office_address') }}">
                                     </div>
 
-                                   
+
                                     <!-- Branch State -->
                                     <div class="form-group col-md-4">
-                                     <label class="required" for="branch_state"> State:</label>
-                                     <select class="form-control @error('branch_state') is-invalid @enderror" id="branch_state" name="branch_state">
-                                      <option value="">Select State</option>
-                                           @foreach ($states as $state)
-                                             <option value="{{ $state->state_id }}" {{ old('branch_state') == $state->state_id ? 'selected' : '' }}>
-                                                          {{ $state->state_name }}
-                                              </option>
-                                          @endforeach
-                                     </select>
-                                  </div>
+                                        <label class="required" for="branch_state"> State:</label>
+                                        <select class="form-control @error('branch_state') is-invalid @enderror"
+                                            id="branch_state" name="branch_state">
+                                            <option value="">Select State</option>
+                                            @foreach ($states as $state)
+                                                <option value="{{ $state->state_id }}"
+                                                    {{(isset($companyData) && $companyData->branch_state == $state->state_id) || old('branch_state') == $state->state_id ? 'selected' : '' }}>
+                                                    {{ $state->state_name }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </div>
 
-                                   <div class="form-group col-md-4">
-                                <label class="required" for="branch_city"> City:</label>
-                        <select class="form-control @error('branch_city') is-invalid @enderror" id="branch_city" name="branch_city" required>
-                            <option value="">Select City</option>
-                            @if(isset($cities))
-                           @foreach ($cities as $city)
-                              <option value="{{ $city->city_id }}" {{ old('branch_city') == $city->city_id ? 'selected' : '' }}>
-                            {{ $city->city_name }}
-                         </option>
-                         @endforeach
-                         @endif
-                            </select>
+                                    <div class="form-group col-md-4">
+                                        <label class="required" for="branch_city"> City:</label>
+                                        <select class="form-control @error('branch_city') is-invalid @enderror"
+                                            id="branch_city" name="branch_city">
+                                            <option value="">Select City</option>
+                                            @if (isset($cities))
+                                                @foreach ($cities as $city)
+                                                    <option value="{{ $city->city_id }}"
+                                                        {{ old('branch_city') == $city->city_id ? 'selected' : '' }}>
+                                                        {{ $city->city_name }}
+                                                    </option>
+                                                @endforeach
+                                            @endif
+                                        </select>
                                     </div>
 
 
 
                                     <!-- Number of States -->
-                                    <div class="form-group col-md-4">
-                                        <label class="required" for="number_of_states">Number of States:</label>
-                                        <input type="number" class="form-control @error('number_of_states') is-invalid @enderror" id="number_of_states"
-                                            name="number_of_states" placeholder="Number of States"
-                                            value="{{ isset($companyData) ? $companyData->number_of_states : old('number_of_states')}}">
-                                    </div>
+
 
                                     <!-- Number of Branch Offices -->
-                                   
+
 
                                     <!-- GST Number -->
                                     <div class="form-group col-md-4">
                                         <label class="required" for="gst_number">GST Number:</label>
-                                        <input type="text" class="form-control  @error('gst_number') is-invalid @enderror" id="gst_number" name="gst_number"
-                                            placeholder="GST Number"
-                                            value="{{ isset($companyData) ? $companyData->gst_number : old('gst_number')}}">
-                                            <div id="gstError" class="text-dark" style="display: none;">Invalid GST Number format. The correct format is: 22AAAAA0000A1Z1</div>
+                                        <input type="text"
+                                            class="form-control  @error('gst_number') is-invalid @enderror"
+                                            id="gst_number" name="gst_number" placeholder="GST Number"
+                                            value="{{ isset($companyData) ? $companyData->gst_number : old('gst_number') }}">
+                                        <div id="gstError" class="text-dark" style="display: none;">Invalid GST Number
+                                            format. The correct format is: 22AAAAA0000A1Z1</div>
                                     </div>
 
                                     <!-- PF Code Number -->
                                     <div class="form-group col-md-4">
                                         <label for="pf_code_number">PF Code Number:</label>
-                                        <input type="text" class="form-control  @error('pf_code_number') is-invalid @enderror" id="pf_code_number"
-                                            name="pf_code_number" placeholder="PF Code Number"
-                                            value="{{ isset($companyData) ? $companyData->pf_code_number : old('pf_code_number')}}">
-                                            <div id="pfCodeError" class="text-dark" style="display: none;">Invalid PF Code format. corrrect format: AAABC1234567X1 </div>
+                                        <input type="text"
+                                            class="form-control  @error('pf_code_number') is-invalid @enderror"
+                                            id="pf_code_number" name="pf_code_number" placeholder="PF Code Number"
+                                            value="{{ isset($companyData) ? $companyData->pf_code_number : old('pf_code_number') }}">
+                                        <div id="pfCodeError" class="text-dark" style="display: none;">Invalid PF Code
+                                            format. corrrect format: AAABC1234567X1 </div>
                                     </div>
 
                                     <!-- PAN -->
                                     <div class="form-group col-md-4">
                                         <label for="pan">PAN:</label>
-                                        <input maxlength="10" pattern="[a-zA-Z]{5}[0-9]{4}[a-zA-Z]{1}" title="Please enter valid PAN number. E.g. AAAAA9999A" type="text" class="form-control  @error('pan') is-invalid @enderror" id="pan" name="pan" placeholder="PAN"
-                                            value="{{ isset($companyData) ? $companyData->pan : old('pan')}}">
-                                            <div id="panError" class="text-dark" style="display: none;"> PAN format. correct format: ABCDE1234F</div>
+                                        <input maxlength="10" pattern="[a-zA-Z]{5}[0-9]{4}[a-zA-Z]{1}"
+                                            title="Please enter valid PAN number. E.g. AAAAA9999A" type="text"
+                                            class="form-control  @error('pan') is-invalid @enderror" id="pan"
+                                            name="pan" placeholder="PAN"
+                                            value="{{ isset($companyData) ? $companyData->pan : old('pan') }}">
+                                        <div id="panError" class="text-dark" style="display: none;"> PAN format.
+                                            correct format: ABCDE1234F</div>
                                     </div>
 
                                     <!-- LIN -->
                                     <div class="form-group col-md-4">
                                         <label for="lin_number">LIN #:</label>
-                                        <input type="text" class="form-control  @error('lin_number') is-invalid @enderror" id="lin_number" name="lin_number"
-                                            placeholder="LIN"
-                                            value="{{ isset($companyData) ? $companyData->lin_number : old('lin_number')}}">
-                                            <div id="linError" class="text-dark" style="display: none;">Invalid LIN format. correct format: L1234567</div>
+                                        <input type="text"
+                                            class="form-control  @error('lin_number') is-invalid @enderror"
+                                            id="lin_number" name="lin_number" placeholder="LIN"
+                                            value="{{ isset($companyData) ? $companyData->lin_number : old('lin_number') }}">
+                                        <div id="linError" class="text-dark" style="display: none;">Invalid LIN
+                                            format. correct format: L1234567</div>
 
                                     </div>
 
                                     <!-- TAN -->
                                     <div class="form-group col-md-4">
                                         <label for="tan">TAN:</label>
-                                        <input type="text" class="form-control  @error('tan') is-invalid @enderror" id="tan" name="tan" placeholder="TAN"
-                                            value="{{ isset($companyData) ? $companyData->tan : old('tan')}}">
-                                            <div id="tanError" class="text-dark" style="display: none;">Invalid TAN format. correct format: ABCD12345E</div>
+                                        <input type="text"
+                                            class="form-control  @error('tan') is-invalid @enderror" id="tan"
+                                            name="tan" placeholder="TAN"
+                                            value="{{ isset($companyData) ? $companyData->tan : old('tan') }}">
+                                        <div id="tanError" class="text-dark" style="display: none;">Invalid TAN
+                                            format. correct format: ABCD12345E</div>
 
                                     </div>
 
                                     <!-- COI Date -->
                                     <div class="form-group col-md-4">
                                         <label for="incorporation_date">Incorporation Date:</label>
-                                        <input type="date" class="form-control  @error('incorporation_date') is-invalid @enderror" id="incorporation_date"
-                                            name="incorporation_date"
-                                            value="{{ isset($companyData) ? $companyData->incorporation_date : old('incorporation_date')}}">
+                                        <input type="date"
+                                            class="form-control  @error('incorporation_date') is-invalid @enderror"
+                                            id="incorporation_date" name="incorporation_date"
+                                            value="{{ isset($companyData) ? $companyData->incorporation_date : old('incorporation_date') }}">
                                     </div>
 
                                     <!-- Commencement Date -->
                                     <div class="form-group col-md-4">
                                         <label for="commencement_date">Commencement Date:</label>
-                                        <input type="date" class="form-control  @error('commencement_date') is-invalid @enderror" id="commencement_date"
-                                            name="commencement_date"
-                                            value="{{ isset($companyData) ? $companyData->commencement_date : old('commencement_date')}}">
+                                        <input type="date"
+                                            class="form-control  @error('commencement_date') is-invalid @enderror"
+                                            id="commencement_date" name="commencement_date"
+                                            value="{{ isset($companyData) ? $companyData->commencement_date : old('commencement_date') }}">
                                     </div>
 
                                     <!-- Agreement Effective Date -->
                                     <div class="form-group col-md-4">
                                         <label for="agreement_date">Agreement Effective Date:</label>
-                                        <input type="date" class="form-control  @error('agreement_date') is-invalid @enderror" id="agreement_date"
-                                            name="agreement_date"
-                                            value="{{ isset($companyData) ? $companyData->entity_name : old('agreement_date')}}">
+                                        <input type="date"
+                                            class="form-control  @error('agreement_date') is-invalid @enderror"
+                                            id="agreement_date" name="agreement_date"
+                                            value="{{ isset($companyData) ? $companyData->entity_name : old('agreement_date') }}">
                                     </div>
-                     
-                                   
-                                <div class="form-group col-md-4">
-                            <label class="required" for="entity_type">Entity Type:</label>
-                   <select class="form-control @error('entity_type') is-invalid @enderror" id="entity_type" name="entity_type" required>
-                           <option value="">Select entity type</option>
-                            @foreach ($companies_types as $companyType)
-                               <option value="{{ $companyType->entity_type }}"
-                                   {{ old('entity_type') == $companyType->entity_type ? 'selected' : (isset($companyData) && $companyData->entity_type == $companyType->entity_type ? 'selected' : '') }}>
-                                {{ $companyType->company_type_name }}
-                                  </option>
-                            @endforeach
-                          </select>
-                             </div>
-                            
+
+
+                                    <div class="form-group col-md-4">
+                                        <label class="required" for="entity_type">Entity Type:</label>
+                                        <select class="form-control @error('entity_type') is-invalid @enderror"
+                                            id="entity_type" name="entity_type" required>
+                                            <option value="">Select entity type</option>
+                                            @foreach ($companies_types as $companyType)
+                                                <option value="{{ $companyType->entity_type }}"
+                                                    {{ old('entity_type') == $companyType->entity_type ? 'selected' : (isset($companyData) && $companyData->entity_type == $companyType->entity_type ? 'selected' : '') }}>
+                                                    {{ $companyType->company_type_name }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </div>
 
 
 
@@ -195,9 +215,10 @@
 
 
 
-                                   
+
+
                                     <!-- Director Name -->
-                                   
+
                                 </div>
 
                                 <!-- Submit Button -->
@@ -211,7 +232,7 @@
     </div>
 </div>
 <script>
-document.getElementById('pan').addEventListener('input', function() {
+    document.getElementById('pan').addEventListener('input', function() {
         var panInput = this.value;
         var panError = document.getElementById('panError');
 
@@ -231,24 +252,24 @@ document.getElementById('pan').addEventListener('input', function() {
     });
 
     document.getElementById('tan').addEventListener('input', function() {
-    var tanInput = this.value;
-    var tanError = document.getElementById('tanError');
+        var tanInput = this.value;
+        var tanError = document.getElementById('tanError');
 
-    // Regular expression for valid TAN format
-    var tanRegex = /^[A-Z]{4}[0-9]{5}[A-Z]{1}$/;
+        // Regular expression for valid TAN format
+        var tanRegex = /^[A-Z]{4}[0-9]{5}[A-Z]{1}$/;
 
-    // Validate TAN as the user types
-    if (tanRegex.test(tanInput)) {
-        tanError.style.display = "none"; // Hide error message
-        this.classList.remove('is-invalid'); // Remove invalid class
-        this.classList.add('is-valid'); // Add valid class
-    } else {
-        tanError.style.display = "block"; // Show error message
-        this.classList.remove('is-valid'); // Remove valid class
-        this.classList.add('is-invalid'); // Add invalid class
-    }
-});
-document.getElementById('lin_number').addEventListener('input', function() {
+        // Validate TAN as the user types
+        if (tanRegex.test(tanInput)) {
+            tanError.style.display = "none"; // Hide error message
+            this.classList.remove('is-invalid'); // Remove invalid class
+            this.classList.add('is-valid'); // Add valid class
+        } else {
+            tanError.style.display = "block"; // Show error message
+            this.classList.remove('is-valid'); // Remove valid class
+            this.classList.add('is-invalid'); // Add invalid class
+        }
+    });
+    document.getElementById('lin_number').addEventListener('input', function() {
         var linInput = this.value;
         var linError = document.getElementById('linError');
         // Regular expression for valid LIN format (example: L1234567)
@@ -301,5 +322,4 @@ document.getElementById('lin_number').addEventListener('input', function() {
             this.classList.add('is-invalid'); // Add invalid class
         }
     });
-
-    </script>
+</script>

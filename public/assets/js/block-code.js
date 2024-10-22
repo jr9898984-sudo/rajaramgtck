@@ -128,6 +128,8 @@ $("#permanent_state").change(function () {
             var preSelectedCompanyEntityId = $('#company_entity_id').data('pre-selected');
             var preSelectedBranchId = $('#branch_entity_id').data('pre-selected');
 
+            if($('#company_entity_id').length!=0)
+            {
                 $("#company_id").change(function () {
                     var companyId = $(this).val();
                     $("#company_entity_id")
@@ -165,6 +167,8 @@ $("#permanent_state").change(function () {
                         });
                     }
                 });
+            }
+
 
 
             $('#company_entity_id').change(function () {
