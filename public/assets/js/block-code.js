@@ -124,53 +124,53 @@ $("#permanent_state").change(function () {
 
 
 
-
-            var preSelectedCompanyEntityId = $('#company_entity_id').data('pre-selected');
-            var preSelectedBranchId = $('#branch_entity_id').data('pre-selected');
+        var preSelectedCompanyEntityId = $('#company_entity_selected_id').val();
         
-                $("#company_id").change(function () {
-                    var companyId = $(this).val();
-                    $("#company_entity_id")
-                        .empty()
-                        .append('<option value="">Select a Company Entity</option>');
+        $("#company_id").change(function () {
+            var companyId = $(this).val();
+            $("#company_entity_id")
+                .empty()
+                .append('<option value="">Select a Company Entity</option>');
         
-                    if (companyId) {
-                        $.ajax({
-                            url: "/get-company-entities/" + companyId,
-                            type: "GET",
-                            dataType: "json",
-                            success: function (data) {
-                                if (data.length > 0) {
-                                    $.each(data, function (key, value) {
-                                        $("#company_entity_id").append(
-                                            '<option value="' +
-                                                value.company_entity_id +
-                                                '">' +
-                                                value.entity_name +
-                                                "</option>"
-                                        );
-                                    });
+            if (companyId) {
+                $.ajax({
+                    url: "/get-company-entities/" + companyId,
+                    type: "GET",
+                    dataType: "json",
+                    success: function (data) {
+                        if (data.length > 0) {
+                            $.each(data, function (key, value) {
+                                var selected = value.company_entity_id == preSelectedCompanyEntityId ? 'selected' : '';
+                                $("#company_entity_id").append(
+                                    '<option value="' +
+                                        value.company_entity_id +
+                                        '" ' + selected + '>' +
+                                        value.entity_name +
+                                        '</option>'
+                                );
+                            });
         
-                                    // Set the pre-selected company entity if available
-                                    if (preSelectedCompanyEntityId) {
-                                        $("#company_entity_id").val(preSelectedCompanyEntityId).change();
-                                    }
-                                } else {
-                                    alert("We don't have any entity names for this company.");
-                                }
-                            },
-                            error: function () {
-                                alert("Error retrieving company entities.");
-                            },
-                        });
-                    }
+                            // Trigger change event if a pre-selected company entity is available
+                            if (preSelectedCompanyEntityId) {
+                                $("#company_entity_id").val(preSelectedCompanyEntityId).change();
+                            }
+                        } else {
+                            alert("We don't have any entity names for this company.");
+                        }
+                    },
+                    error: function () {
+                        alert("Error retrieving company entities.");
+                    },
                 });
-            
+            }
+        });
         
+        var preSelectedBranchId = $('#company_branch_selected_id').val(); // Get the pre-selected branch ID
+
             $('#company_entity_id').change(function () {
                 var entityId = $(this).val();
                 $('#branch_name').empty().append('<option value="">Select branch</option>');
-        
+
                 if (entityId) {
                     $.ajax({
                         url: '/get-branches/' + entityId, // Adjust the URL according to your route
@@ -179,12 +179,13 @@ $("#permanent_state").change(function () {
                         success: function(data) {
                             if (data.length > 0) {
                                 $.each(data, function(index, branch) {
-                                    $('#branch_name').append('<option value="' + branch.branch_entity_id + '">' + branch.branch_name + '</option>');
+                                    var selected = branch.branch_entity_id == preSelectedBranchId ? 'selected' : '';
+                                    $('#branch_name').append('<option value="' + branch.branch_entity_id + '" ' + selected + '>' + branch.branch_name + '</option>');
                                 });
-        
-                                // Set the pre-selected branch if available
+
+                                // Trigger change event if pre-selected branch is available
                                 if (preSelectedBranchId) {
-                                    $('#branch_name').val(preSelectedBranchId);
+                                    $('#branch_name').val(preSelectedBranchId).change();
                                 }
                             } else {
                                 alert("No branches available for this entity.");
@@ -196,13 +197,13 @@ $("#permanent_state").change(function () {
                     });
                 }
             });
-        
+
+            // Trigger the company_id change event on page load if it has a value
             if ($("#company_id").val()) {
                 $("#company_id").trigger("change");
             }
-        
 
-    
+                
 
     document.getElementById("pan").addEventListener("input", function () {
         var panInput = this.value;

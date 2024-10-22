@@ -1105,6 +1105,7 @@
                                 <span class="invalid-feedback">{{ $message }}</span>
                             @enderror
                         </div>
+                        <input type="hidden" id = "company_entity_selected_id" name="company_entity_selected_id" value="{{ $job_data['company_entity_id'] ?? '' }}">
 
                         <!-- Entity Name -->
                         <div class="form-group col-md-4">
@@ -1123,6 +1124,7 @@
                                 <span class="invalid-feedback">{{ $message }}</span>
                             @enderror
                         </div>
+                        <input type="hidden" id = "company_branch_selected_id" name="company_branch_selected_id" value="{{ $job_data['company_branch_id'] ?? '' }}">
 
                         <!-- Branch Name -->
                         <div class="form-group col-md-4">
