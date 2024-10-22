@@ -16,26 +16,15 @@ class BranchEntity extends Model
 
     protected $fillable = [
         'company_entity_id',
-        'registered_office_address',
+        'company_id',
         'branch_address',
         'branch_code',
         'branch_name',
-        'branch_state',
-        'branch_city',
-        'number_of_states',
-        'number_of_branch_offices',
-        'gst_number',
-        'pf_code_number',
-        'pan',
-        'lin_number',
-        'tan',
-        'incorporation_date',
+        'branch_state_id',
+        'branch_city_id',
         'commencement_date',
-        'number_of_employees',
-        'number_of_contractors',
-        'number_of_contract_employees',
-        'location_code',
-         'entity_category'
+        'branch_category_id',
+        'location_code'
     ];
 
     public $timestamps = true; // This will use created_at and updated_at fields

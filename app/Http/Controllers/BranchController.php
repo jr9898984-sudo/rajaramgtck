@@ -55,21 +55,21 @@ class BranchController extends Controller
     {
         // Validate the incoming request
         $validated = $request->validate([
-            'company_id' => 'required|string',
+            'company_id' => 'required|integer',
             'company_entity_id' => 'required|string',
             'branch_name' => 'required|string',
             'branch_code' => 'required|string',
-            'branch_city' => 'required|exists:cityes,id',
-            'branch_state' => 'required|exists:states,id',  // Ensure the state exists in the states table
+            'branch_city_id' => 'required|exists:cityes,id',
+            'branch_state_id' => 'required|exists:states,id',  // Ensure the state exists in the states table
             'branch_address' => 'required|string',
             'commencement_date' => 'required|date',
-           'entity_category' => 'required|string',
+            'branch_category_id'=>'required|integer',
             'location_code' => 'required|string',
         ]);
         $branch = new BranchEntity(); // or your branch model
         $branch->entity_category = $request->input('entity_category');
         // Save other fields if necessary
-        
+
         $branch->save(); //
         // Create and save the BranchEntity using mass assignment
         $branch = BranchEntity::create($validated);
@@ -103,13 +103,12 @@ class BranchController extends Controller
         $data['branchData'] = BranchEntity::select(['company_branch.*','company.company_id'])
             ->join('company_entity', 'company_entity.company_entity_id', '=','company_branch.company_entity_id')
             ->join('company','company.company_id','=','company_entity.company_id')
-            ->join('states','states.id','=','company_branch.branch_state')
-            ->join('cityes','cityes.id','=','company_branch.branch_city')
+            ->join('states','states.id','=','company_branch.branch_state_id')
+            ->join('cityes','cityes.id','=','company_branch.branch_city_id')
             ->where('branch_entity_id',$id)->first();
 
             $data['entities']=CompanyEntity::select(['company_entity_id','entity_name'])->where('company_id',$data['branchData']->company_id)->get();
-            $data['cities']=City::select(['id','city_name'])->where('state_id',$data['branchData']->branch_state)->get();
-         
+            $data['cities']=City::select(['id','city_name'])->where('state_id',$data['branchData']->branch_state_id)->get();
         return view('admin-main-view')->with($data);
     }
 

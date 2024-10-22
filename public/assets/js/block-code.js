@@ -3,9 +3,9 @@ $(document).ready(function () {
 
 
 
-    $("#branch_state").change(function () {
+    $("#branch_state_id").change(function () {
         var state_id = $(this).val();
-        $("#branch_city")
+        $("#branch_city_id")
             .empty()
             .append('<option value="">Select a City</option>');
         $.ajax({
@@ -14,7 +14,7 @@ $(document).ready(function () {
             success: function (data) {
                 if (data.length > 0) {
                     $.each(data, function (key, value) {
-                        $("#branch_city").append(
+                        $("#branch_city_id").append(
                             '<option value="' +
                                 value.id +
                                 '">' +
