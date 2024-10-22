@@ -128,8 +128,6 @@ $("#permanent_state").change(function () {
             var preSelectedCompanyEntityId = $('#company_entity_id').data('pre-selected');
             var preSelectedBranchId = $('#branch_entity_id').data('pre-selected');
 
-            if($('#company_entity_id').length!=0)
-            {
                 $("#company_id").change(function () {
                     var companyId = $(this).val();
                     $("#company_entity_id")
@@ -167,8 +165,6 @@ $("#permanent_state").change(function () {
                         });
                     }
                 });
-            }
-
 
 
             $('#company_entity_id').change(function () {
@@ -183,12 +179,13 @@ $("#permanent_state").change(function () {
                         success: function(data) {
                             if (data.length > 0) {
                                 $.each(data, function(index, branch) {
-                                    $('#branch_name').append('<option value="' + branch.branch_entity_id + '">' + branch.branch_name + '</option>');
+                                    var selected = branch.branch_entity_id == preSelectedBranchId ? 'selected' : '';
+                                    $('#branch_name').append('<option value="' + branch.branch_entity_id + '" ' + selected + '>' + branch.branch_name + '</option>');
                                 });
 
                                 // Set the pre-selected branch if available
                                 if (preSelectedBranchId) {
-                                    $('#branch_name').val(preSelectedBranchId);
+                                    $('#branch_name').val(preSelectedBranchId).change();
                                 }
                             } else {
                                 alert("No branches available for this entity.");

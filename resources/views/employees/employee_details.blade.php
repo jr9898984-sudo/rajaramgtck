@@ -1153,7 +1153,9 @@
                                 <label for="company_entity_name">Entity / Company Name</label>
                                 <input type="text" class="form-control" name="company_entity_name" id="company_entity_name" value="{{ isset($job_data) ? $job_data->company_entity_name : '' }}" required>
                             </div>
+                        <input type="hidden" id = "company_entity_selected_id" name="company_entity_selected_id" value="{{ $job_data['company_entity_id'] ?? '' }}">
                         </div>
+                        <input type="hidden" id = "company_branch_selected_id" name="company_branch_selected_id" value="{{ $job_data['company_branch_id'] ?? '' }}">
                         <div class="col-lg-4">
                             <div class="form-group">
                                 <label for="business_unit">Business Unit</label>
