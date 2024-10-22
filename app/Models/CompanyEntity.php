@@ -14,16 +14,10 @@ class CompanyEntity extends Model
 
     protected $fillable = [
         'company_entity_id',
-        'group_name',
-        'company_type',
         'entity_name',
-        'registered_office_address',
-        'branch_address',
-        'branch_code',
-        'branch_name',
-        'branch_state',
-        'number_of_states',
-        'number_of_branch_offices',
+        'entity_reg_office_address', 
+        'entity_state_id',
+        'entity_city_id',
         'gst_number',
         'pf_code_number',
         'pan',
@@ -31,12 +25,7 @@ class CompanyEntity extends Model
         'tan',
         'incorporation_date',
         'commencement_date',
-        'entity_type',
-        'entity_category',
-        'number_of_employees',
-        'number_of_contractors',
-        'number_of_contract_employees',
-        'nature_of_work',
+        'entity_type_id',
         'director_name',
     ];
 
