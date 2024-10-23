@@ -17,7 +17,7 @@ use App\Models\JobDetail;
 use App\Models\BankDetail;
 use App\Models\EmpJobDetail;
 
-
+use Illuminate\Support\Facades\Storage;
 use App\Models\State;
 use App\Models\City;
 use App\Models\Zone;
@@ -503,5 +503,6 @@ class EmployeeController extends Controller
         return view('admin-main-view')->with($data);
     }
 
+    
 
 }
