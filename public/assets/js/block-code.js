@@ -126,7 +126,7 @@ $("#permanent_state").change(function () {
 
 
             var preSelectedCompanyEntityId = $('#company_entity_id').data('pre-selected');
-            var preSelectedBranchId = $('#branch_entity_id').data('pre-selected');
+            var preSelectedBranchId = $('#company_branch_id').data('pre-selected');
 
                 $("#company_id").change(function () {
                     var companyId = $(this).val();
@@ -169,7 +169,7 @@ $("#permanent_state").change(function () {
 
             $('#company_entity_id').change(function () {
                 var entityId = $(this).val();
-                $('#branch_name').empty().append('<option value="">Select branch</option>');
+                $('#company_branch_id').empty().append('<option value="">Select branch</option>');
 
                 if (entityId) {
                     $.ajax({
@@ -180,12 +180,12 @@ $("#permanent_state").change(function () {
                             if (data.length > 0) {
                                 $.each(data, function(index, branch) {
                                     var selected = branch.branch_entity_id == preSelectedBranchId ? 'selected' : '';
-                                    $('#branch_name').append('<option value="' + branch.branch_entity_id + '" ' + selected + '>' + branch.branch_name + '</option>');
+                                    $('#company_branch_id').append('<option value="' + branch.branch_entity_id + '" ' + selected + '>' + branch.branch_name + '</option>');
                                 });
 
                                 // Set the pre-selected branch if available
                                 if (preSelectedBranchId) {
-                                    $('#branch_name').val(preSelectedBranchId).change();
+                                    $('#company_branch_id').val(preSelectedBranchId).change();
                                 }
                             } else {
                                 alert("No branches available for this entity.");
