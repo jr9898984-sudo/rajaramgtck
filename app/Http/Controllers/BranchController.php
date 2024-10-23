@@ -25,7 +25,6 @@ class BranchController extends Controller
             $data['brachentity'] = BranchEntity::select(['company_branch.*', 'company_entity.company_id'])->join('company_entity', 'company_entity.company_entity_id', '=', 'company_branch.company_entity_id')->where('company_branch.company_entity_id', $_GET['company_entity_id'])->get();
             if(sizeof($data['brachentity'])>0)
             {
-                echo 'ss';
                 $data['entities']=CompanyEntity::select(['company_entity_id','entity_name'])->where('company_id',$data['brachentity'][0]->company_id)->get();
             }
 
@@ -56,7 +55,7 @@ class BranchController extends Controller
         // Validate the incoming request
         $validated = $request->validate([
             'company_id' => 'required|integer',
-            'company_entity_id' => 'required|string',
+            'company_entity_id' => 'required|integer',
             'branch_name' => 'required|string',
             'branch_code' => 'required|string',
             'branch_city_id' => 'required|exists:cityes,id',
@@ -66,11 +65,7 @@ class BranchController extends Controller
             'branch_category_id'=>'required|integer',
             'location_code' => 'required|string',
         ]);
-        $branch = new BranchEntity(); // or your branch model
-        $branch->entity_category = $request->input('entity_category');
-        // Save other fields if necessary
-
-        $branch->save(); //
+      //
         // Create and save the BranchEntity using mass assignment
         $branch = BranchEntity::create($validated);
 
