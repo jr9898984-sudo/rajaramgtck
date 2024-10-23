@@ -3,9 +3,9 @@ $(document).ready(function () {
 
 
 
-    $("#branch_state").change(function () {
+    $("#entity_state_id").change(function () {
         var state_id = $(this).val();
-        $("#branch_city")
+        $("#entity_city_id")
             .empty()
             .append('<option value="">Select a City</option>');
         $.ajax({
@@ -14,7 +14,32 @@ $(document).ready(function () {
             success: function (data) {
                 if (data.length > 0) {
                     $.each(data, function (key, value) {
-                        $("#branch_city").append(
+                        $("#entity_city_id").append(
+                            '<option value="' +
+                                value.id +
+                                '">' +
+                                value.city_name +
+                                "</option>"
+                        );
+                    });
+                    setCityData();
+                }
+            }
+        });
+    });
+
+    $("#branch_state_id").change(function () {
+        var state_id = $(this).val();
+        $("#branch_city_id")
+            .empty()
+            .append('<option value="">Select a City</option>');
+        $.ajax({
+            url: "/get-cities?state_id=" + state_id,
+            type: "GET",
+            success: function (data) {
+                if (data.length > 0) {
+                    $.each(data, function (key, value) {
+                        $("#branch_city_id").append(
                             '<option value="' +
                                 value.id +
                                 '">' +
@@ -70,44 +95,140 @@ $("#permanent_state").change(function () {
 });
 
 
-    if ($("#company_entity_id").length != 0) {
-        $("#company_id").change(function () {
-            var companyId = $(this).val();
-            $("#company_entity_id")
-                .empty()
-                .append('<option value="">Select a Company Entity</option>');
+        // Zone change event - Fetch states based on selected zone
+        $("#zone").change(function () {
+            var zone_id = $(this).val();
+            $("#statutory_state").empty().append('<option value="">Select State</option>');
+            $("#statutory_city").empty().append('<option value="">Select City</option>');
 
-            if (companyId) {
+            if (zone_id) {
                 $.ajax({
-                    url: "/get-company-entities/" + companyId,
+                    url: "/get-states/" + zone_id,
                     type: "GET",
-                    dataType: "json",
                     success: function (data) {
                         if (data.length > 0) {
                             $.each(data, function (key, value) {
-                                $("#company_entity_id").append(
-                                    '<option value="' +
-                                        value.company_entity_id +
-                                        '">' +
-                                        value.entity_name +
-                                        "</option>"
+                                $("#statutory_state").append(
+                                    '<option value="' + value.id + '">' + value.state_name + "</option>"
                                 );
                             });
-                        } else {
-                            alert(
-                                "We don't have any entity names for this company."
-                            );
                         }
                     },
                     error: function () {
-                        alert("Error retrieving company entities.");
-                    },
+                        alert("Error fetching states. Please try again.");
+                    }
                 });
             }
         });
-    }
 
-    
+        // State change event - Fetch cities based on selected state
+        $("#statutory_state").change(function () {
+            var state_id = $(this).val();
+            $("#statutory_city").empty().append('<option value="">Select City</option>');
+
+            if (state_id) {
+                $.ajax({
+                    url: "/get-cities?state_id=" + state_id,
+                    type: "GET",
+                    success: function (data) {
+                        if (data.length > 0) {
+                            $.each(data, function (key, value) {
+                                $("#statutory_city").append(
+                                    '<option value="' + value.id + '">' + value.city_name + "</option>"
+                                );
+                            });
+                        }
+                    },
+                    error: function () {
+                        alert("Error fetching cities. Please try again.");
+                    }
+                });
+            }
+        });
+
+
+
+
+
+            var preSelectedCompanyEntityId = $('#company_entity_id').data('pre-selected');
+            var preSelectedBranchId = $('#branch_entity_id').data('pre-selected');
+
+                $("#company_id").change(function () {
+                    var companyId = $(this).val();
+                    $("#company_entity_id")
+                        .empty()
+                        .append('<option value="">Select a Company Entity</option>');
+
+                    if (companyId) {
+                        $.ajax({
+                            url: "/get-company-entities/" + companyId,
+                            type: "GET",
+                            dataType: "json",
+                            success: function (data) {
+                                if (data.length > 0) {
+                                    $.each(data, function (key, value) {
+                                        $("#company_entity_id").append(
+                                            '<option value="' +
+                                                value.company_entity_id +
+                                                '">' +
+                                                value.entity_name +
+                                                "</option>"
+                                        );
+                                    });
+
+                                    // Set the pre-selected company entity if available
+                                    if (preSelectedCompanyEntityId) {
+                                        $("#company_entity_id").val(preSelectedCompanyEntityId).change();
+                                    }
+                                } else {
+                                    alert("We don't have any entity names for this company.");
+                                }
+                            },
+                            error: function () {
+                                alert("Error retrieving company entities.");
+                            },
+                        });
+                    }
+                });
+
+
+            $('#company_entity_id').change(function () {
+                var entityId = $(this).val();
+                $('#branch_name').empty().append('<option value="">Select branch</option>');
+
+                if (entityId) {
+                    $.ajax({
+                        url: '/get-branches/' + entityId, // Adjust the URL according to your route
+                        type: 'GET',
+                        dataType: 'json',
+                        success: function(data) {
+                            if (data.length > 0) {
+                                $.each(data, function(index, branch) {
+                                    var selected = branch.branch_entity_id == preSelectedBranchId ? 'selected' : '';
+                                    $('#branch_name').append('<option value="' + branch.branch_entity_id + '" ' + selected + '>' + branch.branch_name + '</option>');
+                                });
+
+                                // Set the pre-selected branch if available
+                                if (preSelectedBranchId) {
+                                    $('#branch_name').val(preSelectedBranchId).change();
+                                }
+                            } else {
+                                alert("No branches available for this entity.");
+                            }
+                        },
+                        error: function() {
+                            console.error("Unable to fetch branches.");
+                        }
+                    });
+                }
+            });
+
+            if ($("#company_id").val()) {
+                $("#company_id").trigger("change");
+            }
+
+
+
 
     document.getElementById("pan").addEventListener("input", function () {
         var panInput = this.value;

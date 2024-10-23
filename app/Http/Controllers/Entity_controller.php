@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 use App\Models\CompanyType;
 
 use App\Models\BranchEntity;
+use App\Models\City;
 use App\Models\CompanyEntity; // Import the model
 use App\Models\CompanyModel;
 use Illuminate\Http\Request;
@@ -38,11 +39,14 @@ class Entity_controller extends Controller
         $data['page'] = "entity.add_entity";
         $data['edit'] = 1;
         $data['states'] = State::select('id as state_id', 'state_name')->get();
+        $data['cities'] = City::select('id as city_id', 'city_name')->get();
+       
+
         $data['companies'] = CompanyModel::where('status', 1)->get();
         $data['companies_types'] = CompanyType::all()->where ('is_active',1);
         $data['companyData'] = CompanyEntity::find($id);
         return view('admin-main-view')->with($data);
-        
+
     }
 
 
@@ -57,11 +61,10 @@ class Entity_controller extends Controller
         $request->validate([
             'company_id' => 'required',
             'entity_name' => 'required',
-            'registered_office_address' => 'required', 
-           
-            'branch_state' =>  'required|exists:states,id',
-            'number_of_states' => 'required|integer',
-           
+            'entity_reg_office_address' => 'required',
+
+            'entity_state_id' =>  'required|exists:states,id',
+            'entity_city_id' =>  'required|exists:cityes,id',
             'gst_number' => 'required|regex:/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/',
             'pf_code_number' => 'required |nullable|regex:/^[A-Z]{2}[A-Z]{3}[0-9]{7}[A-Z0-9]{0,3}$/',
             'pan' => 'required|nullable|regex:/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/',
@@ -69,10 +72,10 @@ class Entity_controller extends Controller
             'tan' => 'required|nullable|regex:/^[A-Z]{4}[0-9]{5}[A-Z]{1}$/',
             'incorporation_date' => 'required|date',
             'commencement_date' => 'required|date',
-            'agreement_date' => 'required|date',
-            // 'entity_type' => 'required',
-         
-           
+          
+             'entity_type_id' => 'required|integer',
+
+
             'director_name' => 'required',
 
         ]);
@@ -86,13 +89,10 @@ class Entity_controller extends Controller
 
         $entity->company_id = $request->company_id;
         $entity->entity_name = $request->entity_name;
-        $entity->registered_office_address = $request->registered_office_address;
-        $entity->branch_address = $request->branch_address;
-        $entity->branch_code = $request->branch_code;
-        $entity->branch_name = $request->branch_name;
-        $entity->branch_state = $request->branch_state;
-        $entity->number_of_states = $request->number_of_states;
-        $entity->number_of_branch_offices = $request->number_of_branch_offices;
+        $entity->entity_reg_office_address = $request->entity_reg_office_address;
+        $entity->entity_state_id = $request->entity_state_id;
+        $entity->entity_city_id = $request->entity_city_id;
+       
         $entity->gst_number = $request->gst_number;
         $entity->pf_code_number = $request->pf_code_number;
         $entity->pan = $request->pan;
@@ -101,16 +101,12 @@ class Entity_controller extends Controller
         $entity->tan = $request->tan;
         $entity->incorporation_date = $request->incorporation_date;
         $entity->commencement_date = $request->commencement_date;
-        $entity->entity_type = $request->entity_type;
-        $entity->entity_category = $request->entity_category;
-        $entity->number_of_employees = $request->number_of_employees;
-        $entity->number_of_contractors = $request->number_of_contractors;
-        $entity->number_of_contract_employees = $request->number_of_contract_employees;
-        $entity->nature_of_work = $request->nature_of_work;
+        $entity->entity_type_id = $request->entity_type_id;
+       
         $entity->director_name = $request->director_name;
         $entity->save();
-     
-      
+
+
 
 
 
@@ -119,7 +115,7 @@ class Entity_controller extends Controller
         // Flash success message
         return redirect('/company-entity')->with('message', 'Company Entity successfully created');
     }
-    
+
     public function getCompanyEntities($company_id)
     {
         $entities = CompanyEntity::where('company_id', $company_id)->get();
@@ -153,4 +149,42 @@ class Entity_controller extends Controller
         $data['companies'] = CompanyModel::all()->where('status', 1);
         return view('admin-main-view')->with($data);
     }
-}
+    
+    public function showCompanyEntity($id)
+    {
+        // Set the view page
+        $data['page'] = "entity.view_entity";
+    
+        // Retrieve the company entity data with correct table and column names
+        $data['companyData'] = CompanyEntity::select(
+                'company_entity.*', 
+                'states.state_name', 
+                'cityes.city_name',  // Make sure 'cityes' is the correct table name
+                'company_types.company_type_name',  // Adjust according to your table structure
+                'company.company_name'
+            )
+            ->leftJoin('states', 'company_entity.entity_state_id', '=', 'states.id')
+            ->leftJoin('cityes', 'company_entity.entity_city_id', '=', 'cityes.id') // Make sure this is correct
+            ->leftJoin('company_types', 'company_entity.entity_type_id', '=', 'company_types.company_type_id') // Ensure you are using the correct column
+            ->leftJoin('company', 'company_entity.company_id', '=', 'company.company_id')
+            ->where('company_entity.company_entity_id', $id)  // Ensure the primary key is correct
+            ->first();
+    
+        // Check if the entity was found
+        if (!$data['companyData']) {
+            return redirect()->back()->withErrors(['Entity not found.']);
+        }
+    
+        // Retrieve other data for dropdowns (states, cities, companies, company types)
+        $data['states'] = State::select('id as state_id', 'state_name')->get();
+        $data['cities'] = City::select('id as city_id', 'city_name')->get();  // Ensure this is the correct model
+        $data['companies'] = CompanyModel::where('status', 1)->get();
+        $data['companies_types'] = CompanyType::where('is_active', 1)->get(); // Make sure this is correct
+    
+        // Render the view with the retrieved data
+        return view('admin-main-view')->with($data);
+    }
+    
+    }
+
+

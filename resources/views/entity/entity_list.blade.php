@@ -35,6 +35,9 @@
                                         <a class="bg-primary" href="{{ '/company-entity/create' }}">
                                             Add Entity
                                         </a>
+                                        <a class="bg-primary" href="{{ 'upload-entity' }}">
+                                            Upload File
+                                        </a>
                                     </div>
                                 </div>
                             </div>
@@ -64,12 +67,31 @@
                                                         </a>
                                                     </div>
                                                 </td>
+                                               
                                                 <td>
-                                                    <div class="d-flex justify-content-start">
+                                                <div class="d-flex justify-content-around">
+                                                <a class="btn btn-secondary btn-sm" href="{{ isset($entities['company_entity_id']) ? route('view_entity', $entities['company_entity_id']) : route('view_entity') }}">
+                                                <i class="ri-eye-line"></i>View entity</a>
+</a>
+
+
+                                                     <a class="btn btn-primary btn-sm" href="{{ 'company-entity/' }}{{ $entities['company_entity_id'] }}">
+                                                            <i class="ri-pencil-line"></i>Edit entity
+                                                        </a>
+                                                               
+
+                                                        </div>
+                                                    
+                                                    <!-- <div class="d-flex justify-content-start">
+                                                    <a class="btn btn-secondary btn-sm" href="{{ 'company-entity/view/' }}{{ $entities['company_entity_id'] }}">
+                                                        <i class="ri-eye-line"></i>View entity
+                                                     </a>
+                                                    
+
                                                         <a class="btn btn-primary btn-sm" href="{{ 'company-entity/' }}{{ $entities['company_entity_id'] }}">
                                                             <i class="ri-pencil-line"></i>Edit entity
                                                         </a>
-                                                    </div>
+                                                    </div> -->
                                                 </td>
 
                                             </tr>
