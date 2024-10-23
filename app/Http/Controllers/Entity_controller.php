@@ -34,20 +34,58 @@ class Entity_controller extends Controller
         $data['states'] = State::select('id as state_id', 'state_name')->get();
         return view('admin-main-view')->with($data);
     }
-    public function show(string $id)
-    {
-        $data['page'] = "entity.add_entity";
-        $data['edit'] = 1;
-        $data['states'] = State::select('id as state_id', 'state_name')->get();
-        $data['cities'] = City::select('id as city_id', 'city_name')->get();
+  
+    // public function show(string $id)
+    // {
+    //     $data['page'] = "entity.add_entity";
+    //     $data['edit'] = 1;
+    //     $data['states'] = State::select('id as state_id', 'state_name')->get();
+    //     $data['cities'] = City::select('id as city_id', 'city_name')->get();
        
 
-        $data['companies'] = CompanyModel::where('status', 1)->get();
-        $data['companies_types'] = CompanyType::all()->where ('is_active',1);
-        $data['companyData'] = CompanyEntity::find($id);
-        return view('admin-main-view')->with($data);
+    //     $data['companies'] = CompanyModel::where('status', 1)->get();
+    //     $data['companies_types'] = CompanyType::all()->where ('is_active',1);
+    //     $data['companyData'] = CompanyEntity::all();
+    //     // dd($data['companyData']);
+    //     return view('admin-main-view')->with($data);
 
+    // }
+
+
+public function show(string $id)
+{
+    $data['page'] = "entity.add_entity";
+    $data['edit'] = 1;
+
+    // Fetch all states for dropdown
+    $data['states'] = State::select('id as state_id', 'state_name')->get();
+
+    // Fetch specific company entity based on $id
+    $data['companyData'] = CompanyEntity::where('company_entity_id', $id)->first(); // Fetch a single entity
+
+    // Check if the entity was found
+    if (!$data['companyData']) {
+        return redirect()->back()->withErrors(['Company entity not found.']);
     }
+
+    // Fetch cities based on the entity's state_id
+    $data['cities'] = City::select('id as city_id', 'city_name')
+        ->where('state_id', $data['companyData']->branch_state_id) // Assuming 'branch_state_id' exists in CompanyEntity
+        ->get();
+
+    // Fetch active companies and company types
+    $data['companies'] = CompanyModel::where('status', 1)->get();
+    $data['companies_types'] = CompanyType::where('is_active', 1)->get();
+
+    // Debugging output to check if branch_city_id and cities are correct
+    // dd($data['companyData']->branch_city_id, $data['cities']);
+
+    // Render the view with data
+    return view('admin-main-view')->with($data);
+}
+
+
+
 
 
 
@@ -153,7 +191,7 @@ class Entity_controller extends Controller
     public function showCompanyEntity($id)
     {
         // Set the view page
-        $data['page'] = "entity.view_entity";
+        $data['page'] = "entity.view_entities";
     
         // Retrieve the company entity data with correct table and column names
         $data['companyData'] = CompanyEntity::select(
