@@ -76,54 +76,33 @@
                                             value="{{ isset($branchData) ? $branchData->branch_code : old('branch_code')}}">
                                     </div>
 
-                                    <div class="form-group col-md-4">
-                                        <label class="" for="location_code">Location Code:</label>
-                                        <input type="text"
-                                            class="form-control @error('location_code') is-invalid @enderror"
-                                            id="location_code" name="location_code"
-                                            value="{{ isset($branchData) ? $branchData->location_code : old('location_code')}}"
-                                            placeholder="Location Code">
-                                    </div>
-
-
-
                                     <!-- Branch State -->
+                                     <div class="form-group col-md-4">
+                                     <label class="required" for="branch_state_id">Branch State:</label>
+                                     <select class="form-control @error('branch_state_id') is-invalid @enderror" id="branch_state_id" name="branch_state_id">
+                                      <option value="">Select State</option>
+                                           @foreach ($states as $state)
+                                             <option value="{{ $state->state_id }}" {{ old('branch_state_id') == $state->state_id ? 'selected' : '' }}>
+                                                          {{ $state->state_name }}
+                                              </option>
+                                          @endforeach
+                                     </select>
+                                  </div>
 
-
-                        <!-- Branch State -->
-                        <div class="form-group col-md-4">
-                                <label class="required" for="branch_state_id">State:</label>
-                                <select class="form-control @error('branch_state_id') is-invalid @enderror" id="branch_state_id" name="branch_state_id">
-                                    <option value="">Select State</option>
-                                    @foreach ($states as $state)
-                                        <option value="{{ $state->state_id }}" {{ isset($companyData) && $companyData->branch_state_id == $state->state_id ? 'selected' : old('branch_state') }}>
-                                            {{ $state->state_name }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
-
-
-
-
-              <div class="form-group col-md-4">
+                                   <div class="form-group col-md-4">
                                 <label class="required" for="branch_city_id">Branch City:</label>
                         <select class="form-control @error('branch_city_id') is-invalid @enderror" id="branch_city_id" name="branch_city_id">
                             <option value="">Select City</option>
                             @if(isset($cities))
                            @foreach ($cities as $city)
-                           <option value="{{ $city->city_id }}" {{ isset($branchData) && $branchData->branch_city_id == $city->id ? 'selected' : '' }}>
-
+                              <option value="{{ $city->city_id }}" {{ old('branch_city_id') == $city->city_id ? 'selected' : '' }}>
                             {{ $city->city_name }}
                          </option>
                          @endforeach
                          @endif
                             </select>
-                                    </div>
-
-
-
-
+                                    </div>
+                                    <!-- Branch Address -->
                                     <div class="form-group col-md-4">
                                         <label class="" for="branch_address">Branch Address:</label>
                                         <input type="text"
@@ -134,18 +113,19 @@
 
 
                                     <div class="form-group col-md-4">
-                                      <label class="required" for="entity_category">Entity Category:</label>
-                                     <select class="form-control @error('entity_category') is-invalid @enderror" id="entity_category" name="entity_category">
-                                      <option value="">Select entity category</option>
+                                      <label class="required" for="branch_category_id">Branch Category:</label>
+                                     <select class="form-control @error('branch_category_id') is-invalid @enderror" id="branch_category_id" name="branch_category_id">
+                                      <option value="">Select branch category</option>
                                        @foreach ($servicetype as $service_type)
-                                    <option >
+                                    <option value="{{ $service_type->service_type_id  }}" {{ old('branch_category_id') == $service_type->service_type_id ? 'selected' : '' }} >
                                      {{ $service_type->service_type_name }}
                                        </option>
                                 @endforeach
                                 </select>
-                            </div>
+                                </div>
 
 
+                                    <!-- Commencement Date -->
                                     <div class="form-group col-md-4">
                                         <label for="commencement_date">Commencement Date:</label>
                                         <input type="date"
