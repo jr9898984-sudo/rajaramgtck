@@ -70,8 +70,8 @@
                                                
                                                 <td>
                                                 <div class="d-flex justify-content-around">
-                                                <a class="btn btn-secondary btn-sm" href="{{ route('view_entity') }}">
-                               <i class="ri-eye-line"></i>View entity
+                                                <a class="btn btn-secondary btn-sm" href="{{ isset($entities['company_entity_id']) ? route('view_entity', $entities['company_entity_id']) : route('view_entity') }}">
+                                                <i class="ri-eye-line"></i>View entity</a>
 </a>
 
 

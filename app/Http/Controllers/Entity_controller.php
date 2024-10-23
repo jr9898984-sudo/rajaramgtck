@@ -149,4 +149,42 @@ class Entity_controller extends Controller
         $data['companies'] = CompanyModel::all()->where('status', 1);
         return view('admin-main-view')->with($data);
     }
-}
+    
+    public function showCompanyEntity($id)
+    {
+        // Set the view page
+        $data['page'] = "entity.view_entity";
+    
+        // Retrieve the company entity data with correct table and column names
+        $data['companyData'] = CompanyEntity::select(
+                'company_entity.*', 
+                'states.state_name', 
+                'cityes.city_name',  // Make sure 'cityes' is the correct table name
+                'company_types.company_type_name',  // Adjust according to your table structure
+                'company.company_name'
+            )
+            ->leftJoin('states', 'company_entity.entity_state_id', '=', 'states.id')
+            ->leftJoin('cityes', 'company_entity.entity_city_id', '=', 'cityes.id') // Make sure this is correct
+            ->leftJoin('company_types', 'company_entity.entity_type_id', '=', 'company_types.company_type_id') // Ensure you are using the correct column
+            ->leftJoin('company', 'company_entity.company_id', '=', 'company.company_id')
+            ->where('company_entity.company_entity_id', $id)  // Ensure the primary key is correct
+            ->first();
+    
+        // Check if the entity was found
+        if (!$data['companyData']) {
+            return redirect()->back()->withErrors(['Entity not found.']);
+        }
+    
+        // Retrieve other data for dropdowns (states, cities, companies, company types)
+        $data['states'] = State::select('id as state_id', 'state_name')->get();
+        $data['cities'] = City::select('id as city_id', 'city_name')->get();  // Ensure this is the correct model
+        $data['companies'] = CompanyModel::where('status', 1)->get();
+        $data['companies_types'] = CompanyType::where('is_active', 1)->get(); // Make sure this is correct
+    
+        // Render the view with the retrieved data
+        return view('admin-main-view')->with($data);
+    }
+    
+    }
+
+

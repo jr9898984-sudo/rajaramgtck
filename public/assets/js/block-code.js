@@ -27,6 +27,31 @@ $(document).ready(function () {
             }
         });
     });
+
+    $("#branch_state_id").change(function () {
+        var state_id = $(this).val();
+        $("#branch_city_id")
+            .empty()
+            .append('<option value="">Select a City</option>');
+        $.ajax({
+            url: "/get-cities?state_id=" + state_id,
+            type: "GET",
+            success: function (data) {
+                if (data.length > 0) {
+                    $.each(data, function (key, value) {
+                        $("#branch_city_id").append(
+                            '<option value="' +
+                                value.id +
+                                '">' +
+                                value.city_name +
+                                "</option>"
+                        );
+                    });
+                    setCityData();
+                }
+            }
+        });
+    });
  // Current Address State Change
  $("#current_state").change(function () {
     var state_id = $(this).val();

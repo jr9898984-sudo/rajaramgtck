@@ -90,9 +90,8 @@
 
                                                     <td>
                                                         <div class="d-flex justify-content-around">
-                                                            <a class="btn btn-primary btn-sm" href="{{'view-branch'}}">
-                                                                <i class="ri-eye-line"></i>View Branch
-                                                            </a>
+                                                        <a class="btn btn-secondary btn-sm" href="{{ isset($branch['branch_entity_id']) ? route('view_entity', $branch['branch_entity_id']) : route('view_entity') }}">
+                                                        <i class="ri-eye-line"></i>View entity</a>
 
                                                                 <a class="btn btn-primary btn-sm" href="{{'branch/'}}{{$branch['branch_entity_id']}}"><i class="ri-pencil-line"></i>Edit Branch</a>
 
