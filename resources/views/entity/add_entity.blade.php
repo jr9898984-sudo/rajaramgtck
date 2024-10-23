@@ -65,16 +65,16 @@
                                             <option value="">Select entity type</option>
                                             @foreach ($companies_types as $companyType)
                                                 <option value="{{ $companyType->company_type_id }}"
-                                                    {{ old('entity_type_id') == $companyType->entity_type_id ? 'selected' : (isset($companyData) && $companyData->entity_type == $companyType->entity_type_id ? 'selected' : '') }}>
+                                                    {{((isset($companyData) && $companyData->entity_type == $companyType->entity_type_id)? 'selected' :  '') }} >
                                                     {{ $companyType->company_type_name }}
                                                 </option>
                                             @endforeach
                                         </select>
                                     </div>
-                                
-                                 
-                                                                      
-                                    
+
+
+
+
                                     <div class="form-group col-md-4">
                                         <label class="required" for="entity_state_id"> State:</label>
                                         <select class="form-control @error('entity_state_id') is-invalid @enderror"
@@ -103,7 +103,7 @@
                                                 @endforeach
                                             @endif
                                         </select>
-                                    </div> --> 
+                                    </div> -->
                                     <div class="form-group col-md-4">
                                 <label class="required" for="entity_city_id"> City:</label>
                         <select class="form-control @error('entity_city_id') is-invalid @enderror" id="entity_city_id" name="entity_city_id" required>
@@ -119,8 +119,8 @@
                                     </div>
 
 
-                          
-            
+
+
 
 
 
@@ -215,7 +215,7 @@
                                             id="agreement_date" name="agreement_date"
                                             value="{{ isset($companyData) ? $companyData->entity_name : old('agreement_date') }}">
                                     </div> -->
-                                   
+
                                     <div class="form-group col-md-4">
                                         <label class="required" for="entity_reg_office_address">Entity Registered Address:</label>
                                         <textarea class="form-control @error('entity_reg_office_address') is-invalid @enderror"
@@ -224,7 +224,7 @@
                                             rows="2">{{ isset($companyData) ? $companyData->entity_reg_office_address : old('entity_reg_office_address') }}</textarea>
                                     </div>
 
-                                    
+
 
 
 

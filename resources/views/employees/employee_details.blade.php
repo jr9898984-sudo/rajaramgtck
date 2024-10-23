@@ -345,7 +345,7 @@
                                                                 <p>{{ $payment_data['ifsc_code'] ?? 'N/A' }}</p>
                                                             </div>
 
-                                                            
+
                                                         </div>
 
 
@@ -360,8 +360,8 @@
                                                                 <div class="card-body image-thumb">
                                                                     <div class="mb-4 text-center p-3 rounded iq-thumb"style="padding-left: 6px;right: 200px;margin-bottom: 4px;bottom: 30px;"  >
                                                                         <a href="{{ route('downloadBankFile', ['bank_account_number' => $payment_data['bank_account_number']]) }}" target= '_blank'>
-                                                                            <img src="../assets/images/layouts/page-7/pdf.png" 
-                                                                                class="img-fluid" 
+                                                                            <img src="../assets/images/layouts/page-7/pdf.png"
+                                                                                class="img-fluid"
                                                                                 alt="PDF Document Icon" />
 
                                                                                 <h6>
@@ -369,7 +369,7 @@
                                                                             </h6>
                                                                         </a>
                                                                     </div>
-                                                                              
+
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -421,8 +421,8 @@
                                                         <div class="card-body image-thumb">
                                                             <div class="mb-4 text-center p-3 rounded iq-thumb">
                                                                 <a href="{{ isset($identity_data['aadhaar_card_number']) ? route('downloadBankFile', ['bank_account_number' => $identity_data['aadhaar_card_number']]) : '#' }}" target="_blank">
-                                                                    <img src="../assets/images/layouts/page-7/pdf.png" 
-                                                                        class="img-fluid" 
+                                                                    <img src="../assets/images/layouts/page-7/pdf.png"
+                                                                        class="img-fluid"
                                                                         alt="PDF Document Icon" />
                                                                     <h6 class="mt-2">
                                                                         {{ isset($identity_data['aadhaar_card_number']) ? 'aadhaar_' . $identity_data['aadhaar_card_number'] : 'N/A' }}
@@ -440,8 +440,8 @@
                                                         <div class="card-body image-thumb">
                                                             <div class="mb-4 text-center p-3 rounded iq-thumb">
                                                                 <a href="{{ isset($identity_data['pan_card_number']) ? route('downloadBankFile', ['bank_account_number' => $identity_data['pan_card_number']]) : '#' }}" target="_blank">
-                                                                    <img src="../assets/images/layouts/page-1/no-document.png" 
-                                                                        class="img-fluid" 
+                                                                    <img src="../assets/images/layouts/page-1/no-document.png"
+                                                                        class="img-fluid"
                                                                         alt="PDF Document Icon" />
                                                                     <h6 class="mt-2">
                                                                         {{ isset($identity_data['pan_card_number']) ? 'pan_' . $identity_data['pan_card_number'] : 'NOT SET' }}
@@ -1110,8 +1110,8 @@
                             <input type="file" class="form-control-file" id="bank_file" name="bank_file" accept=".pdf,.doc,.docx" required >
                         </div>
 
-                        @if(isset($payment_data['bank_id'])) 
-                        <div class="form-group col-md-6" style="height: 200px;bottom: 20px;">   
+                        @if(isset($payment_data['bank_id']))
+                        <div class="form-group col-md-6" style="height: 200px;bottom: 20px;">
 
 
                             <div class="card-body image-thumb">
@@ -1119,8 +1119,8 @@
 
                                 <div class="mb-4 text-center p-3 rounded iq-thumb">
                                     <a href="{{ route('downloadBankFile', ['bank_account_number' => $payment_data['bank_account_number']]) }}" target = "_blank">
-                                        <img src="../assets/images/layouts/page-7/pdf.png" 
-                                            class="img-fluid" 
+                                        <img src="../assets/images/layouts/page-7/pdf.png"
+                                            class="img-fluid"
                                             alt="PDF Document Icon" />
                                         <h6>
                                             {{ 'aadhaar_' . ($payment_data['bank_account_number'] ?? 'N/A') }}
@@ -1174,9 +1174,9 @@
                                 </select>
                             </div>
                         </div>
-                        @if(isset($identity_data['aadhaar_number'])) 
+                        @if(isset($identity_data['aadhaar_number']))
                             <div class="form-group col-md-4">
-                                <label for="download">Download Aadhaar PDF</label>       
+                                <label for="download">Download Aadhaar PDF</label>
                                 <a href="{{ route('downloadAadhaarFile', ['aadhaar_number' => $identity_data['aadhaar_number']]) }}" class="form-control-file btn btn-primary">
                                     Download Aadhaar PDF File
                                 </a>
@@ -1226,7 +1226,7 @@
 
 
 <!-- Modal -->
-<div class="modal fade" id="editJobModal" tabindex="-1" role="dialog" aria-labelledby="editJobModalLabel" aria-hidden="true">
+{{-- <div class="modal fade" id="editJobModal" tabindex="-1" role="dialog" aria-labelledby="editJobModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header">
@@ -1391,6 +1391,178 @@
                         <button type="button" class="btn btn-danger mt-2" data-dismiss="modal">Cancel</button>
                     </div>
 
+                </form>
+            </div>
+        </div>
+    </div>
+</div> --}}
+
+
+<div class="modal fade" id="editJobModal" tabindex="-1" role="dialog" aria-labelledby="editJobModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editJobModalLabel">{{ isset($job_data['job_id']) ? 'Edit Job Details' : 'Add Job Details' }}</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="jobForm" method="POST" action="{{ isset($job_data['job_id']) ? route('storeJobInfo', $job_data['job_id']) : route('storeJobInfo') }}" enctype="multipart/form-data" novalidate>
+                    @csrf
+                    <!-- Hidden field for employee personal details -->
+                    <input type="hidden" name="employee_id" value="{{ $personal_data['emp_per_id'] ?? '' }}"required>
+
+                    <!-- First Row: Company List, Entity Name & Branch Name -->
+                    <div class="row">
+                        <!-- Company List -->
+                        <div class="form-group col-md-4">
+                            <label for="company_id">Company List:</label>
+                            <select class="form-control @error('company_id') is-invalid @enderror" id="company_id" name="company_id" required>
+                                <option value="">Select company</option>
+                                @foreach ($companies as $company)
+                                    <option value="{{ old('company_id', $company->company_id) }}" {{ (isset($job_data) && $job_data->company_id == $company->company_id) ? 'selected' : '' }}>
+                                        {{ $company->company_name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            @error('company_id')
+                                <span class="invalid-feedback">{{ $message }}</span>
+                            @enderror
+                        </div>
+
+                        <!-- Entity Name -->
+                        <div class="form-group col-md-4">
+                            <label for="company_entity_id">Entity Name:</label>
+                            <select class="form-control @error('company_entity_id') is-invalid @enderror" id="company_entity_id" name="company_entity_id" required>
+                                <option value="">Select entity</option>
+                                @if(isset($entities))
+                                    @foreach($entities as $entity)
+                                        <option value="{{ old('company_entity_id', $entity->company_entity_id) }}" {{ (isset($job_data) && $job_data->company_entity_id == $entity->company_entity_id) ? 'selected' : '' }}>
+                                            {{ $entity->entity_name }}
+                                        </option>
+                                    @endforeach
+                                @endif
+                            </select>
+                            @error('company_entity_id')
+                                <span class="invalid-feedback">{{ $message }}</span>
+                            @enderror
+                        </div>
+
+                        <!-- Branch Name -->
+                        <div class="form-group col-md-4">
+                            <label for="branch_name">Branch Name:</label>
+                            <select class="form-control @error('company_branch_id') is-invalid @enderror" id="branch_name" name="company_branch_id" required>
+                                <option value="">Select branch</option>
+                                @if(isset($branches))
+                                    @foreach($branches as $branch)
+                                        <option value="{{ old('company_branch_id', $branch->company_branch_id) }}" {{ (isset($job_data) && $job_data->company_branch_id == $branch->company_branch_id) ? 'selected' : '' }}>
+                                            {{ $branch->branch_name }}
+                                        </option>
+                                    @endforeach
+                                @endif
+                            </select>
+                            @error('company_branch_id')
+                                <span class="invalid-feedback">{{ $message }}</span>
+                            @enderror
+                        </div>
+                    </div>
+
+                    <!-- Second Row: Department, Grade & Band -->
+                    <div class="row">
+                        <!-- Department -->
+                        <div class="form-group col-md-4">
+                            <label for="department">Department:</label>
+                            <input type="text" class="form-control @error('department') is-invalid @enderror" id="department" name="department" value="{{ old('department', $job_data->department ?? '') }}" required>
+                            @error('department')
+                                <span class="invalid-feedback">{{ $message }}</span>
+                            @enderror
+                        </div>
+                        <!-- Grade -->
+                        <div class="form-group col-md-4">
+                            <label for="grade">Grade:</label>
+                            <input type="text" class="form-control @error('grade') is-invalid @enderror" id="grade" name="grade" value="{{ old('grade', $job_data->grade ?? '') }}" required>
+                            @error('grade')
+                                <span class="invalid-feedback">{{ $message }}</span>
+                            @enderror
+                        </div>
+
+                        <!-- Band -->
+                        <div class="form-group col-md-4">
+                            <label for="band">Band:</label>
+                            <input type="text" class="form-control @error('band') is-invalid @enderror" id="band" name="band" value="{{ old('band', $job_data->band ?? '') }}">
+                            @error('band')
+                                <span class="invalid-feedback">{{ $message }}</span>
+                            @enderror
+                        </div>
+                    </div>
+
+                    <!-- Third Row: Designation, Reporting Manager Name & Work Location -->
+                    <div class="row">
+                        <!-- Designation -->
+                        <div class="form-group col-md-4">
+                            <label for="designation">Designation:</label>
+                            <input type="text" class="form-control @error('designation') is-invalid @enderror" id="designation" name="designation" value="{{ old('designation', $job_data->designation ?? '') }}">
+                            @error('designation')
+                                <span class="invalid-feedback">{{ $message }}</span>
+                            @enderror
+                        </div>
+
+                        <!-- Reporting Manager Name -->
+                        <div class="form-group col-md-4">
+                            <label for="reporting_manager_name">Reporting Manager Name:</label>
+                            <input type="text" class="form-control @error('reporting_manager_name') is-invalid @enderror" id="reporting_manager_name" name="reporting_manager_name" value="{{ old('reporting_manager_name', $job_data->reporting_manager_name ?? '') }}">
+                            @error('reporting_manager_name')
+                                <span class="invalid-feedback">{{ $message }}</span>
+                            @enderror
+                        </div>
+
+                        <!-- Work Location -->
+                        <div class="form-group col-md-4">
+                            <label for="work_location">Work Location:</label>
+                            <input type="text" class="form-control @error('work_location') is-invalid @enderror" id="work_location" name="work_location" value="{{ old('work_location', $job_data->work_location ?? '') }}">
+                            @error('work_location')
+                                <span class="invalid-feedback">{{ $message }}</span>
+                            @enderror
+                        </div>
+                    </div>
+
+                    <!-- Fourth Row: Employment Type & Employee Status -->
+                    <div class="row">
+                        <!-- Employment Type -->
+                        <div class="form-group col-md-4">
+                            <label for="employment_type">Employment Type:</label>
+                            <select class="form-control @error('employment_type') is-invalid @enderror" id="employment_type" name="employment_type">
+                                <option value="">Select Employment Type</option>
+                                <option value="full_time" {{ (old('employment_type', $job_data->employment_type ?? '') == 'full_time') ? 'selected' : '' }}>Full Time</option>
+                                <option value="part_time" {{ (old('employment_type', $job_data->employment_type ?? '') == 'part_time') ? 'selected' : '' }}>Part Time</option>
+                                <option value="contract" {{ (old('employment_type', $job_data->employment_type ?? '') == 'contract') ? 'selected' : '' }}>Contract</option>
+                                <option value="internship" {{ (old('employment_type', $job_data->employment_type ?? '') == 'internship') ? 'selected' : '' }}>Internship</option>
+                            </select>
+                            @error('employment_type')
+                                <span class="invalid-feedback">{{ $message }}</span>
+                            @enderror
+                        </div>
+
+                        <!-- Employee Status -->
+                        <div class="form-group col-md-4">
+                            <label for="employee_status">Employee Status:</label>
+                            <select class="form-control @error('employee_status') is-invalid @enderror" id="employee_status" name="employee_status">
+                                <option value="">Select Employment Status</option>
+                                <option value="1" {{ (old('employee_status', $job_data->employee_status ?? '') == '1') ? 'selected' : '' }}>Active</option>
+                                <option value="0" {{ (old('employee_status', $job_data->employee_status ?? '') == '0') ? 'selected' : '' }}>Inactive</option>
+                            </select>
+                            @error('employee_status')
+                                <span class="invalid-feedback">{{ $message }}</span>
+                            @enderror
+                        </div>
+                    </div>
+                    <!-- Submit Button -->
+                    <div class="form-group text-center">
+                        <button type="submit" class="btn btn-primary">{{ isset($job_data['job_id']) ? 'Update Job' : 'Add Job' }}</button>
+                        <button type="button" class="btn btn-danger" data-dismiss="modal">Cancel</button>
+
+                    </div>
                 </form>
             </div>
         </div>
