@@ -348,12 +348,12 @@
 
                                                         </div>
 
-
+                                                        
                                                         <div class="row mt-2">
                                                             <div class="col-sm-12">
                                                                 <blockquote class="blockquote">
                                                                     <h5>
-                                                                        Bank Document Uploaded
+                                                                        Bank Document Uploaded      {{ isset($payment_data) && !empty($payment_data) ? 'Edit' : 'Add' }}                                                                        <i class="las la-check  text-success" style="font-size: 30px;"></i>
                                                                     </h5>
                                                                 </blockquote>
 
@@ -365,7 +365,7 @@
                                                                                 alt="PDF Document Icon" />
 
                                                                                 <h6>
-                                                                                {{ 'aadhaar_' . ($payment_data['bank_account_number'] ?? 'N/A') }}
+                                                                                {{ 'bank_' . ($payment_data['bank_account_number'] ?? 'N/A') }}
                                                                             </h6>
                                                                         </a>
                                                                     </div>
@@ -384,79 +384,108 @@
                                             </div>
                                             </div>
 
-                                <div class="col-md-6 col-sm-12"> <!-- Identity Information Card -->
-                                    <div class="card">
-                                        <div class="card-header blur-shadow p-2 shadow-showcase d-flex justify-content-between align-items-center">
-                                            <h4 class="card-title">Identity Information</h4>
-                                            <a href="#" class="card-link"
-                                            data-toggle="modal"
-                                            data-target="#editIdentityModal"
-                                            onclick="setIdentityData({{ json_encode($identity_data) }})">
-                                                {{ isset($identity_data) && !empty($identity_data) ? 'Edit' : 'Add' }}
-                                            </a>
-                                        </div>
-                                        <div class="card-body">
-                                            @if(isset($identity_data) && !empty($identity_data))
-                                                <div class="row">
-                                                    <div class="col-sm-6">
-                                                        <blockquote class="blockquote">
-                                                            <h5>Aadhaar Number</h5>
-                                                        </blockquote>
-                                                        <p>{{ $identity_data['aadhaar_card_number'] ?? 'N/A' }}</p>
+                                              <div class="col-md-6 col-sm-12"> <!-- Identity Information Card -->
+                                        <div class="card">
+                                            <div class="card-header blur-shadow p-2 shadow-showcase d-flex justify-content-between align-items-center">
+                                                <h4 class="card-title">Identity Information</h4>
+                                                <a href="#" class="card-link"
+                                                data-toggle="modal"
+                                                data-target="#editIdentityModal"
+                                                onclick="setIdentityData({{ json_encode($identity_data) }})">
+                                                    {{ isset($identity_data) && !empty($identity_data) ? 'Edit' : 'Add' }}
+                                                </a>
+                                            </div>
+                                            <div class="card-body">
+                                                @if(isset($identity_data) && !empty($identity_data))
+                                                    <div class="row">
+                                                        <div class="col-sm-6">
+                                                            <blockquote class="blockquote">
+                                                                <h5>Aadhaar Number</h5>
+                                                            </blockquote>
+                                                            <p>{{ $identity_data['aadhaar_card_number'] ?? 'N/A' }}</p>
+                                                        </div>
+                                                        <div class="col-sm-6">
+                                                            <blockquote class="blockquote">
+                                                                <h5>PAN Number</h5>
+                                                            </blockquote>
+                                                            <p>{{ $identity_data['pan_card_number'] ?? 'Not Set' }}</p>
+                                                        </div>
                                                     </div>
-                                                    <div class="col-sm-6">
-                                                        <blockquote class="blockquote">
-                                                            <h5>PAN Number</h5>
-                                                        </blockquote>
-                                                        <p>{{ $identity_data['pan_card_number'] ?? 'Not Set' }}</p>
-                                                    </div>
-                                                </div>
 
-                                                <div class="row mt-2">
+
+
+                                                    <div class="row mt-2">
                                                     <div class="col-sm-6">
                                                         <blockquote class="blockquote">
-                                                            <h5>Aadhaar Card Document Uploaded</h5>
+                                                            <h5>Aadhaar Card Document Uploaded
+                                                                {!! isset($identity_data['aadhaar_card_number']) && !empty($identity_data['aadhaar_card_number']) 
+                                                                    ? '<i class="las la-check text-success" style="font-size: 30px;"></i>' 
+                                                                    : '<i class="las la-times text-danger" style="font-size: 30px;"></i>' !!}
+                                                            </h5>
                                                         </blockquote>
 
                                                         <div class="card-body image-thumb">
                                                             <div class="mb-4 text-center p-3 rounded iq-thumb">
-                                                                <a href="{{ isset($identity_data['aadhaar_card_number']) ? route('downloadBankFile', ['bank_account_number' => $identity_data['aadhaar_card_number']]) : '#' }}" target="_blank">
-                                                                    <img src="../assets/images/layouts/page-7/pdf.png"
+                                                                @if(isset($identity_data['aadhaar_card_number']) && !empty($identity_data['aadhaar_card_number']))
+                                                                    <a href="{{ route('downloadAadhaarFile', ['aadhaar_card_number' => $identity_data['aadhaar_card_number']]) }}" target="_blank">
+                                                                        <img src="../assets/images/layouts/page-7/pdf.png"
+                                                                            class="img-fluid"
+                                                                            alt="PDF Document Icon" />
+                                                                        <h5 class="mt-2">
+                                                                            {{ 'aadhaar_' . $identity_data['aadhaar_card_number'] }}
+                                                                        </h5>
+                                                                    </a>
+                                                                @else
+                                                                    <img src="../assets/images/layouts/page-1/file.png"
                                                                         class="img-fluid"
-                                                                        alt="PDF Document Icon" />
-                                                                    <h6 class="mt-2">
-                                                                        {{ isset($identity_data['aadhaar_card_number']) ? 'aadhaar_' . $identity_data['aadhaar_card_number'] : 'N/A' }}
-                                                                    </h6>
-                                                                </a>
+                                                                        alt="No Document Icon" />
+                                                                    <h5 class="mt-2">
+                                                                        NOT SET
+                                                                    </h5>
+                                                                @endif
                                                             </div>
                                                         </div>
                                                     </div>
 
                                                     <div class="col-sm-6">
                                                         <blockquote class="blockquote">
-                                                            <h5>PAN Card Document Uploaded</h5>
+                                                            <h5>PAN Card Document Uploaded
+                                                                {!! isset($identity_data['pan_card_number']) && !empty($identity_data['pan_card_number']) 
+                                                                    ? '<i class="las la-check text-success" style="font-size: 30px;"></i>' 
+                                                                    : '<i class="las la-times text-danger" style="font-size: 30px;"></i>' !!}
+                                                            </h5>
                                                         </blockquote>
 
                                                         <div class="card-body image-thumb">
                                                             <div class="mb-4 text-center p-3 rounded iq-thumb">
-                                                                <a href="{{ isset($identity_data['pan_card_number']) ? route('downloadBankFile', ['bank_account_number' => $identity_data['pan_card_number']]) : '#' }}" target="_blank">
-                                                                    <img src="../assets/images/layouts/page-1/no-document.png"
+                                                                @if(isset($identity_data['pan_card_number']) && !empty($identity_data['pan_card_number']))
+                                                                    <a href="{{ route('downloadPanCardFile', ['pan_card_number' => $identity_data['pan_card_number']]) }}" target="_blank">
+                                                                        <img src="../assets/images/layouts/page-7/pdf.png"
+                                                                            class="img-fluid"
+                                                                            alt="PDF Document Icon" />
+                                                                        <h5 class="mt-2 text-red">
+                                                                            {{ 'pan_' . $identity_data['pan_card_number'] }}
+                                                                        </h5>
+                                                                    </a>
+                                                                @else
+                                                                    <img src="../assets/images/layouts/page-1/file.png"
                                                                         class="img-fluid"
-                                                                        alt="PDF Document Icon" />
-                                                                    <h6 class="mt-2">
-                                                                        {{ isset($identity_data['pan_card_number']) ? 'pan_' . $identity_data['pan_card_number'] : 'NOT SET' }}
-                                                                    </h6>
-                                                                </a>
+                                                                        alt="No Document Icon" />
+                                                                    <h5 class="mt-2 ">
+                                                                        NOT SET
+                                                                    </h5>
+                                                                @endif
                                                             </div>
                                                         </div>
                                                     </div>
                                                 </div>
-                                            @else
-                                                <p>No identity information available.</p>
-                                            @endif
+
+                                                @else
+                                                    <p>No identity information available.</p>
+                                                @endif
+                                            </div>
                                         </div>
-                                    </div>
-                                </div> <!-- End of Identity Information Card -->
+                                    </div> <!-- End of Identity Information Card -->
 
                         </div>
                     </div> <!-- End of Identity Information Card -->
@@ -1107,7 +1136,7 @@
                         </div>
                         <div class="form-group col-md-6">
                             <label for="bank_file">Upload Bank Document (PDF/DOC, Max: 2MB)</label>
-                            <input type="file" class="form-control-file" id="bank_file" name="bank_file" accept=".pdf,.doc,.docx" required >
+                            <input type="file" class="form-control-file" id="bank_file" name="bank_file" accept=".pdf,.doc,.docx"  >
                         </div>
 
                         @if(isset($payment_data['bank_id']))
@@ -1115,7 +1144,7 @@
 
 
                             <div class="card-body image-thumb">
-                                <label class="mb-4 text-center" for="ifsc_code" style="margin-left: 60px;">Bank Document Upload  <i class="las la-check  text-success" style="font-size: 50px;"></i></label>
+                                <label class="mb-4 text-center" for="ifsc_code" style="margin-left: 60px;">Bank Document Uploaded  <i class="las la-check  text-success" style="font-size: 50px;"></i></label>
 
                                 <div class="mb-4 text-center p-3 rounded iq-thumb">
                                     <a href="{{ route('downloadBankFile', ['bank_account_number' => $payment_data['bank_account_number']]) }}" target = "_blank">
@@ -1165,32 +1194,32 @@
 
                     <div class="modal-body">
                         <div class="form-row">
-                            <div class="form-group col-md-6">
+                        <div class="form-group col-md-6">
                                 <label for="identity_type">Identity Type</label>
                                 <select class="form-control" id="identity_type" name="identity_type" onchange="toggleDocumentUpload()" required>
                                     <option value="">Select Identity Type</option>
-                                    <option value="aadhaar"  {{ old('identity_type', $identity_data->identity_type ?? '') == 'aadhaar' ? 'selected' : '' }}>Aadhaar</option>
-                                    <option value="pan" {{ old('identity_type', $identity_data->identity_type ?? '') == 'pan' ? 'selected' : '' }}>PAN</option>
+
+                                 
+
+                                    <option value="aadhaar" >Aadhaar</option>
+                                    <option value="pan" >PAN</option>
                                 </select>
                             </div>
-                        </div>
-                        @if(isset($identity_data['aadhaar_number']))
-                            <div class="form-group col-md-4">
-                                <label for="download">Download Aadhaar PDF</label>
-                                <a href="{{ route('downloadAadhaarFile', ['aadhaar_number' => $identity_data['aadhaar_number']]) }}" class="form-control-file btn btn-primary">
-                                    Download Aadhaar PDF File
-                                </a>
-                            </div>
-                        @endif
+                         </div>
 
+
+
+                        <div id="aadharError" class="text-dark" style="display: none;">Invalid Aadhar number. It must be exactly 12 digits and numeric.</div>
 
                         <!-- Aadhaar Document Upload Section -->
                         <div class="form-row" id="aadhaar_card_number" style="display:none;">
                             <div class="form-group col-md-12">
                                 <label for="aadhaar_card_number_input">Aadhaar Card Number</label>
-                                <input type="text" class="form-control" id="aadhaar_card_number_input" name="aadhaar_card_number" placeholder="Enter Aadhaar Number" value="{{ old('aadhaar_card_number_input', $identity_data->aadhaar_card_number_input ?? '') == 'pan' ? 'selected' : '' }}">
+                                <input type="text" class="form-control   @error('aadhaar_card_number') is-invalid @enderror" id="aadhaar_card_number_input" name="aadhaar_card_number" placeholder="Enter Aadhaar Card Number"
+                                        value="{{ isset($identity_data) ? $identity_data->aadhaar_card_number : old('aadhaar_card_number')}}" minlength = "12" maxlength="12">
                             </div>
                         </div>
+
 
                         <div class="form-row" id="aadhaar_section" style="display:none;">
                             <div class="form-group col-md-12">
@@ -1199,12 +1228,15 @@
                             </div>
                         </div>
 
+                        <div id="panError" class="text-dark" style="display: none;">Invalid PAN format. correct format: ABCDE1234F</div>      
+
                         <!-- PAN Card Number Section -->
                         <div class="form-row" id="pan_card_number" style="display:none;">
                             <div class="form-group col-md-12">
                                 <label for="pan_card_number_input">PAN Card Number</label>
-                                <input type="text" class="form-control" id="pan_card_number_input" name="pan_card_number" placeholder="Enter PAN Number">
-                            </div>
+                                <input type="text" class="form-control  @error('pan_card_number') is-invalid @enderror" id="pan_card_number_input" name="pan_card_number" placeholder="Enter PAN Card Number"
+                               minlength = "10" maxlength = "10"  value="{{ isset($identity_data) ? $identity_data->pan_card_number : old('pan_card_number')}}" >
+                        </div>
                         </div>
 
                         <!-- PAN Document Upload Section -->
@@ -1687,43 +1719,131 @@ $("#copyAddress").change(function () {
     }
 });
 
-
+// Function to toggle document upload sections based on identity type
 function toggleDocumentUpload() {
     const identityType = document.getElementById('identity_type').value;
 
     // Hide all sections
-    document.getElementById('aadhaar_card_number').style.display = 'none';
-    document.getElementById('aadhaar_section').style.display = 'none';
-    document.getElementById('pan_section').style.display = 'none';
-    document.getElementById('pan_card_number').style.display = 'none';
+    const sections = ['aadhaar_card_number', 'aadhaar_section', 'pan_section', 'pan_card_number'];
+    sections.forEach(section => {
+        document.getElementById(section).style.display = 'none';
+    });
 
     // Reset required attributes for inputs and files
-    const aadhaarInput = document.getElementById('aadhaar_card_number_input'); // Input for Aadhaar Card Number
-    const aadhaarFile = document.getElementById('aadhaar_file'); // File input for Aadhaar Document
-    const panInput = document.getElementById('pan_card_number_input'); // Input for PAN Card Number
-    const panFile = document.getElementById('pan_file'); // File input for PAN Document
+    const aadhaarInput = document.getElementById('aadhaar_card_number_input');
+    const aadhaarFile = document.getElementById('aadhaar_file');
+    const panInput = document.getElementById('pan_card_number_input');
+    const panFile = document.getElementById('pan_file');
 
-    aadhaarInput.required = false; // Reset required for Aadhaar
-    aadhaarFile.required = false; // Reset required for Aadhaar file
-    panInput.required = false; // Reset required for PAN
-    panFile.required = false; // Reset required for PAN file
+
+
+    aadhaarInput.required = false;
+    aadhaarFile.required = false;
+    panInput.required = false;
+    panFile.required = false;
+
 
     // Show the selected section and set required fields
     if (identityType === 'aadhaar') {
-        document.getElementById('aadhaar_section').style.display = 'block'; // Show Aadhaar document section
-        document.getElementById('aadhaar_card_number').style.display = 'block'; // Show Aadhaar Card Number field
-        aadhaarInput.required = true; // Set required attribute for Aadhaar Card Number
-        aadhaarFile.required = true; // Set required attribute for Aadhaar file
+        document.getElementById('aadhaar_section').style.display = 'block';
+        document.getElementById('aadhaar_card_number').style.display = 'block';
+        aadhaarInput.required = true;
+        aadhaarFile.required = true;
     } else if (identityType === 'pan') {
-        document.getElementById('pan_section').style.display = 'block'; // Show PAN document section
-        document.getElementById('pan_card_number').style.display = 'block'; // Show PAN Card Number field
-        panInput.required = true; // Set required attribute for PAN Card Number
-        panFile.required = true; // Set required attribute for PAN file
+        document.getElementById('pan_section').style.display = 'block';
+        document.getElementById('pan_card_number').style.display = 'block';
+        panInput.required = true;
+        panFile.required = true;
     }
 }
 
+// Call toggleDocumentUpload on page load to set the initial state
+document.addEventListener('DOMContentLoaded', function() {
+    toggleDocumentUpload(); // Call on page load
+});
+
+// Function to handle form submission
+function handleFormSubmission(e) {
+    const aadhaarFile = document.getElementById('aadhaar_file');
+    const panFile = document.getElementById('pan_file');
+    const identityType = document.getElementById('identity_type').value; // Get the currently selected identity type
+    const isEditMode = {{ isset($identity_data['idef_id']) ? 'true' : 'false' }}; // Check if in edit mode
+
+    const aadhaarFileCount = aadhaarFile.files.length; // Aadhaar file check
+    const panFileCount = panFile.files.length; // PAN file check
+
+    // Check for Aadhaar file when Aadhaar is selected
+    if (!isEditMode && identityType === 'aadhaar' && aadhaarFileCount === 0) {
+        e.preventDefault(); // Stop form submission
+        alert('Please upload the Aadhaar card document before submitting the form.');
+        return; // Exit the function to avoid further checks
+    }
+
+    // Check for PAN file when PAN is selected
+    if (!isEditMode && identityType === 'pan' && panFileCount === 0) {
+        e.preventDefault(); // Stop form submission
+        alert('Please upload the PAN card document before submitting the form.');
+        return; // Exit the function to avoid further checks
+    }
+}
+
+// Attach the submit event to the form
+document.getElementById('identityForm').addEventListener('submit', handleFormSubmission);
+
+// Add event listener to call the toggle function when the identity type changes
 
 
 
 
-</script>
+
+
+
+
+    // Form submission validation for both payment and identity forms
+    document.getElementById('paymentForm').addEventListener('submit', function (e) {
+        var bankFile = document.getElementById('bank_file').files.length;
+        var isEditMode = {{ isset($payment_data['bank_id']) ? 'true' : 'false' }};
+        
+        // If not in edit mode and no bank file is uploaded
+        if (!isEditMode && bankFile === 0) {
+            e.preventDefault(); // Stop form submission
+            alert('Please upload a bank document before submitting the form.');
+        }
+    });
+
+
+
+
+
+
+    function validateInput(inputElement, errorElement, regex) {
+    var inputValue = inputElement.value;
+
+    // Validate the input based on the given regex
+    if (regex.test(inputValue)) {
+        errorElement.style.display = "none"; // Hide error message
+        inputElement.classList.remove('is-invalid'); // Remove invalid class
+        inputElement.classList.add('is-valid'); // Add valid class
+    } else {
+        errorElement.style.display = "block"; // Show error message
+        inputElement.classList.remove('is-valid'); // Remove valid class
+        inputElement.classList.add('is-invalid'); // Add invalid class
+    }
+}
+
+document.getElementById('pan_card_number_input').addEventListener('input', function(e) {
+    var panError = document.getElementById('panError');
+    var panRegex = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/; // PAN format
+    validateInput(this, panError, panRegex);
+    e.preventDefault();
+});
+
+document.getElementById('aadhaar_card_number_input').addEventListener('input', function(e) {
+    var aadharError = document.getElementById('aadharError');
+    var aadharRegex = /^[0-9]{12}$/; // Aadhaar format (12 digits)
+    validateInput(this, aadharError, aadharRegex);
+    e.preventDefault();
+});
+
+
+    </script>
