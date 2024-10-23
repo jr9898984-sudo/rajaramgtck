@@ -62,7 +62,7 @@
                     <label class="required" for="entity_type_id">Entity Type:</label>
                     <input type="text"
                         class="form-control"
-                        id="entity_type_id" value="{{ isset($companyData) ? $companyData->entity_type : 'N/A' }}"
+                        id="entity_type_id" value="{{ isset($companyData) ? $companyData->company_type_name : 'N/A' }}"
                         readonly>
                 </div>
 
@@ -71,7 +71,7 @@
                     <label class="required" for="entity_state_id">State:</label>
                     <input type="text"
                         class="form-control"
-                        id="entity_state_id" value="{{ isset($companyData) ? $companyData->entity_state : 'N/A' }}"
+                        id="entity_state_id" value="{{ isset($companyData) ? $companyData->state_name : 'N/A' }}"
                         readonly>
                 </div>
 
@@ -80,7 +80,7 @@
                     <label class="required" for="entity_city_id">City:</label>
                     <input type="text"
                         class="form-control"
-                        id="entity_city_id" value="{{ isset($companyData) ? $companyData->entity_city : 'N/A' }}"
+                        id="entity_city_id" value="{{ isset($companyData) ? $companyData->city_name : 'N/A' }}"
                         readonly>
                 </div>
 
