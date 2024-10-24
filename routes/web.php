@@ -208,7 +208,8 @@ Route::post('/store-job-info/{job_id?}', [EmployeeController::class, 'storeJobIn
 Route::post('/store-bank-info/{bank_id?}', [EmployeeController::class, 'storeBankInfo'])->name('storeBankInfo');
 
 Route::get('/download-bank-file/{bank_account_number}', [PaymentController::class, 'downloadBankFile'])->name('downloadBankFile');
-Route::get('/download-aadhaar-file/{aadhaar_number}', [PaymentController::class, 'downloadAadhaarFile'])->name('downloadAadhaarFile');
+Route::get('/download-aadhaar-file/{aadhaar_card_number}', [PaymentController::class, 'downloadAadhaarFile'])->name('downloadAadhaarFile');
+Route::get('/download-pancard-file/{pan_card_number}', [PaymentController::class, 'downloadPanCardFile'])->name('downloadPanCardFile');
 
 // Route::get('/get-all-companies', [Entity_controller::class, 'getAllCompany']);
 
