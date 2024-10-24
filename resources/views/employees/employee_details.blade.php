@@ -490,132 +490,86 @@
                         </div>
                     </div> <!-- End of Identity Information Card -->
                               <!-- Section 1 End -->
-                                <div class="tab-pane fade show" id="contact-three" role="tabpanel" aria-labelledby="contact-tab-three">
+<!-- Section 1 End -->
+<div class="tab-pane fade show" id="contact-three" role="tabpanel" aria-labelledby="contact-tab-three">
                                     <div class="col-md-12 col-sm-12"> <!-- Job Details Card -->
                                         <div class="card">
                                             <div class="card-header blur-shadow p-2 shadow-showcase d-flex justify-content-between align-items-center">
                                                 <h4 class="card-title">Job Details</h4>
-                                                <a href="#"
-                                                class="card-link"
-                                                data-toggle="modal"
-                                                data-target="#editJobModal"
-                                                onclick="setjobData({{ json_encode($job_data) }})">
-                                                {{ (isset($job_data) && !empty($job_data)) ? 'Edit' : 'Add' }}
-                                            </a>
-
+                                                <a href="#" class="card-link" data-toggle="modal" data-target="#editJobModal" onclick="setJobData({{ json_encode($job_data) }})">
+                                                    {{ (isset($job_data) && !empty($job_data)) ? 'Edit' : 'Add' }}
+                                                </a>
                                             </div>
                                             <div class="card-body">
                                                 @if(isset($job_data) && !empty($job_data))
                                                     <div class="row">
                                                         <div class="col-sm-6">
                                                             <blockquote class="blockquote">
-                                                                <h5>Entity / Company Name</h5>
+                                                                <h5>Company Name</h5>
                                                             </blockquote>
-                                                            <p>{{ $jobData->company_entity_name ?? 'Not Set' }}</p>
+                                                            <p>{{ $job_data->company_name ?? 'Not Set' }}</p>
                                                         </div>
                                                         <div class="col-sm-6">
                                                             <blockquote class="blockquote">
-                                                                <h5>Business Unit</h5>
+                                                                <h5>Company Entity Name</h5>
                                                             </blockquote>
-                                                            <p>{{ $jobData->business_unit ?? 'Not Set' }}</p>
+                                                            <p>{{ $job_data->entity_name ?? 'Not Set' }}</p>
                                                         </div>
                                                     </div>
                                                     <div class="row mt-2">
+                                                        <div class="col-sm-6">
+                                                            <blockquote class="blockquote">
+                                                                <h5>Branch Name</h5>
+                                                            </blockquote>
+                                                            <p>{{ $job_data->branch_name ?? 'Not Set' }}</p>
+                                                        </div>
                                                         <div class="col-sm-6">
                                                             <blockquote class="blockquote">
                                                                 <h5>Department</h5>
                                                             </blockquote>
-                                                            <p>{{ $jobData->department ?? 'Not Set' }}</p>
-                                                        </div>
-                                                        <div class="col-sm-6">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Sub Department</h5>
-                                                            </blockquote>
-                                                            <p>{{ $jobData->sub_department ?? 'Not Set' }}</p>
+                                                            <p>{{ $job_data->department ?? 'Not Set' }}</p>
                                                         </div>
                                                     </div>
                                                     <div class="row mt-2">
-                                                        <div class="col-sm-6">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Function</h5>
-                                                            </blockquote>
-                                                            <p>{{ $jobData->function ?? 'Not Set' }}</p>
-                                                        </div>
-                                                        <div class="col-sm-6">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Sub Function</h5>
-                                                            </blockquote>
-                                                            <p>{{ $jobData->sub_function ?? 'Not Set' }}</p>
-                                                        </div>
-                                                    </div>
-                                                    <div class="row mt-2">
-                                                        <div class="col-sm-6">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Zone</h5>
-                                                            </blockquote>
-                                                            <p>{{ $jobData->zone ?? 'Not Set' }}</p>
-                                                        </div>
                                                         <div class="col-sm-6">
                                                             <blockquote class="blockquote">
                                                                 <h5>Grade</h5>
                                                             </blockquote>
-                                                            <p>{{ $jobData->grade ?? 'Not Set' }}</p>
+                                                            <p>{{ $job_data->grade ?? 'Not Set' }}</p>
                                                         </div>
-                                                    </div>
-                                                    <div class="row mt-2">
                                                         <div class="col-sm-6">
                                                             <blockquote class="blockquote">
                                                                 <h5>Band</h5>
                                                             </blockquote>
-                                                            <p>{{ $jobData->brand ?? 'Not Set' }}</p>
+                                                            <p>{{ $job_data->band ?? 'Not Set' }}</p>
                                                         </div>
+                                                    </div>
+                                                    <div class="row mt-2">
                                                         <div class="col-sm-6">
                                                             <blockquote class="blockquote">
                                                                 <h5>Designation</h5>
                                                             </blockquote>
-                                                            <p>{{ $jobData->designation ?? 'Not Set' }}</p>
+                                                            <p>{{ $job_data->designation ?? 'Not Set' }}</p>
                                                         </div>
-                                                    </div>
-                                                    <div class="row mt-2">
                                                         <div class="col-sm-6">
                                                             <blockquote class="blockquote">
                                                                 <h5>Reporting Manager Name</h5>
                                                             </blockquote>
-                                                            <p>{{ $jobData->reporting_manager_name ?? 'Not Set' }}</p>
+                                                            <p>{{ $job_data->reporting_manager_name ?? 'Not Set' }}</p>
                                                         </div>
+                                                    </div>
+                                                    <div class="row mt-2">
                                                         <div class="col-sm-6">
                                                             <blockquote class="blockquote">
                                                                 <h5>Work Location</h5>
                                                             </blockquote>
-                                                            <p>{{ $jobData->work_location ?? 'Not Set' }}</p>
-                                                        </div>
-                                                    </div>
-                                                    <div class="row mt-2">
-                                                        <div class="col-sm-6">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Statutory State</h5>
-                                                            </blockquote>
-                                                            <p>{{ $jobData->statutory_state ?? 'Not Set' }}</p>
-                                                        </div>
-                                                        <div class="col-sm-6">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Statutory City</h5>
-                                                            </blockquote>
-                                                            <p>{{ $jobData->statutory_city ?? 'Not Set' }}</p>
-                                                        </div>
-                                                    </div>
-                                                    <div class="row mt-2">
-                                                        <div class="col-sm-6">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Statutory Location Code</h5>
-                                                            </blockquote>
-                                                            <p>{{ $jobData->statutorylocation_code ?? 'Not Set' }}</p>
+                                                            <p>{{ $job_data->work_location ?? 'Not Set' }}</p>
                                                         </div>
                                                         <div class="col-sm-6">
                                                             <blockquote class="blockquote">
                                                                 <h5>Employee Status</h5>
                                                             </blockquote>
-                                                            <p>{{ $jobData->employee_status ?? 'Not Set' }}</p>
+                                                            <p>{{ $job_data->employee_status == 1 ? 'Active' : 'Inactive' }}</p>
                                                         </div>
                                                     </div>
                                                     <div class="row mt-2">
@@ -623,7 +577,7 @@
                                                             <blockquote class="blockquote">
                                                                 <h5>Employment Type</h5>
                                                             </blockquote>
-                                                            <p>{{ $jobData->employment_type ?? 'Not Set' }}</p>
+                                                            <p>{{ $job_data->employment_type ?? 'Not Set' }}</p>
                                                         </div>
                                                     </div>
                                                 @else
@@ -632,6 +586,7 @@
                                             </div>
                                         </div>
                                     </div>
+                         
 
 
 
@@ -1466,7 +1421,7 @@
                         <!-- Entity Name -->
                         <div class="form-group col-md-4">
                             <label for="company_entity_id">Entity Name:</label>
-                            <select class="form-control @error('company_entity_id') is-invalid @enderror" id="company_entity_id" name="company_entity_id" required>
+                            <select class="form-control @error('company_entity_id') is-invalid @enderror" id="company_entity_id" name="company_entity_id" data-pre-selected="{{ $job_data->company_entity_id ?? '' }}" required>
                                 <option value="">Select entity</option>
                                 @if(isset($entities))
                                     @foreach($entities as $entity)
@@ -1483,8 +1438,8 @@
 
                         <!-- Branch Name -->
                         <div class="form-group col-md-4">
-                            <label for="branch_name">Branch Name:</label>
-                            <select class="form-control @error('company_branch_id') is-invalid @enderror" id="branch_name" name="company_branch_id" required>
+                            <label for="company_branch_id">Branch Name:</label>
+                            <select class="form-control @error('company_branch_id') is-invalid @enderror" id="company_branch_id" name="company_branch_id" data-pre-selected="{{ $job_data->company_branch_id ?? '' }}" required>
                                 <option value="">Select branch</option>
                                 @if(isset($branches))
                                     @foreach($branches as $branch)

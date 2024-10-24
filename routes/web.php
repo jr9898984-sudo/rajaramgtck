@@ -20,6 +20,7 @@ use App\Http\Controllers\CompanyTypeController;
 use App\Http\Controllers\ServiceTypeController;
 use App\Http\Controllers\BusinessCategoryController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\UserRoleController;
 use App\Http\Middleware\LoginAuth;
 use App\Models\BranchEntity;
 use App\Models\BussinessCategory;
@@ -228,3 +229,4 @@ Route::resource('business-category', BusinessCategoryController::class);
 Route::resource('bloodgroup', BloodGroupController::class);
 
 Route::resource('user', UserController::class);
+Route::resource('user-role', UserRoleController::class);
