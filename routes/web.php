@@ -20,6 +20,7 @@ use App\Http\Controllers\CompanyTypeController;
 use App\Http\Controllers\ServiceTypeController;
 use App\Http\Controllers\BusinessCategoryController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\UserRoleController;
 use App\Http\Middleware\LoginAuth;
 use App\Models\BranchEntity;
 use App\Models\BussinessCategory;
@@ -111,7 +112,7 @@ Route::middleware([LoginAuth::class])->group(function () {
 
     });
 
-
+ 
 
 
     Route::get('/employee-details', [EmployeeController::class, 'edit'])->name('employee-details');
@@ -129,6 +130,7 @@ Route::middleware([LoginAuth::class])->group(function () {
 
     Route::get('/add-branch', [BranchController::class, 'create'])->name('add-branch');
     Route::get('/view-branch', [BranchController::class, 'view'])->name('view-branch');
+    Route::get('/view-branch/{id}', [BranchController::class, 'showCompanyEntity'])->name('view_branches');
     Route::get('/get-all-company-entity', [BranchController::class, 'getCompanyEntities']);
 
 
@@ -207,7 +209,8 @@ Route::post('/store-job-info/{job_id?}', [EmployeeController::class, 'storeJobIn
 Route::post('/store-bank-info/{bank_id?}', [EmployeeController::class, 'storeBankInfo'])->name('storeBankInfo');
 
 Route::get('/download-bank-file/{bank_account_number}', [PaymentController::class, 'downloadBankFile'])->name('downloadBankFile');
-Route::get('/download-aadhaar-file/{aadhaar_number}', [PaymentController::class, 'downloadAadhaarFile'])->name('downloadAadhaarFile');
+Route::get('/download-aadhaar-file/{aadhaar_card_number}', [PaymentController::class, 'downloadAadhaarFile'])->name('downloadAadhaarFile');
+Route::get('/download-pancard-file/{pan_card_number}', [PaymentController::class, 'downloadPanCardFile'])->name('downloadPanCardFile');
 
 // Route::get('/get-all-companies', [Entity_controller::class, 'getAllCompany']);
 
@@ -226,3 +229,4 @@ Route::resource('business-category', BusinessCategoryController::class);
 Route::resource('bloodgroup', BloodGroupController::class);
 
 Route::resource('user', UserController::class);
+Route::resource('user-role', UserRoleController::class);

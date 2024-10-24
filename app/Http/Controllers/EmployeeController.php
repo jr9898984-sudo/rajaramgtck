@@ -361,12 +361,16 @@ class EmployeeController extends Controller
                     $aadhaarFilePath = $request->file('aadhaar_file')->storeAs('identity_documents', $aadhaarFileName);
                     $validatedData['aadhaar_file_path'] = $aadhaarFilePath;
                 }
-
+                
                 // Handle PAN file upload if it exists
                 if ($request->hasFile('pan_file')) {
-                    $panFilePath = $request->file('pan_file')->store('identity_documents');
+                    // Generate a custom filename using the PAN card number
+                    $panCardNumber = $validatedData['pan_card_number'] ?: 'default';
+                    $panFileName = 'pan_' . $panCardNumber . '.' . $request->file('pan_file')->getClientOriginalExtension();
+                    $panFilePath = $request->file('pan_file')->storeAs('identity_documents', $panFileName);
                     $validatedData['pan_file_path'] = $panFilePath;
                 }
+                
 
                 // Check if an ID was provided for updating or creating a new record
                 if ($idef_id) {
@@ -430,10 +434,11 @@ class EmployeeController extends Controller
 
     public function storeBankInfo(Request $request, $bank_id = null)
     {
-        if (!$request->hasFile('bank_file')) {
-            dd('No files uploaded', $request->all());
-        }
 
+    
+
+
+  
         // Validate incoming request data
         $validatedData = $request->validate([
             'bank_name' => 'required|string|max:100',

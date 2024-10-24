@@ -90,7 +90,7 @@
                         <i class="las la-angle-right iq-arrow-right arrow-active"></i>
                         <i class="las la-angle-down iq-arrow-right arrow-hover"></i>
                     </a>
-                    <ul id="master-menu" class="iq-submenu collapse {{ Request::is('zones', 'states', 'cities','company-types','service-types','business-category','bloodgroup') ? 'show' : '' }}">
+                    <ul id="master-menu" class="iq-submenu collapse {{ Request::is('zones', 'states', 'cities','company-types','service-types','business-category','bloodgroup','user','user-role') ? 'show' : '' }}">
 
                         <!-- Zones Sidebar Navigation -->
                         <li class="{{ Request::is('zones') ? 'active' : '' }}">
@@ -140,6 +140,11 @@
                         <li class="{{ Request::is('user') ? 'active' : '' }}">
                             <a href="{{ url('/user') }}">
                                 <i class="las la-user"></i><span>User</span>
+                            </a>
+                        </li>
+                        <li class="{{ Request::is('user-role') ? 'active' : '' }}">
+                            <a href="{{ url('/user-role') }}">
+                            <i class="las la-user-tag"></i><span>User Role</span>
                             </a>
                         </li>
                     </ul>

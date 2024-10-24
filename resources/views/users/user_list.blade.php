@@ -44,7 +44,6 @@
                                             <th scope="col">S.No</th>
                                             <th scope="col">user name</th>
                                             <th scope="col">user email</th>
-                                            <th scope="col">password</th>
                                             <th scope="col" class="text-center" >Actions</th>
                                         </tr>
                                     </thead>
@@ -55,7 +54,6 @@
                                                 <td>{{ $i++ }}</td>
                                                 <td>{{ $user->name }}</td>
                                                 <td>{{ $user->email }}</td>
-                                                <td>{{ $user->password }}</td>
                                                 <td>
                                                     <div class="d-flex justify-content-around"> 
                                                     <a class="btn btn-primary btn-sm"  href="{{'user/'.$user['id'].''}}">

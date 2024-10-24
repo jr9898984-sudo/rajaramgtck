@@ -25,4 +25,14 @@ class PaymentController extends Controller
            $path = Storage::path('identity_documents/aadhaar_' . $aadhaarNumber . '.pdf');
            return response()->file($path);
     }
+
+        
+    // Method to handle Aadhaar file download (if needed)
+    public function downloadPanCardFile($pancardNumber)
+    {
+    
+           $path = Storage::path('identity_documents/pan_' . $pancardNumber . '.pdf');
+           return response()->file($path);
+    }
+
 }
