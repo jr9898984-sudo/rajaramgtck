@@ -24,7 +24,7 @@ class UserController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'email' => 'required|string|max:255|unique:users,email,' . $request->input('id') . ',id', // Ensure company type name is unique, ignoring current record if updating
+            'email' => 'required|string|max:255', // Ensure company type name is unique, ignoring current record if updating
         ]);
         if ($request->input('id')) {
             $user = User::findOrFail($request->input('id'));

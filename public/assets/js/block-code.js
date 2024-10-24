@@ -12,7 +12,7 @@ $(document).ready(function () {
             url: "/get-cities?state_id=" + state_id,
             type: "GET",
             success: function (data) {
-                if (data.length > 0) {
+                if (data.length > 0) {  
                     $.each(data, function (key, value) {
                         $("#entity_city_id").append(
                             '<option value="' +
@@ -73,23 +73,54 @@ $(document).ready(function () {
     });
 });
 
+
+
+
+// Copy address functionality
+$("#copyAddress").change(function () {
+    const isChecked = $(this).is(":checked");
+
+    // Set or clear permanent address fields based on checkbox state
+    const fields = [
+        "country", 
+        "state", 
+        "city", 
+        "zip_code", 
+        "address_line1"
+    ];
+
+    fields.forEach(field => {
+        const currentField = $("#current_" + field);
+        const permanentField = $("#permanent_" + field);
+        
+        if (isChecked) {
+            permanentField.val(currentField.val()).change(); // Trigger change to load dependent data if necessary
+        } else {
+            permanentField.val('').change(); // Clear and trigger change
+        }
+    });
+});
+
 // Permanent Address State Change
 $("#permanent_state").change(function () {
-    var state_id = $(this).val();
-    $("#permanent_city")
-        .empty()
-        .append('<option value="">Select City</option>');
+    const stateId = $(this).val();
+    $("#permanent_city").append('<option value="">Select City</option>');
+    
     $.ajax({
-        url: "/get-cities?state_id=" + state_id,
+        url: "/get-cities?state_id=" + stateId,
         type: "GET",
         success: function (data) {
             if (data.length > 0) {
-                $.each(data, function (key, value) {
+                data.forEach(function (value) {
                     $("#permanent_city").append(
                         '<option value="' + value.id + '">' + value.city_name + "</option>"
                     );
                 });
             }
+        },
+        error: function (jqXHR, textStatus, errorThrown) {
+            console.error("Error fetching cities: ", textStatus, errorThrown);
+            alert("Failed to load cities. Please try again.");
         }
     });
 });
