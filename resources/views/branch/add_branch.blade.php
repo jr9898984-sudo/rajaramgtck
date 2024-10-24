@@ -27,36 +27,41 @@
                                 <div class="row">
                                     <!-- Company List -->
                                     <div class="form-group col-md-4">
-                                        <label class="" for="company_id">Company List:</label>
-                                        <select class="form-control @error('company_id') is-invalid @enderror"
-                                            id="company_id" name="company_id">
-                                            <option value="">Select company</option>
-                                            @foreach ($companies as $company)
-                                                <option value="{{ $company->company_id }}" {{ isset($branchData) && $branchData->company_id == $company->company_id ? 'selected' : old('company_entity_id') }}>
-                                                    {{ $company->company_name }}
-                                                </option>
-                                            @endforeach
-                                        </select>
-                                    </div>
+                            <label for="company_id">Company List:</label>
+                            <select class="form-control @error('company_id') is-invalid @enderror" id="company_id" name="company_id" required>
+                                <option value="">Select company</option>
+                                @foreach ($companies as $company)
+                                    <option value="{{ old('company_id', $company->company_id) }}" {{ (isset($branchData) && $branchData->company_id == $company->company_id) ? 'selected' : '' }}>
+                                        {{ $company->company_name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            @error('company_id')
+                                <span class="invalid-feedback">{{ $message }}</span>
+                            @enderror
+                        </div>
 
-                                    <!-- Entity Name -->
-                                    <div class="form-group col-md-4">
-                                        <label class="" for="company_entity_id">Entity Name:</label>
-                                        <select class="form-control @error('company_entity_id') is-invalid @enderror"
-                                            id="company_entity_id" name="company_entity_id">
-                                            <option value="">Select Entity</option>
-                                            @if(isset($entities))
-                                                @foreach($entities as $entity)
-                                                    <option value="{{$entity->company_entity_id}}" {{ $entity->company_entity_id == $branchData->company_entity_id ? 'Selected' : ''}}>
-                                                        {{$entity->entity_name}}</option>
-                                                @endforeach
-                                            @endif
-                                            <!-- AJAX populated options will appear here -->
+                        <!-- Entity Name -->
+                        <div class="form-group col-md-4">
+                            <label for="company_entity_id">Entity Name:</label>
+                            <select class="form-control @error('company_entity_id') is-invalid @enderror" id="company_entity_id" name="company_entity_id" data-pre-selected="{{ $branchData->company_entity_id ?? '' }}" required>
+                                <option value="">Select entity</option>
+                                @if(isset($entities))
+                                    @foreach($entities as $entity)
+                                        <option value="{{ old('company_entity_id', $entity->company_entity_id) }}" {{ (isset($branchData) && $branchData->company_entity_id == $entity->company_entity_id) ? 'selected' : '' }}>
+                                            {{ $entity->entity_name }}
+                                        </option>
+                                    @endforeach
+                                @endif
+                            </select>
+                            @error('company_entity_id')
+                                <span class="invalid-feedback">{{ $message }}</span>
+                            @enderror
+                        </div>
+                                    
 
-                                        </select>
-                                    </div>
-
-
+                                   
+                                    
 
                                     <!-- Branch Name -->
                                     <div class="form-group col-md-4">
@@ -77,7 +82,7 @@
                                     </div>
 
                                     <!-- Branch State -->
-                                     <div class="form-group col-md-4">
+                                     <!-- <div class="form-group col-md-4">
                                      <label class="required" for="branch_state_id">Branch State:</label>
                                      <select class="form-control @error('branch_state_id') is-invalid @enderror" id="branch_state_id" name="branch_state_id">
                                       <option value="">Select State</option>
@@ -87,19 +92,36 @@
                                               </option>
                                           @endforeach
                                      </select>
-                                  </div>
+                                  </div> -->
+                                  <div class="form-group col-md-4">
+                                        <label class="required" for="branch_state_id"> State:</label>
+                                        <select class="form-control @error('branch_state_id') is-invalid @enderror"
+                                            id="branch_state_id" name="branch_state_id">
+                                            <option value="">Select State</option>
+                                            @foreach ($states as $state)
+                                                <option value="{{ $state->state_id }}"
+                                                    {{(isset($branchData) && $branchData->branch_state_id == $state->state_id) || old('branch_state_id') == $state->state_id ? 'selected' : '' }}>
+                                                    {{ $state->state_name }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </div>
 
-                                   <div class="form-group col-md-4">
-                                <label class="required" for="branch_city_id">Branch City:</label>
-                        <select class="form-control @error('branch_city_id') is-invalid @enderror" id="branch_city_id" name="branch_city_id">
-                            <option value="">Select City</option>
-                            @if(isset($cities))
-                           @foreach ($cities as $city)
-                              <option value="{{ $city->city_id }}" {{ old('branch_city_id') == $city->city_id ? 'selected' : '' }}>
-                            {{ $city->city_name }}
-                         </option>
-                         @endforeach
-                         @endif
+                                        <div class="form-group col-md-4">
+                                        <label class="required" for="branch_city_id">Branch City:</label>
+                                <select class="form-control @error('branch_city_id') is-invalid @enderror" id="branch_city_id" name="branch_city_id">
+                                    <option value="">Select City</option>
+                                    @if(isset($cities))
+                                @foreach ($cities as $city)
+                                    <!-- <option value="{{ $city->city_id }}" {{ old('branch_city_id') == $city->city_id ? 'selected' : '' }}>
+                                    {{ $city->city_name }}
+                                </option> -->
+                                                        <option value="{{ $city->id }}" 
+                                    {{ $city->id == $branchData->branch_city_id ? 'selected' : '' }}>
+                                    {{ $city->city_name }}
+                                </option>
+                                @endforeach
+                                @endif
                             </select>
                                     </div>
                                     <!-- Branch Address -->
@@ -112,7 +134,7 @@
                                     </div>
 
 
-                                    <div class="form-group col-md-4">
+                                    <!-- <div class="form-group col-md-4">
                                       <label class="required" for="branch_category_id">Branch Category:</label>
                                      <select class="form-control @error('branch_category_id') is-invalid @enderror" id="branch_category_id" name="branch_category_id">
                                       <option value="">Select branch category</option>
@@ -122,7 +144,22 @@
                                        </option>
                                 @endforeach
                                 </select>
-                                </div>
+                                </div> -->
+                                <div class="form-group col-md-4">
+                                        <label class="required" for="branch_category_id">Branch Category:</label>
+                                        <select class="form-control @error('branch_category_id') is-invalid @enderror"
+                                            id="branch_category_id" name="branch_category_id" >
+                                            <option value="">Select branch category</option>
+                                            @foreach ($servicetype as $service_type)
+                                            <option value="{{ $service_type->service_type_id }}"
+                                                {{ (isset($branchData) && old('branch_category_id', $branchData->branch_category_id) == $service_type->service_type_id ? 'selected' : '') }}>
+                                                {{ $service_type->service_type_name }}
+                                            </option>
+
+                                            @endforeach
+                                        </select>
+                                    </div>
+
 
 
                                     <!-- Commencement Date -->

@@ -70,7 +70,7 @@ public function show(string $id)
 
     // Fetch cities based on the entity's state_id
     $data['cities'] = City::select('id as city_id', 'city_name')
-        ->where('state_id', $data['companyData']->branch_state_id) // Assuming 'branch_state_id' exists in CompanyEntity
+        ->where('state_id', $data['companyData']->entity_state_id) // Assuming 'branch_state_id' exists in CompanyEntity
         ->get();
 
     // Fetch active companies and company types
