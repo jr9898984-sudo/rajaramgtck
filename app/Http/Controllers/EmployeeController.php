@@ -444,7 +444,7 @@ class EmployeeController extends Controller
             'bank_name' => 'required|string|max:100',
             'account_holder_name' => 'required|string|max:100',
             'bank_account_number' => 'required|string|max:20|unique:bank_detail,bank_account_number' . ($bank_id ? ',' . $bank_id . ',bank_id' : ''),
-            'ifsc_code' => 'required|string|max:11',
+            'ifsc_code' => 'required|regex:/^[A-Z]{4}0[A-Z0-9]{6}$/',
             'bank_file' => 'nullable|mimes:pdf,doc,docx|max:2048',
             'emp_personal_details_id' => 'required|integer',
         ]);
