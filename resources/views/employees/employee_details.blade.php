@@ -1083,11 +1083,19 @@
                         </div>
                         <div class="form-group col-md-6">
                             <label for="bank_account_number">Bank Account Number</label>
-                            <input type="text" class="form-control" id="bank_account_number" name="bank_account_number" placeholder="Enter Account Number" value="{{ isset($payment_data['bank_account_number']) ? $payment_data['bank_account_number'] : '' }}" required>
+                            <input type="tel" class="form-control" id="bank_account_number" name="bank_account_number" placeholder="Enter Account Number" value="{{ isset($payment_data['bank_account_number']) ? $payment_data['bank_account_number'] : '' }}" required>
                         </div>
+                    
+
                         <div class="form-group col-md-6">
                             <label for="ifsc_code">IFSC Code</label>
-                            <input type="text" class="form-control" id="ifsc_code" name="ifsc_code" placeholder="Enter IFSC Code" value="{{ isset($payment_data['ifsc_code']) ? $payment_data['ifsc_code'] : '' }}" required>
+                            <input type="text" class="form-control" id="ifsc_code" name="ifsc_code" 
+                                placeholder="Enter IFSC Code" 
+                                value="{{ isset($payment_data['ifsc_code']) ? $payment_data['ifsc_code'] : '' }}" 
+                                required>
+                            <div id="IFSCError" class="text-dark" style="display: none;">
+                                Invalid IFSC. Format: 4 letters, '0', 6 digits.
+                            </div>
                         </div>
                         <div class="form-group col-md-6">
                             <label for="bank_file">Upload Bank Document (PDF/DOC, Max: 2MB)</label>
@@ -1144,69 +1152,129 @@
                     </button>
                 </div>
                 <form id="identityForm" method="POST" action="{{ isset($identity_data['idef_id']) ? route('storeIdentityInfo', $identity_data['idef_id']) : route('storeIdentityInfo') }}" enctype="multipart/form-data" novalidate>
-                @csrf
-                    <input type="hidden" name="emp_personal_details_id" value="{{ isset($personal_data['emp_per_id']) ? $personal_data['emp_per_id'] : '' }}">
+                        @csrf
+                        <input type="hidden" name="emp_personal_details_id" value="{{ isset($personal_data['emp_per_id']) ? $personal_data['emp_per_id'] : '' }}">
 
-                    <div class="modal-body">
-                        <div class="form-row">
-                        <div class="form-group col-md-6">
-                                <label for="identity_type">Identity Type</label>
-                                <select class="form-control" id="identity_type" name="identity_type" onchange="toggleDocumentUpload()" required>
-                                    <option value="">Select Identity Type</option>
+                        <div class="modal-body">
+                            <div class="form-row">
+                                @if(isset($identity_data['aadhaar_card_number']) && isset($identity_data['pan_card_number']))
 
-                                 
+                                    <!-- Aadhaar Section -->
+                                    <div id="aadhaar_card_number" style="display: block;">
+                                        <div class="form-group col-md-12">
+                                            <label for="aadhaar_card_number_input">Aadhaar Card Number</label>
+                                            <input type="text" class="form-control @error('aadhaar_card_number') is-invalid @enderror" id="aadhaar_card_number_input" name="aadhaar_card_number" placeholder="Enter Aadhaar Card Number"
+                                                value="{{ isset($identity_data) ? $identity_data->aadhaar_card_number : old('aadhaar_card_number') }}" minlength="12" maxlength="12">
+                                        </div>
+                                    </div>
 
-                                    <option value="aadhaar" >Aadhaar</option>
-                                    <option value="pan" >PAN</option>
-                                </select>
+                                    <div id="aadhaar_section" style="display: block;">
+                                        <div class="form-group col-md-12">
+                                            <label for="aadhaar_file">Upload Aadhaar Document (PDF/DOC, Max: 2MB)</label>
+                                            <input type="file" class="form-control-file" id="aadhaar_file" name="aadhaar_file" accept=".pdf,.doc,.docx">
+                                        </div>
+                                    </div>
+
+                                    <!-- PAN Section -->
+                                    <div id="pan_card_number" style="display: block;">
+                                        <div class="form-group col-md-12">
+                                            <label for="pan_card_number_input">PAN Card Number</label>
+                                            <input type="text" class="form-control @error('pan_card_number') is-invalid @enderror" id="pan_card_number_input" name="pan_card_number" placeholder="Enter PAN Card Number"
+                                                minlength="10" maxlength="10" value="{{ isset($identity_data) ? $identity_data->pan_card_number : old('pan_card_number') }}">
+                                        </div>
+                                    </div>
+
+                                    <div id="pan_section" style="display: block;">
+                                        <div class="form-group col-md-12">
+                                            <label for="pan_file">Upload PAN Document (PDF/DOC, Max: 2MB)</label>
+                                            <input type="file" class="form-control-file" id="pan_file" name="pan_file" accept=".pdf,.doc,.docx">
+                                        </div>
+                                    </div>
+
+                                    <!-- Display Aadhaar Document Icon if it exists -->
+                                    <div class="form-group col-md-6">
+                                        <div class="card-body image-thumb">
+                                            <div class="mb-4 text-center p-3 rounded iq-thumb">
+                                                @if(isset($identity_data['aadhaar_card_number']) && !empty($identity_data['aadhaar_card_number']))
+                                                    <a href="{{ route('downloadAadhaarFile', ['aadhaar_card_number' => $identity_data['aadhaar_card_number']]) }}" target="_blank">
+                                                        <img src="../assets/images/layouts/page-7/pdf.png" class="img-fluid" alt="PDF Document Icon" />
+                                                        <h5 class="mt-2">{{ 'aadhaar_' . $identity_data['aadhaar_card_number'] }}</h5>
+                                                    </a>
+                                                @endif
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Display PAN Document Icon if it exists -->
+                                    <div class="form-group col-md-6">
+                                        <div class="card-body image-thumb">
+                                            <div class="mb-4 text-center p-3 rounded iq-thumb">
+                                                @if(isset($identity_data['pan_card_number']) && !empty($identity_data['pan_card_number']))
+                                                    <a href="{{ route('downloadPanCardFile', ['pan_card_number' => $identity_data['pan_card_number']]) }}" target="_blank">
+                                                        <img src="../assets/images/layouts/page-7/pdf.png" class="img-fluid" alt="PDF Document Icon" />
+                                                        <h5 class="mt-2">{{ 'pan_' . $identity_data['pan_card_number'] }}</h5>
+                                                    </a>
+                                                @endif
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                @else
+                                    <div class="form-group col-md-6">
+                                        <label for="identity_type">Identity Type</label>
+                                        <select class="form-control" id="identity_type" name="identity_type" onchange="toggleDocumentUpload()" required>
+                                            <option value="">Select Identity Type</option>
+                                            <option value="aadhaar">Aadhaar</option>
+                                            <option value="pan">PAN</option>
+                                        </select>
+                                    </div>
+                                @endif
                             </div>
-                         </div>
 
+                            <div id="aadharError" class="text-dark" style="display: none;">Invalid Aadhar number. It must be exactly 12 digits and numeric.</div>
 
+                            <!-- Aadhaar Document Upload Section -->
+                            <div class="form-row" id="aadhaar_card_number" style="display:none;">
+                                <div class="form-group col-md-12">
+                                    <label for="aadhaar_card_number_input">Aadhaar Card Number</label>
+                                    <input type="text" class="form-control @error('aadhaar_card_number') is-invalid @enderror" id="aadhaar_card_number_input" name="aadhaar_card_number" placeholder="Enter Aadhaar Card Number"
+                                        value="{{ isset($identity_data) ? $identity_data->aadhaar_card_number : old('aadhaar_card_number') }}" minlength="12" maxlength="12">
+                                </div>
+                            </div>
 
-                        <div id="aadharError" class="text-dark" style="display: none;">Invalid Aadhar number. It must be exactly 12 digits and numeric.</div>
+                            <div class="form-row" id="aadhaar_section" style="display:none;">
+                                <div class="form-group col-md-12">
+                                    <label for="aadhaar_file">Upload Aadhaar Document (PDF/DOC, Max: 2MB)</label>
+                                    <input type="file" class="form-control-file" id="aadhaar_file" name="aadhaar_file" accept=".pdf,.doc,.docx">
+                                </div>
+                            </div>
 
-                        <!-- Aadhaar Document Upload Section -->
-                        <div class="form-row" id="aadhaar_card_number" style="display:none;">
-                            <div class="form-group col-md-12">
-                                <label for="aadhaar_card_number_input">Aadhaar Card Number</label>
-                                <input type="text" class="form-control   @error('aadhaar_card_number') is-invalid @enderror" id="aadhaar_card_number_input" name="aadhaar_card_number" placeholder="Enter Aadhaar Card Number"
-                                        value="{{ isset($identity_data) ? $identity_data->aadhaar_card_number : old('aadhaar_card_number')}}" minlength = "12" maxlength="12">
+                            <div id="panError" class="text-dark" style="display: none;">Invalid PAN format. correct format: ABCDE1234F</div>
+
+                            <!-- PAN Card Number Section -->
+                            <div class="form-row" id="pan_card_number" style="display:none;">
+                                <div class="form-group col-md-12">
+                                    <label for="pan_card_number_input">PAN Card Number</label>
+                                    <input type="text" class="form-control @error('pan_card_number') is-invalid @enderror" id="pan_card_number_input" name="pan_card_number" placeholder="Enter PAN Card Number"
+                                        minlength="10" maxlength="10" value="{{ isset($identity_data) ? $identity_data->pan_card_number : old('pan_card_number') }}">
+                                </div>
+                            </div>
+
+                            <!-- PAN Document Upload Section -->
+                            <div class="form-row" id="pan_section" style="display:none;">
+                                <div class="form-group col-md-12">
+                                    <label for="pan_file">Upload PAN Document (PDF/DOC, Max: 2MB)</label>
+                                    <input type="file" class="form-control-file" id="pan_file" name="pan_file" accept=".pdf,.doc,.docx">
+                                </div>
+                            </div>
+
+                            <div class="form-group text-center">
+                                <button type="submit" class="btn btn-dark mt-2 mx-4" id="submitContactBtn">Submit</button>
+                                <button type="button" class="btn btn-danger mt-2" data-dismiss="modal">Cancel</button>
                             </div>
                         </div>
+                    </form>
 
-
-                        <div class="form-row" id="aadhaar_section" style="display:none;">
-                            <div class="form-group col-md-12">
-                                <label for="aadhaar_file">Upload Aadhaar Document (PDF/DOC, Max: 2MB)</label>
-                                <input type="file" class="form-control-file" id="aadhaar_file" name="aadhaar_file" accept=".pdf,.doc,.docx" >
-                            </div>
-                        </div>
-
-                        <div id="panError" class="text-dark" style="display: none;">Invalid PAN format. correct format: ABCDE1234F</div>      
-
-                        <!-- PAN Card Number Section -->
-                        <div class="form-row" id="pan_card_number" style="display:none;">
-                            <div class="form-group col-md-12">
-                                <label for="pan_card_number_input">PAN Card Number</label>
-                                <input type="text" class="form-control  @error('pan_card_number') is-invalid @enderror" id="pan_card_number_input" name="pan_card_number" placeholder="Enter PAN Card Number"
-                               minlength = "10" maxlength = "10"  value="{{ isset($identity_data) ? $identity_data->pan_card_number : old('pan_card_number')}}" >
-                        </div>
-                        </div>
-
-                        <!-- PAN Document Upload Section -->
-                        <div class="form-row" id="pan_section" style="display:none;">
-                            <div class="form-group col-md-12">
-                                <label for="pan_file">Upload PAN Document (PDF/DOC, Max: 2MB)</label>
-                                <input type="file" class="form-control-file" id="pan_file" name="pan_file" accept=".pdf,.doc,.docx" >
-                            </div>
-                        </div>
-                    </div>
-                    <div class="form-group text-center">
-                        <button type="submit" class="btn btn-dark mt-2 mx-4" id="submitContactBtn">Submit</button>
-                        <button type="button" class="btn btn-danger mt-2" data-dismiss="modal">Cancel</button>
-                    </div>
-                </form>
             </div>
         </div>
     </div>
@@ -1711,11 +1779,23 @@ function toggleDocumentUpload() {
         panFile.required = true;
     }
 }
+document.addEventListener('DOMContentLoaded', function() {
+    toggleALLDocumentUpload(); // Call on page load
+});
+
+function hideIdentityTypeDropdown() {
+    document.getElementById('identity_type').style.display = 'none';
+}
+
+
+
 
 // Call toggleDocumentUpload on page load to set the initial state
 document.addEventListener('DOMContentLoaded', function() {
     toggleDocumentUpload(); // Call on page load
 });
+
+
 
 // Function to handle form submission
 function handleFormSubmission(e) {
@@ -1802,3 +1882,22 @@ document.getElementById('aadhaar_card_number_input').addEventListener('input', f
 
 
     </script>
+
+
+
+<script>
+
+function validateIFSC() {
+    const ifscCode = document.getElementById('ifsc_code').value; // Assuming your input has this ID
+    const ifscError = document.getElementById('IFSCError');
+    const regex = /^[A-Z]{4}0[A-Z0-9]{6}$/;
+
+    if (!regex.test(ifscCode)) {
+        ifscError.style.display = 'block'; // Show error message
+    } else {
+        ifscError.style.display = 'none'; // Hide error message
+    }
+}
+document.getElementById('ifsc_code').addEventListener('input', validateIFSC);
+
+</script>

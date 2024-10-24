@@ -13,7 +13,7 @@ class CompanyEntity extends Model
     protected $table = 'company_entity';
 
     // Define the primary key (Ensure it's correct)
-    protected $primaryKey = 'company_id';  // Change this if `company_entity_id` is the actual primary key
+    protected $primaryKey = 'company_entity_id';  // Change this if `company_entity_id` is the actual primary key
 
     // Define fillable fields for mass assignment
     protected $fillable = [

@@ -41,9 +41,6 @@ class EmployeeController extends Controller
     }
 
 
-
-
-
     public function showEmpinfo()
     {
         // Define the page to be rendered
@@ -229,14 +226,14 @@ class EmployeeController extends Controller
 
                 // Redirect to employee details page after update
                 return redirect()->route('employee-all-details', ['employee_id' => $employee->emp_per_id])
-                                 ->with('success', 'Personal information updated successfully!');
+                                ->with('success', 'Personal information updated successfully!');
             } else {
                 // Create a new record
                 $employee = EmployeePersonalDetail::create($validatedData);
 
                 // Redirect to employee details page after creation
                 return redirect()->route('employee-all-details', ['employee_id' => $employee->emp_per_id])
-                                 ->with('success', 'Personal information added successfully!');
+                                ->with('success', 'Personal information added successfully!');
             }
         } catch (\Exception $e) {
             // Handle any exception that occurs
@@ -275,13 +272,13 @@ class EmployeeController extends Controller
                 $employee_data->update($validatedData);
 
                 return redirect()->route('employee-all-details', ['employee_id' => $employee_data->emp_personal_details_id])
-                                 ->with('success', 'Contact information updated successfully!');
+                                ->with('success', 'Contact information updated successfully!');
             } else {
                 // Create a new contact info
                 $employee_data = EmpContactInfo::create($validatedData);
 
                 return redirect()->route('employee-all-details', ['employee_id' => $employee_data->emp_personal_details_id])
-                                 ->with('success', 'Contact information added successfully!');
+                                ->with('success', 'Contact information added successfully!');
             }
         } catch (QueryException $e) {
             if ($e->errorInfo[1] == 1062) { // Check for duplicate entry error code
@@ -321,12 +318,12 @@ class EmployeeController extends Controller
                 $address_data->update($validatedData);
 
                 return redirect()->route('employee-all-details', ['employee_id' => $address_data->emp_personal_details_id])
-                                 ->with('success', 'Address details updated successfully!');
+                                ->with('success', 'Address details updated successfully!');
             } else {
                 $address_data = AddressDetail::create($validatedData);
 
                 return redirect()->route('employee-all-details', ['employee_id' => $address_data->emp_personal_details_id])
-                                 ->with('success', 'Address details stored successfully!');
+                                ->with('success', 'Address details stored successfully!');
             }
         } catch (QueryException $e) {
             return redirect()->back()->withErrors(['error' => 'An unexpected error occurred.']);
@@ -334,11 +331,7 @@ class EmployeeController extends Controller
     }
     public function storeIdentityInfo(Request $request, $idef_id = null)
     {
-        // Debugging: Check if the files are being sent
-            if (!$request->hasFile('aadhaar_file') && !$request->hasFile('pan_file')) {
-                dd('No files uploaded', $request->all());
-            }
-
+    
             // Validation rules for input fields
             $validatedData = $request->validate([
                 'aadhaar_card_number' => 'nullable|string|max:255',
@@ -347,7 +340,6 @@ class EmployeeController extends Controller
                 'pan_file' => 'nullable|mimes:pdf,doc,docx|max:2048',
                 'emp_personal_details_id' => 'required|integer',
             ]);
-
             // Initialize paths for files
             $validatedData['aadhaar_file_path'] = null;
             $validatedData['pan_file_path'] = null;
@@ -394,119 +386,114 @@ class EmployeeController extends Controller
         }
 
 
-                public function storeJobInfo(Request $request, $job_id = null)
-            {
-                $validatedData = $request->validate([
-                    'employee_id' => 'required|integer', // Make sure this is valid
-                    'company_id' => 'required|string|max:255',
-                    'company_entity_id' => 'required|string|max:255',
-                    'company_branch_id' => 'required|string|max:255',
-                    'department' => 'nullable|string|max:255',
-                    'grade' => 'nullable|string|max:255',
-                    'band' => 'nullable|string|max:255',
-                    'designation' => 'nullable|string|max:255',
-                    'reporting_manager_name' => 'nullable|string|max:255',
-                    'work_location' => 'nullable|string|max:255',
-                    'employment_type' => 'nullable|in:full_time,part_time,contract,intern',
-                    'employee_status' => 'nullable|in:0,1',
-                ]);
-
-                try {
-                    if ($job_id) {
-                        $jobDetail = EmpJobDetail::findOrFail($job_id);
-                        $jobDetail->update($validatedData);
-                        return redirect()->route('employee-all-details', ['employee_id' => $jobDetail->employee_id])
-                                        ->with('success', 'Job information updated successfully!');
-                    } else {
-                        $jobDetail = EmpJobDetail::create($validatedData);
-                        return redirect()->route('employee-all-details', ['employee_id' => $jobDetail->employee_id])
-                                        ->with('success', 'Job information added successfully!');
-                    }
-                } catch (QueryException $e) {
-                    Log::error('Database Query Error: ' . $e->getMessage());
-                    return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
-                } catch (\Exception $e) {
-                    Log::error('General Error: ' . $e->getMessage());
-                    return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
-                }
-            }
-
-
-    public function storeBankInfo(Request $request, $bank_id = null)
+        public function storeJobInfo(Request $request, $job_id = null)
     {
-
-    
-
-
-  
-        // Validate incoming request data
         $validatedData = $request->validate([
-            'bank_name' => 'required|string|max:100',
-            'account_holder_name' => 'required|string|max:100',
-            'bank_account_number' => 'required|string|max:20|unique:bank_detail,bank_account_number' . ($bank_id ? ',' . $bank_id . ',bank_id' : ''),
-            'ifsc_code' => 'required|regex:/^[A-Z]{4}0[A-Z0-9]{6}$/',
-            'bank_file' => 'nullable|mimes:pdf,doc,docx|max:2048',
-            'emp_personal_details_id' => 'required|integer',
+            'employee_id' => 'required|integer', // Make sure this is valid
+            'company_id' => 'required|string|max:255',
+            'company_entity_id' => 'required|string|max:255',
+            'company_branch_id' => 'required|string|max:255',
+            'department' => 'nullable|string|max:255',
+            'grade' => 'nullable|string|max:255',
+            'band' => 'nullable|string|max:255',
+            'designation' => 'nullable|string|max:255',
+            'reporting_manager_name' => 'nullable|string|max:255',
+            'work_location' => 'nullable|string|max:255',
+            'employment_type' => 'nullable|in:full_time,part_time,contract,intern',
+            'employee_status' => 'nullable|in:0,1',
         ]);
-        $validatedData['bank_file_path'] = null;
 
         try {
-            if ($request->hasFile('bank_file')) {
-                // Generate a custom filename using the Aadhaar card number
-                $accountNumber = $validatedData['bank_account_number'] ?: 'default';
-                $bankFileName = 'bank_' . $accountNumber . '.' . $request->file('bank_file')->getClientOriginalExtension();
-                $bankFilePath = $request->file('bank_file')->storeAs('BankInfo', $bankFileName);
-                $validatedData['bank_file_path'] = $bankFilePath;
-            }
-            if ($bank_id) {
-                // Update existing bank info
-                $bankDetail = BankDetail::findOrFail($bank_id);
-                $bankDetail->update($validatedData);
-
-                return redirect()->route('employee-all-details', ['employee_id' => $bankDetail->emp_personal_details_id])
-                                 ->with('success', 'Bank information updated successfully!');
+            if ($job_id) {
+                $jobDetail = EmpJobDetail::findOrFail($job_id);
+                $jobDetail->update($validatedData);
+                return redirect()->route('employee-all-details', ['employee_id' => $jobDetail->employee_id])
+                                ->with('success', 'Job information updated successfully!');
             } else {
-                // Create new bank info
-                $bankDetail = BankDetail::create($validatedData);
-
-                return redirect()->route('employee-all-details', ['employee_id' => $bankDetail->emp_personal_details_id])
-                                 ->with('success', 'Bank information added successfully!');
+                $jobDetail = EmpJobDetail::create($validatedData);
+                return redirect()->route('employee-all-details', ['employee_id' => $jobDetail->employee_id])
+                                ->with('success', 'Job information added successfully!');
             }
         } catch (QueryException $e) {
-            if ($e->errorInfo[1] == 1062) {
-                return redirect()->back()->withErrors(['bank_file' => 'An entry with this bank file already exists.']);
-            }
+            Log::error('Database Query Error: ' . $e->getMessage());
             return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
         } catch (\Exception $e) {
+            Log::error('General Error: ' . $e->getMessage());
             return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
         }
-
-            // Handle other potential errors
-            // return redirect()->back()->withErrors(['error' => 'An unexpected error occurred.']);
-
     }
 
 
-    public function show(string $id)
-    {
-        $data['page']="branch.add_branch";
-        $data['edit']=1;
-        $data['employeeData']=Employee::find($id);
+public function storeBankInfo(Request $request, $bank_id = null)
+{
+// Validate incoming request data
+$validatedData = $request->validate([
+    'bank_name' => 'required|string|max:100',
+    'account_holder_name' => 'required|string|max:100',
+    'bank_account_number' => 'required|string|max:20|unique:bank_detail,bank_account_number' . ($bank_id ? ',' . $bank_id . ',bank_id' : ''),
+    'ifsc_code' => 'required|regex:/^[A-Z]{4}0[A-Z0-9]{6}$/',
+    'bank_file' => 'nullable|mimes:pdf,doc,docx|max:2048',
+    'emp_personal_details_id' => 'required|integer',
+]);
+$validatedData['bank_file_path'] = null;
 
-        return view('admin-main-view')->with($data);
-
-
+try {
+    if ($request->hasFile('bank_file')) {
+        // Generate a custom filename using the Aadhaar card number
+        $accountNumber = $validatedData['bank_account_number'] ?: 'default';
+        $bankFileName = 'bank_' . $accountNumber . '.' . $request->file('bank_file')->getClientOriginalExtension();
+        $bankFilePath = $request->file('bank_file')->storeAs('BankInfo', $bankFileName);
+        $validatedData['bank_file_path'] = $bankFilePath;
     }
+    if ($bank_id) {
+        // Update existing bank info
+        $bankDetail = BankDetail::findOrFail($bank_id);
+        $bankDetail->update($validatedData);
 
-    public function view()
-    {
-        $data = [
-            'page' => 'employees.view_employee',
-            'emp_personal_details' => EmployeePersonalDetail::all(),
-        ];
+        return redirect()->route('employee-all-details', ['employee_id' => $bankDetail->emp_personal_details_id])
+                            ->with('success', 'Bank information updated successfully!');
+    } else {
+        // Create new bank info
+        $bankDetail = BankDetail::create($validatedData);
 
-        return view('admin-main-view')->with($data);
+        return redirect()->route('employee-all-details', ['employee_id' => $bankDetail->emp_personal_details_id])
+                            ->with('success', 'Bank information added successfully!');
     }
+} catch (QueryException $e) {
+    if ($e->errorInfo[1] == 1062) {
+        return redirect()->back()->withErrors(['bank_file' => 'An entry with this bank file already exists.']);
+    }
+    return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
+} catch (\Exception $e) {
+    return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
+}
+
+    // Handle other potential errors
+    // return redirect()->back()->withErrors(['error' => 'An unexpected error occurred.']);
+
+}
+
+
+public function show(string $id)
+{
+$data['page']="branch.add_branch";
+$data['edit']=1;
+$data['employeeData']=Employee::find($id);
+
+return view('admin-main-view')->with($data);
+
+
+}
+
+public function view()
+{
+$data = [
+    'page' => 'employees.view_employee',
+    'emp_personal_details' => EmployeePersonalDetail::all(),
+];
+
+return view('admin-main-view')->with($data);
+}
 
     
 
