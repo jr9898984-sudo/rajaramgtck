@@ -407,7 +407,7 @@ class EmployeeController extends Controller
                     'designation' => 'nullable|string|max:255',
                     'reporting_manager_name' => 'nullable|string|max:255',
                     'work_location' => 'nullable|string|max:255',
-                    'employment_type' => 'nullable|in:full_time,part_time,contract,intern',
+                    'employment_type' => 'nullable|in:full_time,part_time,contract,internship',
                     'employee_status' => 'nullable|in:0,1',
                 ]);
 
@@ -443,8 +443,8 @@ class EmployeeController extends Controller
         $validatedData = $request->validate([
             'bank_name' => 'required|string|max:100',
             'account_holder_name' => 'required|string|max:100',
-            'bank_account_number' => 'required|string|max:20|unique:bank_detail,bank_account_number' . ($bank_id ? ',' . $bank_id . ',bank_id' : ''),
-            'ifsc_code' => 'required|string|max:11',
+            'bank_account_number' => 'required|string|min:8||max:17|unique:bank_detail,bank_account_number' . ($bank_id ? ',' . $bank_id . ',bank_id' : ''),
+            'ifsc_code' => 'required|max:11|regex:/^[A-Z]{4}0[A-Z0-9]{6}$/',
             'bank_file' => 'nullable|mimes:pdf,doc,docx|max:2048',
             'emp_personal_details_id' => 'required|integer',
         ]);

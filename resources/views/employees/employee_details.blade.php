@@ -577,7 +577,7 @@
                                                             <blockquote class="blockquote">
                                                                 <h5>Employment Type</h5>
                                                             </blockquote>
-                                                            <p>{{ $job_data->employment_type ?? 'Not Set' }}</p>
+                                                            <p>{{ $job_data->employment_type ? ucwords(str_replace('_', ' ', $job_data->employment_type)) : 'Not Set' }}</p>
                                                         </div>
                                                     </div>
                                                 @else
@@ -1083,11 +1083,15 @@
                         </div>
                         <div class="form-group col-md-6">
                             <label for="bank_account_number">Bank Account Number</label>
-                            <input type="text" class="form-control" id="bank_account_number" name="bank_account_number" placeholder="Enter Account Number" value="{{ isset($payment_data['bank_account_number']) ? $payment_data['bank_account_number'] : '' }}" required>
+                            <input type="text" class="form-control" id="bank_account_number" name="bank_account_number" placeholder="Enter Account Number" maxlength="17" minlength="8"  value="{{ isset($payment_data['bank_account_number']) ? $payment_data['bank_account_number'] : '' }}" required>
+                            <div class="invalid-feedback">Please provide 8 to 17 digits Account Number.</div>
+                            <div id="accountError" class="text-dark" style="display: none;">Invalid Account number format. Account Number should be min 8 to max 17 digits.</div>
                         </div>
                         <div class="form-group col-md-6">
-                            <label for="ifsc_code">IFSC Code</label>
-                            <input type="text" class="form-control" id="ifsc_code" name="ifsc_code" placeholder="Enter IFSC Code" value="{{ isset($payment_data['ifsc_code']) ? $payment_data['ifsc_code'] : '' }}" required>
+                            <label for="ifsc_code_input">IFSC Code</label>
+                            <input type="text" class="form-control" id="ifsc_code_input" name="ifsc_code" placeholder="Enter IFSC Code" maxlength="11" value="{{ isset($payment_data['ifsc_code']) ? $payment_data['ifsc_code'] : '' }}" required>
+                            <div class="invalid-feedback">Please provide a valid ifsc code.</div>
+                            <div id="ifscError" class="text-dark" style="display: none;">Invalid PAN format. correct format: ABCD01234567</div>
                         </div>
                         <div class="form-group col-md-6">
                             <label for="bank_file">Upload Bank Document (PDF/DOC, Max: 2MB)</label>
@@ -1655,25 +1659,6 @@ function setPersonalData(personal = {}) {
 
 
 
-// Copy address functionality
-$("#copyAddress").change(function () {
-    if ($(this).is(":checked")) {
-        // Set permanent address fields with current address values
-        $("#permanent_country").val($("#current_country").val()).change(); // Trigger change to load dependent data if necessary
-        $("#permanent_state").val($("#current_state").val()).change(); // Trigger change to load cities
-        $("#permanent_city").val($("#current_city").val());
-        $("#permanent_zip_code").val($("#current_zip_code").val());
-        $("#permanent_address_line1").val($("#current_address_line1").val());
-    } else {
-        // Clear permanent address fields if unchecked
-        $("#permanent_country").val('').change(); // Clear the value and trigger change
-        $("#permanent_state").val('').change();
-        $("#permanent_city").val('').change();
-        $("#permanent_zip_code").val('');
-        $("#permanent_address_line1").val('');
-    }
-});
-
 // Function to toggle document upload sections based on identity type
 function toggleDocumentUpload() {
     const identityType = document.getElementById('identity_type').value;
@@ -1799,6 +1784,38 @@ document.getElementById('aadhaar_card_number_input').addEventListener('input', f
     validateInput(this, aadharError, aadharRegex);
     e.preventDefault();
 });
+
+    document.getElementById('ifsc_code_input').addEventListener('input', function(e) {
+    var ifscError = document.getElementById('ifscError');
+    var ifscRegex = /^[A-Z]{4}0[A-Z0-9]{6}$/; // Aadhaar format (12 digits)
+    this.value = this.value.toUpperCase();
+    if (this.value.length <= 4) {
+        this.value = this.value.replace(/[^A-Z]/g, ''); // Remove non-alphabetic characters for first 4 characters
+    }
+    if (this.value.length > 4) {
+        // Starting from the 5th character, allow only numbers (remove any letters)
+        let beforeFifth = this.value.slice(0, 4); // Keep the first 4 letters intact
+        let afterFifth = this.value.slice(4).replace(/[^0-9]/g, '');  // Replace non-numeric characters after the 4th position
+        this.value = beforeFifth + afterFifth;
+    }
+    validateInput(this, ifscError, ifscRegex);
+    e.preventDefault();
+    });
+
+    document.getElementById('bank_account_number').addEventListener('input', function(e) {
+        var accountError = document.getElementById('accountError');
+        var accountRegex = /^\d{8,17}$/;  // Must be exactly 13 digits
+        // Allow only numeric input
+        this.value = this.value.replace(/[^0-9]/g, '');  // Remove any non-numeric characters
+        // Enforce the 13-digit limit
+        if (this.value.length > 8) {
+            this.value = this.value.slice(0, 17);  // Limit input to 17 digits
+        }
+        // Call validation function
+        validateInput(this, accountRegex);
+        e.preventDefault();
+    });
+
 
 
     </script>
