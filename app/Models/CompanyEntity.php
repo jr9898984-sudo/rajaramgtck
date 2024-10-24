@@ -9,9 +9,13 @@ class CompanyEntity extends Model
 {
     use HasFactory;
 
+    // Define the table
     protected $table = 'company_entity';
-    protected $primaryKey = 'company_id';
 
+    // Define the primary key (Ensure it's correct)
+    protected $primaryKey = 'company_id';  // Change this if `company_entity_id` is the actual primary key
+
+    // Define fillable fields for mass assignment
     protected $fillable = [
         'company_entity_id',
         'entity_name',
@@ -29,19 +33,18 @@ class CompanyEntity extends Model
         'director_name',
     ];
 
-    // If you want to manage timestamps manually
-    public $timestamps = true; // This will use created_at and updated_at fields
+    // Enable timestamps for created_at and updated_at
+    public $timestamps = true;
+
+    // Define relationship to CompanyModel (many-to-one)
     public function company()
     {
         return $this->belongsTo(CompanyModel::class, 'company_id');
     }
+
+    // Define relationship to BranchEntity (one-to-many)
     public function branches()
     {
         return $this->hasMany(BranchEntity::class, 'company_entity_id');  // Adjust foreign key if necessary
     }
-    public function branch()
-    {
-        return $this->hasMany(BranchEntity::class, 'company_entity_id', 'company_entity_id');  // Adjust foreign key if necessary
-    }
-
 }
