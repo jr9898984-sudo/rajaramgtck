@@ -232,7 +232,7 @@
                                                     <div class="card-body">
                                                         @if(isset($address_data) && !empty($address_data))
                                                             <!-- Present Address -->
-                                                            <h5>Present Address</h5>
+                                                            <h5>Current Address</h5>
                                                             <div class="row">
                                                                 <div class="col-sm-6">
                                                                     <blockquote class="blockquote">
@@ -404,6 +404,8 @@
                                                             </blockquote>
                                                             <p>{{ $identity_data['aadhaar_card_number'] ?? 'N/A' }}</p>
                                                         </div>
+
+                                                        
                                                         <div class="col-sm-6">
                                                             <blockquote class="blockquote">
                                                                 <h5>PAN Number</h5>
@@ -463,7 +465,7 @@
                                                                         <img src="../assets/images/layouts/page-7/pdf.png"
                                                                             class="img-fluid"
                                                                             alt="PDF Document Icon" />
-                                                                        <h5 class="mt-2 text-red">
+                                                                        <h5 class="mt-2">
                                                                             {{ 'pan_' . $identity_data['pan_card_number'] }}
                                                                         </h5>
                                                                     </a>
@@ -876,7 +878,7 @@
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="editAddressModalLabel">{{ isset($address_data['address_id']) ? 'Edit Address' : 'Add Address' }}</h5>
+                <h5 class="modal-title modal-lg" id="editAddressModalLabel">{{ isset($address_data['address_id']) ? 'Edit Address' : 'Add Address' }}</h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
@@ -945,7 +947,7 @@
                         <!-- Postal Code -->
                         <div class="form-group col-md-6">
                             <label for="current_zip_code">Postal Code</label>
-                            <input type="text" class="form-control @error('current_address.zip_code') is-invalid @enderror" id="current_zip_code" name="current_zip_code" placeholder="Enter Postal Code" value="{{ old('current_address.zip_code', $address_data->current_zip_code?? '') }}" required>
+                            <input type="text" class="form-control @error('current_address.zip_code') is-invalid @enderror" id="current_zip_code" name="current_zip_code" placeholder="Enter Postal Code" maxlength="6" minlength="6" value="{{ old('current_address.zip_code', $address_data->current_zip_code?? '') }}" required>
                             @error('current_address.zip_code')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
@@ -954,7 +956,8 @@
                         <!-- Street Address -->
                         <div class="form-group col-md-6">
                             <label for="current_address_line1">Street Address</label>
-                            <input type="text" class="form-control @error('current_address.line1') is-invalid @enderror" id="current_address_line1" name="current_address_line1" placeholder="Enter Street Address" value="{{ old('current_address.line1', $address_data->current_address_line1 ?? '') }}" required>
+                            <textarea type="text" class="form-control @error('current_address.line1') is-invalid @enderror" id="current_address_line1" name="current_address_line1" placeholder="Enter Street Address" required>{{ old('current_address.line1', $address_data->current_address_line1 ?? '') }}  
+                            </textarea>
                             @error('current_address.line1')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
@@ -1026,7 +1029,7 @@
                         <!-- Postal Code -->
                         <div class="form-group col-md-6">
                             <label for="permanent_zip_code">Postal Code</label>
-                            <input type="text" class="form-control @error('permanent_address.zip_code') is-invalid @enderror" id="permanent_zip_code" name="permanent_zip_code" placeholder="Enter Postal Code" value="{{ old('permanent_address.zip_code', $address_data->permanent_zip_code ?? '') }}" required>
+                            <input type="text" class="form-control @error('permanent_address.zip_code') is-invalid @enderror" id="permanent_zip_code" name="permanent_zip_code" placeholder="Enter Postal Code" maxlength="6" minlength="6" value="{{ old('permanent_address.zip_code', $address_data->permanent_zip_code ?? '') }}" required>
                             @error('permanent_address.zip_code')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
@@ -1035,7 +1038,8 @@
                         <!-- Street Address -->
                         <div class="form-group col-md-6">
                             <label for="permanent_address_line1">Street Address</label>
-                            <input type="text" class="form-control @error('permanent_address.line1') is-invalid @enderror" id="permanent_address_line1" name="permanent_address_line1" placeholder="Enter Street Address" value="{{ old('permanent_address.line1', $address_data->permanent_address_line1 ?? '') }}" required>
+                            <textarea type="text" class="form-control @error('permanent_address.line1') is-invalid @enderror" id="permanent_address_line1" name="permanent_address_line1" placeholder="Enter Street Address" rows="2" required>{{ old('permanent_address.line1', $address_data->permanent_address_line1 ?? '') }}
+                            </textarea>
                             @error('permanent_address.line1')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
@@ -1078,11 +1082,11 @@
                             <input type="text" class="form-control" id="bank_name" name="bank_name" placeholder="Enter Bank Name" value="{{ isset($payment_data['bank_name']) ? $payment_data['bank_name'] : '' }}" required>
                         </div>
                         <div class="form-group col-md-6">
-                            <label for="account_holder_name">Account Holder Name</label>
+                            <label for="account_holder_name">A/C Holder Name</label>
                             <input type="text" class="form-control" id="account_holder_name" name="account_holder_name" placeholder="Enter Account Holder Name" value="{{ isset($payment_data['account_holder_name']) ? $payment_data['account_holder_name'] : '' }}" required>
                         </div>
                         <div class="form-group col-md-6">
-                            <label for="bank_account_number">Bank Account Number</label>
+                            <label for="bank_account_number">Bank A/C Number</label>
                             <input type="tel" class="form-control" id="bank_account_number" name="bank_account_number" placeholder="Enter Account Number" maxlength="17" minlength="8"  value="{{ isset($payment_data['bank_account_number']) ? $payment_data['bank_account_number'] : '' }}" required>
                             <div class="invalid-feedback">Please provide 8 to 17 digits Account Number.</div>
                             <div id="accountError" class="text-dark" style="display: none;">Invalid Account number format. Account Number should be min 8 to max 17 digits.</div>
@@ -1143,8 +1147,8 @@
 
 
 
-    <!-- Modal for Editing Identity Information -->
-    <div class="modal fade" id="editIdentityModal" tabindex="-1" role="dialog" aria-labelledby="editIdentityModalLabel" aria-hidden="true">
+   <!-- Modal for Editing Identity Information -->
+   <div class="modal fade" id="editIdentityModal" tabindex="-1" role="dialog" aria-labelledby="editIdentityModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-lg" role="document">
             <div class="modal-content">
                 <div class="modal-header">
@@ -1164,34 +1168,36 @@
                                 @if(isset($identity_data['aadhaar_card_number']) && isset($identity_data['pan_card_number']))
 
                                     <!-- Aadhaar Section -->
-                                    <div id="aadhaar_card_number" style="display: block;">
+                                    <div id="aadhaar_edit_card_number" style="display: block;">
                                         <div class="form-group col-md-12">
-                                            <label for="aadhaar_card_number_input">Aadhaar Card Number</label>
-                                            <input type="text" class="form-control @error('aadhaar_card_number') is-invalid @enderror" id="aadhaar_card_number_input" name="aadhaar_card_number" placeholder="Enter Aadhaar Card Number"
+                                            <label for="aadhaar_edit_number_input">Aadhaar Number</label>
+                                            <input type="text" class="form-control @error('aadhaar_card_number') is-invalid @enderror" id="aadhaar_card_number_input" name="aadhaar_edit_number_input" placeholder="Enter Aadhaar Card Number"
                                                 value="{{ isset($identity_data) ? $identity_data->aadhaar_card_number : old('aadhaar_card_number') }}" minlength="12" maxlength="12">
+                                                <div class="invalid-feedback">Please provide 12 digits aadhar Number.</div>
                                         </div>
                                     </div>
 
                                     <div id="aadhaar_section" style="display: block;">
                                         <div class="form-group col-md-12">
-                                            <label for="aadhaar_file">Upload Aadhaar Document (PDF/DOC, Max: 2MB)</label>
-                                            <input type="file" class="form-control-file" id="aadhaar_file" name="aadhaar_file" accept=".pdf,.doc,.docx">
+                                            <label for="aadhaar_edit__file">Upload Aadhaar Document (PDF/DOC, Max: 2MB)</label>
+                                            <input type="file" class="form-control-file" id="aadhaar_edit_file" name="aadhaar_edit__file" accept=".pdf,.doc,.docx">
                                         </div>
                                     </div>
 
                                     <!-- PAN Section -->
                                     <div id="pan_card_number" style="display: block;">
                                         <div class="form-group col-md-12">
-                                            <label for="pan_card_number_input">PAN Card Number</label>
-                                            <input type="text" class="form-control @error('pan_card_number') is-invalid @enderror" id="pan_card_number_input" name="pan_card_number" placeholder="Enter PAN Card Number"
+                                            <label for="pan_edit_card_number_input">PAN Number</label>
+                                            <input type="text" class="form-control @error('pan_card_number') is-invalid @enderror" id="pan_card_number_input" name="pan_edit_card_number_input" placeholder="Enter PAN Card Number"
                                                 minlength="10" maxlength="10" value="{{ isset($identity_data) ? $identity_data->pan_card_number : old('pan_card_number') }}">
+                                                <div class="invalid-feedback">Please provide pan Number this formate ABCDE1234F.</div>
                                         </div>
                                     </div>
 
                                     <div id="pan_section" style="display: block;">
                                         <div class="form-group col-md-12">
-                                            <label for="pan_file">Upload PAN Document (PDF/DOC, Max: 2MB)</label>
-                                            <input type="file" class="form-control-file" id="pan_file" name="pan_file" accept=".pdf,.doc,.docx">
+                                            <label for="pan_edit_file">Upload PAN Document (PDF/DOC, Max: 2MB)</label>
+                                            <input type="file" class="form-control-file" id="pan_file" name="pan_edit_file" accept=".pdf,.doc,.docx">
                                         </div>
                                     </div>
 
@@ -1222,27 +1228,28 @@
                                             </div>
                                         </div>
                                     </div>
-
-                                @else
-                                    <div class="form-group col-md-6">
-                                        <label for="identity_type">Identity Type</label>
-                                        <select class="form-control" id="identity_type" name="identity_type" onchange="toggleDocumentUpload()" required>
-                                            <option value="">Select Identity Type</option>
-                                            <option value="aadhaar">Aadhaar</option>
-                                            <option value="pan">PAN</option>
-                                        </select>
-                                    </div>
+                                    @else
+                                <div class="form-group col-md-6">
+                                <label for="identity_type">Identity Type</label>
+                                <select class="form-control" id="identity_type" name="identity_type" onchange="toggleDocumentUpload()" required>
+                                    <option value="">Select Identity Type</option>
+                                    <option value="aadhaar" {{ isset($identity_data) && $identity_data->aadhaar_card_number ? "selected" : "" }}>Aadhaar</option>
+                                    <option value="pan" {{ isset($identity_data) && $identity_data->pan_card_number ? "selected" : "" }}>PAN</option>
+                                </select>
+                            </div>
+                               
                                 @endif
                             </div>
-
+ 
                             <div id="aadharError" class="text-dark" style="display: none;">Invalid Aadhar number. It must be exactly 12 digits and numeric.</div>
 
                             <!-- Aadhaar Document Upload Section -->
                             <div class="form-row" id="aadhaar_card_number" style="display:none;">
                                 <div class="form-group col-md-12">
-                                    <label for="aadhaar_card_number_input">Aadhaar Card Number</label>
+                                    <label for="aadhaar_card_number_input">Aadhaar Number</label>
                                     <input type="text" class="form-control @error('aadhaar_card_number') is-invalid @enderror" id="aadhaar_card_number_input" name="aadhaar_card_number" placeholder="Enter Aadhaar Card Number"
                                         value="{{ isset($identity_data) ? $identity_data->aadhaar_card_number : old('aadhaar_card_number') }}" minlength="12" maxlength="12">
+                                        <div class="invalid-feedback">Please provide 12 digits aadhar Number.</div>
                                 </div>
                             </div>
 
@@ -1258,9 +1265,10 @@
                             <!-- PAN Card Number Section -->
                             <div class="form-row" id="pan_card_number" style="display:none;">
                                 <div class="form-group col-md-12">
-                                    <label for="pan_card_number_input">PAN Card Number</label>
+                                    <label for="pan_card_number_input">PAN Number</label>
                                     <input type="text" class="form-control @error('pan_card_number') is-invalid @enderror" id="pan_card_number_input" name="pan_card_number" placeholder="Enter PAN Card Number"
                                         minlength="10" maxlength="10" value="{{ isset($identity_data) ? $identity_data->pan_card_number : old('pan_card_number') }}">
+                                        <div class="invalid-feedback">Please provide pan Number this formate ABCDE1234F.</div>
                                 </div>
                             </div>
 
@@ -1282,8 +1290,6 @@
             </div>
         </div>
     </div>
-
-
 <!-- Modal -->
 {{-- <div class="modal fade" id="editJobModal" tabindex="-1" role="dialog" aria-labelledby="editJobModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg" role="document">
@@ -1792,19 +1798,21 @@ function handleFormSubmission(e) {
     const aadhaarFileCount = aadhaarFile.files.length; // Aadhaar file check
     const panFileCount = panFile.files.length; // PAN file check
 
+    
     // Check for Aadhaar file when Aadhaar is selected
     if (!isEditMode && identityType === 'aadhaar' && aadhaarFileCount === 0) {
         e.preventDefault(); // Stop form submission
         alert('Please upload the Aadhaar card document before submitting the form.');
         return; // Exit the function to avoid further checks
     }
-
+    
     // Check for PAN file when PAN is selected
     if (!isEditMode && identityType === 'pan' && panFileCount === 0) {
         e.preventDefault(); // Stop form submission
         alert('Please upload the PAN card document before submitting the form.');
         return; // Exit the function to avoid further checks
     }
+    
 }
 
 // Attach the submit event to the form
@@ -1851,70 +1859,47 @@ document.getElementById('identityForm').addEventListener('submit', handleFormSub
     }
 }
 
-document.getElementById('pan_card_number_input').addEventListener('input', function(e) {
-    var panError = document.getElementById('panError');
-    var panRegex = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/; // PAN format
-    validateInput(this, panError, panRegex);
-    e.preventDefault();
-});
+    $(document).ready(function() {
+    // Mask for Aadhaar number (12 digits)
+        $('#aadhaar_card_number_input').mask('9999 9999 9999', {
+            placeholder: "XXXX XXXX XXXX"
+        });
 
-document.getElementById('aadhaar_card_number_input').addEventListener('input', function(e) {
-    var aadharError = document.getElementById('aadharError');
-    var aadharRegex = /^[0-9]{12}$/; // Aadhaar format (12 digits)
-    validateInput(this, aadharError, aadharRegex);
-    e.preventDefault();
-});
-
-    document.getElementById('ifsc_code_input').addEventListener('input', function(e) {
-    var ifscError = document.getElementById('ifscError');
-    var ifscRegex = /^[A-Z]{4}0[A-Z0-9]{6}$/; // Aadhaar format (12 digits)
-    this.value = this.value.toUpperCase();
-    if (this.value.length <= 4) {
-        this.value = this.value.replace(/[^A-Z]/g, ''); // Remove non-alphabetic characters for first 4 characters
-    }
-    if (this.value.length > 4) {
-        // Starting from the 5th character, allow only numbers (remove any letters)
-        let beforeFifth = this.value.slice(0, 4); // Keep the first 4 letters intact
-        let afterFifth = this.value.slice(4).replace(/[^0-9]/g, '');  // Replace non-numeric characters after the 4th position
-        this.value = beforeFifth + afterFifth;
-    }
-    validateInput(this, ifscError, ifscRegex);
-    e.preventDefault();
+    $('#pan_card_number_input').mask('AAAAA9999A', {
+        translation: {
+            'A': { pattern: /[A-Z]/ }, // Only uppercase letters
+            '9': { pattern: /[0-9]/ }  // Only digits
+        },
+    placeholder: "AAAAA9999A"
     });
 
-    document.getElementById('bank_account_number').addEventListener('input', function(e) {
-        var accountError = document.getElementById('accountError');
-        var accountRegex = /^\d{8,17}$/;  // Must be exactly 13 digits
-        // Allow only numeric input
-        this.value = this.value.replace(/[^0-9]/g, '');  // Remove any non-numeric characters
-        // Enforce the 13-digit limit
-        if (this.value.length > 8) {
-            this.value = this.value.slice(0, 17);  // Limit input to 17 digits
-        }
-        // Call validation function
-        validateInput(this, accountRegex);
-        e.preventDefault();
+     // Mask for Bank Account Number (assuming 10-18 digits)
+    $('#bank_account_number').mask('000000000000000000', {
+        placeholder: "________________"
     });
 
-
-
-    </script>
-
-
-
-<script>
-
-function validateIFSC() {
-    const ifscCode = document.getElementById('ifsc_code').value; // Assuming your input has this ID
-    const ifscError = document.getElementById('IFSCError');
-    const regex = /^[A-Z]{4}0[A-Z0-9]{6}$/;
-
-    if (!regex.test(ifscCode)) {
-        ifscError.style.display = 'block'; // Show error message
-    } else {
-        ifscError.style.display = 'none'; // Hide error message
-    }
-}
-document.getElementById('ifsc_code').addEventListener('input', validateIFSC);
-
+    $('#ifsc_code_input').mask('AAAA0999999', {
+        translation: {
+            'A': { pattern: /[A-Z]/ },    // Allows only uppercase letters
+            '0': { pattern: /0/, fallback: '0' },  // Fixed character '0'
+            '9': { pattern: /[0-9]/ } 
+        },
+        placeholder: "XXXX0XXXXXX"  // Placeholder to guide user input
+    });
+    $('#official_email').mask("A", {
+                translation: {
+                    "A": { pattern: /[\w@\-.+]/, recursive: true }
+                },
+                placeholder: "example@domain.com"
+            });
+    $('#personal_email').mask("A", {
+        translation: {
+            "A": { pattern: /[\w@\-.+]/, recursive: true }
+    },
+        placeholder: "example@domain.com"
+    });
+    });
 </script>
+
+
+

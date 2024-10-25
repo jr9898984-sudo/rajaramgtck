@@ -298,13 +298,13 @@ class EmployeeController extends Controller
         $validatedData = $request->validate([
             'current_city' => 'required|string|max:100',
             'current_state' => 'required|string|max:100',
-            'current_zip_code' => 'required|string|max:10',
+            'current_zip_code' => 'required|string|max:6|min:6',
             'current_country' => 'required|string|max:100',
             'current_address_line1' => 'required|string|max:255',
 
             'permanent_city' => 'required|string|max:100',
             'permanent_state' => 'required|string|max:100',
-            'permanent_zip_code' => 'required|string|max:10',
+            'permanent_zip_code' => 'required|string|max:6|min:6',
             'permanent_country' => 'required|string|max:100',
             'permanent_address_line1' => 'required|string|max:255',
 
@@ -332,6 +332,22 @@ class EmployeeController extends Controller
     public function storeIdentityInfo(Request $request, $idef_id = null)
     {
 
+        if ($request->aadhaar_edit_number_input && $request->pan_edit_card_number_input) {
+            $validatedData = $request->validate([
+                'aadhaar_edit_number_input' => 'nullable|string|max:255', 
+                'pan_edit_card_number_input' => 'nullable|string|max:255',     
+                'aadhaar_edit__file' => 'nullable|mimes:pdf,doc,docx|max:2048',
+                'pan_edit_file' => 'nullable|mimes:pdf,doc,docx|max:2048',
+                'emp_personal_details_id' => 'required|integer',
+            ]);
+        
+            // You can access the validated data like this:
+            $aadhaarNumber = $validatedData['aadhaar_edit_number_input'];
+            $panNumber = $validatedData['pan_edit_card_number'];
+            $aadhaarDocument = $validatedData['aadhaar_edit__file'];
+            $panDocument = $validatedData['pan_edit_file'];
+        }
+        
             // Validation rules for input fields
             $validatedData = $request->validate([
                 'aadhaar_card_number' => 'nullable|string|max:255',
@@ -340,6 +356,7 @@ class EmployeeController extends Controller
                 'pan_file' => 'nullable|mimes:pdf,doc,docx|max:2048',
                 'emp_personal_details_id' => 'required|integer',
             ]);
+
             // Initialize paths for files
             $validatedData['aadhaar_file_path'] = null;
             $validatedData['pan_file_path'] = null;
@@ -435,7 +452,7 @@ class EmployeeController extends Controller
         $validatedData = $request->validate([
             'bank_name' => 'required|string|max:100',
             'account_holder_name' => 'required|string|max:100',
-            'bank_account_number' => 'required|string|max:20|unique:bank_detail,bank_account_number' . ($bank_id ? ',' . $bank_id . ',bank_id' : ''),
+            'bank_account_number' => 'required|string|max:17|min:8|unique:bank_detail,bank_account_number' . ($bank_id ? ',' . $bank_id . ',bank_id' : ''),
             'ifsc_code' => 'required|string|max:11|regex:/^[A-Z]{4}0[A-Z0-9]{6}$/',
             'bank_file' => 'nullable|mimes:pdf,doc,docx|max:2048',
             'emp_personal_details_id' => 'required|integer',
