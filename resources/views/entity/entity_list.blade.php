@@ -57,6 +57,7 @@
                                         <?php $i = 1; ?>
                                         @foreach($entity as $entities)
                                             <tr>
+                                              
                                                 <td>{{ $i++ }}</td>
                                                 <td>{{ strtoupper($entities['prefix']).'#'.$entities['company_entity_id'] }}</td>
                                                 <td>{{ $entities['entity_name'] }}</td>
