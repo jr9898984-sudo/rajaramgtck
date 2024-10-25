@@ -1781,38 +1781,39 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 
-
 // Function to handle form submission
 function handleFormSubmission(e) {
     const aadhaarFile = document.getElementById('aadhaar_file');
     const panFile = document.getElementById('pan_file');
-    const identityType = document.getElementById('identity_type').value; // Get the currently selected identity type
-    const isEditMode = {{ isset($identity_data['idef_id']) ? 'true' : 'false' }}; // Check if in edit mode
+    const identityType = document.getElementById('identity_type').value;
+    const originalIdentityType = '{{ $identity_data["identity_type"] ?? "" }}';
+    const isEditMode = {{ isset($identity_data['idef_id']) ? 'true' : 'false' }};
 
-    const aadhaarFileCount = aadhaarFile.files.length; // Aadhaar file check
-    const panFileCount = panFile.files.length; // PAN file check
 
-    // Check for Aadhaar file when Aadhaar is selected
-    if (!isEditMode && identityType === 'aadhaar' && aadhaarFileCount === 0) {
-        e.preventDefault(); // Stop form submission
+
+    // Aadhaar document validation in add or edit mode
+    if (
+        (identityType === 'aadhaar' && aadhaarFileCount === 0 ) || 
+    ) {
+        e.preventDefault();
         alert('Please upload the Aadhaar card document before submitting the form.');
-        return; // Exit the function to avoid further checks
+        return;
     }
 
-    // Check for PAN file when PAN is selected
-    if (!isEditMode && identityType === 'pan' && panFileCount === 0) {
-        e.preventDefault(); // Stop form submission
+    if (
+        (identityType === 'pan' && panFileCount === 0 && !isEditMode) || 
+    ) {
+        e.preventDefault();
         alert('Please upload the PAN card document before submitting the form.');
-        return; // Exit the function to avoid further checks
+        return;
     }
 }
 
-// Attach the submit event to the form
-document.getElementById('identityForm').addEventListener('submit', handleFormSubmission);
-
-// Add event listener to call the toggle function when the identity type changes
-
-
+// Attach the submit event to the form and log to confirm
+document.getElementById('identityForm').addEventListener('submit', function(e) {
+    console.log("Event listener triggered for form submission");
+    handleFormSubmission(e);
+});
 
 
 
