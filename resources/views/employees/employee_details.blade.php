@@ -91,7 +91,7 @@
                                                         <blockquote class="blockquote">
                                                             <h5>Gender*</h5>
                                                         </blockquote>
-                                                        <p class="text-muted">{{ isset($personal_data['gender']) ? $personal_data['gender'] : 'Not set' }}</p>
+                                                        <p class="text-muted">{{ isset($personal_data['gender']) ? ucfirst($personal_data['gender']) : 'Not set' }}</p>
                                                     </div>
                                                     <div class="col-sm-6">
                                                         <blockquote class="blockquote">
@@ -139,13 +139,13 @@
                                                         <blockquote class="blockquote">
                                                             <h5>Marital Status*</h5>
                                                         </blockquote>
-                                                        <p class="text-muted">{{ isset($personal_data['marital_status']) ? $personal_data['marital_status'] : 'Not set' }}</p>
+                                                        <p class="text-muted">{{ isset($personal_data['marital_status']) ? ucfirst($personal_data['marital_status']) : 'Not set' }}</p>
                                                     </div>
                                                     <div class="col-sm-6">
                                                         <blockquote class="blockquote">
                                                             <h5>Physical Handicapped*</h5>
                                                         </blockquote>
-                                                        <p class="text-muted">{{ isset($personal_data['physical_handicapped']) ? $personal_data['physical_handicapped'] : 'Not set' }}</p>
+                                                        <p class="text-muted">{{ isset($personal_data['physical_handicapped']) ? ucfirst($personal_data['physical_handicapped']) : 'Not set' }}</p>
                                                     </div>
                                                 </div>
                                             </div>
@@ -1106,8 +1106,8 @@
                             </div>
                         </div>
                         <div class="form-group col-md-6">
-                            <label for="bank_file">Upload Bank Document (PDF/DOC, Max: 2MB)</label>
-                            <input type="file" class="form-control-file" id="bank_file" name="bank_file" accept=".pdf,.doc,.docx"  >
+                            <label for="bank_file">Upload Bank Document (PDF/DOC/Images, Max: 2MB)</label>
+                            <input type="file" class="form-control-file" id="bank_file" name="bank_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"  >
                         </div>
 
                         @if(isset($payment_data['bank_id']))
@@ -1123,7 +1123,7 @@
                                             class="img-fluid"
                                             alt="PDF Document Icon" />
                                         <h6>
-                                            {{ 'aadhaar_' . ($payment_data['bank_account_number'] ?? 'N/A') }}
+                                            {{ 'bank_' . ($payment_data['bank_account_number'] ?? 'N/A') }}
                                         </h6>
                                     </a>
                                 </div>
@@ -1538,7 +1538,7 @@
                         <!-- Department -->
                         <div class="form-group col-md-4">
                             <label for="department">Department:</label>
-                            <input type="text" class="form-control @error('department') is-invalid @enderror" id="department" name="department" value="{{ old('department', $job_data->department ?? '') }}" required>
+                            <input type="text" class="form-control @error('department') is-invalid @enderror" id="department" name="department" value="{{ old('department', $job_data->department ?? '') }}" placeholder="Department" required>
                             @error('department')
                                 <span class="invalid-feedback">{{ $message }}</span>
                             @enderror
@@ -1546,7 +1546,7 @@
                         <!-- Grade -->
                         <div class="form-group col-md-4">
                             <label for="grade">Grade:</label>
-                            <input type="text" class="form-control @error('grade') is-invalid @enderror" id="grade" name="grade" value="{{ old('grade', $job_data->grade ?? '') }}" required>
+                            <input type="text" class="form-control @error('grade') is-invalid @enderror" id="grade" name="grade" value="{{ old('grade', $job_data->grade ?? '') }}" placeholder="Grade" required>
                             @error('grade')
                                 <span class="invalid-feedback">{{ $message }}</span>
                             @enderror
@@ -1555,7 +1555,7 @@
                         <!-- Band -->
                         <div class="form-group col-md-4">
                             <label for="band">Band:</label>
-                            <input type="text" class="form-control @error('band') is-invalid @enderror" id="band" name="band" value="{{ old('band', $job_data->band ?? '') }}">
+                            <input type="text" class="form-control @error('band') is-invalid @enderror" id="band" name="band" value="{{ old('band', $job_data->band ?? '') }}" placeholder="Band">
                             @error('band')
                                 <span class="invalid-feedback">{{ $message }}</span>
                             @enderror
@@ -1567,7 +1567,7 @@
                         <!-- Designation -->
                         <div class="form-group col-md-4">
                             <label for="designation">Designation:</label>
-                            <input type="text" class="form-control @error('designation') is-invalid @enderror" id="designation" name="designation" value="{{ old('designation', $job_data->designation ?? '') }}">
+                            <input type="text" class="form-control @error('designation') is-invalid @enderror" id="designation" name="designation" value="{{ old('designation', $job_data->designation ?? '') }}" placeholder="Designation">
                             @error('designation')
                                 <span class="invalid-feedback">{{ $message }}</span>
                             @enderror
@@ -1576,7 +1576,7 @@
                         <!-- Reporting Manager Name -->
                         <div class="form-group col-md-4">
                             <label for="reporting_manager_name">Reporting Manager Name:</label>
-                            <input type="text" class="form-control @error('reporting_manager_name') is-invalid @enderror" id="reporting_manager_name" name="reporting_manager_name" value="{{ old('reporting_manager_name', $job_data->reporting_manager_name ?? '') }}">
+                            <input type="text" class="form-control @error('reporting_manager_name') is-invalid @enderror" id="reporting_manager_name" name="reporting_manager_name" value="{{ old('reporting_manager_name', $job_data->reporting_manager_name ?? '') }}" placeholder="Reporting Manager Name">
                             @error('reporting_manager_name')
                                 <span class="invalid-feedback">{{ $message }}</span>
                             @enderror
@@ -1585,7 +1585,7 @@
                         <!-- Work Location -->
                         <div class="form-group col-md-4">
                             <label for="work_location">Work Location:</label>
-                            <input type="text" class="form-control @error('work_location') is-invalid @enderror" id="work_location" name="work_location" value="{{ old('work_location', $job_data->work_location ?? '') }}">
+                            <input type="text" class="form-control @error('work_location') is-invalid @enderror" id="work_location" name="work_location" value="{{ old('work_location', $job_data->work_location ?? '') }}" placeholder="Location">
                             @error('work_location')
                                 <span class="invalid-feedback">{{ $message }}</span>
                             @enderror
@@ -1826,16 +1826,35 @@ document.getElementById('identityForm').addEventListener('submit', function(e) {
 
 
     // Form submission validation for both payment and identity forms
-    document.getElementById('paymentForm').addEventListener('submit', function (e) {
-        var bankFile = document.getElementById('bank_file').files.length;
-        var isEditMode = {{ isset($payment_data['bank_id']) ? 'true' : 'false' }};
+    // document.getElementById('paymentForm').addEventListener('submit', function (e) {
+    //     var bankFile = document.getElementById('bank_file').files.length;
+    //     var isEditMode = {{ isset($payment_data['bank_id']) ? 'true' : 'false' }};
 
-        // If not in edit mode and no bank file is uploaded
-        if (!isEditMode && bankFile === 0) {
-            e.preventDefault(); // Stop form submission
-            alert('Please upload a bank document before submitting the form.');
-        }
-    });
+    //     // If not in edit mode and no bank file is uploaded
+    //     if (!isEditMode && bankFile === 0) {
+    //         e.preventDefault(); // Stop form submission
+    //         alert('Please upload a bank document before submitting the form.');
+    //     }
+    // });
+    document.getElementById('paymentForm').addEventListener('submit', function (e) {
+    var bankFile = document.getElementById('bank_file').files.length;
+    var bankNumber = document.getElementById('bank_account_number'); // Bank number input field
+    var originalBankNumber = "{{ $payment_data['bank_account_number'] ?? '' }}"; // Original bank number from database
+    var isEditMode = {{ isset($payment_data['bank_id']) ? 'true' : 'false' }};
+
+    // Check if in edit mode and bank number has changed
+    if (isEditMode && bankNumber.value !== originalBankNumber && bankFile === 0) {
+        e.preventDefault(); // Stop form submission
+        alert('Please upload a bank document because the bank number was changed.');
+        return;
+    }
+
+    // If not in edit mode and no bank file is uploaded
+    if (!isEditMode && bankFile === 0) {
+        e.preventDefault(); // Stop form submission
+        alert('Please upload a bank document before submitting the form.');
+    }
+});
 
 
 
@@ -1856,7 +1875,6 @@ document.getElementById('identityForm').addEventListener('submit', function(e) {
         inputElement.classList.add('is-invalid'); // Add invalid class
     }
 }
-
     $(document).ready(function() {
     // Mask for Aadhaar number (12 digits)
         $('#aadhaar_card_number_input').mask('9999 9999 9999', {
@@ -1865,11 +1883,15 @@ document.getElementById('identityForm').addEventListener('submit', function(e) {
 
     $('#pan_card_number_input').mask('AAAAA9999A', {
         translation: {
-            'A': { pattern: /[A-Z]/ }, // Only uppercase letters
+            'A': { pattern: /[A-Za-z]/ }, // Only uppercase letters
             '9': { pattern: /[0-9]/ }  // Only digits
         },
     placeholder: "AAAAA9999A"
     });
+    $('#pan_card_number_input').on('input', function() {
+    this.value = this.value.toUpperCase();
+    });
+   
 
      // Mask for Bank Account Number (assuming 10-18 digits)
     $('#bank_account_number').mask('000000000000000000', {
@@ -1878,12 +1900,16 @@ document.getElementById('identityForm').addEventListener('submit', function(e) {
 
     $('#ifsc_code_input').mask('AAAA0999999', {
         translation: {
-            'A': { pattern: /[A-Z]/ },    // Allows only uppercase letters
+            'A': { pattern: /[A-Za-z]/ },    // Allows only uppercase letters
             '0': { pattern: /0/, fallback: '0' },  // Fixed character '0'
             '9': { pattern: /[0-9]/ }
         },
         placeholder: "XXXX0XXXXXX"  // Placeholder to guide user input
     });
+    $('#ifsc_code_input').on('input', function() {
+    this.value = this.value.toUpperCase();
+    });
+
     $('#official_email').mask("A", {
                 translation: {
                     "A": { pattern: /[\w@\-.+]/, recursive: true }
