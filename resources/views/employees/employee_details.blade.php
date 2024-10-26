@@ -405,7 +405,7 @@
                                                             <p>{{ $identity_data['aadhaar_card_number'] ?? 'N/A' }}</p>
                                                         </div>
 
-                                                        
+
                                                         <div class="col-sm-6">
                                                             <blockquote class="blockquote">
                                                                 <h5>PAN Number</h5>
@@ -956,7 +956,7 @@
                         <!-- Street Address -->
                         <div class="form-group col-md-6">
                             <label for="current_address_line1">Street Address</label>
-                            <textarea type="text" class="form-control @error('current_address.line1') is-invalid @enderror" id="current_address_line1" name="current_address_line1" placeholder="Enter Street Address" required>{{ old('current_address.line1', $address_data->current_address_line1 ?? '') }}  
+                            <textarea type="text" class="form-control @error('current_address.line1') is-invalid @enderror" id="current_address_line1" name="current_address_line1" placeholder="Enter Street Address" required>{{ old('current_address.line1', $address_data->current_address_line1 ?? '') }}
                             </textarea>
                             @error('current_address.line1')
                                 <div class="invalid-feedback">{{ $message }}</div>
@@ -1237,10 +1237,10 @@
                                     <option value="pan" {{ isset($identity_data) && $identity_data->pan_card_number ? "selected" : "" }}>PAN</option>
                                 </select>
                             </div>
-                               
+
                                 @endif
                             </div>
- 
+
                             <div id="aadharError" class="text-dark" style="display: none;">Invalid Aadhar number. It must be exactly 12 digits and numeric.</div>
 
                             <!-- Aadhaar Document Upload Section -->
@@ -1787,7 +1787,6 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 
-
 // Function to handle form submission
 function handleFormSubmission(e) {
     const aadhaarFile = document.getElementById('aadhaar_file');
@@ -1798,29 +1797,28 @@ function handleFormSubmission(e) {
     const aadhaarFileCount = aadhaarFile.files.length; // Aadhaar file check
     const panFileCount = panFile.files.length; // PAN file check
 
-    
+
     // Check for Aadhaar file when Aadhaar is selected
     if (!isEditMode && identityType === 'aadhaar' && aadhaarFileCount === 0) {
         e.preventDefault(); // Stop form submission
         alert('Please upload the Aadhaar card document before submitting the form.');
-        return; // Exit the function to avoid further checks
+        return;
     }
-    
+
     // Check for PAN file when PAN is selected
     if (!isEditMode && identityType === 'pan' && panFileCount === 0) {
         e.preventDefault(); // Stop form submission
         alert('Please upload the PAN card document before submitting the form.');
-        return; // Exit the function to avoid further checks
+        return;
     }
-    
+
 }
 
-// Attach the submit event to the form
-document.getElementById('identityForm').addEventListener('submit', handleFormSubmission);
-
-// Add event listener to call the toggle function when the identity type changes
-
-
+// Attach the submit event to the form and log to confirm
+document.getElementById('identityForm').addEventListener('submit', function(e) {
+    console.log("Event listener triggered for form submission");
+    handleFormSubmission(e);
+});
 
 
 
@@ -1882,7 +1880,7 @@ document.getElementById('identityForm').addEventListener('submit', handleFormSub
         translation: {
             'A': { pattern: /[A-Z]/ },    // Allows only uppercase letters
             '0': { pattern: /0/, fallback: '0' },  // Fixed character '0'
-            '9': { pattern: /[0-9]/ } 
+            '9': { pattern: /[0-9]/ }
         },
         placeholder: "XXXX0XXXXXX"  // Placeholder to guide user input
     });

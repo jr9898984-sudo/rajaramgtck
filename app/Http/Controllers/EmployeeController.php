@@ -334,20 +334,20 @@ class EmployeeController extends Controller
 
         if ($request->aadhaar_edit_number_input && $request->pan_edit_card_number_input) {
             $validatedData = $request->validate([
-                'aadhaar_edit_number_input' => 'nullable|string|max:255', 
-                'pan_edit_card_number_input' => 'nullable|string|max:255',     
+                'aadhaar_edit_number_input' => 'nullable|string|max:255',
+                'pan_edit_card_number_input' => 'nullable|string|max:255',
                 'aadhaar_edit__file' => 'nullable|mimes:pdf,doc,docx|max:2048',
                 'pan_edit_file' => 'nullable|mimes:pdf,doc,docx|max:2048',
                 'emp_personal_details_id' => 'required|integer',
             ]);
-        
+
             // You can access the validated data like this:
             $aadhaarNumber = $validatedData['aadhaar_edit_number_input'];
             $panNumber = $validatedData['pan_edit_card_number'];
             $aadhaarDocument = $validatedData['aadhaar_edit__file'];
             $panDocument = $validatedData['pan_edit_file'];
         }
-        
+
             // Validation rules for input fields
             $validatedData = $request->validate([
                 'aadhaar_card_number' => 'nullable|string|max:255',
@@ -416,7 +416,7 @@ class EmployeeController extends Controller
             'designation' => 'nullable|string|max:255',
             'reporting_manager_name' => 'nullable|string|max:255',
             'work_location' => 'nullable|string|max:255',
-            'employment_type' => 'nullable|in:full_time,part_time,contract,internship',
+            'employment_type' => 'nullable|in:full_time,part_time,contract,intern',
             'employee_status' => 'nullable|in:0,1',
         ]);
 
