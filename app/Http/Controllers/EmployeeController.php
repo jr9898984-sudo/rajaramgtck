@@ -329,26 +329,83 @@ class EmployeeController extends Controller
             return redirect()->back()->withErrors(['error' => 'An unexpected error occurred.']);
         }
     }
+
+
     public function storeIdentityInfo(Request $request, $idef_id = null)
     {
-
+        // Check if both Aadhaar and PAN numbers are provided
         if ($request->aadhaar_edit_number_input && $request->pan_edit_card_number_input) {
+
+            if($request->aadhaar_edit_file){
             $validatedData = $request->validate([
                 'aadhaar_edit_number_input' => 'nullable|string|max:255',
                 'pan_edit_card_number_input' => 'nullable|string|max:255',
-                'aadhaar_edit__file' => 'nullable|mimes:pdf,doc,docx|max:2048',
+                'aadhaar_edit_file' => 'nullable|mimes:pdf,doc,docx|max:2048', // File type validation
                 'pan_edit_file' => 'nullable|mimes:pdf,doc,docx|max:2048',
                 'emp_personal_details_id' => 'required|integer',
             ]);
 
-            // You can access the validated data like this:
             $aadhaarNumber = $validatedData['aadhaar_edit_number_input'];
-            $panNumber = $validatedData['pan_edit_card_number'];
-            $aadhaarDocument = $validatedData['aadhaar_edit__file'];
-            $panDocument = $validatedData['pan_edit_file'];
+            $panNumber = $validatedData['pan_edit_card_number_input'];
+            $aadhaarDocument = $validatedData['aadhaar_edit_file'];
+    
         }
+        if($request->pan_edit_file){
 
-            // Validation rules for input fields
+            $validatedData = $request->validate([
+                'aadhaar_edit_number_input' => 'nullable|string|max:255',
+                'pan_edit_card_number_input' => 'nullable|string|max:255',
+                'pan_edit_file' => 'nullable|mimes:pdf,doc,docx|max:2048',
+                'emp_personal_details_id' => 'required|integer',
+            ]);
+
+            $aadhaarNumber = $validatedData['aadhaar_edit_number_input'];
+            $panNumber = $validatedData['pan_edit_card_number_input'];
+            $panDocument = $validatedData['pan_edit_file'];
+    
+
+            
+        }
+            // Initialize file paths
+            $validatedData['aadhaar_file_path'] = null;
+            $validatedData['pan_file_path'] = null;
+    
+            try {
+                // Handle Aadhaar file upload if it exists
+                if ($request->hasFile('aadhaar_edit_file')) { 
+                    $aadhaarFileName = 'aadhaar_' . $aadhaarNumber . '.' . $request->file('aadhaar_edit_file')->getClientOriginalExtension();
+                    $aadhaarFilePath = $request->file('aadhaar_edit_file')->storeAs('identity_documents', $aadhaarFileName);
+                    $validatedData['aadhaar_file_path'] = $aadhaarFilePath;
+                }
+    
+                // Handle PAN file upload if it exists
+                if ($request->hasFile('pan_edit_file')) { 
+                    $panFileName = 'pan_' . $panNumber . '.' . $request->file('pan_edit_file')->getClientOriginalExtension();
+                    $panFilePath = $request->file('pan_edit_file')->storeAs('identity_documents', $panFileName);
+                    $validatedData['pan_file_path'] = $panFilePath;
+                }
+    
+                // Update or create identity information
+                if ($idef_id) {
+                    $identityInfo = IdentityInformation::findOrFail($idef_id);
+                    $identityInfo->update($validatedData);
+                    return redirect()->route('employee-all-details', ['employee_id' => $identityInfo->emp_personal_details_id])
+                                     ->with('success', 'Identity information updated successfully!');
+                } else {
+                    $identityInfo = IdentityInformation::create($validatedData);
+                    return redirect()->route('employee-all-details', ['employee_id' => $identityInfo->emp_personal_details_id])
+                                     ->with('success', 'Identity information added successfully!');
+                }
+            } catch (QueryException $e) {
+                if ($e->errorInfo[1] == 1062) {
+                    return redirect()->back()->withErrors(['aadhaar_file' => 'An entry with this Aadhaar file already exists.']);
+                }
+                return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
+            } catch (\Exception $e) {
+                return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
+            }
+        } else {
+            // Validation rules for input fields when editing is not happening
             $validatedData = $request->validate([
                 'aadhaar_card_number' => 'nullable|string|max:255',
                 'pan_card_number' => 'nullable|string|max:255',
@@ -356,41 +413,38 @@ class EmployeeController extends Controller
                 'pan_file' => 'nullable|mimes:pdf,doc,docx|max:2048',
                 'emp_personal_details_id' => 'required|integer',
             ]);
-
-            // Initialize paths for files
+    
+            // Initialize file paths
             $validatedData['aadhaar_file_path'] = null;
             $validatedData['pan_file_path'] = null;
-
+    
             try {
                 // Handle Aadhaar file upload if it exists
                 if ($request->hasFile('aadhaar_file')) {
-                    // Generate a custom filename using the Aadhaar card number
                     $aadhaarCardNumber = $validatedData['aadhaar_card_number'] ?: 'default';
                     $aadhaarFileName = 'aadhaar_' . $aadhaarCardNumber . '.' . $request->file('aadhaar_file')->getClientOriginalExtension();
                     $aadhaarFilePath = $request->file('aadhaar_file')->storeAs('identity_documents', $aadhaarFileName);
                     $validatedData['aadhaar_file_path'] = $aadhaarFilePath;
                 }
-
+    
                 // Handle PAN file upload if it exists
                 if ($request->hasFile('pan_file')) {
-                    // Generate a custom filename using the PAN card number
                     $panCardNumber = $validatedData['pan_card_number'] ?: 'default';
                     $panFileName = 'pan_' . $panCardNumber . '.' . $request->file('pan_file')->getClientOriginalExtension();
                     $panFilePath = $request->file('pan_file')->storeAs('identity_documents', $panFileName);
                     $validatedData['pan_file_path'] = $panFilePath;
                 }
-
-
-                // Check if an ID was provided for updating or creating a new record
+    
+                // Update or create identity information
                 if ($idef_id) {
                     $identityInfo = IdentityInformation::findOrFail($idef_id);
                     $identityInfo->update($validatedData);
                     return redirect()->route('employee-all-details', ['employee_id' => $identityInfo->emp_personal_details_id])
-                                    ->with('success', 'Identity information updated successfully!');
+                                     ->with('success', 'Identity information updated successfully!');
                 } else {
                     $identityInfo = IdentityInformation::create($validatedData);
                     return redirect()->route('employee-all-details', ['employee_id' => $identityInfo->emp_personal_details_id])
-                                    ->with('success', 'Identity information added successfully!');
+                                     ->with('success', 'Identity information added successfully!');
                 }
             } catch (QueryException $e) {
                 if ($e->errorInfo[1] == 1062) {
@@ -401,7 +455,8 @@ class EmployeeController extends Controller
                 return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
             }
         }
-
+    }
+    
 
         public function storeJobInfo(Request $request, $job_id = null)
     {

@@ -91,7 +91,7 @@
                                                         <blockquote class="blockquote">
                                                             <h5>Gender*</h5>
                                                         </blockquote>
-                                                        <p class="text-muted">{{ isset($personal_data['gender']) ? $personal_data['gender'] : 'Not set' }}</p>
+                                                        <p class="text-muted">{{ isset($personal_data['gender']) ? ucfirst($personal_data['gender']) : 'Not set' }}</p>
                                                     </div>
                                                     <div class="col-sm-6">
                                                         <blockquote class="blockquote">
@@ -139,13 +139,13 @@
                                                         <blockquote class="blockquote">
                                                             <h5>Marital Status*</h5>
                                                         </blockquote>
-                                                        <p class="text-muted">{{ isset($personal_data['marital_status']) ? $personal_data['marital_status'] : 'Not set' }}</p>
+                                                        <p class="text-muted">{{ isset($personal_data['marital_status']) ? ucfirst($personal_data['marital_status']) : 'Not set' }}</p>
                                                     </div>
                                                     <div class="col-sm-6">
                                                         <blockquote class="blockquote">
                                                             <h5>Physical Handicapped*</h5>
                                                         </blockquote>
-                                                        <p class="text-muted">{{ isset($personal_data['physical_handicapped']) ? $personal_data['physical_handicapped'] : 'Not set' }}</p>
+                                                        <p class="text-muted">{{ isset($personal_data['physical_handicapped']) ? ucfirst($personal_data['physical_handicapped']) : 'Not set' }}</p>
                                                     </div>
                                                 </div>
                                             </div>
@@ -390,7 +390,7 @@
                                                 <h4 class="card-title">Identity Information</h4>
                                                 <a href="#" class="card-link"
                                                 data-toggle="modal"
-                                                data-target="#editIdentityModal"
+                                                data-target="{{ isset($identity_data) && !empty($identity_data->aadhaar_card_number) && $identity_data['pan_card_number'] ? '#allIdentityModal' : '#editIdentityModal' }}"
                                                 onclick="setIdentityData({{ json_encode($identity_data) }})">
                                                     {{ isset($identity_data) && !empty($identity_data) ? 'Edit' : 'Add' }}
                                                 </a>
@@ -1147,6 +1147,103 @@
 
 
 
+
+
+<!-- Modal for Editing Identity Information -->
+<div class="modal fade" id="allIdentityModal" tabindex="-1" role="dialog" aria-labelledby="allIdentityModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="allIdentityModalLabel">
+                    {{ isset($identity_data['idef_id']) ? 'Edit Identity Information' : 'Add Identity Information' }}
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+
+            <form id="allIdentityForm" method="POST" 
+                  action="{{ isset($identity_data['idef_id']) ? route('storeIdentityInfo', $identity_data['idef_id']) : route('storeIdentityInfo') }}" 
+                  enctype="multipart/form-data" 
+                  novalidate>
+                @csrf
+                <input type="hidden" name="emp_personal_details_id" value="{{ $personal_data['emp_per_id'] ?? '' }}">
+
+                <div class="modal-body">
+                    <div class="form-row">
+                        <!-- Aadhaar Section -->
+                        <div class="form-group col-md-12">
+                            <label for="aadhaar_edit_number_input">Aadhaar Number</label>
+                            <input type="text" class="form-control @error('aadhaar_card_number') is-invalid @enderror" 
+                                   id="aadhaar_edit_number_input" name="aadhaar_edit_number_input" placeholder="Enter Aadhaar Card Number"
+                                   value="{{ isset($identity_data) ? $identity_data->aadhaar_card_number : old('aadhaar_card_number') }}" minlength="12" maxlength="12" >
+                            <div class="invalid-feedback">Please provide a valid 12-digit Aadhaar Number.</div>
+                        </div>
+
+                        <div class="form-group col-md-12">
+                            <label for="aadhaar_edit_file">Upload Aadhaar Document (PDF/DOC, Max: 2MB)</label>
+                            <input type="file" class="form-control-file" id="aadhaar_edit_file" name="aadhaar_edit_file" accept=".pdf,.doc,.docx" >
+                        </div>
+
+                        <!-- PAN Section -->
+                        <div class="form-group col-md-12">
+                            <label for="pan_edit_card_number_input">PAN Number</label>
+                            <input type="text" class="form-control @error('pan_card_number') is-invalid @enderror" 
+                                   id="pan_edit_card_number_input" name="pan_edit_card_number_input" placeholder="Enter PAN Card Number"
+                                   minlength="10" maxlength="10" value="{{ isset($identity_data) ? $identity_data->pan_card_number : old('pan_card_number') }}" >
+                            <div class="invalid-feedback">Please provide a valid PAN Number.</div>
+                        </div>
+
+                        <div class="form-group col-md-12">
+                            <label for="pan_edit_file">Upload PAN Document (PDF/DOC, Max: 2MB)</label>
+                            <input type="file" class="form-control-file" id="pan_edit_file" name="pan_edit_file" accept=".pdf,.doc,.docx" >
+                        </div>
+
+                        <!-- Display Aadhaar Document Icon if it exists -->
+                        <div class="form-group col-md-6">
+                            <div class="card-body image-thumb">
+                                <div class="mb-4 text-center p-3 rounded iq-thumb">
+                                    @if(isset($identity_data['aadhaar_card_number']) && !empty($identity_data['aadhaar_card_number']))
+                                        <a href="{{ route('downloadAadhaarFile', ['aadhaar_card_number' => $identity_data['aadhaar_card_number']]) }}" target="_blank">
+                                            <img src="../assets/images/layouts/page-7/pdf.png" class="img-fluid" alt="PDF Document Icon" />
+                                            <h5 class="mt-2">{{ 'aadhaar_' . $identity_data['aadhaar_card_number'] }}</h5>
+                                        </a>
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Display PAN Document Icon if it exists -->
+                        <div class="form-group col-md-6">
+                            <div class="card-body image-thumb">
+                                <div class="mb-4 text-center p-3 rounded iq-thumb">
+                                    @if(isset($identity_data['pan_card_number']) && !empty($identity_data['pan_card_number']))
+                                        <a href="{{ route('downloadPanCardFile', ['pan_card_number' => $identity_data['pan_card_number']]) }}" target="_blank">
+                                            <img src="../assets/images/layouts/page-7/pdf.png" class="img-fluid" alt="PDF Document Icon" />
+                                            <h5 class="mt-2">{{ 'pan_' . $identity_data['pan_card_number'] }}</h5>
+                                        </a>
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer text-center">
+                    <button type="submit" class="btn btn-dark mt-2 mx-4">Update</button>
+                    <button type="button" class="btn btn-danger mt-2" data-dismiss="modal">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+
    <!-- Modal for Editing Identity Information -->
    <div class="modal fade" id="editIdentityModal" tabindex="-1" role="dialog" aria-labelledby="editIdentityModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-lg" role="document">
@@ -1668,6 +1765,9 @@ handleFormSubmit(addressForm);
 const paymentForm = document.getElementById('paymentForm');
 handleFormSubmit(paymentForm);
 
+const allIdentityForm = document.getElementById('allIdentityForm');
+handleFormSubmit(allIdentityForm);
+
 const identityForm = document.getElementById('identityForm');
 handleFormSubmit(identityForm);
 const jobForm = document.getElementById('jobForm');
@@ -1856,20 +1956,47 @@ document.getElementById('identityForm').addEventListener('submit', function(e) {
         inputElement.classList.add('is-invalid'); // Add invalid class
     }
 }
-
     $(document).ready(function() {
     // Mask for Aadhaar number (12 digits)
         $('#aadhaar_card_number_input').mask('9999 9999 9999', {
             placeholder: "XXXX XXXX XXXX"
         });
 
+
+
+        
+        $('#aadhaar_edit_number_input').mask('9999 9999 9999', {
+        placeholder: "XXXX XXXX XXXX"
+    });
+    
     $('#pan_card_number_input').mask('AAAAA9999A', {
         translation: {
-            'A': { pattern: /[A-Z]/ }, // Only uppercase letters
+            'A': { pattern: /[A-Za-z]/ }, // Only uppercase letters
             '9': { pattern: /[0-9]/ }  // Only digits
         },
     placeholder: "AAAAA9999A"
     });
+    $('#pan_card_number_input').on('input', function() {
+    this.value = this.value.toUpperCase();
+    });
+   
+
+    
+    $('#pan_edit_card_number_input').mask('AAAAA9999A', {
+        translation: {
+            'A': { pattern: /[A-Za-z]/ }, // Only uppercase letters
+            '9': { pattern: /[0-9]/ }  // Only digits
+        },
+    placeholder: "AAAAA9999A"
+    });
+    $('#pan_edit_card_number_input').on('input', function() {
+    this.value = this.value.toUpperCase();
+    });
+   
+
+
+
+   
 
      // Mask for Bank Account Number (assuming 10-18 digits)
     $('#bank_account_number').mask('000000000000000000', {
@@ -1878,12 +2005,16 @@ document.getElementById('identityForm').addEventListener('submit', function(e) {
 
     $('#ifsc_code_input').mask('AAAA0999999', {
         translation: {
-            'A': { pattern: /[A-Z]/ },    // Allows only uppercase letters
+            'A': { pattern: /[A-Za-z]/ },    // Allows only uppercase letters
             '0': { pattern: /0/, fallback: '0' },  // Fixed character '0'
             '9': { pattern: /[0-9]/ }
         },
         placeholder: "XXXX0XXXXXX"  // Placeholder to guide user input
     });
+    $('#ifsc_code_input').on('input', function() {
+    this.value = this.value.toUpperCase();
+    });
+
     $('#official_email').mask("A", {
                 translation: {
                     "A": { pattern: /[\w@\-.+]/, recursive: true }
@@ -1900,4 +2031,73 @@ document.getElementById('identityForm').addEventListener('submit', function(e) {
 </script>
 
 
+
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const allIdentityForm = document.getElementById('allIdentityForm');
+    const aadhaarFile = document.getElementById('aadhaar_edit_file');
+    const aadhaarNumberInput = document.getElementById('aadhaar_edit_number_input');
+    const panFile = document.getElementById('pan_edit_file');
+    const panNumberInput = document.getElementById('pan_edit_card_number_input');
+
+    // Original Aadhaar and PAN numbers for comparison
+    const originalAadhaarNumber = aadhaarNumberInput.value;
+    const originalPanNumber = panNumberInput.value;
+
+    // Initial required settings
+    aadhaarFile.required = false;
+    aadhaarNumberInput.required = false;
+    panFile.required = false;
+    panNumberInput.required = false;
+
+    allIdentityForm.addEventListener('submit', function (e) {
+        let valid = true;
+
+        // Check if Aadhaar number has changed and no Aadhaar document is uploaded
+        if (aadhaarNumberInput.value !== originalAadhaarNumber && aadhaarFile.files.length === 0) {
+            e.preventDefault();
+            aadhaarFile.required = true;
+            aadhaarNumberInput.required = true;
+            valid = false;
+
+            showAlert('Please upload the Aadhaar document as you have changed the Aadhaar number.');
+        } else {
+            // Reset required fields if the document is uploaded or number is valid
+            aadhaarFile.required = false;
+            aadhaarNumberInput.required = false;
+        }
+
+        // Check if PAN number has changed and no PAN document is uploaded
+        if (panNumberInput.value !== originalPanNumber && panFile.files.length === 0) {
+            e.preventDefault();
+            panNumberInput.required = true;
+            panFile.required = true;
+            valid = false;
+
+            showAlert('Please upload the PAN document as you have changed the PAN number.');
+        } else {
+            // Reset required fields if the document is uploaded or number is valid
+            panFile.required = false;
+            panNumberInput.required = false;
+        }
+
+        // Additional visual feedback for required fields (if desired)
+        if (!valid) {
+            if (aadhaarFile.required) {
+                aadhaarFile.classList.add('is-invalid'); // Bootstrap class example for styling
+            }
+            if (panFile.required) {
+                panFile.classList.add('is-invalid'); // Bootstrap class example for styling
+            }
+        }
+    });
+});
+
+// Function to show custom alert modals instead of standard alert
+function showAlert(message) {
+    alert(message); // Replace this with your custom modal logic if desired
+}
+</script>
 
