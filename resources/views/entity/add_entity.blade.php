@@ -39,6 +39,9 @@
                                                 </option>
                                             @endforeach
                                         </select>
+                                        @error('company_id')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
                                     </div>
 
                                     <!-- Entity Name -->
@@ -48,6 +51,9 @@
                                             class="form-control @error('entity_name') is-invalid @enderror"
                                             id="entity_name" name="entity_name" placeholder="Entity Name"
                                             value="{{ isset($companyData) ? $companyData->entity_name : old('entity_name') }}">
+                                            @error('entity_name')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
                                     </div>
 
                                     <!-- Director Name -->
@@ -57,6 +63,9 @@
                                             class="form-control  @error('director_name') is-invalid @enderror"
                                             id="director_name" name="director_name" placeholder="Director Name"
                                             value="{{ isset($companyData) ? $companyData->director_name : old('director_name') }}">
+                                            @error('director_name')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
                                     </div>
                                      <div class="form-group col-md-4">
                                         <label class="required" for="entity_type_id">Entity Type:</label>
@@ -71,6 +80,9 @@
 
                                             @endforeach
                                         </select>
+                                        @error('entity_type_id')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
                                     </div>
 
 
@@ -88,6 +100,9 @@
                                                 </option>
                                             @endforeach
                                         </select>
+                                        @error('entity_state_id')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
                                     </div>
 
                                     <!-- <div class="form-group col-md-4">
@@ -109,7 +124,7 @@
                                    
                           <div class="form-group col-md-4">
                             <label class="required" for="entity_city_id">City:</label>
-                            <select class="form-control @error('entity_city_id') is-invalid @enderror" id="entity_city_id" name="entity_city_id" required>
+                            <select class="form-control @error('entity_city_id') is-invalid @enderror" id="entity_city_id" name="entity_city_id" >
                                 <option value="">Select City</option>
                                 @if(isset($cities))
                                     @foreach ($cities as $city)
@@ -120,6 +135,9 @@
                                     @endforeach
                                 @endif
                             </select>
+                            @error('entity_city_id')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
                         </div>
 
 
@@ -145,6 +163,9 @@
                                             value="{{ isset($companyData) ? $companyData->gst_number : old('gst_number') }}">
                                         <div id="gstError" class="text-dark" style="display: none;">Invalid GST Number
                                             format. The correct format is: 22AAAAA0000A1Z1</div>
+                                            @error('gst_number')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
                                     </div>
 
                                     <!-- PF Code Number -->
@@ -156,6 +177,9 @@
                                             value="{{ isset($companyData) ? $companyData->pf_code_number : old('pf_code_number') }}">
                                         <div id="pfCodeError" class="text-dark" style="display: none;">Invalid PF Code
                                             format. corrrect format: AAABC1234567X1 </div>
+                                            @error('pf_code_number')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
                                     </div>
 
                                     <!-- PAN -->
@@ -168,6 +192,9 @@
                                             value="{{ isset($companyData) ? $companyData->pan : old('pan') }}">
                                         <div id="panError" class="text-dark" style="display: none;"> PAN format.
                                             correct format: ABCDE1234F</div>
+                                            @error('pan')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
                                     </div>
 
                                     <!-- LIN -->
@@ -179,6 +206,9 @@
                                             value="{{ isset($companyData) ? $companyData->lin_number : old('lin_number') }}">
                                         <div id="linError" class="text-dark" style="display: none;">Invalid LIN
                                             format. correct format: L1234567</div>
+                                            @error('lin_number')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
 
                                     </div>
 
@@ -191,6 +221,9 @@
                                             value="{{ isset($companyData) ? $companyData->tan : old('tan') }}">
                                         <div id="tanError" class="text-dark" style="display: none;">Invalid TAN
                                             format. correct format: ABCD12345E</div>
+                                            @error('tan')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
 
                                     </div>
 
@@ -201,6 +234,9 @@
                                             class="form-control  @error('incorporation_date') is-invalid @enderror"
                                             id="incorporation_date" name="incorporation_date"
                                             value="{{ isset($companyData) ? $companyData->incorporation_date : old('incorporation_date') }}">
+                                            @error('incorporation_date')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
                                     </div>
 
                                     <!-- Commencement Date -->
@@ -210,6 +246,9 @@
                                             class="form-control  @error('commencement_date') is-invalid @enderror"
                                             id="commencement_date" name="commencement_date"
                                             value="{{ isset($companyData) ? $companyData->commencement_date : old('commencement_date') }}">
+                                            @error('commencement_date')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
                                     </div>
 
                                     <!-- Agreement Effective Date -->
@@ -227,6 +266,9 @@
                                             id="entity_reg_office_address" name="entity_reg_office_address"
                                             placeholder="Entity Registered Office Address"
                                             rows="2">{{ isset($companyData) ? $companyData->entity_reg_office_address : old('entity_reg_office_address') }}</textarea>
+                                            @error('entity_reg_office_address')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
                                     </div>
 
 

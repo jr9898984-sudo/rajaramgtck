@@ -37,11 +37,11 @@
                                                 <label class="required" for="company_entity_id">Entity List:</label>
                                                 <select class="form-control @error('company_entity_id') is-invalid @enderror" id="company_entity_id" name="company_entity_id" required>
                                                     <option value="">Select Entity</option>
-                                                    @if (isset($entities))
-                                                    @foreach ($entities as $entity )
-                                                    <option value="{{ $entity->company_entity_id }}"  @if(isset($_GET['company_entity_id']) && $_GET['company_entity_id'] == $entity->company_entity_id)  {{'selected'}} @endif >
-                                                    {{ $entity->entity_name }}</option>
-                                                    @endforeach
+                                                    @if(isset($entities))
+                                                        @foreach($entities as $entity)
+                                                            <option value="{{ old('company_entity_id', $entity->company_entity_id) }}" {{ sizeof($brachentity)>0 && $brachentity[0]->company_entity_id == $entity->company_entity_id ? 'selected' : '' }}>
+                                                            </option>
+                                                        @endforeach
                                                     @endif
                                                 </select>
                                                 <br>

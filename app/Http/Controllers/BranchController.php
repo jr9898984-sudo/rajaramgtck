@@ -19,7 +19,8 @@ class BranchController extends Controller
     {
         $data['page'] = "branch.branch_list";
 
-        $data['companies'] = CompanyModel::where('status', 1)->get();
+        $data['companies'] = CompanyModel::where('status', 1)->orderBy('company_name','asc')->get();
+        $data['entities'] = CompanyEntity::select('company_entity_id', 'entity_name')->get();
         if (isset($_GET['company_entity_id']))
         {
             $data['brachentity'] = BranchEntity::select(['company_branch.*', 'company_entity.company_id'])->join('company_entity', 'company_entity.company_entity_id', '=', 'company_branch.company_entity_id')->where('company_branch.company_entity_id', $_GET['company_entity_id'])->get();
