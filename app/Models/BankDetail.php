@@ -24,7 +24,8 @@ class BankDetail extends Model
         'account_holder_name',
         'bank_account_number',
         'ifsc_code',
-        'emp_personal_details_id', // Include this field to match the request data
+        'emp_personal_details_id',
+        'bank_doc_image_path',// Include this field to match the request data
     ];
 
     // Validation rules for the model

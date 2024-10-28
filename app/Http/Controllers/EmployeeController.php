@@ -63,8 +63,37 @@ class EmployeeController extends Controller
 
             // Fetch the contact information of the employee from the database
             $data['contact_data'] = EmpContactInfo::where('emp_personal_details_id', $employeeId)->first();
-
             $data['payment_data'] = BankDetail::where('emp_personal_details_id', $employeeId)->first();
+            if ($data['payment_data']) {
+          /**
+                 * Function to get an appropriate image icon path based on file extension.
+                 * Supports common file types: PNG, JPG, JPEG, SVG, PDF, DOC, DOCX.
+                 */
+                function getImagePath($imagePath) {
+                    if (!$imagePath) return null;
+            
+                    // Capture file extension
+                    $extension = strtolower(pathinfo($imagePath, PATHINFO_EXTENSION));
+            
+                    // Define paths for specific file extensions
+                    $imagePaths = [
+                        'png'  => '../assets/images/layouts/page-7/image2.svg',
+                        'jpg'  => '../assets/images/layouts/page-7/image2.svg',
+                        'jpeg' => '../assets/images/layouts/page-7/image2.svg',
+                        'svg'  => '../assets/images/layouts/page-7/image2.svg',
+                        'pdf'  => '../assets/images/layouts/page-7/pdf.png',
+                        'doc'  => '../assets/images/layouts/page-7/doc.png',
+                        'docx' => '../assets/images/layouts/page-7/doc.png',
+                    ];
+            
+                    // Return the appropriate path or null if unsupported
+                    return $imagePaths[$extension] ?? null;
+                }
+            
+                // Get image path for bank document
+                $data['bank_img_path'] = getImagePath($data['payment_data']['bank_doc_image_path'] ?? null);
+            }
+            
             // $data['address_data'] = AddressDetail::where('emp_personal_details_id', $employeeId)->first();
             $data['address_data'] = AddressDetail::select('address_details.*', 'cityes.city_name', 'states.state_name', 'permanent_states.state_name as permanent_state','permanent_city.city_name as permanent_city')
             ->leftJoin('states', 'address_details.current_state', '=', 'states.id')
@@ -338,10 +367,10 @@ class EmployeeController extends Controller
 
             if($request->aadhaar_edit_file){
             $validatedData = $request->validate([
-                'aadhaar_edit_number_input' => 'nullable|string|max:255',
+                'aadhaar_edit_number_input' => 'nullable|string|max:14|min:14',
                 'pan_edit_card_number_input' => 'nullable|string|max:255',
-                'aadhaar_edit_file' => 'nullable|mimes:pdf,doc,docx|max:2048', // File type validation
-                'pan_edit_file' => 'nullable|mimes:pdf,doc,docx|max:2048',
+                'aadhaar_edit_file' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048', // File type validation
+                'pan_edit_file' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
                 'emp_personal_details_id' => 'required|integer',
             ]);
 
@@ -353,9 +382,9 @@ class EmployeeController extends Controller
         if($request->pan_edit_file){
 
             $validatedData = $request->validate([
-                'aadhaar_edit_number_input' => 'nullable|string|max:255',
-                'pan_edit_card_number_input' => 'nullable|string|max:255',
-                'pan_edit_file' => 'nullable|mimes:pdf,doc,docx|max:2048',
+                'aadhaar_edit_number_input' => 'nullable|string|max:14|min:14',
+                'pan_edit_card_number_input' => 'nullable|string|max:10|min:10',
+                'pan_edit_file' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
                 'emp_personal_details_id' => 'required|integer',
             ]);
 
@@ -407,10 +436,10 @@ class EmployeeController extends Controller
         } else {
             // Validation rules for input fields when editing is not happening
             $validatedData = $request->validate([
-                'aadhaar_card_number' => 'nullable|string|max:255',
-                'pan_card_number' => 'nullable|string|max:255',
-                'aadhaar_file' => 'nullable|mimes:pdf,doc,docx|max:2048',
-                'pan_file' => 'nullable|mimes:pdf,doc,docx|max:2048',
+                'aadhaar_card_number' => 'nullable|string|max:14|min:14',
+                'pan_card_number' => 'nullable|string|max:10|min:10|regex:/^[A-Z]{5}[0-9]{4}[A-Z]{1}/',
+                'aadhaar_file' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
+                'pan_file' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
                 'emp_personal_details_id' => 'required|integer',
             ]);
     
@@ -502,7 +531,7 @@ class EmployeeController extends Controller
         $validatedData = $request->validate([
             'bank_name' => 'required|string|max:100',
             'account_holder_name' => 'required|string|max:100',
-            'bank_account_number' => 'required|string|max:17|min:8|unique:bank_detail,bank_account_number' . ($bank_id ? ',' . $bank_id . ',bank_id' : ''),
+            'bank_account_number' => 'required|string|max:18|min:9|unique:bank_detail,bank_account_number' . ($bank_id ? ',' . $bank_id . ',bank_id' : ''),
             'ifsc_code' => 'required|string|max:11|regex:/^[A-Z]{4}0[A-Z0-9]{6}$/',
             'bank_file' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
             'emp_personal_details_id' => 'required|integer',
@@ -520,6 +549,8 @@ try {
         $bankFileName = 'bank_' . $accountNumber . '.' . $request->file('bank_file')->getClientOriginalExtension();
         $bankFilePath = $request->file('bank_file')->storeAs('BankInfo', $bankFileName);
         $validatedData['bank_file_path'] = $bankFilePath;
+        $aadhaarOriginalName = $request->file('bank_file')->getClientOriginalName();
+                    $validatedData['bank_doc_image_path'] = $aadhaarOriginalName;
     }
     if ($bank_id) {
         // Update existing bank info
