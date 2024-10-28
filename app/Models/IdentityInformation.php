@@ -23,6 +23,10 @@ class IdentityInformation extends Model
         'aadhaar_card_number',
         'pan_card_number',
         'emp_personal_details_id',
+        'pdf_image_path',
+        'adhar_image_path',
+
+
 
     ];
 
