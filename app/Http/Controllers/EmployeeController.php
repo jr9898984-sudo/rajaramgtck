@@ -498,25 +498,24 @@ class EmployeeController extends Controller
 
     public function storeBankInfo(Request $request, $bank_id = null)
     {
-
-
-
-
-
         // Validate incoming request data
         $validatedData = $request->validate([
             'bank_name' => 'required|string|max:100',
             'account_holder_name' => 'required|string|max:100',
             'bank_account_number' => 'required|string|max:17|min:8|unique:bank_detail,bank_account_number' . ($bank_id ? ',' . $bank_id . ',bank_id' : ''),
             'ifsc_code' => 'required|string|max:11|regex:/^[A-Z]{4}0[A-Z0-9]{6}$/',
-            'bank_file' => 'nullable|mimes:pdf,doc,docx|max:2048',
+            'bank_file' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
             'emp_personal_details_id' => 'required|integer',
         ]);
         $validatedData['bank_file_path'] = null;
 
 try {
+    $fileExtension = null; //
     if ($request->hasFile('bank_file')) {
         // Generate a custom filename using the Aadhaar card number
+        $fileExtension = $request->file('bank_file')->getClientOriginalExtension();
+
+
         $accountNumber = $validatedData['bank_account_number'] ?: 'default';
         $bankFileName = 'bank_' . $accountNumber . '.' . $request->file('bank_file')->getClientOriginalExtension();
         $bankFilePath = $request->file('bank_file')->storeAs('BankInfo', $bankFileName);
