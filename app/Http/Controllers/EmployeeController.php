@@ -553,7 +553,7 @@ class EmployeeController extends Controller
         $validatedData = $request->validate([
             'bank_name' => 'required|string|max:100',
             'account_holder_name' => 'required|string|max:100',
-            'bank_account_number' => 'required|string|max:17|min:8|unique:bank_detail,bank_account_number' . ($bank_id ? ',' . $bank_id . ',bank_id' : ''),
+            'bank_account_number' => 'required|string|max:18|min:9|unique:bank_detail,bank_account_number' . ($bank_id ? ',' . $bank_id . ',bank_id' : ''),
             'ifsc_code' => 'required|string|max:11|regex:/^[A-Z]{4}0[A-Z0-9]{6}$/',
             'bank_file' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
             'emp_personal_details_id' => 'required|integer',
