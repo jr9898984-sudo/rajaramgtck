@@ -39,10 +39,8 @@ class EmployeeController extends Controller
         $data['employee'] = Employee::all()->where('status', 1);
         return view('admin-main-view')->with($data);
     }
-
     public function showEmpinfo()
     {
-        // Define the page to be rendered
         $data['page'] = "employees.employee_details";
         $data['bloodgroup'] = BloodGroup::where('is_active', 1)->get(['blood_group_name', 'id']);
         $data['nationalities'] = Nationality::orderBy('nationality_name', 'asc')->get();
@@ -50,47 +48,20 @@ class EmployeeController extends Controller
         $data['cities'] = City::orderBy('city_name', 'asc')->get();
         $data['zones'] = Zone::orderBy('zone_name', 'asc')->get();
         $data['companies'] = CompanyModel::where('status', 1)->orderBy('company_name', 'asc')->get();
-
-        // Check if employee_id is present in the query parameters
+    
         if (isset($_GET['employee_id'])) {
             $employeeId = $_GET['employee_id'];
-
+    
             // Fetch employee details
             $data['personal_data'] = EmployeePersonalDetail::where('emp_per_id', $employeeId)->first();
             $data['contact_data'] = EmpContactInfo::where('emp_personal_details_id', $employeeId)->first();
             $data['payment_data'] = BankDetail::where('emp_personal_details_id', $employeeId)->first();
+    
             if ($data['payment_data']) {
-          /**
-                 * Function to get an appropriate image icon path based on file extension.
-                 * Supports common file types: PNG, JPG, JPEG, SVG, PDF, DOC, DOCX.
-                 */
-                function getImagePath($imagePath) {
-                    if (!$imagePath) return null;
-
-                    // Capture file extension
-                    $extension = strtolower(pathinfo($imagePath, PATHINFO_EXTENSION));
-
-                    // Define paths for specific file extensions
-                    $imagePaths = [
-                        'png'  => '../assets/images/layouts/page-7/image2.svg',
-                        'jpg'  => '../assets/images/layouts/page-7/image2.svg',
-                        'jpeg' => '../assets/images/layouts/page-7/image2.svg',
-                        'svg'  => '../assets/images/layouts/page-7/image2.svg',
-                        'pdf'  => '../assets/images/layouts/page-7/pdf.png',
-                        'doc'  => '../assets/images/layouts/page-7/doc.png',
-                        'docx' => '../assets/images/layouts/page-7/doc.png',
-                    ];
-
-                    // Return the appropriate path or null if unsupported
-                    return $imagePaths[$extension] ?? null;
-                }
-
-                // Get image path for bank document
-                $data['bank_img_path'] = getImagePath($data['payment_data']['bank_doc_image_path'] ?? null);
+                $data['bank_img_path'] = $this->getImagePath($data['payment_data']['bank_doc_image_path'] ?? null);
             }
-
-
-            // Fetch address details with joins
+    
+            // Fetch address details
             $data['address_data'] = AddressDetail::select('address_details.*', 'cityes.city_name', 'states.state_name', 'permanent_states.state_name as permanent_state', 'permanent_city.city_name as permanent_city')
                 ->leftJoin('states', 'address_details.current_state', '=', 'states.id')
                 ->leftJoin('cityes', 'address_details.current_city', '=', 'cityes.id')
@@ -98,71 +69,61 @@ class EmployeeController extends Controller
                 ->leftJoin('cityes as permanent_city', 'address_details.permanent_city', '=', 'permanent_city.id')
                 ->where('address_details.emp_personal_details_id', $employeeId)
                 ->first();
-
+    
             // Fetch identity and job details
-            $data['identity_data'] = IdentityInformation::where('emp_personal_details_id', $employeeId)->first();
+            $identityData = IdentityInformation::where('emp_personal_details_id', $employeeId)->first();
+            $data['identity_data'] = $identityData;
+    
+            if ($identityData) {
+                $data['aadhaar_image_path'] = $this->getImagePath($identityData['adhar_image_path'] ?? null);
+                $data['pan_image_path'] = $this->getImagePath($identityData['pdf_image_path'] ?? null);
+            }
+    
             $data['job_data'] = EmpJobDetail::select(
                 'emp_job_detail.*',
                 'company.company_name',
-                'company.company_id as company_id', // Include company ID
+                'company.company_id as company_id',
                 'company_entity.entity_name',
-                'company_entity.company_entity_id as company_entity_id', // Include company entity ID
+                'company_entity.company_entity_id as company_entity_id',
                 'company_branch.branch_name',
-                'company_branch.branch_entity_id as company_branch_id' // Include branch ID
+                'company_branch.branch_entity_id as company_branch_id'
             )
             ->join('company', 'emp_job_detail.company_id', '=', 'company.company_id')
             ->join('company_entity', 'emp_job_detail.company_entity_id', '=', 'company_entity.company_entity_id')
             ->join('company_branch', 'emp_job_detail.company_branch_id', '=', 'company_branch.branch_entity_id')
             ->where('emp_job_detail.employee_id', $employeeId)
             ->first();
-
-            // Initialize image paths
-            $data['aadhaar_image_path'] = '../assets/images/layouts/page-7/default.png'; // Default image
-            $data['pan_image_path'] = '../assets/images/layouts/page-7/default.png'; // Default image
-            $data['identity_data_image_path'] = IdentityInformation::where('emp_personal_details_id', $employeeId)->first();
-
-            if ($data['identity_data_image_path']) {
-                // Function to determine image path based on file extension
-                function getImagePath($imagePath) {
-                    if (!$imagePath) return null;
-
-                    preg_match('/\.([a-zA-Z0-9]+)$/', $imagePath, $matches);
-                    $extension = isset($matches[1]) ? strtolower($matches[1]) : '';
-
-                    if (in_array($extension, ['png', 'jpg', 'jpeg', 'svg'])) {
-                        return '../assets/images/layouts/page-7/image2.svg'; // Common formats
-                    } elseif ($extension == 'pdf') {
-                        return '../assets/images/layouts/page-7/pdf.png'; // PDF
-                    } elseif (in_array($extension, ['doc', 'docx'])) {
-                        return '../assets/images/layouts/page-7/doc.png'; // Word documents
-                    }
-
-                    return null; // Default case if no match
-                }
-
-                // Handle Aadhaar image path
-                $data['aadhaar_image_path'] = getImagePath($data['identity_data_image_path']['adhar_image_path'] ?? null);
-
-                // Handle PAN card image path
-                $data['pan_image_path'] = getImagePath($data['identity_data_image_path']['pdf_image_path'] ?? null);
-            }
-
-
-            // Store the retrieved data in the session (if needed)
-            if ($data['personal_data']) {
-                session(['personal_data' => $data['personal_data']]);
-            }
-
+    
+            // Store the retrieved data in the session
+            session(['personal_data' => $data['personal_data']]);
         } else {
             // Handle the case when employee_id is not provided
             $data['error'] = "No employee ID provided.";
+            return view('admin-main-view')->with($data); // Optionally, redirect or render an error view
         }
-
+    
         // Return the main admin view with the necessary data
         return view('admin-main-view')->with($data);
     }
-
-
+    
+    private function getImagePath($imagePath)
+    {
+        if (!$imagePath) return null;
+    
+        $extension = strtolower(pathinfo($imagePath, PATHINFO_EXTENSION));
+        $imagePaths = [
+            'png'  => '../assets/images/layouts/page-7/image2.svg',
+            'jpg'  => '../assets/images/layouts/page-7/image2.svg',
+            'jpeg' => '../assets/images/layouts/page-7/image2.svg',
+            'svg'  => '../assets/images/layouts/page-7/image2.svg',
+            'pdf'  => '../assets/images/layouts/page-7/pdf.png',
+            'doc'  => '../assets/images/layouts/page-7/doc.png',
+            'docx' => '../assets/images/layouts/page-7/doc.png',
+        ];
+    
+        return $imagePaths[$extension] ?? null;
+    }
+    
     public function edit()
     {
         $data['page'] = "employees.edit_employee";
@@ -385,27 +346,15 @@ class EmployeeController extends Controller
 
     public function storeIdentityInfo(Request $request, $idef_id = null)
     {
-
-
+      
+    
                 // Check if both Aadhaar and PAN numbers are provided
         if ($request->aadhaar_edit_number_input && $request->pan_edit_card_number_input) {
-
-            if($request->aadhaar_edit_file){
-            $validatedData = $request->validate([
-                'aadhaar_edit_number_input' => 'nullable|string|max:255',
-                'pan_edit_card_number_input' => 'nullable|string|max:255',
-                'aadhaar_edit_file' => 'nullable|mimes:pdf,doc,docx|max:2048', // File type validation
-                'pan_edit_file' => 'nullable|mimes:pdf,doc,docx|max:2048',
-                'emp_personal_details_id' => 'required|integer',
-            ]);
-
-            $aadhaarNumber = $validatedData['aadhaar_edit_number_input'];
-            $panNumber = $validatedData['pan_edit_card_number_input'];
-            $aadhaarDocument = $validatedData['aadhaar_edit_file'];
-
-        }
-        if($request->pan_edit_file){
-
+            $updateData = [
+                'emp_personal_details_id' => $request->emp_personal_details_id,
+            ];
+    
+            // Validate inputs based on whether files are being uploaded
             $validatedData = $request->validate([
                 'aadhaar_edit_number_input' => 'nullable|string|max:14|min:14',
                 'pan_edit_card_number_input' => 'nullable|string|max:10|min:10|regex:/^[A-Z]{5}[0-9]{4}[A-Z]{1}/',
@@ -413,40 +362,56 @@ class EmployeeController extends Controller
                 'pan_edit_file' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
                 'emp_personal_details_id' => 'required|integer',
             ]);
-
+    
             // Initialize file paths
             $validatedData['aadhaar_file_path'] = null;
             $validatedData['pan_file_path'] = null;
-
+    
             try {
                 // Handle Aadhaar file upload if it exists
                 if ($request->hasFile('aadhaar_edit_file')) {
+                    // Get the Aadhaar number and construct the filename pattern
                     $aadhaarNumber = $validatedData['aadhaar_edit_number_input'];
+                    $aadhaarFilePattern = 'aadhaar_' . $aadhaarNumber . '.*'; // Match all extensions
+                
+                    // Delete existing Aadhaar files
+                    $existingAadhaarFiles = glob(public_path('identity_documents/' . $aadhaarFilePattern));
+                    foreach ($existingAadhaarFiles as $file) {
+                        unlink($file); // Delete the existing file
+                    }
+                
+                    // Upload the new Aadhaar file
                     $aadhaarFileName = 'aadhaar_' . $aadhaarNumber . '.' . $request->file('aadhaar_edit_file')->getClientOriginalExtension();
                     $aadhaarFilePath = $request->file('aadhaar_edit_file')->storeAs('identity_documents', $aadhaarFileName);
                     $validatedData['aadhaar_file_path'] = $aadhaarFilePath;
                     $updateData['aadhaar_card_number'] = $aadhaarNumber; // Include Aadhaar number in update data
-
+                
                     $aadhaarOriginalName = $request->file('aadhaar_edit_file')->getClientOriginalName();
                     $validatedData['adhar_image_path'] = $aadhaarOriginalName;
-
-
                 }
-
+                
                 // Handle PAN file upload if it exists
                 if ($request->hasFile('pan_edit_file')) {
+                    // Get the PAN number and construct the filename pattern
                     $panNumber = $validatedData['pan_edit_card_number_input'];
+                    $panFilePattern = 'pan_' . $panNumber . '.*'; // Match all extensions
+                
+                    // Delete existing PAN files
+                    $existingPanFiles = glob(public_path('identity_documents/' . $panFilePattern));
+                    foreach ($existingPanFiles as $file) {
+                        unlink($file); // Delete the existing file
+                    }
+                
+                    // Upload the new PAN file
                     $panFileName = 'pan_' . $panNumber . '.' . $request->file('pan_edit_file')->getClientOriginalExtension();
                     $panFilePath = $request->file('pan_edit_file')->storeAs('identity_documents', $panFileName);
                     $validatedData['pan_file_path'] = $panFilePath;
                     $updateData['pan_card_number'] = $panNumber; // Include PAN number in update data
-
+                
                     $panOriginalName = $request->file('pan_edit_file')->getClientOriginalName();
                     $validatedData['pdf_image_path'] = $panOriginalName;
-
-
                 }
-
+                
                 // Update identity information
                 if ($idef_id) {
                     $identityInfo = IdentityInformation::findOrFail($idef_id);
@@ -466,43 +431,58 @@ class EmployeeController extends Controller
             // Validation rules for input fields when editing is not happening
             $validatedData = $request->validate([
                 'aadhaar_card_number' => 'nullable|string|max:14|min:14',
-                'pan_card_number' => 'nullable|string|max:10|min:10|regex:/^[A-Z]{5}[0-9]{4}[A-Z]{1}/',
-                'aadhaar_file' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
+                'pan_card_number' => 'nullable|string|max:10|min:10|regex:/^[A-Z]{5}[0-9]{4}[A-Z]{1}/',                'aadhaar_file' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
                 'pan_file' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
                 'emp_personal_details_id' => 'required|integer',
             ]);
-
+    
             // Initialize file paths
             $validatedData['aadhaar_file_path'] = null;
             $validatedData['pan_file_path'] = null;
-
+    
             try {
                 // Handle Aadhaar file upload if it exists
                 if ($request->hasFile('aadhaar_file')) {
+                    // Get the Aadhaar card number and construct the filename
                     $aadhaarCardNumber = $validatedData['aadhaar_card_number'] ?: 'default';
+                    $aadhaarFileName = 'aadhaar_' . $aadhaarCardNumber . '.*'; // Match all extensions
+                
+                    // Delete existing Aadhaar files
+                    $existingAadhaarFiles = glob(public_path('identity_documents/' . $aadhaarFileName));
+                    foreach ($existingAadhaarFiles as $file) {
+                        unlink($file); // Delete the existing file
+                    }
+                
+                    // Upload the new Aadhaar file
                     $aadhaarFileName = 'aadhaar_' . $aadhaarCardNumber . '.' . $request->file('aadhaar_file')->getClientOriginalExtension();
                     $aadhaarFilePath = $request->file('aadhaar_file')->storeAs('identity_documents', $aadhaarFileName);
                     $validatedData['aadhaar_file_path'] = $aadhaarFilePath;
                     $aadhaarOriginalName = $request->file('aadhaar_file')->getClientOriginalName();
                     $validatedData['adhar_image_path'] = $aadhaarOriginalName;
-
-
                 }
-
+                
                 // Handle PAN file upload if it exists
                 if ($request->hasFile('pan_file')) {
+                    // Get the PAN card number and construct the filename
                     $panCardNumber = $validatedData['pan_card_number'] ?: 'default';
+                    $panFileName = 'pan_' . $panCardNumber . '.*'; // Match all extensions
+                
+                    // Delete existing PAN files
+                    $existingPanFiles = glob(public_path('identity_documents/' . $panFileName));
+                    foreach ($existingPanFiles as $file) {
+                        unlink($file); // Delete the existing file
+                    }
+                
+                    // Upload the new PAN file
                     $panFileName = 'pan_' . $panCardNumber . '.' . $request->file('pan_file')->getClientOriginalExtension();
                     $panFilePath = $request->file('pan_file')->storeAs('identity_documents', $panFileName);
                     $validatedData['pan_file_path'] = $panFilePath;
-
-
+                    
                     $panOriginalName = $request->file('pan_file')->getClientOriginalName();
                     $validatedData['pdf_image_path'] = $panOriginalName;
-
-
                 }
-
+                
+    
                 // Update or create identity information
                 if ($idef_id) {
                     $identityInfo = IdentityInformation::findOrFail($idef_id);
@@ -527,7 +507,7 @@ class EmployeeController extends Controller
             }
         }
     }
-
+    
 
         public function storeJobInfo(Request $request, $job_id = null)
     {
@@ -542,7 +522,7 @@ class EmployeeController extends Controller
             'designation' => 'nullable|string|max:255',
             'reporting_manager_name' => 'nullable|string|max:255',
             'work_location' => 'nullable|string|max:255',
-            'employment_type' => 'nullable|in:full_time,part_time,contract,intern',
+            'employment_type' => 'nullable|in:full_time,part_time,contract,internship',
             'employee_status' => 'nullable|in:0,1',
         ]);
 
@@ -573,7 +553,7 @@ class EmployeeController extends Controller
         $validatedData = $request->validate([
             'bank_name' => 'required|string|max:100',
             'account_holder_name' => 'required|string|max:100',
-            'bank_account_number' => 'required|string|max:18|min:9|unique:bank_detail,bank_account_number' . ($bank_id ? ',' . $bank_id . ',bank_id' : ''),
+            'bank_account_number' => 'required|string|max:17|min:8|unique:bank_detail,bank_account_number' . ($bank_id ? ',' . $bank_id . ',bank_id' : ''),
             'ifsc_code' => 'required|string|max:11|regex:/^[A-Z]{4}0[A-Z0-9]{6}$/',
             'bank_file' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
             'emp_personal_details_id' => 'required|integer',
@@ -591,8 +571,11 @@ try {
         $bankFileName = 'bank_' . $accountNumber . '.' . $request->file('bank_file')->getClientOriginalExtension();
         $bankFilePath = $request->file('bank_file')->storeAs('BankInfo', $bankFileName);
         $validatedData['bank_file_path'] = $bankFilePath;
-        $aadhaarOriginalName = $request->file('bank_file')->getClientOriginalName();
-                    $validatedData['bank_doc_image_path'] = $aadhaarOriginalName;
+
+
+
+        $bankOriginalName = $request->file('bank_file')->getClientOriginalName();
+        $validatedData['bank_doc_image_path'] = $bankOriginalName;
     }
     if ($bank_id) {
         // Update existing bank info

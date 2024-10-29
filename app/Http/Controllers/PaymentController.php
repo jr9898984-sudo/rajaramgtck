@@ -4,27 +4,41 @@ namespace App\Http\Controllers;
 
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\Request;
+use App\Models\IdentityInformation;
+use App\Models\BankDetail;
 
 class PaymentController extends Controller
 {
     public function downloadBankFile($bankAccountNumber)
     {
-        // Define possible file extensions
-        $extensions = ['pdf', 'jpg', 'jpeg', 'png', 'doc', 'docx'];
-        
-        // Loop through each extension to find an existing file
-        foreach ($extensions as $extension) {
-            $path = Storage::path("BankInfo/bank_{$bankAccountNumber}.{$extension}");
-            
-            // Check if the file with the current extension exists
-            if (Storage::exists("BankInfo/bank_{$bankAccountNumber}.{$extension}")) {
-                $mimeType = Storage::mimeType("BankInfo/bank_{$bankAccountNumber}.{$extension}");
-                return response()->file($path, ['Content-Type' => $mimeType]);
-            }
+        // Fetch payment data based on the bank account number
+        $payment_data = BankDetail::where('bank_account_number', $bankAccountNumber)->first();
+
+        // Check if the payment data exists
+        if (!$payment_data) {
+            return response()->json(['error' => 'Bank account not found'], 404);
         }
     
-        // Return error if no file found with any of the specified extensions
-        return response()->json(['error' => 'File not found'], 404);
+   
+        $bankImagePath = $payment_data->bank_doc_image_path; // Adjust this to the correct column name
+
+        // Use preg_match to extract the file extension
+        preg_match('/\.([a-zA-Z0-9]+)$/', $bankImagePath, $matches);
+        $extension = isset($matches[1]) ? strtolower($matches[1]) : '';
+    
+        // Build the full file path
+        $filePath = "BankInfo/bank_{$bankAccountNumber}.{$extension}";
+    
+        // Check if the file exists in storage
+        if (Storage::exists($filePath)) {
+            // Get the MIME type of the file
+            $mimeType = Storage::mimeType($filePath);
+            // Return the file for download
+            return response()->file(Storage::path($filePath), ['Content-Type' => $mimeType]);
+        }
+    
+        // Return error if no file found with the specified extension
+        return response()->json(['error' => 'Bank file not found'], 404);
     }
     
     
@@ -32,43 +46,61 @@ class PaymentController extends Controller
     // Method to handle Aadhaar file download (if needed)
     public function downloadAadhaarFile($aadhaarNumber)
     {
-        // Define possible file extensions for Aadhaar
-        $extensions = ['pdf', 'jpg', 'jpeg', 'png', 'doc', 'docx'];
-        
-        // Loop through each extension to find an existing Aadhaar file
-        foreach ($extensions as $extension) {
-            $path = Storage::path("identity_documents/aadhaar_{$aadhaarNumber}.{$extension}");
-            
-            // Check if the file with the current extension exists
-            if (Storage::exists("identity_documents/aadhaar_{$aadhaarNumber}.{$extension}")) {
-                $mimeType = Storage::mimeType("identity_documents/aadhaar_{$aadhaarNumber}.{$extension}");
-                return response()->file($path, ['Content-Type' => $mimeType]);
-            }
+        // Fetch identity information using the Aadhaar number
+        $identityData = IdentityInformation::where('aadhaar_card_number', $aadhaarNumber)->first();
+    
+        if (!$identityData) {
+            return response()->json(['error' => 'Aadhaar not found'], 404);
         }
-        
-        // Return error if no file found with any of the specified extensions
+    
+        // Access the pdf_image_path property
+        $adharImagePath = $identityData->adhar_image_path;
+    
+        // Use preg_match to extract the file extension
+        preg_match('/\.([a-zA-Z0-9]+)$/', $adharImagePath, $matches);
+        $extension = isset($matches[1]) ? strtolower($matches[1]) : '';
+    
+        // Build the full file path
+        $filePath = "identity_documents/aadhaar_{$aadhaarNumber}.{$extension}";
+    
+        // Check if the file exists
+        if (Storage::exists($filePath)) {
+            $mimeType = Storage::mimeType($filePath);
+            return response()->file(Storage::path($filePath), ['Content-Type' => $mimeType]);
+        }
+    
+        // Return error if no file found with the specified extension
         return response()->json(['error' => 'Aadhaar file not found'], 404);
     }
+    
 
-// Method to handle PAN card file download (if needed)
     public function downloadPanCardFile($pancardNumber)
     {
-        // Define possible file extensions for PAN card
-        $extensions = ['pdf', 'jpg', 'jpeg', 'png', 'doc', 'docx'];
-        
-        // Loop through each extension to find an existing PAN card file
-        foreach ($extensions as $extension) {
-            $path = Storage::path("identity_documents/pan_{$pancardNumber}.{$extension}");
-            
-            // Check if the file with the current extension exists
-            if (Storage::exists("identity_documents/pan_{$pancardNumber}.{$extension}")) {
-                $mimeType = Storage::mimeType("identity_documents/pan_{$pancardNumber}.{$extension}");
-                return response()->file($path, ['Content-Type' => $mimeType]);
-            }
+        // Fetch identity information using the PAN card number
+        $identityData = IdentityInformation::where('pan_card_number', $pancardNumber)->first();
+    
+        if (!$identityData) {
+            return response()->json(['error' => 'PAN card not found'], 404);
         }
-        
-        // Return error if no file found with any of the specified extensions
+    
+        // Access the pdf_image_path property
+        $pdfImagePath = $identityData->pdf_image_path;
+    
+        // Use preg_match to extract the file extension
+        preg_match('/\.([a-zA-Z0-9]+)$/', $pdfImagePath, $matches);
+        $extension = isset($matches[1]) ? strtolower($matches[1]) : '';
+    
+        // Build the full file path
+        $filePath = "identity_documents/pan_{$pancardNumber}.{$extension}";
+    
+        // Check if the file exists
+        if (Storage::exists($filePath)) {
+            $mimeType = Storage::mimeType($filePath);
+            return response()->file(Storage::path($filePath), ['Content-Type' => $mimeType]);
+        }
+    
+        // Return error if no file found with the specified extension
         return response()->json(['error' => 'PAN card file not found'], 404);
     }
-
+    
 }

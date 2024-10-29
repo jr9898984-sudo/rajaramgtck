@@ -1124,7 +1124,7 @@
                                     <a href="{{ route('downloadBankFile', ['bank_account_number' => $payment_data['bank_account_number']]) }}" target = "_blank">
 
                                     <img src="{{ $bank_img_path ?? '../assets/images/layouts/page-7/default.png' }}" class="img-fluid" alt="Bank Image" />
-
+ 
                                         <h6>
                                             {{ 'bank_' . ($payment_data['bank_account_number'] ?? 'N/A') }}
                                         </h6>
