@@ -426,14 +426,18 @@
                                                         <div class="card-body image-thumb">
                                                             <div class="mb-4 text-center p-3 rounded iq-thumb">
                                                                 @if(isset($identity_data['aadhaar_card_number']) && !empty($identity_data['aadhaar_card_number']))
-                                                                    <a href="{{ route('downloadAadhaarFile', ['aadhaar_card_number' => $identity_data['aadhaar_card_number']]) }}" target="_blank">
-                                                                        <img src="../assets/images/layouts/page-7/pdf.png"
-                                                                            class="img-fluid"
-                                                                            alt="PDF Document Icon" />
-                                                                        <h5 class="mt-2">
-                                                                            {{ 'aadhaar_' . $identity_data['aadhaar_card_number'] }}
-                                                                        </h5>
-                                                                    </a>
+
+
+
+                                                                <a href="{{ route('downloadAadhaarFile', ['aadhaar_card_number' => $identity_data['aadhaar_card_number']]) }}" target="_blank">
+                                                                    <img src="{{$aadhaar_image_path ?? '../assets/images/layouts/page-7/default.png' }}"
+                                                                        class="img-fluid"
+                                                                        alt="Aadhaar Image" />
+                                                                    <h5 class="mt-2">
+                                                                        {{ 'aadhaar_' . $identity_data['aadhaar_card_number'] }}
+                                                                    </h5>
+                                                                </a>
+
                                                                 @else
                                                                     <img src="../assets/images/layouts/page-1/file.png"
                                                                         class="img-fluid"
@@ -459,9 +463,11 @@
                                                             <div class="mb-4 text-center p-3 rounded iq-thumb">
                                                                 @if(isset($identity_data['pan_card_number']) && !empty($identity_data['pan_card_number']))
                                                                     <a href="{{ route('downloadPanCardFile', ['pan_card_number' => $identity_data['pan_card_number']]) }}" target="_blank">
-                                                                        <img src="../assets/images/layouts/page-7/pdf.png"
-                                                                            class="img-fluid"
-                                                                            alt="PDF Document Icon" />
+
+
+
+                                                                        <img src="{{ $pan_image_path ?? '../assets/images/layouts/page-7/default.png' }}" class="img-fluid" alt="PAN Image" />
+
                                                                         <h5 class="mt-2">
                                                                             {{ 'pan_' . $identity_data['pan_card_number'] }}
                                                                         </h5>
@@ -488,10 +494,10 @@
 
                         </div>
                     </div> <!-- End of Identity Information Card -->
-                              <!-- Section 1 End -->
-<!-- Section 1 End -->
-<div class="tab-pane fade show" id="contact-three" role="tabpanel" aria-labelledby="contact-tab-three">
-                                    <div class="col-md-12 col-sm-12"> <!-- Job Details Card -->
+                                                                    <!-- Section 1 End -->
+                                        <!-- Section 1 End -->
+                                        <div class="tab-pane fade show" id="contact-three" role="tabpanel" aria-labelledby="contact-tab-three">
+                                        <div class="col-md-12 col-sm-12"> <!-- Job Details Card -->
                                         <div class="card">
                                             <div class="card-header blur-shadow p-2 shadow-showcase d-flex justify-content-between align-items-center">
                                                 <h4 class="card-title">Job Details</h4>
@@ -1116,7 +1122,7 @@
 
                                 <div class="mb-4 text-center p-3 rounded iq-thumb">
                                     <a href="{{ route('downloadBankFile', ['bank_account_number' => $payment_data['bank_account_number']]) }}" target = "_blank">
-                                        
+
                                     <img src="{{ $bank_img_path ?? '../assets/images/layouts/page-7/default.png' }}" class="img-fluid" alt="Bank Image" />
 
                                         <h6>
@@ -1173,7 +1179,7 @@
                             <label for="aadhaar_edit_number_input">Aadhaar Number</label>
                             <input type="text" class="form-control @error('aadhaar_card_number') is-invalid @enderror"
                                    id="aadhaar_edit_number_input" name="aadhaar_edit_number_input" placeholder="Enter Aadhaar Card Number"
-                                   value="{{ isset($identity_data) ? $identity_data->aadhaar_card_number : old('aadhaar_card_number') }}" minlength="14" maxlength="14">
+                                   value="{{ isset($identity_data) ? $identity_data->aadhaar_card_number : old('aadhaar_card_number') }}" minlength="14" maxlength="14" >
                             <div class="invalid-feedback">Please provide a valid 12-digit Aadhaar Number.</div>
                         </div>
 
@@ -1202,8 +1208,8 @@
                                 <div class="mb-4 text-center p-3 rounded iq-thumb">
                                     @if(isset($identity_data['aadhaar_card_number']) && !empty($identity_data['aadhaar_card_number']))
                                         <a href="{{ route('downloadAadhaarFile', ['aadhaar_card_number' => $identity_data['aadhaar_card_number']]) }}" target="_blank">
-                                            <img src="../assets/images/layouts/page-7/pdf.png" class="img-fluid" alt="PDF Document Icon" />
-                                            <h5 class="mt-2">{{ 'aadhaar_' . $identity_data['aadhaar_card_number'] }}</h5>
+                                        <img src="{{$aadhaar_image_path ?? '../assets/images/layouts/page-7/default.png' }}" />
+                                        <h5 class="mt-2">{{ 'aadhaar_' . $identity_data['aadhaar_card_number'] }}</h5>
                                         </a>
                                     @endif
                                 </div>
@@ -1216,8 +1222,8 @@
                                 <div class="mb-4 text-center p-3 rounded iq-thumb">
                                     @if(isset($identity_data['pan_card_number']) && !empty($identity_data['pan_card_number']))
                                         <a href="{{ route('downloadPanCardFile', ['pan_card_number' => $identity_data['pan_card_number']]) }}" target="_blank">
-                                            <img src="../assets/images/layouts/page-7/pdf.png" class="img-fluid" alt="PDF Document Icon" />
-                                            <h5 class="mt-2">{{ 'pan_' . $identity_data['pan_card_number'] }}</h5>
+                            <img src="{{ $pan_image_path ?? '../assets/images/layouts/page-7/default.png' }}" class="img-fluid" alt="PAN Image" />
+                                        <h5 class="mt-2">{{ 'pan_' . $identity_data['pan_card_number'] }}</h5>
                                         </a>
                                     @endif
                                 </div>
@@ -1301,8 +1307,8 @@
                                             <div class="mb-4 text-center p-3 rounded iq-thumb">
                                                 @if(isset($identity_data['aadhaar_card_number']) && !empty($identity_data['aadhaar_card_number']))
                                                     <a href="{{ route('downloadAadhaarFile', ['aadhaar_card_number' => $identity_data['aadhaar_card_number']]) }}" target="_blank">
-                                                        <img src="../assets/images/layouts/page-7/pdf.png" class="img-fluid" alt="PDF Document Icon" />
-                                                        <h5 class="mt-2">{{ 'aadhaar_' . $identity_data['aadhaar_card_number'] }}</h5>
+                                                    <img src="{{ $aadhaar_image_path  ?? '../assets/images/layouts/page-7/default.png' }}"/>
+                                                    <h5 class="mt-2">{{ 'aadhaar_' . $identity_data['aadhaar_card_number'] }}</h5>
                                                     </a>
                                                 @endif
                                             </div>
@@ -1315,7 +1321,7 @@
                                             <div class="mb-4 text-center p-3 rounded iq-thumb">
                                                 @if(isset($identity_data['pan_card_number']) && !empty($identity_data['pan_card_number']))
                                                     <a href="{{ route('downloadPanCardFile', ['pan_card_number' => $identity_data['pan_card_number']]) }}" target="_blank">
-                                                        <img src="../assets/images/layouts/page-7/pdf.png" class="img-fluid" alt="PDF Document Icon" />
+<img src="{{ $pan_image_path ?? '../assets/images/layouts/page-7/default.png' }}" class="img-fluid" alt="PAN Image" />
                                                         <h5 class="mt-2">{{ 'pan_' . $identity_data['pan_card_number'] }}</h5>
                                                     </a>
                                                 @endif
@@ -1798,6 +1804,10 @@ function setContactData(contact = {}) {
     }
 }
 
+
+
+
+
 // Function to set personal data
 function setPersonalData(personal = {}) {
     const personalFields = [
@@ -1889,21 +1899,20 @@ function handleFormSubmission(e) {
     const aadhaarFile = document.getElementById('aadhaar_file');
     const panFile = document.getElementById('pan_file');
     const identityType = document.getElementById('identity_type').value; // Get the currently selected identity type
-    const isEditMode = {{ isset($identity_data['idef_id']) ? 'true' : 'false' }}; // Check if in edit mode
 
     const aadhaarFileCount = aadhaarFile.files.length; // Aadhaar file check
     const panFileCount = panFile.files.length; // PAN file check
 
 
     // Check for Aadhaar file when Aadhaar is selected
-    if (!isEditMode && identityType === 'aadhaar' && aadhaarFileCount === 0) {
+    if (identityType === 'aadhaar' && aadhaarFileCount === 0) {
         e.preventDefault(); // Stop form submission
         alert('Please upload the Aadhaar card document before submitting the form.');
         return;
     }
 
     // Check for PAN file when PAN is selected
-    if (!isEditMode && identityType === 'pan' && panFileCount === 0) {
+    if (identityType === 'pan' && panFileCount === 0) {
         e.preventDefault(); // Stop form submission
         alert('Please upload the PAN card document before submitting the form.');
         return;
