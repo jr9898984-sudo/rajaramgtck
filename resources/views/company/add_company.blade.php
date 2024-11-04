@@ -9,7 +9,7 @@
                     @endforeach
                 </ul>
             </div>
-        @endif
+        @endif 
             <div class="row">
                 <div class="col-sm-12">
                     <div class="card">
@@ -27,7 +27,9 @@
                                             <div class="row">
                                             <div class="col-md-3"></div>
                                             <div class="col-md-6">
-                                            <input type="hidden" class="form-control" id="company_id" name="company_id"
+                                            <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id:'0' }}">
+
+                                            <input type="hidden"  id="company_id" name="company_id"
                                             placeholder="Company Name" value="{{ isset($companyData)?$companyData->company_id:'0'}}">
                                                 <div class="form-group col-md-12 position-relative">
                                                     <label for="entity_name">Company Name:</label>
