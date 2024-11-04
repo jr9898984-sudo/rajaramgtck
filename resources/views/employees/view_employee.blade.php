@@ -54,19 +54,25 @@
                                                 @foreach($emp_personal_details as $emp_per_details)
                                             <tr>
                                                 <td>{{ $i++ }}</td>
-                                                <td>#</td>
+                                                <td>{{ $emp_per_details->emp_per_id }}</td>
                                                 <td>{{ $emp_per_details->title }} . {{ $emp_per_details->first_name }} {{ $emp_per_details->middle_name }} {{ $emp_per_details->last_name }}</td>
-                                                <td>#</td> 
-                                                <td>#</td> 
+                                                <td>{{ $emp_per_details->mobile_number }}</td> 
+                                                <td>{{ $emp_per_details->personal_email }}</td> 
                                                 <td>{{ $emp_per_details->date_of_birth ? \Carbon\Carbon::parse($emp_per_details->date_of_birth)->format('d-m-Y') : '' }}</td>
-                                                <td>#</td>
+                                                <td>{{ $emp_per_details->company_id }}</td>
                                                 <!-- Assuming relationship exists -->
                                                 <td>
                                                 <div class="d-flex justify-content-around">
                                                     <a class="btn btn-primary btn-sm" href="{{ url('employee-all-details?employee_id=' . $emp_per_details->emp_per_id) }}">
                                                         View Details
                                                     </a>
-                                                
+                                                    <form action="{{ route('employee.destroy', $emp_per_details->emp_per_id) }}" method="POST" style="display:inline-block;">
+                                                                @csrf
+                                                                @method('DELETE')
+                                                                <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id: '0'}}">
+                                                                <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to deactivate this employee?')" aria-label="Deactivate Employee">Delete</button>
+                                                            </form>
+                                                                                                                                                                    
                                                 </div>
 
                                                 </td>

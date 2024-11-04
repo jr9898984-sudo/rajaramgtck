@@ -19,6 +19,7 @@ class ContactDetail extends Model
         'official_email_id',
         'personal_email_id',
         'work_phone_number',
+        'is_active', 
     ];
 
     protected $hidden = [];

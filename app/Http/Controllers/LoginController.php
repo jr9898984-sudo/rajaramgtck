@@ -13,6 +13,7 @@ class LoginController extends Controller
 
 
     public function index(){
+
         if(!Auth::guest())
         {
             return redirect()->intended('dashboard');
@@ -46,6 +47,8 @@ class LoginController extends Controller
         if (Hash::check($request->password, $user->password)) {
             // Password matches, log in the user
             Auth::login($user);
+            session(['user_details' =>$user]);
+
 
             // Redirect to dashboard or desired page
             return redirect()->intended('dashboard'); // Change 'dashboard' to the route you want

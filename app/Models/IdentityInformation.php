@@ -25,6 +25,7 @@ class IdentityInformation extends Model
         'emp_personal_details_id',
         'pdf_image_path',
         'adhar_image_path',
+        'is_active',
 
 
 

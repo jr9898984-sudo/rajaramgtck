@@ -26,7 +26,8 @@ class EmpContactInfo extends Model
         'official_email',
         'personal_email',
         'work_phone_number',
-        'emp_personal_details_id', // Ensure this is included
+        'emp_personal_details_id', 
+        'is_active',// Ensure this is included
 
     ];
 

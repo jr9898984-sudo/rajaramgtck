@@ -20,6 +20,8 @@ use App\Models\EmpJobDetail;
 use Illuminate\Support\Facades\Storage;
 use App\Models\State;
 use App\Models\City;
+use App\Models\Tracker;
+
 use App\Models\Zone;
 
 
@@ -34,11 +36,16 @@ class EmployeeController extends Controller
 
     public function index()
     {
-
+        $data['userDetails'] = session('user_details');
         $data['page'] = "employees.employee_list";
-        $data['employee'] = Employee::all()->where('status', 1);
+        $data['employee'] = Employee::all()->where('status', 1)->where('is_active', 1);
+      
+        
         return view('admin-main-view')->with($data);
     }
+
+
+
     public function showEmpinfo()
     {
         $data['page'] = "employees.employee_details";
@@ -213,6 +220,69 @@ class EmployeeController extends Controller
 
 
 
+    // public function storePersonalInfo(Request $request, $emp_per_id = null)
+    // {
+    //     // Validate incoming request data
+    //     $validatedData = $request->validate([
+    //         'title' => 'required|string|max:10',
+    //         'first_name' => 'required|string|max:50',
+    //         'middle_name' => 'nullable|string|max:50',
+    //         'last_name' => 'required|string|max:50',
+    //         'date_of_birth' => 'required|date',
+    //         'place_of_birth' => 'nullable|string|max:100',
+    //         'gender' => 'required|in:male,female,other',
+    //         'father_name' => 'required|string|max:100',
+    //         'mother_name' => 'required|string|max:100',
+    //         'marital_status' => 'nullable|in:single,married,divorced,widowed',
+    //         'nationality' => 'required|string|max:50',
+    //         'blood_group' => 'nullable|string|max:10',
+    //         'physical_handicapped' => 'required|in:yes,no',
+    //     ]);
+    //     $insertedId = $EmployeePersonalDetail->emp_per_id; // Assuming 'company_id' is the primary key in your CompanyModel
+    //         $user_id = $request->user_id; // Get the user ID from the request
+    //         $action = 'ADDED'; // Define the action
+    //         $module = 'EmployeePersonalDetail'; // Define the module
+    //         $details = [
+    //             'message' => 'personal detail added',
+    //             'company_name' => $EmployeePersonalDetail->company_name,
+    //             'company_id' => $insertedId,
+    //             'added_by' => $user_id,
+    //             'timestamp' => now()->toString(),
+    //         ];
+    
+    //         // Log the action in the Tracker model for company creation
+    //         Tracker::create([
+    //             'action' => $action,        // Set the action
+    //             'model' => $module,         // Set the module name
+    //             'record_id' => $insertedId, // Set the ID of the newly created company
+    //             'user_id' => $user_id,      // Set the user ID who performed the action
+    //             'details' => json_encode($details), // Convert details to JSON
+    //             'created_at' => now(),      // Timestamp for when the action was logged
+    //             'updated_at' => now(),      // Timestamp for when the action was logged
+    //         ]);
+
+    //     try {
+    //         if ($emp_per_id) {
+    //             // Update existing record
+    //             $employee = EmployeePersonalDetail::findOrFail($emp_per_id);
+    //             $employee->update($validatedData);
+
+    //             // Redirect to employee details page after update
+    //             return redirect()->route('employee-all-details', ['employee_id' => $employee->emp_per_id])
+    //                             ->with('success', 'Personal information updated successfully!');
+    //         } else {
+    //             // Create a new record
+    //             $employee = EmployeePersonalDetail::create($validatedData);
+
+    //             // Redirect to employee details page after creation
+    //             return redirect()->route('employee-all-details', ['employee_id' => $employee->emp_per_id])
+    //                             ->with('success', 'Personal information added successfully!');
+    //         }
+    //     } catch (\Exception $e) {
+    //         // Handle any exception that occurs
+    //         return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
+    //     }
+    // }
     public function storePersonalInfo(Request $request, $emp_per_id = null)
     {
         // Validate incoming request data
@@ -231,30 +301,77 @@ class EmployeeController extends Controller
             'blood_group' => 'nullable|string|max:10',
             'physical_handicapped' => 'required|in:yes,no',
         ]);
-
+    
+        // Get the user ID from the request
+        $user_id = $request->user()->id; 
+        $module = 'EmployeePersonalDetail'; // Define the module
+        $action = $emp_per_id ? 'UPDATED' : 'ADDED'; // Determine the action
+    
         try {
             if ($emp_per_id) {
                 // Update existing record
                 $employee = EmployeePersonalDetail::findOrFail($emp_per_id);
-                $employee->update($validatedData);
-
+                $oldData = $employee->getAttributes(); // Get old data for tracking
+                $employee->update($validatedData); // Update the employee record
+    
+                // Prepare details for tracking
+                $details = [
+                    'message' => 'Employee personal detail updated',
+                    'employee_id' => $employee->emp_per_id,
+                    'updated_by' => $user_id,
+                    'old_data' => $oldData,
+                    'new_data' => $validatedData,
+                    'timestamp' => now()->toString(),
+                ];
+    
+                // Log the update action in the Tracker model
+                Tracker::create([
+                    'action' => $action,
+                    'model' => $module,
+                    'record_id' => $employee->emp_per_id,
+                    'user_id' => $user_id,
+                    'details' => json_encode($details),
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+    
                 // Redirect to employee details page after update
                 return redirect()->route('employee-all-details', ['employee_id' => $employee->emp_per_id])
-                                ->with('success', 'Personal information updated successfully!');
+                                 ->with('success', 'Personal information updated successfully!');
             } else {
                 // Create a new record
                 $employee = EmployeePersonalDetail::create($validatedData);
-
+    
+                // Prepare details for tracking
+                $details = [
+                    'message' => 'Employee personal detail created',
+                    'employee_id' => $employee->emp_per_id,
+                    'created_by' => $user_id,
+                    'new_data' => $validatedData,
+                    'timestamp' => now()->toString(),
+                ];
+    
+                // Log the create action in the Tracker model
+                Tracker::create([
+                    'action' => $action,
+                    'model' => $module,
+                    'record_id' => $employee->emp_per_id,
+                    'user_id' => $user_id,
+                    'details' => json_encode($details),
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+    
                 // Redirect to employee details page after creation
                 return redirect()->route('employee-all-details', ['employee_id' => $employee->emp_per_id])
-                                ->with('success', 'Personal information added successfully!');
+                                 ->with('success', 'Personal information added successfully!');
             }
         } catch (\Exception $e) {
             // Handle any exception that occurs
             return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
         }
     }
-
+    
 
 
     public function showEmployeeDetails($con_id)
@@ -617,16 +734,186 @@ return view('admin-main-view')->with($data);
 
 }
 
+// public function view()
+// {
+// $data = [
+//     'page' => 'employees.view_employee',
+//     'emp_personal_details' => EmployeePersonalDetail::all(),
+// ];
+
+// return view('admin-main-view')->with($data);
+// }
+
 public function view()
 {
-$data = [
-    'page' => 'employees.view_employee',
-    'emp_personal_details' => EmployeePersonalDetail::all(),
-];
+  
+    $emp_personal_details = EmployeePersonalDetail::select(
+        'employee_personal_details.emp_per_id',
+        'employee_personal_details.title',
+        'employee_personal_details.first_name',
+        'employee_personal_details.middle_name',
+        'employee_personal_details.last_name',
+        'emp_contact_info.mobile_number',
+        'emp_contact_info.personal_email',
+        'emp_job_detail.company_id', // Ensure this column exists in emp_job_detail
+        'employee_personal_details.date_of_birth'
+    )
+    ->leftJoin('emp_contact_info', 'employee_personal_details.emp_per_id', '=', 'emp_contact_info.emp_personal_details_id')
+    ->leftJoin('emp_job_detail', 'employee_personal_details.emp_per_id', '=', 'emp_job_detail.employee_id') // Join with emp_job_detail
+    ->where('employee_personal_details.is_active', 1)
+    
+    
+    ->get();
+    $userDetails = session('user_details');
 
-return view('admin-main-view')->with($data);
+    $data = [
+        'page' => 'employees.view_employee',
+        'emp_personal_details' => $emp_personal_details,
+        'userDetails' => $userDetails,
+
+    ];
+
+    return view('admin-main-view')->with($data);
 }
 
+
+
+public function destroy(Request $request, string $employeeId)
+{
+    $user_id = $request->user()->id; // Get the authenticated user ID
+    $action = 'DELETED';
+    $module = 'Employee';
+
+    // Step 1: Deactivate personal data
+    $personalData = EmployeePersonalDetail::where('emp_per_id', $employeeId)->where('is_active', 1)->first();
+    if ($personalData) {
+        $personalData->update(['is_active' => 0]);
+
+        Tracker::create([
+            'action' => $action,
+            'model' => 'EmployeePersonalDetail',
+            'record_id' => $personalData->emp_per_id,
+            'user_id' => $user_id,
+            'details' => json_encode([
+                'message' => 'Employee personal data deactivated',
+                'employee_id' => $employeeId,
+                'deactivated_by' => $user_id,
+                'timestamp' => now()->toString(),
+            ]),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    // Step 2: Deactivate contact data
+    $contactData = EmpContactInfo::where('emp_personal_details_id', $employeeId)->where('is_active', 1)->first();
+    if ($contactData) {
+        $contactData->update(['is_active' => 0]);
+
+        Tracker::create([
+            'action' => $action,
+            'model' => 'EmpContactInfo',
+            'record_id' => $contactData->con_id,
+            'user_id' => $user_id,
+            'details' => json_encode([
+                'message' => 'Employee contact data deactivated',
+                'employee_id' => $employeeId,
+                'deactivated_by' => $user_id,
+                'timestamp' => now()->toString(),
+            ]),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    // Step 3: Deactivate payment data
+    $paymentData = BankDetail::where('emp_personal_details_id', $employeeId)->where('is_active', 1)->first();
+    if ($paymentData) {
+        $paymentData->update(['is_active' => 0]);
+
+        Tracker::create([
+            'action' => $action,
+            'model' => 'BankDetail',
+            'record_id' => $paymentData->bank_id,
+            'user_id' => $user_id,
+            'details' => json_encode([
+                'message' => 'Employee bank data deactivated',
+                'employee_id' => $employeeId,
+                'deactivated_by' => $user_id,
+                'timestamp' => now()->toString(),
+            ]),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    // Step 4: Deactivate identity information
+    $identityData = IdentityInformation::where('emp_personal_details_id', $employeeId)->where('is_active', 1)->first();
+    if ($identityData) {
+        $identityData->update(['is_active' => 0]);
+
+        Tracker::create([
+            'action' => $action,
+            'model' => 'IdentityInformation',
+            'record_id' => $identityData->idef_id,
+            'user_id' => $user_id,
+            'details' => json_encode([
+                'message' => 'Employee identity information deactivated',
+                'employee_id' => $employeeId,
+                'deactivated_by' => $user_id,
+                'timestamp' => now()->toString(),
+            ]),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    // Step 5: Deactivate job details
+    $jobData = EmpJobDetail::where('employee_id', $employeeId)->where('is_active', 1)->first();
+    if ($jobData) {
+        $jobData->update(['is_active' => 0]);
+
+        Tracker::create([
+            'action' => $action,
+            'model' => 'EmpJobDetail',
+            'record_id' => $jobData->job_id,
+            'user_id' => $user_id,
+            'details' => json_encode([
+                'message' => 'Employee job details deactivated',
+                'employee_id' => $employeeId,
+                'deactivated_by' => $user_id,
+                'timestamp' => now()->toString(),
+            ]),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    // Step 6: Deactivate address data
+    $addressData = AddressDetail::where('emp_personal_details_id', $employeeId)->where('is_active', 1)->first();
+    if ($addressData) {
+        $addressData->update(['is_active' => 0]);
+
+        Tracker::create([
+            'action' => $action,
+            'model' => 'AddressDetail',
+            'record_id' => $addressData->address_id,
+            'user_id' => $user_id,
+            'details' => json_encode([
+                'message' => 'Employee address data deactivated',
+                'employee_id' => $employeeId,
+                'deactivated_by' => $user_id,
+                'timestamp' => now()->toString(),
+            ]),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+
+    return redirect()->route('view-employee.index')->with('success', 'Employee and related data deactivated successfully.');
+}
+    
+ 
 
 
 }
