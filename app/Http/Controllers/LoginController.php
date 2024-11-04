@@ -47,6 +47,8 @@ class LoginController extends Controller
             // Password matches, log in the user
             Auth::login($user);
 
+            session(['user_details' => $user]);
+
             // Redirect to dashboard or desired page
             return redirect()->intended('dashboard'); // Change 'dashboard' to the route you want
         } else {
