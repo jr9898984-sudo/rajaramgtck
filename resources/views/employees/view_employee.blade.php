@@ -57,9 +57,9 @@
                                                 <td>{{ $emp_per_details->emp_per_id }}</td>
                                                 <td>{{ $emp_per_details->title }} . {{ $emp_per_details->first_name }} {{ $emp_per_details->middle_name }} {{ $emp_per_details->last_name }}</td>
                                                 <td>{{ $emp_per_details->mobile_number }}</td> 
-                                                <td>{{ $emp_per_details->personal_email }}</td> 
-                                                <td>{{ $emp_per_details->date_of_birth ? \Carbon\Carbon::parse($emp_per_details->date_of_birth)->format('d-m-Y') : '' }}</td>
-                                                <td>{{ $emp_per_details->company_id }}</td>
+                                                <td>{{ $emp_per_details->personal_email }}</td>
+                                                <td>{{ $emp_per_details->date_of_birth ? \Carbon\Carbon::parse($emp_per_details->date_of_birth)->format('d M, Y') : '' }}</td> <!-- Updated Date Format -->
+                                                <td>{{ $emp_per_details->company_name }}</td>
                                                 <!-- Assuming relationship exists -->
                                                 <td>
                                                 <div class="d-flex justify-content-around">

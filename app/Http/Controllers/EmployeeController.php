@@ -744,9 +744,43 @@ return view('admin-main-view')->with($data);
 // return view('admin-main-view')->with($data);
 // }
 
+
+
+// public function view()
+// {
+  
+//     $emp_personal_details = EmployeePersonalDetail::select(
+//         'employee_personal_details.emp_per_id',
+//         'employee_personal_details.title',
+//         'employee_personal_details.first_name',
+//         'employee_personal_details.middle_name',
+//         'employee_personal_details.last_name',
+//         'emp_contact_info.mobile_number',
+//         'emp_contact_info.personal_email',
+//         'emp_job_detail.company_id', // Ensure this column exists in emp_job_detail
+//         'employee_personal_details.date_of_birth'
+//     )
+//     ->leftJoin('emp_contact_info', 'employee_personal_details.emp_per_id', '=', 'emp_contact_info.emp_personal_details_id')
+//     ->leftJoin('emp_job_detail', 'employee_personal_details.emp_per_id', '=', 'emp_job_detail.employee_id') // Join with emp_job_detail
+//     ->where('employee_personal_details.is_active', 1)
+    
+    
+//     ->get();
+//     $userDetails = session('user_details');
+
+//     $data = [
+//         'page' => 'employees.view_employee',
+//         'emp_personal_details' => $emp_personal_details,
+//         'userDetails' => $userDetails,
+
+//     ];
+
+//     return view('admin-main-view')->with($data);
+// }
+
+
 public function view()
 {
-  
     $emp_personal_details = EmployeePersonalDetail::select(
         'employee_personal_details.emp_per_id',
         'employee_personal_details.title',
@@ -755,22 +789,21 @@ public function view()
         'employee_personal_details.last_name',
         'emp_contact_info.mobile_number',
         'emp_contact_info.personal_email',
-        'emp_job_detail.company_id', // Ensure this column exists in emp_job_detail
+        'company.company_name', // Select the company_name from company_entity
         'employee_personal_details.date_of_birth'
     )
     ->leftJoin('emp_contact_info', 'employee_personal_details.emp_per_id', '=', 'emp_contact_info.emp_personal_details_id')
     ->leftJoin('emp_job_detail', 'employee_personal_details.emp_per_id', '=', 'emp_job_detail.employee_id') // Join with emp_job_detail
+    ->leftJoin('company', 'emp_job_detail.company_id', '=', 'company.company_id') // Join with company_entity to get the company name
     ->where('employee_personal_details.is_active', 1)
-    
-    
     ->get();
+
     $userDetails = session('user_details');
 
     $data = [
         'page' => 'employees.view_employee',
         'emp_personal_details' => $emp_personal_details,
         'userDetails' => $userDetails,
-
     ];
 
     return view('admin-main-view')->with($data);
@@ -910,7 +943,7 @@ public function destroy(Request $request, string $employeeId)
         ]);
     }
 
-    return redirect()->route('view-employee.index')->with('success', 'Employee and related data deactivated successfully.');
+    return redirect()->route('view-employee')->with('success', 'Employee and related data deactivated successfully.');
 }
     
  
