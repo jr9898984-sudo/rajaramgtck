@@ -20,9 +20,9 @@ class Entity_controller extends Controller
         $data['page'] = "entity.entity_list";
         $data['companies'] = CompanyModel::all()->where('status', 1)->where('is_active',1);
         if (isset($_GET['company_id']))
-            $data['entity'] = CompanyEntity::select(['company_entity.*', 'company.prefix'])->withCount('branches')->join('company', 'company.company_id', '=', 'company_entity.company_id')->where('company_entity.company_id', $_GET['company_id'])->where('is_active',1)->get();
+            $data['entity'] = CompanyEntity::select(['company_entity.*', 'company.prefix'])->withCount('branches')->join('company', 'company.company_id', '=', 'company_entity.company_id')->where('company_entity.company_id', $_GET['company_id'])->where('company_entity.is_active',1)->get();
         else
-            $data['entity'] = CompanyEntity::select(['company_entity.*', 'company.prefix'])->withCount('branches')->join('company', 'company.company_id', '=', 'company_entity.company_id')->where('is_active',1)->get();
+            $data['entity'] = CompanyEntity::select(['company_entity.*', 'company.prefix'])->withCount('branches')->join('company', 'company.company_id', '=', 'company_entity.company_id')->where('company_entity.is_active',1)->get();
         return view('admin-main-view')->with($data);
     }
 
@@ -37,14 +37,14 @@ class Entity_controller extends Controller
         $data['states'] = State::select('id as state_id', 'state_name')->get();
         return view('admin-main-view')->with($data);
     }
-  
+
     // public function show(string $id)
     // {
     //     $data['page'] = "entity.add_entity";
     //     $data['edit'] = 1;
     //     $data['states'] = State::select('id as state_id', 'state_name')->get();
     //     $data['cities'] = City::select('id as city_id', 'city_name')->get();
-       
+
 
     //     $data['companies'] = CompanyModel::where('status', 1)->get();
     //     $data['companies_types'] = CompanyType::all()->where ('is_active',1);
@@ -115,7 +115,7 @@ public function show(string $id)
             'tan' => 'required|nullable|regex:/^[A-Z]{4}[0-9]{5}[A-Z]{1}$/',
             'incorporation_date' => 'required|date',
             'commencement_date' => 'required|date',
-          
+
              'entity_type_id' => 'required|integer',
 
 
@@ -135,7 +135,7 @@ public function show(string $id)
         $entity->entity_reg_office_address = $request->entity_reg_office_address;
         $entity->entity_state_id = $request->entity_state_id;
         $entity->entity_city_id = $request->entity_city_id;
-       
+
         $entity->gst_number = $request->gst_number;
         $entity->pf_code_number = $request->pf_code_number;
         $entity->pan = $request->pan;
@@ -145,7 +145,7 @@ public function show(string $id)
         $entity->incorporation_date = $request->incorporation_date;
         $entity->commencement_date = $request->commencement_date;
         $entity->entity_type_id = $request->entity_type_id;
-       
+
         $entity->director_name = $request->director_name;
         $entity->save();
 
@@ -160,7 +160,7 @@ public function show(string $id)
                 'added_by' => $user_id,
                 'timestamp' => now()->toString(),
             ];
-    
+
             // Log the action in the Tracker model for company creation
             Tracker::create([
                 'action' => $action,        // Set the action
@@ -181,7 +181,7 @@ public function show(string $id)
         return redirect('/company-entity')->with('message', 'Company Entity successfully created');
     }
 
-    
+
     public function getCompanyEntities($company_id)
     {
         $entities = CompanyEntity::where('company_id', $company_id)->get();
@@ -215,17 +215,17 @@ public function show(string $id)
         $data['companies'] = CompanyModel::all()->where('status', 1);
         return view('admin-main-view')->with($data);
     }
-    
+
     public function showCompanyEntity($id)
     {
         $data['userDetails'] = session('user_details');
         // Set the view page
         $data['page'] = "entity.view_entities";
-    
+
         // Retrieve the company entity data with correct table and column names
         $data['companyData'] = CompanyEntity::select(
-                'company_entity.*', 
-                'states.state_name', 
+                'company_entity.*',
+                'states.state_name',
                 'cityes.city_name',  // Make sure 'cityes' is the correct table name
                 'company_types.company_type_name',  // Adjust according to your table structure
                 'company.company_name'
@@ -236,35 +236,35 @@ public function show(string $id)
             ->leftJoin('company', 'company_entity.company_id', '=', 'company.company_id')
             ->where('company_entity.company_entity_id', $id)  // Ensure the primary key is correct
             ->first();
-    
+
         // Check if the entity was found
         if (!$data['companyData']) {
             return redirect()->back()->withErrors(['Entity not found.']);
         }
-    
+
         // Retrieve other data for dropdowns (states, cities, companies, company types)
         $data['states'] = State::select('id as state_id', 'state_name')->get();
         $data['cities'] = City::select('id as city_id', 'city_name')->get();  // Ensure this is the correct model
         $data['companies'] = CompanyModel::where('status', 1)->get();
         $data['companies_types'] = CompanyType::where('is_active', 1)->get(); // Make sure this is correct
-    
+
         // Render the view with the retrieved data
         return view('admin-main-view')->with($data);
     }
     public function destroy(Request $request, string $id)
-    {   
+    {
         // Attempt to find the company by its ID and check if it is active
         $companyEntity = CompanyEntity::where('company_entity_id', $id)->where('is_active', 1)->first();
-    
+
         if ($companyEntity) {
             // Update the is_active status to 0 to deactivate the company
             $companyEntity->update(['is_active' => 0]);
-    
+
             // Get necessary details for logging
             $user_id = $request->user()->id; // Get the user ID from the authenticated user
             $action = 'DELETED'; // Define the action
             $module = 'CompanyEntity'; // Define the module
-    
+
             // Prepare details for logging
             $details = [
                 'message' => 'Company Entity deactivated', // Change to deactivated for clarity
@@ -273,7 +273,7 @@ public function show(string $id)
                 'deactivated_by' => $user_id, // Record who deactivated the company
                 'timestamp' => now()->toString(),
             ];
-    
+
             // Log the action in the Tracker model
             Tracker::create([
                 'action' => $action,        // Set the action
@@ -284,10 +284,10 @@ public function show(string $id)
                 'created_at' => now(),      // Timestamp for when the action was logged
                 'updated_at' => now(),      // Timestamp for when the action was logged
             ]);
-    
+
             return redirect()->route('company-entity.index')->with('success', 'Company Entity deactivated successfully.');
         }
-    
+
         // Redirect with an error message if the company is not found or already inactive
         return redirect()->route('company-entity.index')->with('error', 'Company Entuty not found or already deactivated.');
     }
