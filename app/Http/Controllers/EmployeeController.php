@@ -20,7 +20,6 @@ use App\Models\EmpJobDetail;
 use Illuminate\Support\Facades\Storage;
 use App\Models\State;
 use App\Models\City;
-use App\Models\ContactDetail;
 use App\Models\Tracker;
 
 use App\Models\Zone;
@@ -383,8 +382,6 @@ class EmployeeController extends Controller
         return view('employee.details', compact('personalDetails'));
     }
 
-
-
     public function storeContactInfo(Request $request, $con_id = null)
     {
         // Validate incoming request data
@@ -396,100 +393,75 @@ class EmployeeController extends Controller
             'work_phone_number' => 'nullable|string|min:10|max:10',
             'emp_personal_details_id' => 'required|integer',
         ]);
-         // Get the user ID from the request
-         $user_id = $request->user()->id; 
-         $module = 'EmployeeContactDetail'; // Define the module
-         $action = $con_id ? 'UPDATED' : 'ADDED'; // Determine the action
-     
-         try {
-             if ($con_id) {
-                 // Update existing record
-                 $contact = ContactDetail::findOrFail($con_id);
-                 $oldData = $contact->getAttributes(); // Get old data for tracking
-                 $contact->update($validatedData); // Update the employee record
-     
-                 // Prepare details for tracking
-                 $details = [
-                     'message' => 'Employee Contact detail updated',
-                     'employee_id' => $contact->contact_id,
-                     'updated_by' => $user_id,
-                     'old_data' => $oldData,
-                     'new_data' => $validatedData,
-                     'timestamp' => now()->toString(),
-                 ];
-     
-                 // Log the update action in the Tracker model
-                 Tracker::create([
-                     'action' => $action,
-                     'model' => $module,
-                     'record_id' => $contact->contact_id,
-                     'user_id' => $user_id,
-                     'details' => json_encode($details),
-                     'created_at' => now(),
-                     'updated_at' => now(),
-                 ]);
-     
-                 // Redirect to employee details page after update
-                 return redirect()->route('employee-all-details', ['employee_id' => $contact->con_id])
-                                  ->with('success', 'Personal information updated successfully!');
-             } else {
-                 // Create a new record
-                 $contact = ContactDetail::create($validatedData);
-     
-                 // Prepare details for tracking
-                 $details = [
-                     'message' => 'Employee contact detail created',
-                     'employee_id' => $contact->contact_id,
-                     'created_by' => $user_id,
-                     'new_data' => $validatedData,
-                     'timestamp' => now()->toString(),
-                 ];
-     
-                 // Log the create action in the Tracker model
-                 Tracker::create([
-                     'action' => $action,
-                     'model' => $module,
-                     'record_id' => $contact->contact_id,
-                     'user_id' => $user_id,
-                     'details' => json_encode($details),
-                     'created_at' => now(),
-                     'updated_at' => now(),
-                 ]);
-     
-                 // Redirect to employee details page after creation
-                 return redirect()->route('employee-all-details', ['employee_id' => $contact->contact_id])
-                                  ->with('success', 'Personal information added successfully!');
-             }
-         } catch (\Exception $e) {
-             // Handle any exception that occurs
-             return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
-         }
-
+    
+        $user_id = $request->user()->id; // Get the user ID from the request
+        $module = 'EmpContactInfo'; // Define the module
+        $action = $con_id ? 'UPDATED' : 'ADDED'; // Determine the action
+    
         try {
             if ($con_id) {
                 // Update existing contact info
-                $employee_data = EmpContactInfo::findOrFail($con_id);
-                $employee_data->update($validatedData);
-
-                return redirect()->route('employee-all-details', ['employee_id' => $employee_data->emp_personal_details_id])
-                                ->with('success', 'Contact information updated successfully!');
+                $contact_data = EmpContactInfo::findOrFail($con_id);
+                $oldData = $contact_data->getAttributes(); // Get old data for tracking
+                $contact_data->update($validatedData);
+    
+                // Prepare details for tracking
+                $details = [
+                    'message' => 'Contact info updated',
+                    'contact_id' => $contact_data->con_id,
+                    'updated_by' => $user_id,
+                    'old_data' => $oldData,
+                    'new_data' => $validatedData,
+                    'timestamp' => now()->toString(),
+                ];
+    
+                // Log the update action in the Tracker model
+                Tracker::create([
+                    'action' => $action,
+                    'model' => $module,
+                    'record_id' => $contact_data->con_id,
+                    'user_id' => $user_id,
+                    'details' => json_encode($details),
+                    // 'created_at' => now(), // Optional if using timestamps
+                    // 'updated_at' => now(), // Optional if using timestamps
+                ]);
+    
+                return redirect()->route('employee-all-details', ['employee_id' => $contact_data->emp_personal_details_id])
+                                 ->with('success', 'Contact information updated successfully!');
             } else {
                 // Create a new contact info
-                $employee_data = EmpContactInfo::create($validatedData);
-
-                return redirect()->route('employee-all-details', ['employee_id' => $employee_data->emp_personal_details_id])
-                                ->with('success', 'Contact information added successfully!');
+                $contact_data = EmpContactInfo::create($validatedData);
+    
+                // Prepare details for tracking
+                $details = [
+                    'message' => 'Contact info created',
+                    'contact_id' => $contact_data->con_id,
+                    'created_by' => $user_id,
+                    'new_data' => $validatedData,
+                    'timestamp' => now()->toString(),
+                ];
+                // Log the create action in the Tracker model
+                Tracker::create([
+                    'action' => $action,
+                    'model' => $module,
+                    'record_id' => $contact_data->con_id,
+                    'user_id' => $user_id,
+                    'details' => json_encode($details),
+                    // 'created_at' => now(), // Optional if using timestamps
+                    // 'updated_at' => now(), // Optional if using timestamps
+                ]);  
+                return redirect()->route('employee-all-details', ['employee_id' => $contact_data->emp_personal_details_id])
+                                 ->with('success', 'Contact information added successfully!');
             }
         } catch (QueryException $e) {
             if ($e->errorInfo[1] == 1062) { // Check for duplicate entry error code
                 return redirect()->back()->withErrors(['official_email' => 'This email is already associated with another contact.']);
-            }
-
+            } 
             // Handle other potential errors
             return redirect()->back()->withErrors(['error' => 'An unexpected error occurred.']);
         }
     }
-
+    
 
 
     // public function storeAddress(Request $request, $addr_id = null)
@@ -881,62 +853,102 @@ class EmployeeController extends Controller
 
 
     public function storeBankInfo(Request $request, $bank_id = null)
-    {
-        // Validate incoming request data
-        $validatedData = $request->validate([
-            'bank_name' => 'required|string|max:100',
-            'account_holder_name' => 'required|string|max:100',
-            'bank_account_number' => 'required|string|max:18|min:9|unique:bank_detail,bank_account_number' . ($bank_id ? ',' . $bank_id . ',bank_id' : ''),
-            'ifsc_code' => 'required|string|max:11|regex:/^[A-Z]{4}0[A-Z0-9]{6}$/',
-            'bank_file' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
-            'emp_personal_details_id' => 'required|integer',
-        ]);
-        $validatedData['bank_file_path'] = null;
+{
+    // Validate incoming request data
+    $validatedData = $request->validate([
+        'bank_name' => 'required|string|max:100',
+        'account_holder_name' => 'required|string|max:100',
+        'bank_account_number' => 'required|string|max:18|min:9|unique:bank_detail,bank_account_number' . ($bank_id ? ',' . $bank_id . ',bank_id' : ''),
+        'ifsc_code' => 'required|string|max:11|regex:/^[A-Z]{4}0[A-Z0-9]{6}$/',
+        'bank_file' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
+        'emp_personal_details_id' => 'required|integer',
+    ]);
+    
+    $validatedData['bank_file_path'] = null;
 
-try {
-    $fileExtension = null; //
-    if ($request->hasFile('bank_file')) {
-        // Generate a custom filename using the Aadhaar card number
-        $fileExtension = $request->file('bank_file')->getClientOriginalExtension();
+    try {
+        $fileExtension = null;
+        if ($request->hasFile('bank_file')) {
+            // Generate a custom filename using the account number
+            $accountNumber = $validatedData['bank_account_number'] ?: 'default';
+            $bankFileName = 'bank_' . $accountNumber . '.' . $request->file('bank_file')->getClientOriginalExtension();
+            $bankFilePath = $request->file('bank_file')->storeAs('BankInfo', $bankFileName);
+            $validatedData['bank_file_path'] = $bankFilePath;
 
+            $bankOriginalName = $request->file('bank_file')->getClientOriginalName();
+            $validatedData['bank_doc_image_path'] = $bankOriginalName;
+        }
 
-        $accountNumber = $validatedData['bank_account_number'] ?: 'default';
-        $bankFileName = 'bank_' . $accountNumber . '.' . $request->file('bank_file')->getClientOriginalExtension();
-        $bankFilePath = $request->file('bank_file')->storeAs('BankInfo', $bankFileName);
-        $validatedData['bank_file_path'] = $bankFilePath;
+        $user_id = $request->user()->id; // Get the user ID from the request
+        $module = 'BankDetail'; // Define the module
+        $action = $bank_id ? 'UPDATED' : 'ADDED'; // Determine the action
 
+        if ($bank_id) {
+            // Update existing bank info
+            $bankDetail = BankDetail::findOrFail($bank_id);
+            $oldData = $bankDetail->getAttributes(); // Get old data for tracking
+            $bankDetail->update($validatedData);
 
+            // Prepare details for tracking
+            $details = [
+                'message' => 'Bank info updated',
+                'bank_id' => $bankDetail->bank_id,
+                'updated_by' => $user_id,
+                'old_data' => $oldData,
+                'new_data' => $validatedData,
+                'timestamp' => now()->toString(),
+            ];
 
-        $bankOriginalName = $request->file('bank_file')->getClientOriginalName();
-        $validatedData['bank_doc_image_path'] = $bankOriginalName;
+            // Log the update action in the Tracker model
+            Tracker::create([
+                'action' => $action,
+                'model' => $module,
+                'record_id' => $bankDetail->bank_id,
+                'user_id' => $user_id,
+                'details' => json_encode($details),
+                // 'created_at' => now(), // Optional if using timestamps
+                // 'updated_at' => now(), // Optional if using timestamps
+            ]);
+
+            return redirect()->route('employee-all-details', ['employee_id' => $bankDetail->emp_personal_details_id])
+                             ->with('success', 'Bank information updated successfully!');
+        } else {
+            // Create new bank info
+            $bankDetail = BankDetail::create($validatedData);
+
+            // Prepare details for tracking
+            $details = [
+                'message' => 'Bank info created',
+                'bank_id' => $bankDetail->bank_id,
+                'created_by' => $user_id,
+                'new_data' => $validatedData,
+                'timestamp' => now()->toString(),
+            ];
+
+            // Log the create action in the Tracker model
+            Tracker::create([
+                'action' => $action,
+                'model' => $module,
+                'record_id' => $bankDetail->bank_id,
+                'user_id' => $user_id,
+                'details' => json_encode($details),
+                // 'created_at' => now(), // Optional if using timestamps
+                // 'updated_at' => now(), // Optional if using timestamps
+            ]);
+
+            return redirect()->route('employee-all-details', ['employee_id' => $bankDetail->emp_personal_details_id])
+                             ->with('success', 'Bank information added successfully!');
+        }
+    } catch (QueryException $e) {
+        if ($e->errorInfo[1] == 1062) {
+            return redirect()->back()->withErrors(['bank_account_number' => 'This bank account number is already associated with another entry.']);
+        }
+        return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
+    } catch (\Exception $e) {
+        return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
     }
-    if ($bank_id) {
-        // Update existing bank info
-        $bankDetail = BankDetail::findOrFail($bank_id);
-        $bankDetail->update($validatedData);
-
-        return redirect()->route('employee-all-details', ['employee_id' => $bankDetail->emp_personal_details_id])
-                            ->with('success', 'Bank information updated successfully!');
-    } else {
-        // Create new bank info
-        $bankDetail = BankDetail::create($validatedData);
-
-        return redirect()->route('employee-all-details', ['employee_id' => $bankDetail->emp_personal_details_id])
-                            ->with('success', 'Bank information added successfully!');
-    }
-} catch (QueryException $e) {
-    if ($e->errorInfo[1] == 1062) {
-        return redirect()->back()->withErrors(['bank_file' => 'An entry with this bank file already exists.']);
-    }
-    return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
-} catch (\Exception $e) {
-    return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
 }
 
-    // Handle other potential errors
-    // return redirect()->back()->withErrors(['error' => 'An unexpected error occurred.']);
-
-}
 
 
 public function show(string $id)
@@ -960,43 +972,9 @@ return view('admin-main-view')->with($data);
 // return view('admin-main-view')->with($data);
 // }
 
-
-
-// public function view()
-// {
-  
-//     $emp_personal_details = EmployeePersonalDetail::select(
-//         'employee_personal_details.emp_per_id',
-//         'employee_personal_details.title',
-//         'employee_personal_details.first_name',
-//         'employee_personal_details.middle_name',
-//         'employee_personal_details.last_name',
-//         'emp_contact_info.mobile_number',
-//         'emp_contact_info.personal_email',
-//         'emp_job_detail.company_id', // Ensure this column exists in emp_job_detail
-//         'employee_personal_details.date_of_birth'
-//     )
-//     ->leftJoin('emp_contact_info', 'employee_personal_details.emp_per_id', '=', 'emp_contact_info.emp_personal_details_id')
-//     ->leftJoin('emp_job_detail', 'employee_personal_details.emp_per_id', '=', 'emp_job_detail.employee_id') // Join with emp_job_detail
-//     ->where('employee_personal_details.is_active', 1)
-    
-    
-//     ->get();
-//     $userDetails = session('user_details');
-
-//     $data = [
-//         'page' => 'employees.view_employee',
-//         'emp_personal_details' => $emp_personal_details,
-//         'userDetails' => $userDetails,
-
-//     ];
-
-//     return view('admin-main-view')->with($data);
-// }
-
-
 public function view()
 {
+  
     $emp_personal_details = EmployeePersonalDetail::select(
         'employee_personal_details.emp_per_id',
         'employee_personal_details.title',
@@ -1005,21 +983,22 @@ public function view()
         'employee_personal_details.last_name',
         'emp_contact_info.mobile_number',
         'emp_contact_info.personal_email',
-        'company.company_name', // Select the company_name from company_entity
+        'emp_job_detail.company_id', // Ensure this column exists in emp_job_detail
         'employee_personal_details.date_of_birth'
     )
     ->leftJoin('emp_contact_info', 'employee_personal_details.emp_per_id', '=', 'emp_contact_info.emp_personal_details_id')
     ->leftJoin('emp_job_detail', 'employee_personal_details.emp_per_id', '=', 'emp_job_detail.employee_id') // Join with emp_job_detail
-    ->leftJoin('company', 'emp_job_detail.company_id', '=', 'company.company_id') // Join with company_entity to get the company name
     ->where('employee_personal_details.is_active', 1)
+    
+    
     ->get();
-
     $userDetails = session('user_details');
 
     $data = [
         'page' => 'employees.view_employee',
         'emp_personal_details' => $emp_personal_details,
         'userDetails' => $userDetails,
+
     ];
 
     return view('admin-main-view')->with($data);
