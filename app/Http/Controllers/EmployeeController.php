@@ -20,6 +20,7 @@ use App\Models\EmpJobDetail;
 use Illuminate\Support\Facades\Storage;
 use App\Models\State;
 use App\Models\City;
+use App\Models\ContactDetail;
 use App\Models\Tracker;
 
 use App\Models\Zone;
@@ -395,6 +396,74 @@ class EmployeeController extends Controller
             'work_phone_number' => 'nullable|string|min:10|max:10',
             'emp_personal_details_id' => 'required|integer',
         ]);
+         // Get the user ID from the request
+         $user_id = $request->user()->id; 
+         $module = 'EmployeeContactDetail'; // Define the module
+         $action = $con_id ? 'UPDATED' : 'ADDED'; // Determine the action
+     
+         try {
+             if ($con_id) {
+                 // Update existing record
+                 $contact = ContactDetail::findOrFail($con_id);
+                 $oldData = $contact->getAttributes(); // Get old data for tracking
+                 $contact->update($validatedData); // Update the employee record
+     
+                 // Prepare details for tracking
+                 $details = [
+                     'message' => 'Employee Contact detail updated',
+                     'employee_id' => $contact->contact_id,
+                     'updated_by' => $user_id,
+                     'old_data' => $oldData,
+                     'new_data' => $validatedData,
+                     'timestamp' => now()->toString(),
+                 ];
+     
+                 // Log the update action in the Tracker model
+                 Tracker::create([
+                     'action' => $action,
+                     'model' => $module,
+                     'record_id' => $contact->contact_id,
+                     'user_id' => $user_id,
+                     'details' => json_encode($details),
+                     'created_at' => now(),
+                     'updated_at' => now(),
+                 ]);
+     
+                 // Redirect to employee details page after update
+                 return redirect()->route('employee-all-details', ['employee_id' => $contact->con_id])
+                                  ->with('success', 'Personal information updated successfully!');
+             } else {
+                 // Create a new record
+                 $contact = ContactDetail::create($validatedData);
+     
+                 // Prepare details for tracking
+                 $details = [
+                     'message' => 'Employee contact detail created',
+                     'employee_id' => $contact->contact_id,
+                     'created_by' => $user_id,
+                     'new_data' => $validatedData,
+                     'timestamp' => now()->toString(),
+                 ];
+     
+                 // Log the create action in the Tracker model
+                 Tracker::create([
+                     'action' => $action,
+                     'model' => $module,
+                     'record_id' => $contact->contact_id,
+                     'user_id' => $user_id,
+                     'details' => json_encode($details),
+                     'created_at' => now(),
+                     'updated_at' => now(),
+                 ]);
+     
+                 // Redirect to employee details page after creation
+                 return redirect()->route('employee-all-details', ['employee_id' => $contact->contact_id])
+                                  ->with('success', 'Personal information added successfully!');
+             }
+         } catch (\Exception $e) {
+             // Handle any exception that occurs
+             return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
+         }
 
         try {
             if ($con_id) {
