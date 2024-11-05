@@ -72,16 +72,25 @@
                                                         </a>
 
                                                         </td>
-
-
                                                         <td>
                                                             <div class="d-flex justify-content-around">
+                                                                <a class="btn btn-primary btn-sm" href="{{'/companies/'.$company['company_id'].''}}" aria-label="Edit Company">
+                                                                    <i class="ri-pencil-line"></i>Edit Company
+                                                                </a>
+                                                                <form action="{{ route('companies.destroy', $company->company_id) }}" method="POST" style="display:inline-block;">
+                                                                        @csrf
+                                                                        @method('DELETE')
+                                                                        <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0' }}">
 
-                                                                <a class="btn btn-primary btn-sm"
-                                                                    href="{{'/companies/'.$company['company_id'].''}}"><i
-                                                                        class="ri-pencil-line"></i>Edit Company</a>
+                                                                        <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to delete this company?')" aria-label="Delete Company">Delete</button>
+                                                                    </form>
+
                                                             </div>
                                                         </td>
+
+
+
+                                                        
                                                     </tr>
                                                 @endforeach
 

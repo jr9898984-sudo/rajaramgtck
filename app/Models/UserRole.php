@@ -13,5 +13,6 @@ class UserRole extends Model
     protected $primaryKey = 'user_role_id';
     protected $fillable = [
         'user_role_name',
+        'is_active',
     ];
 }

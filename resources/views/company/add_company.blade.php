@@ -9,7 +9,7 @@
                     @endforeach
                 </ul>
             </div>
-        @endif
+        @endif 
             <div class="row">
                 <div class="col-sm-12">
                     <div class="card">
@@ -27,28 +27,42 @@
                                             <div class="row">
                                             <div class="col-md-3"></div>
                                             <div class="col-md-6">
-                                            <input type="hidden" class="form-control" id="company_id" name="company_id"
+                                            <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id:'0' }}">
+
+                                            <input type="hidden"  id="company_id" name="company_id"
                                             placeholder="Company Name" value="{{ isset($companyData)?$companyData->company_id:'0'}}">
                                                 <div class="form-group col-md-12 position-relative">
                                                     <label for="entity_name">Company Name:</label>
                                                     <input type="text" class="form-control @error('company') is-invalid @enderror"  id="company" name="company"
                                                         placeholder="Company Name" value="{{ isset($companyData)?$companyData->company_name:old('company')}}">
+                                                        @error('company_id')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
                                                 </div>
                                                 <div class="form-group col-md-12 position-relative">
                                                     <label for="entity_name">Company registered Address:</label>
                                                     <input type="text" class="form-control @error('company_address') is-invalid @enderror"  id="company_address"
                                                         name="company_address" placeholder="Company Address"value="{{ isset($companyData)?$companyData->company_address:old('company_address')}}">
+                                                        @error('company_address')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
                                                 </div>
                                                 <div class="form-group col-md-12 position-relative">
-                                                    <label for="entity_name">Company registered Date:</label>
+                                                    <label for="company_registered_date">Company registered Date:</label>
                                                     <input type="date" class="form-control"  id="company_registered_date"
                                                         name="company_registered_date" placeholder="01-01-1990"value="{{ isset($companyData)?$companyData->company_registered_date:old('company_registered_date')}}">
+                                                        @error('company_registered_date')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
                                                 </div>
                                                 <div class="form-group col-md-12 position-relative">
                                                         <label for="companyshortform">Company Short Form:</label>
                                                         <input type="text" {{isset($companyData)?"readonly":""}} min="4" max="4"  class="form-control @error('prefix') is-invalid @enderror" id="prefix"
                                                                 name="prefix" placeholder="XYZ"
                                                                 value="{{ isset($companyData) ? strtoupper($companyData->prefix) : strtoupper(old('prefix')) }}">
+                                                                @error('companyshortform')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
 
 
                                                     </div>

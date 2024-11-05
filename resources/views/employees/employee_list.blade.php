@@ -30,7 +30,7 @@
                                 </div>
                                 <div class="col-sm-6 col-md-6">
                                     <div class="user-list-files d-flex">
-                                        <a class="bg-primary" href="{{'/companies/create'}}">
+                                        <a class="bg-primary" href="{{'/personal-detail'}}">
                                             Add new employee
                                         </a>
 

@@ -77,9 +77,11 @@ Route::middleware([LoginAuth::class])->group(function () {
 
 
 
-    Route::post('/check-data', [companyController::class, 'check'])->name('check.data');
+    // Route::post('/check-data', [companyController::class, 'check'])->name('check.data');
 
+    // Route::delete('/companies/{company_id}', [CompanyController::class, 'destroy'])->name('companyController.destroy');
 
+    // Route::get('/companies', [CompanyController::class, 'index'])->name('companies.index');
 
 
 

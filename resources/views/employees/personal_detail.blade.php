@@ -31,7 +31,7 @@
                                     <div class="form-group col-md-4">
                                         <label for="title">Title:</label>
                                         @php
-                                            $titles = ['Mr', 'Ms', 'Mrs', 'Dr', 'Prof']; // Hardcoded array of titles
+                                            $titles = ['Mr.', 'Ms.', 'Mrs.', 'Dr.', 'Prof.']; // Hardcoded array of titles
                                         @endphp
                                         <select class="form-control @error('title') is-invalid @enderror" id="title" name="title">
                                             <option value="">Select Title</option>

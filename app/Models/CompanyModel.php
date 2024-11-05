@@ -11,7 +11,8 @@ class CompanyModel extends Model
     protected $table = 'company';
 
     protected $fillable = [
-        'company_name','company_address','company_registered_date','prefix'
+        'company_name','company_address','company_registered_date','prefix', 'is_active' 
+
     ];
 
     protected $primaryKey ="company_id";
@@ -22,7 +23,8 @@ class CompanyModel extends Model
         $company= CompanyModel::create([
             'company_name' =>  $request->name, # declared as fillable on Product model
             'created_at' => now(),
-            'updated_at'=>now()
+            'updated_at'=>now(),
+            
         ]);
     }
     public function entities()

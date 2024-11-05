@@ -24,7 +24,8 @@ class BranchEntity extends Model
         'branch_city_id',
         'commencement_date',
         'branch_category_id',
-        'location_code'
+        'location_code',
+        'is_active',
     ];
 
     public $timestamps = true; // This will use created_at and updated_at fields

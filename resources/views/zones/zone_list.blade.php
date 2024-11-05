@@ -60,6 +60,8 @@
                                                         <form action="{{ route('zones.destroy', $zone->id) }}" method="POST" style="display:inline-block;">
                                                             @csrf
                                                             @method('DELETE')
+                                                            <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0' }}">
+
                                                             <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure?')">Delete</button>
                                                         </form>
                                                     </div>

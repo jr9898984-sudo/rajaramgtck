@@ -21,6 +21,8 @@ class AuthController extends Controller
     
         if ($user && $user->password === $request->password) {
             // Password matches, login success
+
+
             return redirect('/dashboard')->with('success', 'Successfully Logged In.');
         } else {
             // Either user not found or password is incorrect
