@@ -210,6 +210,7 @@
                                 <!-- Submit Button -->
                                 <button class="btn btn-secondary"
                                     type="submit">{{isset($edit) ? "Update" : "Save"}}</button>
+                                    <button type="button" onclick="window.history.back();" class="btn btn-danger">Cancel</button>
                             </form>
                         </div>
                     </div>

@@ -122,7 +122,11 @@
                 </div>
                 </div>
 
-<!-- Submit Button -->
+<!-- Submit Button --> <div class="form-group text-center">
+                                    
+<button type="button" class="btn btn-danger mt-2 mx-4" onclick="window.location='{{ url('/branch') }}'">Back</button>
+                                </div>
+                              
 
 </form>
 </div>
