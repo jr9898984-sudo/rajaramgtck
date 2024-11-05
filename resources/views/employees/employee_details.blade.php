@@ -39,16 +39,18 @@
                                     <div class="col-md-16 col-sm-12"> <!-- Personal Details Card -->
                                         <div class="card">
                                             <div class="card-header blur-shadow p-2 shadow-showcase d-flex justify-content-between align-items-center">
-                                                <h4 class="card-title">Personal Details</h4>
+                                      
+                                            <strong >   <h2 >Personal Details</h2></strong>
+
                                                 @if(isset($personal_data) && !empty($personal_data))
-                                                <a href="#" class="card-link"
+                                                <a href="#" class="card-link bg-primary-light pl-3 pr-3 pt-2 pb-2 rounded d-inline-block"
                                                 data-toggle="modal"
                                                 data-target="#editPersonalDetailsModal"
                                                 onclick="setPersonalData({{ json_encode($personal_data) }})">
                                                     Edit
                                                 </a>
                                                 @else
-                                                <a href="#" class="card-link"
+                                                <a href="#"  class="card-link bg-primary-light pl-3 pr-3 pt-2 pb-2 rounded d-inline-block"
                                                 data-toggle="modal"
                                                 data-target="#editPersonalDetailsModal"
                                                 onclick="setPersonalData({})"> <!-- Empty object for adding -->
@@ -57,7 +59,7 @@
                                                 @endif
                                             </div>
 
-                                            <div class="card-body">
+                                            <div class="card-body ">
                                                 <div class="row mt-2">
                                                     <div class="col-sm-6">
                                                         <blockquote class="blockquote">
@@ -157,16 +159,18 @@
                                             <div class="col-md-6 col-sm-12"> <!-- Contact Details Card -->
                                                 <div class="card">
                                                     <div class="card-header blur-shadow p-2 shadow-showcase d-flex justify-content-between align-items-center">
-                                                        <h4 class="card-title">Contact Details</h4>
+                                                     
+                                                    <strong >   <h2 >Contact Details</h2></strong>
+
                                                         @if(isset($contact_data) && !empty($contact_data))
-                                                        <a href="#" class="card-link"
+                                                        <a href="#"  class="card-link bg-primary-light pl-3 pr-3 pt-2 pb-2 rounded d-inline-block"
                                                             data-toggle="modal"
                                                             data-target="#editContactModal"
                                                             onclick="setContactData({{ json_encode($contact_data) }})">
                                                             Edit
                                                         </a>
                                                         @else
-                                                            <a href="#" class="card-link"
+                                                            <a href="#"  class="card-link bg-primary-light pl-3 pr-3 pt-2 pb-2 rounded d-inline-block"
                                                             data-toggle="modal"
                                                             data-target="#editContactModal"
                                                             onclick="setContactData({})"> <!-- Pass an empty object to open the modal for adding -->
@@ -221,8 +225,9 @@
                                             <div class="col-md-6 col-sm-12"> <!-- Address Details Card -->
                                                 <div class="card">
                                                     <div class="card-header blur-shadow p-2 shadow-showcase d-flex justify-content-between align-items-center">
-                                                        <h4 class="card-title">Address Details</h4>
-                                                        <a href="#" class="card-link"
+                                                    <strong >   <h2 >Address Details</h2></strong>
+  
+                                                        <a href="#"  class="card-link bg-primary-light pl-3 pr-3 pt-2 pb-2 rounded d-inline-block"
                                                             data-toggle="modal"
                                                             data-target="#editAddressModal"
                                                             onclick="setAddressData({{ json_encode($address_data) }})">
@@ -306,9 +311,9 @@
                                             <div class="col-md-6 col-sm-12"> <!-- Payment Information Card -->
                                             <div class="card">
                                                 <div class="card-header blur-shadow p-2 shadow-showcase d-flex justify-content-between align-items-center">
-                                                    <h4 class="card-title">Bank Details</h4>
+                                                    <strong >   <h2 >Bank Details</h2></strong>
 
-                                                    <a href="#" class="card-link"
+                                                    <a href="#"  class="card-link bg-primary-light pl-3 pr-3 pt-2 pb-2 rounded d-inline-block"
                                                         data-toggle="modal"
                                                         data-target="#editPaymentModal"
                                                         onclick="setPaymentData({{ json_encode($payment_data) }})">
@@ -320,7 +325,8 @@
                                                         <div class="row">
                                                             <div class="col-sm-6">
                                                                 <blockquote class="blockquote">
-                                                                    <h5>Bank Name</h5>
+                                                                   
+                                                                <h5>Bank Name</h5>
                                                                 </blockquote>
                                                                 <p>{{ $payment_data['bank_name'] ?? 'N/A' }}</p>
                                                             </div>
@@ -384,8 +390,9 @@
                                               <div class="col-md-6 col-sm-12"> <!-- Identity Information Card -->
                                         <div class="card">
                                             <div class="card-header blur-shadow p-2 shadow-showcase d-flex justify-content-between align-items-center">
-                                                <h4 class="card-title">Identity Information</h4>
-                                                <a href="#" class="card-link"
+                                            <strong >   <h2 >Identity Information</h2></strong>
+
+                                                <a href="#"  class="card-link bg-primary-light pl-3 pr-3 pt-2 pb-2 rounded d-inline-block"
                                                 data-toggle="modal"
                                                 data-target="{{ isset($identity_data) && !empty($identity_data->aadhaar_card_number) && $identity_data['pan_card_number'] ? '#allIdentityModal' : '#editIdentityModal' }}"
                                                 onclick="setIdentityData({{ json_encode($identity_data) }})">
@@ -500,8 +507,10 @@
                                         <div class="col-md-12 col-sm-12"> <!-- Job Details Card -->
                                         <div class="card">
                                             <div class="card-header blur-shadow p-2 shadow-showcase d-flex justify-content-between align-items-center">
-                                                <h4 class="card-title">Job Details</h4>
-                                                <a href="#" class="card-link" data-toggle="modal" data-target="#editJobModal" onclick="setJobData({{ json_encode($job_data) }})">
+                                            <strong >   <h2 >Job Details</h2></strong>
+
+    
+                                                <a href="#"  class="card-link bg-primary-light pl-3 pr-3 pt-2 pb-2 rounded d-inline-block" data-toggle="modal" data-target="#editJobModal" onclick="setJobData({{ json_encode($job_data) }})">
                                                     {{ (isset($job_data) && !empty($job_data)) ? 'Edit' : 'Add' }}
                                                 </a>
                                             </div>
@@ -607,6 +616,8 @@
             </div>
         </div>
         </div>
+
+
         <!-- Edit Modal -->
     <div class="modal fade" id="editPersonalDetailsModal" tabindex="-1" aria-labelledby="editPersonalDetailsLabel" aria-hidden="true">
         <div class="modal-dialog modal-lg">

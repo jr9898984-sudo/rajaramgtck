@@ -786,7 +786,7 @@ class EmployeeController extends Controller
                 } else {
                     $identityInfo = IdentityInformation::create($validatedData);
                     Tracker::create([
-                        'action' => 'CREATED',
+                        'action' => 'ADDED',
                         'model' => 'IdentityInformation',
                         'record_id' => $identityInfo->idef_id,
                         'user_id' => $request->user()->id,

@@ -58,7 +58,7 @@
 
                                 <div class="col-md-12">
                                     <button type="submit" class="btn btn-primary">{{ isset($edit) ? "Update" : "Save" }}</button>
-                                    <button type="button" onclick="window.history.back();" class="btn btn-secondary">Cancel</button>
+                                    <button type="button" onclick="window.history.back();" class="btn btn-danger">Cancel</button>
                                 </div>
                             </form>
                         </div> <!-- card-body -->

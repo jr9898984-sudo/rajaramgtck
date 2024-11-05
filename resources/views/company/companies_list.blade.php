@@ -1,6 +1,5 @@
 <!-- Wrapper Start -->
 <div class="wrapper">
-
     <div class="content-page">
         @if (session('success'))
             <div class="alert alert-success">
@@ -13,98 +12,65 @@
                     <div class="card">
                         <div class="card-header d-flex justify-content-between">
                             <div class="header-title">
-                                <h4 class="card-title">Group of Company</h4>
+                                <h4 class="card-title">Group of Companies</h4>
                             </div>
                         </div>
                         <div class="card-body">
-                            <div class="row justify-content-between">
-                                <div class="col-sm-6 col-md-6">
-                                    <div id="user_list_datatable_info" class="dataTables_filter">
-                                        <form class="mr-3 position-relative">
-                                            <div class="form-group mb-0">
-                                                <input type="search" class="form-control" id="exampleInputSearch"
-                                                    placeholder="Search" aria-controls="user-list-table">
-                                            </div>
-                                        </form>
-                                    </div>
-                                </div>
-                                <div class="col-sm-6 col-md-6">
+                            <div class="row justify-content-end">
+                                <div class="col-sm-6 col-md-6 text-right">
                                     <div class="user-list-files d-flex">
-                                        <a class="bg-primary" href="{{'/companies/create'}}">
-                                            Add new company
+                                        <a class="bg-primary" href="{{ '/companies/create' }}">
+                                            Add New Company
                                         </a>
-
                                     </div>
                                 </div>
                             </div>
-                            <div class="card-body">
-                                <div class="row justify-content-between">
-
-                                    <div class="table-responsive">
-                                        <table id="table" class="table table-striped table-bordered mt-4"
-                                            role="grid" aria-describedby="user-list-page-info">
-                                            <thead>
-                                                <tr>
-                                                    <th scope="col">S.No</th>
-                                                    <th scope="col">Company Name</th>
-                                                    <th scope="col">Registered Address</th>
-                                                    <th scope="col">Registered Date</th>
-                                                    <th scope="col">Company Prefix</th>
-
-                                                    <th scope="col">Entity Count</th>
-                                                    <th scope="col">Action</th>
-
-                                                </tr>
-                                            </thead>
+                            <br>
+                            <div class="table-responsive">
+                                <table id="companyTable" class="table table-striped table-bordered mt-4"
+                                    role="grid" aria-describedby="user-list-page-info">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">S.No</th>
+                                            <th scope="col">Company Name</th>
+                                            <th scope="col">Registered Address</th>
+                                            <th scope="col">Registered Date</th>
+                                            <th scope="col">Company Prefix</th>
+                                            <th scope="col">Entity Count</th>
+                                            <th scope="col">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <?php $i = 1; ?>
+                                        @foreach($companies as $company)
                                             <tr>
-                                                <?php $i = 1; ?>
-                                                @foreach($companies as $company)
-                                                    <tr>
-                                                        <td>{{ $i++ }}</td>
-                                                        <td>{{ $company['company_name'] }}</td>
-                                                        <td>{{$company['company_address']}}</td>
-                                                        <td>{{date('d M, Y', strtotime($company['company_registered_date']))}} </td>
-                                                        <td>{{strtoupper($company['prefix'])}}</td>
-
-                                                        <td>
-                                                        <a class="btn btn-primary btn-sm" href="{{ ('company-entity?company_id='.$company->company_id) }}">
-                                                            <i class="ri-eye-line"></i>{{ $company->entities_count }}
+                                                <td>{{ $i++ }}</td>
+                                                <td>{{ $company['company_name'] }}</td>
+                                                <td>{{ $company['company_address'] }}</td>
+                                                <td>{{ date('d M, Y', strtotime($company['company_registered_date'])) }}</td>
+                                                <td>{{ strtoupper($company['prefix']) }}</td>
+                                                <td>
+                                                    <a class="btn btn-primary btn-sm" href="{{ ('company-entity?company_id='.$company->company_id) }}">
+                                                        <i class="ri-eye-line"></i> {{ $company->entities_count }}
+                                                    </a>
+                                                </td>
+                                                <td>
+                                                    <div class="d-flex justify-content-around">
+                                                        <a class="btn btn-primary btn-sm" href="{{ '/companies/'.$company['company_id'] }}" aria-label="Edit Company">
+                                                            <i class="ri-pencil-line"></i> Edit Company
                                                         </a>
-
-                                                        </td>
-                                                        <td>
-                                                            <div class="d-flex justify-content-around">
-                                                                <a class="btn btn-primary btn-sm" href="{{'/companies/'.$company['company_id'].''}}" aria-label="Edit Company">
-                                                                    <i class="ri-pencil-line"></i>Edit Company
-                                                                </a>
-                                                                <form action="{{ route('companies.destroy', $company->company_id) }}" method="POST" style="display:inline-block;">
-                                                                        @csrf
-                                                                        @method('DELETE')
-                                                                        <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0' }}">
-
-                                                                        <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to delete this company?')" aria-label="Delete Company">Delete</button>
-                                                                    </form>
-
-                                                            </div>
-                                                        </td>
-
-
-
-                                                        
-                                                    </tr>
-                                                @endforeach
-
+                                                        <form action="{{ route('companies.destroy', $company->company_id) }}" method="POST" style="display:inline-block;">
+                                                            @csrf
+                                                            @method('DELETE')
+                                                            <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0' }}">
+                                                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to delete this company?')" aria-label="Delete Company">Delete</button>
+                                                        </form>
+                                                    </div>
+                                                </td>
                                             </tr>
-
-
-
-
-                                            </tbody>
-                                        </table>
-                                    </div>
-
-
-                                </div>
+                                        @endforeach
+                                    </tbody>
+                                </table>
                             </div>
                         </div>
                     </div>
@@ -113,3 +79,21 @@
         </div>
     </div>
 </div>
+
+<!-- Include jQuery and DataTables -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css">
+<script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+
+<script>
+    $(document).ready(function() {
+        $('#companyTable').DataTable({
+            // Optional: You can customize the DataTable options here
+            "paging": true,
+            "ordering": true,
+            "info": true,
+            "lengthChange": true,
+            "pageLength": 10,
+        });
+    });
+</script>
