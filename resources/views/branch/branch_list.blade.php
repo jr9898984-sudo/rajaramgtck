@@ -95,6 +95,15 @@
 
                                                                 <a class="btn btn-primary btn-sm" href="{{'branch/'}}{{$branch['branch_entity_id']}}"><i class="ri-pencil-line"></i>Edit Branch</a>
 
+                                                                <form action="{{ route('branch.destroy', $branch->branch_entity_id) }}" method="POST" style="display:inline-block;">
+                                                                        @csrf
+                                                                        @method('DELETE')
+                                                                        <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0'}}"> <!-- Improved user ID handling -->
+
+                                                                        <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to delete this company?')" aria-label="Delete Company">Delete</button>
+                                                                    </form>
+                                                        
+
                                                         </div>
                                                     </td>
                                                 </tr>

@@ -22,6 +22,7 @@
                             <div class="new-user-info">
                                 <form action="{{ '/user-role' }}" method="post">
                                     @csrf
+                                    <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0'}}">
                                     <input type="hidden" name="user_role_id" value="{{ isset($roleData) ? $roleData->user_role_id : '0' }}">
                                     <div class="row">
                                         <div class="col-md-12">

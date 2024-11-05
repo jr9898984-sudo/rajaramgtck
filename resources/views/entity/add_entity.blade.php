@@ -23,6 +23,7 @@
                             <form action="{{ '/company-entity' }}" method="post">
                                 <!-- CSRF Token -->
                                 <input type="hidden" name="_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0'}}">
 
                                 <div class="row">
                                     <!-- Company List -->

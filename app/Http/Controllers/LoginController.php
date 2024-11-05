@@ -50,6 +50,8 @@ class LoginController extends Controller
             session(['user_details' =>$user]);
 
 
+            session(['user_details' => $user]);
+
             // Redirect to dashboard or desired page
             return redirect()->intended('dashboard'); // Change 'dashboard' to the route you want
         } else {

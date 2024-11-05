@@ -10,23 +10,25 @@ use App\Models\CompanyEntity;
 use App\Models\State;
 use App\Models\City;
 use App\Models\Zone;
-
+use App\Models\Tracker;
 use App\Models\ServiceType;
 
 class BranchController extends Controller
 {
     public function index()
     {
+        $userDetails = session('user_details');
         $data['page'] = "branch.branch_list";
 
         $data['companies'] = CompanyModel::where('status', 1)->orderBy('company_name','asc')->get();
-        $data['entities'] = CompanyEntity::select('company_entity_id', 'entity_name')->get();
+        $data['entities'] = CompanyEntity::select('company_entity_id', 'entity_name')->where('is_active',1)->get();
         if (isset($_GET['company_entity_id']))
         {
-            $data['brachentity'] = BranchEntity::select(['company_branch.*', 'company_entity.company_id'])->join('company_entity', 'company_entity.company_entity_id', '=', 'company_branch.company_entity_id')->where('company_branch.company_entity_id', $_GET['company_entity_id'])->get();
+            $data['brachentity'] = BranchEntity::select(['company_branch.*', 'company_entity.company_id'])->join('company_entity', 'company_entity.company_entity_id', '=', 'company_branch.company_entity_id')->where('company_branch.company_entity_id', $_GET['company_entity_id'])->where('company_branch.is_active', 1)
+          ->where('company_entity.is_active', 1)->get();
             if(sizeof($data['brachentity'])>0)
             {
-                $data['entities']=CompanyEntity::select(['company_entity_id','entity_name'])->where('company_id',$data['brachentity'][0]->company_id)->get();
+                $data['entities']=CompanyEntity::select(['company_entity_id','entity_name'])->where('company_id',$data['brachentity'][0]->company_id)->where('is_active',1)->get();
             }
 
             else{
@@ -34,12 +36,13 @@ class BranchController extends Controller
             }
         }
         else
-            $data['brachentity'] = BranchEntity::select(['company_branch.*', 'company_entity.company_id'])->join('company_entity', 'company_entity.company_entity_id', '=', 'company_branch.company_entity_id')->get();
+            $data['brachentity'] = BranchEntity::select(['company_branch.*', 'company_entity.company_id'])->join('company_entity', 'company_entity.company_entity_id', '=', 'company_branch.company_entity_id')->where('company_branch.is_active', 1)
+            ->where('company_entity.is_active', 1)->get();
         return view('admin-main-view')->with($data);
     }
-
     public function create()
     {
+        $data['userDetails'] = session('user_details');
         $data['page'] = "branch.add_branch";
         $data['companies'] = CompanyModel::where('status', 1)->get();
         $data['states'] = State::select('id as state_id', 'state_name')->get();
@@ -69,13 +72,72 @@ class BranchController extends Controller
       //
         // Create and save the BranchEntity using mass assignment
         $branch = BranchEntity::create($validated);
+        // $insertedId = $branch->branch_entity_id; // Assuming 'company_id' is the primary key in your CompanyModel
+        //     $user_id = $request->user_id; // Get the user ID from the request
+        //     $action = 'ADDED'; // Define the action
+        //     $module = 'Branch'; // Define the module
+        //     $details = [
+        //         'message' => 'Branch added',
+        //         'branch_name' => $branch->branch_name,
+        //         'branch_id' => $insertedId,
+        //         'added_by' => $user_id,
+        //         'timestamp' => now()->toString(),
+        //     ];
+    
+        //     // Log the action in the Tracker model for company creation
+        //     Tracker::create([
+        //         'action' => $action,        // Set the action
+        //         'model' => $module,         // Set the module name
+        //         'record_id' => $insertedId, // Set the ID of the newly created company
+        //         'user_id' => $user_id,      // Set the user ID who performed the action
+        //         'details' => json_encode($details), // Convert details to JSON
+        //         'created_at' => now(),      // Timestamp for when the action was logged
+        //         'updated_at' => now(),      // Timestamp for when the action was logged
+        //     ]);
 
-        // Flash success message
+        if ($request->has('branch_entity_id')) {
+            // Update existing branch
+            $branch = BranchEntity::findOrFail($request->branch_entity_id);
+            $branch->update($validated);
+    
+            $action = 'UPDATED';
+            $message = 'Branch Entity has been updated successfully.';
+        } else {
+            // Create new branch
+            $branch = BranchEntity::create($validated);
+    
+            $action = 'ADDED';
+            $message = 'Branch Entity has been added successfully.';
+        }
+    
+        // Log the action in the Tracker model
+        $insertedId = $branch->branch_entity_id;
+        $user_id = $request->user_id; // Get the user ID from the request
+        $module = 'Branch'; // Define the module
+        $details = [
+            'message' => $action === 'ADDED' ? 'Branch added' : 'Branch updated',
+            'branch_name' => $branch->branch_name,
+            'branch_id' => $insertedId,
+            'user_id' => $user_id,
+            'timestamp' => now()->toString(),
+        ];
+    
+        Tracker::create([
+            'action' => $action,
+            'model' => $module,
+            'record_id' => $insertedId,
+            'user_id' => $user_id,
+            'details' => json_encode($details),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        // // Flash success message
         return redirect()->back()->with('success', 'Branch Entity has been added successfully.');
     }
 
     public function view()
     {
+        $data['userDetails'] = session('user_details');
         $data['page'] = "branch.view_branch";
         $data['companies'] = CompanyModel::where('status', 1)->get();
         $data['brachentity'] = BranchEntity::all();
@@ -113,6 +175,7 @@ class BranchController extends Controller
     
      public function show(string $id)
     {
+        $data['userDetails'] = session('user_details');
         $data['page'] = "branch.add_branch";
         $data['edit'] = 1;
     
@@ -242,6 +305,47 @@ class BranchController extends Controller
     return view('admin-main-view')->with($data);
 }
 
+    public function destroy(Request $request, string $id)
+    {   
+        // Attempt to find the company by its ID and check if it is active
+        $branchEntity = BranchEntity::where('branch_entity_id', $id)->where('is_active', 1)->first();
+    
+        if ($branchEntity) {
+            // Update the is_active status to 0 to deactivate the company
+            $branchEntity->update(['is_active' => 0]);
+    
+            // Get necessary details for logging
+            $user_id = $request->user()->id; // Get the user ID from the authenticated user
+            $action = 'DELETED'; // Define the action
+            $module = 'EntityBranch'; // Define the module
+    
+            // Prepare details for logging
+            $details = [
+                'message' => 'Entity Branch deactivated', // Change to deactivated for clarity
+                'branch_name' => $branchEntity->branch_name,
+                'branch_id' => $branchEntity->branch_entity_id , // Use the correct variable
+                'deactivated_by' => $user_id, // Record who deactivated the company
+                'timestamp' => now()->toString(),
+            ];
+    
+            // Log the action in the Tracker model
+            Tracker::create([
+                'action' => $action,        // Set the action
+                'model' => $module,         // Set the module name
+                'record_id' => $branchEntity->branch_entity_id, // Set the ID of the deactivated company
+                'user_id' => $user_id,      // Set the user ID who performed the action
+                'details' => json_encode($details), // Convert details to JSON
+                'created_at' => now(),      // Timestamp for when the action was logged
+                'updated_at' => now(),      // Timestamp for when the action was logged
+            ]);
+    
+            return redirect()->route('branch.index')->with('success', 'Entity Branch deactivated successfully.');
+        }
+    
+        // Redirect with an error message if the company is not found or already inactive
+        return redirect()->route('branch.index')->with('error', 'Entity Branch not found or already deactivated.');
+    }
+    
     
     
     }

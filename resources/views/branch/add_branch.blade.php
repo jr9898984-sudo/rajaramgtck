@@ -23,6 +23,7 @@
                             <form action="{{'/branch'}}" method="post">
                                 <!-- CSRF Token -->
                                 @csrf
+                                <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0'}}">
 
                                 <div class="row">
                                     <!-- Company List -->

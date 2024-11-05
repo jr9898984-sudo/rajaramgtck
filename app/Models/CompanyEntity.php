@@ -29,6 +29,7 @@ class CompanyEntity extends Model
         'commencement_date',
         'entity_type_id',
         'director_name',
+        'is_active',
     ];
 
     // Enable timestamps for created_at and updated_at
