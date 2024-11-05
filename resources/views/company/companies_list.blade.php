@@ -74,7 +74,7 @@
                                                         </td>
                                                         <td>
                                                             <div class="d-flex justify-content-around">
-                                                                <a class="btn btn-primary btn-sm" href="{{ route('companies.edit', $company->company_id) }}" aria-label="Edit Company">
+                                                                <a class="btn btn-primary btn-sm" href="{{'/companies/'.$company['company_id'].''}}" aria-label="Edit Company">
                                                                     <i class="ri-pencil-line"></i>Edit Company
                                                                 </a>
                                                                 <form action="{{ route('companies.destroy', $company->company_id) }}" method="POST" style="display:inline-block;">
