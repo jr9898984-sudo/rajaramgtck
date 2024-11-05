@@ -20,13 +20,11 @@ class Entity_controller extends Controller
         $data['page'] = "entity.entity_list";
         $data['companies'] = CompanyModel::all()->where('status', 1)->where('is_active',1);
         if (isset($_GET['company_id']))
-            $data['entity'] = CompanyEntity::select(['company_entity.*', 'company.prefix'])->withCount('branches')->join('company', 'company.company_id', '=', 'company_entity.company_id')->where('company_entity.company_id', $_GET['company_id'])->where('company_entity.is_active',1)->get();
+            $data['entity'] = CompanyEntity::select(['company_entity.*', 'company.prefix'])->withCount(['branches' => function ($query) { $query->where('is_active', 1);}])->join('company', 'company.company_id', '=', 'company_entity.company_id')->where('company_entity.company_id', $_GET['company_id'])->where('company_entity.is_active',1)->get();
         else
-            $data['entity'] = CompanyEntity::select(['company_entity.*', 'company.prefix'])->withCount('branches')->join('company', 'company.company_id', '=', 'company_entity.company_id')->where('company_entity.is_active',1)->get();
+            $data['entity'] = CompanyEntity::select(['company_entity.*', 'company.prefix'])->withCount(['branches' => function ($query) { $query->where('is_active', 1);}])->join('company', 'company.company_id', '=', 'company_entity.company_id')->where('company_entity.is_active',1)->get();
         return view('admin-main-view')->with($data);
     }
-
-
 
     function create()
     {
@@ -259,6 +257,7 @@ public function show(string $id)
         if ($companyEntity) {
             // Update the is_active status to 0 to deactivate the company
             $companyEntity->update(['is_active' => 0]);
+            BranchEntity::where('company_entity_id', $id)->update(['is_active' => 0]);
 
             // Get necessary details for logging
             $user_id = $request->user()->id; // Get the user ID from the authenticated user
