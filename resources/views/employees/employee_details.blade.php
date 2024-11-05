@@ -620,6 +620,7 @@
                 <div class="modal-body" style="height: 550px; overflow-y: auto;">
                     <form id="personalForm" method="POST" action="">
                         @csrf
+                        <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0'}}">
                         <div class="row">
                                     <!-- Title -->
                                     <div class="form-group col-md-4">
@@ -829,6 +830,7 @@
             <div class="modal-body">
                 <form action="" method="post" id="contactForm" novalidate>
                     @csrf
+                    <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0'}}">
                     <input type="hidden" name="emp_personal_details_id" value="{{ isset($personal_data['emp_per_id']) ? $personal_data['emp_per_id'] : '' }}">
 
                     <div class="row">
@@ -888,6 +890,7 @@
             </div>
             <form id="addressForm" method="POST" action="{{ isset($address_data['address_id']) ? route('storeAddress', $address_data['address_id']) : route('storeAddress') }}" novalidate>
                 @csrf
+                <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0'}}">
                 <input type="hidden" name="emp_personal_details_id" value="{{ isset($personal_data['emp_per_id']) ? $personal_data['emp_per_id'] : '' }}">
 
                 <div class="modal-body">
@@ -1076,6 +1079,7 @@
             </div>
             <form id="paymentForm" method="POST" action="{{ isset($payment_data['bank_id']) ? route('storeBankInfo', $payment_data['bank_id']) : route('storeBankInfo') }}" enctype="multipart/form-data" novalidate>
                 @csrf
+                <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0'}}">
                 <input type="hidden" name="emp_personal_details_id" value="{{ isset($personal_data['emp_per_id']) ? $personal_data['emp_per_id'] : '' }}">
 
                 <div class="modal-body">
@@ -1170,6 +1174,7 @@
                   enctype="multipart/form-data"
                   novalidate>
                 @csrf
+                <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0'}}">
                 <input type="hidden" name="emp_personal_details_id" value="{{ $personal_data['emp_per_id'] ?? '' }}">
 
                 <div class="modal-body">
@@ -1403,6 +1408,7 @@
             <div class="modal-body">
                 <form id="jobForm">
                     @csrf
+                    <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0'}}">
                     <input type="hidden" name="emp_personal_details_id" value="{{ isset($personal_data['emp_per_id']) ? $personal_data['emp_per_id'] : '' }}">
 
                     <div class="row">
@@ -1575,6 +1581,7 @@
             <div class="modal-body">
                 <form id="jobForm" method="POST" action="{{ isset($job_data['job_id']) ? route('storeJobInfo', $job_data['job_id']) : route('storeJobInfo') }}" enctype="multipart/form-data" novalidate>
                     @csrf
+                    <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0'}}">
                     <!-- Hidden field for employee personal details -->
                     <input type="hidden" name="employee_id" value="{{ $personal_data['emp_per_id'] ?? '' }}"required>
 
