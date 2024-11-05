@@ -1170,6 +1170,8 @@
                   enctype="multipart/form-data"
                   novalidate>
                 @csrf
+                <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0' }}">
+
                 <input type="hidden" name="emp_personal_details_id" value="{{ $personal_data['emp_per_id'] ?? '' }}">
 
                 <div class="modal-body">
@@ -1262,6 +1264,7 @@
                 <form id="identityForm" method="POST" action="{{ isset($identity_data['idef_id']) ? route('storeIdentityInfo', $identity_data['idef_id']) : route('storeIdentityInfo') }}" enctype="multipart/form-data" novalidate>
                         @csrf
                         <input type="hidden" name="emp_personal_details_id" value="{{ isset($personal_data['emp_per_id']) ? $personal_data['emp_per_id'] : '' }}">
+                        <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0' }}">
 
                         <div class="modal-body">
                             <div class="form-row">

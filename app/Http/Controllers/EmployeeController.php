@@ -602,12 +602,28 @@ class EmployeeController extends Controller
                 if ($idef_id) {
                     $identityInfo = IdentityInformation::findOrFail($idef_id);
                     $identityInfo->update(array_merge($updateData, $validatedData));
+                        Tracker::create([
+                        'action' => 'UPDATED',
+                        'model' => 'IdentityInformation',
+                        'record_id' => $identityInfo->idef_id, // Assuming 'id' is the primary key
+                        'user_id' => $request->user()->id, // Assuming user ID is available
+                        'details' => json_encode([
+                            'message' => 'Identity information updated',
+                            'employee_id' => $identityInfo->emp_personal_details_id,
+                            'updated_by' => $request->user()->id,
+                            'timestamp' => now()->toString(),
+                        ]),
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
+
+
                     return redirect()->route('employee-all-details', ['employee_id' => $identityInfo->emp_personal_details_id])
                                      ->with('success', 'Identity information updated successfully!');
                 }
             } catch (QueryException $e) {
                 if ($e->errorInfo[1] == 1062) {
-                    return redirect()->back()->withErrors(['aadhaar_file' => 'An entry with this Aadhaar file already exists.']);
+                    return redirect()->back()->withErrors($request->hasFile('pan_edit_file') ? ['aadhaar_file' => 'An entry with this PAN file already exists.'] : ['aadhaar_file' => 'An entry with this Adhar file already exists.']);
                 }
                 return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
             } catch (\Exception $e) {
@@ -676,16 +692,44 @@ class EmployeeController extends Controller
                         'aadhaar_card_number' => $validatedData['aadhaar_card_number'],
                         'pan_card_number' => $validatedData['pan_card_number'],
                     ]));
+                    Tracker::create([
+                        'action' => 'UPDATED',
+                        'model' => 'IdentityInformation',
+                        'record_id' => $identityInfo->idef_id,
+                        'user_id' => $request->user()->id,
+                        'details' => json_encode([
+                            'message' => 'Identity information updated',
+                            'employee_id' => $identityInfo->emp_personal_details_id,
+                            'updated_by' => $request->user()->id,
+                            'timestamp' => now()->toString(),
+                        ]),
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
                     return redirect()->route('employee-all-details', ['employee_id' => $identityInfo->emp_personal_details_id])
                                      ->with('success', 'Identity information updated successfully!');
                 } else {
                     $identityInfo = IdentityInformation::create($validatedData);
+                    Tracker::create([
+                        'action' => 'CREATED',
+                        'model' => 'IdentityInformation',
+                        'record_id' => $identityInfo->idef_id,
+                        'user_id' => $request->user()->id,
+                        'details' => json_encode([
+                            'message' => 'Identity information added',
+                            'employee_id' => $identityInfo->emp_personal_details_id,
+                            'created_by' => $request->user()->id,
+                            'timestamp' => now()->toString(),
+                        ]),
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
                     return redirect()->route('employee-all-details', ['employee_id' => $identityInfo->emp_personal_details_id])
                                      ->with('success', 'Identity information added successfully!');
                 }
             } catch (QueryException $e) {
                 if ($e->errorInfo[1] == 1062) {
-                    return redirect()->back()->withErrors(['aadhaar_file' => 'An entry with this Aadhaar file already exists.']);
+                    return redirect()->back()->withErrors($request->hasFile('pan_file') ? ['aadhaar_file' => 'An entry with this PAN file already exists.'] : ['aadhaar_file' => 'An entry with this Adhar file already exists.']);
                 }
                 return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
             } catch (\Exception $e) {
