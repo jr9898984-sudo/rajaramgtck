@@ -492,43 +492,146 @@ class EmployeeController extends Controller
 
 
 
+    // public function storeAddress(Request $request, $addr_id = null)
+    // {
+    //     // Validate the incoming request data
+    //     $validatedData = $request->validate([
+    //         'current_city' => 'required|string|max:100',
+    //         'current_state' => 'required|string|max:100',
+    //         'current_zip_code' => 'required|string|max:6|min:6',
+    //         'current_country' => 'required|string|max:100',
+    //         'current_address_line1' => 'required|string|max:255',
+
+    //         'permanent_city' => 'required|string|max:100',
+    //         'permanent_state' => 'required|string|max:100',
+    //         'permanent_zip_code' => 'required|string|max:6|min:6',
+    //         'permanent_country' => 'required|string|max:100',
+    //         'permanent_address_line1' => 'required|string|max:255',
+
+    //         'emp_personal_details_id' => 'required|integer',
+    //     ]);
+
+    //     try {
+    //         if ($addr_id) {
+    //             // Update existing address info
+    //             $address_data = AddressDetail::findOrFail($addr_id);
+    //             $address_data->update($validatedData);
+
+    //             return redirect()->route('employee-all-details', ['employee_id' => $address_data->emp_personal_details_id])
+    //                             ->with('success', 'Address details updated successfully!');
+    //         } else {
+    //             $address_data = AddressDetail::create($validatedData);
+
+    //             return redirect()->route('employee-all-details', ['employee_id' => $address_data->emp_personal_details_id])
+    //                             ->with('success', 'Address details stored successfully!');
+    //         }
+    //     } catch (QueryException $e) {
+    //         return redirect()->back()->withErrors(['error' => 'An unexpected error occurred.']);
+    //     }
+    // }
+
+
+
+
     public function storeAddress(Request $request, $addr_id = null)
-    {
-        // Validate the incoming request data
-        $validatedData = $request->validate([
-            'current_city' => 'required|string|max:100',
-            'current_state' => 'required|string|max:100',
-            'current_zip_code' => 'required|string|max:6|min:6',
-            'current_country' => 'required|string|max:100',
-            'current_address_line1' => 'required|string|max:255',
+{
+    // Validate the incoming request data
+    $validatedData = $request->validate([
+        'current_city' => 'required|string|max:100',
+        'current_state' => 'required|string|max:100',
+        'current_zip_code' => 'required|string|max:6|min:6',
+        'current_country' => 'required|string|max:100',
+        'current_address_line1' => 'required|string|max:255',
 
-            'permanent_city' => 'required|string|max:100',
-            'permanent_state' => 'required|string|max:100',
-            'permanent_zip_code' => 'required|string|max:6|min:6',
-            'permanent_country' => 'required|string|max:100',
-            'permanent_address_line1' => 'required|string|max:255',
+        'permanent_city' => 'required|string|max:100',
+        'permanent_state' => 'required|string|max:100',
+        'permanent_zip_code' => 'required|string|max:6|min:6',
+        'permanent_country' => 'required|string|max:100',
+        'permanent_address_line1' => 'required|string|max:255',
 
-            'emp_personal_details_id' => 'required|integer',
-        ]);
+        'emp_personal_details_id' => 'required|integer',
+    ]);
 
-        try {
-            if ($addr_id) {
-                // Update existing address info
-                $address_data = AddressDetail::findOrFail($addr_id);
-                $address_data->update($validatedData);
+    // Get the user ID from the request
+    $user_id = $request->user()->id; 
+    $module = 'AddressDetail'; // Define the module
+    $action = $addr_id ? 'UPDATED' : 'ADDED'; // Determine the action
 
-                return redirect()->route('employee-all-details', ['employee_id' => $address_data->emp_personal_details_id])
-                                ->with('success', 'Address details updated successfully!');
-            } else {
-                $address_data = AddressDetail::create($validatedData);
+    try {
+        if ($addr_id) {
+            // Update existing address info
+            $address_data = AddressDetail::findOrFail($addr_id);
+            $oldData = $address_data->getAttributes(); // Get old data for tracking
+            $address_data->update($validatedData); // Update address data
 
-                return redirect()->route('employee-all-details', ['employee_id' => $address_data->emp_personal_details_id])
-                                ->with('success', 'Address details stored successfully!');
+            // Prepare details for tracking
+            $details = [
+                'message' => 'Address details updated',
+                'address_id' => $address_data->addr_id, // Use the updated address ID
+                'updated_by' => $user_id,
+                'old_data' => $oldData,
+                'new_data' => $validatedData,
+                'timestamp' => now()->toString(),
+            ];
+
+            // Log the update action in the Tracker model
+            Tracker::create([
+                'action' => $action,
+                'model' => $module,
+                'record_id' => $address_data->address_id, // Correctly use addr_id
+                'user_id' => $user_id,
+                'details' => json_encode($details),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            return redirect()->route('employee-all-details', ['employee_id' => $address_data->emp_personal_details_id])
+                             ->with('success', 'Address details updated successfully!');
+        } else {
+            // Create a new address record
+            $address_data = AddressDetail::create($validatedData);
+
+            // Ensure address_data was created successfully
+            if (!$address_data) {
+                throw new \Exception('Failed to create address details.');
             }
-        } catch (QueryException $e) {
-            return redirect()->back()->withErrors(['error' => 'An unexpected error occurred.']);
+
+            // Prepare details for tracking
+            $details = [
+                'message' => 'Address details created',
+                'address_id' => $address_data->addr_id, // Use the newly created address ID
+                'created_by' => $user_id,
+                'new_data' => $validatedData,
+                'timestamp' => now()->toString(),
+            ];
+
+            // Log the create action in the Tracker model
+            Tracker::create([
+                'action' => $action,
+                'model' => $module,
+                'record_id' => $address_data->address_id, // Use the newly created address ID
+                'user_id' => $user_id,
+                'details' => json_encode($details),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            return redirect()->route('employee-all-details', ['employee_id' => $address_data->emp_personal_details_id])
+                             ->with('success', 'Address details stored successfully!');
         }
+    } catch (QueryException $e) {
+        // Log the error for debugging
+        \Log::error('Error storing address details: ' . $e->getMessage());
+        return redirect()->back()->withInput()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
+    } catch (\Exception $e) {
+        // Log general exceptions
+        \Log::error('General error: ' . $e->getMessage());
+        return redirect()->back()->withInput()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
     }
+}
+
+
+
 
     public function storeIdentityInfo(Request $request, $idef_id = null)
     {
