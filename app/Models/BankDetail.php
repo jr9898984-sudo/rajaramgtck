@@ -26,6 +26,7 @@ class BankDetail extends Model
         'ifsc_code',
         'emp_personal_details_id',
         'bank_doc_image_path',// Include this field to match the request data
+        'is_active',
     ];
 
     // Validation rules for the model

@@ -30,6 +30,7 @@ class EmployeePersonalDetail extends Model
         'nationality',
         'blood_group',
         'physical_handicapped',
+        'is_active',
     ];
 
     // Enable or disable timestamps
