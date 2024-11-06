@@ -151,31 +151,118 @@ $("#permanent_state").change(function () {
                 });
             }
         });
-
-        // State change event - Fetch cities based on selected state
-        $("#statutory_state").change(function () {
+        
+            // Working State change event - Fetch cities based on selected working state
+        $("#working_state").change(function () {
             var state_id = $(this).val();
-            $("#statutory_city").empty().append('<option value="">Select City</option>');
+            var $workingCity = $("#working_city");
+            var $workingZone = $("#working_zone");
+            
+            // Clear and disable the city dropdown initially
+            $workingCity.empty().append('<option value="">Select City</option>').prop('disabled', true);
+            $workingZone.empty().append('<option value="">Select Zone</option>').prop('disabled', true); // Reset zone dropdown
 
             if (state_id) {
+                // Fetch cities based on selected state
                 $.ajax({
                     url: "/get-cities?state_id=" + state_id,
                     type: "GET",
                     success: function (data) {
                         if (data.length > 0) {
                             $.each(data, function (key, value) {
-                                $("#statutory_city").append(
-                                    '<option value="' + value.id + '">' + value.city_name + "</option>"
-                                );
+                                $workingCity.append('<option value="' + value.id + '">' + value.city_name + "</option>");
                             });
+                            $workingCity.prop('disabled', false); // Enable city dropdown after loading cities
+                        } else {
+                            $workingCity.prop('disabled', true); // Disable if no cities are available
+                            alert("No cities available for this state.");
                         }
                     },
                     error: function () {
                         alert("Error fetching cities. Please try again.");
                     }
                 });
+
+                // Fetch zones based on selected state
+                $.ajax({
+                    url: "/get-zones?state_id=" + state_id, // Adjust endpoint as per your backend
+                    type: "GET",
+                    success: function (data) {
+                        if (data.length > 0) {
+                            $.each(data, function (key, value) {
+                                $workingZone.append('<option value="' + value.id + '"selected>' + value.zone_name + '</option>');
+                            });
+                            $workingZone.prop('disabled', false); // Enable zone dropdown after loading zones
+                        } else {
+                            $workingZone.prop('disabled', true); // Disable if no zones are available
+                            alert("No zones available for this state.");
+                        }
+                    },
+                    error: function () {
+                        alert("Error fetching zones. Please try again.");
+                    }
+                });
             }
         });
+
+
+
+// Statutory State change event - Fetch cities and zones based on selected statutory state
+$("#statutory_state").change(function () {
+    var state_id = $(this).val();
+    var $statutoryCity = $("#statutory_city");
+    var $statutoryZone = $("#statutory_zone");
+
+    // Clear and disable city and zone dropdowns initially
+    $statutoryCity.empty().append('<option value="">Select City</option>').prop('disabled', true);
+    $statutoryZone.empty().append('<option value="">Select Zone</option>').prop('disabled', true);
+
+    // Fetch cities based on selected state
+    if (state_id) {
+        $.ajax({
+            url: "/get-cities?state_id=" + state_id,
+            type: "GET",
+            success: function (data) {
+                if (data.length > 0) {
+                    // Populate city dropdown
+                    $.each(data, function (key, value) {
+                        $statutoryCity.append('<option value="' + value.id + '">' + value.city_name + "</option>");
+                    });
+                    $statutoryCity.prop('disabled', false); // Enable city dropdown after loading cities
+                } else {
+                    $statutoryCity.prop('disabled', true); // Disable city dropdown if no cities are available
+                    alert("No cities available for this state.");
+                }
+            },
+            error: function () {
+                alert("Error fetching cities. Please try again.");
+            }
+        });
+
+        // Fetch zones based on selected state
+        $.ajax({
+            url: "/get-zones?state_id=" + state_id, // Adjust the endpoint if needed
+            type: "GET",
+            success: function (data) {
+                if (data.length > 0) {
+                    // Populate zone dropdown
+                    $.each(data, function (key, value) {
+                        $statutoryZone.append('<option value="' + value.id + '"selected>' + value.zone_name + "</option>");
+                    });
+                    $statutoryZone.prop('disabled', false); // Enable zone dropdown after loading zones
+                } else {
+                    $statutoryZone.prop('disabled', true); // Disable zone dropdown if no zones are available
+                    alert("No zones available for this state.");
+                }
+            },
+            error: function () {
+                alert("Error fetching zones. Please try again.");
+            }
+        });
+    }
+});
+
+
 
 
 
@@ -190,7 +277,7 @@ $("#permanent_state").change(function () {
                     var companyId = $(this).val();
                     $("#company_entity_id")
                         .empty()
-                        .append('<option value="">Select a Company Entity</option>');
+                        .append('<option value="">Select a Company Entity</option>').prop('disabled', false);
 
                     if (companyId) {
                         $.ajax({
@@ -229,7 +316,7 @@ $("#permanent_state").change(function () {
 
             $('#company_entity_id').change(function () {
                 var entityId = $(this).val();
-                $('#company_branch_id').empty().append('<option value="">Select branch</option>');
+                $('#company_branch_id').empty().append('<option value="">Select branch</option>').prop('disabled', false);
 
                 if (entityId) {
                     $.ajax({

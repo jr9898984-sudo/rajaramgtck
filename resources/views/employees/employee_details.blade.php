@@ -667,7 +667,7 @@
                                     <div class="form-group col-md-4">
                                         <label for="middle_name">Middle Name:</label>
                                         <input type="text" class="form-control @error('middle_name') is-invalid @enderror" id="middle_name" name="middle_name" placeholder="Enter Middle Name"
-                                               value="{{ old('middle_name', $employeeData->middle_name ?? '') }}">
+                                              >
                                         @error('middle_name')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -1339,7 +1339,7 @@
                                             <div class="mb-4 text-center p-3 rounded iq-thumb">
                                                 @if(isset($identity_data['pan_card_number']) && !empty($identity_data['pan_card_number']))
                                                     <a href="{{ route('downloadPanCardFile', ['pan_card_number' => $identity_data['pan_card_number']]) }}" target="_blank">
-<img src="{{ $pan_image_path ?? '../assets/images/layouts/page-7/default.png' }}" class="img-fluid" alt="PAN Image" />
+                                                    <img src="{{ $pan_image_path ?? '../assets/images/layouts/page-7/default.png' }}" class="img-fluid" alt="PAN Image" />
                                                         <h5 class="mt-2">{{ 'pan_' . $identity_data['pan_card_number'] }}</h5>
                                                     </a>
                                                 @endif
@@ -1408,182 +1408,14 @@
             </div>
         </div>
     </div>
+
+
 <!-- Modal -->
-{{-- <div class="modal fade" id="editJobModal" tabindex="-1" role="dialog" aria-labelledby="editJobModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="editJobModalLabel">Job Details</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <div class="modal-body">
-                <form id="jobForm">
-                    @csrf
-                    <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0'}}">
-                    <input type="hidden" name="emp_personal_details_id" value="{{ isset($personal_data['emp_per_id']) ? $personal_data['emp_per_id'] : '' }}">
-
-                    <div class="row">
-                        <div class="col-lg-4">
-                            <div class="form-group">
-                                <label for="company_entity_name">Entity / Company Name</label>
-                                <input type="text" class="form-control" name="company_entity_name" id="company_entity_name" value="{{ isset($job_data) ? $job_data->company_entity_name : '' }}" required>
-                            </div>
-                        <input type="hidden" id = "company_entity_selected_id" name="company_entity_selected_id" value="{{ $job_data['company_entity_id'] ?? '' }}">
-                        </div>
-                        <input type="hidden" id = "company_branch_selected_id" name="company_branch_selected_id" value="{{ $job_data['company_branch_id'] ?? '' }}">
-                        <div class="col-lg-4">
-                            <div class="form-group">
-                                <label for="business_unit">Business Unit</label>
-                                <input type="text" class="form-control" name="business_unit" id="business_unit" value="{{ isset($job_data) ? $job_data->business_unit : '' }}" required>
-                            </div>
-                        </div>
-                        <div class="col-lg-4">
-                            <div class="form-group">
-                                <label for="department">Department</label>
-                                <input type="text" class="form-control" name="department" id="department" value="{{ isset($job_data) ? $job_data->department : '' }}" required>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-lg-4">
-                            <div class="form-group">
-                                <label for="sub_department">Sub Department</label>
-                                <input type="text" class="form-control" name="sub_department" id="sub_department" value="{{ isset($job_data) ? $job_data->sub_department : '' }}">
-                            </div>
-                        </div>
-                        <div class="col-lg-4">
-                            <div class="form-group">
-                                <label for="function">Function</label>
-                                <input type="text" class="form-control" name="function" id="function" value="{{ isset($job_data) ? $job_data->function : '' }}">
-                            </div>
-                        </div>
-                        <div class="col-lg-4">
-                            <div class="form-group">
-                                <label for="sub_function">Sub Function</label>
-                                <input type="text" class="form-control" name="sub_function" id="sub_function" value="{{ isset($job_data) ? $job_data->sub_function : '' }}">
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-lg-4">
-                            <div class="form-group">
-                                <label for="zone">Zone</label>
-                                <input type="text" class="form-control" name="zone" id="zone" value="{{ isset($job_data) ? $job_data->zone : '' }}">
-                            </div>
-                        </div>
-                        <div class="col-lg-4">
-                            <div class="form-group">
-                                <label for="grade">Grade</label>
-                                <input type="text" class="form-control" name="grade" id="grade" value="{{ isset($job_data) ? $job_data->grade : '' }}">
-                            </div>
-                        </div>
-                        <div class="col-lg-4">
-                            <div class="form-group">
-                                <label for="band">Band</label>
-                                <input type="text" class="form-control" name="band" id="band" value="{{ isset($job_data) ? $job_data->band : '' }}">
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-lg-4">
-                            <div class="form-group">
-                                <label for="designation">Designation</label>
-                                <input type="text" class="form-control" name="designation" id="designation" value="{{ isset($job_data) ? $job_data->designation : '' }}">
-                            </div>
-                        </div>
-                        <div class="col-lg-4">
-                            <div class="form-group">
-                                <label for="reporting_manager_name">Reporting Manager Name</label>
-                                <input type="text" class="form-control" name="reporting_manager_name" id="reporting_manager_name" value="{{ isset($job_data) ? $job_data->reporting_manager_name : '' }}">
-                            </div>
-                        </div>
-                        <div class="col-lg-4">
-                            <div class="form-group">
-                                <label for="work_location">Work Location</label>
-                                <input type="text" class="form-control" name="work_location" id="work_location" value="{{ isset($job_data) ? $job_data->work_location : '' }}">
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-lg-4">
-                            <div class="form-group">
-                                <label for="statutory_state">Statutory State</label>
-                                <select class="form-control" id="statutory_state" name="statutory_state" required>
-                                    <option value="">Select State</option>
-                                    @foreach ($states as $state)
-                                        <option value="{{ $state->id }}"
-                                            {{ old('statutory_state', $job_data->statutory_state ?? '') == $state->id ? 'selected' : '' }}>
-                                            {{ $state->state_name }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="col-lg-4">
-                            <div class="form-group">
-                                <label for="statutory_city">Statutory City</label>
-                                <select class="form-control @error('statutory_city') is-invalid @enderror" id="statutory_city" name="statutory_city" required>
-                                    <option value="">Select City</option>
-                                    @foreach ($cities as $city)
-                                        <option value="{{ $city->id }}"
-                                            {{ old('statutory_city', $job_data->statutory_city ?? '') == $city->id ? 'selected' : '' }}>
-                                            {{ $city->name }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                                @error('statutory_city')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-
-                        <div class="col-lg-4">
-                            <div class="form-group">
-                                <label for="statutory_location_code">Statutory Location Code</label>
-                                <input type="text" class="form-control" name="statutory_location_code" id="statutory_location_code" value="{{ isset($job_data) ? $job_data->statutory_location_code : '' }}">
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-lg-4">
-                            <div class="form-group">
-                                <label for="employee_status">Employee Status</label>
-                                <input type="text" class="form-control" name="employee_status" id="employee_status" value="{{ isset($job_data) ? $job_data->employee_status : '' }}">
-                            </div>
-                        </div>
-                        <div class="col-lg-4">
-                            <div class="form-group">
-                                <label for="employment_type">Employment Type</label>
-                                <input type="text" class="form-control" name="employment_type" id="employment_type" value="{{ isset($job_data) ? $job_data->employment_type : '' }}">
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Centered Buttons -->
-                    <div class="form-group text-center">
-                        <button type="submit" class="btn btn-dark mt-2 mx-4" id="submitJobBtn">
-                            {{ isset($job_data) ? 'Update' : 'Submit' }}
-                        </button>
-                        <button type="button" class="btn btn-danger mt-2" data-dismiss="modal">Cancel</button>
-                    </div>
-
-                </form>
-            </div>
-        </div>
-    </div>
-</div> --}}
+ 
 
 
-<div class="modal fade" id="editJobModal" tabindex="-1" role="dialog" aria-labelledby="editJobModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg" role="document">
+<div class="modal fade bd-example-modal-xl show" id="editJobModal" tabindex="-1" role="dialog" aria-labelledby="editJobModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="editJobModalLabel">{{ isset($job_data['job_id']) ? 'Edit Job Details' : 'Add Job Details' }}</h5>
@@ -1597,12 +1429,102 @@
                     <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0'}}">
                     <!-- Hidden field for employee personal details -->
                     <input type="hidden" name="employee_id" value="{{ $personal_data['emp_per_id'] ?? '' }}"required>
+                          
+                        <div class="row">
+                            <!-- Do you have experience? -->
+                            <div class="form-group col-md-3">
+                                <label for="experience">Do you have experience?</label>
+                                <select class="form-control @error('experience') is-invalid @enderror" id="experience" name="experience">
+                                    <option value="">Select</option>
+                                    <option value="yes" {{ (old('experience', $job_data->experience ?? '') == 'yes') ? 'selected' : '' }}>Yes</option>
+                                    <option value="no" {{ (old('experience', $job_data->experience ?? '') == 'no') ? 'selected' : '' }}>No</option>
+                                </select>
+                                @error('experience')
+                                    <span class="invalid-feedback">{{ $message }}</span>
+                                @enderror
+                            </div>
 
-                    <!-- First Row: Company List, Entity Name & Branch Name -->
-                    <div class="row">
-                        <!-- Company List -->
-                        <div class="form-group col-md-4">
-                            <label for="company_id">Company List:</label>
+                            <!-- Number of Years of Experience -->
+                            <div class="form-group col-md-3" id="years_of_experience_container" style="display: none;">
+                                <label for="years_of_experience">Number of Years of Experience:</label>
+                                <input type="number" class="form-control @error('years_of_experience') is-invalid @enderror" id="years_of_experience" name="years_of_experience" value="{{ old('years_of_experience', $job_data->years_of_experience ?? '') }}" placeholder="Years of Experience" min="0">
+                                @error('years_of_experience')
+                                    <span class="invalid-feedback">{{ $message }}</span>
+                                @enderror
+                            </div>
+
+                            <div class="form-group col-md-3">
+                                <label for="employee_id">Employee ID:</label>
+                                <input type="text" class="form-control @error('employee_id') is-invalid @enderror" id="employee_id" name="employee_id" value="{{ old('employee_id', $job_data->employee_id ?? '') }}" placeholder="Employee ID">
+                                @error('employee_id')
+                                    <span class="invalid-feedback">{{ $message }}</span>
+                                @enderror
+                            </div>
+
+                            <!-- Group Date -->
+                            <div class="form-group col-md-3">
+                                <label for="group_date">Group Date of Joining:</label>
+                                <input type="date" class="form-control @error('group_date') is-invalid @enderror" id="group_date" name="group_date" value="{{ old('group_date', $job_data->group_date ?? '') }}">
+                                @error('group_date')<span class="invalid-feedback">{{ $message }}</span>@enderror
+                            </div>
+                            
+                        <!-- Department -->
+                        <div class="form-group col-md-3">
+                            <label for="department">Department:</label>
+                            <input type="text" class="form-control @error('department') is-invalid @enderror" id="department" name="department" value="{{ old('department', $job_data->department ?? '') }}" placeholder="Department">
+                            @error('department')
+                                <span class="invalid-feedback">{{ $message }}</span>
+                            @enderror
+                        </div>
+                            
+                            <!-- International Worker -->
+                            <div class="form-group col-md-3">
+                                <label for="international_worker">International Worker:</label>
+                                <select class="form-control @error('international_worker') is-invalid @enderror" id="international_worker" name="international_worker">
+                                    <option value="">Select</option>
+                                    <option value="yes" {{ (old('international_worker', $job_data->international_worker ?? '') == 'yes') ? 'selected' : '' }}>Yes</option>
+                                    <option value="no" {{ (old('international_worker', $job_data->international_worker ?? '') == 'no') ? 'selected' : '' }}>No</option>
+                                </select>
+                                @error('international_worker')
+                                    <span class="invalid-feedback">{{ $message }}</span>
+                                @enderror
+                            </div>
+
+
+                                <div class="form-group col-md-3">
+                                <label for="designation">Designation:</label>
+                                <input type="text" class="form-control @error('designation') is-invalid @enderror" id="designation" name="designation" value="{{ old('designation', $job_data->designation ?? '') }}" placeholder="Designation">
+                                @error('designation')
+                                    <span class="invalid-feedback">{{ $message }}</span>
+                                @enderror
+                            </div>
+                            <!-- Education Qualification -->
+                            <div class="form-group col-md-3">
+                                <label for="education_qualification">Education Qualification:</label>
+                                <select class="form-control @error('education_qualification') is-invalid @enderror" id="education_qualification" name="education_qualification">
+                                    <option value="">Select</option>
+                                    <option value="10th" {{ (old('education_qualification', $job_data->education_qualification ?? '') == '10th') ? 'selected' : '' }}>10th Std</option>
+                                    <option value="12th" {{ (old('education_qualification', $job_data->education_qualification ?? '') == '12th') ? 'selected' : '' }}>12th Std</option>
+                                    <option value="graduate" {{ (old('education_qualification', $job_data->education_qualification ?? '') == 'graduate') ? 'selected' : '' }}>Graduate</option>
+                                    <option value="masters" {{ (old('education_qualification', $job_data->education_qualification ?? '') == 'masters') ? 'selected' : '' }}>Masters</option>
+                                </select>
+                                @error('education_qualification')
+                                    <span class="invalid-feedback">{{ $message }}</span>
+                                @enderror
+                            </div>
+
+                         
+                        <!-- Reporting Manager Name -->
+                        <div class="form-group col-md-3">
+                            <label for="reporting_manager_name">Reporting Manager Name:</label>
+                            <input type="text" class="form-control @error('reporting_manager_name') is-invalid @enderror" id="reporting_manager_name" name="reporting_manager_name" value="{{ old('reporting_manager_name', $job_data->reporting_manager_name ?? '') }}" placeholder="Reporting Manager Name">
+                            @error('reporting_manager_name')
+                                <span class="invalid-feedback">{{ $message }}</span>
+                            @enderror
+                        </div>
+                      <!-- Company List -->
+                        <div class="form-group col-md-3">
+                            <label for="company_id">Group Name :</label>
                             <select class="form-control @error('company_id') is-invalid @enderror" id="company_id" name="company_id" required>
                                 <option value="">Select company</option>
                                 @foreach ($companies as $company)
@@ -1617,9 +1539,9 @@
                         </div>
 
                         <!-- Entity Name -->
-                        <div class="form-group col-md-4">
+                        <div class="form-group col-md-3">
                             <label for="company_entity_id">Entity Name:</label>
-                            <select class="form-control @error('company_entity_id') is-invalid @enderror" id="company_entity_id" name="company_entity_id" data-pre-selected="{{ $job_data->company_entity_id ?? '' }}" required>
+                            <select class="form-control @error('company_entity_id') is-invalid @enderror" id="company_entity_id" name="company_entity_id" data-pre-selected="{{ $job_data->company_entity_id ?? '' }}" required disabled>
                                 <option value="">Select entity</option>
                                 @if(isset($entities))
                                     @foreach($entities as $entity)
@@ -1635,9 +1557,9 @@
                         </div>
 
                         <!-- Branch Name -->
-                        <div class="form-group col-md-4">
+                        <div class="form-group col-md-3">
                             <label for="company_branch_id">Branch Name:</label>
-                            <select class="form-control @error('company_branch_id') is-invalid @enderror" id="company_branch_id" name="company_branch_id" data-pre-selected="{{ $job_data->company_branch_id ?? '' }}" required>
+                            <select class="form-control @error('company_branch_id') is-invalid @enderror" id="company_branch_id" name="company_branch_id" data-pre-selected="{{ $job_data->company_branch_id ?? '' }}" required disabled>
                                 <option value="">Select branch</option>
                                 @if(isset($branches))
                                     @foreach($branches as $branch)
@@ -1651,71 +1573,164 @@
                                 <span class="invalid-feedback">{{ $message }}</span>
                             @enderror
                         </div>
-                    </div>
+                            <!-- Business Unit -->
+                            <div class="form-group col-md-3">
+                            <label for="business_unit">Business Unit:</label>
+                            <input type="text" class="form-control @error('business_unit') is-invalid @enderror" id="business_unit" name="business_unit" value="{{ old('business_unit', $job_data->business_unit ?? '') }}" placeholder="Business Unit">
+                            @error('business_unit')
+                                <span class="invalid-feedback">{{ $message }}</span>
+                            @enderror
+                        </div>
+                             <!-- Entity Date of Joining -->
+                            <div class="form-group col-md-3">
+                                <label for="entity_date_of_joining">Entity Date of Joining:</label>
+                                <input type="date" class="form-control @error('entity_date_of_joining') is-invalid @enderror" id="entity_date_of_joining" name="entity_date_of_joining" value="{{ old('entity_date_of_joining', $job_data->entity_date_of_joining ?? '') }}" placeholder="Entity Date of Joining">
+                                @error('entity_date_of_joining')
+                                    <span class="invalid-feedback">{{ $message }}</span>
+                                @enderror
+                            </div>
+                               <!-- Grade -->
+                               <div class="form-group col-md-3">
+                                <label for="grade">Grade:</label>
+                                <input type="text" class="form-control @error('grade') is-invalid @enderror" id="grade" name="grade" value="{{ old('grade', $job_data->grade ?? '') }}" placeholder="Grade">
+                                @error('grade')
+                                    <span class="invalid-feedback">{{ $message }}</span>
+                                @enderror
+                            </div>
 
-                    <!-- Second Row: Department, Grade & Band -->
-                    <div class="row">
-                        <!-- Department -->
-                        <div class="form-group col-md-4">
-                            <label for="department">Department:</label>
-                            <input type="text" class="form-control @error('department') is-invalid @enderror" id="department" name="department" value="{{ old('department', $job_data->department ?? '') }}" placeholder="Department">
-                            @error('department')
-                                <span class="invalid-feedback">{{ $message }}</span>
-                            @enderror
-                        </div>
-                        <!-- Grade -->
-                        <div class="form-group col-md-4">
-                            <label for="grade">Grade:</label>
-                            <input type="text" class="form-control @error('grade') is-invalid @enderror" id="grade" name="grade" value="{{ old('grade', $job_data->grade ?? '') }}" placeholder="Grade">
-                            @error('grade')
-                                <span class="invalid-feedback">{{ $message }}</span>
-                            @enderror
-                        </div>
+                            <!-- Band -->
+                            <div class="form-group col-md-3">
+                                <label for="band">Band:</label>
+                                <input type="text" class="form-control @error('band') is-invalid @enderror" id="band" name="band" value="{{ old('band', $job_data->band ?? '') }}" placeholder="Band">
+                                @error('band')
+                                    <span class="invalid-feedback">{{ $message }}</span>
+                                @enderror
+                            </div>
 
-                        <!-- Band -->
-                        <div class="form-group col-md-4">
-                            <label for="band">Band:</label>
-                            <input type="text" class="form-control @error('band') is-invalid @enderror" id="band" name="band" value="{{ old('band', $job_data->band ?? '') }}" placeholder="Band">
-                            @error('band')
-                                <span class="invalid-feedback">{{ $message }}</span>
-                            @enderror
-                        </div>
-                    </div>
+                        <!-- Location Details Section -->
+                             <!-- Working Location Code -->
+                                <div class="form-group col-md-3">
+                                    <label for="working_location_code">Working Location Code:</label>
+                                    <input type="text" class="form-control @error('working_location_code') is-invalid @enderror" id="working_location_code" name="working_location_code" value="{{ old('working_location_code', $job_data->working_location_code ?? '') }}" placeholder="Working Location Code">
+                                    @error('working_location_code')
+                                        <span class="invalid-feedback">{{ $message }}</span>
+                                    @enderror
+                                </div>
 
-                    <!-- Third Row: Designation, Reporting Manager Name & Work Location -->
-                    <div class="row">
-                        <!-- Designation -->
-                        <div class="form-group col-md-4">
-                            <label for="designation">Designation:</label>
-                            <input type="text" class="form-control @error('designation') is-invalid @enderror" id="designation" name="designation" value="{{ old('designation', $job_data->designation ?? '') }}" placeholder="Designation">
-                            @error('designation')
-                                <span class="invalid-feedback">{{ $message }}</span>
-                            @enderror
-                        </div>
+                                <!-- Working Location Name -->
+                                <div class="form-group col-md-3">
+                                    <label for="working_location_name">Working Location Name:</label>
+                                    <input type="text" class="form-control @error('working_location_name') is-invalid @enderror" id="working_location_name" name="working_location_name" value="{{ old('working_location_name', $job_data->working_location_name ?? '') }}" placeholder="Working Location Name">
+                                    @error('working_location_name')
+                                        <span class="invalid-feedback">{{ $message }}</span>
+                                    @enderror
+                                </div>
+                                <!-- Working State Dropdown -->
+                                <div class="form-group col-md-3">
+                                    <label for="working_state">Working State:</label>
+                                    <select class="form-control @error('working_state') is-invalid @enderror" id="working_state" name="working_state">
+                                        <option value="">Select State</option>
+                                        @foreach ($states as $state)
+                                            <option value="{{ $state->id }}" {{ old('working_state', $job_data->working_state ?? '') == $state->id ? 'selected' : '' }}>
+                                                {{ $state->state_name }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                    @error('working_state')
+                                        <span class="invalid-feedback">{{ $message }}</span>
+                                    @enderror
+                                </div>
 
-                        <!-- Reporting Manager Name -->
-                        <div class="form-group col-md-4">
-                            <label for="reporting_manager_name">Reporting Manager Name:</label>
-                            <input type="text" class="form-control @error('reporting_manager_name') is-invalid @enderror" id="reporting_manager_name" name="reporting_manager_name" value="{{ old('reporting_manager_name', $job_data->reporting_manager_name ?? '') }}" placeholder="Reporting Manager Name">
-                            @error('reporting_manager_name')
-                                <span class="invalid-feedback">{{ $message }}</span>
-                            @enderror
-                        </div>
+                                <!-- Working City Dropdown -->
+                                <div class="form-group col-md-3">
+                                    <label for="working_city">Working City:</label>
+                                    <select class="form-control @error('working_city') is-invalid @enderror" id="working_city" name="working_city" disabled>
+                                        <option value="">Select City</option>
+                                    </select>
+                                    @error('working_city')
+                                        <span class="invalid-feedback">{{ $message }}</span>
+                                    @enderror
+                                </div>
 
-                        <!-- Work Location -->
-                        <div class="form-group col-md-4">
-                            <label for="work_location">Work Location:</label>
-                            <input type="text" class="form-control @error('work_location') is-invalid @enderror" id="work_location" name="work_location" value="{{ old('work_location', $job_data->work_location ?? '') }}" placeholder="Location">
-                            @error('work_location')
-                                <span class="invalid-feedback">{{ $message }}</span>
-                            @enderror
-                        </div>
-                    </div>
+                                <div class="form-group col-md-3">
+                                    <label for="working_zone">Working Zone:</label>
+                                    <select class="form-control @error('working_zone') is-invalid @enderror" id="working_zone" name="working_zone" disabled>
+                                        <option value="">Select Zone</option>
+                                    </select>
+                                    @error('working_zone')
+                                        <span class="invalid-feedback">{{ $message }}</span>
+                                    @enderror
+                                </div>
+
+
+                                <!-- Statutory Location Code -->
+                                <div class="form-group col-md-3">
+                                    <label for="statutory_location_code">Statutory Location Code:</label>
+                                    <input type="text" class="form-control @error('statutory_location_code') is-invalid @enderror" id="statutory_location_code" name="statutory_location_code" value="{{ old('statutory_location_code', $job_data->statutory_location_code ?? '') }}" placeholder="Statutory Location Code">
+                                    @error('statutory_location_code')
+                                        <span class="invalid-feedback">{{ $message }}</span>
+                                    @enderror
+                                </div>
+
+                                <!-- Statutory Location Name -->
+                                <div class="form-group col-md-3">
+                                    <label for="statutory_location_name">Statutory Location Name:</label>
+                                    <input type="text" class="form-control @error('statutory_location_name') is-invalid @enderror" id="statutory_location_name" name="statutory_location_name" value="{{ old('statutory_location_name', $job_data->statutory_location_name ?? '') }}" placeholder="Statutory Location Name">
+                                    @error('statutory_location_name')
+                                        <span class="invalid-feedback">{{ $message }}</span>
+                                    @enderror
+                                </div>
+
+                             <!-- Statutory State Dropdown -->
+                                    <div class="form-group col-md-3">
+                                        <label for="statutory_state">Statutory State:</label>
+                                        <select class="form-control @error('statutory_state') is-invalid @enderror" id="statutory_state" name="statutory_state">
+                                            <option value="">Select State</option>
+                                            @foreach ($states as $state)
+                                                <option value="{{ $state->id }}" {{ old('statutory_state', $job_data->statutory_state ?? '') == $state->id ? 'selected' : '' }}>
+                                                    {{ $state->state_name }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                        @error('statutory_state')
+                                            <span class="invalid-feedback">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+
+                                    <!-- Statutory City Dropdown -->
+                                    <div class="form-group col-md-3">
+                                        <label for="statutory_city">Statutory City:</label>
+                                        <select class="form-control @error('statutory_city') is-invalid @enderror" id="statutory_city" name="statutory_city" disabled>
+                                            <option value="">Select City</option>
+                                        </select>
+                                        @error('statutory_city')
+                                            <span class="invalid-feedback">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+                                        <!-- Statutory Zone Dropdown -->
+                                        <div class="form-group col-md-3">
+                                            <label for="statutory_zone">Statutory Zone:</label>
+                                            <select class="form-control @error('statutory_zone') is-invalid @enderror" id="statutory_zone" name="statutory_zone" disabled>
+                                                <option value="">Select Zone</option>
+                                            </select>
+                                            @error('statutory_zone')
+                                                <span class="invalid-feedback">{{ $message }}</span>
+                                            @enderror
+                                        </div>
 
                     <!-- Fourth Row: Employment Type & Employee Status -->
-                    <div class="row">
+
+                     <!-- Function -->
+                     <div class="form-group col-md-3">
+                                <label for="function">Function:</label>
+                                <input type="text" class="form-control @error('function') is-invalid @enderror" id="function" name="function" value="{{ old('function', $job_data->function ?? '') }}" placeholder="Function">
+                                @error('function')
+                                    <span class="invalid-feedback">{{ $message }}</span>
+                                @enderror
+                            </div>
+
                         <!-- Employment Type -->
-                        <div class="form-group col-md-4">
+                        <div class="form-group col-md-3">
                             <label for="employment_type">Employment Type:</label>
                             <select class="form-control @error('employment_type') is-invalid @enderror" id="employment_type" name="employment_type">
                                 <option value="">Select Employment Type</option>
@@ -1729,24 +1744,178 @@
                             @enderror
                         </div>
 
-                        <!-- Employee Status -->
-                        <div class="form-group col-md-4">
-                            <label for="employee_status">Employee Status:</label>
-                            <select class="form-control @error('employee_status') is-invalid @enderror" id="employee_status" name="employee_status">
-                                <option value="">Select Employment Status</option>
-                                <option value="1" {{ (old('employee_status', $job_data->employee_status ?? '') == '1') ? 'selected' : '' }}>Active</option>
-                                <option value="0" {{ (old('employee_status', $job_data->employee_status ?? '') == '0') ? 'selected' : '' }}>Inactive</option>
-                            </select>
-                            @error('employee_status')
-                                <span class="invalid-feedback">{{ $message }}</span>
-                            @enderror
-                        </div>
+                        <!-- Start Date and End Date (conditionally shown) -->
+                            <div class="form-group col-md-3" id="start_date_group" style="display: none;">
+                                <label for="start_date">Start Date:</label>
+                                <input type="date" class="form-control @error('start_date') is-invalid @enderror" id="start_date" name="start_date" value="{{ old('start_date', $job_data->start_date ?? '') }}">
+                                @error('start_date')
+                                    <span class="invalid-feedback">{{ $message }}</span>
+                                @enderror
+                            </div>
+
+                            <div class="form-group col-md-3" id="end_date_group" style="display: none;">
+                                <label for="end_date">End Date:</label>
+                                <input type="date" class="form-control @error('end_date') is-invalid @enderror" id="end_date" name="end_date" value="{{ old('end_date', $job_data->end_date ?? '') }}">
+                                @error('end_date')
+                                    <span class="invalid-feedback">{{ $message }}</span>
+                                @enderror
+                            </div>
+
+                               
+                                    <!-- PF Membership Details -->
+                                    <div class="form-group col-md-3">
+                                        <label for="pf_member">Are you a member of PF?</label>
+                                        <select class="form-control @error('pf_member') is-invalid @enderror" id="pf_member" name="pf_member">
+                                            <option value="">Select</option>
+                                            <option value="yes" {{ old('pf_member', $job_data->pf_member ?? '') == 'yes' ? 'selected' : '' }}>Yes</option>
+                                            <option value="no" {{ old('pf_member', $job_data->pf_member ?? '') == 'no' ? 'selected' : '' }}>No</option>
+                                        </select>
+                                        @error('pf_member')
+                                            <span class="invalid-feedback">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+
+                                    <div class="form-group col-md-3" id="pf_details" style="{{ old('pf_member', $job_data->pf_member ?? '') == 'yes' ? '' : 'display:none;' }}">
+                                        <label for="pf_type">PF Type:</label>
+                                        <select class="form-control @error('pf_type') is-invalid @enderror" id="pf_type" name="pf_type">
+                                            <option value="">Select</option>
+                                            <option value="PFR" {{ old('pf_type', $job_data->pf_type ?? '') == 'PFR' ? 'selected' : '' }}>PFR</option>
+                                            <option value="PFUN" {{ old('pf_type', $job_data->pf_type ?? '') == 'PFUN' ? 'selected' : '' }}>PFUN</option>
+                                            <option value="PFBR" {{ old('pf_type', $job_data->pf_type ?? '') == 'PFBR' ? 'selected' : '' }}>PFBR</option>
+                                        </select>
+                                        @error('pf_type')
+                                            <span class="invalid-feedback">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+
+                                    <div class="form-group col-md-3" id="pf_details_uan" style="{{ old('pf_member', $job_data->pf_member ?? '') == 'yes' ? '' : 'display:none;' }}">
+                                        <label for="uan_number">UAN Number:</label>
+                                        <input type="text" class="form-control @error('uan_number') is-invalid @enderror" id="uan_number" name="uan_number" value="{{ old('uan_number', $job_data->uan_number ?? '') }}" placeholder="UAN Number">
+                                        @error('uan_number')
+                                            <span class="invalid-feedback">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+
+                                    <div class="form-group col-md-3" id="pf_details_pf_number" style="{{ old('pf_member', $job_data->pf_member ?? '') == 'yes' ? '' : 'display:none;' }}">
+                                        <label for="pf_number">PF Number:</label>
+                                        <input type="text" class="form-control @error('pf_number') is-invalid @enderror" id="pf_number" name="pf_number" value="{{ old('pf_number', $job_data->pf_number ?? '') }}" placeholder="PF Number">
+                                        @error('pf_number')
+                                            <span class="invalid-feedback">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+
+
+
+
+                                    <!-- UAN Linked (displayed only if Pension Fund member is "Yes") -->
+                                    <div class="form-group col-md-3" id="uan_linked_field" >
+                                        <label for="uan_linked">UAN Linked:</label>
+                                        <select class="form-control @error('uan_linked') is-invalid @enderror" id="uan_linked" name="uan_linked">
+                                            <option value="">Select</option>
+                                            <option value="yes" {{ old('uan_linked', $job_data->uan_linked ?? '') == 'yes' ? 'selected' : '' }}>Yes</option>
+                                            <option value="no" {{ old('uan_linked', $job_data->uan_linked ?? '') == 'no' ? 'selected' : '' }}>No</option>
+                                        </select>
+                                        @error('uan_linked')
+                                            <span class="invalid-feedback">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+
+
+                                    <!-- ESIC Membership Details -->
+                                    <div class="form-group col-md-3">
+                                        <label for="select_esic_member">Are you a member of ESIC?</label>
+                                        <select class="form-control @error('select_esic_member') is-invalid @enderror" id="select_esic_member" name="select_esic_member">
+                                            <option value="">Select</option>
+                                            <option value="yes" {{ old('select_esic_member', $job_data->select_esic_member ?? '') == 'yes' ? 'selected' : '' }}>Yes</option>
+                                            <option value="no" {{ old('select_esic_member', $job_data->select_esic_member ?? '') == 'no' ? 'selected' : '' }}>No</option>
+                                        </select>
+                                        @error('select_esic_member')
+                                            <span class="invalid-feedback">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+
+                                    <div class="form-group col-md-3" id="esic_details" style="{{ old('select_esic_member', $job_data->select_esic_member ?? '') == 'yes' ? '' : 'display:none;' }}">
+                                        <label for="esic_number">ESIC Number:</label>
+                                        <input type="text" class="form-control @error('esic_number') is-invalid @enderror" id="esic_number" name="esic_number" value="{{ old('esic_number', $job_data->esic_number ?? '') }}" placeholder="ESIC Number">
+                                        @error('esic_number')
+                                            <span class="invalid-feedback">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+
+
+                                                                            <!-- Employee Status -->
+                                        <div class="form-group col-md-3">
+                                            <label for="employee_status">Employee Status:</label>
+                                            <select class="form-control @error('employee_status') is-invalid @enderror" id="employee_status" name="employee_status">
+                                                <option value="">Select Employment Status</option>
+                                                <option value="1" {{ (old('employee_status', $job_data->employee_status ?? '') == '1') ? 'selected' : '' }}>Active</option>
+                                                <option value="0" {{ (old('employee_status', $job_data->employee_status ?? '') == '0') ? 'selected' : '' }}>Inactive</option>
+                                            </select>
+                                            @error('employee_status')
+                                                <span class="invalid-feedback">{{ $message }}</span>
+                                            @enderror
+                                        </div>
+
+                                        <!-- Resignation Date -->
+                                        <div class="form-group col-md-3" id="resignation_date_field" style="display: none;">
+                                            <label for="resignation_date">Date of Resignation:</label>
+                                            <input type="date" class="form-control @error('resignation_date') is-invalid @enderror" id="resignation_date" name="resignation_date" value="{{ old('resignation_date', $job_data->resignation_date ?? '') }}">
+                                            @error('resignation_date')
+                                                <span class="invalid-feedback">{{ $message }}</span>
+                                            @enderror
+                                        </div>
+
+                                        <!-- Last Working Day -->
+                                        <div class="form-group col-md-3" id="last_working_day_field" style="display: none;">
+                                            <label for="last_working_day">Date of Last Working Day:</label>
+                                            <input type="date" class="form-control @error('last_working_day') is-invalid @enderror" id="last_working_day" name="last_working_day" value="{{ old('last_working_day', $job_data->last_working_day ?? '') }}">
+                                            @error('last_working_day')
+                                                <span class="invalid-feedback">{{ $message }}</span>
+                                            @enderror
+                                        </div>
+
+                                        <!-- Resignation Reason -->
+                                        <div class="form-group col-md-3" id="resignation_reason_field" style="display: none;">
+                                            <label for="resignation_reason">Reason for Resignation:</label>
+                                            <select class="form-control @error('resignation_reason') is-invalid @enderror" id="resignation_reason" name="resignation_reason">
+                                                <option value="">Select</option>
+                                                <option value="resignation" {{ old('resignation_reason', $job_data->resignation_reason ?? '') == 'resignation' ? 'selected' : '' }}>Resignation</option>
+                                                <option value="absconding" {{ old('resignation_reason', $job_data->resignation_reason ?? '') == 'absconding' ? 'selected' : '' }}>Absconding</option>
+                                                <option value="immediate_termination" {{ old('resignation_reason', $job_data->resignation_reason ?? '') == 'immediate_termination' ? 'selected' : '' }}>Immediate Termination</option>
+                                                <option value="personal" {{ old('resignation_reason', $job_data->resignation_reason ?? '') == 'personal' ? 'selected' : '' }}>Personal</option>
+                                                <option value="death" {{ old('resignation_reason', $job_data->resignation_reason ?? '') == 'death' ? 'selected' : '' }}>Death</option>
+                                            </select>
+                                            @error('resignation_reason')
+                                                <span class="invalid-feedback">{{ $message }}</span>
+                                            @enderror
+                                        </div>
+
+                                                                            <!-- Member of Pension Fund -->
+                                    <div class="form-group col-md-3">
+                                        <label for="pension_fund_member">Are you a member of Pension Fund?</label>
+                                        <select class="form-control @error('pension_fund_member') is-invalid @enderror" id="pension_fund_member" name="pension_fund_member">
+                                            <option value="">Select</option>
+                                            <option value="yes" {{ old('pension_fund_member', $job_data->pension_fund_member ?? '') == 'yes' ? 'selected' : '' }}>Yes</option>
+                                            <option value="no" {{ old('pension_fund_member', $job_data->pension_fund_member ?? '') == 'no' ? 'selected' : '' }}>No</option>
+                                        </select>
+                                        @error('pension_fund_member')
+                                            <span class="invalid-feedback">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+
+
+
                     </div>
+
+
+                    <!-- New Row: Education Details Title and Education Qualification -->
+                           
+
+
                     <!-- Submit Button -->
-                    <div class="form-group text-center">
+                    <div class="modal-footer">
                         <button type="submit" class="btn btn-primary">{{ isset($job_data['job_id']) ? 'Update Job' : 'Add Job' }}</button>
                         <button type="button" class="btn btn-danger" data-dismiss="modal">Cancel</button>
-
                     </div>
                 </form>
             </div>
@@ -2136,3 +2305,131 @@ function showAlert(message) {
 }
 </script>
 
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const experienceSelect = document.getElementById('experience');
+        const yearsOfExperienceContainer = document.getElementById('years_of_experience_container');
+        const yearsOfExperienceField = document.getElementById('years_of_experience'); // Assume this is the ID of the input field
+        
+        // Show/Hide the "Years of Experience" field based on the selected option
+        experienceSelect.addEventListener('change', function() {
+            if (experienceSelect.value === 'yes') {
+                yearsOfExperienceContainer.style.display = 'block';
+                yearsOfExperienceField.setAttribute('required', 'required');
+            } else {
+                yearsOfExperienceContainer.style.display = 'none';
+                yearsOfExperienceField.removeAttribute('required');
+            }
+        });
+
+        // Initial check for the pre-selected value
+        if (experienceSelect.value === 'yes') {
+            yearsOfExperienceContainer.style.display = 'block';
+            yearsOfExperienceField.setAttribute('required', 'required');
+        }
+    });
+
+    // JavaScript to toggle visibility of Start Date and End Date fields based on employment type
+    document.addEventListener('DOMContentLoaded', function () {
+    const employmentType = document.getElementById('employment_type');
+    const startDateGroup = document.getElementById('start_date_group');
+    const endDateGroup = document.getElementById('end_date_group');
+    const startDateField = document.getElementById('start_date'); // Assuming ID for start date input
+    const endDateField = document.getElementById('end_date'); // Assuming ID for end date input
+
+    // Function to toggle date fields visibility
+    function toggleDateFields() {
+        if (employmentType.value === 'part_time' || employmentType.value === 'contract' || employmentType.value === 'internship') {
+            startDateGroup.style.display = 'block';
+            endDateGroup.style.display = 'block';
+            startDateField.setAttribute('required', 'required');
+            endDateField.setAttribute('required', 'required');
+        } else {
+            startDateGroup.style.display = 'none';
+            endDateGroup.style.display = 'none';
+            startDateField.removeAttribute('required');
+            endDateField.removeAttribute('required');
+        }
+    }
+
+    // Initial visibility check
+    toggleDateFields();
+
+    // Add event listener to employment type dropdown
+    employmentType.addEventListener('change', toggleDateFields);
+});
+
+    // JavaScript to Toggle Fields Based on Selection
+    document.addEventListener('DOMContentLoaded', function() {
+        // Toggle PF details
+        const pfMember = document.getElementById('pf_member');
+        const pfDetails = document.getElementById('pf_details');
+        const pfUanField = document.getElementById('pf_details_uan'); // Assuming this is UAN input
+        const pfNumberField = document.getElementById('pf_details_pf_number'); // Assuming this is PF number input
+
+        pfMember.addEventListener('change', function() {
+            if (pfMember.value === 'yes') {
+                pfDetails.style.display = '';
+                pfUanField.setAttribute('required', 'required');
+                pfNumberField.setAttribute('required', 'required');
+            } else {
+                pfDetails.style.display = 'none';
+                pfUanField.removeAttribute('required');
+                pfNumberField.removeAttribute('required');
+            }
+        });
+
+        // Toggle ESIC details
+        const esicMember = document.getElementById('select_esic_member');
+        const esicDetails = document.getElementById('esic_details');
+        const esicNumberField = document.getElementById('esic_number'); // Assuming this is ESIC number input
+
+        esicMember.addEventListener('change', function() {
+            if (esicMember.value === 'yes') {
+                esicDetails.style.display = '';
+                esicNumberField.setAttribute('required', 'required');
+            } else {
+                esicDetails.style.display = 'none';
+                esicNumberField.removeAttribute('required');
+            }
+        });
+    });
+
+    document.addEventListener('DOMContentLoaded', function() {
+    const employeeStatus = document.getElementById('employee_status');
+    const resignationDateField = document.getElementById('resignation_date_field');
+    const lastWorkingDayField = document.getElementById('last_working_day_field');
+    const resignationReasonField = document.getElementById('resignation_reason_field');
+    const resignationDateInput = document.getElementById('resignation_date');
+    const lastWorkingDayInput = document.getElementById('last_working_day');
+    const resignationReasonInput = document.getElementById('resignation_reason');
+
+    // Function to toggle visibility and required attribute based on employee status
+    function toggleResignationFields() {
+        if (employeeStatus.value === '0') { // Inactive
+            resignationDateField.style.display = 'block';
+            lastWorkingDayField.style.display = 'block';
+            resignationReasonField.style.display = 'block';
+
+            resignationDateInput.setAttribute('required', 'required');
+            lastWorkingDayInput.setAttribute('required', 'required');
+            resignationReasonInput.setAttribute('required', 'required');
+        } else {
+            resignationDateField.style.display = 'none';
+            lastWorkingDayField.style.display = 'none';
+            resignationReasonField.style.display = 'none';
+
+            resignationDateInput.removeAttribute('required');
+            lastWorkingDayInput.removeAttribute('required');
+            resignationReasonInput.removeAttribute('required');
+        }
+    }
+
+    // Initial toggle on page load
+    toggleResignationFields();
+
+    // Event listener to toggle fields when employee status changes
+    employeeStatus.addEventListener('change', toggleResignationFields);
+});
+
+</script>

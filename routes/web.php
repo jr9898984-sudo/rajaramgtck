@@ -150,6 +150,8 @@ Route::middleware([LoginAuth::class])->group(function () {
 
     Route::get('/get-company-entities/{company_id}', [Entity_controller::class, 'getCompanyEntities']);
     Route::get('/get-cities', [CommanController::class, 'getCities']);
+    Route::get('/get-zones', [CommanController::class, 'getZones']);
+
 
     // Route::post('/company/store',[CompanyController::class, 'store'])->name ('createCompany');
 
