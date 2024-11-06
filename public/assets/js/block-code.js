@@ -12,7 +12,7 @@ $(document).ready(function () {
             url: "/get-cities?state_id=" + state_id,
             type: "GET",
             success: function (data) {
-                if (data.length > 0) {  
+                if (data.length > 0) {
                     $.each(data, function (key, value) {
                         $("#entity_city_id").append(
                             '<option value="' +
@@ -82,17 +82,17 @@ $("#copyAddress").change(function () {
 
     // Set or clear permanent address fields based on checkbox state
     const fields = [
-        "country", 
-        "state", 
-        "city", 
-        "zip_code", 
+        "country",
+        "state",
+        "city",
+        "zip_code",
         "address_line1"
     ];
 
     fields.forEach(field => {
         const currentField = $("#current_" + field);
         const permanentField = $("#permanent_" + field);
-        
+
         if (isChecked) {
             permanentField.val(currentField.val()).change(); // Trigger change to load dependent data if necessary
         } else {
@@ -105,7 +105,7 @@ $("#copyAddress").change(function () {
 $("#permanent_state").change(function () {
     const stateId = $(this).val();
     $("#permanent_city").append('<option value="">Select City</option>');
-    
+
     $.ajax({
         url: "/get-cities?state_id=" + stateId,
         type: "GET",
@@ -184,6 +184,8 @@ $("#permanent_state").change(function () {
             var preSelectedCompanyEntityId = $('#company_entity_id').data('pre-selected');
             var preSelectedBranchId = $('#company_branch_id').data('pre-selected');
 
+            if($('#company_entity_id').length!=0)
+            {
                 $("#company_id").change(function () {
                     var companyId = $(this).val();
                     $("#company_entity_id")
@@ -221,6 +223,8 @@ $("#permanent_state").change(function () {
                         });
                     }
                 });
+            }
+
 
 
             $('#company_entity_id').change(function () {

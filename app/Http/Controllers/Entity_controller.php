@@ -14,6 +14,8 @@ use App\Models\Tracker;
 
 class Entity_controller extends Controller
 {
+    protected $commanClass;
+
     function index()
     {
         $data['userDetails'] = session('user_details');
@@ -36,21 +38,6 @@ class Entity_controller extends Controller
         return view('admin-main-view')->with($data);
     }
 
-    // public function show(string $id)
-    // {
-    //     $data['page'] = "entity.add_entity";
-    //     $data['edit'] = 1;
-    //     $data['states'] = State::select('id as state_id', 'state_name')->get();
-    //     $data['cities'] = City::select('id as city_id', 'city_name')->get();
-
-
-    //     $data['companies'] = CompanyModel::where('status', 1)->get();
-    //     $data['companies_types'] = CompanyType::all()->where ('is_active',1);
-    //     $data['companyData'] = CompanyEntity::all();
-    //     // dd($data['companyData']);
-    //     return view('admin-main-view')->with($data);
-
-    // }
 
 
 public function show(string $id)
@@ -115,8 +102,6 @@ public function show(string $id)
             'commencement_date' => 'required|date',
 
              'entity_type_id' => 'required|integer',
-
-
             'director_name' => 'required',
 
         ]);
@@ -145,11 +130,15 @@ public function show(string $id)
         $entity->entity_type_id = $request->entity_type_id;
 
         $entity->director_name = $request->director_name;
-        $entity->save();
+        if($request->entity_id==0)
+            $entity->save();
+        else{
+            CompanyEntity::where('company_entity_id',operator: $request->entity_id)->update($entity->toArray());
+         }
 
-        $insertedId = $entity->company_entity_id; // Assuming 'company_id' is the primary key in your CompanyModel
+        $insertedId =  $request->entity_id==0?$entity->company_entity_id: $request->entity_id; // Assuming 'company_id' is the primary key in your CompanyModel
             $user_id = $request->user_id; // Get the user ID from the request
-            $action = 'ADDED'; // Define the action
+            $action = $request->entity_id==0?'ADDED':"Update"; // Define the action
             $module = 'CompanyEntity'; // Define the module
             $details = [
                 'message' => 'Company Entity added',
@@ -291,5 +280,3 @@ public function show(string $id)
         return redirect()->route('company-entity.index')->with('error', 'Company Entuty not found or already deactivated.');
     }
     }
-
-

@@ -23,6 +23,7 @@
                             <form action="{{ '/company-entity' }}" method="post">
                                 <!-- CSRF Token -->
                                 <input type="hidden" name="_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="entity_id" value="{{ isset($companyData) ? $companyData->company_entity_id : 0 }}" >
                                 <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0'}}">
 
                                 <div class="row">
@@ -122,14 +123,14 @@
                                         </select>
                                     </div> -->
 
-                                   
+
                           <div class="form-group col-md-4">
                             <label class="required" for="entity_city_id">City:</label>
                             <select class="form-control @error('entity_city_id') is-invalid @enderror" id="entity_city_id" name="entity_city_id" >
                                 <option value="">Select City</option>
                                 @if(isset($cities))
                                     @foreach ($cities as $city)
-                                        <option value="{{ $city->city_id }}" 
+                                        <option value="{{ $city->city_id }}"
                                             {{ (old('entity_city_id') ?? $companyData->entity_city_id) == $city->city_id ? 'selected' : '' }}>
                                             {{ $city->city_name }}
                                         </option>
