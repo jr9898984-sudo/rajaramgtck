@@ -18,13 +18,14 @@ class BranchEntity extends Model
         'company_entity_id',
         'company_id',
         'branch_address',
-        'branch_code',
         'branch_name',
         'branch_state_id',
         'branch_city_id',
         'commencement_date',
         'branch_category_id',
         'location_code',
+        // 'no_of_on_roll_employees',
+        // 'no_of_off_roll_employees',
         'is_active',
     ];
 

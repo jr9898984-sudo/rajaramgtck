@@ -46,7 +46,7 @@
                             </li>
                             <li class="{{ Request::is('branch*') ? 'active' : '' }}">
                                 <a href="{{'/branch'}}">
-                                    <i class="lab la-blogger-b"></i><span>Entities Branch</span>
+                                    <i class="lab la-blogger-b"></i><span>Branch List</span>
                                 </a>
                             </li>
                         </ul>

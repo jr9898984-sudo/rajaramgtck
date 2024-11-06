@@ -25,9 +25,9 @@
                                     <div id="user_list_datatable_info" class="dataTables_filter">
                                         <form action="{{'/branch'}}" method="get" class="mr-3 position-relative">
                                             <div class="form-group mb-0">
-                                            <label class="required" for="company_id">Company List:</label>
+                                            <label class="required" for="company_id">Group of Companies:</label>
                                                 <select class="form-control @error('company_id') is-invalid @enderror" id="company_id" name="company_id" required>
-                                                <option value="">Company List</option>
+                                                <option value="">Group of Companies List</option>
                                                     @foreach ($companies as $company)
                                                         <option value="{{ $company->company_id }}"  @if(isset($_GET['company_entity_id']) && sizeof($brachentity)>0 && $brachentity[0]->company_id == $company->company_id)  {{'selected'}} @endif >
                                                             {{ $company->company_name }}</option>

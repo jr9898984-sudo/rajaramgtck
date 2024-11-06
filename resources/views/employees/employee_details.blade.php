@@ -125,12 +125,18 @@
                                                     </div>
                                                     <div class="col-sm-6">
                                                         <blockquote class="blockquote">
+                                                            <h5>Religion*</h5>
+                                                        </blockquote>
+                                                        <p class="text-muted">{{ isset($personal_data['religion']) ? $personal_data['religion'] : 'Not set' }}</p>
+                                                    </div>
+                                                </div>
+                                                <div class="row mt-2">
+                                                    <div class="col-sm-6">
+                                                        <blockquote class="blockquote">
                                                             <h5>Nationality*</h5>
                                                         </blockquote>
                                                         <p class="text-muted">{{ isset($personal_data['nationality']) ? $personal_data['nationality'] : 'Not set' }}</p>
                                                     </div>
-                                                </div>
-                                                <div class="row mt-2">
                                                     <div class="col-sm-6">
                                                         <blockquote class="blockquote">
                                                             <h5>Blood Group*</h5>
@@ -761,6 +767,15 @@
                                         @enderror
                                     </div>
 
+                                    <div class="form-group col-md-4">
+                                        <label for="religion">Religion:</label>
+                                        <input type="text" class="form-control @error('religion') is-invalid @enderror" id="religion" name="religion" placeholder="Enter Religion"
+                                               value="{{ old('religion', $personal_data->religion ?? '') }}">
+                                        @error('religion')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
                                     <!-- Nationality -->
                                     <div class="form-group col-md-4">
                                     <label for="nationality">Nationality:</label>
@@ -812,6 +827,32 @@
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
+                                    <div class="form-group col-md-4">
+                                        <label for="handicapped_file">Upload Document (PDF/DOC/Images, Max: 2MB):</label>
+                                        <input type="file" class="form-control-file" id="handicapped_file" name="handicapped_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+                                    </div>
+
+                                    @if(isset($personal_data['emp_per_id']))
+                                         <div class="form-group col-md-6" style="height: 200px;bottom: 20px;padding-left: 6px;right: 70px;">
+
+
+                                    <div class="card-body image-thumb">
+                                        <label class="mb-4 text-center" for="ifsc_code" style="margin-left: 60px;">Physical handicapped Document Uploaded  <i class="las la-check  text-success" style="font-size: 50px;"></i></label>
+
+                                        <div class="mb-4 text-center p-3 rounded iq-thumb">
+                                            <a href="{{ route('downloadHandicappedDocument', ['first_name' => $personal_data['first_name']]) }}" target = "_blank">
+
+                                            <img src="{{ $handicapped_img_path ?? '../assets/images/layouts/page-7/default.png' }}" class="img-fluid" alt="Handicapped Image" />
+
+                                                <h6>
+                                                    {{ 'handicapped_' . ($personal_data['first_name'] ?? 'N/A') }}
+                                                </h6>
+                                            </a>
+                                        </div>
+                            </div>
+                            </div>
+
+                        @endif
 
                                 </div>
 
@@ -2134,5 +2175,23 @@ document.addEventListener('DOMContentLoaded', function () {
 function showAlert(message) {
     alert(message); // Replace this with your custom modal logic if desired
 }
+
+
+document.addEventListener('DOMContentLoaded', function () {
+        const physicalHandicappedSelect = document.getElementById('physical_handicapped');
+        const handicappedDocumentDiv = document.getElementById('handicapped-document');
+
+        function toggleHandicappedDocument() {
+            if (physicalHandicappedSelect.value === 'yes') {
+                handicappedDocumentDiv.style.display = 'block';
+            } else {
+                handicappedDocumentDiv.style.display = 'none';
+            }
+        }
+        // Initialize visibility on page load
+        toggleHandicappedDocument();
+        // Listen for changes on the select field
+        physicalHandicappedSelect.addEventListener('change', toggleHandicappedDocument);
+    });
 </script>
 
