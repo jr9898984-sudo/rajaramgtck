@@ -29,7 +29,14 @@ class CompanyEntity extends Model
         'commencement_date',
         'entity_type_id',
         'director_name',
+        'esic_number',
         'is_active',
+        'pan_doc_path',
+        'gst_doc_path',
+       ' esic_doc_path',
+        'pf_doc_path',
+        'incorporation_certificate_path',
+        'nature_of_work',
     ];
 
     // Enable timestamps for created_at and updated_at

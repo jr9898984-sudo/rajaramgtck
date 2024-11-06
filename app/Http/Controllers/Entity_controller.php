@@ -10,7 +10,7 @@ use App\Models\CompanyModel;
 use Illuminate\Http\Request;
 use App\Models\State;
 use App\Models\Tracker;
-
+use Illuminate\Contracts\Support\ValidatedData;
 
 class Entity_controller extends Controller
 {
@@ -34,7 +34,7 @@ class Entity_controller extends Controller
         $data['page'] = "entity.add_entity";
         $data['companies'] = CompanyModel::all()->where('status', 1);
         $data['companies_types'] = CompanyType::all()->where ('is_active',1);
-        $data['states'] = State::select('id as state_id', 'state_name')->get();
+        $data['states'] = State::select('id as state_id', 'state_name')->orderBy('state_name', 'asc')->get();
         return view('admin-main-view')->with($data);
     }
 
@@ -47,7 +47,7 @@ public function show(string $id)
     $data['edit'] = 1;
 
     // Fetch all states for dropdown
-    $data['states'] = State::select('id as state_id', 'state_name')->get();
+    $data['states'] = State::select('id as state_id', 'state_name')->orderBy('state_name', 'asc')->get();
 
     // Fetch specific company entity based on $id
     $data['companyData'] = CompanyEntity::where('company_entity_id', $id)->first(); // Fetch a single entity
@@ -86,7 +86,7 @@ public function show(string $id)
         $entityCount=CompanyEntity::all()->where('company_id',$request->company_id)->count();
         $prefix=CompanyModel::find($request->company_id,'prefix');
 
-        $request->validate([
+         $validatedData =$request->validate([
             'company_id' => 'required',
             'entity_name' => 'required',
             'entity_reg_office_address' => 'required',
@@ -103,8 +103,73 @@ public function show(string $id)
 
              'entity_type_id' => 'required|integer',
             'director_name' => 'required',
+            'no_of_directors' => 'required|integer',
+            'esic_number'=>'required|Regex:/^[A-Z]{2}\d{15}$/',
+            'pan_doc_path'=>'string',
+            'gst_doc_path'=> 'string',
+            'esic_doc_path'=> 'string',
+            'pf_doc_path'=> 'string',
+            'incorporation_certificate_path'=> 'string',
+            'nature_of_work'=> 'string',
+
 
         ]);
+        $validatedData['pan_file_path'] = null;
+        if ($request->hasFile('pan_file')) {
+            // Generate a custom filename using the account number
+            $panNumber = $validatedData['pan'] ?: 'default';
+            $panFileName = 'pan_' . $panNumber . '.' . $request->file('pan_file')->getClientOriginalExtension();
+            $panFilePath = $request->file('pan_file')->storeAs('panInfo', $panFileName);
+            $validatedData['pan_file_path'] = $panFilePath;
+
+            $panOriginalName = $request->file('pan_file')->getClientOriginalName();
+             $validatedData['pan_doc_path'] = $panOriginalName;
+        }
+
+        $validatedData['gst_file_path'] = null;
+        if ($request->hasFile('gst_file')) {
+            // Generate a custom filename using the account number
+            $gstNumber = $validatedData['gst_number'] ?: 'default';
+            $gstFileName = 'gst_' . $gstNumber . '.' . $request->file('gst_file')->getClientOriginalExtension();
+            $gstFilePath = $request->file('gst_file')->storeAs('gstInfo', $gstFileName);
+            $validatedData['gst_file_path'] = $gstFilePath;
+
+            $gstOriginalName = $request->file('gst_file')->getClientOriginalName();
+             $validatedData['gst_doc_path'] = $gstOriginalName;
+        }
+        $validatedData['esic_file_path'] = null;
+        if ($request->hasFile('esic_file')) {
+            // Generate a custom filename using the account number
+            $esicNumber = $validatedData['esic_number'] ?: 'default';
+            $esicFileName = 'esic_' . $esicNumber . '.' . $request->file('esic_file')->getClientOriginalExtension();
+            $esicFilePath = $request->file('esic_file')->storeAs('esicInfo', $esicFileName);
+            $validatedData['esic_file_path'] = $esicFilePath;
+
+            $esicOriginalName = $request->file('esic_file')->getClientOriginalName();
+             $validatedData['esic_doc_path'] = $esicOriginalName;
+        }
+        $validatedData['pf_file_path'] = null;
+        if ($request->hasFile('pf_file')) {
+            // Generate a custom filename using the account number
+            $pfNumber = $validatedData['pf_code_number'] ?: 'default';
+            $pfFileName = 'pf_' . $pfNumber . '.' . $request->file('pf_file')->getClientOriginalExtension();
+            $pfFilePath = $request->file('pf_file')->storeAs('pfInfo', $pfFileName);
+            $validatedData['pf_file_path'] = $pfFilePath;
+
+            $pfOriginalName = $request->file('pf_file')->getClientOriginalName();
+         $validatedData['pf_doc_path'] = $pfOriginalName;
+        }
+        $validatedData['incorporation_file_path'] = null;
+        if ($request->hasFile('incorporation_file')) {
+            // Generate a custom filename using the account number
+            $incorporationNumber = $validatedData['incorporation_certificate_path'] ?: 'default';
+            $incorporationFileName = 'incorporation_' . $incorporationNumber . '.' . $request->file('incorporation_file')->getClientOriginalExtension();
+            $incorporationFilePath = $request->file('incorporation_file')->storeAs('incorporationInfo', $incorporationFileName);
+            $validatedData['incorporation_file_path'] = $incorporationFilePath;
+
+            $incorpoartionOriginalName = $request->file('incorporation_file')->getClientOriginalName();
+             $validatedData['incorporation_certificate_path'] = $incorpoartionOriginalName;
+        }
 
 
 

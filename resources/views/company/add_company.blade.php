@@ -36,9 +36,9 @@
                                                 <div class="col-md-6">
                                                     
                                                     <div class="form-group col-md-12 position-relative">
-                                                        <label for="company">Company Name:</label>
+                                                        <label for="company">Group Name:</label>
                                                         <input type="text" class="form-control @error('company') is-invalid @enderror" 
-                                                               id="company" name="company" placeholder="Company Name" 
+                                                               id="company" name="company" placeholder="Group Name" 
                                                                value="{{ isset($companyData) ? $companyData->company_name : old('company') }}">
                                                         @error('company')
                                                             <div class="invalid-feedback">{{ $message }}</div>
@@ -46,7 +46,7 @@
                                                     </div>
 
                                                     <div class="form-group col-md-12 position-relative">
-                                                        <label for="company_address">Company Registered Address:</label>
+                                                        <label for="company_address">Group Name Registered Address:</label>
                                                         <input type="text" class="form-control @error('company_address') is-invalid @enderror" 
                                                                id="company_address" name="company_address" placeholder="Company Address"
                                                                value="{{ isset($companyData) ? $companyData->company_address : old('company_address') }}">
@@ -56,7 +56,7 @@
                                                     </div>
 
                                                     <div class="form-group col-md-12 position-relative">
-                                                        <label for="company_registered_date">Company Registered Date:</label>
+                                                        <label for="company_registered_date">Group Name incorporation date:</label>
                                                         <input type="date" class="form-control @error('company_registered_date') is-invalid @enderror" 
                                                                id="company_registered_date" name="company_registered_date" 
                                                                placeholder="01-01-1990" value="{{ isset($companyData) ? $companyData->company_registered_date : old('company_registered_date') }}">
