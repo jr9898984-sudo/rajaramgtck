@@ -26,7 +26,9 @@
                                                     @endforeach
                                                 </select>
                                             </div>
-
+                                            <div class="form-group mb-0">
+                                            <button class="btn btn-primary" type="submit">Search</button>
+                                            </div>
                                         </form>
                                     </div>
                                 </div>

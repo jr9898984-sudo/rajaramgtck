@@ -35,7 +35,11 @@ class Entity_controller extends Controller
         $data['companies'] = CompanyModel::all()->where('status', 1);
         $data['companies_types'] = CompanyType::all()->where ('is_active',1);
         $data['states'] = State::select('id as state_id', 'state_name')->orderBy('state_name', 'asc')->get();
+
+
+      
         return view('admin-main-view')->with($data);
+
     }
 
 
@@ -105,12 +109,17 @@ public function show(string $id)
             'director_name' => 'required',
             'no_of_directors' => 'required|integer',
             'esic_number'=>'required|Regex:/^[A-Z]{2}\d{15}$/',
-            'pan_doc_path'=>'string',
-            'gst_doc_path'=> 'string',
-            'esic_doc_path'=> 'string',
-            'pf_doc_path'=> 'string',
-            'incorporation_certificate_path'=> 'string',
-            'nature_of_work'=> 'string',
+            // 'pan_doc_path'=>'string',
+            // 'gst_doc_path'=> 'string',
+            // 'esic_doc_path'=> 'string',
+            // 'pf_doc_path'=> 'string',
+            // 'incorporation_certificate_path'=> 'string',
+            'pan_file' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',  // Max 2MB
+        'gst_file' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
+        'esic_file' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
+        'pf_file' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
+        'incorporation_file' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
+             'nature_of_work'=> 'string',
 
 
         ]);
@@ -119,7 +128,7 @@ public function show(string $id)
             // Generate a custom filename using the account number
             $panNumber = $validatedData['pan'] ?: 'default';
             $panFileName = 'pan_' . $panNumber . '.' . $request->file('pan_file')->getClientOriginalExtension();
-            $panFilePath = $request->file('pan_file')->storeAs('panInfo', $panFileName);
+            $panFilePath = $request->file('pan_file')->storeAs('identity_documents', $panFileName);
             $validatedData['pan_file_path'] = $panFilePath;
 
             $panOriginalName = $request->file('pan_file')->getClientOriginalName();
@@ -147,6 +156,7 @@ public function show(string $id)
 
             $esicOriginalName = $request->file('esic_file')->getClientOriginalName();
              $validatedData['esic_doc_path'] = $esicOriginalName;
+
         }
         $validatedData['pf_file_path'] = null;
         if ($request->hasFile('pf_file')) {
@@ -167,8 +177,10 @@ public function show(string $id)
             $incorporationFilePath = $request->file('incorporation_file')->storeAs('incorporationInfo', $incorporationFileName);
             $validatedData['incorporation_file_path'] = $incorporationFilePath;
 
-            $incorpoartionOriginalName = $request->file('incorporation_file')->getClientOriginalName();
-             $validatedData['incorporation_certificate_path'] = $incorpoartionOriginalName;
+            $incorporationOriginalName = $request->file('incorporation_file')->getClientOriginalName();
+             $validatedData['incorporation_certificate_path'] = $incorporationOriginalName;
+             
+
         }
 
 
@@ -187,14 +199,27 @@ public function show(string $id)
         $entity->gst_number = $request->gst_number;
         $entity->pf_code_number = $request->pf_code_number;
         $entity->pan = $request->pan;
-
+       
         $entity->lin_number = $request->lin_number;
         $entity->tan = $request->tan;
         $entity->incorporation_date = $request->incorporation_date;
         $entity->commencement_date = $request->commencement_date;
         $entity->entity_type_id = $request->entity_type_id;
+        $entity->esic_number = $request->esic_number;
 
         $entity->director_name = $request->director_name;
+
+        $entity->no_of_directors = $request->no_of_directors;
+        $entity->esic_doc_path = $esicOriginalName;
+        $entity->pan_doc_path = $panOriginalName;
+        $entity->gst_doc_path =$gstOriginalName ;
+        $entity->pf_doc_path = $pfOriginalName;
+    //    $entity->incorporation_certificate_path =$incorporationOriginalName;
+       $entity->nature_of_work = $request->nature_of_work;
+    
+
+       
+    
         if($request->entity_id==0)
             $entity->save();
         else{
