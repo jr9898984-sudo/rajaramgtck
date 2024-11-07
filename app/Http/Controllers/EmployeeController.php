@@ -288,6 +288,9 @@ class EmployeeController extends Controller
     // }
     public function storePersonalInfo(Request $request, $emp_per_id = null)
     {
+
+
+
         // Validate incoming request data
         $validatedData = $request->validate([
             'title' => 'required|string|max:10',
@@ -306,26 +309,27 @@ class EmployeeController extends Controller
             'physical_handicapped' => 'required|in:yes,no',
             'handicapped_file' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
         ]);
+        
         $age = Carbon::parse($validatedData['date_of_birth'])->age;
         $validatedData['age'] = $age;
 
-        // Get the user ID from the request
-        $user_id = $request->user()->id;
-        $module = 'EmployeePersonalDetail'; // Define the module
-        $action = $emp_per_id ? 'UPDATED' : 'ADDED'; // Determine the action
         $validatedData['handicapped_file_path'] = null;
         try {
-
             if ($request->hasFile('handicapped_file')) {
                 // Generate a custom filename using the account number
                 $handicapped = $validatedData['first_name'] ?: 'default';
                 $handicappedFileName = 'handicapped_' . $handicapped . '.' . $request->file('handicapped_file')->getClientOriginalExtension();
                 $filePath = $request->file('handicapped_file')->storeAs('Handicapped document', $handicappedFileName);
                 $validatedData['handicapped_file_path'] = $filePath;
-    
-                $bankOriginalName = $request->file('handicapped_file')->getClientOriginalName();
-                $validatedData['handicapped_doc_image_path'] = $bankOriginalName;
+                
+                $handicappedName = $request->file('handicapped_file')->getClientOriginalName();
+                $validatedData['handicapped_doc_image_path'] = $handicappedName;
+
             }
+            // Get the user ID from the request
+            $user_id = $request->user()->id;
+            $module = 'EmployeePersonalDetail'; // Define the module
+            $action = $emp_per_id ? 'UPDATED' : 'ADDED'; // Determine the action
             if ($emp_per_id) {
                 // Update existing record
                 $employee = EmployeePersonalDetail::findOrFail($emp_per_id);
