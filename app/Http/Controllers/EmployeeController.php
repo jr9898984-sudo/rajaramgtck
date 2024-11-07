@@ -21,7 +21,7 @@ use Illuminate\Support\Facades\Storage;
 use App\Models\State;
 use App\Models\City;
 use App\Models\Tracker;
-
+use Carbon\Carbon;
 use App\Models\Zone;
 
 
@@ -61,6 +61,9 @@ class EmployeeController extends Controller
 
             // Fetch employee details
             $data['personal_data'] = EmployeePersonalDetail::where('emp_per_id', $employeeId)->first();
+            if ($data['personal_data']) {
+                $data['handicapped_img_path'] = $this->getImagePath($data['personal_data']['handicapped_doc_image_path'] ?? null);
+            }
             $data['contact_data'] = EmpContactInfo::where('emp_personal_details_id', $employeeId)->first();
             $data['payment_data'] = BankDetail::where('emp_personal_details_id', $employeeId)->first();
 
@@ -297,17 +300,32 @@ class EmployeeController extends Controller
             'father_name' => 'required|string|max:100',
             'mother_name' => 'required|string|max:100',
             'marital_status' => 'nullable|in:single,married,divorced,widowed',
+            'religion' => 'required|string',
             'nationality' => 'required|string|max:50',
             'blood_group' => 'nullable|string|max:10',
             'physical_handicapped' => 'required|in:yes,no',
+            'handicapped_file' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
         ]);
+        $age = Carbon::parse($validatedData['date_of_birth'])->age;
+        $validatedData['age'] = $age;
 
         // Get the user ID from the request
         $user_id = $request->user()->id;
         $module = 'EmployeePersonalDetail'; // Define the module
         $action = $emp_per_id ? 'UPDATED' : 'ADDED'; // Determine the action
-
+        $validatedData['handicapped_file_path'] = null;
         try {
+
+            if ($request->hasFile('handicapped_file')) {
+                // Generate a custom filename using the account number
+                $handicapped = $validatedData['first_name'] ?: 'default';
+                $handicappedFileName = 'handicapped_' . $handicapped . '.' . $request->file('handicapped_file')->getClientOriginalExtension();
+                $filePath = $request->file('handicapped_file')->storeAs('Handicapped document', $handicappedFileName);
+                $validatedData['handicapped_file_path'] = $filePath;
+    
+                $bankOriginalName = $request->file('handicapped_file')->getClientOriginalName();
+                $validatedData['handicapped_doc_image_path'] = $bankOriginalName;
+            }
             if ($emp_per_id) {
                 // Update existing record
                 $employee = EmployeePersonalDetail::findOrFail($emp_per_id);

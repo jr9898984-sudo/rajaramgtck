@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\Request;
 use App\Models\IdentityInformation;
 use App\Models\BankDetail;
+use App\Models\EmployeePersonalDetail;
 
 class PaymentController extends Controller
 {
@@ -102,5 +103,35 @@ class PaymentController extends Controller
         // Return error if no file found with the specified extension
         return response()->json(['error' => 'PAN card file not found'], 404);
     }
+
+    public function downloadHandicappedDocument($employeeId)
+{
+    // Fetch the employee record using the ID
+    $employeeData = EmployeePersonalDetail::where('first_name', $employeeId)->first();
+
+    if (!$employeeData) {
+        return response()->json(['error' => 'Employee not found'], 404);
+    }
+
+    // Access the handicapped file path property
+    $handicappedFilePath = $employeeData->handicapped_doc_image_path;
+
+    // Use preg_match to extract the file extension
+    preg_match('/\.([a-zA-Z0-9]+)$/', $handicappedFilePath, $matches);
+    $extension = isset($matches[1]) ? strtolower($matches[1]) : '';
+
+    // Build the full file path
+    $filePath = "Handicapped document/handicapped_{$employeeId}.{$extension}";
+
+    // Check if the file exists
+    if (Storage::exists($filePath)) {
+        $mimeType = Storage::mimeType($filePath);
+        return response()->file(Storage::path($filePath), ['Content-Type' => $mimeType]);
+    }
+
+    // Return error if no file found with the specified extension
+    return response()->json(['error' => 'Handicapped document not found'], 404);
+}
+
     
 }
