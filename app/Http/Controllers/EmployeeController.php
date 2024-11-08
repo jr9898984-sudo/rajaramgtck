@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Http\Controllers;
-
+use Illuminate\Support\Facades\Log;  
 use App\Models\CompanyModel;
 use App\Models\CompanyEntity;
 use App\Models\BranchEntity;
@@ -288,6 +288,9 @@ class EmployeeController extends Controller
     // }
     public function storePersonalInfo(Request $request, $emp_per_id = null)
     {
+
+
+
         // Validate incoming request data
         $validatedData = $request->validate([
             'title' => 'required|string|max:10',
@@ -306,26 +309,27 @@ class EmployeeController extends Controller
             'physical_handicapped' => 'required|in:yes,no',
             'handicapped_file' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
         ]);
+        
         $age = Carbon::parse($validatedData['date_of_birth'])->age;
         $validatedData['age'] = $age;
 
-        // Get the user ID from the request
-        $user_id = $request->user()->id;
-        $module = 'EmployeePersonalDetail'; // Define the module
-        $action = $emp_per_id ? 'UPDATED' : 'ADDED'; // Determine the action
         $validatedData['handicapped_file_path'] = null;
         try {
-
             if ($request->hasFile('handicapped_file')) {
                 // Generate a custom filename using the account number
                 $handicapped = $validatedData['first_name'] ?: 'default';
                 $handicappedFileName = 'handicapped_' . $handicapped . '.' . $request->file('handicapped_file')->getClientOriginalExtension();
                 $filePath = $request->file('handicapped_file')->storeAs('Handicapped document', $handicappedFileName);
                 $validatedData['handicapped_file_path'] = $filePath;
-    
-                $bankOriginalName = $request->file('handicapped_file')->getClientOriginalName();
-                $validatedData['handicapped_doc_image_path'] = $bankOriginalName;
+                
+                $handicappedName = $request->file('handicapped_file')->getClientOriginalName();
+                $validatedData['handicapped_doc_image_path'] = $handicappedName;
+
             }
+            // Get the user ID from the request
+            $user_id = $request->user()->id;
+            $module = 'EmployeePersonalDetail'; // Define the module
+            $action = $emp_per_id ? 'UPDATED' : 'ADDED'; // Determine the action
             if ($emp_per_id) {
                 // Update existing record
                 $employee = EmployeePersonalDetail::findOrFail($emp_per_id);
@@ -795,44 +799,77 @@ class EmployeeController extends Controller
         }
     }
 
-
-        public function storeJobInfo(Request $request, $job_id = null)
+    public function storeJobInfo(Request $request, $job_id = null)
     {
-        $validatedData = $request->validate([
-            'employee_id' => 'required|integer', // Make sure this is valid
-            'company_id' => 'required|string|max:255',
-            'company_entity_id' => 'required|string|max:255',
-            'company_branch_id' => 'required|string|max:255',
-            'department' => 'nullable|string|max:255',
-            'grade' => 'nullable|string|max:255',
-            'band' => 'nullable|string|max:255',
-            'designation' => 'nullable|string|max:255',
+
+        // Validation rules
+        $validated = $request->validate([
+            'employee_id' => 'required|integer',
+            'company_id' => 'required|integer',
+            'company_entity_id' => 'required|integer',
+            'company_branch_id' => 'required|integer',
+            'department' => 'required|string|max:255',
+            'grade' => 'required|string|max:255',
+            'band' => 'required|string|max:255',
+            'designation' => 'required|string|max:255',
             'reporting_manager_name' => 'nullable|string|max:255',
             'work_location' => 'nullable|string|max:255',
-            'employment_type' => 'nullable|in:full_time,part_time,contract,internship',
-            'employee_status' => 'nullable|in:0,1',
+            'employment_type' => 'required|string|max:255',
+            'employee_status' => 'required|string|max:255',
+            'years_of_experience' => 'nullable|integer',
+            'group_date_of_joining' => 'nullable|date',
+            'international_worker' => 'nullable|string|max:255',
+            'education_qualification' => 'nullable|string|max:255',
+            'entity_date_of_joining' => 'nullable|date',
+            'working_location_code' => 'nullable|string|max:255',
+            'working_location_name' => 'nullable|string|max:255',
+            'working_state' => 'nullable|string|max:255',
+            'working_city' => 'nullable|string|max:255',
+            'working_zone' => 'nullable|string|max:255',
+            'statutory_state' => 'nullable|string|max:255',
+            'statutory_city' => 'nullable|string|max:255',
+            'statutory_location_code' => 'nullable|string|max:255',
+            'statutory_location_name' => 'nullable|string|max:255',
+            'statutory_zone' => 'nullable|string|max:255',
+            'start_date' => 'nullable|date',
+            'end_date' => 'nullable|date|after_or_equal:start_date',
+            'pf_type' => 'nullable|string|max:255',
+            'uan_linked' => 'nullable|',
+            'esic_number' => 'nullable|string|max:255',
+            'date_of_resignation' => 'nullable|date',
+            'date_of_last_working_day' => 'nullable|date',
+            'reason_for_resignation' => 'nullable|in:Resignation,Absconding,Immediate Termination,Personal,Death',
+            'business_unit' =>'nullable',
+            'pf_number' =>'nullable',
+            'uan_number' =>'nullable',
+            'pension_fund' => 'nullable|string|max:255',
         ]);
+
+        // Convert 'yes'/'no' to 1/0 for specific fields
+        $validated['uan_linked'] = $request->input('uan_linked') === 'yes' ? 1 : 0;
+        $validated['is_active'] = $request->input('is_active') === 'yes' ? 1 : 0;
 
         try {
             if ($job_id) {
+                // Update existing job detail
                 $jobDetail = EmpJobDetail::findOrFail($job_id);
-                $jobDetail->update($validatedData);
+                $jobDetail->update($validated);
                 return redirect()->route('employee-all-details', ['employee_id' => $jobDetail->employee_id])
-                                ->with('success', 'Job information updated successfully!');
+                                 ->with('success', 'Job information updated successfully!');
             } else {
-                $jobDetail = EmpJobDetail::create($validatedData);
+                // Create new job detail
+                $jobDetail = EmpJobDetail::create($validated);
                 return redirect()->route('employee-all-details', ['employee_id' => $jobDetail->employee_id])
-                                ->with('success', 'Job information added successfully!');
+                                 ->with('success', 'Job information added successfully!');
             }
         } catch (QueryException $e) {
             Log::error('Database Query Error: ' . $e->getMessage());
-            return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
+            return redirect()->back()->withErrors(['error' => 'An unexpected database error occurred.']);
         } catch (\Exception $e) {
             Log::error('General Error: ' . $e->getMessage());
-            return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
+            return redirect()->back()->withErrors(['error' => 'An unexpected error occurred.']);
         }
     }
-
 
     public function storeBankInfo(Request $request, $bank_id = null)
 {

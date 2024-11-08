@@ -104,10 +104,12 @@ class PaymentController extends Controller
         return response()->json(['error' => 'PAN card file not found'], 404);
     }
 
-    public function downloadHandicappedDocument($employeeId)
+
+    
+    public function downloadHandicappedFile($emp_per_id)
 {
     // Fetch the employee record using the ID
-    $employeeData = EmployeePersonalDetail::where('first_name', $employeeId)->first();
+    $employeeData = EmployeePersonalDetail::where('emp_per_id', $emp_per_id)->first();
 
     if (!$employeeData) {
         return response()->json(['error' => 'Employee not found'], 404);
@@ -121,17 +123,17 @@ class PaymentController extends Controller
     $extension = isset($matches[1]) ? strtolower($matches[1]) : '';
 
     // Build the full file path
-    $filePath = "Handicapped document/handicapped_{$employeeId}.{$extension}";
-
+    $filePath = "Handicapped document/handicapped_{$employeeData->first_name}.{$extension}";
     // Check if the file exists
     if (Storage::exists($filePath)) {
         $mimeType = Storage::mimeType($filePath);
         return response()->file(Storage::path($filePath), ['Content-Type' => $mimeType]);
     }
 
-    // Return error if no file found with the specified extension
+    // Return error if no file found
     return response()->json(['error' => 'Handicapped document not found'], 404);
 }
+
 
     
 }
