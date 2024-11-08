@@ -21,6 +21,7 @@ use App\Http\Controllers\ServiceTypeController;
 use App\Http\Controllers\BusinessCategoryController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserRoleController;
+use App\Http\Controllers\EntityDocController;
 use App\Http\Middleware\LoginAuth;
 use App\Models\BranchEntity;
 use App\Models\BussinessCategory;
@@ -127,7 +128,13 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/upload-branch', [BranchController::class, 'showUploadForm'])->name('upload-branch');
     // Route::get('/view-entity', [Entity_controller::class, 'showCompanyEntity']);
     Route::get('/view-entity/{id}', [Entity_controller::class, 'showCompanyEntity'])->name('view_entity');
-    // Route::get('/view_entity/{id}', [Entity_controller::class, 'showCompanyEntity'])->name('company.entity.details');
+    // Route::get('/view_entity/{id}', [Entity_controller::class, 'showCompanyEntity'])->name('company.entity.details'); 
+    Route::get('/download-pancard/{pan_card_number}', [EntityDocController::class, 'downloadEntityPanDocument'])->name('downloadEntityPan');
+    Route::get('/download-pf/{pf_code_number}', [EntityDocController::class, 'downloadEntityPfDocument'])->name('downloadEntityPf');
+    Route::get('/download-esic/{esic_number}', [EntityDocController::class, 'downloadEntityEsicDocument'])->name('downloadEntityEsic');
+    Route::get('/download-gst-document/{gst_number}', [EntityDocController::class, 'downloadEntityGstDocument'])->name('downloadEntityGst');
+    Route::get('download-incorporation/{incorporationDocPath}', [EntityDocController::class, 'downloadEntityIncorporationDocument'])->name('downloadEntityIncorporation');
+
 
 
     Route::get('/add-branch', [BranchController::class, 'create'])->name('add-branch');
