@@ -158,26 +158,27 @@
                                                 </div>
                                                 <div class="row mt-2">
                                                     <div class="col-sm-12">
-                                                        <blockquote class="blockquote">
-                                                            <h5>
-                                                            Physical Handicapped Document Uploaded     {{ isset($personal_data) && !empty($personal_data) ? 'Edit' : '' }}
-                                                            <i class="las la-check  text-success" style="font-size: 30px;"></i>
-                                                            </h5>
-                                                        </blockquote>
+                                                        @if(!empty($handicapped_img_path) && isset($personal_data))
+                                                            <blockquote class="blockquote">
+                                                                <h5>
+                                                                    Physical Handicapped Document Uploaded 
+                                                                    {{ !empty($personal_data) ? 'Edit' : '' }}
+                                                                    <i class="las la-check text-success" style="font-size: 30px;"></i>
+                                                                </h5>
+                                                            </blockquote>
 
-                                                        <div class="card-body image-thumb">
-                                                            <div class="mb-4 text-center p-3 rounded iq-thumb"style="padding-left: 6px;right: 500px;margin-bottom: 4px;bottom: 30px;"  >
-                                                                <a href="{{ route('downloadHandicappedFile', ['emp_per_id' => $personal_data['emp_per_id']]) }}" target= '_blank'>
-                                                                <img src="{{ $handicapped_img_path ?? '../assets/images/layouts/page-7/default.png' }}" class="img-fluid" alt="   Physical Handicapped  Image" />
-                                                                <h6>
-                                                                        {{ 'handicapped_' . ($personal_data['first_name'] ?? 'N/A') }}
-                                                                    </h6>
-                                                                </a>
+                                                            <div class="card-body image-thumb">
+                                                                <div class="mb-4 text-center p-3 rounded iq-thumb" style="padding-left: 6px; right: 500px; margin-bottom: 4px; bottom: 30px;">
+                                                                    <a href="{{ route('downloadHandicappedFile', ['emp_per_id' => $personal_data['emp_per_id']]) }}" target='_blank'>
+                                                                        <img src="{{ $handicapped_img_path }}" class="img-fluid" alt="Physical Handicapped Image" />
+                                                                        <h6>{{ 'handicapped_' . ($personal_data['first_name'] ?? 'N/A') }}</h6>
+                                                                    </a>
+                                                                </div>
                                                             </div>
-
-                                                        </div>
+                                                        @endif
                                                     </div>
-                                                </div>
+                                                </div>      
+
                                             
                                             </div>
                                         </div>
@@ -709,7 +710,7 @@
 
         <!-- Edit Modal -->
     <div class="modal fade" id="editPersonalDetailsModal" tabindex="-1" aria-labelledby="editPersonalDetailsLabel" aria-hidden="true">
-        <div class="modal-dialog modal-lg">
+        <div class="modal-dialog modal-xl">
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="editPersonalDetailsModalLabel">Edit Personal Details</h5>
@@ -723,7 +724,7 @@
                         <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0'}}">
                         <div class="row">
                                     <!-- Title -->
-                                    <div class="form-group col-md-4">
+                                    <div class="form-group col-md-3">
                                         <label for="title">Title:</label>
                                         @php
                                             $titles = ['Mr.', 'Ms.', 'Mrs.', 'Dr.', 'Prof.']; // Hardcoded array of titles
@@ -743,7 +744,7 @@
 
 
                                     <!-- First Name -->
-                                    <div class="form-group col-md-4">
+                                    <div class="form-group col-md-3">
                                         <label for="first_name">First Name:</label>
                                         <input type="text" class="form-control @error('first_name') is-invalid @enderror" id="first_name" name="first_name" placeholder="Enter First Name"
                                                value="{{ old('first_name', $employeeData->first_name ?? '') }}">
@@ -753,7 +754,7 @@
                                     </div>
 
                                     <!-- Middle Name -->
-                                    <div class="form-group col-md-4">
+                                    <div class="form-group col-md-3">
                                         <label for="middle_name">Middle Name:</label>
                                         <input type="text" class="form-control @error('middle_name') is-invalid @enderror" id="middle_name" name="middle_name" placeholder="Enter Middle Name"
                                               >
@@ -763,7 +764,7 @@
                                     </div>
 
                                     <!-- Last Name -->
-                                    <div class="form-group col-md-4">
+                                    <div class="form-group col-md-3">
                                         <label for="last_name">Last Name:</label>
                                         <input type="text" class="form-control @error('last_name') is-invalid @enderror" id="last_name" name="last_name" placeholder="Enter Last Name"
                                                value="{{ old('last_name', $employeeData->last_name ?? '') }}">
@@ -773,7 +774,7 @@
                                     </div>
 
                                     <!-- Date of Birth -->
-                                    <div class="form-group col-md-4">
+                                    <div class="form-group col-md-3">
                                         <label for="date_of_birth">Date of Birth:</label>
                                         <input type="date" class="form-control @error('date_of_birth') is-invalid @enderror" id="date_of_birth" name="date_of_birth"
                                                value="{{ old('date_of_birth', $employeeData->date_of_birth ?? '') }}">
@@ -783,7 +784,7 @@
                                     </div>
 
                                     <!-- Place of Birth -->
-                                    <div class="form-group col-md-4">
+                                    <div class="form-group col-md-3">
                                         <label for="place_of_birth">Place of Birth:</label>
                                         <input type="text" class="form-control @error('place_of_birth') is-invalid @enderror" id="place_of_birth" name="place_of_birth" placeholder="Enter Place of Birth"
                                                value="{{ old('place_of_birth', $employeeData->place_of_birth ?? '') }}">
@@ -793,7 +794,7 @@
                                     </div>
 
                                     <!-- Gender -->
-                                    <div class="form-group col-md-4">
+                                    <div class="form-group col-md-3">
                                         <label for="gender">Gender:</label>
                                         @php
                                             $genders = ['male', 'female', 'other']; // Hardcoded array for gender
@@ -812,7 +813,7 @@
                                     </div>
 
                                     <!-- Father Name -->
-                                    <div class="form-group col-md-4">
+                                    <div class="form-group col-md-3">
                                         <label for="father_name">Father Name:</label>
                                         <input type="text" class="form-control @error('father_name') is-invalid @enderror" id="father_name" name="father_name" placeholder="Enter Father's Name"
                                                value="{{ old('father_name', $employeeData->father_name ?? '') }}">
@@ -822,7 +823,7 @@
                                     </div>
 
                                     <!-- Mother Name -->
-                                    <div class="form-group col-md-4">
+                                    <div class="form-group col-md-3">
                                         <label for="mother_name">Mother Name:</label>
                                         <input type="text" class="form-control @error('mother_name') is-invalid @enderror" id="mother_name" name="mother_name" placeholder="Enter Mother's Name"
                                                value="{{ old('mother_name', $employeeData->mother_name ?? '') }}">
@@ -832,7 +833,7 @@
                                     </div>
 
                                     <!-- Marital Status -->
-                                    <div class="form-group col-md-4">
+                                    <div class="form-group col-md-3">
                                         <label for="marital_status">Marital Status:</label>
                                         @php
                                             $marital_statuses = ['single', 'married', 'divorced', 'widowed']; // Hardcoded array for marital status
@@ -850,7 +851,7 @@
                                         @enderror
                                     </div>
 
-                                    <div class="form-group col-md-4">
+                                    <div class="form-group col-md-3">
                                         <label for="religion">Religion:</label>
                                         <input type="text" class="form-control @error('religion') is-invalid @enderror" id="religion" name="religion" placeholder="Enter Religion"
                                                value="{{ old('religion', $personal_data->religion ?? '') }}">
@@ -860,7 +861,7 @@
                                     </div>
 
                                     <!-- Nationality -->
-                                    <div class="form-group col-md-4">
+                                    <div class="form-group col-md-3">
                                     <label for="nationality">Nationality:</label>
                                     <select class="form-control @error('nationality') is-invalid @enderror" id="nationality" name="nationality">
                                         <option value="">Select Nationality</option>
@@ -877,7 +878,7 @@
                                 </div>
 
                                     <!-- Blood Group -->
-                                    <div class="form-group col-md-4">
+                                    <div class="form-group col-md-3">
                                         <label for="blood_group">Blood Group:</label>
                                         <select class="form-control @error('blood_group') is-invalid @enderror" id="blood_group" name="blood_group">
                                             <option value="">Select Blood Group</option>
@@ -893,7 +894,7 @@
                                     </div>
 
                                     <!-- Physical Handicapped -->
-                                    <div class="form-group col-md-4">
+                                    <div class="form-group col-md-3">
                                         <label for="physical_handicapped">Physical Handicapped:</label>
                                         @php
                                             $handicapped_options = ['yes', 'no']; // Hardcoded array for physical handicapped
@@ -910,7 +911,7 @@
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
-                                    <div class="form-group col-md-4">
+                                    <div class="form-group col-md-3">
                                         <label for="handicapped_file">Upload Document (PDF/DOC/Images, Max: 2MB):</label>
                                         <input type="file" class="form-control-file @error('handicapped_file') is-invalid @enderror" id="handicapped_file" name="handicapped_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
                                         @error('handicapped_file')
@@ -918,15 +919,15 @@
                                         @enderror
                                     </div>
 
-                                    @if(isset($personal_data['emp_per_id']) && isset($handicapped_img_path) && !empty($handicapped_img_path))
-                                    <div class="form-group col-md-6" style="height: 200px; bottom: 20px; padding-left: 6px; right: 70px;">
+                                    @if(!empty($handicapped_img_path) && isset($personal_data))
+                                    <div class="form-group col-md-12" style="height: 200px; bottom: 20px; padding-left: 6px; right: 70px;">
                                         <div class="card-body image-thumb">
                                             <label class="mb-4 text-center" for="ifsc_code" style="margin-left: 60px;">
                                                 Physical handicapped Document Uploaded  
                                                 <i class="las la-check text-success" style="font-size: 50px;"></i>
                                             </label>
 
-                                            <div class="mb-4 text-center p-3 rounded iq-thumb">
+                                            <div class="mb-4 text-center p-3 rounded iq-thumb" style="padding-left: 6px; right: 280px; margin-bottom: 4px; bottom: 30px;">
                                                 <a href="{{ route('downloadHandicappedFile', ['emp_per_id' => $personal_data['emp_per_id']]) }}" target="_blank">
                                                     <img src="{{ $handicapped_img_path ?? '../assets/images/layouts/page-7/default.png' }}" class="img-fluid" alt="Handicapped Image" />
                                                     <h6>{{ 'handicapped_' . ($personal_data['first_name'] ?? 'N/A') }}</h6>
@@ -940,7 +941,7 @@
                                 </div>
 
 
-                        <div class="form-group text-center">
+                        <div class="form-group text-center modal-footer">
                                 <button type="submit" class="btn btn-dark mt-2 mx-4" id="updatepersonalBtn">Update</button>
                             <button type="button" class="btn btn-danger mt-2" data-dismiss="modal">Cancel</button>
                         </div>
