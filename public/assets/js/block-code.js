@@ -153,7 +153,7 @@ $("#permanent_state").change(function () {
         });
       
 
-        var preSelectedWorkingStateId = $('#working_state').data('pre-selected');
+var preSelectedWorkingStateId = $('#working_state').data('pre-selected');
 var preSelectedWorkingCityId = $('#working_city').data('pre-selected');
 var preSelectedWorkingZoneId = $('#working_zone').data('pre-selected');
 
@@ -181,7 +181,10 @@ function fetchCitiesAndZones(state_id) {
             $workingCity.empty(); // Clear loading message
             if (data.length > 0) {
                 // Populate city dropdown
+                $workingCity.append('<option value="">Select City</option>');
+
                 $.each(data, function (key, value) {
+
                     $workingCity.append('<option value="' + value.id + '">' + value.city_name + "</option>");
                 });
 
@@ -241,77 +244,92 @@ if (preSelectedWorkingStateId) {
     // Call the function to fetch cities and zones
     fetchCitiesAndZones(preSelectedWorkingStateId);
 }
+// Pre-selected IDs for statutory state, city, and zone
+var preSelectedStatutoryStateId = $('#statutory_state').data('pre-selected');
+var preSelectedStatutoryCityId = $('#statutory_city').data('pre-selected');
+var preSelectedStatutoryZoneId = $('#statutory_zone').data('pre-selected');
 
-// Statutory State change event - Fetch cities and zones based on selected statutory state
-$("#statutory_state").change(function () {
-    var state_id = $(this).val();
+// Function to fetch statutory cities and zones based on state
+function fetchStatutoryCitiesAndZones(state_id) {
     var $statutoryCity = $("#statutory_city");
     var $statutoryZone = $("#statutory_zone");
-
-    // Retrieve pre-selected city and zone IDs if available
-    var preSelectedstatutory_cityId = $statutoryCity.data('pre-selected');
-    var preSelectedstatutory_zoneId = $statutoryZone.data('pre-selected');
 
     // Clear and disable city and zone dropdowns initially
     $statutoryCity.empty().append('<option value="">Select City</option>').prop('disabled', true);
     $statutoryZone.empty().append('<option value="">Select Zone</option>').prop('disabled', true);
 
+    // Exit early if no state is selected
+    if (!state_id) return;
+
     // Fetch cities based on selected state
-    if (state_id) {
-        $.ajax({
-            url: "/get-cities?state_id=" + state_id,
-            type: "GET",
-            success: function (data) {
-                if (data.length > 0) {
-                    // Populate city dropdown
-                    $.each(data, function (key, value) {
-                        $statutoryCity.append('<option value="' + value.id + '">' + value.city_name + "</option>");
-                    });
+    $.ajax({
+        url: "/get-cities?state_id=" + state_id,
+        type: "GET",
+        success: function (data) {
+            $statutoryCity.empty(); // Clear loading message
+            if (data.length > 0) {
+                // Populate city dropdown
+                $statutoryCity.append('<option value="">Select City</option>');
 
-                    // Set the pre-selected city if available
-                    if (preSelectedstatutory_cityId) {
-                        $statutoryCity.val(preSelectedstatutory_cityId).change();
-                    }
-                    $statutoryCity.prop('disabled', false); // Enable city dropdown after loading cities
-                } else {
-                    $statutoryCity.prop('disabled', true); // Disable city dropdown if no cities are available
-                    alert("No cities available for this state.");
+                $.each(data, function (key, value) {
+
+                    $statutoryCity.append('<option value="' + value.id + '">' + value.city_name + "</option>");
+                });
+
+                // Set the pre-selected city if available
+                if (preSelectedStatutoryCityId) {
+                    $statutoryCity.val(preSelectedStatutoryCityId).change();
                 }
-            },
-            error: function () {
-                alert("Error fetching cities. Please try again.");
+                $statutoryCity.prop('disabled', false); // Enable city dropdown after loading cities
+            } else {
+                $statutoryCity.append('<option value="">No cities available</option>').prop('disabled', true);
             }
-        });
+        },
+        error: function () {
+            $statutoryCity.empty().append('<option value="">Error fetching cities. Try again later.</option>').prop('disabled', true);
+        }
+    });
 
-        // Fetch zones based on selected state
-        $.ajax({
-            url: "/get-zones?state_id=" + state_id,
-            type: "GET",
-            success: function (data) {
-                if (data.length > 0) {
-                    // Populate zone dropdown
-                    $.each(data, function (key, value) {
-                        $statutoryZone.append('<option value="' + value.id + '">' + value.zone_name + "</option>");
-                    });
+    // Fetch zones based on selected state
+    $.ajax({
+        url: "/get-zones?state_id=" + state_id,
+        type: "GET",
+        success: function (data) {
+            $statutoryZone.empty(); // Clear loading message
+            if (data.length > 0) {
+                // Populate zone dropdown
+                $.each(data, function (key, value) {
+                    $statutoryZone.append('<option value="' + value.id + '">' + value.zone_name + '</option>');
+                });
 
-                    // Set the pre-selected zone if available
-                    if (preSelectedstatutory_zoneId) {
-                        $statutoryZone.val(preSelectedstatutory_zoneId).change();
-                    }
-                    $statutoryZone.prop('disabled', false); // Enable zone dropdown after loading zones
-                } else {
-                    $statutoryZone.prop('disabled', true); // Disable zone dropdown if no zones are available
-                    alert("No zones available for this state.");
+                // Set the pre-selected zone if available
+                if (preSelectedStatutoryZoneId) {
+                    $statutoryZone.val(preSelectedStatutoryZoneId).change();
                 }
-            },
-            error: function () {
-                alert("Error fetching zones. Please try again.");
+                $statutoryZone.prop('disabled', false); // Enable zone dropdown after loading zones
+            } else {
+                $statutoryZone.append('<option value="">No zones available</option>').prop('disabled', true);
             }
-        });
-    }
+        },
+        error: function () {
+            $statutoryZone.empty().append('<option value="">Error fetching zones. Try again later.</option>').prop('disabled', true);
+        }
+    });
+}
+
+// Statutory State change event - Fetch cities and zones based on selected statutory state
+$("#statutory_state").change(function () {
+    var state_id = $(this).val();
+    fetchStatutoryCitiesAndZones(state_id);
 });
 
-
+// If a statutory state is pre-selected on page load, fetch cities and zones for that state
+if (preSelectedStatutoryStateId) {
+    // Set the statutory state dropdown to pre-selected value without triggering the change event
+    $("#statutory_state").val(preSelectedStatutoryStateId);
+    // Call the function to fetch cities and zones
+    fetchStatutoryCitiesAndZones(preSelectedStatutoryStateId);
+}
 
 
 

@@ -96,14 +96,36 @@ class EmployeeController extends Controller
                 'company_entity.entity_name',
                 'company_entity.company_entity_id as company_entity_id',
                 'company_branch.branch_name',
-                'company_branch.branch_entity_id as company_branch_id'
+                'company_branch.branch_entity_id as company_branch_id',
+                
+                // Statutory location names
+                'cityes.city_name as statutory_city_name',
+                'states.state_name as statutory_state_name',
+                'zones.zone_name as statutory_zone_name',
+                
+                // Working location names
+                'working_city.city_name as working_city_name',
+                'working_state.state_name as working_state_name',
+                'working_zone.zone_name as working_zone_name'
             )
             ->join('company', 'emp_job_detail.company_id', '=', 'company.company_id')
             ->join('company_entity', 'emp_job_detail.company_entity_id', '=', 'company_entity.company_entity_id')
             ->join('company_branch', 'emp_job_detail.company_branch_id', '=', 'company_branch.branch_entity_id')
+            
+            // Statutory joins
+            ->leftJoin('states', 'emp_job_detail.statutory_state', '=', 'states.id')
+            ->leftJoin('cityes', 'emp_job_detail.statutory_city', '=', 'cityes.id')
+            ->leftJoin('zones', 'emp_job_detail.statutory_zone', '=', 'zones.id')
+            
+            // Working joins
+            ->leftJoin('states as working_state', 'emp_job_detail.working_state', '=', 'working_state.id')
+            ->leftJoin('cityes as working_city', 'emp_job_detail.working_city', '=', 'working_city.id')
+            ->leftJoin('zones as working_zone', 'emp_job_detail.working_zone', '=', 'working_zone.id')
+            
+            // Filter by employee ID
             ->where('emp_job_detail.employee_id', $employeeId)
             ->first();
-
+            
             // Store the retrieved data in the session
             session(['personal_data' => $data['personal_data']]);
         } else {
@@ -798,13 +820,11 @@ class EmployeeController extends Controller
             }
         }
     }
-
     public function storeJobInfo(Request $request, $job_id = null)
     {
-
         // Validation rules
         $validated = $request->validate([
-            'employee_id' => 'required|integer',
+            'employee_id' => 'required|string',
             'company_id' => 'required|integer',
             'company_entity_id' => 'required|integer',
             'company_branch_id' => 'required|integer',
@@ -834,22 +854,26 @@ class EmployeeController extends Controller
             'start_date' => 'nullable|date',
             'end_date' => 'nullable|date|after_or_equal:start_date',
             'pf_type' => 'nullable|string|max:255',
-            'uan_linked' => 'nullable|',
-            'esic_number' => 'nullable|string|max:255',
-            'date_of_resignation' => 'nullable|date',
-            'date_of_last_working_day' => 'nullable|date',
-            'reason_for_resignation' => 'nullable|in:Resignation,Absconding,Immediate Termination,Personal,Death',
-            'business_unit' =>'nullable',
-            'pf_number' =>'nullable',
-            'uan_number' =>'nullable',
+            'uan_linked' => 'nullable|string|max:255',
+            'esic_number' => 'nullable|string|max:255|required_if:select_esic_member,yes',
+            'date_of_resignation' => 'nullable|date|required_if:employee_status,0',
+            'date_of_last_working_day' => 'nullable|date|required_if:employee_status,0',
+            'reason_for_resignation' => 'nullable|string|in:Resignation,Absconding,Immediate Termination,Personal,Death',
+            'business_unit' => 'nullable|string|max:255',
+            'pf_number' => 'nullable|string|max:255',
+            'uan_number' => 'nullable|string|max:255',
             'pension_fund' => 'nullable|string|max:255',
         ]);
-
-        // Convert 'yes'/'no' to 1/0 for specific fields
-        $validated['uan_linked'] = $request->input('uan_linked') === 'yes' ? 1 : 0;
-        $validated['is_active'] = $request->input('is_active') === 'yes' ? 1 : 0;
-
+    
         try {
+            // Handling the employee status logic
+            if ($request->employee_status != '0') {
+                // Set resignation fields to null if employee_status is not '0'
+                $validated['date_of_resignation'] = null;
+                $validated['date_of_last_working_day'] = null;
+                $validated['reason_for_resignation'] = null;
+            }
+    
             if ($job_id) {
                 // Update existing job detail
                 $jobDetail = EmpJobDetail::findOrFail($job_id);
@@ -870,7 +894,7 @@ class EmployeeController extends Controller
             return redirect()->back()->withErrors(['error' => 'An unexpected error occurred.']);
         }
     }
-
+    
     public function storeBankInfo(Request $request, $bank_id = null)
 {
     // Validate incoming request data
