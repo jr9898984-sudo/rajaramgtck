@@ -156,6 +156,29 @@
                                                         <p class="text-muted">{{ isset($personal_data['physical_handicapped']) ? ucfirst($personal_data['physical_handicapped']) : 'Not set' }}</p>
                                                     </div>
                                                 </div>
+                                                <div class="row mt-2">
+                                                    <div class="col-sm-12">
+                                                        <blockquote class="blockquote">
+                                                            <h5>
+                                                            Physical Handicapped Document Uploaded     {{ isset($personal_data) && !empty($personal_data) ? 'Edit' : '' }}
+                                                            <i class="las la-check  text-success" style="font-size: 30px;"></i>
+                                                            </h5>
+                                                        </blockquote>
+
+                                                        <div class="card-body image-thumb">
+                                                            <div class="mb-4 text-center p-3 rounded iq-thumb"style="padding-left: 6px;right: 500px;margin-bottom: 4px;bottom: 30px;"  >
+                                                                <a href="{{ route('downloadHandicappedFile', ['emp_per_id' => $personal_data['emp_per_id']]) }}" target= '_blank'>
+                                                                <img src="{{ $handicapped_img_path ?? '../assets/images/layouts/page-7/default.png' }}" class="img-fluid" alt="   Physical Handicapped  Image" />
+                                                                <h6>
+                                                                        {{ 'handicapped_' . ($personal_data['first_name'] ?? 'N/A') }}
+                                                                    </h6>
+                                                                </a>
+                                                            </div>
+
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            
                                             </div>
                                         </div>
                                     </div>
@@ -695,7 +718,7 @@
                     </button>
                 </div>
                 <div class="modal-body" style="height: 550px; overflow-y: auto;">
-                    <form id="personalForm" method="POST" action="">
+                    <form id="personalForm" method="POST" action=""  enctype="multipart/form-data" >
                         @csrf
                         <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0'}}">
                         <div class="row">
@@ -889,30 +912,30 @@
                                     </div>
                                     <div class="form-group col-md-4">
                                         <label for="handicapped_file">Upload Document (PDF/DOC/Images, Max: 2MB):</label>
-                                        <input type="file" class="form-control-file" id="handicapped_file" name="handicapped_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+                                        <input type="file" class="form-control-file @error('handicapped_file') is-invalid @enderror" id="handicapped_file" name="handicapped_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+                                        @error('handicapped_file')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
                                     </div>
 
-                                    @if(isset($personal_data['emp_per_id']))
-                                         <div class="form-group col-md-6" style="height: 200px;bottom: 20px;padding-left: 6px;right: 70px;">
+                                    @if(isset($personal_data['emp_per_id']) && isset($handicapped_img_path) && !empty($handicapped_img_path))
+                                    <div class="form-group col-md-6" style="height: 200px; bottom: 20px; padding-left: 6px; right: 70px;">
+                                        <div class="card-body image-thumb">
+                                            <label class="mb-4 text-center" for="ifsc_code" style="margin-left: 60px;">
+                                                Physical handicapped Document Uploaded  
+                                                <i class="las la-check text-success" style="font-size: 50px;"></i>
+                                            </label>
 
-
-                                    <div class="card-body image-thumb">
-                                        <label class="mb-4 text-center" for="ifsc_code" style="margin-left: 60px;">Physical handicapped Document Uploaded  <i class="las la-check  text-success" style="font-size: 50px;"></i></label>
-
-                                        <div class="mb-4 text-center p-3 rounded iq-thumb">
-                                            <a href="{{ route('downloadHandicappedDocument', ['first_name' => $personal_data['first_name']]) }}" target = "_blank">
-
-                                            <img src="{{ $handicapped_img_path ?? '../assets/images/layouts/page-7/default.png' }}" class="img-fluid" alt="Handicapped Image" />
-
-                                                <h6>
-                                                    {{ 'handicapped_' . ($personal_data['first_name'] ?? 'N/A') }}
-                                                </h6>
-                                            </a>
+                                            <div class="mb-4 text-center p-3 rounded iq-thumb">
+                                                <a href="{{ route('downloadHandicappedFile', ['emp_per_id' => $personal_data['emp_per_id']]) }}" target="_blank">
+                                                    <img src="{{ $handicapped_img_path ?? '../assets/images/layouts/page-7/default.png' }}" class="img-fluid" alt="Handicapped Image" />
+                                                    <h6>{{ 'handicapped_' . ($personal_data['first_name'] ?? 'N/A') }}</h6>
+                                                </a>
+                                            </div>
                                         </div>
-                            </div>
-                            </div>
+                                    </div>
+                                @endif
 
-                        @endif
 
                                 </div>
 
