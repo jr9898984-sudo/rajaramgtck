@@ -10,6 +10,10 @@ use App\Models\CompanyModel;
 use Illuminate\Http\Request;
 use App\Models\State;
 use App\Models\Tracker;
+use App\Models\IdentityInformation;
+
+use Illuminate\Support\Facades\Storage;
+
 use Illuminate\Contracts\Support\ValidatedData;
 
 class Entity_controller extends Controller
@@ -56,6 +60,7 @@ public function show(string $id)
     // Fetch specific company entity based on $id
     $data['companyData'] = CompanyEntity::where('company_entity_id', $id)->first(); // Fetch a single entity
 
+
     // Check if the entity was found
     if (!$data['companyData']) {
         return redirect()->back()->withErrors(['Company entity not found.']);
@@ -83,8 +88,10 @@ public function show(string $id)
 
 
 
+
     public function store(Request $request)
     {
+
         $data['userDetails'] = session('user_details');
         // Validate the input data
         $entityCount=CompanyEntity::all()->where('company_id',$request->company_id)->count();
@@ -109,17 +116,8 @@ public function show(string $id)
             'director_name' => 'required',
             'no_of_directors' => 'required|integer',
             'esic_number'=>'required|Regex:/^[A-Z]{2}\d{15}$/',
-            // 'pan_doc_path'=>'string',
-            // 'gst_doc_path'=> 'string',
-            // 'esic_doc_path'=> 'string',
-            // 'pf_doc_path'=> 'string',
-            // 'incorporation_certificate_path'=> 'string',
-            'pan_file' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',  // Max 2MB
-        'gst_file' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
-        'esic_file' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
-        'pf_file' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
-        'incorporation_file' => 'nullable|file|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
-             'nature_of_work'=> 'string',
+          
+                'nature_of_work'=> 'string',
 
 
         ]);
@@ -128,7 +126,7 @@ public function show(string $id)
             // Generate a custom filename using the account number
             $panNumber = $validatedData['pan'] ?: 'default';
             $panFileName = 'pan_' . $panNumber . '.' . $request->file('pan_file')->getClientOriginalExtension();
-            $panFilePath = $request->file('pan_file')->storeAs('identity_documents', $panFileName);
+            $panFilePath = $request->file('pan_file')->storeAs('panInfo', $panFileName);
             $validatedData['pan_file_path'] = $panFilePath;
 
             $panOriginalName = $request->file('pan_file')->getClientOriginalName();
@@ -146,6 +144,7 @@ public function show(string $id)
             $gstOriginalName = $request->file('gst_file')->getClientOriginalName();
              $validatedData['gst_doc_path'] = $gstOriginalName;
         }
+
         $validatedData['esic_file_path'] = null;
         if ($request->hasFile('esic_file')) {
             // Generate a custom filename using the account number
@@ -169,8 +168,9 @@ public function show(string $id)
             $pfOriginalName = $request->file('pf_file')->getClientOriginalName();
          $validatedData['pf_doc_path'] = $pfOriginalName;
         }
+
         $validatedData['incorporation_file_path'] = null;
-        if ($request->hasFile('incorporation_file')) {
+        if ($request->hasFile('incorporation_doc_file')) {
             // Generate a custom filename using the account number
             $incorporationNumber = $validatedData['incorporation_certificate_path'] ?: 'default';
             $incorporationFileName = 'incorporation_' . $incorporationNumber . '.' . $request->file('incorporation_file')->getClientOriginalExtension();
@@ -182,7 +182,6 @@ public function show(string $id)
              
 
         }
-
 
 
         // Create and save the entity
@@ -214,7 +213,6 @@ public function show(string $id)
         $entity->pan_doc_path = $panOriginalName;
         $entity->gst_doc_path =$gstOriginalName ;
         $entity->pf_doc_path = $pfOriginalName;
-    //    $entity->incorporation_certificate_path =$incorporationOriginalName;
        $entity->nature_of_work = $request->nature_of_work;
     
 

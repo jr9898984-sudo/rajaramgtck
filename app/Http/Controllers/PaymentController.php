@@ -104,6 +104,7 @@ class PaymentController extends Controller
         return response()->json(['error' => 'PAN card file not found'], 404);
     }
 
+        
 
     
     public function downloadHandicappedFile($emp_per_id)
@@ -133,7 +134,7 @@ class PaymentController extends Controller
     // Return error if no file found
     return response()->json(['error' => 'Handicapped document not found'], 404);
 }
-
+ 
 
     
 }

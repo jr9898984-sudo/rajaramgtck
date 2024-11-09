@@ -35,6 +35,8 @@ class CompanyEntity extends Model
         'gst_doc_path',
        ' esic_doc_path',
         'pf_doc_path',
+        'no_of_directors',
+        'esic_number',
         'incorporation_certificate_path',
         'nature_of_work',
     ];
