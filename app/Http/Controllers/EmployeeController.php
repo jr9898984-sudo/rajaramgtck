@@ -312,7 +312,6 @@ class EmployeeController extends Controller
     {
 
 
-
         // Validate incoming request data
         $validatedData = $request->validate([
             'title' => 'required|string|max:10',
@@ -855,13 +854,13 @@ class EmployeeController extends Controller
             'end_date' => 'nullable|date|after_or_equal:start_date',
             'pf_type' => 'nullable|string|max:255',
             'uan_linked' => 'nullable|string|max:255',
-            'esic_number' => 'nullable|string|max:255|required_if:select_esic_member,yes',
+            'esic_number' => 'nullable|string|max:255|required_if:select_esic_member,yes|Regex:/^[A-Z]{2}\d{15}$/',
             'date_of_resignation' => 'nullable|date|required_if:employee_status,0',
             'date_of_last_working_day' => 'nullable|date|required_if:employee_status,0',
             'reason_for_resignation' => 'nullable|string|in:Resignation,Absconding,Immediate Termination,Personal,Death',
             'business_unit' => 'nullable|string|max:255',
-            'pf_number' => 'nullable|string|max:255',
-            'uan_number' => 'nullable|string|max:255',
+            'pf_number' => 'nullable|string|max:255|regex:/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/',
+            'uan_number' => 'nullable|string|max:255|regex:/^\d{12}$/',
             'pension_fund' => 'nullable|string|max:255',
         ]);
     
@@ -1017,7 +1016,6 @@ return view('admin-main-view')->with($data);
 
 public function view()
 {
-
     $emp_personal_details = EmployeePersonalDetail::select(
         'employee_personal_details.emp_per_id',
         'employee_personal_details.title',
@@ -1026,26 +1024,27 @@ public function view()
         'employee_personal_details.last_name',
         'emp_contact_info.mobile_number',
         'emp_contact_info.personal_email',
-        'emp_job_detail.company_id', // Ensure this column exists in emp_job_detail
+        'emp_job_detail.company_id',
+        'company.company_name', // Ensure this matches the actual column name for company name in company_entity
         'employee_personal_details.date_of_birth'
     )
     ->leftJoin('emp_contact_info', 'employee_personal_details.emp_per_id', '=', 'emp_contact_info.emp_personal_details_id')
-    ->leftJoin('emp_job_detail', 'employee_personal_details.emp_per_id', '=', 'emp_job_detail.employee_id') // Join with emp_job_detail
+    ->leftJoin('emp_job_detail', 'employee_personal_details.emp_per_id', '=', 'emp_job_detail.employee_id')
+    ->leftJoin('company', 'emp_job_detail.company_id', '=', 'company.company_id') // Correct table name here
     ->where('employee_personal_details.is_active', 1)
-
-
     ->get();
+
     $userDetails = session('user_details');
 
     $data = [
         'page' => 'employees.view_employee',
         'emp_personal_details' => $emp_personal_details,
         'userDetails' => $userDetails,
-
     ];
 
     return view('admin-main-view')->with($data);
 }
+
 
 
 

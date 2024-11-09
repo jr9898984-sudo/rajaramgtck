@@ -133,7 +133,7 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/download-pf/{pf_code_number}', [EntityDocController::class, 'downloadEntityPfDocument'])->name('downloadEntityPf');
     Route::get('/download-esic/{esic_number}', [EntityDocController::class, 'downloadEntityEsicDocument'])->name('downloadEntityEsic');
     Route::get('/download-gst-document/{gst_number}', [EntityDocController::class, 'downloadEntityGstDocument'])->name('downloadEntityGst');
-    Route::get('download-incorporation/{incorporationDocPath}', [EntityDocController::class, 'downloadEntityIncorporationDocument'])->name('downloadEntityIncorporation');
+    Route::get('/download-incorporation/{entity_name}', [EntityDocController::class, 'downloadEntityIncorporationDocument'])->name('downloadEntityIncorporationDocument');
 
 
 
