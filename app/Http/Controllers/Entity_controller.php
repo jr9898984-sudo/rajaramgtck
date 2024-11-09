@@ -169,19 +169,19 @@ public function show(string $id)
          $validatedData['pf_doc_path'] = $pfOriginalName;
         }
 
-        $validatedData['incorporation_file_path'] = null;
-        if ($request->hasFile('incorporation_doc_file')) {
-            // Generate a custom filename using the account number
-            $incorporationNumber = $validatedData['incorporation_certificate_path'] ?: 'default';
-            $incorporationFileName = 'incorporation_' . $incorporationNumber . '.' . $request->file('incorporation_file')->getClientOriginalExtension();
-            $incorporationFilePath = $request->file('incorporation_file')->storeAs('incorporationInfo', $incorporationFileName);
-            $validatedData['incorporation_file_path'] = $incorporationFilePath;
+        // $validatedData['incorporation_file_path'] = null;
+        // if ($request->hasFile('incorporation_doc_file')) {
+        //     // Generate a custom filename using the account number
+        //     $incorporationNumber = $validatedData['incorporation_certificate_path'] ?: 'default';
+        //     $incorporationFileName = 'incorporation_' . $incorporationNumber . '.' . $request->file('incorporation_file')->getClientOriginalExtension();
+        //     $incorporationFilePath = $request->file('incorporation_file')->storeAs('incorporationInfo', $incorporationFileName);
+        //     $validatedData['incorporation_file_path'] = $incorporationFilePath;
 
-            $incorporationOriginalName = $request->file('incorporation_file')->getClientOriginalName();
-             $validatedData['incorporation_certificate_path'] = $incorporationOriginalName;
+        //     $incorporationOriginalName = $request->file('incorporation_file')->getClientOriginalName();
+        //      $validatedData['incorporation_certificate_path'] = $incorporationOriginalName;
              
 
-        }
+        // }
 
 
         // Create and save the entity
@@ -259,8 +259,14 @@ public function show(string $id)
 
     public function getCompanyEntities($company_id)
     {
-        $entities = CompanyEntity::where('company_id', $company_id)->get();
+        $entities = CompanyEntity::where('company_id', $company_id)->where('is_active', 1)->get();
+
+        if ($entities->isEmpty()) {
+            return response()->json(['message' => 'No active entities found for this company.'], 404);
+        }
+        
         return response()->json($entities);
+        
     }
     public function getAllCompany()
     {

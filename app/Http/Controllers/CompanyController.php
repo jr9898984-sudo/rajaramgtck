@@ -18,11 +18,16 @@ class CompanyController extends Controller
         $data['page'] = "company.companies_list";
 
 
-        // Get companies that have at least one active entity and count the entities
-        $data['companies'] = CompanyModel::withCount(['entities' => function ($query) {
-            $query->where('is_active', 1); // Filter active entities only
-        }])->where('status', 1)->get();
 
+
+        $data['companies'] = CompanyModel::withCount(['entities' => function ($query) {
+            $query->where('is_active', 1); // Only count active entities
+        }])
+        ->where('is_active', 1) // Only get active companies
+        ->get();
+        
+        
+        
         return view('admin-main-view')->with($data);
     }
 

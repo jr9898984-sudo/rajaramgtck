@@ -54,7 +54,7 @@ class EmployeeController extends Controller
         $data['states'] = State::orderBy('state_name', 'asc')->get();
         $data['cities'] = City::orderBy('city_name', 'asc')->get();
         $data['zones'] = Zone::orderBy('zone_name', 'asc')->get();
-        $data['companies'] = CompanyModel::where('status', 1)->orderBy('company_name', 'asc')->get();
+        $data['companies'] = CompanyModel::where('is_active', 1)->orderBy('company_name', 'asc')->get();
 
         if (isset($_GET['employee_id'])) {
             $employeeId = $_GET['employee_id'];
@@ -123,7 +123,7 @@ class EmployeeController extends Controller
             ->leftJoin('zones as working_zone', 'emp_job_detail.working_zone', '=', 'working_zone.id')
             
             // Filter by employee ID
-            ->where('emp_job_detail.employee_id', $employeeId)
+            ->where('emp_job_detail.emp_personal_details_id', $employeeId)
             ->first();
             
             // Store the retrieved data in the session
@@ -819,82 +819,87 @@ class EmployeeController extends Controller
                 return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
             }
         }
-    }
-    public function storeJobInfo(Request $request, $job_id = null)
-    {
-        // Validation rules
-        $validated = $request->validate([
-            'employee_id' => 'required|string',
-            'company_id' => 'required|integer',
-            'company_entity_id' => 'required|integer',
-            'company_branch_id' => 'required|integer',
-            'department' => 'required|string|max:255',
-            'grade' => 'required|string|max:255',
-            'band' => 'required|string|max:255',
-            'designation' => 'required|string|max:255',
-            'reporting_manager_name' => 'nullable|string|max:255',
-            'work_location' => 'nullable|string|max:255',
-            'employment_type' => 'required|string|max:255',
-            'employee_status' => 'required|string|max:255',
-            'years_of_experience' => 'nullable|integer',
-            'group_date_of_joining' => 'nullable|date',
-            'international_worker' => 'nullable|string|max:255',
-            'education_qualification' => 'nullable|string|max:255',
-            'entity_date_of_joining' => 'nullable|date',
-            'working_location_code' => 'nullable|string|max:255',
-            'working_location_name' => 'nullable|string|max:255',
-            'working_state' => 'nullable|string|max:255',
-            'working_city' => 'nullable|string|max:255',
-            'working_zone' => 'nullable|string|max:255',
-            'statutory_state' => 'nullable|string|max:255',
-            'statutory_city' => 'nullable|string|max:255',
-            'statutory_location_code' => 'nullable|string|max:255',
-            'statutory_location_name' => 'nullable|string|max:255',
-            'statutory_zone' => 'nullable|string|max:255',
-            'start_date' => 'nullable|date',
-            'end_date' => 'nullable|date|after_or_equal:start_date',
-            'pf_type' => 'nullable|string|max:255',
-            'uan_linked' => 'nullable|string|max:255',
-            'esic_number' => 'nullable|string|max:255|required_if:select_esic_member,yes',
-            'date_of_resignation' => 'nullable|date|required_if:employee_status,0',
-            'date_of_last_working_day' => 'nullable|date|required_if:employee_status,0',
-            'reason_for_resignation' => 'nullable|string|in:Resignation,Absconding,Immediate Termination,Personal,Death',
-            'business_unit' => 'nullable|string|max:255',
-            'pf_number' => 'nullable|string|max:255',
-            'uan_number' => 'nullable|string|max:255',
-            'pension_fund' => 'nullable|string|max:255',
-        ]);
-    
-        try {
-            // Handling the employee status logic
-            if ($request->employee_status != '0') {
-                // Set resignation fields to null if employee_status is not '0'
-                $validated['date_of_resignation'] = null;
-                $validated['date_of_last_working_day'] = null;
-                $validated['reason_for_resignation'] = null;
             }
-    
-            if ($job_id) {
-                // Update existing job detail
-                $jobDetail = EmpJobDetail::findOrFail($job_id);
-                $jobDetail->update($validated);
-                return redirect()->route('employee-all-details', ['employee_id' => $jobDetail->employee_id])
-                                 ->with('success', 'Job information updated successfully!');
-            } else {
-                // Create new job detail
-                $jobDetail = EmpJobDetail::create($validated);
-                return redirect()->route('employee-all-details', ['employee_id' => $jobDetail->employee_id])
-                                 ->with('success', 'Job information added successfully!');
+            public function storeJobInfo(Request $request, $job_id = null)
+            {
+                // Validation rules
+                $validated = $request->validate([
+                    'emp_personal_details_id'=>'required',
+                    'employee_id' => 'required|string',
+                    'company_id' => 'required|integer',
+                    'company_entity_id' => 'required|integer',
+                    'company_branch_id' => 'required|integer',
+                    'department' => 'required|string|max:255',
+                    'grade' => 'required|string|max:255',
+                    'band' => 'required|string|max:255',
+                    'designation' => 'required|string|max:255',
+                    'reporting_manager_name' => 'nullable|string|max:255',
+                    'work_location' => 'nullable|string|max:255',
+                    'employment_type' => 'required|string|max:255',
+                    'employee_status' => 'required|string|max:255',
+                    'years_of_experience' => 'nullable|integer',
+                    'group_date_of_joining' => 'nullable|date',
+                    'international_worker' => 'nullable|string|max:255',
+                    'education_qualification' => 'nullable|string|max:255',
+                    'entity_date_of_joining' => 'nullable|date',
+                    'working_location_code' => 'nullable|string|max:255',
+                    'working_location_name' => 'nullable|string|max:255',
+                    'working_state' => 'nullable|string|max:255',
+                    'working_city' => 'nullable|string|max:255',
+                    'working_zone' => 'nullable|string|max:255',
+                    'statutory_state' => 'nullable|string|max:255',
+                    'statutory_city' => 'nullable|string|max:255',
+                    'statutory_location_code' => 'nullable|string|max:255',
+                    'statutory_location_name' => 'nullable|string|max:255',
+                    'statutory_zone' => 'nullable|string|max:255',
+                    'start_date' => 'nullable|date',
+                    'end_date' => 'nullable|date|after_or_equal:start_date',
+                    'pf_type' => 'nullable|string|max:255',
+                    'uan_linked' => 'nullable|string|max:255',
+                    'esic_number' => 'nullable|string|max:255|required_if:select_esic_member,yes',
+                    'date_of_resignation' => 'nullable|date|required_if:employee_status,0',
+                    'date_of_last_working_day' => 'nullable|date|required_if:employee_status,0',
+                    'reason_for_resignation' => 'nullable|string|in:Resignation,Absconding,Immediate Termination,Personal,Death',
+                    'business_unit' => 'nullable|string|max:255',
+                    'pf_number' => 'nullable|string|max:255',
+                    'uan_number' => 'nullable|string|max:255',
+                    'pension_fund' => 'nullable|string|max:255',
+                ]);
+            
+                try {
+                    // Handling the employee status logic
+                    if ($request->employee_status != '0') {
+                        // Set resignation fields to null if employee_status is not '0'
+                        $validated['date_of_resignation'] = null;
+                        $validated['date_of_last_working_day'] = null;
+                        $validated['reason_for_resignation'] = null;
+                    }
+            
+                    if ($job_id) {
+                        // Update existing job detail
+                        $jobDetail = EmpJobDetail::findOrFail($job_id);
+                        $jobDetail->update($validated);
+                        return redirect()->route('employee-all-details', ['employee_id' => $jobDetail->emp_personal_details_id])
+                                        ->with('success', 'Job information updated successfully!');
+                    } else {
+
+                        // Create new job detail
+                        $jobDetail = EmpJobDetail::create($validated);
+                        return redirect()->route('employee-all-details', ['employee_id' => $jobDetail->emp_personal_details_id])
+                                        ->with('success', 'Job information added successfully!');
+                    }
+                } catch (QueryException $e) {
+                    Log::error('Database Query Error: ' . $e->getMessage());
+                    return redirect()->back()->withErrors(['error' => 'An unexpected database error occurred.']);
+                } catch (\Exception $e) {
+                    Log::error('General Error: ' . $e->getMessage());
+                    return redirect()->back()->withErrors(['error' => 'An unexpected error occurred.']);
+                }
             }
-        } catch (QueryException $e) {
-            Log::error('Database Query Error: ' . $e->getMessage());
-            return redirect()->back()->withErrors(['error' => 'An unexpected database error occurred.']);
-        } catch (\Exception $e) {
-            Log::error('General Error: ' . $e->getMessage());
-            return redirect()->back()->withErrors(['error' => 'An unexpected error occurred.']);
-        }
-    }
-    
+            
+
+
+
     public function storeBankInfo(Request $request, $bank_id = null)
 {
     // Validate incoming request data

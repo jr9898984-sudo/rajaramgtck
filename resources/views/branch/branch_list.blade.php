@@ -26,24 +26,44 @@
                                         <form action="{{'/branch'}}" method="get" class="mr-3 position-relative">
                                             <div class="form-group mb-0">
                                             <label class="required" for="company_id">Group of Companies:</label>
-                                                <select class="form-control @error('company_id') is-invalid @enderror" id="company_id" name="company_id" required>
-                                                <option value="">Group of Companies List</option>
-                                                    @foreach ($companies as $company)
-                                                        <option value="{{ $company->company_id }}"  @if(isset($_GET['company_entity_id']) && sizeof($brachentity)>0 && $brachentity[0]->company_id == $company->company_id)  {{'selected'}} @endif >
-                                                            {{ $company->company_name }}</option>
-                                                    @endforeach
+                                            <select class="form-control @error('company_id') is-invalid @enderror" 
+                                                            id="company_id" 
+                                                            name="company_id" 
+                                                            required 
+                                                            @if(isset($branchentity) && sizeof($branchentity) > 0)
+                                                                data-pre-selected="{{ $branchentity[0]->company_id }}"
+                                                            @elseif(isset($company->company_id))
+                                                                data-pre-selected="{{ $company->company_id }}"
+                                                            @endif>
 
-                                                </select>
-                                                <label class="required" for="company_entity_id">Entity List:</label>
-                                                <select class="form-control @error('company_entity_id') is-invalid @enderror" id="company_entity_id" name="company_entity_id" required>
-                                                    <option value="">Select Entity</option>
-                                                    @if(isset($entities))
-                                                        @foreach($entities as $entity)
-                                                            <option value="{{ old('company_entity_id', $entity->company_entity_id) }}" {{ sizeof($brachentity)>0 && $brachentity[0]->company_entity_id == $entity->company_entity_id ? 'selected' : '' }}>
+                                                        <option value="">Group of Companies List</option>
+
+                                                        @foreach ($companies as $company)
+                                                            <option value="{{ $company->company_id }}" 
+                                                                    @if(isset($_GET['company_entity_id']) && isset($branchentity) && sizeof($branchentity) > 0 && $branchentity[0]->company_id == $company->company_id)
+                                                                        selected
+                                                                    @elseif(isset($companies_id_selected) && $companies_id_selected->company_id == $company->company_id)
+                                                                        selected
+                                                                    @endif >
+                                                                {{ $company->company_name }}
                                                             </option>
                                                         @endforeach
-                                                    @endif
+                                                    </select>
+
+                                                <label class="required" for="company_entity_id">Entity List:</label>
+                                                <select class="form-control @error('company_entity_id') is-invalid @enderror" 
+                                                        id="company_entity_id" 
+                                                        name="company_entity_id" 
+                                                        required 
+
+                                                        @if(isset($brachentity) && sizeof($brachentity) > 0)
+                                                            data-pre-selected="{{ $brachentity[0]->company_entity_id }}"
+                                                        @elseif(isset($companies_id_selected) )
+                                                            data-pre-selected="{{ $companies_id_selected->company_entity_id }}"
+                                                        @endif>
+                                                    <option value="">Select Entity</option>
                                                 </select>
+
                                                 <br>
                                                 <div class="form-group mb-0">
                                             <button class="btn btn-primary" type="submit">Search</button>
@@ -82,34 +102,39 @@
                                             </thead>
                                             <tr>
                                                 <?php $i=1; ?>
-                                            @foreach($brachentity as $branch)
-                                                <tr>
-                                                    <td>{{$i++ }}</td>
-                                                    <td>{{$branch['branch_name'] }}</td>
-                                                    <td>{{$branch['branch_address']}}</td>
 
-                                                    <td>
-                                                        <div class="d-flex justify-content-around">
-                                                        <a class="btn btn-secondary btn-sm" href="{{ isset($branch['branch_entity_id']) ? route('view_branches', $branch['branch_entity_id']) : route('view_branches') }}">
-                                                        <i class="ri-eye-line"></i>View branch</a>
+                                                        @forelse($brachentity as $branch)
+                                                            <tr>
+                                                                <td>{{$i++ }}</td>
+                                                                <td>{{$branch['branch_name'] }}</td>
+                                                                <td>{{$branch['branch_address']}}</td>
 
-                                                                <a class="btn btn-primary btn-sm" href="{{'branch/'}}{{$branch['branch_entity_id']}}"><i class="ri-pencil-line"></i>Edit Branch</a>
+                                                                <td>
+                                                                    <div class="d-flex justify-content-around">
+                                                                    <a class="btn btn-secondary btn-sm" href="{{ isset($branch['branch_entity_id']) ? route('view_branches', $branch['branch_entity_id']) : route('view_branches') }}">
+                                                                    <i class="ri-eye-line"></i>View branch</a>
 
-                                                                <form action="{{ route('branch.destroy', $branch->branch_entity_id) }}" method="POST" style="display:inline-block;">
-                                                                        @csrf
-                                                                        @method('DELETE')
-                                                                        <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0'}}"> <!-- Improved user ID handling -->
+                                                                            <a class="btn btn-primary btn-sm" href="{{'branch/'}}{{$branch['branch_entity_id']}}"><i class="ri-pencil-line"></i>Edit Branch</a>
 
-                                                                        <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to delete this company?')" aria-label="Delete Company">Delete</button>
-                                                                    </form>
-                                                        
+                                                                            <form action="{{ route('branch.destroy', $branch->branch_entity_id) }}" method="POST" style="display:inline-block;">
+                                                                                    @csrf
+                                                                                    @method('DELETE')
+                                                                                    <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0'}}"> <!-- Improved user ID handling -->
 
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                                @endforeach
+                                                                                    <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to delete this company?')" aria-label="Delete Company">Delete</button>
+                                                                                </form>
+                                                                    
 
-                                            </tr>
+                                                                    </div>
+                                                                </td>
+                                                            </tr>
+                                                            @empty
+                                                                <tr class = "bg-info-light pl-3 pr-3 pt-2 pb-2 rounded">
+                                                                    <td colspan="4" class="text-center">No  Branch records found.</td>
+                                                                </tr>
+                                                            @endforelse
+
+                                                        </tr>
 
 
 

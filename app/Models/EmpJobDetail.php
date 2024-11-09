@@ -15,6 +15,7 @@ class EmpJobDetail extends Model
 
     protected $fillable = [
         // Add your fillable fields here...
+        'emp_personal_details_id',
         'employee_id',
         'company_id',
         'company_entity_id',
