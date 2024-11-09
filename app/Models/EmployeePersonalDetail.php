@@ -30,6 +30,9 @@ class EmployeePersonalDetail extends Model
         'nationality',
         'blood_group',
         'physical_handicapped',
+        'religion',
+        'age',
+        'handicapped_doc_image_path',
         'is_active',
     ];
 

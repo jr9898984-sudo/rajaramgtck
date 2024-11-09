@@ -36,17 +36,17 @@
                         <ul id="company-menu" class="iq-submenu collapse {{ Request::is('companies*', 'company-entity*', 'branch*') ? 'show' : '' }}">
                             <li class="{{ Request::is('companies') ? 'active' : '' }}">
                                 <a href="{{'/companies'}}">
-                                    <i class="lab la-blogger-b"></i><span>Group of Companies List</span>
+                                    <i class="lab la-blogger-b"></i><span>Group of Companies </span>
                                 </a>
                             </li>
                             <li class="{{ Request::is('company-entity*') ? 'active' : '' }}">
                                 <a href="{{'/company-entity'}}">
-                                    <i class="lab la-blogger-b"></i><span>Company Entities</span>
+                                    <i class="lab la-blogger-b"></i><span> Entity List</span>
                                 </a>
                             </li>
                             <li class="{{ Request::is('branch*') ? 'active' : '' }}">
                                 <a href="{{'/branch'}}">
-                                    <i class="lab la-blogger-b"></i><span>Entities Branch</span>
+                                    <i class="lab la-blogger-b"></i><span>Branch List</span>
                                 </a>
                             </li>
                         </ul>

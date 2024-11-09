@@ -20,6 +20,7 @@ class JobDetail extends Model
 
     // Specify fillable attributes
     protected $fillable = [
+        'emp_personal_details_id',
         'company_entity_name',
         'business_unit',
         'department',
@@ -36,9 +37,32 @@ class JobDetail extends Model
         'statutory_city',
         'statutory_location_code',
         'statutory_location_name',
-        'employment_type', // Include the employment type
+        'employment_type',
         'employee_status',
-        'emp_personal_details_id',
+        'created_at',
+        'updated_at',
+        'years_of_experience',
+        'employee_id',
+        'group_date_of_joining',
+        'international_worker',
+        'education_qualification',
+        'entity_date_of_joining',
+        'working_location_code',
+        'working_location_name',
+        'working_state',
+        'working_city',
+        'working_zone',
+        'statutory_zone',
+        'start_date',
+        'end_date',
+        'pf_type',
+        'uan_linked',
+        'esic_number',
+        'date_of_resignation',
+        'date_of_last_working_day',
+        'reason_for_resignation',
+        'pension_fund',
+
     ];
 
     // Specify hidden attributes (optional)

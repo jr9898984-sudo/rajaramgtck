@@ -28,9 +28,9 @@
                                 <div class="row">
                                     <!-- Company List -->
                                     <div class="form-group col-md-4">
-                            <label for="company_id">Company List:</label>
+                            <label for="company_id">Group of Companies:</label>
                             <select class="form-control @error('company_id') is-invalid @enderror" id="company_id" name="company_id" required>
-                                <option value="">Select company</option>
+                                <option value="">Select Group of Companies</option>
                                 @foreach ($companies as $company)
                                     <option value="{{ old('company_id', $company->company_id) }}" {{ (isset($branchData) && $branchData->company_id == $company->company_id) ? 'selected' : '' }}>
                                         {{ $company->company_name }}
@@ -59,6 +59,19 @@
                                 <span class="invalid-feedback">{{ $message }}</span>
                             @enderror
                         </div>
+
+
+                        <div class="form-group col-md-4">
+                                        <label class="" for="location_code">Location Code:</label>
+                                        <input type="text"
+                                            class="form-control @error('location_code') is-invalid @enderror"
+                                            id="location_code" name="location_code"
+                                            value="{{ isset($branchData) ? $branchData->location_code : old('location_code')}}"
+                                            placeholder="Location Code">
+                                            @error('location_code')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
                                     
 
                                    
@@ -77,7 +90,7 @@
                                     </div>
 
                                     <!-- Branch Code -->
-                                    <div class="form-group col-md-4">
+                                    <!-- <div class="form-group col-md-4">
                                         <label class="" for="branch_code">Branch Code:</label>
                                         <input type="text"
                                             class="form-control @error('branch_code') is-invalid @enderror"
@@ -86,7 +99,7 @@
                                             @error('branch_code')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
-                                    </div>
+                                    </div> -->
 
                                     <!-- Branch State -->
                                      <!-- <div class="form-group col-md-4">
@@ -186,23 +199,37 @@
                                         <label for="commencement_date">Commencement Date:</label>
                                         <input type="date"
                                             class="form-control @error('commencement_date') is-invalid @enderror"
-                                            id="commencement_date" name="commencement_date"
+                                            id="commencement_date" name="commencement_date" placeholder="Branch Address"
                                             value="{{ isset($branchData) ? $branchData->commencement_date : old('commencement_date')}}">
                                             @error('commencement_date')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
-                                    <div class="form-group col-md-4">
-                                        <label class="" for="location_code">Location Code:</label>
-                                        <input type="text"
-                                            class="form-control @error('location_code') is-invalid @enderror"
-                                            id="location_code" name="location_code"
-                                            value="{{ isset($branchData) ? $branchData->location_code : old('location_code')}}"
-                                            placeholder="Location Code">
-                                            @error('location_code')
+
+
+                                    <!-- <div class="form-group col-md-4">
+                                        <label for="no_of_on_roll_employees">Number of On-roll emplpyees:</label>
+                                        <input type="number"
+                                            class="form-control @error('no_of_on_roll_employees') is-invalid @enderror"
+                                            id="no_of_on_roll_employees" name="no_of_on_roll_employees" placeholder="Number of On-roll emplpyees"
+                                            value="{{ isset($branchData) ? $branchData->no_of_on_roll_employees : old('no_of_on_roll_employees')}}">
+                                            @error('no_of_on_roll_employees')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
+
+
+                                    <div class="form-group col-md-4">
+                                        <label for="no_of_off_roll_employees">Number of Off-roll emplpyees:</label>
+                                        <input type="number"
+                                            class="form-control @error('no_of_off_roll_employees') is-invalid @enderror"
+                                            id="no_of_off_roll_employees" name="no_of_off_roll_employees" placeholder="Number of Off-roll emplpyees"
+                                            value="{{ isset($branchData) ? $branchData->no_of_off_roll_employees : old('no_of_off_roll_employees')}}">
+                                            @error('no_of_off_roll_employees')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div> -->
+                                    
 
 
                                 </div>
@@ -210,6 +237,7 @@
                                 <!-- Submit Button -->
                                 <button class="btn btn-secondary"
                                     type="submit">{{isset($edit) ? "Update" : "Save"}}</button>
+                                    <button type="button" onclick="window.history.back();" class="btn btn-danger">Cancel</button>
                             </form>
                         </div>
                     </div>

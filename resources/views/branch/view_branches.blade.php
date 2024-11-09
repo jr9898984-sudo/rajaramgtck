@@ -57,13 +57,13 @@
                         id="branch_name" value="{{ isset($branchData) ? $branchData->branch_name : 'N/A' }}"
                         readonly>
                 </div>
-                <div class="form-group col-md-4 position-relative">
+                <!-- <div class="form-group col-md-4 position-relative">
                     <label for="branch_code">Branch Code:</label>
                     <input type="text"
                         class="form-control"
                         id="branch_code" value="{{ isset($branchData) ? $branchData->branch_code : 'N/A' }}"
                         readonly>
-                </div>
+                </div> -->
 
               
                
@@ -122,7 +122,11 @@
                 </div>
                 </div>
 
-<!-- Submit Button -->
+<!-- Submit Button --> <div class="form-group text-center">
+                                    
+<button type="button" class="btn btn-danger mt-2 mx-4" onclick="window.location='{{ url('/branch') }}'">Back</button>
+                                </div>
+                              
 
 </form>
 </div>

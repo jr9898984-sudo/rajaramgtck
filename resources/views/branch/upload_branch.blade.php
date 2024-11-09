@@ -65,6 +65,7 @@
 
                                 <!-- Submit Button -->
                                 <button class="btn btn-primary bg-secondary" type="submit">Submit</button>
+                                <button type="button" onclick="window.history.back();" class="btn btn-danger">Cancel</button>
                             </form>
                         </div>
                     </div>

@@ -27,7 +27,7 @@
                                     <input type="hidden" name="id" value="{{ isset($zoneData) ? $zoneData->id : '0' }}">
                                     <div class="row">
                                         <div class="col-md-12">
-                                            <div class="form-group col-md-6 position-relative">
+                                            <div class="form-group col-md-4 position-relative">
                                                 <label for="zone_name">Zone Name:</label>
                                                 <input type="text" class="form-control @error('zone_name') is-invalid @enderror" id="zone_name" name="zone_name"
                                                     placeholder="Zone Name" value="{{ isset($zoneData) ? $zoneData->zone_name : old('zone_name') }}">
@@ -36,7 +36,7 @@
                                             
                                             <div class="col-md-12 ">
                                                 <button type="submit" class="btn btn-primary">{{ isset($edit) ? "Update" : "Save" }}</button>
-                                                <button type="button" onclick="window.history.go(-1); return false;" class="btn btn-secondary">Cancel</button>
+                                                <button type="button" onclick="window.history.go(-1); return false;" class="btn btn-danger">Cancel</button>
                                             </div>
                                         </div>
                                     </div>

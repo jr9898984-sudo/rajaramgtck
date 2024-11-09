@@ -24,7 +24,7 @@
 
                     <div class="card-body bg-primary">
                         <div class="new-user-info">
-                            <form action="{{ url('/store-personal-info') }}" method="post" id="detailsForm" novalidate>
+                            <form action="{{ url('/store-personal-info') }}" method="post" id="detailsForm" enctype="multipart/form-data" novalidate>
                                 @csrf
                                 <div class="row">
                                     <!-- Title -->
@@ -155,6 +155,15 @@
                                         @enderror
                                     </div>
 
+                                    <div class="form-group col-md-4">
+                                        <label for="religion">Religion:</label>
+                                        <input type="text" class="form-control @error('religion') is-invalid @enderror" id="religion" name="religion" placeholder="Enter Religion"
+                                               value="{{ old('religion', $employeeData->religion ?? '') }}">
+                                        @error('religion')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
                                     <!-- Nationality -->
                                     <div class="form-group col-md-4">
                                     <label for="nationality">Nationality:</label>
@@ -207,12 +216,19 @@
                                         @enderror
                                     </div>
 
+                                    <div class="form-group col-md-4" id="handicapped-document" style="display: none;">
+                                        <label for="handicapped_file">Upload Document (PDF/DOC/Images, Max: 2MB):</label>
+                                        <input type="file" class="form-control-file @error('handicapped_file') is-invalid @enderror" id="handicapped_file" name="handicapped_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+                                        @error('handicapped_file')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
                                 </div>
 
                                 <!-- Button Group for Primary Details -->
                                 <div class="form-group text-center">
                                     <button type="submit" class="btn btn-dark mt-2 mx-4" id="saveNextBtn">Submit</button>
-                                    <button type="button" class="btn btn-danger mt-2 mx-4" onclick="window.location='{{ url('/employee') }}'">Cancel</button>
+                                    <button type="button" class="btn btn-danger mt-2 mx-4" onclick="window.location='{{ url('/view-employee') }}'">Cancel</button>
                                 </div>
                             </form>
                         </div>
@@ -222,3 +238,23 @@
         </div>
     </div>
 </div>
+
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const physicalHandicappedSelect = document.getElementById('physical_handicapped');
+        const handicappedDocumentDiv = document.getElementById('handicapped-document');
+
+        function toggleHandicappedDocument() {
+            if (physicalHandicappedSelect.value === 'yes') {
+                handicappedDocumentDiv.style.display = 'block';
+            } else {
+                handicappedDocumentDiv.style.display = 'none';
+            }
+        }
+        // Initialize visibility on page load
+        toggleHandicappedDocument();
+        // Listen for changes on the select field
+        physicalHandicappedSelect.addEventListener('change', toggleHandicappedDocument);
+    });
+</script>

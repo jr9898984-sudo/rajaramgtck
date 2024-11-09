@@ -16,7 +16,7 @@ class State extends Model
 
     public function zone()
     {
-        return $this->belongsTo(Zone::class);
+        return $this->belongsTo(Zone::class, 'zone_id');  // Specifying 'zone_id' as the foreign key
     }
     public function cities()
     {

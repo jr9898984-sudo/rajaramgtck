@@ -61,13 +61,14 @@ class BranchController extends Controller
             'company_id' => 'required|integer',
             'company_entity_id' => 'required|integer',
             'branch_name' => 'required|string',
-            'branch_code' => 'required|string',
             'branch_city_id' => 'required|exists:cityes,id',
             'branch_state_id' => 'required|exists:states,id',  // Ensure the state exists in the states table
             'branch_address' => 'required|string',
             'commencement_date' => 'required|date',
             'branch_category_id'=>'required|integer',
             'location_code' => 'required|string',
+            // 'no_of_on_roll_employees' => 'required|integer',
+            // 'no_of_off_roll_employees' => 'required|integer',
         ]);
       //
         // Create and save the BranchEntity using mass assignment
@@ -132,7 +133,7 @@ class BranchController extends Controller
             'updated_at' => now(),
         ]);
         // // Flash success message
-        return redirect()->back()->with('success', 'Branch Entity has been added successfully.');
+        return redirect(('/branch'))->with('success', 'Branch Entity has been added successfully.');
     }
 
     public function view()

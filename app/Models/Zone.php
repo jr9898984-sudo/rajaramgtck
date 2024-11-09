@@ -21,6 +21,6 @@ class Zone extends Model
     // Define the relationship to State
     public function states()
     {
-        return $this->hasMany(State::class);
+        return $this->hasMany(State::class, 'zone_id');
     }
 }
