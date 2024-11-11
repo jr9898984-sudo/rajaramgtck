@@ -91,7 +91,50 @@
                         class="form-control"
                         id="gst_number" value="{{ isset($companyData) ? $companyData->gst_number : 'N/A' }}"
                         readonly>
+
                 </div>
+                <div class="card-body image-thumb">
+    <div class="mb-4 text-center p-3 rounded iq-thumb">
+        @if(isset($companyData['gst_number']) && !empty($companyData['gst_number']))
+            <a href="{{ route('downloadEntityGst', ['gst_number' => $companyData['gst_number']]) }}" target="_blank">
+                <img src="{{ $gst_doc_path ?? '../assets/images/layouts/page-7/default.png' }}" class="img-fluid" alt="GST Image" />
+                <h5 class="mt-2">
+                    {{ 'gst_' . $companyData['gst_number'] }}
+                </h5>
+            </a>
+        @else
+            <img src="../assets/images/layouts/page-7/default.png" class="img-fluid" alt="No GST Image" />
+            <h5 class="mt-2">No GST available</h5>
+        @endif
+    </div>
+</div>
+
+                <!-- ESIC Number (Read-only, conditional display) -->
+                <div class="form-group col-md-4 position-relative">
+                    <label for="esic_number">ESIC Code Number:</label>
+                    <input type="text"
+                        class="form-control"
+                        id="esic_number" value="{{ isset($companyData) ? $companyData->esic_number : 'N/A' }}"
+                        readonly>
+                </div>
+                <div class="card-body image-thumb">
+                    <div class="mb-4 text-center p-3 rounded iq-thumb">
+                        @if(isset($companyData['esic_number']) && !empty($companyData['esic_number']))
+                            <a href="{{ route('downloadEntityEsic', ['esic_number' => $companyData['esic_number']]) }}" target="_blank">
+                                <img src="{{ $esic_doc_path ?? '../assets/images/layouts/page-7/default.png' }}" class="img-fluid" alt="ESIC Image" />
+                                <h5 class="mt-2">
+                                    {{ 'esic_' . $companyData['esic_number'] }}
+                                </h5>
+                            </a>
+                        @else
+                            <img src="../assets/images/layouts/page-7/default.png" class="img-fluid" alt="No ESIC Image" />
+                            <h5 class="mt-2">No ESIC available</h5>
+                        @endif
+                    </div>
+                </div>
+
+
+
 
                 <!-- PF Code Number -->
                 <div class="form-group col-md-4 position-relative">
@@ -101,6 +144,22 @@
                         id="pf_code_number" value="{{ isset($companyData) ? $companyData->pf_code_number : 'N/A' }}"
                         readonly>
                 </div>
+                <div class="card-body image-thumb">
+                    <div class="mb-4 text-center p-3 rounded iq-thumb">
+                        @if(isset($companyData['pf_code_number']) && !empty($companyData['pf_code_number']))
+                            <a href="{{ route('downloadEntityPf', ['pf_code_number' => $companyData['pf_code_number']]) }}" target="_blank">
+                                <img src="{{ $pf_doc_path ?? '../assets/images/layouts/page-7/default.png' }}" class="img-fluid" alt="PF Image" />
+                                <h5 class="mt-2">
+                                    {{ 'pf_' . $companyData['pf_code_number'] }}
+                                </h5>
+                            </a>
+                        @else
+                            <img src="../assets/images/layouts/page-7/default.png" class="img-fluid" alt="No PF Image" />
+                            <h5 class="mt-2">No PF available</h5>
+                        @endif
+                    </div>
+                </div>
+
 
                 <!-- PAN -->
                 <div class="form-group col-md-4 position-relative">
@@ -110,6 +169,22 @@
                         id="pan" value="{{ isset($companyData) ? $companyData->pan : 'N/A' }}"
                         readonly>
                 </div>
+                <div class="col-md-4 text-center p-3 rounded iq-thumb">
+                    @if(isset($companyData['pan']) && !empty($companyData['pan']))
+                        <a href="{{ route('downloadEntityPan', ['pan_card_number' => $companyData['pan']]) }}" target="_blank">
+                            <img src="{{ $pan_doc_path ?? '../assets/images/layouts/page-7/default.png' }}" class="img-fluid" alt="PAN Image" />
+                            <h5 class="mt-2">
+                                {{ 'pan_' . $companyData['pan'] }}
+                            </h5>
+                        </a>
+                    @else
+                        <img src="../assets/images/layouts/page-7/default.png" class="img-fluid" alt="No PAN Image" />
+                        <h5 class="mt-2">No PAN available</h5>
+                    @endif
+                </div>
+
+    
+
 
                 <!-- LIN -->
                 <div class="form-group col-md-4 position-relative">
@@ -146,6 +221,50 @@
                         id="commencement_date" value="{{ isset($companyData) ? $companyData->commencement_date : 'N/A' }}"
                         readonly>
                 </div>
+                <div class="form-group col-md-4">
+                    <label for="no_of_directors">Number of Directors:</label>
+                    <input type="number"
+                        class="form-control"
+                        id="no_of_directors"
+                        name="no_of_directors"
+                        value="{{ $companyData->no_of_directors ?? 'N/A' }}"
+                        readonly>
+                </div>
+                                @if(isset($companyData->incorporation_certificate_path) && !empty($companyData->incorporation_certificate_path))
+                    <div class="card-body image-thumb">
+                        <div class="mb-4 text-center p-3 rounded iq-thumb">
+                            <a href="{{ route('downloadEntityIncorporationDocument', ['entity_name' => $companyData->entity_name]) }}" target="_blank">
+                                <img src="{{ asset('storage/' . $companyData->incorporation_certificate_path) }}" class="img-fluid" alt="Incorporation Document Image" />
+                                <h5 class="mt-2">
+                                    {{ 'incorporation_' . $companyData->entity_name }}
+                                </h5>
+                            </a>
+                        </div>
+                    </div>
+                @elseif(isset($companyData)) <!-- Only show "No Document Uploaded" in edit form -->
+                    <div class="card-body image-thumb">
+                        <div class="mb-4 text-center p-3 rounded iq-thumb">
+                            <img src="{{ asset('assets/images/layouts/page-7/default.png') }}" class="img-fluid" alt="Default Image" />
+                            <h5 class="mt-2">No Document Uploaded</h5>
+                        </div>
+                    </div>
+                @endif
+
+                <div class="form-group col-md-4">
+                    <label for="nature_of_work">Nature of Work:</label>
+                    <input type="text"
+                        class="form-control"
+                        id="nature_of_work"
+                        name="nature_of_work"
+                        placeholder="Nature of Work"
+                        value="{{ isset($companyData) ? $companyData->nature_of_work : old('nature_of_work') }}"
+                        readonly>
+                    @error('nature_of_work')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+
+
 
                 <!-- Entity Registered Address -->
                 <div class="form-group col-md-4 position-relative">

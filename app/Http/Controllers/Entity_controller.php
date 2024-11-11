@@ -41,7 +41,7 @@ class Entity_controller extends Controller
         $data['states'] = State::select('id as state_id', 'state_name')->orderBy('state_name', 'asc')->get();
 
 
-      
+
         return view('admin-main-view')->with($data);
 
     }
@@ -116,7 +116,7 @@ public function show(string $id)
             'director_name' => 'required',
             'no_of_directors' => 'required|integer',
             'esic_number'=>'required|Regex:/^[A-Z]{2}\d{15}$/',
-          
+
                 'nature_of_work'=> 'string',
 
 
@@ -154,7 +154,7 @@ public function show(string $id)
             $validatedData['esic_file_path'] = $esicFilePath;
 
             $esicOriginalName = $request->file('esic_file')->getClientOriginalName();
-             $validatedData['esic_doc_path'] = $esicOriginalName;
+            $validatedData['esic_doc_path'] = $esicOriginalName;
 
         }
         $validatedData['pf_file_path'] = null;
@@ -169,17 +169,17 @@ public function show(string $id)
          $validatedData['pf_doc_path'] = $pfOriginalName;
         }
 
-        // $validatedData['incorporation_file_path'] = null;
-        // if ($request->hasFile('incorporation_doc_file')) {
-        //     // Generate a custom filename using the account number
-        //     $incorporationNumber = $validatedData['incorporation_certificate_path'] ?: 'default';
-        //     $incorporationFileName = 'incorporation_' . $incorporationNumber . '.' . $request->file('incorporation_file')->getClientOriginalExtension();
-        //     $incorporationFilePath = $request->file('incorporation_file')->storeAs('incorporationInfo', $incorporationFileName);
-        //     $validatedData['incorporation_file_path'] = $incorporationFilePath;
+        $validatedData['incorporation_file_path'] = null;
+        if ($request->hasFile('incorporation_doc_file')) {
+            // Generate a custom filename using the account number
+            $incorporationNumber = $validatedData['entity_name'] ?: 'default';
+            $incorporationFileName = 'incorporation_' . $incorporationNumber . '.' . $request->file('incorporation_doc_file')->getClientOriginalExtension();
+            $incorporationFilePath = $request->file('incorporation_doc_file')->storeAs('incorporationInfo', $incorporationFileName);
+            $validatedData['incorporation_file_path'] = $incorporationFilePath;
 
-        //     $incorporationOriginalName = $request->file('incorporation_file')->getClientOriginalName();
-        //      $validatedData['incorporation_certificate_path'] = $incorporationOriginalName;
-             
+            $incorporationOriginalName = $request->file('incorporation_file')->getClientOriginalName();
+             $validatedData['incorporation_certificate_path'] = $incorporationOriginalName;
+
 
         // }
 
@@ -198,7 +198,7 @@ public function show(string $id)
         $entity->gst_number = $request->gst_number;
         $entity->pf_code_number = $request->pf_code_number;
         $entity->pan = $request->pan;
-       
+
         $entity->lin_number = $request->lin_number;
         $entity->tan = $request->tan;
         $entity->incorporation_date = $request->incorporation_date;
@@ -209,15 +209,32 @@ public function show(string $id)
         $entity->director_name = $request->director_name;
 
         $entity->no_of_directors = $request->no_of_directors;
-        $entity->esic_doc_path = $esicOriginalName;
-        $entity->pan_doc_path = $panOriginalName;
-        $entity->gst_doc_path =$gstOriginalName ;
-        $entity->pf_doc_path = $pfOriginalName;
-       $entity->nature_of_work = $request->nature_of_work;
-    
 
-       
-    
+        if (isset($esicOriginalName) && !empty($esicOriginalName)) {
+            $entity->esic_doc_path = $esicOriginalName;
+        }
+
+        if (isset($panOriginalName) && !empty($panOriginalName)) {
+            $entity->pan_doc_path = $panOriginalName;
+        }
+
+        if (isset($gstOriginalName) && !empty($gstOriginalName)) {
+            $entity->gst_doc_path = $gstOriginalName;
+        }
+
+        if (isset($pfOriginalName) && !empty($pfOriginalName)) {
+            $entity->pf_doc_path = $pfOriginalName;
+        }
+
+        if (isset($incorporationOriginalName) && !empty($incorporationOriginalName)) {
+            $entity->incorporation_certificate_path = $incorporationOriginalName;
+        }
+
+       $entity->nature_of_work = $request->nature_of_work;
+
+
+
+
         if($request->entity_id==0)
             $entity->save();
         else{
@@ -264,9 +281,9 @@ public function show(string $id)
         if ($entities->isEmpty()) {
             return response()->json(['message' => 'No active entities found for this company.'], 404);
         }
-        
+
         return response()->json($entities);
-        
+
     }
     public function getAllCompany()
     {
