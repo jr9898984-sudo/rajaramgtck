@@ -194,13 +194,13 @@ class CompanyController extends Controller
      * Remove the specified resource from storage.
      */
 
-     public function destroy($id)
+     public function deleteCompanies($company_id)
 {
-
-    dd($id);
     try {
-        $company = Company::findOrFail($id);
+        // Query to check if the company exists
+        $company = CompanyModel::findOrFail($company_id); // Assuming you have a Company model
 
+        // Check if the company is already inactive
         if ($company->is_active == 0) {
             return response()->json([
                 'success' => false,
@@ -208,14 +208,16 @@ class CompanyController extends Controller
             ], 400);
         }
 
-        // Attempt to set is_active to 0
+        // Mark the company as inactive
         $company->is_active = 0;
         $company->save();
 
+        // Respond with success message
         return response()->json([
             'success' => true,
             'message' => 'The company has been marked as inactive successfully.'
         ]);
+        
     } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
         return response()->json([
             'success' => false,
@@ -233,4 +235,6 @@ class CompanyController extends Controller
         ], 500);
     }
 }
+
+    
 }
