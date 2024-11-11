@@ -725,92 +725,20 @@
         var gstNumberField = document.getElementById("gst_number_field");
         var gstFileField = document.getElementById("gst_file_field");
 
+
+
         if (gstRegistered === 'Yes') {
+
             gstNumberField.style.display = 'block';
             gstFileField.style.display = 'block';
         } else {
+            $('#gst_registered').prop("required",false);
             gstNumberField.style.display = 'none';
             gstFileField.style.display = 'none';
         }
     }
 
-    // Initialize the visibility of the fields when the page loads (in case of pre-selection)
-    document.addEventListener("DOMContentLoaded", function() {
-        toggleGstFields();
-    });
-    //  function toggleGstFields() {
-    //     var gstRegistered = document.getElementById('gst_registered').value;
-    //     var gstNumberField = document.getElementById('gst_number_field');
-    //     var gstFileField = document.getElementById('gst_file_field');
 
-    //     // Show fields if GST Registered is "Yes"
-    //     if (gstRegistered === 'Yes') {
-    //         gstNumberField.style.display = 'block';
-    //         gstFileField.style.display = 'block';
-    //     } else {
-    //         gstNumberField.style.display = 'none';
-    //         gstFileField.style.display = 'none';
-    //     }
-    // }
-
-    // document.getElementById('gst_registered').addEventListener('change', toggleGstFields);
-
-    // // Initial state based on saved data or default
-    // window.addEventListener('DOMContentLoaded', function () {
-    //     toggleGstFields();
-    // });
-
-    // function toggleEsicFields() {
-    //     var esicRegistered = document.getElementById('esic_registered').value;
-    //     var esicNumberField = document.getElementById('esic_number_field');
-    //     var esicFileField = document.getElementById('esic_file_field');
-
-    //     // Show fields if ESIC Registered is "Yes"
-    //     if (esicRegistered === 'Yes') {
-    //         esicNumberField.style.display = 'block';
-    //         esicFileField.style.display = 'block';
-    //     } else {
-    //         esicNumberField.style.display = 'none';
-    //         esicFileField.style.display = 'none';
-    //     }
-    // }
-
-    // document.getElementById('esic_registered').addEventListener('change', toggleEsicFields);
-
-    // // Initial state based on saved data or default
-    // window.addEventListener('DOMContentLoaded', function () {
-    //     toggleEsicFields();
-    // });
-
-
-
-
-
-//     document.getElementById('pan_registered').addEventListener('change', function () {
-//     var panField = document.getElementById('pan_field');
-//     if (this.value === 'Yes') {
-//         panField.style.display = 'block';  // Show PAN field if PAN Registered is "Yes"
-//     } else {
-//         panField.style.display = 'none';   // Hide PAN field if PAN Registered is "No"
-//     }
-// });
-
-// // Trigger the change event on page load to set the initial state
-// window.addEventListener('DOMContentLoaded', function () {
-//     document.getElementById('pan_registered').dispatchEvent(new Event('change'));
-// });
-// document.getElementById('pan_registered').addEventListener('change', function () {
-//         var panField = document.getElementById('pan_field');
-//         var panFileField = document.getElementById('pan_file_field');
-
-//         if (this.value === 'Yes') {
-//             panField.style.display = 'block';       // Show PAN field if PAN Registered is "Yes"
-//             panFileField.style.display = 'block';   // Show PAN File Upload field
-//         } else {
-//             panField.style.display = 'none';        // Hide PAN field if PAN Registered is "No"
-//             panFileField.style.display = 'none';    // Hide PAN File Upload field
-//         }
-//     });
 
 function togglePanFields() {
         var panRegistered = document.getElementById("pan_registered").value;
