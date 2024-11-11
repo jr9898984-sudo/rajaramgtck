@@ -105,17 +105,17 @@ public function show(string $id)
             'entity_state_id' =>  'required|exists:states,id',
             'entity_city_id' =>  'required|exists:cityes,id',
             'gst_number' => 'required_if:gst_registered,Yes|nullable|regex:/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/',
-            'pf_code_number' => 'required |nullable|regex:/^[A-Z]{2}[A-Z]{3}[0-9]{7}[A-Z0-9]{0,3}$/',
-            'pan' => 'required|nullable|regex:/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/',
-            'lin_number' => 'required|nullable|regex:/^[A-Z]{1}[0-9]{7}$/',
-            'tan' => 'required|nullable|regex:/^[A-Z]{4}[0-9]{5}[A-Z]{1}$/',
+            'pf_code_number' => 'required_if:pf_registered,Yes|nullable|regex:/^[A-Z]{2}[A-Z]{3}[0-9]{7}[A-Z0-9]{0,3}$/',
+            'pan' => 'required_if:pan_registered,Yes|nullable|regex:/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/',
+            'lin_number' => 'required_if:lin_registered,Yes|nullable|regex:/^[A-Z]{1}[0-9]{7}$/',
+            'tan' => 'required_if:tan_registered,Yes|nullable|regex:/^[A-Z]{4}[0-9]{5}[A-Z]{1}$/',
             'incorporation_date' => 'required|date',
             'commencement_date' => 'required|date',
 
              'entity_type_id' => 'required|integer',
             'director_name' => 'required',
             'no_of_directors' => 'required|integer',
-            'esic_number'=>'required|Regex:/^[A-Z]{2}\d{15}$/',
+            'esic_number'=>'required_if:esic_registered,Yes|nullable|Regex:/^[A-Z]{2}\d{15}$/',
 
                 'nature_of_work'=> 'string',
 
