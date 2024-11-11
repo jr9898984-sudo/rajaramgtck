@@ -273,7 +273,7 @@ public function show(string $id)
         return redirect('/company-entity')->with('message', 'Company Entity successfully created');
     }
 
-
+    }
     public function getCompanyEntities($company_id)
     {
         $entities = CompanyEntity::where('company_id', $company_id)->where('is_active', 1)->get();
