@@ -59,12 +59,7 @@
                                                         <a class="btn btn-primary btn-sm" href="{{ '/companies/'.$company['company_id'] }}" aria-label="Edit Company">
                                                             <i class="ri-pencil-line"></i> Edit Company
                                                         </a>
-                                                        <form action="{{ route('companies.destroy', $company->company_id) }}" method="POST" style="display:inline-block;">
-                                                            @csrf
-                                                            @method('DELETE')
-                                                            <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0' }}">
-                                                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to delete this company?')" aria-label="Delete Company">Delete</button>
-                                                        </form>
+                                                        <button type="submit" class="btn btn-danger btn-sm" onclick="deleteCompany({{ $company['company_id'] }},'{{ $company['company_name'] }}',{{ $company->entities_count }})" aria-label="Delete Company">Delete</button>
                                                     </div>
                                                 </td>
                                             </tr>
@@ -96,4 +91,9 @@
             "pageLength": 10,
         });
     });
+
+    function deleteCompany(group_id,group_name,entity_count){
+        console.log(group_id+group_name+entity_count);
+
+    }
 </script>

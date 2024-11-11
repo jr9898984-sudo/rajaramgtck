@@ -34,7 +34,7 @@
                                 </div>
                                 <div class="col-sm-6 col-md-6">
                                     <div class="user-list-files d-flex">
-                                        <a class="bg-primary" href="{{ '/company-entity/create' }}">
+                                        <a class="bg-primary" href="{{ '/company-entity/create?' }}@if(isset($_GET['company_id'])) company_id={{ $_GET['company_id'] }} @endif ">
                                             Add Entity
                                         </a>
                                         <a class="bg-primary" href="{{ 'upload-entity' }}">
@@ -59,7 +59,7 @@
                                         <?php $i = 1; ?>
                                         @foreach($entity as $entities)
                                             <tr>
-                                              
+
                                                 <td>{{ $i++ }}</td>
                                                 <td>{{ strtoupper($entities['prefix']).'#'.$entities['company_entity_id'] }}</td>
                                                 <td>{{ $entities['entity_name'] }}</td>
@@ -70,7 +70,7 @@
                                                         </a>
                                                     </div>
                                                 </td>
-                                               
+
                                                 <td>
                                                 <div class="d-flex justify-content-around">
                                                 <a class="btn btn-secondary btn-sm" href="{{ isset($entities['company_entity_id']) ? route('view_entity', $entities['company_entity_id']) : route('view_entity') }}">
@@ -81,7 +81,7 @@
                                                      <a class="btn btn-primary btn-sm" href="{{ 'company-entity/' }}{{ $entities['company_entity_id'] }}">
                                                             <i class="ri-pencil-line"></i>Edit entity
                                                         </a>
-                                                               
+
                                                         <form action="{{ route('company-entity.destroy', $entities->company_entity_id) }}" method="POST" style="display:inline-block;">
                                                                         @csrf
                                                                         @method('DELETE')
@@ -90,8 +90,8 @@
                                                                         <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to delete this company?')" aria-label="Delete Company">Delete</button>
                                                                     </form>
                                                         </div>
-                                                    
-                                             
+
+
                                                 </td>
 
                                             </tr>
