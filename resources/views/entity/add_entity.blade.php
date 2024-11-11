@@ -25,7 +25,7 @@
         <form action="{{ '/company-entity' }}" method="post" enctype="multipart/form-data">
             <!-- CSRF Token -->
             <input type="hidden" name="_token" value="{{ csrf_token() }}">
-            <input type="hidden" name="entity_id" value="{{ isset($companyData) ? $companyData->company_entity_id : 0 }}">
+            <input type="hidden" name="entity_id" value="{{ isset($companyData) ? $companyData->company_entity_id : '0' }}">
             <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0'}}">
 
             <div class="row">
@@ -192,6 +192,8 @@
                     <label for="gst_number">GST Number:</label>
                     <input type="text"  class="form-control @error('gst_number') is-invalid @enderror" id="gst_number" name="gst_number" placeholder="GST Number"
                         value="{{ isset($companyData) ? $companyData->gst_number : old('gst_number') }}">
+                        <div class="invalid-feedback">Please provide valid gst Number.</div>
+                        <input type="hidden" id="original_gst_number" value="{{ isset($companyData) ? $companyData->gst_number : '' }}">
                     @error('gst_number')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
@@ -205,6 +207,18 @@
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
+                @if(isset($companyData) && !empty($companyData['gst_number']))
+                            <div class="card-body image-thumb">
+                                <div class="mb-4 text-center p-3 rounded iq-thumb">
+                                    <a href="{{ route('downloadEntityGst', ['gst_number' => $companyData['gst_number']]) }}" target="_blank">
+                                        <img src="{{ $companyData['gst_doc_path'] ?? asset('assets/images/layouts/page-7/default.png') }}" class="img-fluid" alt="GST Image" />
+                                        <h5 class="mt-2">
+                                            {{ 'gst_number_' . $companyData['gst_number'] }}
+                                        </h5>
+                                    </a>
+                                </div>
+                            </div>
+                        @endif
 
                 <!-- ESIC Registration -->
                 <div class="form-group col-md-4">
@@ -221,6 +235,8 @@
                     <label for="esic_number">ESIC Number:</label>
                     <input type="text" class="form-control @error('esic_number') is-invalid @enderror" id="esic_number" name="esic_number" placeholder="ESIC Number"
                         value="{{ isset($companyData) ? $companyData->esic_number : old('esic_number') }}">
+                        <div class="invalid-feedback">Please provide valid ESIC Number.</div>
+                        <input type="hidden" id="original_esic_number" value="{{ isset($companyData) ? $companyData->esic_number : '' }}">
                     @error('esic_number')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
@@ -234,6 +250,18 @@
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
+                @if(isset($companyData) && !empty($companyData['esic_number']))
+                            <div class="card-body image-thumb">
+                                <div class="mb-4 text-center p-3 rounded iq-thumb">
+                                    <a href="{{ route('downloadEntityEsic', ['esic_number' => $companyData['esic_number']]) }}" target="_blank">
+                                        <img src="{{ $companyData['esic_doc_path'] ?? asset('assets/images/layouts/page-7/default.png') }}" class="img-fluid" alt="ESIC Image" />
+                                        <h5 class="mt-2">
+                                            {{ 'esic_number_' . $companyData['esic_number'] }}
+                                        </h5>
+                                    </a>
+                                </div>
+                            </div>
+                        @endif
 
 
 
@@ -252,6 +280,8 @@
                             <input type="text" class="form-control @error('pf_code_number') is-invalid @enderror" id="pf_code_number" name="pf_code_number" placeholder="PF Code Number"
                                 value="{{ isset($companyData) ? $companyData->pf_code_number : old('pf_code_number') }}">
                             <div id="pfCodeError" class="text-dark" style="display: none;">Invalid PF Code format. Correct format: AAABC1234567X1</div>
+                            <div class="invalid-feedback">Please provide valid PF Number.</div>
+                            <input type="hidden" id="original_pf_number" value="{{ isset($companyData) ? $companyData->pf_code_number : '' }}">
                             @error('pf_code_number')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
@@ -268,6 +298,18 @@
                                 </div>
                             @endif
                         </div>
+                        @if(isset($companyData) && !empty($companyData['pf_code_number']))
+                            <div class="card-body image-thumb">
+                                <div class="mb-4 text-center p-3 rounded iq-thumb">
+                                    <a href="{{ route('downloadEntityPf', ['pf_code_number' => $companyData['pf_code_number']]) }}" target="_blank">
+                                        <img src="{{ $companyData['pf_doc_path'] ?? asset('assets/images/layouts/page-7/default.png') }}" class="img-fluid" alt="PF Image" />
+                                        <h5 class="mt-2">
+                                            {{ 'pf_code_number_' . $companyData['pf_code_number'] }}
+                                        </h5>
+                                    </a>
+                                </div>
+                            </div>
+                        @endif
 
                         <div class="form-group col-md-4">
                             <label for="pan_registered">PAN Registered:</label>
@@ -279,11 +321,13 @@
                         </div>
 
                         <div class="form-group col-md-4" id="pan_code_number_field" style="display: {{ isset($companyData) && $companyData->pan_registered == 'Yes' ? 'block' : (old('pan_registered') == 'Yes' ? 'block' : 'none') }};">
-                            <label for="pan_code_number">PAN Code Number:</label>
-                            <input type="text" class="form-control @error('pan_code_number') is-invalid @enderror" id="pan_code_number" name="pan_code_number" placeholder="PAN Code Number"
-                                value="{{ isset($companyData) ? $companyData->pan_code_number : old('pan_code_number') }}">
+                            <label for="pan">PAN Code Number:</label>
+                            <input type="text" class="form-control @error('pan') is-invalid @enderror" id="pan" name="pan" placeholder="PAN Code Number"
+                                value="{{ isset($companyData) ? $companyData->pan : old('pan') }}">
                             <div id="panCodeError" class="text-dark" style="display: none;">Invalid PAN Code format. Correct format: AAAAA1234A</div>
-                            @error('pan_code_number')
+                            <div class="invalid-feedback">Please provide valid pan Number.</div>
+                            <input type="hidden" id="original_pan_number" value="{{ isset($companyData) ? $companyData->pan : '' }}">
+                            @error('pan')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
@@ -300,18 +344,19 @@
                             @endif
                         </div>
 
-                        <div class="card-body image-thumb" style="display: none;">
-                            <div class="mb-4 text-center p-3 rounded iq-thumb">
-                                @if(isset($companyData['pan_code_number']) && !empty($companyData['pan_code_number']))
-                                    <a href="{{ route('downloadEntityPan', ['pan_code_number' => $companyData['pan_code_number']]) }}" target="_blank">
-                                        <img src="{{ $pan_doc_path ?? '../assets/images/layouts/page-7/default.png' }}" class="img-fluid" alt="PAN Image" />
+                        @if(isset($companyData) && !empty($companyData['pan']))
+                            <div class="card-body image-thumb">
+                                <div class="mb-4 text-center p-3 rounded iq-thumb">
+                                    <a href="{{ route('downloadEntityPan', ['pan' => $companyData['pan']]) }}" target="_blank">
+                                        <img src="{{ $companyData['pan_doc_path'] ?? asset('assets/images/layouts/page-7/default.png') }}" class="img-fluid" alt="PAN Image" />
                                         <h5 class="mt-2">
-                                            {{ 'pan_' . $companyData['pan_code_number'] }}
+                                            {{ 'pan_' . $companyData['pan'] }}
                                         </h5>
                                     </a>
-                                @endif
+                                </div>
                             </div>
-                        </div>
+                        @endif
+
 
 
                         <!-- Incorporation Registered Dropdown -->
@@ -326,10 +371,11 @@
 
                         <!-- Incorporation Date Field -->
                         <div class="form-group col-md-4" id="incorp_date_field" style="display: {{ isset($companyData) && $companyData->incorp_registered == 'Yes' ? 'block' : (old('incorp_registered') == 'Yes' ? 'block' : 'none') }}">
-                            <label for="incorp_date">Incorporation Date:</label>
-                            <input type="date" class="form-control @error('incorp_date') is-invalid @enderror" id="incorp_date" name="incorp_date"
-                                value="{{ isset($companyData) ? $companyData->incorp_date : old('incorp_date') }}">
-                            @error('incorp_date')
+                            <label for="incorporation_date">Incorporation Date:</label>
+                            <input type="date" class="form-control @error('incorporation_date') is-invalid @enderror" id="incorporation_date" name="incorporation_date"
+                                value="{{ isset($companyData) ? $companyData->incorporation_date : old('incorporation_date') }}">
+                                <input type="hidden" id="original_incorporation_number" value="{{ isset($companyData) ? $companyData->incorporation_date : '' }}">
+                            @error('incorporation_date')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
@@ -346,6 +392,18 @@
                                 </div>
                             @endif
                         </div>
+                        @if(isset($companyData) && !empty($companyData['incorporation_date']))
+                            <div class="card-body image-thumb">
+                                <div class="mb-4 text-center p-3 rounded iq-thumb">
+                                    <a href="{{ route('downloadEntityIncorporationDocument', ['entity_name' => $companyData['entity_name']]) }}" target="_blank">
+                                        <img src="{{ $companyData['incorporation_certificate_path'] ?? asset('assets/images/layouts/page-7/default.png') }}" class="img-fluid" alt="Incorporation Image" />
+                                        <h5 class="mt-2">
+                                            {{ 'incorporation_' . $companyData['entity_name'] }}
+                                        </h5>
+                                    </a>
+                                </div>
+                            </div>
+                        @endif
 
 
                     <!-- Commencement Date -->
@@ -407,7 +465,7 @@
 </div><script>
 $(document).ready(function() {
     // Apply input masks and convert input to uppercase
-    $('#pan_code_number').mask('AAAAA9999A', {
+    $('#pan').mask('AAAAA9999A', {
         translation: {
             'A': { pattern: /[A-Za-z]/ },  // Only uppercase letters
             '9': { pattern: /[0-9]/ }      // Only digits
@@ -417,14 +475,16 @@ $(document).ready(function() {
         this.value = this.value.toUpperCase();  // Convert input to uppercase
     });
 
-    $('#esic_number').mask('99999999999999999', {
-        translation: { '9': { pattern: /[0-9]/ } },  // Only digits
+    $('#esic_number').mask('AA999999999999999', {
+        translation: { '9': { pattern: /[0-9]/ }, 
+                    'A': { pattern: /[A-Za-z]/ }
+                },  // Only digits
         placeholder: "Enter 17-digit ESI number"
     }).on('input', function() {
         this.value = this.value.toUpperCase();  // Optional for numeric fields
     });
 
-    $('#gst_number').mask('99AAAA9999A1Z9', {
+    $('#gst_number').mask('99AAAA9999A9Z9', {
         translation: {
             'A': { pattern: /[A-Za-z]/ },  // Letters (both uppercase)
             '9': { pattern: /[0-9]/ }      // Digits (0-9)
@@ -467,7 +527,7 @@ $(document).ready(function() {
         toggleRequiredField('#gst_registered', '#gst_number');
         toggleRequiredField('#esic_registered', '#esic_number');
         toggleRequiredField('#pf_registered', '#pf_code_number');
-        toggleRequiredField('#pan_registered', '#pan_code_number');
+        toggleRequiredField('#pan_registered', '#pan');
     }
 
     // Trigger the visibility and required field status when the selection changes
@@ -478,4 +538,79 @@ $(document).ready(function() {
     // Initialize visibility and required field status on page load
     initializeFieldVisibility();
 });
+
+    document.getElementById('tan').addEventListener('input', function() {
+        var tanInput = this.value;
+        var tanError = document.getElementById('tanError');
+
+        // Regular expression for valid TAN format
+        var tanRegex = /^[A-Z]{4}[0-9]{5}[A-Z]{1}$/;
+
+        // Validate TAN as the user types
+        if (tanRegex.test(tanInput)) {
+            tanError.style.display = "none"; // Hide error message
+            this.classList.remove('is-invalid'); // Remove invalid class
+            this.classList.add('is-valid'); // Add valid class
+        } else {
+            tanError.style.display = "block"; // Show error message
+            this.classList.remove('is-valid'); // Remove valid class
+            this.classList.add('is-invalid'); // Add invalid class
+        }
+    });
+    document.getElementById('lin_number').addEventListener('input', function() {
+        var linInput = this.value;
+        var linError = document.getElementById('linError');
+        // Regular expression for valid LIN format (example: L1234567)
+        var linRegex = /^[A-Z]{1}[0-9]{7}$/;
+
+        // Validate LIN as the user types
+        if (linRegex.test(linInput)) {
+            linError.style.display = "none"; // Hide error message
+            this.classList.remove('is-invalid'); // Remove invalid class
+            this.classList.add('is-valid'); // Add valid class
+        } else {
+            linError.style.display = "block"; // Show error message
+            this.classList.remove('is-valid'); // Remove valid class
+            this.classList.add('is-invalid'); // Add invalid class
+        }
+    });
+
+    // $(document).ready(function() {
+    //     function isFieldChanged(fieldId, originalFieldId) {
+    //         return $('#' + fieldId).val() !== $('#' + originalFieldId).val();
+    //     }
+
+    //     $('form').on('submit', function(event) {
+    //         // Check if PF, PAN, ESIC, GST, or Incorporation numbers have changed
+    //         const pfChanged = isFieldChanged('pf_code_number', 'original_pf_number');
+    //         const panChanged = isFieldChanged('pan', 'original_pan_number');
+    //         const esicChanged = isFieldChanged('esic_number', 'original_esic_number');
+    //         const gstChanged = isFieldChanged('gst_number', 'original_gst_number');
+    //         const incorporationChanged = isFieldChanged('incorporation_date', 'original_incorporation_number');
+
+    //         // Document validation based on changes
+    //         if (pfChanged && $('#pf_file').val() === '') {
+    //             alert('Please upload the PF document as the PF number has changed.');
+    //             event.preventDefault();
+    //         }
+    //         if (panChanged && $('#pan_file').val() === '') {
+    //             alert('Please upload the PAN document as the PAN number has changed.');
+    //             event.preventDefault();
+    //         }
+    //         if (esicChanged && $('#esic_file').val() === '') {
+    //             alert('Please upload the ESIC document as the ESIC number has changed.');
+    //             event.preventDefault();
+    //         }
+    //         if (gstChanged && $('#gst_file').val() === '') {
+    //             alert('Please upload the GST document as the GST number has changed.');
+    //             event.preventDefault();
+    //         }
+    //         if (incorporationChanged && $('#incorporation_file').val() === '') {
+    //             alert('Please upload the Incorporation document as the Incorporation number has changed.');
+    //             event.preventDefault();
+    //         }
+    //     });
+    // });
+
 </script>
+

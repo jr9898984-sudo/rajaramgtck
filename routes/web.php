@@ -137,7 +137,7 @@ Route::middleware([LoginAuth::class])->group(function () {
     // Route::get('/view-entity', [Entity_controller::class, 'showCompanyEntity']);
     Route::get('/view-entity/{id}', [Entity_controller::class, 'showCompanyEntity'])->name('view_entity');
     // Route::get('/view_entity/{id}', [Entity_controller::class, 'showCompanyEntity'])->name('company.entity.details'); 
-    Route::get('/download-pancard/{pan_card_number}', [EntityDocController::class, 'downloadEntityPanDocument'])->name('downloadEntityPan');
+    Route::get('/download-pancard/{pan}', [EntityDocController::class, 'downloadEntityPanDocument'])->name('downloadEntityPan');
     Route::get('/download-pf/{pf_code_number}', [EntityDocController::class, 'downloadEntityPfDocument'])->name('downloadEntityPf');
     Route::get('/download-esic/{esic_number}', [EntityDocController::class, 'downloadEntityEsicDocument'])->name('downloadEntityEsic');
     Route::get('/download-gst-document/{gst_number}', [EntityDocController::class, 'downloadEntityGstDocument'])->name('downloadEntityGst');

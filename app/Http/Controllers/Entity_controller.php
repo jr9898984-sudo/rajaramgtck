@@ -103,19 +103,25 @@ public function show(string $id)
             'entity_reg_office_address' => 'required',
 
             'entity_state_id' =>  'required|exists:states,id',
-            'entity_city_id' =>  'required|exists:cityes,id',
-            'gst_number' => 'required_if:gst_registered,Yes|nullable|regex:/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/',
+            'entity_city_id' =>  'required|exists:cityes,id',   
+            'gst_number' => 'required_if:gst_registered,Yes|nullable|regex:/^[0-9]{2}[A-Z]{4}[0-9]{4}[A-Z]{1}[1-9]{1}[A-Z]{1}[0-9]{1}$/',
             'pf_code_number' => 'required_if:pf_registered,Yes|nullable|regex:/^[A-Z]{2}[A-Z]{3}[0-9]{7}[A-Z0-9]{0,3}$/',
             'pan' => 'required_if:pan_registered,Yes|nullable|regex:/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/',
             'lin_number' => 'required_if:lin_registered,Yes|nullable|regex:/^[A-Z]{1}[0-9]{7}$/',
             'tan' => 'required_if:tan_registered,Yes|nullable|regex:/^[A-Z]{4}[0-9]{5}[A-Z]{1}$/',
-            'incorporation_date' => 'required|date',
+            'incorporation_date' => 'required_if:incorp_registered,Yes|nullable|date',
             'commencement_date' => 'required|date',
 
              'entity_type_id' => 'required|integer',
             'director_name' => 'required',
             'no_of_directors' => 'required|integer',
             'esic_number'=>'required_if:esic_registered,Yes|nullable|Regex:/^[A-Z]{2}\d{15}$/',
+            'incorp_file' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
+            'pan_file' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
+            'gst_document' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
+            'esic_document' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
+            'pf_file' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
+
 
                 'nature_of_work'=> 'string',
 
@@ -134,26 +140,26 @@ public function show(string $id)
         }
 
         $validatedData['gst_file_path'] = null;
-        if ($request->hasFile('gst_file')) {
+        if ($request->hasFile('gst_document')) {
             // Generate a custom filename using the account number
             $gstNumber = $validatedData['gst_number'] ?: 'default';
-            $gstFileName = 'gst_' . $gstNumber . '.' . $request->file('gst_file')->getClientOriginalExtension();
-            $gstFilePath = $request->file('gst_file')->storeAs('gstInfo', $gstFileName);
+            $gstFileName = 'gst_' . $gstNumber . '.' . $request->file('gst_document')->getClientOriginalExtension();
+            $gstFilePath = $request->file('gst_document')->storeAs('gstInfo', $gstFileName);
             $validatedData['gst_file_path'] = $gstFilePath;
 
-            $gstOriginalName = $request->file('gst_file')->getClientOriginalName();
+            $gstOriginalName = $request->file('gst_document')->getClientOriginalName();
              $validatedData['gst_doc_path'] = $gstOriginalName;
         }
 
         $validatedData['esic_file_path'] = null;
-        if ($request->hasFile('esic_file')) {
+        if ($request->hasFile('esic_document')) {
             // Generate a custom filename using the account number
             $esicNumber = $validatedData['esic_number'] ?: 'default';
-            $esicFileName = 'esic_' . $esicNumber . '.' . $request->file('esic_file')->getClientOriginalExtension();
-            $esicFilePath = $request->file('esic_file')->storeAs('esicInfo', $esicFileName);
+            $esicFileName = 'esic_' . $esicNumber . '.' . $request->file('esic_document')->getClientOriginalExtension();
+            $esicFilePath = $request->file('esic_document')->storeAs('esicInfo', $esicFileName);
             $validatedData['esic_file_path'] = $esicFilePath;
 
-            $esicOriginalName = $request->file('esic_file')->getClientOriginalName();
+            $esicOriginalName = $request->file('esic_document')->getClientOriginalName();
             $validatedData['esic_doc_path'] = $esicOriginalName;
 
         }
@@ -170,18 +176,18 @@ public function show(string $id)
         }
 
         $validatedData['incorporation_file_path'] = null;
-        if ($request->hasFile('incorporation_doc_file')) {
+        if ($request->hasFile('incorp_file')) {
             // Generate a custom filename using the account number
             $incorporationNumber = $validatedData['entity_name'] ?: 'default';
-            $incorporationFileName = 'incorporation_' . $incorporationNumber . '.' . $request->file('incorporation_doc_file')->getClientOriginalExtension();
-            $incorporationFilePath = $request->file('incorporation_doc_file')->storeAs('incorporationInfo', $incorporationFileName);
+            $incorporationFileName = 'incorporation_' . $incorporationNumber . '.' . $request->file('incorp_file')->getClientOriginalExtension();
+            $incorporationFilePath = $request->file('incorp_file')->storeAs('incorporationInfo', $incorporationFileName);
             $validatedData['incorporation_file_path'] = $incorporationFilePath;
 
-            $incorporationOriginalName = $request->file('incorporation_file')->getClientOriginalName();
+            $incorporationOriginalName = $request->file('incorp_file')->getClientOriginalName();
              $validatedData['incorporation_certificate_path'] = $incorporationOriginalName;
 
 
-        // }
+         }
 
 
         // Create and save the entity
@@ -237,6 +243,7 @@ public function show(string $id)
 
         if($request->entity_id==0)
             $entity->save();
+        
         else{
             CompanyEntity::where('company_entity_id',operator: $request->entity_id)->update($entity->toArray());
          }
@@ -272,7 +279,7 @@ public function show(string $id)
         // Flash success message
         return redirect('/company-entity')->with('message', 'Company Entity successfully created');
     }
-    }
+    
 
     public function getCompanyEntities($company_id)
     {
