@@ -230,19 +230,20 @@
                                                 </div>
                                             @endif
                                         </div>
+                                       
+
                                         <div class="card-body image-thumb">
-    <div class="mb-4 text-center p-3 rounded iq-thumb">
-        @if(isset($companyData['gst_number']) && !empty($companyData['gst_number']))
-            <a href="{{ route('downloadEntityGst', ['gst_number' => $companyData['gst_number']]) }}" target="_blank">
-                <img src="{{ $gst_doc_path ?? '../assets/images/layouts/page-7/default.png' }}" class="img-fluid" alt="GST Image" />
-                <h5 class="mt-2">
-                    {{ 'gst_' . $companyData['gst_number'] }}
-                </h5>
-            </a>
-      
-        @endif
-    </div>
-</div>
+                                        <div class="mb-4 text-center p-3 rounded iq-thumb">
+                                            <a href="{{ isset($companyData['gst_number']) ? route('downloadEntityGst', ['gst_number' => $companyData['gst_number']]) : '#' }}" target="_blank">
+                                                <h5 class="mt-2">
+                                                    {{  ($companyData['gst_number'] ?? '') }}
+                                                </h5>
+                                            </a>
+                                        </div>
+                                    </div>
+
+                                 
+
 
                                         <div class="form-group col-md-4">
                                                 <label for="esic_registered">ESIC Registered:</label>
@@ -253,6 +254,9 @@
                                                 </select>
                                             </div>
 
+                                         
+
+
                                             <div class="form-group col-md-4" id="esic_number_field" style="display: {{ isset($companyData) && $companyData->esic_registered == 'Yes' ? 'block' : (old('esic_registered') == 'Yes' ? 'block' : 'none') }};">
                                                 <label for="esic_number">ESIC Number:</label>
                                                 <input type="text" class="form-control @error('esic_number') is-invalid @enderror" id="esic_number" name="esic_number" placeholder="ESIC Number"
@@ -262,6 +266,8 @@
                                                     <div class="invalid-feedback">{{ $message }}</div>
                                                 @enderror
                                             </div>
+                                        
+
 
                                             <div class="form-group col-md-4" id="esic_file_field" style="display: {{ isset($companyData) && $companyData->esic_registered == 'Yes' ? 'block' : (old('esic_registered') == 'Yes' ? 'block' : 'none') }};">
                                                 <label for="esic_file">Upload ESIC Document (PDF/DOC/Images, Max: 2MB)</label>
@@ -290,8 +296,7 @@
 
 
                                            
-                                                                    
-
+                                                     
                                                                         
                                                                         
                                       <div class="form-group col-md-4">
@@ -303,7 +308,7 @@
                                             </select>
                                         </div>
 
-
+                                       
 
                                     <div class="form-group col-md-4" id="pf_code_number_field" style="display: {{ isset($companyData) && $companyData->pf_registered == 'Yes' ? 'block' : (old('pf_registered') == 'Yes' ? 'block' : 'none') }};">
                                         <label for="pf_code_number">PF Code Number:</label>
@@ -342,39 +347,6 @@
 
 
 
-                       
-                            <!-- <div class="form-group col-md-4">
-                                    <label for="pan_registered">PAN Registered:</label>
-                                    <select class="form-control" id="pan_registered" name="pan_registered" onchange="togglePanFields()">
-                                        <option value="" disabled {{ !isset($companyData) ? 'selected' : '' }}>Select an option</option>
-                                        <option value="Yes" {{ isset($companyData) && $companyData->pan_registered == 'Yes' ? 'selected' : '' }}>Yes</option>
-                                        <option value="No" {{ isset($companyData) && $companyData->pan_registered == 'No' ? 'selected' : '' }}>No</option>
-                                    </select>
-                                </div>
-
-                                <div class="form-group col-md-4" id="pan_field" style="display: {{ isset($companyData) && $companyData->pan_registered == 'Yes' ? 'block' : (old('pan_registered') == 'Yes' ? 'block' : 'none') }};">
-                                    <label for="pan">PAN:</label>
-                                    <input maxlength="10" pattern="[A-Z]{5}[0-9]{4}[A-Z]{1}"
-                                        title="Please enter valid PAN number. E.g. AAAAA9999A" type="text"
-                                        class="form-control @error('pan') is-invalid @enderror" id="pan" name="pan" placeholder="PAN"
-                                        value="{{ isset($companyData) ? $companyData->pan : old('pan') }}">
-                                    <div id="panError" class="text-dark" style="display: none;">PAN format. Correct format: ABCDE1234F</div>
-                                    @error('pan')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
-
-                                <div class="form-group col-md-4" id="pan_file_field" style="display: {{ isset($companyData) && $companyData->pan_registered == 'Yes' ? 'block' : (old('pan_registered') == 'Yes' ? 'block' : 'none') }};">
-                                    <label for="pan_file">Upload PAN Document (PDF/DOC/Images, Max: 2MB)</label>
-                                    <input type="file" class="form-control-file" id="pan_file" name="pan_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
-                                    
-                                    @if(isset($companyData) && $companyData->pan_file)
-                                        <div class="mt-2">
-                                            <strong>Current PAN Document:</strong> 
-                                            <a href="{{ asset('storage/' . $companyData->pan_file) }}" target="_blank">{{ basename($companyData->pan_file) }}</a>
-                                        </div>
-                                    @endif
-                                </div> -->
                                 <div class="form-group col-md-4">
                             <label for="pan_registered">PAN Registered:</label>
                             <select class="form-control" id="pan_registered" name="pan_registered" onchange="togglePanFields()">
@@ -383,6 +355,8 @@
                                 <option value="No" {{ isset($companyData) && $companyData->pan_registered == 'No' ? 'selected' : '' }}>No</option>
                             </select>
                         </div>
+                      
+
 
                         <div class="form-group col-md-4" id="pan_field" style="display: {{ isset($companyData) && $companyData->pan_registered == 'Yes' ? 'block' : (old('pan_registered') == 'Yes' ? 'block' : 'none') }};">
                             <label for="pan">PAN:</label>
@@ -396,6 +370,8 @@
                             @enderror
                         </div>
 
+                        
+
                         <div class="form-group col-md-4" id="pan_file_field" style="display: {{ isset($companyData) && $companyData->pan_registered == 'Yes' ? 'block' : (old('pan_registered') == 'Yes' ? 'block' : 'none') }};">
                             <label for="pan_file">Upload PAN Document (PDF/DOC/Images, Max: 2MB)</label>
                             <input type="file" class="form-control-file" id="pan_file" name="pan_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
@@ -408,7 +384,7 @@
                             @endif
                         </div>
 
-                                            <div class="card-body image-thumb">
+                        <div class="card-body image-thumb">
                             <div class="mb-4 text-center p-3 rounded iq-thumb">
                                 @if(isset($companyData['pan']) && !empty($companyData['pan']))
                                     <a href="{{ route('downloadEntityPan', ['pan_card_number' => $companyData['pan']]) }}" target="_blank">
@@ -417,12 +393,13 @@
                                             {{ 'pan_' . $companyData['pan'] }}
                                         </h5>
                                     </a>
-                              
+                            
                                 @endif
                             </div>
                         </div>
 
 
+                   
 
                              
 
@@ -535,39 +512,39 @@
                                     </div>  -->
                                    <!-- Check if we are editing an entity (i.e., $companyData exists) -->
                            <div class="form-group col-md-4" id="incorporation_file_field" style="display: block;">
-    <label for="incorporation_doc_file">Upload Incorporation Document (PDF/DOC/Images, Max: 2MB)</label>
-    <input type="file" class="form-control-file" id="incorporation_doc_file" name="incorporation_doc_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
-    
-    <!-- Display the current document and download link if exists (only in Edit Form) -->
-    @if(isset($companyData) && $companyData->incorporation_certificate_path)
-        <div class="mt-2">
-            <strong>Current Incorporation Document:</strong> 
-            <a href="{{ asset('storage/' . $companyData->incorporation_certificate_path) }}" target="_blank">{{ basename($companyData->incorporation_certificate_path) }}</a>
-        </div>
-    @endif
-</div>
+                                        <label for="incorporation_doc_file">Upload Incorporation Document (PDF/DOC/Images, Max: 2MB)</label>
+                                        <input type="file" class="form-control-file" id="incorporation_doc_file" name="incorporation_doc_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+                                        
+                                        <!-- Display the current document and download link if exists (only in Edit Form) -->
+                                        @if(isset($companyData) && $companyData->incorporation_certificate_path)
+                                            <div class="mt-2">
+                                                
+                                                <a href="{{ asset('storage/' . $companyData->incorporation_certificate_path) }}" target="_blank">{{ basename($companyData->incorporation_certificate_path) }}</a>
+                                            </div>
+                                        @endif
+                                    </div>
 
-<!-- Display Incorporation Document Image (only if exists, i.e., in Edit Form) -->
-@if(isset($companyData->incorporation_certificate_path) && !empty($companyData->incorporation_certificate_path))
-    <div class="card-body image-thumb">
-        <div class="mb-4 text-center p-3 rounded iq-thumb">
-            <a href="{{ route('downloadEntityIncorporationDocument', ['doc_path' => $companyData->incorporation_certificate_path]) }}" target="_blank">
-                <img src="{{ asset('storage/' . $companyData->incorporation_certificate_path) }}" class="img-fluid" alt="Incorporation Document Image" />
-                <h5 class="mt-2">
-                    {{ basename($companyData->incorporation_certificate_path) }}
-                </h5>
-            </a>
-        </div>
-    </div>
-@else
-    <!-- In Add Entity Form, display a default message or image (no document uploaded) -->
-    <div class="card-body image-thumb">
-        <div class="mb-4 text-center p-3 rounded iq-thumb">
-            <img src="{{ asset('assets/images/layouts/page-7/default.png') }}" class="img-fluid" alt="Default Image" />
-            <h5 class="mt-2">No Document Uploaded</h5>
-        </div>
-    </div>
-@endif
+                                    <!-- Display Incorporation Document Image (only if exists, i.e., in Edit Form) -->
+                                    @if(isset($companyData->incorporation_certificate_path) && !empty($companyData->incorporation_certificate_path))
+                                        <div class="card-body image-thumb">
+                                            <div class="mb-4 text-center p-3 rounded iq-thumb">
+                                                <a href="{{ route('downloadEntityIncorporationDocument', ['entity_name' => $companyData->entity_name]) }}" target="_blank">
+                                                    <img src="{{ asset('storage/' . $companyData->incorporation_certificate_path) }}" class="img-fluid" alt="Incorporation Document Image" />
+                                                    <h5 class="mt-2">
+                                                        {{ 'incoporation_' . $companyData['entity_name']  }} <!-- Display file name -->
+                                                    </h5>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    @elseif(isset($companyData)) <!-- Only show "No Document Uploaded" in edit form -->
+                                        <div class="card-body image-thumb">
+                                            <div class="mb-4 text-center p-3 rounded iq-thumb">
+                                                <img src="{{ asset('assets/images/layouts/page-7/default.png') }}" class="img-fluid" alt="Default Image" />
+                                                <h5 class="mt-2">No Document Uploaded</h5>
+                                            </div>
+                                        </div>
+                                    @endif
+
 
 
 

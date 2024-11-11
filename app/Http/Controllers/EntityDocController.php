@@ -131,8 +131,7 @@ public function downloadEntityGstDocument($gstNumber)
 public function downloadEntityIncorporationDocument($incorporationDocPath)
 {
     // Fetch the company entity data using the incorporation document path
-    $companyEntityData = CompanyEntity::where('incorporation_certificate_path', $incorporationDocPath)->first();
-
+    $companyEntityData = CompanyEntity::where('entity_name', $incorporationDocPath)->first();
     if (!$companyEntityData) {
         return response()->json(['error' => 'Incorporation document not found'], 404);
     }
@@ -140,13 +139,13 @@ public function downloadEntityIncorporationDocument($incorporationDocPath)
     // Access the incorporation certificate path property
     $incorporationDocPath = $companyEntityData->incorporation_certificate_path;
 
+
     // Use preg_match to extract the file extension (if needed)
     preg_match('/\.([a-zA-Z0-9]+)$/', $incorporationDocPath, $matches);
     $extension = isset($matches[1]) ? strtolower($matches[1]) : '';
 
     // Build the relative file path within the storage folder
-    $filePath = "incorporationInfo/{$incorporationDocPath}";
-
+    $filePath = "incorporationInfo/incorporation_{$companyEntityData->entity_name}.{$extension}";
     // Check if the file exists
     if (Storage::exists($filePath)) {
         $mimeType = Storage::mimeType($filePath);

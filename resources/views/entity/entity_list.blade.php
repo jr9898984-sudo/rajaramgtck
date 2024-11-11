@@ -91,16 +91,7 @@
                                                                     </form>
                                                         </div>
                                                     
-                                                    <!-- <div class="d-flex justify-content-start">
-                                                    <a class="btn btn-secondary btn-sm" href="{{ 'company-entity/view/' }}{{ $entities['company_entity_id'] }}">
-                                                        <i class="ri-eye-line"></i>View entity
-                                                     </a>
-                                                    
-
-                                                        <a class="btn btn-primary btn-sm" href="{{ 'company-entity/' }}{{ $entities['company_entity_id'] }}">
-                                                            <i class="ri-pencil-line"></i>Edit entity
-                                                        </a>
-                                                    </div> -->
+                                             
                                                 </td>
 
                                             </tr>

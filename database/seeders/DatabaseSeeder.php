@@ -12,6 +12,8 @@ use Database\Seeders\BloodGroupSeeder; // Import the BloodGroupSeeder
 use Database\Seeders\BusinessCategorySeeder; // Import the BusinessCategorySeeder
 use Database\Seeders\ServiceTypeSeeder; // Import the ServiceTypeSeeder
 use Database\Seeders\CompanyTypeSeeder; // Import the CompanyTypeSeeder
+use Database\Seeders\ReligionSeeder;
+
 
 class DatabaseSeeder extends Seeder
 {
@@ -55,7 +57,9 @@ class DatabaseSeeder extends Seeder
             BusinessCategorySeeder::class,
             ServiceTypeSeeder::class,
             CompanyTypeSeeder::class,
-            NationalitySeeder::class
+            NationalitySeeder::class,
+            ReligionSeeder::class
+
         ]);
     }
 }

@@ -48,6 +48,13 @@
                         id="entity_name" value="{{ isset($branchData) ? $branchData->entity_name : 'N/A' }}"
                         readonly>
                 </div>
+                <div class="form-group col-md-4 position-relative">
+                    <label for="location_code">Location Code:</label>
+                    <input type="text"
+                        class="form-control"
+                        id="location_code" value="{{ isset($branchData) ? $branchData->location_code : 'N/A' }}"
+                        readonly>
+                </div>
 
                 <!-- Director Name -->
                 <div class="form-group col-md-4 position-relative">
@@ -111,13 +118,7 @@
                         readonly>
                 </div>
 
-                <div class="form-group col-md-4 position-relative">
-                    <label for="location_code">Location Code:</label>
-                    <input type="text"
-                        class="form-control"
-                        id="location_code" value="{{ isset($branchData) ? $branchData->location_code : 'N/A' }}"
-                        readonly>
-                </div>
+                
 
                 </div>
                 </div>
