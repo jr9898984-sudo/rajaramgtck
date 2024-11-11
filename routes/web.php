@@ -89,12 +89,20 @@ Route::middleware([LoginAuth::class])->group(function () {
 
     Route::resources([
         'companies' => CompanyController::class,
-        'posts' => CompanyController::class
+        'posts' => CompanyController::class,
+        'DELETE' => CompanyController::class
+
+       
     ]);
+
+    
+    Route::delete('/companies/{company}', [CompanyController::class, 'destroy'])->name('companies.destroy');
+
     Route::resources([
         'company-entity' => Entity_controller::class,
         'posts' => Entity_controller::class
     ]);
+
     Route::resources([
         'branch' => BranchController::class,
         'posts' => BranchController::class

@@ -31,12 +31,11 @@
                                     <div class="form-group col-md-4">
                                         <label class="required" for="company_id">Group Name:</label>
                                         <select class="form-control  @error('company_id') is-invalid @enderror"
-                                            name="company_id" id="company_id"
-                                            value="{{ isset($companyData) ? $companyData->company_id : old('company_id') }}">
+                                            name="company_id" id="company_id">
                                             <option value="">Select company</option>
                                             @foreach ($companies as $company)
                                                 <option value="{{ $company->company_id }}"
-                                                    {{ isset($companyData) && $companyData->company_id == $company->company_id ? 'selected' : old('company_id') }}>
+                                                {{ isset($companyData) && $companyData->company_id == $company->company_id ? 'selected' : (isset($_GET['company_id']) && $_GET['company_id'] == $company->company_id ? 'selected' : (old('company_id') == $company->company_id ? 'selected' : '')) }}>
                                                     {{ $company->company_name }}
                                                 </option>
                                             @endforeach
@@ -196,8 +195,8 @@
                                             <label for="gst_file">Upload GST Document (PDF/DOC/Images, Max: 2MB)</label>
                                             <input type="file" class="form-control-file" id="gst_file" name="gst_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
                                         </div> -->
-                                        
-  
+
+
                                         <div class="form-group col-md-4">
                                             <label for="gst_registered">GST Registered:</label>
                                             <select class="form-control" id="gst_registered" name="gst_registered" onchange="toggleGstFields()">
@@ -222,15 +221,15 @@
                                         <div class="form-group col-md-4" id="gst_file_field" style="display: {{ isset($companyData) && $companyData->gst_registered == 'Yes' ? 'block' : (old('gst_registered') == 'Yes' ? 'block' : 'none') }};">
                                             <label for="gst_file">Upload GST Document (PDF/DOC/Images, Max: 2MB)</label>
                                             <input type="file" class="form-control-file" id="gst_file" name="gst_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
-                                            
+
                                             @if(isset($companyData) && $companyData->gst_file)
                                                 <div class="mt-2">
-                                                    <strong>Current GST Document:</strong> 
+                                                    <strong>Current GST Document:</strong>
                                                     <a href="{{ asset('storage/' . $companyData->gst_file) }}" target="_blank">{{ basename($companyData->gst_file) }}</a>
                                                 </div>
                                             @endif
                                         </div>
-                                       
+
 
                                         <div class="card-body image-thumb">
                                         <div class="mb-4 text-center p-3 rounded iq-thumb">
@@ -242,7 +241,7 @@
                                         </div>
                                     </div>
 
-                                 
+
 
 
                                         <div class="form-group col-md-4">
@@ -254,7 +253,7 @@
                                                 </select>
                                             </div>
 
-                                         
+
 
 
                                             <div class="form-group col-md-4" id="esic_number_field" style="display: {{ isset($companyData) && $companyData->esic_registered == 'Yes' ? 'block' : (old('esic_registered') == 'Yes' ? 'block' : 'none') }};">
@@ -266,16 +265,16 @@
                                                     <div class="invalid-feedback">{{ $message }}</div>
                                                 @enderror
                                             </div>
-                                        
+
 
 
                                             <div class="form-group col-md-4" id="esic_file_field" style="display: {{ isset($companyData) && $companyData->esic_registered == 'Yes' ? 'block' : (old('esic_registered') == 'Yes' ? 'block' : 'none') }};">
                                                 <label for="esic_file">Upload ESIC Document (PDF/DOC/Images, Max: 2MB)</label>
                                                 <input type="file" class="form-control-file" id="esic_file" name="esic_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
-                                                
+
                                                 @if(isset($companyData) && $companyData->esic_file)
                                                     <div class="mt-2">
-                                                        <strong>Current ESIC Document:</strong> 
+                                                        <strong>Current ESIC Document:</strong>
                                                         <a href="{{ asset('storage/' . $companyData->esic_file) }}" target="_blank">{{ basename($companyData->esic_file) }}</a>
                                                     </div>
                                                 @endif
@@ -289,16 +288,16 @@
                                                                 {{ 'esic_' . $companyData['esic_number'] }}
                                                             </h5>
                                                         </a>
-                                                   
+
                                                     @endif
                                                 </div>
                                             </div>
 
 
-                                           
-                                                     
-                                                                        
-                                                                        
+
+
+
+
                                       <div class="form-group col-md-4">
                                             <label for="pf_registered">PF Code Registered:</label>
                                             <select class="form-control" id="pf_registered" name="pf_registered" onchange="togglePfFields()">
@@ -308,7 +307,7 @@
                                             </select>
                                         </div>
 
-                                       
+
 
                                     <div class="form-group col-md-4" id="pf_code_number_field" style="display: {{ isset($companyData) && $companyData->pf_registered == 'Yes' ? 'block' : (old('pf_registered') == 'Yes' ? 'block' : 'none') }};">
                                         <label for="pf_code_number">PF Code Number:</label>
@@ -323,10 +322,10 @@
                                     <div class="form-group col-md-4" id="pf_file_field" style="display: {{ isset($companyData) && $companyData->pf_registered == 'Yes' ? 'block' : (old('pf_registered') == 'Yes' ? 'block' : 'none') }};">
                                         <label for="pf_file">Upload PF Document (PDF/DOC/Images, Max: 2MB)</label>
                                         <input type="file" class="form-control-file" id="pf_file" name="pf_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
-                                        
+
                                         @if(isset($companyData) && $companyData->pf_file)
                                             <div class="mt-2">
-                                                <strong>Current PF Document:</strong> 
+                                                <strong>Current PF Document:</strong>
                                                 <a href="{{ asset('storage/' . $companyData->pf_file) }}" target="_blank">{{ basename($companyData->pf_file) }}</a>
                                             </div>
                                         @endif
@@ -340,7 +339,7 @@
                                                         {{ 'pf_' . $companyData['pf_code_number'] }}
                                                     </h5>
                                                 </a>
-                                           
+
                                             @endif
                                         </div>
                                     </div>
@@ -355,7 +354,7 @@
                                 <option value="No" {{ isset($companyData) && $companyData->pan_registered == 'No' ? 'selected' : '' }}>No</option>
                             </select>
                         </div>
-                      
+
 
 
                         <div class="form-group col-md-4" id="pan_field" style="display: {{ isset($companyData) && $companyData->pan_registered == 'Yes' ? 'block' : (old('pan_registered') == 'Yes' ? 'block' : 'none') }};">
@@ -370,15 +369,15 @@
                             @enderror
                         </div>
 
-                        
+
 
                         <div class="form-group col-md-4" id="pan_file_field" style="display: {{ isset($companyData) && $companyData->pan_registered == 'Yes' ? 'block' : (old('pan_registered') == 'Yes' ? 'block' : 'none') }};">
                             <label for="pan_file">Upload PAN Document (PDF/DOC/Images, Max: 2MB)</label>
                             <input type="file" class="form-control-file" id="pan_file" name="pan_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
-                            
+
                             @if(isset($companyData) && $companyData->pan_file)
                                 <div class="mt-2">
-                                    <strong>Current PAN Document:</strong> 
+                                    <strong>Current PAN Document:</strong>
                                     <a href="{{ asset('storage/' . $companyData->pan_file) }}" target="_blank">{{ basename($companyData->pan_file) }}</a>
                                 </div>
                             @endif
@@ -393,18 +392,18 @@
                                             {{ 'pan_' . $companyData['pan'] }}
                                         </h5>
                                     </a>
-                            
+
                                 @endif
                             </div>
                         </div>
 
 
-                   
 
-                             
 
-                                
-                    
+
+
+
+
                                     <div class="form-group col-md-4">
                                         <label for="tan_registered">TAN Registered:</label>
                                         <select class="form-control" id="tan_registered" name="tan_registered" onchange="toggleTanFields()">
@@ -480,7 +479,7 @@
                                         @enderror
                                     </div>
 
-                        
+
                                     <div class="form-group col-md-4">
                                         <label for="no_of_directors">Number of Directors:</label>
                                         <input type="number"
@@ -500,7 +499,7 @@
                                             class="form-control @error('no_of_directors') is-invalid @enderror"
                                             id="no_of_directors" name="no_of_directors" placeholder="Number of Directors"
                                             value="{{ old('no_of_directors', isset($companyData) ? $companyData->no_of_directors : '') }}">
-                                        
+
                                         @error('no_of_directors')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -514,11 +513,11 @@
                            <div class="form-group col-md-4" id="incorporation_file_field" style="display: block;">
                                         <label for="incorporation_doc_file">Upload Incorporation Document (PDF/DOC/Images, Max: 2MB)</label>
                                         <input type="file" class="form-control-file" id="incorporation_doc_file" name="incorporation_doc_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
-                                        
+
                                         <!-- Display the current document and download link if exists (only in Edit Form) -->
                                         @if(isset($companyData) && $companyData->incorporation_certificate_path)
                                             <div class="mt-2">
-                                                
+
                                                 <a href="{{ asset('storage/' . $companyData->incorporation_certificate_path) }}" target="_blank">{{ basename($companyData->incorporation_certificate_path) }}</a>
                                             </div>
                                         @endif
@@ -551,11 +550,11 @@
 
                                     <div class="form-group col-md-4">
                                             <label for="nature_of_work">Nature of Work:</label>
-                                            <input type="text" 
-                                                class="form-control @error('nature_of_work') is-invalid @enderror" 
-                                                id="nature_of_work" 
-                                                name="nature_of_work" 
-                                                placeholder="Nature of Work" 
+                                            <input type="text"
+                                                class="form-control @error('nature_of_work') is-invalid @enderror"
+                                                id="nature_of_work"
+                                                name="nature_of_work"
+                                                placeholder="Nature of Work"
                                                 value="{{ isset($companyData) ? $companyData->nature_of_work : old('nature_of_work') }}">
                                             @error('nature_of_work')
                                             <div class="invalid-feedback">{{ $message }}</div>
@@ -573,7 +572,7 @@
                                         @enderror
                                     </div>
 
-                                     
+
 
 
 
@@ -616,7 +615,7 @@
             this.classList.add('is-invalid'); // Add invalid class
         }
     });
-   
+
     document.getElementById('tan').addEventListener('input', function() {
         var tanInput = this.value;
         var tanError = document.getElementById('tanError');
@@ -662,7 +661,7 @@
         }
     });
 
-   
+
     // Event listener to toggle LIN Number field visibility based on LIN Registered selection
     document.getElementById('lin_registered').addEventListener('change', function () {
         var linField = document.getElementById('lin_number_field');
@@ -672,7 +671,7 @@
             linField.style.display = 'none';   // Hide LIN Number if LIN Registered is "No"
         }
     });
-    
+
     document.getElementById('pf_code_number').addEventListener('input', function() {
         var pfCodeInput = this.value;
         var pfCodeError = document.getElementById('pfCodeError');
@@ -694,7 +693,7 @@
     document.getElementById('pf_registered').addEventListener('change', function () {
         var pfCodeField = document.getElementById('pf_code_number_field');
         var pfFileField = document.getElementById('pf_file_field');
-        
+
         if (this.value === 'Yes') {
             pfCodeField.style.display = 'block';    // Show PF Code field if PF Registered is "Yes"
             pfFileField.style.display = 'block';    // Show PF File Upload field
@@ -760,7 +759,7 @@
     // window.addEventListener('DOMContentLoaded', function () {
     //     toggleGstFields();
     // });
-   
+
     // function toggleEsicFields() {
     //     var esicRegistered = document.getElementById('esic_registered').value;
     //     var esicNumberField = document.getElementById('esic_number_field');
@@ -785,7 +784,7 @@
 
 
 
-    
+
 
 //     document.getElementById('pan_registered').addEventListener('change', function () {
 //     var panField = document.getElementById('pan_field');
@@ -803,7 +802,7 @@
 // document.getElementById('pan_registered').addEventListener('change', function () {
 //         var panField = document.getElementById('pan_field');
 //         var panFileField = document.getElementById('pan_file_field');
-        
+
 //         if (this.value === 'Yes') {
 //             panField.style.display = 'block';       // Show PAN field if PAN Registered is "Yes"
 //             panFileField.style.display = 'block';   // Show PAN File Upload field
@@ -841,7 +840,7 @@ function togglePanFields() {
     document.addEventListener("DOMContentLoaded", function() {
         toggleLinFields();
     });
-  
+
     function toggleTanFields() {
         var tanRegistered = document.getElementById("tan_registered").value;
         var tanField = document.getElementById("tan_field");
@@ -852,20 +851,20 @@ function togglePanFields() {
             tanField.style.display = 'none';
         }
     }
-    
+
 
     // Initialize the visibility of the fields when the page loads (in case of pre-selection)
     document.addEventListener("DOMContentLoaded", function() {
         toggleTanFields();
     });
-    
+
     // Initialize the visibility of the fields when the page loads (in case of pre-selection)
     document.addEventListener("DOMContentLoaded", function() {
         togglePanFields();
     });
 
 
-    
+
     function togglePfFields() {
         var pfRegistered = document.getElementById("pf_registered").value;
         var pfCodeNumberField = document.getElementById("pf_code_number_field");
@@ -902,8 +901,8 @@ function togglePanFields() {
     document.addEventListener("DOMContentLoaded", function() {
         toggleEsicFields();
     });
-    
-                     
+
+
 
 
 document.getElementById('esic_number').addEventListener('input', function() {
@@ -925,8 +924,8 @@ document.getElementById('esic_number').addEventListener('input', function() {
         }
     });
 
-    
-    
-                                         
-                                          
+
+
+
+
          </script>

@@ -59,12 +59,7 @@
                                                         <a class="btn btn-primary btn-sm" href="{{ '/companies/'.$company['company_id'] }}" aria-label="Edit Company">
                                                             <i class="ri-pencil-line"></i> Edit Company
                                                         </a>
-                                                        <form action="{{ route('companies.destroy', $company->company_id) }}" method="POST" style="display:inline-block;">
-                                                            @csrf
-                                                            @method('DELETE')
-                                                            <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0' }}">
-                                                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to delete this company?')" aria-label="Delete Company">Delete</button>
-                                                        </form>
+                                                        <button type="submit" class="btn btn-danger btn-sm" onclick="deleteCompany({{ $company['company_id'] }},'{{ $company['company_name'] }}',{{ $company->entities_count }})" aria-label="Delete Company">Delete</button>
                                                     </div>
                                                 </td>
                                             </tr>
@@ -84,6 +79,7 @@
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css">
 <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <script>
     $(document).ready(function() {
@@ -96,4 +92,49 @@
             "pageLength": 10,
         });
     });
+
+
+    function deleteCompany(company_id, group_name, entity_count) {
+    if (entity_count > 0) {
+        Swal.fire({
+            title: 'Are you sure?',
+            text: `The group "${group_name}" contains entities. Do you really want to delete it?`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Yes, delete it!',
+            cancelButtonText: 'Cancel'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    url: `/companies/${company_id}`, // Updated to match the defined route
+                    method: 'DELETE',
+                    data: {
+                        _token: $('meta[name="csrf-token"]').attr('content')
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            Swal.fire('Deleted!', 'The company has been deleted.', 'success');
+                            window.location.href = '/companies'; // Redirect to company list
+                        } else {
+                            Swal.fire('Error!', 'There was a problem deleting the company.', 'error');
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        console.error('Error:', error);
+                        Swal.fire('Error!', 'An error occurred while deleting the company.', 'error');
+                    }
+                });
+            } else {
+                console.log('Delete action canceled');
+            }
+        });
+    } else {
+        Swal.fire('Notice', 'This group has no entities to delete.', 'info');
+        return;
+    }
+}
+
+
 </script>

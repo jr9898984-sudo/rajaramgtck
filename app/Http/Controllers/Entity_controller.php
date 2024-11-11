@@ -36,7 +36,7 @@ class Entity_controller extends Controller
     {
         $data['userDetails'] = session('user_details');
         $data['page'] = "entity.add_entity";
-        $data['companies'] = CompanyModel::all()->where('status', 1);
+        $data['companies'] = CompanyModel::all()->where('is_active', 1);
         $data['companies_types'] = CompanyType::all()->where ('is_active',1);
         $data['states'] = State::select('id as state_id', 'state_name')->orderBy('state_name', 'asc')->get();
 
@@ -272,8 +272,8 @@ public function show(string $id)
         // Flash success message
         return redirect('/company-entity')->with('message', 'Company Entity successfully created');
     }
-
     }
+
     public function getCompanyEntities($company_id)
     {
         $entities = CompanyEntity::where('company_id', $company_id)->where('is_active', 1)->get();

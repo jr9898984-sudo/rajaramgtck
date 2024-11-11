@@ -193,49 +193,44 @@ class CompanyController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(Request $request, string $id)
+
+     public function destroy($id)
 {
-    // Attempt to find the company by its ID and check if it is active
-    $company = CompanyModel::where('company_id', $id)->where('is_active', 1)->first();
 
-    if ($company) {
-        // Update the is_active status to 0 to deactivate the company
-        $company->update(['is_active' => 0]);
-        CompanyEntity::where('company_id', $id)->where('is_active', 1)->update(['is_active' => 0]);
+    dd($id);
+    try {
+        $company = Company::findOrFail($id);
 
+        if ($company->is_active == 0) {
+            return response()->json([
+                'success' => false,
+                'message' => 'The company is already inactive.'
+            ], 400);
+        }
 
-        // Get necessary details for logging
-        $user_id = $request->user()->id; // Get the user ID from the authenticated user
-        $action = 'DELETED'; // Define the action
-        $module = 'Company'; // Define the module
+        // Attempt to set is_active to 0
+        $company->is_active = 0;
+        $company->save();
 
-        // Prepare details for logging
-        $details = [
-            'message' => 'Company deactivated', // Change to deactivated for clarity
-            'company_name' => $company->company_name,
-            'company_id' => $company->company_id, // Use the correct variable
-            'deactivated_by' => $user_id, // Record who deactivated the company
-            'timestamp' => now()->toString(),
-        ];
-
-        // Log the action in the Tracker model
-        Tracker::create([
-            'action' => $action,        // Set the action
-            'model' => $module,         // Set the module name
-            'record_id' => $company->company_id, // Set the ID of the deactivated company
-            'user_id' => $user_id,      // Set the user ID who performed the action
-            'details' => json_encode($details), // Convert details to JSON
-            'created_at' => now(),      // Timestamp for when the action was logged
-            'updated_at' => now(),      // Timestamp for when the action was logged
+        return response()->json([
+            'success' => true,
+            'message' => 'The company has been marked as inactive successfully.'
         ]);
-
-        return redirect()->route('companies.index')->with('success', 'Company deactivated successfully.');
+    } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Company not found.'
+        ], 404);
+    } catch (\Illuminate\Database\QueryException $e) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Database error: ' . $e->getMessage()
+        ], 500);
+    } catch (\Exception $e) {
+        return response()->json([
+            'success' => false,
+            'message' => 'An unexpected error occurred: ' . $e->getMessage()
+        ], 500);
     }
-
-    // Redirect with an error message if the company is not found or already inactive
-    return redirect()->route('companies.index')->with('error', 'Company not found or already deactivated.');
 }
-
-
-
 }
