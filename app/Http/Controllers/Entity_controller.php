@@ -60,6 +60,7 @@ public function show(string $id)
     // Fetch specific company entity based on $id
     $data['companyData'] = CompanyEntity::where('company_entity_id', $id)->first(); // Fetch a single entity
 
+    $data['gst_img_path'] = $this->getImagePath(  $data['companyData']['gst_doc_path'] ?? null);
 
     // Check if the entity was found
     if (!$data['companyData']) {
@@ -88,14 +89,43 @@ public function show(string $id)
 
 
 
-
-    public function store(Request $request)
+public function store(Request $request)
     {
-
         $data['userDetails'] = session('user_details');
         // Validate the input data
         $entityCount=CompanyEntity::all()->where('company_id',$request->company_id)->count();
         $prefix=CompanyModel::find($request->company_id,'prefix');
+
+        $entitycomapringdata = CompanyEntity::where('company_entity_id', $request->entity_id)->first();
+
+
+
+                // Validate ESIC document if ESIC number has changed
+                if ($request->esic_number !== $entitycomapringdata->esic_number) {
+                    $request->validate([ 'esic_document' => 'required|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048']);
+                }
+                    
+
+                // Validate GST document if GST number has changed
+                if ($request->gst_number !== $entitycomapringdata->gst_number) {
+                    $request->validate([ 'gst_document' => 'required|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048']);
+                }
+
+
+
+                // Validate PAN file if PAN has changed
+                if ($request->pan !== $entitycomapringdata->pan) {
+                    $request->validate([ 'pan_file' => 'required|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048']);
+
+                }
+
+                // Validate PF document if PF code number has changed
+                if ($request->pf_code_number !== $entitycomapringdata->pf_code_number) {
+                    $request->validate([ 'pf_file' => 'required|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048']);
+
+                }
+
+    
 
          $validatedData =$request->validate([
             'company_id' => 'required',
@@ -123,10 +153,12 @@ public function show(string $id)
             'pf_file' => 'required_if:pf_registered,Yes|nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
 
 
-                'nature_of_work'=> 'string',
+            'nature_of_work'=> 'string',
 
 
         ]);
+        
+
         $validatedData['pan_file_path'] = null;
         if ($request->hasFile('pan_file')) {
             // Generate a custom filename using the account number
@@ -147,8 +179,9 @@ public function show(string $id)
             $gstFilePath = $request->file('gst_document')->storeAs('gstInfo', $gstFileName);
             $validatedData['gst_file_path'] = $gstFilePath;
 
+
             $gstOriginalName = $request->file('gst_document')->getClientOriginalName();
-             $validatedData['gst_doc_path'] = $gstOriginalName;
+      
         }
 
         $validatedData['esic_file_path'] = null;
@@ -215,7 +248,6 @@ public function show(string $id)
         $entity->director_name = $request->director_name;
 
         $entity->no_of_directors = $request->no_of_directors;
-
         if (isset($esicOriginalName) && !empty($esicOriginalName)) {
             $entity->esic_doc_path = $esicOriginalName;
         }
@@ -225,6 +257,7 @@ public function show(string $id)
         }
 
         if (isset($gstOriginalName) && !empty($gstOriginalName)) {
+
             $entity->gst_doc_path = $gstOriginalName;
         }
 
@@ -279,8 +312,25 @@ public function show(string $id)
         // Flash success message
         return redirect('/company-entity')->with('message', 'Company Entity successfully created');
     }
-    
 
+
+    private function getImagePath($imagePath)
+    {
+        if (!$imagePath) return null;
+
+        $extension = strtolower(pathinfo($imagePath, PATHINFO_EXTENSION));
+        $imagePaths = [
+            'png'  => '../assets/images/layouts/page-7/image2.svg',
+            'jpg'  => '../assets/images/layouts/page-7/image2.svg',
+            'jpeg' => '../assets/images/layouts/page-7/image2.svg',
+            'svg'  => '../assets/images/layouts/page-7/image2.svg',
+            'pdf'  => '../assets/images/layouts/page-7/pdf.png',
+            'doc'  => '../assets/images/layouts/page-7/doc.png',
+            'docx' => '../assets/images/layouts/page-7/doc.png',
+        ];
+
+        return $imagePaths[$extension] ?? null;
+    }
     public function getCompanyEntities($company_id)
     {
         $entities = CompanyEntity::where('company_id', $company_id)->where('is_active', 1)->get();
@@ -356,45 +406,61 @@ public function show(string $id)
         // Render the view with the retrieved data
         return view('admin-main-view')->with($data);
     }
-    public function destroy(Request $request, string $id)
+   
+
+
+     
+    public function deleteCompanyEntity($company_entity_id)
     {
-        // Attempt to find the company by its ID and check if it is active
-        $companyEntity = CompanyEntity::where('company_entity_id', $id)->where('is_active', 1)->first();
-
-        if ($companyEntity) {
-            // Update the is_active status to 0 to deactivate the company
-            $companyEntity->update(['is_active' => 0]);
-            BranchEntity::where('company_entity_id', $id)->update(['is_active' => 0]);
-
-            // Get necessary details for logging
-            $user_id = $request->user()->id; // Get the user ID from the authenticated user
-            $action = 'DELETED'; // Define the action
-            $module = 'CompanyEntity'; // Define the module
-
-            // Prepare details for logging
-            $details = [
-                'message' => 'Company Entity deactivated', // Change to deactivated for clarity
-                'entity_name' => $companyEntity->entity_name,
-                'entity_id' => $companyEntity->company_entity_id , // Use the correct variable
-                'deactivated_by' => $user_id, // Record who deactivated the company
-                'timestamp' => now()->toString(),
-            ];
-
-            // Log the action in the Tracker model
-            Tracker::create([
-                'action' => $action,        // Set the action
-                'model' => $module,         // Set the module name
-                'record_id' => $companyEntity->company_entity_id, // Set the ID of the deactivated company
-                'user_id' => $user_id,      // Set the user ID who performed the action
-                'details' => json_encode($details), // Convert details to JSON
-                'created_at' => now(),      // Timestamp for when the action was logged
-                'updated_at' => now(),      // Timestamp for when the action was logged
+        try {
+            // Query to check if the company exists
+            $companyEntity = CompanyEntity::findOrFail($company_entity_id); // Assuming you have a Company model
+    
+            // Check if the company is already inactive
+            if ($companyEntity->is_active == 0) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'The company  Entity is already inactive.'
+                ], 400);
+            }
+    
+            // Mark the company as inactive
+            $companyEntity->is_active = 0;
+            $companyEntity->save();
+    
+            if (BranchEntity::where('company_entity_id', $company_entity_id)
+            ->where('is_active', 1)
+            ->exists()) {
+            
+                BranchEntity::where('company_entity_id', $company_entity_id)->update(['is_active' => 0]);
+            }
+            
+            // Respond with success message
+            return response()->json([
+                'success' => true,
+                'message' => 'The company Entity has been marked as inactive successfully.'
             ]);
-
-            return redirect()->route('company-entity.index')->with('success', 'Company Entity deactivated successfully.');
+            
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Company Entity not found.'
+            ], 404);
+        } catch (\Illuminate\Database\QueryException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Database error: ' . $e->getMessage()
+            ], 500);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'An unexpected error occurred: ' . $e->getMessage()
+            ], 500);
         }
-
-        // Redirect with an error message if the company is not found or already inactive
-        return redirect()->route('company-entity.index')->with('error', 'Company Entuty not found or already deactivated.');
     }
+    
+    
+        
+    
+
     }

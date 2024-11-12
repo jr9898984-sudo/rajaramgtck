@@ -390,7 +390,7 @@
                                                                 <div class="card-body image-thumb">
                                                                     <div class="mb-4 text-center p-3 rounded iq-thumb"style="padding-left: 6px;right: 200px;margin-bottom: 4px;bottom: 30px;"  >
                                                                         <a href="{{ route('downloadBankFile', ['bank_account_number' => $payment_data['bank_account_number']]) }}" target= '_blank'>
-                                                                        <img src="{{ $bank_img_path ?? '../assets/images/layouts/page-7/default.png' }}" class="img-fluid" alt="Bank Image" />
+                                                                        <img src="{{ $bank_img_path ?? '../assets/images/layouts/page-7/nofiles.png' }}" class="img-fluid" alt="Bank Image" />
                                                                         <h6>
                                                                                 {{ 'bank_' . ($payment_data['bank_account_number'] ?? 'N/A') }}
                                                                             </h6>
@@ -783,7 +783,7 @@
                     </button>
                 </div>
                 <div class="modal-body" style="height: 550px; overflow-y: auto;">
-                    <form id="personalForm" method="POST" action="" enctype="multipart/form-data">
+                    <form id="personalForm" method="POST" action="">
                         @csrf
                         <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0'}}">
                         <div class="row">
@@ -1794,14 +1794,20 @@
                                 @enderror
                             </div>
 
-                    
+                       
                                 <div class="form-group col-md-3">
                                     <label for="working_location_code">Working Location Code:</label>
-                                    <input type="text" class="form-control @error('working_location_code') is-invalid @enderror" id="working_location_code" name="working_location_code" maxlength="6" minlength="6" pattern="[0-9]{6}" value="{{ old('working_location_code', $job_data->working_location_code ?? '') }}" placeholder="Working Location Code" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                                    <input type="text" class="form-control @error('working_location_code') is-invalid @enderror"
+                                        id="working_location_code" name="working_location_code"
+                                        placeholder="Enter Working Location Code"
+                                        maxlength="6" minlength="6" pattern="[A-Za-z0-9]{6}"
+                                        value="{{ old('working_location_code', $job_data->working_location_code ?? '') }}"
+                                        oninput="this.value = this.value.replace(/[^A-Za-z0-9]/g, '')" required>
                                     @error('working_location_code')
-                                        <span class="invalid-feedback">{{ $message }}</span>
+                                        <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
+
 
                                 <!-- Working Location Name -->
                                 <div class="form-group col-md-3">
@@ -1852,13 +1858,26 @@
 
 
                                 <!-- Statutory Location Code -->
-                                <div class="form-group col-md-3">
+                                <!-- <div class="form-group col-md-3">
                                     <label for="statutory_location_code">Statutory Location Code:</label>
-                                    <input type="text" class="form-control @error('statutory_location_code') is-invalid @enderror" id="statutory_location_code" name="statutory_location_code" maxlength="6" minlength="6" pattern="[0-9]{6}" value="{{ old('statutory_location_code', $job_data->statutory_location_code ?? '') }}" placeholder="Statutory Location Code" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                                    <input type="text" class="form-control @error('statutory_location_code') is-invalid @enderror" id="statutory_location_code" name="statutory_location_code" value="{{ old('statutory_location_code', $job_data->statutory_location_code ?? '') }}" placeholder="Statutory Location Code">
                                     @error('statutory_location_code')
                                         <span class="invalid-feedback">{{ $message }}</span>
                                     @enderror
+                                </div> -->
+                                <div class="form-group col-md-3">
+                                    <label for="statutory_location_code">Statutory Location Code:</label>
+                                    <input type="text" class="form-control @error('statutory_location_code') is-invalid @enderror"
+                                        id="statutory_location_code" name="statutory_location_code"
+                                        placeholder="Enter Statutory Location Code"
+                                        maxlength="6" minlength="6" pattern="[A-Za-z0-9]{6}"
+                                        value="{{ old('statutory_location_code', $job_data->statutory_location_code ?? '') }}"
+                                        oninput="this.value = this.value.replace(/[^A-Za-z0-9]/g, '')" required>
+                                    @error('statutory_location_code')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
                                 </div>
+
 
                                 <!-- Statutory Location Name -->
                                 <div class="form-group col-md-3">
@@ -1968,18 +1987,22 @@
                                                 </div>
 
                                                 <div class="form-group col-md-3" id="pf_details_uan" style="{{ old('pf_member', $job_data->pf_member ?? '') == 'yes' ? '' : 'display:none;' }}">
-                                                    <label for="uan_number">UAN Number:</label>
-                                                    <input type="text" class="form-control @error('uan_number') is-invalid @enderror" id="uan_number" name="uan_number" maxlength="12" minlength="12" pattern="[0-9]{12}" value="{{ old('uan_number', $job_data->uan_number ?? '') }}" placeholder="UAN Number" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
-                                                    <div class="invalid-feedback">Please provide valid UAN Number.</div>
-                                                    @error('uan_number')
-                                                        <span class="invalid-feedback">{{ $message }}</span>
-                                                    @enderror
-                                                </div>
+                                                <label for="uan_number">UAN Number:</label>
+                                                <input type="text" class="form-control @error('uan_number') is-invalid @enderror" id="uan_number" name="uan_number"
+                                                    value="{{ old('uan_number', $job_data->uan_number ?? '') }}" placeholder="XXXXXXXXXXXX"
+                                                    maxlength="12" minlength="12"
+                                                    pattern="[0-9]{12}"
+                                                    title="The UAN number must be exactly 12 digits."
+                                                    oninput="this.value = this.value.replace(/[^0-9]/g, '').toUpperCase();" required>
+                                                @error('uan_number')
+                                                    <span class="invalid-feedback">{{ $message }}</span>
+                                                @enderror
+                                            </div>
+
 
                                                 <div class="form-group col-md-3" id="pf_details_pf_number" style="{{ old('pf_member', $job_data->pf_member ?? '') == 'yes' ? '' : 'display:none;' }}">
                                                     <label for="pf_number">PF Number:</label>
-                                                    <input type="text" class="form-control @error('pf_number') is-invalid @enderror" id="pf_number" name="pf_number" value="{{ old('pf_number', $job_data->pf_number ?? '') }}" placeholder="PF Number" pattern="[A-Z]{5}[0-9]{4}[A-Z]{1}">
-                                                    <div class="invalid-feedback">Please provide valid PF Number.</div>
+                                                    <input type="text" class="form-control @error('pf_number') is-invalid @enderror" id="pf_number" name="pf_number" value="{{ old('pf_number', $job_data->pf_number ?? '') }}" placeholder="PF Number">
                                                     @error('pf_number')
                                                         <span class="invalid-feedback">{{ $message }}</span>
                                                     @enderror
@@ -2011,13 +2034,35 @@
                                                     @enderror
                                                 </div>
 
-                                                <div class="form-group col-md-3" id="esic_details" style="{{ old('select_esic_member', $job_data->select_esic_member ?? '') == 'yes' ? '' : 'display:none;' }}">
+                                                <!-- <div class="form-group col-md-3" id="esic_details" style="{{ old('select_esic_member', $job_data->select_esic_member ?? '') == 'yes' ? '' : 'display:none;' }}">
                                                     <label for="esic_number">ESIC Number:</label>
                                                     <input type="text" class="form-control @error('esic_number') is-invalid @enderror" id="esic_number" name="esic_number" value="{{ old('esic_number', $job_data->esic_number ?? '') }}" placeholder="ESIC Number">
                                                     @error('esic_number')
                                                         <span class="invalid-feedback">{{ $message }}</span>
                                                     @enderror
+                                                </div> -->
+                                                <div class="form-group col-md-3" id="esic_details" style="{{ old('select_esic_member', $job_data->select_esic_member ?? '') == 'yes' ? '' : 'display:none;' }}">
+                                                    <label for="esic_number">ESIC Number:</label>
+                                                    <input type="text" class="form-control @error('esic_number') is-invalid @enderror" id="esic_number" name="esic_number"
+                                                        value="{{ old('esic_number', $job_data->esic_number ?? '') }}" placeholder="Enter ESIC Number"
+                                                        maxlength="17" minlength="17" 
+                                                        pattern="[A-Z0-9]{17}" 
+                                                        title="The ESIC number must be exactly 17 characters, with uppercase letters and digits only."
+                                                        oninput="this.value = convertFirstTwoToUpper(this.value);" required>
+                                                    @error('esic_number')
+                                                        <span class="invalid-feedback">{{ $message }}</span>
+                                                    @enderror
                                                 </div>
+
+                                                <script>
+                                                    function convertFirstTwoToUpper(value) {
+                                                        // Convert the first two characters to uppercase, if they are lowercase
+                                                        return value.substring(0, 2).toUpperCase() + value.substring(2).replace(/[^A-Z0-9]/g, '').toUpperCase();
+                                                    }
+                                                </script>
+
+
+
 
                                                         <div class="form-group col-md-3">
                                                             <label for="employee_status">Employee Status:</label>
@@ -2367,6 +2412,24 @@ document.getElementById('identityForm').addEventListener('submit', function(e) {
     this.value = this.value.toUpperCase();
     });
 
+    $('#pf_number').mask('AAAPPPP9999999999999999', {
+    translation: {
+        'A': { pattern: /[A-Za-z]/ }, // For letters (state and regional office codes)
+        'P': { pattern: /[0-9]/ }   // For digits (establishment ID, extension code, and EPF number)
+    },
+    placeholder: "XXYYY12345678901234567"
+});
+
+// Auto-convert to uppercase for state and regional codes
+$('#pf_number').on('input', function() {
+    this.value = this.value.toUpperCase();
+});
+
+
+
+
+
+
     $('#pan_edit_card_number_input').mask('AAAAA9999A', {
         translation: {
             'A': { pattern: /[A-Za-z]/ }, // Only uppercase letters
@@ -2385,18 +2448,8 @@ document.getElementById('identityForm').addEventListener('submit', function(e) {
     },
     placeholder: "AAAA999999"
 });
-$('#employee_id').on('input', function() {
-    this.value = this.value.toUpperCase(); // Converts letters to uppercase
-});
 
-$('#pf_number').mask('AAAAA9999A', {
-    translation: {
-        'A': { pattern: /[A-Za-z]/ }, // Only letters for alphanumeric part
-        '9': { pattern: /[0-9]/ }      // Only digits for numeric part
-    },
-    placeholder: "AAAAA9999A"
-});
-$('#pf_number').on('input', function() {
+$('#employee_id').on('input', function() {
     this.value = this.value.toUpperCase(); // Converts letters to uppercase
 });
 
@@ -2431,6 +2484,12 @@ $('#pf_number').on('input', function() {
         placeholder: "example@domain.com"
     });
     });
+
+    function convertFirstTwoToUpper(value) {
+        // Convert the first two characters to uppercase, if they are lowercase
+        return value.substring(0, 2).toUpperCase() + value.substring(2).replace(/[^A-Z0-9]/g, '').toUpperCase();
+    }
+                                               
 </script>
 
 

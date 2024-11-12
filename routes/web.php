@@ -244,8 +244,9 @@ Route::get('/get-branches/{entityId}', [BranchController::class, 'getBranches'])
 Route::get('/delete-companies/{company_id}', [CompanyController::class, 'deleteCompanies']);
 Route::get('/delete-branches/{branch_entity_id}', [BranchController::class, 'deleteBranch']);
 
-
-
+Route::get('/delete-companyEntity/{company_entity_id}', [Entity_controller::class, 'deleteCompanyEntity']);
+ 
+       
 Route::resource('company-types', CompanyTypeController::class);
 Route::resource('service-types', ServiceTypeController::class);
 Route::resource('business-category', BusinessCategoryController::class);
