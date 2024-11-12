@@ -171,7 +171,7 @@
                 </div>
                 <div class="col-md-4 text-center p-3 rounded iq-thumb">
                     @if(isset($companyData['pan']) && !empty($companyData['pan']))
-                        <a href="{{ route('downloadEntityPan', ['pan_card_number' => $companyData['pan']]) }}" target="_blank">
+                        <a href="{{ route('downloadEntityPan', ['pan' => $companyData['pan']]) }}" target="_blank">
                             <img src="{{ $pan_doc_path ?? '../assets/images/layouts/page-7/default.png' }}" class="img-fluid" alt="PAN Image" />
                             <h5 class="mt-2">
                                 {{ 'pan_' . $companyData['pan'] }}

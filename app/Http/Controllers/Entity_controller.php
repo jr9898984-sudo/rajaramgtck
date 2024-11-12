@@ -116,11 +116,11 @@ public function show(string $id)
             'director_name' => 'required',
             'no_of_directors' => 'required|integer',
             'esic_number'=>'required_if:esic_registered,Yes|nullable|Regex:/^[A-Z]{2}\d{15}$/',
-            'incorp_file' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
-            'pan_file' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
-            'gst_document' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
-            'esic_document' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
-            'pf_file' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
+            'incorp_file' => 'required_if:incorp_registered,Yes|nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
+            'pan_file' => 'required_if:pan_registered,Yes|nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
+            'gst_document' => 'required_if:gst_registered,Yes|nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
+            'esic_document' => 'required_if:esic_registered,Yes|nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
+            'pf_file' => 'required_if:pf_registered,Yes|nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
 
 
                 'nature_of_work'=> 'string',

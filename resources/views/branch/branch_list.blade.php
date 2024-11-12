@@ -114,15 +114,10 @@
                                                                     <a class="btn btn-secondary btn-sm" href="{{ isset($branch['branch_entity_id']) ? route('view_branches', $branch['branch_entity_id']) : route('view_branches') }}">
                                                                     <i class="ri-eye-line"></i>View branch</a>
 
-                                                                            <a class="btn btn-primary btn-sm" href="{{'branch/'}}{{$branch['branch_entity_id']}}"><i class="ri-pencil-line"></i>Edit Branch</a>
+                                                                    <a class="btn btn-primary btn-sm" href="{{'branch/'}}{{$branch['branch_entity_id']}}"><i class="ri-pencil-line"></i>Edit Branch</a>
 
-                                                                            <form action="{{ route('branch.destroy', $branch->branch_entity_id) }}" method="POST" style="display:inline-block;">
-                                                                                    @csrf
-                                                                                    @method('DELETE')
-                                                                                    <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0'}}"> <!-- Improved user ID handling -->
-
-                                                                                    <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to delete this company?')" aria-label="Delete Company">Delete</button>
-                                                                                </form>
+                                                    
+                                                                    <button type="submit" class="btn btn-danger btn-sm" onclick="deleteBranch({{ $branch['branch_entity_id'] }},'{{ $branch['branch_name'] }}')" aria-label="Delete Branch">Delete</button>
                                                                     
 
                                                                     </div>
@@ -170,4 +165,48 @@ $(document).ready(function () {
         },
     });
 });
+
+$(document).ready(function() {
+        $('#user-list-table').DataTable({
+            // Optional: You can customize the DataTable options here
+            "paging": true,
+            "ordering": true,
+            "info": true,
+            "lengthChange": true,
+            "pageLength": 10,
+        });
+    });
+
+function deleteBranch(branch_entity_id, branch_name) {
+    Swal.fire({
+        title: 'Are you sure?',
+        text: `Do you really want to delete branch: ${branch_name}?`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#3085d6',
+        confirmButtonText: 'Yes, delete it!',
+        cancelButtonText: 'Cancel'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            $.ajax({
+                url: '/delete-branches/' + branch_entity_id,
+                type: 'DELETE',
+                dataType: 'json',
+                success: function(data) {
+                    if (data.success) {
+                        Swal.fire('Deleted!', 'Branch has been deleted.', 'success');
+                        // Optionally, redirect or refresh the page
+                        location.reload();
+                    } else {
+                        Swal.fire('Error', data.message, 'error');
+                    }
+                },
+                error: function(xhr, status, error) {
+                    Swal.fire('Error', 'An unexpected error occurred.', 'error');
+                }
+            });
+        }
+    });
+}
 </script>
