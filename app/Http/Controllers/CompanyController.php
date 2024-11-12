@@ -194,7 +194,9 @@ class CompanyController extends Controller
      * Remove the specified resource from storage.
      */
 
-     public function deleteCompanies($company_id)
+
+
+public function deleteCompanies($company_id)
 {
     try {
         // Query to check if the company exists
@@ -211,6 +213,16 @@ class CompanyController extends Controller
         // Mark the company as inactive
         $company->is_active = 0;
         $company->save();
+
+        if (CompanyEntity::where('company_id', $company_id)
+        ->where('is_active', 1)
+        ->exists()) {
+        
+            CompanyEntity::where('company_id', $company_id)->update(['is_active' => 0]);
+        }
+        
+    
+
 
         // Respond with success message
         return response()->json([
@@ -235,6 +247,8 @@ class CompanyController extends Controller
         ], 500);
     }
 }
+
+
 
     
 }

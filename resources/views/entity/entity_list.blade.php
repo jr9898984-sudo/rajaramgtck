@@ -2,15 +2,21 @@
 <div class="wrapper">
     <div class="content-page">
         <div class="container-fluid">
-        @if ($errors->any())
-                <div class="alert alert-danger">
-                    <ul>
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
+        @if (session('success'))
+                        <div class="alert alert-success">
+                            {{ session('success') }}
+                        </div>
+                    @endif
+
+            @if($errors->any())
+                    <div class="alert alert-danger">
+                        <ul>
+                            @foreach($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
             <div class="row">
                 <div class="col-sm-12">
                     <div class="card">
@@ -91,13 +97,10 @@
                                                             <i class="ri-pencil-line"></i>Edit entity
                                                         </a>
 
-                                                        <form action="{{ route('company-entity.destroy', $entities->company_entity_id) }}" method="POST" style="display:inline-block;">
-                                                                        @csrf
-                                                                        @method('DELETE')
-                                                                        <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0'}}"> <!-- Improved user ID handling -->
+                                                        <button type="button" class="btn btn-danger btn-sm" 
+                                                            onclick="deleteCompanyEntity({{ $entities['company_entity_id'] }}, '{{ $entities['entity_name'] }}', {{ $entities->branches_count }})" 
+                                                            aria-label="Delete Company Entity">Delete</button>
 
-                                                                        <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to delete this company?')" aria-label="Delete Company">Delete</button>
-                                                                    </form>
                                                         </div>
 
 
@@ -132,6 +135,51 @@
                 "pageLength": 10 // Default number of rows per page
             });
         });
+
+        function deleteCompanyEntity(company_entity_id, entity_name, branches_count) {
+                Swal.fire({
+                    title: 'Are you sure?',
+                    text: `The Company Entity "${entity_name}" contains branches. Do you really want to delete it?`,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#3085d6',
+                    confirmButtonText: 'Yes, delete it!',
+                    cancelButtonText: 'Cancel'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        // AJAX call to delete the company entity
+                        $.ajax({
+                            url: '/delete-companyEntity/' + company_entity_id, // Assuming this matches your delete route
+                            type: 'GET',
+                            dataType: 'json', 
+                            headers: {
+                                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') // Include CSRF token if using Laravel
+                            },
+                            success: function () {
+                                Swal.fire({
+                                    title: 'Deleted!',
+                                    text: 'The company entity has been successfully deleted.',
+                                    icon: 'success'
+                                }).then(() => {
+                                    // Redirect to the list page
+                                    window.location.href = '/company-entity'; // Redirect to CompanyController's index
+                                });
+                            },
+                            error: function () {
+                                Swal.fire({
+                                    title: 'Error',
+                                    text: 'An error occurred while deleting the company entity.',
+                                    icon: 'error'
+                                });
+                            }
+                        });
+                    }
+                });
+            }
+
+
+
     </script>
 </div>
 <!-- Wrapper End -->
