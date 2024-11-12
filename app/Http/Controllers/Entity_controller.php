@@ -61,6 +61,11 @@ public function show(string $id)
     $data['companyData'] = CompanyEntity::where('company_entity_id', $id)->first(); // Fetch a single entity
 
     $data['gst_img_path'] = $this->getImagePath(  $data['companyData']['gst_doc_path'] ?? null);
+    $data['pan_img_path'] = $this->getImagePath(  $data['companyData']['pan_doc_path'] ?? null);
+    $data['esic_img_path'] = $this->getImagePath(  $data['companyData']['esic_doc_path'] ?? null);
+    $data['pf_img_path'] = $this->getImagePath(  $data['companyData']['pf_doc_path'] ?? null);
+    $data['incor_img_path'] = $this->getImagePath(  $data['companyData']['incorporation_certificate_path'] ?? null);
+    
 
     // Check if the entity was found
     if (!$data['companyData']) {

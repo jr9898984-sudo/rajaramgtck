@@ -221,9 +221,9 @@
 
 
 
-                    <div class="row">
-
+                    <!-- {!! isset($edit) && $edit ? '<div class="row">' : '' !!} -->       <div class="row">
                     <!-- GST Registration -->
+                    <div class="row" >
                     <div class="form-group col-md-3">
                         <label for="gst_registered">GST Registered:</label>
                         <select class="form-control" id="gst_registered" name="gst_registered" onchange="toggleGstFields()">
@@ -265,13 +265,14 @@
                             </a>
                         </div>
                 @endif
+                
+                <!-- {!! isset($edit) && $edit ? '</div>' : '' !!} -->
+
                 </div>
 
 
 
-
-
-                <div class="row">
+                <div class="row" >
                 <!-- ESIC Registration -->
                 <div class="form-group col-md-3">
                     <label for="esic_registered">ESIC Registered:</label>
@@ -305,7 +306,7 @@
                 @if(isset($companyData) && !empty($companyData['esic_number']))
                     <div class="form-group col-md-3">
                         <a href="{{ route('downloadEntityEsic', ['esic_number' => $companyData['esic_number']]) }}" target="_blank">
-                            <img src="/assets/images/layouts/page-7/pdf.png" class="img-fluid" alt="ESIC Image" style="width: 80px; height: auto;" />
+                        <img src="{{ $esic_img_path ?? asset('assets/images/layouts/page-7/nofiles.png') }}" class="img-fluid" alt="ESIC  Image" style="width: 80px; height: auto;"/>
                             <h6 class="mt-2" style="font-size: 0.85rem;">
                                 {{ 'esic_number_' . $companyData['esic_number'] }}
                             </h6>
@@ -357,8 +358,7 @@
                             @if(isset($companyData) && !empty($companyData['pf_code_number']))
                                         <div class="form-group col-md-3">
                                         <a href="{{ route('downloadEntityPf', ['pf_code_number' => $companyData['pf_code_number']]) }}" target="_blank">
-                                            <img src="{{ $gst_img_path ?? asset('assets/images/layouts/page-7/nofiles.png') }}" class="img-fluid" alt="PF Image" />
-                                            <h5 class="mt-2">
+                                        <img src="{{ $pf_img_path ?? asset('assets/images/layouts/page-7/nofiles.png') }}" class="img-fluid" alt="PF  Image" style="width: 80px; height: auto;"/>                                            <h5 class="mt-2">
                                                 {{ 'pf_code_number_' . $companyData['pf_code_number'] }}
                                             </h5>
                                         </a>
@@ -405,7 +405,8 @@
                     @if(isset($companyData) && !empty($companyData['pan']))
                     <div class="form-group col-md-3">
                     <a href="{{ route('downloadEntityPan', ['pan' => $companyData['pan']]) }}" target="_blank">
-                                            <img src="{{ $companyData['pan_doc_path'] ?? asset('assets/images/layouts/page-7/default.png') }}" class="img-fluid" alt="PAN Image"  style="width: 80px; height: auto;"/>
+                    <img src="{{ $pan_img_path ?? asset('assets/images/layouts/page-7/nofiles.png') }}" class="img-fluid" alt="PAN  Image" style="width: 80px; height: auto;"/>
+                     <!-- <img src="{{ $companyData['pan_doc_path'] ?? asset('assets/images/layouts/page-7/default.png') }}" class="img-fluid" alt="PAN Image"  style="width: 80px; height: auto;"/> -->
                                             <h5 class="mt-2">
                                                 {{ 'pan_' . $companyData['pan'] }}
                                             </h5>
@@ -454,7 +455,8 @@
                             <div class="form-group col-md-3">
 
                                         <a href="{{ route('downloadEntityIncorporationDocument', ['entity_name' => $companyData['entity_name']]) }}" target="_blank">
-                                            <img src="{{ $companyData['incorporation_certificate_path'] ?? asset('assets/images/layouts/page-7/default.png') }}" class="img-fluid" alt="Incorporation Image"  style="width: 80px; height: auto;"/>
+                                            <!-- <img src="{{ $companyData['incorporation_certificate_path'] ?? asset('assets/images/layouts/page-7/default.png') }}" class="img-fluid" alt="Incorporation Image"  style="width: 80px; height: auto;"/> -->
+                                            <img src="{{ $incor_img_path ?? asset('assets/images/layouts/page-7/nofiles.png') }}" class="img-fluid" alt="Incorporation  Image" style="width: 80px; height: auto;"/>
                                             <h5 class="mt-2">
                                                 {{ 'incorporation_' . $companyData['entity_name'] }}
                                             </h5>
@@ -615,7 +617,6 @@ $(document).ready(function() {
     });
 }
 
-    const companyEntityForm = document.getElementById('companyEntityForm');
-    handleFormSubmit(companyEntityForm);
+
 
 </script>
