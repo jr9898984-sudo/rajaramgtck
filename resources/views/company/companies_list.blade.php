@@ -93,9 +93,8 @@
         });
     });
 
-
+    
     function deleteCompany(company_id, group_name, entity_count) {
-    if (entity_count > 0) {
         Swal.fire({
             title: 'Are you sure?',
             text: `The group "${group_name}" contains entities. Do you really want to delete it?`,
@@ -107,34 +106,38 @@
             cancelButtonText: 'Cancel'
         }).then((result) => {
             if (result.isConfirmed) {
+                // Use AJAX to check if the group has branches or entities associated
                 $.ajax({
-                    url: `/companies/${company_id}`, // Updated to match the defined route
-                    method: 'DELETE',
-                    data: {
-                        _token: $('meta[name="csrf-token"]').attr('content')
-                    },
-                    success: function(response) {
-                        if (response.success) {
-                            Swal.fire('Deleted!', 'The company has been deleted.', 'success');
-                            window.location.href = '/companies'; // Redirect to company list
-                        } else {
-                            Swal.fire('Error!', 'There was a problem deleting the company.', 'error');
-                        }
-                    },
-                    error: function(xhr, status, error) {
-                        console.error('Error:', error);
-                        Swal.fire('Error!', 'An error occurred while deleting the company.', 'error');
+                    url: '/delete-companies/' + company_id, // Adjust the URL according to your route
+                    type: 'GET',
+                    dataType: 'json',
+                    success: function (data) {
+                            // Show success alert
+                            Swal.fire({
+                                title: 'Success',
+                                text: 'The company has entities. Proceeding with deletion.',
+                                icon: 'success'
+                            }).then((result) => {
+                                // After the alert is closed, redirect to the list page
+                                if (result.isConfirmed) {
+                                    // Redirect to the list page, replace 'your-list-page-url' with the actual URL
+                                    window.location.href = '/companies'; // This redirects to the index function of CompanyController
+                                }
+                            });
+                        },
+                    error: function () {
+                        Swal.fire({
+                            title: 'Error',
+                            text: 'An error occurred while checking the entities.',
+                            icon: 'error'
+                        });
                     }
                 });
-            } else {
-                console.log('Delete action canceled');
             }
         });
-    } else {
-        Swal.fire('Notice', 'This group has no entities to delete.', 'info');
-        return;
-    }
-}
+    } 
+    
+
 
 
 </script>

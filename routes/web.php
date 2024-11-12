@@ -90,13 +90,11 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::resources([
         'companies' => CompanyController::class,
         'posts' => CompanyController::class,
-        'DELETE' => CompanyController::class
 
        
     ]);
 
-    
-    Route::delete('/companies/{company}', [CompanyController::class, 'destroy'])->name('companies.destroy');
+
 
     Route::resources([
         'company-entity' => Entity_controller::class,
@@ -242,6 +240,9 @@ Route::resource('cities', CityController::class);
 Route::resource('zones', ZoneController::class);
 Route::get('/get-cities/{state_id}', [BranchController::class, 'getCities']);
 Route::get('/get-branches/{entityId}', [BranchController::class, 'getBranches']);
+
+Route::get('/delete-companies/{company_id}', [CompanyController::class, 'deleteCompanies']);
+
 
 
 Route::resource('company-types', CompanyTypeController::class);
