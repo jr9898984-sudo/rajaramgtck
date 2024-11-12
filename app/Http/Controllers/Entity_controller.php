@@ -97,33 +97,33 @@ public function store(Request $request)
         $prefix=CompanyModel::find($request->company_id,'prefix');
 
         $entitycomapringdata = CompanyEntity::where('company_entity_id', $request->entity_id)->first();
+            // Validate ESIC document if ESIC number has changed and both are set
+            if (isset($request->esic_number, $entitycomapringdata->esic_number) && $request->esic_number !== $entitycomapringdata->esic_number) {
+                $request->validate([
+                    'esic_document' => 'required|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048'
+                ]);
+            }
 
+            // Validate GST document if GST number has changed and both are set
+            if (isset($request->gst_number, $entitycomapringdata->gst_number) && $request->gst_number !== $entitycomapringdata->gst_number) {
+                $request->validate([
+                    'gst_document' => 'required|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048'
+                ]);
+            }
 
+            // Validate PAN file if PAN has changed and both are set
+            if (isset($request->pan, $entitycomapringdata->pan) && $request->pan !== $entitycomapringdata->pan) {
+                $request->validate([
+                    'pan_file' => 'required|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048'
+                ]);
+            }
 
-                // Validate ESIC document if ESIC number has changed
-                if ($request->esic_number !== $entitycomapringdata->esic_number) {
-                    $request->validate([ 'esic_document' => 'required|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048']);
-                }
-                    
-
-                // Validate GST document if GST number has changed
-                if ($request->gst_number !== $entitycomapringdata->gst_number) {
-                    $request->validate([ 'gst_document' => 'required|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048']);
-                }
-
-
-
-                // Validate PAN file if PAN has changed
-                if ($request->pan !== $entitycomapringdata->pan) {
-                    $request->validate([ 'pan_file' => 'required|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048']);
-
-                }
-
-                // Validate PF document if PF code number has changed
-                if ($request->pf_code_number !== $entitycomapringdata->pf_code_number) {
-                    $request->validate([ 'pf_file' => 'required|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048']);
-
-                }
+            // Validate PF document if PF code number has changed and both are set
+            if (isset($request->pf_code_number, $entitycomapringdata->pf_code_number) && $request->pf_code_number !== $entitycomapringdata->pf_code_number) {
+                $request->validate([
+                    'pf_file' => 'required|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048'
+                ]);
+            }
 
     
 
