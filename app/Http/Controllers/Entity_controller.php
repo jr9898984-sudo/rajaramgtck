@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 use App\Models\CompanyType;
+use App\Services\DocumentValidator;
 
 use App\Models\BranchEntity;
 use App\Models\City;
@@ -67,12 +68,6 @@ public function show(string $id)
     $data['incor_img_path'] = $this->getImagePath(  $data['companyData']['incorporation_certificate_path'] ?? null);
     
 
-
-    $data['pan_img_path'] = $this->getImagePath(  $data['companyData']['pan_doc_path'] ?? null);
-    $data['esic_img_path'] = $this->getImagePath(  $data['companyData']['esic_doc_path'] ?? null);
-    $data['pf_img_path'] = $this->getImagePath(  $data['companyData']['pf_doc_path'] ?? null);
-    $data['incor_img_path'] = $this->getImagePath(  $data['companyData']['incorporation_certificate_path'] ?? null);
-
     // Check if the entity was found
     if (!$data['companyData']) {
         return redirect()->back()->withErrors(['Company entity not found.']);
@@ -100,6 +95,7 @@ public function show(string $id)
 
 
 
+
 public function store(Request $request)
     {
         $data['userDetails'] = session('user_details');
@@ -108,63 +104,15 @@ public function store(Request $request)
         $prefix=CompanyModel::find($request->company_id,'prefix');
 
         $entitycomapringdata = CompanyEntity::where('company_entity_id', $request->entity_id)->first();
+          // Validate ESIC document if ESIC number has changed and both are set
+             // Validate the document files, including ESIC validation
+        $validationResponse = $this->validateDocumentFiles($request, $entitycomapringdata);
+        if ($validationResponse) {
+            return $validationResponse; 
+        }
+
+
           
-        // Validate ESIC document if ESIC number has changed and both are set
-            if (isset($request->esic_number, $entitycomapringdata->esic_number) && $request->esic_number !== $entitycomapringdata->esic_number) {
-                $request->validate([
-                    'esic_document' => 'required|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048'
-                ]);
-            } elseif ($request->esic_registered === 'Yes' && (is_null($entitycomapringdata) || empty($entitycomapringdata))) {
-                $request->validate([
-                    'esic_document' => 'required|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048'
-                ]);
-            }
-
-            // Validate GST document if GST number has changed and both are set
-            if (isset($request->gst_number, $entitycomapringdata->gst_number) && $request->gst_number !== $entitycomapringdata->gst_number) {
-                $request->validate([
-                    'gst_document' => 'required|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048'
-                ]);
-            } elseif ($request->gst_registered === 'Yes' && (is_null($entitycomapringdata) || empty($entitycomapringdata))) {
-                $request->validate([
-                    'gst_document' => 'required|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048'
-                ]);
-            }
-
-            // Validate PAN file if PAN has changed and both are set
-            if (isset($request->pan, $entitycomapringdata->pan) && $request->pan !== $entitycomapringdata->pan) {
-                $request->validate([
-                    'pan_file' => 'required|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048'
-                ]);
-            } elseif ($request->pan_registered === 'Yes' && (is_null($entitycomapringdata) || empty($entitycomapringdata))) {
-                $request->validate([
-                    'pan_file' => 'required|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048'
-                ]);
-            }
-
-            // Validate PF document if PF code number has changed and both are set
-            if (isset($request->pf_code_number, $entitycomapringdata->pf_code_number) && $request->pf_code_number !== $entitycomapringdata->pf_code_number) {
-                $request->validate([
-                    'pf_file' => 'required|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048'
-                ]);
-            } elseif ($request->pf_registered === 'Yes' && (is_null($entitycomapringdata) || empty($entitycomapringdata))) {
-                $request->validate([
-                    'pf_file' => 'required|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048'
-                ]);
-            }
-
-            if (isset($request->incorporation_date, $entitycomapringdata->incorporation_date) && $request->incorporation_date !== $entitycomapringdata->incorporation_date) {
-                $request->validate([
-                    'incorp_file' => 'required|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048'
-                ]);
-            } elseif ($request->incorp_registered === 'Yes' && (is_null($entitycomapringdata) || empty($entitycomapringdata))) {
-                $request->validate([
-                    'incorp_file' => 'required|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048'
-                ]);
-            }
-
-    
-
          $validatedData =$request->validate([
             'company_id' => 'required',
             'entity_name' => 'required',
@@ -184,17 +132,16 @@ public function store(Request $request)
             'director_name' => 'required',
             'no_of_directors' => 'required|integer',
             'esic_number'=>'required_if:esic_registered,Yes|nullable|Regex:/^[A-Z]{2}\d{15}$/',
-            'incorp_file' => 'required_if:incorp_registered,Yes|nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
-            'pan_file' => 'required_if:pan_registered,Yes|nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
-            'gst_document' => 'required_if:gst_registered,Yes|nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
-            'esic_document' => 'required_if:esic_registered,Yes|nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
-            'pf_file' => 'required_if:pf_registered,Yes|nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
-
+           
 
             'nature_of_work'=> 'string',
 
 
-        ]);
+        ]); 
+
+
+    
+
         
 
         $validatedData['pan_file_path'] = null;
@@ -342,15 +289,38 @@ public function store(Request $request)
                 'updated_at' => now(),      // Timestamp for when the action was logged
             ]);
 
-
-
-
-
-
         // Flash success message
         return redirect('/company-entity')->with('message', 'Company Entity successfully created');
     }
 
+
+    public function validateDocumentFiles($request, $entitycomapringdata)
+    {
+        if ($request->form_name_value == '1' && $request->esic_registered === 'Yes') {
+            if (isset($request->esic_number, $entitycomapringdata->esic_number) &&
+                $request->esic_number !== $entitycomapringdata->esic_number) {
+    
+                if ($request->hasFile('esic_document')) {
+                    $oldDocumentName = $entitycomapringdata->esic_doc_path ? basename($entitycomapringdata->esic_doc_path) : null;
+                    $newDocumentName = $request->file('esic_document')->getClientOriginalName();
+    
+                    if ($oldDocumentName && $oldDocumentName !== $newDocumentName) {
+                        return back()->withErrors(['esic_document' => 'ESIC number has changed. Please upload a new document.'])->withInput();
+                    }
+                } else {
+                    return back()->withErrors(['esic_number' => 'ESIC number cannot be changed without updating the document.'])->withInput();
+                }
+            }
+        } else {
+            if ($request->form_name_value == '0' && $request->esic_registered === 'Yes') {
+                if (isset($request->esic_number) && !$request->hasFile('esic_document')) {
+                    return back()->withErrors(['esic_document' => 'ESIC number has been added. Please upload the corresponding document.'])->withInput();
+                }
+            }
+        }
+    
+        return null; // No validation errors
+    }
 
     public function getImagePath($imagePath)
     {

@@ -27,7 +27,7 @@
                                     <input type="hidden" name="_token" value="{{ csrf_token() }}">
                                     <input type="hidden" name="entity_id" value="{{ isset($companyData) ? $companyData->company_entity_id : '0' }}">
                                     <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0'}}">
-
+                                    <input type="hidden" name = "form_name_value" value = "{{ isset($edit) ? '1' : '0' }}">
                                     <div class="row">
                                         <!-- Group Name -->
                                         <div class="form-group col-md-4">
@@ -308,8 +308,9 @@
                                                     <div class="invalid-feedback">{{ $message }}</div>
                                                 @enderror
                                             </div>
-                                            @if(isset($companyData) && !empty($companyData['esic_number']))
-                                                <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}">
+                                            @if(isset($companyData['esic_number']))
+
+                                            <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}" id="update_esic_document_field" style="display: {{ isset($companyData) && $companyData->esic_registered == 'Yes' ? 'block' : 'none' }}">
                                                     <a href="{{ route('downloadEntityEsic', ['esic_number' => $companyData['esic_number']]) }}" target="_blank">
                                                     <img src="{{ $esic_img_path ?? asset('assets/images/layouts/page-7/nofiles.png') }}" class="img-fluid" alt="ESIC  Image" style="width: 80px; height: auto;"/>     
                                                            <h5 class="mt-2" >
@@ -317,7 +318,7 @@
                                                         </h5>
                                                     </a>
                                                 </div>
-                                            @endif
+                                             @endif
 
 
                                             @if(isset($edit) && isset($companyData) && $companyData->pf_code_number)
@@ -452,16 +453,16 @@
                                                         <div class="mt-2">
                                                             <strong>Current Incorporation Document:</strong>
                                                             <a href="{{ asset('storage/' . $companyData->incorp_file) }}" target="_blank">{{ basename($companyData->incorp_file) }}</a>
+                                                            
                                                         </div>
                                                     @endif
                                                 </div>
 
-                                                @if(isset($companyData) && !empty($companyData['incorporation_date']))
-                                                <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}">
+                                                            @if(isset($companyData) && !empty($companyData['incorporation_date']))
+                                                            <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}">
 
                                                             <a href="{{ route('downloadEntityIncorporationDocument', ['entity_name' => $companyData['entity_name']]) }}" target="_blank">
-                                                                <img src="{{ $companyData['incorporation_certificate_path'] ?? asset('assets/images/layouts/page-7/default.png') }}" class="img-fluid" alt="Incorporation Image"  style="width: 80px; height: auto;"/>
-
+                                                            <img src="{{ $incor_img_path ?? asset('assets/images/layouts/page-7/nofiles.png') }}" class="img-fluid" alt="Incorporation  Image" style="width: 80px; height: auto;"/>
                                                                 <h5 class="mt-2">
                                                                     {{ 'incorporation_' . $companyData['entity_name'] }}
                                                                 </h5>
@@ -545,6 +546,8 @@ $(document).ready(function() {
         toggleFields('#gst_registered', ['#gst_number_field', '#gst_document_field']);
         toggleFields('#lin_registered', ['#lin_number_field']);
         toggleFields('#esic_registered', ['#esic_number_field', '#esic_document_field']);
+        toggleFields('#esic_registered', ['#update_esic_document_field', '#update_esic_document_field']);
+
         toggleFields('#pf_registered', ['#pf_code_number_field', '#pf_file_field']);
         toggleFields('#pan_registered', ['#pan_code_number_field', '#pan_file_field']);
         toggleFields('#incorp_registered', ['#incorp_date_field', '#incorp_file_field']);
