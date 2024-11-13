@@ -1795,18 +1795,24 @@
                             </div>
 
                        
-                                <div class="form-group col-md-3">
-                                    <label for="working_location_code">Working Location Code:</label>
-                                    <input type="text" class="form-control @error('working_location_code') is-invalid @enderror"
-                                        id="working_location_code" name="working_location_code"
-                                        placeholder="Enter Working Location Code"
-                                        maxlength="6" minlength="6" pattern="[A-Za-z0-9]{6}"
-                                        value="{{ old('working_location_code', $job_data->working_location_code ?? '') }}"
-                                        oninput="this.value = this.value.replace(/[^A-Za-z0-9]/g, '')" required>
-                                    @error('working_location_code')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
+                            <div class="form-group col-md-3">
+                                <label for="working_location_code">Working Location Code:</label>
+                                <input type="text" 
+                                    class="form-control @error('working_location_code') is-invalid @enderror"
+                                    id="working_location_code" 
+                                    name="working_location_code"
+                                    placeholder="XXXXXX"
+                                    maxlength="6" 
+                                    minlength="6" 
+                                    pattern="[0-9]{6}" 
+                                    value="{{ old('working_location_code', $job_data->working_location_code ?? '') }}"
+                                    oninput="this.value = this.value.replace(/[^0-9]/g, '')" 
+                                    required>
+                                @error('working_location_code')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
 
 
                                 <!-- Working Location Name -->
@@ -1867,16 +1873,22 @@
                                 </div> -->
                                 <div class="form-group col-md-3">
                                     <label for="statutory_location_code">Statutory Location Code:</label>
-                                    <input type="text" class="form-control @error('statutory_location_code') is-invalid @enderror"
-                                        id="statutory_location_code" name="statutory_location_code"
-                                        placeholder="Enter Statutory Location Code"
-                                        maxlength="6" minlength="6" pattern="[A-Za-z0-9]{6}"
+                                    <input type="text" 
+                                        class="form-control @error('statutory_location_code') is-invalid @enderror"
+                                        id="statutory_location_code" 
+                                        name="statutory_location_code"
+                                        placeholder="XXXXXX"
+                                        maxlength="6" 
+                                        minlength="6" 
+                                        pattern="[0-9]{6}" 
                                         value="{{ old('statutory_location_code', $job_data->statutory_location_code ?? '') }}"
-                                        oninput="this.value = this.value.replace(/[^A-Za-z0-9]/g, '')" required>
+                                        oninput="this.value = this.value.replace(/[^0-9]/g, '')" 
+                                        required>
                                     @error('statutory_location_code')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
+
 
 
                                 <!-- Statutory Location Name -->
@@ -2000,13 +2012,14 @@
                                             </div>
 
 
-                                                <div class="form-group col-md-3" id="pf_details_pf_number" style="{{ old('pf_member', $job_data->pf_member ?? '') == 'yes' ? '' : 'display:none;' }}">
-                                                    <label for="pf_number">PF Number:</label>
-                                                    <input type="text" class="form-control @error('pf_number') is-invalid @enderror" id="pf_number" name="pf_number" value="{{ old('pf_number', $job_data->pf_number ?? '') }}" placeholder="PF Number">
-                                                    @error('pf_number')
-                                                        <span class="invalid-feedback">{{ $message }}</span>
-                                                    @enderror
-                                                </div>
+                                            <div class="form-group col-md-3" id="pf_details_pf_number" style="{{ old('pf_member', $job_data->pf_member ?? '') == 'yes' ? '' : 'display:none;' }}">
+                                                <label for="pf_number">PF Number:</label>
+                                                <input type="text" class="form-control @error('pf_number') is-invalid @enderror" id="pf_number" name="pf_number" 
+                                                    value="{{ old('pf_number', $job_data->pf_number ?? '') }}" placeholder="PF Number" required>
+                                                @error('pf_number')
+                                                    <span class="invalid-feedback">{{ $message }}</span>
+                                                @enderror
+                                            </div>
 
                                                 <!-- UAN Linked (displayed only if Pension Fund member is "Yes") -->
                                                 <div class="form-group col-md-3" id="uan_linked_field">
@@ -2044,7 +2057,7 @@
                                                 <div class="form-group col-md-3" id="esic_details" style="{{ old('select_esic_member', $job_data->select_esic_member ?? '') == 'yes' ? '' : 'display:none;' }}">
                                                     <label for="esic_number">ESIC Number:</label>
                                                     <input type="text" class="form-control @error('esic_number') is-invalid @enderror" id="esic_number" name="esic_number"
-                                                        value="{{ old('esic_number', $job_data->esic_number ?? '') }}" placeholder="Enter ESIC Number"
+                                                        value="{{ old('esic_number', $job_data->esic_number ?? '') }}" placeholder=" GGXXXXXXXXXXXXXXX"
                                                         maxlength="17" minlength="17" 
                                                         pattern="[A-Z0-9]{17}" 
                                                         title="The ESIC number must be exactly 17 characters, with uppercase letters and digits only."
@@ -2411,20 +2424,18 @@ document.getElementById('identityForm').addEventListener('submit', function(e) {
     $('#pan_card_number_input').on('input', function() {
     this.value = this.value.toUpperCase();
     });
+    $('#pf_number').mask('AA9999999A', {
+        translation: {
+            'A': { pattern: /[A-Za-z]/ }, // Only uppercase letters
+            '9': { pattern: /[0-9]/ }      // Only digits
+        },
+        placeholder: "AA9999999A"  // Placeholder to match format
+    });
 
-    $('#pf_number').mask('AAAPPPP9999999999999999', {
-    translation: {
-        'A': { pattern: /[A-Za-z]/ }, // For letters (state and regional office codes)
-        'P': { pattern: /[0-9]/ }   // For digits (establishment ID, extension code, and EPF number)
-    },
-    placeholder: "XXYYY12345678901234567"
-});
-
-// Auto-convert to uppercase for state and regional codes
-$('#pf_number').on('input', function() {
-    this.value = this.value.toUpperCase();
-});
-
+    // Ensure that the value is always uppercase
+    $('#pf_number').on('input', function() {
+        this.value = this.value.toUpperCase();
+    });
 
 
 

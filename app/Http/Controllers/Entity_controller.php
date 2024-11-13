@@ -64,14 +64,8 @@ public function show(string $id)
     $data['pan_img_path'] = $this->getImagePath(  $data['companyData']['pan_doc_path'] ?? null);
     $data['esic_img_path'] = $this->getImagePath(  $data['companyData']['esic_doc_path'] ?? null);
     $data['pf_img_path'] = $this->getImagePath(  $data['companyData']['pf_doc_path'] ?? null);
-    $data['incor_img_path'] = $this->getImagePath(  $data['companyData']['incorporation_certificate_path'] ?? null);
-    
+     $data['incor_img_path'] = $this->getImagePath(  $data['companyData']['incorporation_certificate_path'] ?? null);
 
-
-    $data['pan_img_path'] = $this->getImagePath(  $data['companyData']['pan_doc_path'] ?? null);
-    $data['esic_img_path'] = $this->getImagePath(  $data['companyData']['esic_doc_path'] ?? null);
-    $data['pf_img_path'] = $this->getImagePath(  $data['companyData']['pf_doc_path'] ?? null);
-    $data['incor_img_path'] = $this->getImagePath(  $data['companyData']['incorporation_certificate_path'] ?? null);
 
     // Check if the entity was found
     if (!$data['companyData']) {
@@ -429,6 +423,12 @@ public function store(Request $request)
             ->leftJoin('company', 'company_entity.company_id', '=', 'company.company_id')
             ->where('company_entity.company_entity_id', $id)  // Ensure the primary key is correct
             ->first();
+            $data['gst_img_path'] = $this->getImagePath(  $data['companyData']['gst_doc_path'] ?? null);
+            $data['pan_img_path'] = $this->getImagePath(  $data['companyData']['pan_doc_path'] ?? null);
+            $data['esic_img_path'] = $this->getImagePath(  $data['companyData']['esic_doc_path'] ?? null);
+            $data['pf_img_path'] = $this->getImagePath(  $data['companyData']['pf_doc_path'] ?? null);
+            $data['incor_img_path'] = $this->getImagePath(  $data['companyData']['incorporation_certificate_path'] ?? null);
+
 
         // Check if the entity was found
         if (!$data['companyData']) {

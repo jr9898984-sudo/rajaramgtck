@@ -801,7 +801,7 @@ class EmployeeController extends Controller
                     'date_of_last_working_day' => 'nullable|date|required_if:employee_status,0',
                     'reason_for_resignation' => 'nullable|string|in:Resignation,Absconding,Immediate Termination,Personal,Death',
                     'business_unit' => 'nullable|string|max:255',
-                    'pf_number' => 'nullable|string|max:255|regex:/^[A-Z]{2}[A-Z]{3}[0-9]{7}[A-Z0-9]{0,3}$/',
+                    'pf_number' => 'nullable|string|max:255|regex:/^[A-Z]{2}[0-9]{7}[A-Z]{1}$/',
                     'uan_number' => 'nullable|string|max:255',
                     'pension_fund' => 'nullable|string|max:255',
                 ]);
