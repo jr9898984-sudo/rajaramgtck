@@ -45,7 +45,7 @@
                                             <th scope="col">phone number</th>
                                             <th scope="col">Email id</th>
                                             <th scope="col">Date of Birth</th>
-                                            <th scope="col">Company</th>
+                                            <th scope="col">Group name</th>
                                             <th scope="col" class="text-center" >Action</th>
 
                                                 </tr>

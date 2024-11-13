@@ -156,28 +156,23 @@
                                                         <p class="text-muted">{{ isset($personal_data['physical_handicapped']) ? ucfirst($personal_data['physical_handicapped']) : 'Not set' }}</p>
                                                     </div>
                                                 </div>
-                                                <div class="row mt-2">
-                                                    <div class="col-sm-12">
-                                                        <blockquote class="blockquote">
-                                                            <h5>
-                                                            Physical Handicapped Document Uploaded     {{ isset($personal_data) && !empty($personal_data) ? 'Edit' : '' }}
-                                                            <i class="las la-check  text-success" style="font-size: 30px;"></i>
-                                                            </h5>
-                                                        </blockquote>
-
+                                                @if(isset($personal_data['emp_per_id']) && (isset($handicapped_img_path) && !empty($handicapped_img_path)) || (old('handicapped_img_path') && !empty(old('handicapped_img_path'))))
+                                                    <div class="form-group col-md-6" style="height: 200px; bottom: 20px; padding-left: 6px; right: 70px;">
                                                         <div class="card-body image-thumb">
-                                                            <div class="mb-4 text-center p-3 rounded iq-thumb"style="padding-left: 6px;right: 500px;margin-bottom: 4px;bottom: 30px;"  >
-                                                                <a href="{{ route('downloadHandicappedFile', ['emp_per_id' => $personal_data['emp_per_id']]) }}" target= '_blank'>
-                                                                <img src="{{ $handicapped_img_path ?? '../assets/images/layouts/page-7/default.png' }}" class="img-fluid" alt="   Physical Handicapped  Image" />
-                                                                <h6>
-                                                                        {{ 'handicapped_' . ($personal_data['first_name'] ?? 'N/A') }}
-                                                                    </h6>
+                                                            <label class="mb-4 text-center" for="ifsc_code" style="margin-left: 60px;">
+                                                                Physical Handicapped Document Uploaded
+                                                                <i class="las la-check text-success" style="font-size: 50px;"></i>
+                                                            </label>
+                                                            <div class="mb-4 text-center p-3 rounded iq-thumb" style="padding-left: 6px; right: 70px; margin-bottom: 4px; bottom: 30px;">
+                                                                <a href="{{ $handicapped_img_path ? route('downloadHandicappedFile', ['emp_per_id' => $personal_data['emp_per_id']]) : '#' }}" target="_blank">
+                                                                    <img src="{{ $handicapped_img_path ?? '../assets/images/layouts/page-7/default.png' }}" class="img-fluid" alt="Handicapped Image" />
+                                                                    <h6>{{ 'handicapped_' . ($personal_data['first_name'] ?? 'N/A') }}</h6>
                                                                 </a>
                                                             </div>
-
                                                         </div>
                                                     </div>
-                                                </div>
+                                                @endif
+
 
                                             </div>
                                         </div>
@@ -801,7 +796,7 @@
                                         <select class="form-control @error('title') is-invalid @enderror" id="title" name="title">
                                             <option value="">Select Title</option>
                                             @foreach($titles as $title_data)
-                                                <option value="{{ $title_data }}" {{ old('title', $employeeData->title ?? '') == $title_data ? 'selected' : '' }}>
+                                                <option value="{{ $title_data }}" {{ old('title', $personal_data->title ?? '') == $title_data ? 'selected' : '' }}>
                                                     {{ $title_data }}
                                                 </option>
                                             @endforeach
@@ -816,7 +811,7 @@
                                     <div class="form-group col-md-3">
                                         <label for="first_name">First Name:</label>
                                         <input type="text" class="form-control @error('first_name') is-invalid @enderror" id="first_name" name="first_name" placeholder="Enter First Name"
-                                               value="{{ old('first_name', $employeeData->first_name ?? '') }}">
+                                               value="{{ old('first_name', $personal_data->first_name ?? '') }}">
                                         @error('first_name')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -836,7 +831,7 @@
                                     <div class="form-group col-md-3">
                                         <label for="last_name">Last Name:</label>
                                         <input type="text" class="form-control @error('last_name') is-invalid @enderror" id="last_name" name="last_name" placeholder="Enter Last Name"
-                                               value="{{ old('last_name', $employeeData->last_name ?? '') }}">
+                                               value="{{ old('last_name', $personal_data->last_name ?? '') }}">
                                         @error('last_name')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -846,7 +841,7 @@
                                     <div class="form-group col-md-3">
                                         <label for="date_of_birth">Date of Birth:</label>
                                         <input type="date" class="form-control @error('date_of_birth') is-invalid @enderror" id="date_of_birth" name="date_of_birth"
-                                               value="{{ old('date_of_birth', $employeeData->date_of_birth ?? '') }}">
+                                               value="{{ old('date_of_birth', $personal_data->date_of_birth ?? '') }}">
                                         @error('date_of_birth')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -856,7 +851,7 @@
                                     <div class="form-group col-md-3">
                                         <label for="place_of_birth">Place of Birth:</label>
                                         <input type="text" class="form-control @error('place_of_birth') is-invalid @enderror" id="place_of_birth" name="place_of_birth" placeholder="Enter Place of Birth"
-                                               value="{{ old('place_of_birth', $employeeData->place_of_birth ?? '') }}">
+                                               value="{{ old('place_of_birth', $personal_data->place_of_birth ?? '') }}">
                                         @error('place_of_birth')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -871,7 +866,7 @@
                                         <select class="form-control @error('gender') is-invalid @enderror" id="gender" name="gender">
                                             <option value="">Select Gender</option>
                                             @foreach($genders as $gender)
-                                                <option value="{{ $gender }}" {{ old('gender', $employeeData->gender ?? '') == $gender ? 'selected' : '' }}>
+                                                <option value="{{ $gender }}" {{ old('gender', $personal_data->gender ?? '') == $gender ? 'selected' : '' }}>
                                                     {{ ucfirst($gender) }}
                                                 </option>
                                             @endforeach
@@ -885,7 +880,7 @@
                                     <div class="form-group col-md-3">
                                         <label for="father_name">Father Name:</label>
                                         <input type="text" class="form-control @error('father_name') is-invalid @enderror" id="father_name" name="father_name" placeholder="Enter Father's Name"
-                                               value="{{ old('father_name', $employeeData->father_name ?? '') }}">
+                                               value="{{ old('father_name', $personal_data->father_name ?? '') }}">
                                         @error('father_name')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -895,7 +890,7 @@
                                     <div class="form-group col-md-3">
                                         <label for="mother_name">Mother Name:</label>
                                         <input type="text" class="form-control @error('mother_name') is-invalid @enderror" id="mother_name" name="mother_name" placeholder="Enter Mother's Name"
-                                               value="{{ old('mother_name', $employeeData->mother_name ?? '') }}">
+                                               value="{{ old('mother_name', $personal_data->mother_name ?? '') }}">
                                         @error('mother_name')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -910,7 +905,7 @@
                                         <select class="form-control @error('marital_status') is-invalid @enderror" id="marital_status" name="marital_status">
                                             <option value="">Select Status</option>
                                             @foreach($marital_statuses as $status)
-                                                <option value="{{ $status }}" {{ old('marital_status', $employeeData->marital_status ?? '') == $status ? 'selected' : '' }}>
+                                                <option value="{{ $status }}" {{ old('marital_status', $personal_data->marital_status ?? '') == $status ? 'selected' : '' }}>
                                                     {{ ucfirst($status) }}
                                                 </option>
                                             @endforeach
@@ -936,7 +931,7 @@
                                         <option value="">Select Nationality</option>
                                         @foreach ($nationalities as $nationality)
                                             <option value="{{ $nationality->nationality_name }}"
-                                                {{ old('nationality', $employeeData->nationality ?? '') == $nationality->nationality_name ? 'selected' : '' }}>
+                                                {{ old('nationality', $personal_data->nationality ?? '') == $nationality->nationality_name ? 'selected' : '' }}>
                                                 {{ $nationality->nationality_name }}
                                             </option>
                                         @endforeach
@@ -952,7 +947,7 @@
                                         <select class="form-control @error('blood_group') is-invalid @enderror" id="blood_group" name="blood_group">
                                             <option value="">Select Blood Group</option>
                                             @foreach($bloodgroup as $group)
-                                                <option value="{{ $group->blood_group_name }}" {{ old('blood_group', $employeeData->blood_group ?? '') == $group->blood_group_name ? 'selected' : '' }}>
+                                                <option value="{{ $group->blood_group_name }}" {{ old('blood_group', $personal_data->blood_group ?? '') == $group->blood_group_name ? 'selected' : '' }}>
                                                     {{ $group->blood_group_name }}
                                                 </option>
                                             @endforeach
@@ -962,16 +957,17 @@
                                         @enderror
                                     </div>
 
-                                    <!-- Physical Handicapped -->
+
+
                                     <div class="form-group col-md-3">
                                         <label for="physical_handicapped">Physical Handicapped:</label>
                                         @php
                                             $handicapped_options = ['yes', 'no']; // Hardcoded array for physical handicapped
                                         @endphp
-                                        <select class="form-control @error('physical_handicapped') is-invalid @enderror" id="physical_handicapped" name="physical_handicapped">
+                                        <select class="form-control @error('physical_handicapped') is-invalid @enderror" id="physical_handicapped" name="physical_handicapped" onchange="toggleHandicappedFileGroup()">
                                             <option value="">Select Option</option>
                                             @foreach($handicapped_options as $option)
-                                                <option value="{{ $option }}" {{ old('physical_handicapped', $employeeData->physical_handicapped ?? '') == $option ? 'selected' : '' }}>
+                                                <option value="{{ $option }}" {{ old('physical_handicapped', $personal_data->physical_handicapped ?? '') == $option ? 'selected' : '' }}>
                                                     {{ ucfirst($option) }}
                                                 </option>
                                             @endforeach
@@ -980,33 +976,29 @@
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
-                                    <div class="form-group col-md-3">
-                                        <label for="handicapped_file">Upload Document (PDF/DOC/Images, Max: 2MB):</label>
-                                        <input type="file" class="form-control-file" id="handicapped_file" name="handicapped_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+                            
+ 
+                                    <div class="form-group col-md-6" id="handicapped_file_group">
+                                            <label for="handicapped_file">Upload Document (PDF/DOC/Images, Max: 2MB)</label>
+                                            <input type="file" class="form-control-file" id="handicapped_file" name="handicapped_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"  >
                                     </div>
-
-                                    @if(isset($personal_data['emp_per_id']) && isset($handicapped_img_path) && !empty($handicapped_img_path))
-                                    <div class="form-group col-md-6" style="height: 200px; bottom: 20px; padding-left: 6px; right: 70px;">
-                                        <div class="card-body image-thumb">
-                                            <label class="mb-4 text-center" for="ifsc_code" style="margin-left: 60px;">
-                                                Physical handicapped Document Uploaded
-                                                <i class="las la-check text-success" style="font-size: 50px;"></i>
-                                            </label>
-
-                                        <div class="mb-4 text-center p-3 rounded iq-thumb" style="padding-left: 6px; right: 280px; margin-bottom: 4px; bottom: 30px;">
-                                            <a href="" target = "_blank">
-
-                                            <img src="{{ $handicapped_img_path ?? '../assets/images/layouts/page-7/default.png' }}" class="img-fluid" alt="Handicapped Image" />
-
-                                                <h6>
-                                                    {{ 'handicapped_' . ($personal_data['first_name'] ?? 'N/A') }}
-                                                </h6>
-                                            </a>
-                                        </div>
-                            </div>
-                            </div>
-
-                        @endif
+                                        @if(isset($personal_data['emp_per_id']) && (isset($handicapped_img_path) && !empty($handicapped_img_path)) || (old('handicapped_img_path') && !empty(old('handicapped_img_path'))))
+                                                    <div class="form-group col-md-6"  id="handicapped_file_group" style="height: 200px; bottom: 20px; padding-left: 6px; right: 70px;">
+                                                        <div class="card-body image-thumb">
+                                                            <label class="mb-4 text-center" for="ifsc_code" style="margin-left: 60px;">
+                                                                Physical Handicapped Document Uploaded
+                                                                <i class="las la-check text-success" style="font-size: 50px;"></i>
+                                                            </label>
+                                                            <div class="mb-4 text-center p-3 rounded iq-thumb" style="padding-left: 6px; right: 70px; margin-bottom: 4px; bottom: 30px;">
+                                                                <a href="{{ $handicapped_img_path ? route('downloadHandicappedFile', ['emp_per_id' => $personal_data['emp_per_id']]) : '#' }}" target="_blank">
+                                                                    <img src="{{ $handicapped_img_path ?? '../assets/images/layouts/page-7/default.png' }}" class="img-fluid" alt="Handicapped Image" />
+                                                                    <h6>{{ 'handicapped_' . ($personal_data['first_name'] ?? 'N/A') }}</h6>
+                                                                </a>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                @endif
+                                    </div>
 
                                 </div>
 
@@ -2571,21 +2563,21 @@ function showAlert(message) {
 }
 
 
-document.addEventListener('DOMContentLoaded', function () {
-        const physicalHandicappedSelect = document.getElementById('physical_handicapped');
-        const handicappedDocumentDiv = document.getElementById('handicapped-document');
-
-        function toggleHandicappedDocument() {
-            if (physicalHandicappedSelect.value === 'yes') {
-                handicappedDocumentDiv.style.display = 'block';
-            } else {
-                handicappedDocumentDiv.style.display = 'none';
-            }
+function toggleHandicappedFileGroup() {
+        var handicappedSelect = document.getElementById('physical_handicapped');
+        var fileGroup = document.getElementById('handicapped_file_group');
+        
+        // Show the file upload group if 'yes' is selected
+        if (handicappedSelect.value === 'yes') {
+            fileGroup.style.display = 'block';
+        } else {
+            fileGroup.style.display = 'none';
         }
-        // Initialize visibility on page load
-        toggleHandicappedDocument();
-        // Listen for changes on the select field
-        physicalHandicappedSelect.addEventListener('change', toggleHandicappedDocument);
+    }
+
+    // Initialize the state based on the selected value
+    document.addEventListener('DOMContentLoaded', function() {
+        toggleHandicappedFileGroup();
     });
 </script>
 

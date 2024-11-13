@@ -613,7 +613,6 @@ $(document).ready(function() {
     });
 }
 
-    const companyEntityForm = document.getElementById('companyEntityForm');
-    handleFormSubmit(companyEntityForm);
+
 
 </script>

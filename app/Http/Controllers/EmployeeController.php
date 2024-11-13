@@ -125,9 +125,7 @@ class EmployeeController extends Controller
             // Filter by employee ID
             ->where('emp_job_detail.emp_personal_details_id', $employeeId)
             ->first();
-            
-            // Store the retrieved data in the session
-            session(['personal_data' => $data['personal_data']]);
+
         } else {
             // Handle the case when employee_id is not provided
             $data['error'] = "No employee ID provided.";
@@ -245,69 +243,6 @@ class EmployeeController extends Controller
 
 
 
-    // public function storePersonalInfo(Request $request, $emp_per_id = null)
-    // {
-    //     // Validate incoming request data
-    //     $validatedData = $request->validate([
-    //         'title' => 'required|string|max:10',
-    //         'first_name' => 'required|string|max:50',
-    //         'middle_name' => 'nullable|string|max:50',
-    //         'last_name' => 'required|string|max:50',
-    //         'date_of_birth' => 'required|date',
-    //         'place_of_birth' => 'nullable|string|max:100',
-    //         'gender' => 'required|in:male,female,other',
-    //         'father_name' => 'required|string|max:100',
-    //         'mother_name' => 'required|string|max:100',
-    //         'marital_status' => 'nullable|in:single,married,divorced,widowed',
-    //         'nationality' => 'required|string|max:50',
-    //         'blood_group' => 'nullable|string|max:10',
-    //         'physical_handicapped' => 'required|in:yes,no',
-    //     ]);
-    //     $insertedId = $EmployeePersonalDetail->emp_per_id; // Assuming 'company_id' is the primary key in your CompanyModel
-    //         $user_id = $request->user_id; // Get the user ID from the request
-    //         $action = 'ADDED'; // Define the action
-    //         $module = 'EmployeePersonalDetail'; // Define the module
-    //         $details = [
-    //             'message' => 'personal detail added',
-    //             'company_name' => $EmployeePersonalDetail->company_name,
-    //             'company_id' => $insertedId,
-    //             'added_by' => $user_id,
-    //             'timestamp' => now()->toString(),
-    //         ];
-
-    //         // Log the action in the Tracker model for company creation
-    //         Tracker::create([
-    //             'action' => $action,        // Set the action
-    //             'model' => $module,         // Set the module name
-    //             'record_id' => $insertedId, // Set the ID of the newly created company
-    //             'user_id' => $user_id,      // Set the user ID who performed the action
-    //             'details' => json_encode($details), // Convert details to JSON
-    //             'created_at' => now(),      // Timestamp for when the action was logged
-    //             'updated_at' => now(),      // Timestamp for when the action was logged
-    //         ]);
-
-    //     try {
-    //         if ($emp_per_id) {
-    //             // Update existing record
-    //             $employee = EmployeePersonalDetail::findOrFail($emp_per_id);
-    //             $employee->update($validatedData);
-
-    //             // Redirect to employee details page after update
-    //             return redirect()->route('employee-all-details', ['employee_id' => $employee->emp_per_id])
-    //                             ->with('success', 'Personal information updated successfully!');
-    //         } else {
-    //             // Create a new record
-    //             $employee = EmployeePersonalDetail::create($validatedData);
-
-    //             // Redirect to employee details page after creation
-    //             return redirect()->route('employee-all-details', ['employee_id' => $employee->emp_per_id])
-    //                             ->with('success', 'Personal information added successfully!');
-    //         }
-    //     } catch (\Exception $e) {
-    //         // Handle any exception that occurs
-    //         return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
-    //     }
-    // }
     public function storePersonalInfo(Request $request, $emp_per_id = null)
     {
 
@@ -329,15 +264,20 @@ class EmployeeController extends Controller
             'nationality' => 'required|string|max:50',
             'blood_group' => 'nullable|string|max:10',
             'physical_handicapped' => 'required|in:yes,no',
-            'handicapped_file' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
+            'handicapped_file' => 'required_if:physical_handicapped,yes|nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
         ]);
         
         $age = Carbon::parse($validatedData['date_of_birth'])->age;
         $validatedData['age'] = $age;
 
-        $validatedData['handicapped_file_path'] = null;
+        // $validatedData['handicapped_file_path'] = null;
+        if ($validatedData['physical_handicapped'] === 'no') {
+            $validatedData['handicapped_doc_image_path'] = null;
+        } else {
+            $validatedData['handicapped_doc_image_path'] = $validatedData['handicapped_file'] ?? null;
+        }
         try {
-            if ($request->hasFile('handicapped_file')) {
+            if ($request->hasFile('handicapped_file') && $validatedData['physical_handicapped'] === 'yes') {
                 // Generate a custom filename using the account number
                 $handicapped = $validatedData['first_name'] ?: 'default';
                 $handicappedFileName = 'handicapped_' . $handicapped . '.' . $request->file('handicapped_file')->getClientOriginalExtension();
@@ -999,26 +939,6 @@ class EmployeeController extends Controller
 
 
 
-public function show(string $id)
-{
-$data['page']="branch.add_branch";
-$data['edit']=1;
-$data['employeeData']=Employee::find($id);
-
-return view('admin-main-view')->with($data);
-
-
-}
-
-// public function view()
-// {
-// $data = [
-//     'page' => 'employees.view_employee',
-//     'emp_personal_details' => EmployeePersonalDetail::all(),
-// ];
-
-// return view('admin-main-view')->with($data);
-// }
 
 public function view()
 {

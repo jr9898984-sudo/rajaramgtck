@@ -61,6 +61,11 @@ public function show(string $id)
     $data['companyData'] = CompanyEntity::where('company_entity_id', $id)->first(); // Fetch a single entity
 
     $data['gst_img_path'] = $this->getImagePath(  $data['companyData']['gst_doc_path'] ?? null);
+    $data['pan_img_path'] = $this->getImagePath(  $data['companyData']['pan_doc_path'] ?? null);
+    $data['esic_img_path'] = $this->getImagePath(  $data['companyData']['esic_doc_path'] ?? null);
+    $data['pf_img_path'] = $this->getImagePath(  $data['companyData']['pf_doc_path'] ?? null);
+    $data['incor_img_path'] = $this->getImagePath(  $data['companyData']['incorporation_certificate_path'] ?? null);
+    
 
 
     $data['pan_img_path'] = $this->getImagePath(  $data['companyData']['pan_doc_path'] ?? null);
@@ -179,6 +184,11 @@ public function store(Request $request)
             'director_name' => 'required',
             'no_of_directors' => 'required|integer',
             'esic_number'=>'required_if:esic_registered,Yes|nullable|Regex:/^[A-Z]{2}\d{15}$/',
+            'incorp_file' => 'required_if:incorp_registered,Yes|nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
+            'pan_file' => 'required_if:pan_registered,Yes|nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
+            'gst_document' => 'required_if:gst_registered,Yes|nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
+            'esic_document' => 'required_if:esic_registered,Yes|nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
+            'pf_file' => 'required_if:pf_registered,Yes|nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
 
 
             'nature_of_work'=> 'string',
