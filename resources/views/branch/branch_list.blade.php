@@ -1,4 +1,5 @@
 <!-- Wrapper Start -->
+
 <div class="wrapper">
     <div class="content-page">
         <div class="container-fluid">
@@ -117,8 +118,11 @@
                                                                     <a class="btn btn-primary btn-sm" href="{{'branch/'}}{{$branch['branch_entity_id']}}"><i class="ri-pencil-line"></i>Edit Branch</a>
 
                                                     
-                                                                    <button type="submit" class="btn btn-danger btn-sm" onclick="deleteBranch({{ $branch['branch_entity_id'] }},'{{ $branch['branch_name'] }}')" aria-label="Delete Branch">Delete</button>
-                                                                    
+                                                                  
+                                                                        <button type="submit" class="btn btn-danger btn-sm" 
+                                                                                onclick="deleteBranch({{ $branch['branch_entity_id'] }}, '{{ $branch['branch_name'] }}')" 
+                                                                                aria-label="Delete Branch">Delete
+                                                                        </button>   
 
                                                                     </div>
                                                                 </td>
@@ -176,37 +180,50 @@ $(document).ready(function() {
             "pageLength": 10,
         });
     });
+   
 
-function deleteBranch(branch_entity_id, branch_name) {
-    Swal.fire({
-        title: 'Are you sure?',
-        text: `Do you really want to delete branch: ${branch_name}?`,
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#d33',
-        cancelButtonColor: '#3085d6',
-        confirmButtonText: 'Yes, delete it!',
-        cancelButtonText: 'Cancel'
-    }).then((result) => {
-        if (result.isConfirmed) {
-            $.ajax({
-                url: '/delete-branches/' + branch_entity_id,
-                type: 'DELETE',
-                dataType: 'json',
-                success: function(data) {
-                    if (data.success) {
-                        Swal.fire('Deleted!', 'Branch has been deleted.', 'success');
-                        // Optionally, redirect or refresh the page
-                        location.reload();
-                    } else {
-                        Swal.fire('Error', data.message, 'error');
+    function deleteBranch(branch_entity_id, branch_name) {
+                Swal.fire({
+                    title: 'Are you sure?',
+                    text: `company "${branch_name}" contains branches. Do you really want to delete it?`,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#d33',
+                    cancelButtonColor: '#3085d6',
+                    confirmButtonText: 'Yes, delete it!',
+                    cancelButtonText: 'Cancel'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        // AJAX call to delete the company entity
+                        $.ajax({
+                            url: '/delete-branches/' + branch_entity_id, // Assuming this matches your delete route
+                            type: 'GET',
+                            dataType: 'json', 
+                            headers: {
+                                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') // Include CSRF token if using Laravel
+                            },
+                            success: function () {
+                                Swal.fire({
+                                    title: 'Deleted!',
+                                    text: 'The branch has been successfully deleted.',
+                                    icon: 'success'
+                                }).then(() => {
+                                    // Redirect to the list page
+                                    window.location.href = '/branch'; 
+                                });
+                            },
+                            error: function () {
+                                Swal.fire({
+                                    title: 'Error',
+                                    text: 'An error occurred while deleting the  branch.',
+                                    icon: 'error'
+                                });
+                            }
+                        });
                     }
-                },
-                error: function(xhr, status, error) {
-                    Swal.fire('Error', 'An unexpected error occurred.', 'error');
-                }
-            });
-        }
-    });
-}
+                });
+            }
+
+
 </script>
+</div>

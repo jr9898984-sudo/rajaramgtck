@@ -332,13 +332,12 @@ class BranchController extends Controller
     //     return redirect()->route('branch.index')->with('error', 'Entity Branch not found or already deactivated.');
     // }
 
-    public function deleteBranch($branch_entity_id)
+   public function deleteBranch($branch_entity_id)
 {
     try {
-        // Query to check if the company exists
-        $branch = BranchEntity::findOrFail($branch_entity_id); // Assuming you have a Company model
-
-        // Check if the company is already inactive
+        // Find the branch by ID
+        $branch = BranchEntity::findOrFail($branch_entity_id);
+        // Check if the branch is already inactive
         if ($branch->is_active == 0) {
             return response()->json([
                 'success' => false,
@@ -346,7 +345,7 @@ class BranchController extends Controller
             ], 400);
         }
 
-        // Mark the company as inactive
+        // Mark the branch as inactive
         $branch->is_active = 0;
         $branch->save();
 
@@ -359,7 +358,7 @@ class BranchController extends Controller
     } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
         return response()->json([
             'success' => false,
-            'message' => 'branch not found.'
+            'message' => 'Branch not found.'
         ], 404);
     } catch (\Illuminate\Database\QueryException $e) {
         return response()->json([
@@ -372,13 +371,6 @@ class BranchController extends Controller
             'message' => 'An unexpected error occurred: ' . $e->getMessage()
         ], 500);
     }
+
 }
-    
-    
-    
-    }
-
-
-
-
-
+}

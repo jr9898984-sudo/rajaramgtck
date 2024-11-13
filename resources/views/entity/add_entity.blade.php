@@ -221,7 +221,6 @@
 
 
 
-                    <!-- {!! isset($edit) && $edit ? '<div class="row">' : '' !!} -->       <div class="row">
                     <!-- GST Registration -->
                     <div class="row" >
                     <div class="form-group col-md-3">
@@ -266,7 +265,7 @@
                         </div>
                 @endif
                 
-                <!-- {!! isset($edit) && $edit ? '</div>' : '' !!} -->
+                
 
                 </div>
 
