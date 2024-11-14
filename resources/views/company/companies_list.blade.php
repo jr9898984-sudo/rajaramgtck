@@ -1,9 +1,19 @@
 <!-- Wrapper Start -->
 <div class="wrapper">
     <div class="content-page">
-        @if (session('success'))
-            <div class="alert alert-success">
-                {{ session('success') }}
+    @if (session('success'))
+        <div class="alert alert-success">
+            {{ session('success') }}
+        </div>
+    @endif
+
+    @if($errors->any())
+            <div class="alert alert-danger">
+                <ul>
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
             </div>
         @endif
         <div class="container-fluid">
@@ -12,7 +22,7 @@
                     <div class="card">
                         <div class="card-header d-flex justify-content-between">
                             <div class="header-title">
-                                <h4 class="card-title">Group of Companies</h4>
+                                <h2 class="card-title">Group of Companies</h2>
                             </div>
                         </div>
                         <div class="card-body">

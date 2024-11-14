@@ -506,9 +506,10 @@
     validateField('lin_number', 'linError', /^[A-Z]{1}[0-9]{7}$/);
 
 });
+
 document.addEventListener('DOMContentLoaded', function () {
     // Get the elements
-    const gstRegisteredRadio = document.querySelector('input[name="gst_registered"]');
+    const gstRegisteredRadio = document.querySelector('gst_registered');
     const gstDocumentField = document.getElementById('gst_document_field');
     const gstDocumentInput = document.getElementById('gst_document');
     const gstNumberField = document.getElementById('gst_number_field');
@@ -518,9 +519,7 @@ document.addEventListener('DOMContentLoaded', function () {
         radio.addEventListener('change', function() {
             if (this.value === 'Yes') {
                 gstDocumentField.style.display = 'block'; // Show GST Document field
-                if (!gstDocumentInput.value) {
-                    showGstDocumentAlert();
-                }
+              
             } else {
                 gstDocumentField.style.display = 'none'; // Hide GST Document field
             }

@@ -39,10 +39,19 @@
                                         <option value="">Select company</option>
                                         @foreach ($companies as $company)
                                             <option value="{{ $company->company_id }}"
-                                            {{ isset($edit) ? (isset($branchData) && $branchData->company_id == $company->company_id ? 'selected' : (old('company_id') == $company->company_id ? 'selected' : '')) : (request('company_id') == $company->company_id ? 'selected' : (old('company_id') == $company->company_id ? 'selected' : '')) }}
+                                                @if(isset($edit))
+                                                    {{-- If we're editing, check if the branchData exists and matches or if the old value matches --}}
+                                                    {{ $branchData->company_id == $company->company_id || old('company_id') == $company->company_id ? 'selected' : '' }}
+                                                @else
+                                                    {{-- If we're not editing, check if the company_id is in the request or if the old value matches --}}
+                                                    {{ request('company_id') == $company->company_id || old('company_id') == $company->company_id ? 'selected' : '' }}
+                                                @endif
+                                            >
+                                                {{ $company->company_name }}
                                             </option>
                                         @endforeach
                                     </select>
+
                                     @error('company_id')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
@@ -173,7 +182,7 @@
                                 </div>
 
                                 <div class="d-flex justify-content-center">
-                                    <button class="btn btn-secondary" type="submit">{{ isset($edit) ? "Update" : "Save" }}</button>
+                                    <button class="btn btn-dark" type="submit">{{ isset($edit) ? "Update" : "Save" }}</button>
                                     <button type="button" onclick="window.history.back();" class="btn btn-danger ml-2">Cancel</button>
                                 </div>
 

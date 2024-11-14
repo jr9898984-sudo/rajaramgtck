@@ -43,7 +43,6 @@ class CompanyController extends Controller
         $data['page'] = "company.add_company";
         return view('admin-main-view')->with($data);
     }
-
     public function store(Request $request)
     {
         // Validate the incoming request data
@@ -53,7 +52,10 @@ class CompanyController extends Controller
             'company_address' => 'required|string|max:255',
             'prefix' => 'required|string|min:4|max:4|' . Rule::unique('company')->whereNot('company_id', $request->post('company_id')),
         ]);
-
+    
+        // Initialize the message variable
+        $message = '';
+    
         // Check if we're creating a new company or updating an existing one
         if ($request->post('company_id') == 0) {
             // Creating a new company
@@ -65,11 +67,15 @@ class CompanyController extends Controller
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
-
-            $insertedId = $company->company_id; // Assuming 'company_id' is the primary key in your CompanyModel
-            $user_id = $request->user_id; // Get the user ID from the request
-            $action = 'ADDED'; // Define the action
-            $module = 'Company'; // Define the module
+    
+            // Set message for creation
+            $message = 'Company successfully created';
+    
+            // Action logging for creation
+            $insertedId = $company->company_id; 
+            $user_id = $request->user_id;
+            $action = 'ADDED';
+            $module = 'Company';
             $details = [
                 'message' => 'Company added',
                 'company_name' => $company->company_name,
@@ -77,60 +83,62 @@ class CompanyController extends Controller
                 'added_by' => $user_id,
                 'timestamp' => now()->toString(),
             ];
-
-            // Log the action in the Tracker model for company creation
+    
             Tracker::create([
-                'action' => $action,        // Set the action
-                'model' => $module,         // Set the module name
-                'record_id' => $insertedId, // Set the ID of the newly created company
-                'user_id' => $user_id,      // Set the user ID who performed the action
-                'details' => json_encode($details), // Convert details to JSON
-                'created_at' => now(),      // Timestamp for when the action was logged
-                'updated_at' => now(),      // Timestamp for when the action was logged
+                'action' => $action,
+                'model' => $module,
+                'record_id' => $insertedId,
+                'user_id' => $user_id,
+                'details' => json_encode($details),
+                'created_at' => now(),
+                'updated_at' => now(),
             ]);
-
-            return redirect('/companies')->with('message', 'Company successfully created');
+            
         } else {
             // Updating an existing company
             $companyId = $request->post('company_id');
-            $company = CompanyModel::find($companyId); // Fetch the existing company to log the details
-
-            // Update the company information
+            $company = CompanyModel::find($companyId);
+    
+            // Update the company
             CompanyModel::where('company_id', $companyId)->update([
                 'company_name' => $request->post('company'),
                 'company_registered_date' => $request->post('company_registered_date'),
                 'company_address' => $request->post('company_address'),
                 'updated_at' => now(),
             ]);
-
-            // Prepare details for logging
-            $user_id = $request->user_id; // Get the user ID from the request
-            $action = 'UPDATED'; // Define the action for update
-            $module = 'Company'; // Define the module
+    
+            // Set message for update
+            $message = 'Company successfully updated';
+    
+            // Action logging for update
+            $user_id = $request->user_id;
+            $action = 'UPDATED';
+            $module = 'Company';
             $details = [
                 'message' => 'Company updated',
-                'company_name' => $company->company_name, // Use the original name before update
+                'company_name' => $company->company_name,
                 'company_id' => $companyId,
                 'updated_name' => $request->post('company'),
                 'updated_by' => $user_id,
                 'timestamp' => now()->toString(),
             ];
-
-            // Log the action in the Tracker model for company update
+    
             Tracker::create([
-                'action' => $action,        // Set the action
-                'model' => $module,         // Set the module name
-                'record_id' => $companyId,  // Set the ID of the updated company
-                'user_id' => $user_id,      // Set the user ID who performed the action
-                'details' => json_encode($details), // Convert details to JSON
-                'created_at' => now(),      // Timestamp for when the action was logged
-                'updated_at' => now(),      // Timestamp for when the action was logged
+                'action' => $action,
+                'model' => $module,
+                'record_id' => $companyId,
+                'user_id' => $user_id,
+                'details' => json_encode($details),
+                'created_at' => now(),
+                'updated_at' => now(),
             ]);
-
-            return redirect('/companies')->with('success', 'Company information successfully updated!');
         }
+    
+        // Redirect with success message
+        return redirect('/companies')->with('success', $message);
     }
-
+    
+    
     /**
      * Display the specified resource.
      */

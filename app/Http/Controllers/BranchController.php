@@ -71,6 +71,26 @@ class BranchController extends Controller
         $data['states'] = State::select('id as state_id', 'state_name')->get();
         $data['servicetype'] = ServiceType::all()->where('is_active',1);
 
+
+
+        if (isset($_GET['company_entity_id'])) {
+            $companyEntityId = $_GET['company_entity_id'];
+        
+            // Fetch the company entity based on company_entity_id and ensure it's active
+            $companyEntity = CompanyEntity::where('company_entity_id', $companyEntityId) ->where('is_active', 1) ->first(); // Using first() to get a single record
+        
+            if ($companyEntity) {
+                // Fetch the related companies based on the company_id from the company entity and ensure they are active
+                $data['companydetailsData'] = CompanyModel::where('company_id', $companyEntity->company_id)
+                                                   ->where('is_active', 1)
+                                                   ->get(); // Fetch all companies that match the conditions
+        
+                // Optional: You can dump the $data['companyData'] to debug
+                // dd($data['companyData']);
+            }
+          
+        }
+        
         // Initialize cities as an empty array
         return view('admin-main-view')->with($data);
     }
