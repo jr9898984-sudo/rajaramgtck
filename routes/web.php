@@ -229,6 +229,10 @@ Route::get('/download-bank-file/{bank_account_number}', [PaymentController::clas
 Route::get('/download-aadhaar-file/{aadhaar_card_number}', [PaymentController::class, 'downloadAadhaarFile'])->name('downloadAadhaarFile');
 Route::get('/download-pancard-file/{pan_card_number}', [PaymentController::class, 'downloadPanCardFile'])->name('downloadPanCardFile');
 Route::get('/download-handicapped-file/{emp_per_id}', [PaymentController::class, 'downloadHandicappedFile'])->name('downloadHandicappedFile');
+ Route::get('/delete-viewEmployee/{emp_per_id}', [EmployeeController::class, 'deleteEmployee']);
+
+
+
 
 
 // Route::get('/get-all-companies', [Entity_controller::class, 'getAllCompany']);

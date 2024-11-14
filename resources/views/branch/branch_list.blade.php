@@ -76,9 +76,11 @@
                                 </div>
                                 <div class="col-sm-6 col-md-6">
                                     <div class="user-list-files d-flex">
-                                        <a class="bg-primary" href="{{'/branch/create'}}">
-                                            Add new Branch
-                                        </a>
+                                       
+                                    <a class="bg-primary" href="{{ url('/branch/create') }}?company_entity_id={{ request()->get('company_entity_id') }}">
+                                                    Add Branch
+                                                </a>
+
                                         <a class="bg-primary" href="{{ 'upload-branch' }}">
                                             Upload File
                                         </a>

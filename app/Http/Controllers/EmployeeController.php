@@ -844,41 +844,36 @@ public function storeIdentityInfo(Request $request, $idef_id = null)
     }
 }
 
+            public function view()
+            {
+                $emp_personal_details = EmployeePersonalDetail::select(
+                    'emp_job_detail.employee_id',
+                    'employee_personal_details.emp_per_id',
+                    'employee_personal_details.title',
+                    'employee_personal_details.first_name',
+                    'employee_personal_details.middle_name',
+                    'employee_personal_details.last_name',
+                    'emp_contact_info.mobile_number',
+                    'emp_contact_info.personal_email',
+                    'employee_personal_details.date_of_birth',
+                    'company.company_name' // Select the company_name from the company table
+                )
+                ->leftJoin('emp_contact_info', 'employee_personal_details.emp_per_id', '=', 'emp_contact_info.emp_personal_details_id')
+                ->leftJoin('emp_job_detail', 'employee_personal_details.emp_per_id', '=', 'emp_job_detail.emp_personal_details_id') // Join with emp_job_detail
+                ->leftJoin('company', 'emp_job_detail.company_id', '=', 'company.company_id') // Join with company table to fetch company name
+                ->where('employee_personal_details.is_active', 1)
+                ->get();
 
+                $userDetails = session('user_details');
 
+                $data = [
+                    'page' => 'employees.view_employee',
+                    'emp_personal_details' => $emp_personal_details,
+                    'userDetails' => $userDetails,
+                ];
 
-public function view()
-{
-
-    $emp_personal_details = EmployeePersonalDetail::select(
-        'employee_personal_details.emp_per_id',
-        'employee_personal_details.title',
-        'employee_personal_details.first_name',
-        'employee_personal_details.middle_name',
-        'employee_personal_details.last_name',
-        'emp_contact_info.mobile_number',
-        'emp_contact_info.personal_email',
-        'emp_job_detail.company_id', // Ensure this column exists in emp_job_detail
-        'employee_personal_details.date_of_birth'
-    )
-    ->leftJoin('emp_contact_info', 'employee_personal_details.emp_per_id', '=', 'emp_contact_info.emp_personal_details_id')
-    ->leftJoin('emp_job_detail', 'employee_personal_details.emp_per_id', '=', 'emp_job_detail.employee_id') // Join with emp_job_detail
-    ->where('employee_personal_details.is_active', 1)
-
-
-    ->get();
-    $userDetails = session('user_details');
-
-    $data = [
-        'page' => 'employees.view_employee',
-        'emp_personal_details' => $emp_personal_details,
-        'userDetails' => $userDetails,
-
-    ];
-
-    return view('admin-main-view')->with($data);
-}
-
+                return view('admin-main-view')->with($data);
+            }
 
 
 public function destroy(Request $request, string $employeeId)
@@ -1017,6 +1012,49 @@ public function destroy(Request $request, string $employeeId)
 }
 
 
+public function deleteEmployee($emp_per_id)
+{
+    try {
+        // Find employee by ID
+        $employee = EmployeePersonalDetail::findOrFail($emp_per_id); // Assuming the model is EmployeePersonalDetail
+    
+        // Check if employee is already inactive
+        if ($employee->is_active == 0) {
+            return response()->json([
+                'success' => false,
+                'message' => 'The employee is already inactive.'
+            ], 400);
+        }
 
+        // Mark the employee as inactive
+        $employee->is_active = 0;
+        $employee->save();
+
+        // Respond with success
+        return response()->json([
+            'success' => true,
+            'message' => 'The employee has been marked as inactive successfully.'
+        ]);
+    } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Employee not found.'
+        ], 404);
+    } catch (\Illuminate\Database\QueryException $e) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Database error: ' . $e->getMessage()
+        ], 500);
+    } catch (\Exception $e) {
+        return response()->json([
+            'success' => false,
+            'message' => 'An unexpected error occurred: ' . $e->getMessage()
+        ], 500);
+    }
+}
+
+    
+        
+    
 
 }
