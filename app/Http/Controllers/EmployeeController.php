@@ -709,7 +709,7 @@ public function storeIdentityInfo(Request $request, $idef_id = null)
                     'message' => 'Identity information added',
                     'employee_id' => $identityInfo->emp_personal_details_id,
                     'created_by' => $request->user()->id,
-                    'timestamp' => now()->toString(),
+                    'timestamp' => now()->toString(),  
                 ]),
                 'created_at' => now(),
                 'updated_at' => now(),
