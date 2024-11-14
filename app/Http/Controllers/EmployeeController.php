@@ -553,213 +553,120 @@ class EmployeeController extends Controller
 
 
 
-    public function storeIdentityInfo(Request $request, $idef_id = null)
-    {
+public function storeIdentityInfo(Request $request, $idef_id = null)
+{
+    $updateData = [
+        'emp_personal_details_id' => $request->emp_personal_details_id,
+    ];
 
+    // Validate inputs based on whether files are being uploaded
+    $validatedData = $request->validate([
+        'aadhaar_card_number' => 'nullable|string|max:14|min:14',
+        'pan_card_number' => 'nullable|string|max:10|min:10|regex:/^[A-Z]{5}[0-9]{4}[A-Z]{1}/',
+        'aadhaar_edit_file' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
+        'pan_edit_file' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
+        'emp_personal_details_id' => 'required|integer',
+    ]);
 
-                // Check if both Aadhaar and PAN numbers are provided
-        if ($request->aadhaar_edit_number_input && $request->pan_edit_card_number_input) {
-            $updateData = [
-                'emp_personal_details_id' => $request->emp_personal_details_id,
-            ];
+    // Initialize file paths
+    $validatedData['aadhaar_file_path'] = null;
+    $validatedData['pan_file_path'] = null;
 
-            // Validate inputs based on whether files are being uploaded
-            $validatedData = $request->validate([
-                'aadhaar_edit_number_input' => 'nullable|string|max:14|min:14',
-                'pan_edit_card_number_input' => 'nullable|string|max:10|min:10|regex:/^[A-Z]{5}[0-9]{4}[A-Z]{1}/',
-                'aadhaar_edit_file' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
-                'pan_edit_file' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
-                'emp_personal_details_id' => 'required|integer',
-            ]);
+    try {
+        // Handle Aadhaar file upload if it exists
+        if ($request->hasFile('aadhaar_edit_file')) {
+            $aadhaarNumber = $validatedData['aadhaar_card_number'];
+            $aadhaarFilePattern = 'aadhaar_' . $aadhaarNumber . '.*'; // Match all extensions
 
-            // Initialize file paths
-            $validatedData['aadhaar_file_path'] = null;
-            $validatedData['pan_file_path'] = null;
-
-            try {
-                // Handle Aadhaar file upload if it exists
-                if ($request->hasFile('aadhaar_edit_file')) {
-                    // Get the Aadhaar number and construct the filename pattern
-                    $aadhaarNumber = $validatedData['aadhaar_edit_number_input'];
-                    $aadhaarFilePattern = 'aadhaar_' . $aadhaarNumber . '.*'; // Match all extensions
-
-                    // Delete existing Aadhaar files
-                    $existingAadhaarFiles = glob(public_path('identity_documents/' . $aadhaarFilePattern));
-                    foreach ($existingAadhaarFiles as $file) {
-                        unlink($file); // Delete the existing file
-                    }
-
-                    // Upload the new Aadhaar file
-                    $aadhaarFileName = 'aadhaar_' . $aadhaarNumber . '.' . $request->file('aadhaar_edit_file')->getClientOriginalExtension();
-                    $aadhaarFilePath = $request->file('aadhaar_edit_file')->storeAs('identity_documents', $aadhaarFileName);
-                    $validatedData['aadhaar_file_path'] = $aadhaarFilePath;
-                    $updateData['aadhaar_card_number'] = $aadhaarNumber; // Include Aadhaar number in update data
-
-                    $aadhaarOriginalName = $request->file('aadhaar_edit_file')->getClientOriginalName();
-                    $validatedData['adhar_image_path'] = $aadhaarOriginalName;
-                }
-
-                // Handle PAN file upload if it exists
-                if ($request->hasFile('pan_edit_file')) {
-                    // Get the PAN number and construct the filename pattern
-                    $panNumber = $validatedData['pan_edit_card_number_input'];
-                    $panFilePattern = 'pan_' . $panNumber . '.*'; // Match all extensions
-
-                    // Delete existing PAN files
-                    $existingPanFiles = glob(public_path('identity_documents/' . $panFilePattern));
-                    foreach ($existingPanFiles as $file) {
-                        unlink($file); // Delete the existing file
-                    }
-
-                    // Upload the new PAN file
-                    $panFileName = 'pan_' . $panNumber . '.' . $request->file('pan_edit_file')->getClientOriginalExtension();
-                    $panFilePath = $request->file('pan_edit_file')->storeAs('identity_documents', $panFileName);
-                    $validatedData['pan_file_path'] = $panFilePath;
-                    $updateData['pan_card_number'] = $panNumber; // Include PAN number in update data
-
-                    $panOriginalName = $request->file('pan_edit_file')->getClientOriginalName();
-                    $validatedData['pdf_image_path'] = $panOriginalName;
-                }
-
-                // Update identity information
-                if ($idef_id) {
-                    $identityInfo = IdentityInformation::findOrFail($idef_id);
-                    $identityInfo->update(array_merge($updateData, $validatedData));
-                        Tracker::create([
-                        'action' => 'UPDATED',
-                        'model' => 'IdentityInformation',
-                        'record_id' => $identityInfo->idef_id, // Assuming 'id' is the primary key
-                        'user_id' => $request->user()->id, // Assuming user ID is available
-                        'details' => json_encode([
-                            'message' => 'Identity information updated',
-                            'employee_id' => $identityInfo->emp_personal_details_id,
-                            'updated_by' => $request->user()->id,
-                            'timestamp' => now()->toString(),
-                        ]),
-                        'created_at' => now(),
-                        'updated_at' => now(),
-                    ]);
-
-
-                    return redirect()->route('employee-all-details', ['employee_id' => $identityInfo->emp_personal_details_id])
-                                     ->with('success', 'Identity information updated successfully!');
-                }
-            } catch (QueryException $e) {
-                if ($e->errorInfo[1] == 1062) {
-                    return redirect()->back()->withErrors($request->hasFile('pan_edit_file') ? ['aadhaar_file' => 'An entry with this PAN file already exists.'] : ['aadhaar_file' => 'An entry with this Adhar file already exists.']);
-                }
-                return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
-            } catch (\Exception $e) {
-                return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
+            // Delete existing Aadhaar files
+            $existingAadhaarFiles = glob(public_path('identity_documents/' . $aadhaarFilePattern));
+            foreach ($existingAadhaarFiles as $file) {
+                unlink($file); // Delete the existing file
             }
-        } else {
-            // Validation rules for input fields when editing is not happening
-            $validatedData = $request->validate([
-                'aadhaar_card_number' => 'nullable|string|max:14|min:14',
-                'pan_card_number' => 'nullable|string|max:10|min:10|regex:/^[A-Z]{5}[0-9]{4}[A-Z]{1}/',                'aadhaar_file' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
-                'pan_file' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
-                'emp_personal_details_id' => 'required|integer',
-            ]);
 
-            // Initialize file paths
-            $validatedData['aadhaar_file_path'] = null;
-            $validatedData['pan_file_path'] = null;
+            // Upload the new Aadhaar file
+            $aadhaarFileName = 'aadhaar_' . $aadhaarNumber . '.' . $request->file('aadhaar_edit_file')->getClientOriginalExtension();
+            $aadhaarFilePath = $request->file('aadhaar_edit_file')->storeAs('identity_documents', $aadhaarFileName);
+            $validatedData['aadhaar_file_path'] = $aadhaarFilePath;
+            $updateData['aadhaar_card_number'] = $aadhaarNumber;
 
-            try {
-                // Handle Aadhaar file upload if it exists
-                if ($request->hasFile('aadhaar_file')) {
-                    // Get the Aadhaar card number and construct the filename
-                    $aadhaarCardNumber = $validatedData['aadhaar_card_number'] ?: 'default';
-                    $aadhaarFileName = 'aadhaar_' . $aadhaarCardNumber . '.*'; // Match all extensions
-
-                    // Delete existing Aadhaar files
-                    $existingAadhaarFiles = glob(public_path('identity_documents/' . $aadhaarFileName));
-                    foreach ($existingAadhaarFiles as $file) {
-                        unlink($file); // Delete the existing file
-                    }
-
-                    // Upload the new Aadhaar file
-                    $aadhaarFileName = 'aadhaar_' . $aadhaarCardNumber . '.' . $request->file('aadhaar_file')->getClientOriginalExtension();
-                    $aadhaarFilePath = $request->file('aadhaar_file')->storeAs('identity_documents', $aadhaarFileName);
-                    $validatedData['aadhaar_file_path'] = $aadhaarFilePath;
-                    $aadhaarOriginalName = $request->file('aadhaar_file')->getClientOriginalName();
-                    $validatedData['adhar_image_path'] = $aadhaarOriginalName;
-                }
-
-                // Handle PAN file upload if it exists
-                if ($request->hasFile('pan_file')) {
-                    // Get the PAN card number and construct the filename
-                    $panCardNumber = $validatedData['pan_card_number'] ?: 'default';
-                    $panFileName = 'pan_' . $panCardNumber . '.*'; // Match all extensions
-
-                    // Delete existing PAN files
-                    $existingPanFiles = glob(public_path('identity_documents/' . $panFileName));
-                    foreach ($existingPanFiles as $file) {
-                        unlink($file); // Delete the existing file
-                    }
-
-                    // Upload the new PAN file
-                    $panFileName = 'pan_' . $panCardNumber . '.' . $request->file('pan_file')->getClientOriginalExtension();
-                    $panFilePath = $request->file('pan_file')->storeAs('identity_documents', $panFileName);
-                    $validatedData['pan_file_path'] = $panFilePath;
-
-                    $panOriginalName = $request->file('pan_file')->getClientOriginalName();
-                    $validatedData['pdf_image_path'] = $panOriginalName;
-                }
-
-
-                // Update or create identity information
-                if ($idef_id) {
-                    $identityInfo = IdentityInformation::findOrFail($idef_id);
-                    $identityInfo->update(array_merge($validatedData, [
-                        'aadhaar_card_number' => $validatedData['aadhaar_card_number'],
-                        'pan_card_number' => $validatedData['pan_card_number'],
-                    ]));
-                    Tracker::create([
-                        'action' => 'UPDATED',
-                        'model' => 'IdentityInformation',
-                        'record_id' => $identityInfo->idef_id,
-                        'user_id' => $request->user()->id,
-                        'details' => json_encode([
-                            'message' => 'Identity information updated',
-                            'employee_id' => $identityInfo->emp_personal_details_id,
-                            'updated_by' => $request->user()->id,
-                            'timestamp' => now()->toString(),
-                        ]),
-                        'created_at' => now(),
-                        'updated_at' => now(),
-                    ]);
-                    return redirect()->route('employee-all-details', ['employee_id' => $identityInfo->emp_personal_details_id])
-                                     ->with('success', 'Identity information updated successfully!');
-                } else {
-                    $identityInfo = IdentityInformation::create($validatedData);
-                    Tracker::create([
-                        'action' => 'ADDED',
-                        'model' => 'IdentityInformation',
-                        'record_id' => $identityInfo->idef_id,
-                        'user_id' => $request->user()->id,
-                        'details' => json_encode([
-                            'message' => 'Identity information added',
-                            'employee_id' => $identityInfo->emp_personal_details_id,
-                            'created_by' => $request->user()->id,
-                            'timestamp' => now()->toString(),
-                        ]),
-                        'created_at' => now(),
-                        'updated_at' => now(),
-                    ]);
-                    return redirect()->route('employee-all-details', ['employee_id' => $identityInfo->emp_personal_details_id])
-                                     ->with('success', 'Identity information added successfully!');
-                }
-            } catch (QueryException $e) {
-                if ($e->errorInfo[1] == 1062) {
-                    return redirect()->back()->withErrors($request->hasFile('pan_file') ? ['aadhaar_file' => 'An entry with this PAN file already exists.'] : ['aadhaar_file' => 'An entry with this Adhar file already exists.']);
-                }
-                return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
-            } catch (\Exception $e) {
-                return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
-            }
+            $aadhaarOriginalName = $request->file('aadhaar_edit_file')->getClientOriginalName();
+            $validatedData['adhar_image_path'] = $aadhaarOriginalName;
         }
+
+        // Handle PAN file upload if it exists
+        if ($request->hasFile('pan_edit_file')) {
+            $panNumber = $validatedData['pan_card_number'];
+            $panFilePattern = 'pan_' . $panNumber . '.*'; // Match all extensions
+
+            // Delete existing PAN files
+            $existingPanFiles = glob(public_path('identity_documents/' . $panFilePattern));
+            foreach ($existingPanFiles as $file) {
+                unlink($file); // Delete the existing file
             }
+
+            // Upload the new PAN file
+            $panFileName = 'pan_' . $panNumber . '.' . $request->file('pan_edit_file')->getClientOriginalExtension();
+            $panFilePath = $request->file('pan_edit_file')->storeAs('identity_documents', $panFileName);
+            $validatedData['pan_file_path'] = $panFilePath;
+            $updateData['pan_card_number'] = $panNumber;
+
+            $panOriginalName = $request->file('pan_edit_file')->getClientOriginalName();
+            $validatedData['pdf_image_path'] = $panOriginalName;
+        }
+
+        // Update identity information
+        if ($idef_id) {
+            $identityInfo = IdentityInformation::findOrFail($idef_id);
+            $identityInfo->update(array_merge($validatedData, [
+                'aadhaar_card_number' => $validatedData['aadhaar_card_number'],
+                'pan_card_number' => $validatedData['pan_card_number'],
+            ]));
+            Tracker::create([
+                'action' => 'UPDATED',
+                'model' => 'IdentityInformation',
+                'record_id' => $identityInfo->idef_id,
+                'user_id' => $request->user()->id,
+                'details' => json_encode([
+                    'message' => 'Identity information updated',
+                    'employee_id' => $identityInfo->emp_personal_details_id,
+                    'updated_by' => $request->user()->id,
+                    'timestamp' => now()->toString(),
+                ]),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+            return redirect()->route('employee-all-details', ['employee_id' => $identityInfo->emp_personal_details_id])
+                             ->with('success', 'Identity information updated successfully!');
+        } else {
+            $identityInfo = IdentityInformation::create($validatedData);
+            Tracker::create([
+                'action' => 'ADDED',
+                'model' => 'IdentityInformation',
+                'record_id' => $identityInfo->idef_id,
+                'user_id' => $request->user()->id,
+                'details' => json_encode([
+                    'message' => 'Identity information added',
+                    'employee_id' => $identityInfo->emp_personal_details_id,
+                    'created_by' => $request->user()->id,
+                    'timestamp' => now()->toString(),
+                ]),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+            return redirect()->route('employee-all-details', ['employee_id' => $identityInfo->emp_personal_details_id])
+                             ->with('success', 'Identity information added successfully!');
+        }
+    } catch (QueryException $e) {
+        if ($e->errorInfo[1] == 1062) {
+            return redirect()->back()->withErrors($request->hasFile('pan_edit_file') ? ['aadhaar_file' => 'An entry with this PAN file already exists.'] : ['aadhaar_file' => 'An entry with this Adhar file already exists.']);
+        }
+        return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
+    } catch (\Exception $e) {
+        return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
+    }
+}
+
             public function storeJobInfo(Request $request, $job_id = null)
             {
                 // Validation rules

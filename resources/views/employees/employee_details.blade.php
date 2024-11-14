@@ -39,7 +39,7 @@
                                     <div class="col-md-16 col-sm-12"> <!-- Personal Details Card -->
                                         <div class="card">
                                             <div class="card-header blur-shadow p-2 shadow-showcase d-flex justify-content-between align-items-center">
-
+                                      
                                             <strong >   <h2 >Personal Details</h2></strong>
 
                                                 @if(isset($personal_data) && !empty($personal_data))
@@ -183,7 +183,7 @@
                                             <div class="col-md-6 col-sm-12"> <!-- Contact Details Card -->
                                                 <div class="card">
                                                     <div class="card-header blur-shadow p-2 shadow-showcase d-flex justify-content-between align-items-center">
-
+                                                     
                                                     <strong >   <h2 >Contact Details</h2></strong>
 
                                                         @if(isset($contact_data) && !empty($contact_data))
@@ -250,7 +250,7 @@
                                                 <div class="card">
                                                     <div class="card-header blur-shadow p-2 shadow-showcase d-flex justify-content-between align-items-center">
                                                     <strong >   <h2 >Address Details</h2></strong>
-
+  
                                                         <a href="#"  class="card-link bg-primary-light pl-3 pr-3 pt-2 pb-2 rounded d-inline-block"
                                                             data-toggle="modal"
                                                             data-target="#editAddressModal"
@@ -349,7 +349,7 @@
                                                         <div class="row">
                                                             <div class="col-sm-6">
                                                                 <blockquote class="blockquote">
-
+                                                                   
                                                                 <h5>Bank Name</h5>
                                                                 </blockquote>
                                                                 <p>{{ $payment_data['bank_name'] ?? 'N/A' }}</p>
@@ -390,7 +390,7 @@
                                                                 <div class="card-body image-thumb">
                                                                     <div class="mb-4 text-center p-3 rounded iq-thumb"style="padding-left: 6px;right: 200px;margin-bottom: 4px;bottom: 30px;"  >
                                                                         <a href="{{ route('downloadBankFile', ['bank_account_number' => $payment_data['bank_account_number']]) }}" target= '_blank'>
-                                                                        <img src="{{ $bank_img_path ?? '../assets/images/layouts/page-7/nofiles.png' }}" class="img-fluid" alt="Bank Image" />
+                                                                        <img src="{{ $bank_img_path ?? '../assets/images/layouts/page-7/default.png' }}" class="img-fluid" alt="Bank Image" />
                                                                         <h6>
                                                                                 {{ 'bank_' . ($payment_data['bank_account_number'] ?? 'N/A') }}
                                                                             </h6>
@@ -418,7 +418,7 @@
 
                                                 <a href="#"  class="card-link bg-primary-light pl-3 pr-3 pt-2 pb-2 rounded d-inline-block"
                                                 data-toggle="modal"
-                                                data-target="{{ isset($identity_data) && !empty($identity_data->aadhaar_card_number) && $identity_data['pan_card_number'] ? '#allIdentityModal' : '#editIdentityModal' }}"
+                                                data-target="#editIdentityModal"
                                                 onclick="setIdentityData({{ json_encode($identity_data) }})">
                                                     {{ isset($identity_data) && !empty($identity_data) ? 'Edit' : 'Add' }}
                                                 </a>
@@ -524,237 +524,167 @@
                                     </div> <!-- End of Identity Information Card -->
 
                         </div>
-
+                        
                     </div> <!-- End of Identity Information Card -->
-                                                                <!-- Section 1 End -->
-                                <div class="tab-pane fade show" id="contact-three" role="tabpanel" aria-labelledby="contact-tab-three">
-                                    <div class="col-md-12 col-sm-12">
-                                        <!-- Job Details Card -->
+                                                                    <!-- Section 1 End -->
+                                        <!-- Section 1 End -->
+                                        <div class="tab-pane fade show" id="contact-three" role="tabpanel" aria-labelledby="contact-tab-three">
+                                        <div class="col-md-12 col-sm-12"> <!-- Job Details Card -->
                                         <div class="card">
                                             <div class="card-header blur-shadow p-2 shadow-showcase d-flex justify-content-between align-items-center">
-                                                <strong><h2>Job Details</h2></strong>
-                                                <a href="#" class="card-link bg-primary-light pl-3 pr-3 pt-2 pb-2 rounded d-inline-block" data-toggle="modal" data-target="#editJobModal" onclick="setJobData({{ json_encode($job_data) }})">
+                                            <strong >   <h2 >Job Details</h2></strong>
+
+    
+                                                <a href="#"  class="card-link bg-primary-light pl-3 pr-3 pt-2 pb-2 rounded d-inline-block" data-toggle="modal" data-target="#editJobModal" onclick="setJobData({{ json_encode($job_data) }})">
                                                     {{ (isset($job_data) && !empty($job_data)) ? 'Edit' : 'Add' }}
                                                 </a>
                                             </div>
                                             <div class="card-body">
-                                                @if(isset($job_data) && !empty($job_data))
-                                                    <div class="row">
-                                                        <!-- Existing Fields in Row of Three -->
-                                                        <div class="col-sm-4">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Company Name</h5>
-                                                            </blockquote>
-                                                            <p>{{ $job_data->company_name ?? 'Not Set' }}</p>
+                                                    @if(isset($job_data) && !empty($job_data))
+                                                        <div class="row">
+                                                            <!-- Existing Fields in Row of Three -->
+                                                            <div class="col-sm-4">
+                                                                <blockquote class="blockquote">
+                                                                    <h5>Company Name</h5>
+                                                                </blockquote>
+                                                                <p>{{ $job_data->company_name ?? 'Not Set' }}</p>
+                                                            </div>
+                                                            <div class="col-sm-4">
+                                                                <blockquote class="blockquote">
+                                                                    <h5>Years of Experience</h5>
+                                                                </blockquote>
+                                                                <p>{{ $job_data->years_of_experience ?? 'Not Set' }}</p>
+                                                            </div>
+                                                            <div class="col-sm-4">
+                                                                <blockquote class="blockquote">
+                                                                    <h5>Group Date of Joining</h5>
+                                                                </blockquote>
+                                                                <p>{{ $job_data->group_date_of_joining ?? 'Not Set' }}</p>
+                                                            </div>
                                                         </div>
-                                                        <div class="col-sm-4">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Entity Name</h5>
-                                                            </blockquote>
-                                                            <p>{{ $job_data->entity_name ?? 'Not Set' }}</p>
-                                                        </div>
-                                                        <div class="col-sm-4">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Branch Name</h5>
-                                                            </blockquote>
-                                                            <p>{{ $job_data->branch_name ?? 'Not Set' }}</p>
-                                                        </div>
-                                                        <div class="col-sm-4">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Years of Experience</h5>
-                                                            </blockquote>
-                                                            <p>{{ $job_data->years_of_experience ?? 'Not Set' }}</p>
-                                                        </div>
-                                                        <div class="col-sm-4">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Group Date of Joining</h5>
-                                                            </blockquote>
-                                                            <p>{{ $job_data->group_date_of_joining ?? 'Not Set' }}</p>
-                                                        </div>
-                                                        <div class="col-sm-4">
-                                                            <blockquote class="blockquote">
-                                                                <h5>International Worker</h5>
-                                                            </blockquote>
-                                                            <p>{{ $job_data->international_worker ?? 'Not Set' }}</p>
-                                                        </div>
-                                                    </div>
 
-                                                    <!-- Additional Fields in Row of Three -->
-                                                    <div class="row mt-2">
+                                                        <!-- Additional Fields in Row of Three -->
+                                                        <div class="row mt-2">
+                                                            <div class="col-sm-4">
+                                                                <blockquote class="blockquote">
+                                                                    <h5>International Worker</h5>
+                                                                </blockquote>
+                                                                <p>{{ $job_data->international_worker ?? 'Not Set' }}</p>
+                                                            </div>
+                                                            <div class="col-sm-4">
+                                                                <blockquote class="blockquote">
+                                                                    <h5>Educational Qualification</h5>
+                                                                </blockquote>
+                                                                <p>{{ $job_data->education_qualification ?? 'Not Set' }}</p>
+                                                            </div>
+                                                            <div class="col-sm-4">
+                                                                <blockquote class="blockquote">
+                                                                    <h5>Entity Date of Joining</h5>
+                                                                </blockquote>
+                                                                <p>{{ $job_data->entity_date_of_joining ?? 'Not Set' }}</p>
+                                                            </div>
+                                                        </div>
 
-                                                        <div class="col-sm-4">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Educational Qualification</h5>
-                                                            </blockquote>
-                                                            <p>{{ $job_data->education_qualification ?? 'Not Set' }}</p>
+                                                        <div class="row mt-2">
+                                                            <div class="col-sm-4">
+                                                                <blockquote class="blockquote">
+                                                                    <h5>Working Location Code</h5>
+                                                                </blockquote>
+                                                                <p>{{ $job_data->working_location_code ?? 'Not Set' }}</p>
+                                                            </div>
+                                                            <div class="col-sm-4">
+                                                                <blockquote class="blockquote">
+                                                                    <h5>Working Location Name</h5>
+                                                                </blockquote>
+                                                                <p>{{ $job_data->working_location_name ?? 'Not Set' }}</p>
+                                                            </div>
+                                                            <div class="col-sm-4">
+                                                                <blockquote class="blockquote">
+                                                                    <h5>Working Zone</h5>
+                                                                </blockquote>
+                                                                <p>{{ $job_data->working_zone ?? 'Not Set' }}</p>
+                                                            </div>
                                                         </div>
-                                                        <div class="col-sm-4">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Entity Date of Joining</h5>
-                                                            </blockquote>
-                                                            <p>{{ $job_data->entity_date_of_joining ?? 'Not Set' }}</p>
-                                                        </div>
-                                                        <div class="col-sm-4">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Designation</h5>
-                                                            </blockquote>
-                                                            <p>{{ $job_data->designation ?? 'Not Set' }}</p>
-                                                        </div>
-                                                    </div>
 
-                                                    <!-- Working Location Details -->
-                                                    <div class="row mt-2">
-                                                        <div class="col-sm-4">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Working Location Code</h5>
-                                                            </blockquote>
-                                                            <p>{{ $job_data->working_location_code ?? 'Not Set' }}</p>
+                                                        <div class="row mt-2">
+                                                            <div class="col-sm-4">
+                                                                <blockquote class="blockquote">
+                                                                    <h5>Statutory State</h5>
+                                                                </blockquote>
+                                                                <p>{{ $job_data->statutory_state ?? 'Not Set' }}</p>
+                                                            </div>
+                                                            <div class="col-sm-4">
+                                                                <blockquote class="blockquote">
+                                                                    <h5>Statutory City</h5>
+                                                                </blockquote>
+                                                                <p>{{ $job_data->statutory_city ?? 'Not Set' }}</p>
+                                                            </div>
+                                                            <div class="col-sm-4">
+                                                                <blockquote class="blockquote">
+                                                                    <h5>Statutory Location Code</h5>
+                                                                </blockquote>
+                                                                <p>{{ $job_data->statutory_location_code ?? 'Not Set' }}</p>
+                                                            </div>
                                                         </div>
-                                                        <div class="col-sm-4">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Working Location Name</h5>
-                                                            </blockquote>
-                                                            <p>{{ $job_data->working_location_name ?? 'Not Set' }}</p>
-                                                        </div>
-                                                        <div class="col-sm-4">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Working Zone</h5>
-                                                            </blockquote>
-                                                            <p>{{ $job_data->working_zone_name ?? 'Not Set' }}</p>
-                                                        </div>
-                                                        <div class="col-sm-4">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Working State</h5>
-                                                            </blockquote>
-                                                            <p>{{ $job_data->working_state_name ?? 'Not Set' }}</p>
-                                                        </div>
-                                                        <div class="col-sm-4">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Working City</h5>
-                                                            </blockquote>
-                                                            <p>{{ $job_data->working_city_name ?? 'Not Set' }}</p>
-                                                        </div>
-                                                        <div class="col-sm-4">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Department</h5>
-                                                            </blockquote>
-                                                            <p>{{ $job_data->department ?? 'Not Set' }}</p>
-                                                        </div>
-                                                        <div class="col-sm-4">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Grade</h5>
-                                                            </blockquote>
-                                                            <p>{{ $job_data->grade ?? 'Not Set' }}</p>
-                                                        </div>
-                                                        <div class="col-sm-4">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Band</h5>
-                                                            </blockquote>
-                                                            <p>{{ $job_data->band ?? 'Not Set' }}</p>
-                                                        </div>
-                                                        <div class="col-sm-4">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Business Unit</h5>
-                                                            </blockquote>
-                                                            <p>{{ $job_data->business_unit ?? 'Not Set' }}</p>
-                                                        </div>
-                                                    </div>
 
-                                                    <!-- Statutory Location Details -->
-                                                    <div class="row mt-2">
-                                                        <div class="col-sm-4">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Statutory State</h5>
-                                                            </blockquote>
-                                                            <p>{{ $job_data->statutory_state_name ?? 'Not Set' }}</p>
+                                                        <div class="row mt-2">
+                                                            <div class="col-sm-4">
+                                                                <blockquote class="blockquote">
+                                                                    <h5>PF Type</h5>
+                                                                </blockquote>
+                                                                <p>{{ $job_data->pf_type ?? 'Not Set' }}</p>
+                                                            </div>
+                                                            <div class="col-sm-4">
+                                                                <blockquote class="blockquote">
+                                                                    <h5>UAN Linked</h5>
+                                                                </blockquote>
+                                                                <p>{{ $job_data->uan_linked ? 'Yes' : 'No' }}</p>
+                                                            </div>
+                                                            <div class="col-sm-4">
+                                                                <blockquote class="blockquote">
+                                                                    <h5>ESIC Number</h5>
+                                                                </blockquote>
+                                                                <p>{{ $job_data->esic_number ?? 'Not Set' }}</p>
+                                                            </div>
                                                         </div>
-                                                        <div class="col-sm-4">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Statutory City</h5>
-                                                            </blockquote>
-                                                            <p>{{ $job_data->statutory_city_name ?? 'Not Set' }}</p>
-                                                        </div>
-                                                        <div class="col-sm-4">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Statutory Zone</h5>
-                                                            </blockquote>
-                                                            <p>{{ $job_data->statutory_zone_name ?? 'Not Set' }}</p>
-                                                        </div>
-                                                        <div class="col-sm-4">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Statutory Location Code</h5>
-                                                            </blockquote>
-                                                            <p>{{ $job_data->statutory_location_code ?? 'Not Set' }}</p>
-                                                        </div>
-                                                        <div class="col-sm-4">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Statutory Location Name</h5>
-                                                            </blockquote>
-                                                            <p>{{ $job_data->statutory_location_name ?? 'Not Set' }}</p>
-                                                        </div>
-                                                        <div class="col-sm-4">
-                                                            <blockquote class="blockquote">
-                                                                <h5>PF Type</h5>
-                                                            </blockquote>
-                                                            <p>{{ $job_data->pf_type ?? 'Not Set' }}</p>
-                                                        </div>
-                                                    </div>
 
-                                                    <!-- Additional Employment Details -->
-                                                    <div class="row mt-2">
+                                                        <div class="row mt-2">
+                                                            <div class="col-sm-4">
+                                                                <blockquote class="blockquote">
+                                                                    <h5>Date of Resignation</h5>
+                                                                </blockquote>
+                                                                <p>{{ $job_data->date_of_resignation ?? 'Not Set' }}</p>
+                                                            </div>
+                                                            <div class="col-sm-4">
+                                                                <blockquote class="blockquote">
+                                                                    <h5>Date of Last Working Day</h5>
+                                                                </blockquote>
+                                                                <p>{{ $job_data->date_of_last_working_day ?? 'Not Set' }}</p>
+                                                            </div>
+                                                            <div class="col-sm-4">
+                                                                <blockquote class="blockquote">
+                                                                    <h5>Reason for Resignation</h5>
+                                                                </blockquote>
+                                                                <p>{{ $job_data->reason_for_resignation ?? 'Not Set' }}</p>
+                                                            </div>
+                                                        </div>
 
-                                                        <div class="col-sm-4">
-                                                            <blockquote class="blockquote">
-                                                                <h5>UAN Linked</h5>
-                                                            </blockquote>
-                                                            <p>{{ $job_data->uan_linked ? 'Yes' : 'No' }}</p>
+                                                        <div class="row mt-2">
+                                                            <div class="col-sm-4">
+                                                                <blockquote class="blockquote">
+                                                                    <h5>Pension Fund</h5>
+                                                                </blockquote>
+                                                                <p>{{ $job_data->pension_fund ?? 'Not Set' }}</p>
+                                                            </div>
                                                         </div>
-                                                        <div class="col-sm-4">
-                                                            <blockquote class="blockquote">
-                                                                <h5>ESIC Number</h5>
-                                                            </blockquote>
-                                                            <p>{{ $job_data->esic_number ?? 'Not Set' }}</p>
-                                                        </div>
-                                                        <div class="col-sm-4">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Date of Resignation</h5>
-                                                            </blockquote>
-                                                            <p>{{ $job_data->date_of_resignation ?? 'Not Set' }}</p>
-                                                        </div>
-                                                    </div>
+                                                    @else
+                                                        <p>No Job information available.</p>
+                                                    @endif
+                                                </div>
 
-                                                    <!-- Resignation Details -->
-                                                    <div class="row mt-2">
-                                                        <div class="col-sm-4">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Date of Last Working Day</h5>
-                                                            </blockquote>
-                                                            <p>{{ $job_data->date_of_last_working_day ?? 'Not Set' }}</p>
-                                                        </div>
-                                                        <div class="col-sm-4">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Reason for Resignation</h5>
-                                                            </blockquote>
-                                                            <p>{{ $job_data->reason_for_resignation ?? 'Not Set' }}</p>
-                                                        </div>
-                                                        <div class="col-sm-4">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Pension Fund</h5>
-                                                            </blockquote>
-                                                            <p>{{ $job_data->pension_fund ?? 'Not Set' }}</p>
-                                                        </div>
-                                                    </div>
-
-                                                    <!-- Pension Fund Details -->
-                                                    <div class="row mt-2">
-
-                                                    </div>
-                                                @else
-                                                    <p>No Job information available.</p>
-                                                @endif
-                                            </div>
                                         </div>
                                     </div>
+
 
 
 
@@ -783,7 +713,7 @@
                     </button>
                 </div>
                 <div class="modal-body" style="height: 550px; overflow-y: auto;">
-                    <form id="personalForm" method="POST" action="">
+                    <form id="personalForm" method="POST" action=""  enctype="multipart/form-data" >
                         @csrf
                         <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0'}}">
                         <div class="row">
@@ -1354,100 +1284,6 @@
 
 
 
-<!-- Modal for Editing Identity Information -->
-<div class="modal fade" id="allIdentityModal" tabindex="-1" role="dialog" aria-labelledby="allIdentityModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="allIdentityModalLabel">
-                    {{ isset($identity_data['idef_id']) ? 'Edit Identity Information' : 'Add Identity Information' }}
-                </h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-
-            <form id="allIdentityForm" method="POST"
-                  action="{{ isset($identity_data['idef_id']) ? route('storeIdentityInfo', $identity_data['idef_id']) : route('storeIdentityInfo') }}"
-                  enctype="multipart/form-data"
-                  novalidate>
-                @csrf
-                <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0' }}">
-
-                <input type="hidden" name="emp_personal_details_id" value="{{ $personal_data['emp_per_id'] ?? '' }}">
-
-                <div class="modal-body">
-                    <div class="form-row">
-                        <!-- Aadhaar Section -->
-                        <div class="form-group col-md-12">
-                            <label for="aadhaar_edit_number_input">Aadhaar Number</label>
-                            <input type="text" class="form-control @error('aadhaar_card_number') is-invalid @enderror"
-                                   id="aadhaar_edit_number_input" name="aadhaar_edit_number_input" placeholder="Enter Aadhaar Card Number"
-                                   value="{{ isset($identity_data) ? $identity_data->aadhaar_card_number : old('aadhaar_card_number') }}" minlength="14" maxlength="14" >
-                            <div class="invalid-feedback">Please provide a valid 12-digit Aadhaar Number.</div>
-                        </div>
-
-                        <div class="form-group col-md-12">
-                            <label for="aadhaar_edit_file">Upload Aadhaar Document (PDF/DOC/Images, Max: 2MB)</label>
-                            <input type="file" class="form-control-file" id="aadhaar_edit_file" name="aadhaar_edit_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" >
-                        </div>
-
-                        <!-- PAN Section -->
-                        <div class="form-group col-md-12">
-                            <label for="pan_edit_card_number_input">PAN Number</label>
-                            <input type="text" class="form-control @error('pan_card_number') is-invalid @enderror"
-                                   id="pan_edit_card_number_input" name="pan_edit_card_number_input" placeholder="Enter PAN Card Number"
-                                   minlength="10" maxlength="10" value="{{ isset($identity_data) ? $identity_data->pan_card_number : old('pan_card_number') }}" pattern="[A-Z]{5}[0-9]{4}[A-Z]{1}">
-                            <div class="invalid-feedback">Please provide a valid PAN Number.</div>
-                        </div>
-
-                        <div class="form-group col-md-12">
-                            <label for="pan_edit_file">Upload PAN Document (PDF/DOC/Images, Max: 2MB)</label>
-                            <input type="file" class="form-control-file" id="pan_edit_file" name="pan_edit_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" >
-                        </div>
-
-                        <!-- Display Aadhaar Document Icon if it exists -->
-                        <div class="form-group col-md-6">
-                            <div class="card-body image-thumb">
-                                <div class="mb-4 text-center p-3 rounded iq-thumb">
-                                    @if(isset($identity_data['aadhaar_card_number']) && !empty($identity_data['aadhaar_card_number']))
-                                        <a href="{{ route('downloadAadhaarFile', ['aadhaar_card_number' => $identity_data['aadhaar_card_number']]) }}" target="_blank">
-                                        <img src="{{$aadhaar_image_path ?? '../assets/images/layouts/page-7/default.png' }}" />
-                                        <h5 class="mt-2">{{ 'aadhaar_' . $identity_data['aadhaar_card_number'] }}</h5>
-                                        </a>
-                                    @endif
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Display PAN Document Icon if it exists -->
-                        <div class="form-group col-md-6">
-                            <div class="card-body image-thumb">
-                                <div class="mb-4 text-center p-3 rounded iq-thumb">
-                                    @if(isset($identity_data['pan_card_number']) && !empty($identity_data['pan_card_number']))
-                                        <a href="{{ route('downloadPanCardFile', ['pan_card_number' => $identity_data['pan_card_number']]) }}" target="_blank">
-                            <img src="{{ $pan_image_path ?? '../assets/images/layouts/page-7/default.png' }}" class="img-fluid" alt="PAN Image" />
-                                        <h5 class="mt-2">{{ 'pan_' . $identity_data['pan_card_number'] }}</h5>
-                                        </a>
-                                    @endif
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="modal-footer text-center">
-                    <button type="submit" class="btn btn-dark mt-2 mx-4">Update</button>
-                    <button type="button" class="btn btn-danger mt-2" data-dismiss="modal">Cancel</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
-
-
-
-
 
 
 
@@ -1463,48 +1299,45 @@
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
-                <form id="identityForm" method="POST" action="{{ isset($identity_data['idef_id']) ? route('storeIdentityInfo', $identity_data['idef_id']) : route('storeIdentityInfo') }}" enctype="multipart/form-data" novalidate>
+                <form id="identityForm" method="POST" action="{{ isset($identity_data['idef_id']) ? route('storeIdentityInfo', $identity_data['idef_id']) : route('storeIdentityInfo') }}" enctype="multipart/form-data" novalidate onsubmit="handleFormSubmission(event)">
                         @csrf
                         <input type="hidden" name="emp_personal_details_id" value="{{ isset($personal_data['emp_per_id']) ? $personal_data['emp_per_id'] : '' }}">
                         <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0' }}">
 
                         <div class="modal-body">
                             <div class="form-row">
-                                @if(isset($identity_data['aadhaar_card_number']) && isset($identity_data['pan_card_number']))
+                              
 
                                     <!-- Aadhaar Section -->
-                                    <div id="aadhaar_edit_card_number" style="display: block;">
+                                    
                                         <div class="form-group col-md-12">
-                                            <label for="aadhaar_edit_number_input">Aadhaar Number</label>
-                                            <input type="text" class="form-control @error('aadhaar_card_number') is-invalid @enderror" id="aadhaar_card_number_input" name="aadhaar_edit_number_input" placeholder="Enter Aadhaar Card Number"
+                                            <label for="aadhaar_card_number">Aadhaar Number</label>
+                                            <input type="text" class="form-control @error('aadhaar_card_number') is-invalid @enderror" id="aadhaar_card_number" name="aadhaar_card_number" placeholder="Enter Aadhaar Card Number"
                                                 value="{{ isset($identity_data) ? $identity_data->aadhaar_card_number : old('aadhaar_card_number') }}" minlength="14" maxlength="14">
                                                 <div class="invalid-feedback">Please provide 12 digits aadhar Number.</div>
                                         </div>
-                                    </div>
-
-                                    <div id="aadhaar_section" style="display: block;">
+                                                                       
                                         <div class="form-group col-md-12">
-                                            <label for="aadhaar_edit__file">Upload Aadhaar Document (PDF/DOC/Images, Max: 2MB)</label>
-                                            <input type="file" class="form-control-file" id="aadhaar_edit_file" name="aadhaar_edit__file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+                                            <label for="aadhaar_edit_file">Upload Aadhaar Document (PDF/DOC/Images, Max: 2MB)</label>
+                                            <input type="file" class="form-control-file" id="aadhaar_edit_file" name="aadhaar_edit_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
                                         </div>
-                                    </div>
-
+                                    
                                     <!-- PAN Section -->
-                                    <div id="pan_card_number" style="display: block;">
+                                    
                                         <div class="form-group col-md-12">
-                                            <label for="pan_edit_card_number_input">PAN Number</label>
-                                            <input type="text" class="form-control @error('pan_card_number') is-invalid @enderror" id="pan_card_number_input" name="pan_edit_card_number_input" placeholder="Enter PAN Card Number"
+                                            <label for="pan_card_number">PAN Number</label>
+                                            <input type="text" class="form-control @error('pan_card_number') is-invalid @enderror" id="pan_card_number" name="pan_card_number" placeholder="Enter PAN Card Number"
                                                 minlength="10" maxlength="10" value="{{ isset($identity_data) ? $identity_data->pan_card_number : old('pan_card_number') }}" pattern="[A-Z]{5}[0-9]{4}[A-Z]{1}">
                                                 <div class="invalid-feedback">Please provide pan Number this formate ABCDE1234F.</div>
                                         </div>
-                                    </div>
+                                  
 
-                                    <div id="pan_section" style="display: block;">
+                                    
                                         <div class="form-group col-md-12">
                                             <label for="pan_edit_file">Upload PAN Document (PDF/DOC/Images, Max: 2MB)</label>
-                                            <input type="file" class="form-control-file" id="pan_file" name="pan_edit_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+                                            <input type="file" class="form-control-file" id="pan_edit_file" name="pan_edit_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
                                         </div>
-                                    </div>
+                             
 
                                     <!-- Display Aadhaar Document Icon if it exists -->
                                     <div class="form-group col-md-6">
@@ -1533,61 +1366,15 @@
                                             </div>
                                         </div>
                                     </div>
-                                    @else
-                                <div class="form-group col-md-6">
-                                <label for="identity_type">Identity Type</label>
-                                <select class="form-control" id="identity_type" name="identity_type" onchange="toggleDocumentUpload()" required>
-                                    <option value="">Select Identity Type</option>
-                                    <option value="aadhaar" {{ isset($identity_data) && $identity_data->aadhaar_card_number ? "selected" : "" }}>Aadhaar</option>
-                                    <option value="pan" {{ isset($identity_data) && $identity_data->pan_card_number ? "selected" : "" }}>PAN</option>
-                                </select>
-                            </div>
+                               
 
-                                @endif
-                            </div>
-
-                            <div id="aadharError" class="text-dark" style="display: none;">Invalid Aadhar number. It must be exactly 12 digits and numeric.</div>
-
-                            <!-- Aadhaar Document Upload Section -->
-                            <div class="form-row" id="aadhaar_card_number" style="display:none;">
-                                <div class="form-group col-md-12">
-                                    <label for="aadhaar_card_number_input">Aadhaar Number</label>
-                                    <input type="text" class="form-control @error('aadhaar_card_number') is-invalid @enderror" id="aadhaar_card_number_input" name="aadhaar_card_number" placeholder="Enter Aadhaar Card Number"
-                                        value="{{ isset($identity_data) ? $identity_data->aadhaar_card_number : old('aadhaar_card_number') }}" minlength="14" maxlength="14">
-                                        <div class="invalid-feedback">Please provide 12 digits aadhar Number.</div>
-                                </div>
-                            </div>
-
-                            <div class="form-row" id="aadhaar_section" style="display:none;">
-                                <div class="form-group col-md-12">
-                                    <label for="aadhaar_file">Upload Aadhaar Document (PDF/DOC/Images, Max: 2MB)</label>
-                                    <input type="file" class="form-control-file" id="aadhaar_file" name="aadhaar_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
-                                </div>
-                            </div>
-
-                            <div id="panError" class="text-dark" style="display: none;">Invalid PAN format. correct format: ABCDE1234F</div>
-
-                            <!-- PAN Card Number Section -->
-                            <div class="form-row" id="pan_card_number" style="display:none;">
-                                <div class="form-group col-md-12">
-                                    <label for="pan_card_number_input">PAN Number</label>
-                                    <input type="text" class="form-control @error('pan_card_number') is-invalid @enderror" id="pan_card_number_input" name="pan_card_number" placeholder="Enter PAN Card Number"
-                                        minlength="10" maxlength="10" value="{{ isset($identity_data) ? $identity_data->pan_card_number : old('pan_card_number') }}" pattern="[A-Z]{5}[0-9]{4}[A-Z]{1}">
-                                        <div class="invalid-feedback">Please provide pan Number this formate ABCDE1234F.</div>
-                                </div>
-                            </div>
-
-                            <!-- PAN Document Upload Section -->
-                            <div class="form-row" id="pan_section" style="display:none;">
-                                <div class="form-group col-md-12">
-                                    <label for="pan_file">Upload PAN Document (PDF/DOC/Images, Max: 2MB)</label>
-                                    <input type="file" class="form-control-file" id="pan_file" name="pan_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
-                                </div>
-                            </div>
-
+                              
+                            </div>                         
                             <div class="form-group text-center">
-                                <button type="submit" class="btn btn-dark mt-2 mx-4" id="submitContactBtn">Submit</button>
-                                <button type="button" class="btn btn-danger mt-2" data-dismiss="modal">Cancel</button>
+                                <button type="submit" class="btn btn-dark mt-2 mx-4" id="submitPaymentBtn">
+                                    {{ isset($identity_data['idef_id']) ? 'Update' : 'Submit' }}
+                                </button>
+                            <button type="button" class="btn btn-danger mt-2" data-dismiss="modal">Cancel</button>
                             </div>
                         </div>
                     </form>
@@ -1598,7 +1385,7 @@
 
 
 <!-- Modal -->
-
+ 
 
 
 <div class="modal fade bd-example-modal-xl show" id="editJobModal" tabindex="-1" role="dialog" aria-labelledby="editJobModalLabel" aria-hidden="true">
@@ -1615,8 +1402,8 @@
                     @csrf
                     <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0'}}">
                     <!-- Hidden field for employee personal details -->
-                    <input type="hidden" name="emp_personal_details_id" value="{{ $personal_data['emp_per_id'] ?? '' }}"required>
-
+                    <input type="hidden" name="employee_id" value="{{ $personal_data['emp_per_id'] ?? '' }}"required>
+                          
                         <div class="row">
                             <!-- Do you have experience? -->
                             <div class="form-group col-md-3">
@@ -1639,14 +1426,14 @@
                                     <span class="invalid-feedback">{{ $message }}</span>
                                 @enderror
                             </div>
-                            <div class="form-group col-md-3">
-                                    <label for="employee_id">Employee ID:</label>
-                                    <input type="text" class="form-control @error('employee_id') is-invalid @enderror" id="employee_id" name="employee_id" value="{{ old('employee_id', $job_data->employee_id ?? '') }}" placeholder="AAA999999" required>
-                                    @error('employee_id')
-                                        <span class="invalid-feedback">{{ $message }}</span>
-                                    @enderror
-                                </div>
 
+                            <div class="form-group col-md-3">
+                                <label for="employee_id">Employee ID:</label>
+                                <input type="text" class="form-control @error('employee_id') is-invalid @enderror" id="employee_id" name="employee_id" value="{{ old('employee_id', $job_data->employee_id ?? '') }}" placeholder="Employee ID" required>
+                                @error('employee_id')
+                                    <span class="invalid-feedback">{{ $message }}</span>
+                                @enderror
+                            </div>
 
                             <!-- Group Date -->
                             <div class="form-group col-md-3">
@@ -1654,7 +1441,7 @@
                                 <input type="date" class="form-control @error('group_date') is-invalid @enderror" id="group_date_of_joining" name="group_date_of_joining" value="{{ old('group_date_of_joining', $job_data->group_date_of_joining ?? '') }}">
                                 @error('group_date_of_joining')<span class="invalid-feedback">{{ $message }}</span>@enderror
                             </div>
-
+                            
                         <!-- Department -->
                         <div class="form-group col-md-3">
                             <label for="department">Department:</label>
@@ -1663,7 +1450,7 @@
                                 <span class="invalid-feedback">{{ $message }}</span>
                             @enderror
                         </div>
-
+                            
                             <!-- International Worker -->
                             <div class="form-group col-md-3">
                                 <label for="international_worker">International Worker:</label>
@@ -1700,7 +1487,7 @@
                                 @enderror
                             </div>
 
-
+                         
                         <!-- Reporting Manager Name -->
                         <div class="form-group col-md-3">
                             <label for="reporting_manager_name">Reporting Manager Name:</label>
@@ -1827,7 +1614,7 @@
                                 <!-- Working State Dropdown -->
                                     <div class="form-group col-md-3">
                                         <label for="working_state">Working State:</label>
-                                        <select class="form-control @error('working_state') is-invalid @enderror" id="working_state" name="working_state"  data-pre-selected="{{ $job_data->working_state ?? '' }}" >
+                                        <select class="form-control @error('working_state') is-invalid @enderror" id="working_state" name="working_state">
                                             <option value="">Select State</option>
                                             @foreach ($states as $state)
                                                 <option value="{{ $state->id }}" {{ old('working_state', $job_data->working_state ?? '') == $state->id ? 'selected' : '' }}>
@@ -1864,7 +1651,7 @@
 
 
                                 <!-- Statutory Location Code -->
-                                <!-- <div class="form-group col-md-3">
+                                <div class="form-group col-md-3">
                                     <label for="statutory_location_code">Statutory Location Code:</label>
                                     <input type="text" class="form-control @error('statutory_location_code') is-invalid @enderror" id="statutory_location_code" name="statutory_location_code" value="{{ old('statutory_location_code', $job_data->statutory_location_code ?? '') }}" placeholder="Statutory Location Code">
                                     @error('statutory_location_code')
@@ -1903,7 +1690,7 @@
                              <!-- Statutory State Dropdown -->
                                     <div class="form-group col-md-3">
                                         <label for="statutory_state">Statutory State:</label>
-                                        <select class="form-control @error('statutory_state') is-invalid @enderror" id="statutory_state" name="statutory_state" data-pre-selected="{{ $job_data->statutory_state ?? '' }}">
+                                        <select class="form-control @error('statutory_state') is-invalid @enderror" id="statutory_state" name="statutory_state">
                                             <option value="">Select State</option>
                                             @foreach ($states as $state)
                                                 <option value="{{ $state->id }}" {{ old('statutory_state', $job_data->statutory_state ?? '') == $state->id ? 'selected' : '' }}>
@@ -1930,87 +1717,81 @@
                                         <div class="form-group col-md-3">
                                             <label for="statutory_zone">Statutory Zone:</label>
                                             <select class="form-control @error('statutory_zone') is-invalid @enderror" id="statutory_zone"    data-pre-selected="{{ $job_data->statutory_zone ?? '' }}" name="statutory_zone" disabled>
-                                                <option value="">Select Zone</option>
+                                                <option value="">Select Zone</option> 
                                             </select>
                                             @error('statutory_zone')
                                                 <span class="invalid-feedback">{{ $message }}</span>
                                             @enderror
                                         </div>
 
+            
 
+                            <!-- Employment Type -->
+                            <div class="form-group col-md-3">
+                                <label for="employment_type">Employment Type:</label>
+                                <select class="form-control @error('employment_type') is-invalid @enderror" id="employment_type" name="employment_type">
+                                    <option value="">Select Employment Type</option>
+                                    <option value="full_time" {{ (old('employment_type', $job_data->employment_type ?? '') == 'full_time') ? 'selected' : '' }}>Full Time</option>
+                                    <option value="part_time" {{ (old('employment_type', $job_data->employment_type ?? '') == 'part_time') ? 'selected' : '' }}>Part Time</option>
+                                    <option value="contract" {{ (old('employment_type', $job_data->employment_type ?? '') == 'contract') ? 'selected' : '' }}>Contract</option>
+                                    <option value="internship" {{ (old('employment_type', $job_data->employment_type ?? '') == 'internship') ? 'selected' : '' }}>Internship</option>
+                                </select>
+                                @error('employment_type')
+                                    <span class="invalid-feedback">{{ $message }}</span>
+                                @enderror
+                            </div>
 
-                                        <!-- Employment Type -->
-                                        <div class="form-group col-md-3">
-                                            <label for="employment_type">Employment Type:</label>
-                                            <select class="form-control @error('employment_type') is-invalid @enderror" id="employment_type" name="employment_type">
-                                                <option value="">Select Employment Type</option>
-                                                <option value="full_time" {{ (old('employment_type', $job_data->employment_type ?? '') == 'full_time') ? 'selected' : '' }}>Full Time</option>
-                                                <option value="part_time" {{ (old('employment_type', $job_data->employment_type ?? '') == 'part_time') ? 'selected' : '' }}>Part Time</option>
-                                                <option value="contract" {{ (old('employment_type', $job_data->employment_type ?? '') == 'contract') ? 'selected' : '' }}>Contract</option>
-                                                <option value="internship" {{ (old('employment_type', $job_data->employment_type ?? '') == 'internship') ? 'selected' : '' }}>Internship</option>
-                                            </select>
-                                            @error('employment_type')
-                                                <span class="invalid-feedback">{{ $message }}</span>
-                                            @enderror
-                                        </div>
+                            <!-- Start Date and End Date (conditionally shown) -->
+                                <div class="form-group col-md-3" id="start_date_group" style="display: none;">
+                                    <label for="start_date">Start Date:</label>
+                                    <input type="date" class="form-control @error('start_date') is-invalid @enderror" id="start_date" name="start_date" value="{{ old('start_date', $job_data->start_date ?? '') }}">
+                                    @error('start_date')
+                                        <span class="invalid-feedback">{{ $message }}</span>
+                                    @enderror
+                                </div>
 
-                                        <!-- Start Date and End Date (conditionally shown) -->
-                                            <div class="form-group col-md-3" id="start_date_group" style="display: none;">
-                                                <label for="start_date">Start Date:</label>
-                                                <input type="date" class="form-control @error('start_date') is-invalid @enderror" id="start_date" name="start_date" value="{{ old('start_date', $job_data->start_date ?? '') }}">
-                                                @error('start_date')
-                                                    <span class="invalid-feedback">{{ $message }}</span>
-                                                @enderror
-                                            </div>
+                                <div class="form-group col-md-3" id="end_date_group" style="display: none;">
+                                    <label for="end_date">End Date:</label>
+                                    <input type="date" class="form-control @error('end_date') is-invalid @enderror" id="end_date" name="end_date" value="{{ old('end_date', $job_data->end_date ?? '') }}">
+                                    @error('end_date')
+                                        <span class="invalid-feedback">{{ $message }}</span>
+                                    @enderror
+                                </div>
 
-                                            <div class="form-group col-md-3" id="end_date_group" style="display: none;">
-                                                <label for="end_date">End Date:</label>
-                                                <input type="date" class="form-control @error('end_date') is-invalid @enderror" id="end_date" name="end_date" value="{{ old('end_date', $job_data->end_date ?? '') }}">
-                                                @error('end_date')
-                                                    <span class="invalid-feedback">{{ $message }}</span>
-                                                @enderror
-                                            </div>
+                                                            <!-- PF Membership Details -->
+                                <div class="form-group col-md-3">
+                                    <label for="pf_member">Are you a member of PF?</label>
+                                    <select class="form-control @error('pf_member') is-invalid @enderror" id="pf_member" name="pf_member">
+                                        <option value="">Select</option>
+                                        <option value="yes" {{ isset($job_data->pf_number) ? 'selected' : '' }}>Yes</option>
+                                        <option value="no" {{ old('pf_member', $job_data->pf_member ?? '') == 'no' ? 'selected' : '' }}>No</option>
+                                    </select>
+                                    @error('pf_member')
+                                        <span class="invalid-feedback">{{ $message }}</span>
+                                    @enderror
+                                </div>
 
-                                                                                                    <!-- PF Membership Details -->
-                                                <div class="form-group col-md-3">
-                                                    <label for="pf_member">Are you a member of PF?</label>
-                                                    <select class="form-control @error('pf_member') is-invalid @enderror" id="pf_member" name="pf_member">
-                                                        <option value="">Select</option>
-                                                        <option value="yes" {{ isset($job_data->pf_number) ? 'selected' : '' }}>Yes</option>
-                                                        <option value="no" {{ old('pf_member', $job_data->pf_member ?? '') == 'no' ? 'selected' : '' }}>No</option>
-                                                    </select>
-                                                    @error('pf_member')
-                                                        <span class="invalid-feedback">{{ $message }}</span>
-                                                    @enderror
-                                                </div>
+                                <!-- PF Details (Visible when PF Member is "Yes") -->
+                                <div class="form-group col-md-3" id="pf_details" style="{{ old('pf_member', $job_data->pf_member ?? '') == 'yes' ? '' : 'display:none;' }}">
+                                    <label for="pf_type">PF Type:</label>
+                                    <select class="form-control @error('pf_type') is-invalid @enderror" id="pf_type" name="pf_type">
+                                        <option value="">Select</option>
+                                        <option value="PFR" {{ old('pf_type', $job_data->pf_type ?? '') == 'PFR' ? 'selected' : '' }}>PFR</option>
+                                        <option value="PFUN" {{ old('pf_type', $job_data->pf_type ?? '') == 'PFUN' ? 'selected' : '' }}>PFUN</option>
+                                        <option value="PFBR" {{ old('pf_type', $job_data->pf_type ?? '') == 'PFBR' ? 'selected' : '' }}>PFBR</option>
+                                    </select>
+                                    @error('pf_type')
+                                        <span class="invalid-feedback">{{ $message }}</span>
+                                    @enderror
+                                </div>
 
-                                                <!-- PF Details (Visible when PF Member is "Yes") -->
-                                                <div class="form-group col-md-3" id="pf_details" style="{{ old('pf_member', $job_data->pf_member ?? '') == 'yes' ? '' : 'display:none;' }}">
-                                                    <label for="pf_type">PF Type:</label>
-                                                    <select class="form-control @error('pf_type') is-invalid @enderror" id="pf_type" name="pf_type">
-                                                        <option value="">Select</option>
-                                                        <option value="PFR" {{ old('pf_type', $job_data->pf_type ?? '') == 'PFR' ? 'selected' : '' }}>PFR</option>
-                                                        <option value="PFUN" {{ old('pf_type', $job_data->pf_type ?? '') == 'PFUN' ? 'selected' : '' }}>PFUN</option>
-                                                        <option value="PFBR" {{ old('pf_type', $job_data->pf_type ?? '') == 'PFBR' ? 'selected' : '' }}>PFBR</option>
-                                                    </select>
-                                                    @error('pf_type')
-                                                        <span class="invalid-feedback">{{ $message }}</span>
-                                                    @enderror
-                                                </div>
-
-                                                <div class="form-group col-md-3" id="pf_details_uan" style="{{ old('pf_member', $job_data->pf_member ?? '') == 'yes' ? '' : 'display:none;' }}">
-                                                <label for="uan_number">UAN Number:</label>
-                                                <input type="text" class="form-control @error('uan_number') is-invalid @enderror" id="uan_number" name="uan_number"
-                                                    value="{{ old('uan_number', $job_data->uan_number ?? '') }}" placeholder="XXXXXXXXXXXX"
-                                                    maxlength="12" minlength="12"
-                                                    pattern="[0-9]{12}"
-                                                    title="The UAN number must be exactly 12 digits."
-                                                    oninput="this.value = this.value.replace(/[^0-9]/g, '').toUpperCase();" required>
-                                                @error('uan_number')
-                                                    <span class="invalid-feedback">{{ $message }}</span>
-                                                @enderror
-                                            </div>
-
+                                    <div class="form-group col-md-3" id="pf_details_uan" style="{{ old('pf_member', $job_data->pf_member ?? '') == 'yes' ? '' : 'display:none;' }}">
+                                        <label for="uan_number">UAN Number:</label>
+                                        <input type="text" class="form-control @error('uan_number') is-invalid @enderror" id="uan_number" name="uan_number" value="{{ old('uan_number', $job_data->uan_number ?? '') }}" placeholder="UAN Number">
+                                        @error('uan_number')
+                                            <span class="invalid-feedback">{{ $message }}</span>
+                                        @enderror
+                                    </div>
 
                                             <div class="form-group col-md-3" id="pf_details_pf_number" style="{{ old('pf_member', $job_data->pf_member ?? '') == 'yes' ? '' : 'display:none;' }}">
                                                 <label for="pf_number">PF Number:</label>
@@ -2021,31 +1802,32 @@
                                                 @enderror
                                             </div>
 
-                                                <!-- UAN Linked (displayed only if Pension Fund member is "Yes") -->
-                                                <div class="form-group col-md-3" id="uan_linked_field">
-                                                    <label for="uan_linked">UAN Linked:</label>
-                                                    <select class="form-control @error('uan_linked') is-invalid @enderror" id="uan_linked" name="uan_linked">
-                                                        <option value="">Select</option>
-                                                        <option value="1" {{ old('uan_linked', $job_data->uan_linked ?? '') == '1' ? 'selected' : '' }}>Yes</option>
-                                                        <option value="0" {{ old('uan_linked', $job_data->uan_linked ?? '') == '0' ? 'selected' : '' }}>No</option>
-                                                    </select>
-                                                    @error('uan_linked')
-                                                        <span class="invalid-feedback">{{ $message }}</span>
-                                                    @enderror
-                                                </div>
+                                        <!-- UAN Linked (displayed only if Pension Fund member is "Yes") -->
+                                        <div class="form-group col-md-3" id="uan_linked_field" >
+                                            <label for="uan_linked">UAN Linked:</label>
+                                            <select class="form-control @error('uan_linked') is-invalid @enderror" id="uan_linked" name="uan_linked">
+                                                <option value="">Select</option>
+                                                <option value="yes" {{ old('uan_linked', $job_data->uan_linked ?? '') == 'yes' ? 'selected' : '' }}>Yes</option>
+                                                <option value="no" {{ old('uan_linked', $job_data->uan_linked ?? '') == 'no' ? 'selected' : '' }}>No</option>
+                                            </select>
+                                            @error('uan_linked')
+                                                <span class="invalid-feedback">{{ $message }}</span>
+                                            @enderror
+                                        </div>
 
-                                                <!-- ESIC Membership Details -->
-                                                <div class="form-group col-md-3">
-                                                    <label for="select_esic_member">Are you a member of ESIC?</label>
-                                                    <select class="form-control @error('select_esic_member') is-invalid @enderror" id="select_esic_member" name="select_esic_member">
-                                                        <option value="">Select</option>
-                                                        <option value="yes" {{ isset($job_data->esic_number) ? 'selected' : '' }}>Yes</option>
-                                                        <option value="no" {{ old('select_esic_member', $job_data->select_esic_member ?? '') == 'no' ? 'selected' : '' }}>No</option>
-                                                    </select>
-                                                    @error('select_esic_member')
-                                                        <span class="invalid-feedback">{{ $message }}</span>
-                                                    @enderror
-                                                </div>
+
+                                    <!-- ESIC Membership Details -->
+                                        <div class="form-group col-md-3">
+                                            <label for="select_esic_member">Are you a member of ESIC?</label>
+                                            <select class="form-control @error('select_esic_member') is-invalid @enderror" id="select_esic_member" name="select_esic_member">
+                                                <option value="">Select</option>
+                                                <option value="yes" {{ isset($job_data->esic_number) ? 'selected' : '' }}>Yes</option>
+                                                <option value="no" {{ old('select_esic_member', $job_data->select_esic_member ?? '') == 'no' ? 'selected' : '' }}>No</option>
+                                            </select>
+                                            @error('select_esic_member')
+                                                <span class="invalid-feedback">{{ $message }}</span>
+                                            @enderror
+                                        </div>
 
                                                 <!-- <div class="form-group col-md-3" id="esic_details" style="{{ old('select_esic_member', $job_data->select_esic_member ?? '') == 'yes' ? '' : 'display:none;' }}">
                                                     <label for="esic_number">ESIC Number:</label>
@@ -2067,96 +1849,87 @@
                                                     @enderror
                                                 </div>
 
-                                                <script>
-                                                    function convertFirstTwoToUpper(value) {
-                                                        // Convert the first two characters to uppercase, if they are lowercase
-                                                        return value.substring(0, 2).toUpperCase() + value.substring(2).replace(/[^A-Z0-9]/g, '').toUpperCase();
-                                                    }
-                                                </script>
 
-
-
-
-                                                        <div class="form-group col-md-3">
-                                                            <label for="employee_status">Employee Status:</label>
-                                                            <select class="form-control @error('employee_status') is-invalid @enderror" id="employee_status" name="employee_status">
-                                                                <option value="">Select Employment Status</option>
-                                                                <option value="1" {{ (old('employee_status', $job_data->employee_status ?? '') == '1') ? 'selected' : '' }}>Active</option>
-                                                                <option value="0" {{ (old('employee_status', $job_data->employee_status ?? '') == '0') ? 'selected' : '' }}>Inactive</option>
-                                                            </select>
-                                                            @error('employee_status')
-                                                                <span class="invalid-feedback">{{ $message }}</span>
-                                                            @enderror
-                                                        </div>
-                                                            <!-- Resignation Date -->
-                                                            <div class="form-group col-md-3" id="resignation_date_field" style="display: none;">
-                                                                <label for="date_of_resignation">Date of Resignation:</label>
-                                                                <input type="date" class="form-control @error('date_of_resignation') is-invalid @enderror" id="date_of_resignation" name="date_of_resignation" value="{{ old('date_of_resignation', $job_data->date_of_resignation ?? '') }}">
-                                                                @error('date_of_resignation')
-                                                                    <span class="invalid-feedback">{{ $message }}</span>
-                                                                @enderror
-                                                            </div>
-
-                                                            <!-- Last Working Day -->
-                                                            <div class="form-group col-md-3" id="last_working_day_field" style="display: none;">
-                                                                <label for="date_of_last_working_day">Date of Last Working Day:</label>
-                                                                <input type="date" class="form-control @error('date_of_last_working_day') is-invalid @enderror" id="date_of_last_working_day" name="date_of_last_working_day" value="{{ old('date_of_last_working_day', $job_data->date_of_last_working_day ?? '') }}">
-                                                                @error('last_working_day')
-                                                                    <span class="invalid-feedback">{{ $message }}</span>
-                                                                @enderror
-                                                            </div>
-
-
-                                                            <!-- Reason for Last Working Day -->
-                                                    <div class="form-group col-md-3" id="reason_for_resignation_field" style="display: none;">
-                                                        <label for="reason_for_resignation">Reason for Last Working Day:</label>
-                                                        <select class="form-control @error('reason_for_resignation') is-invalid @enderror" id="reason_for_resignation" name="reason_for_resignation">
-                                                            <option value="">Select Reason</option>
-                                                            <option value="Resignation" {{ old('reason_for_resignation', $job_data->reason_for_resignation ?? '') == 'Resignation' ? 'selected' : '' }}>Resignation</option>
-                                                            <option value="Absconding" {{ old('reason_for_resignation', $job_data->reason_for_resignation ?? '') == 'Absconding' ? 'selected' : '' }}>Absconding</option>
-                                                            <option value="Immediate Termination" {{ old('reason_for_resignation', $job_data->reason_for_resignation ?? '') == 'Immediate Termination' ? 'selected' : '' }}>Termination</option>
-                                                            <option value="Personal" {{ old('reason_for_resignation', $job_data->reason_for_resignation ?? '') == 'Personal' ? 'selected' : '' }}>Personal</option>
-                                                            <option value="Death" {{ old('reason_for_resignation', $job_data->reason_for_resignation ?? '') == 'Death' ? 'selected' : '' }}>Death</option>
-                                                        </select>
-                                                        @error('reason_for_resignation')
-                                                            <span class="invalid-feedback">{{ $message }}</span>
-                                                        @enderror
-                                                    </div>
-
-
-
-                                                                                            <!-- Member of Pension Fund -->
-                                                    <div class="form-group col-md-3">
-                                                        <label for="pension_fund">Are you a member of Pension Fund?</label>
-                                                        <select class="form-control @error('pension_fund') is-invalid @enderror" id="pension_fund" name="pension_fund">
-                                                            <option value="">Select</option>
-                                                            <option value="yes" {{ old('pension_fund', $job_data->pension_fund ?? '') == 'yes' ? 'selected' : '' }}>Yes</option>
-                                                            <option value="no" {{ old('pension_fund', $job_data->pension_fund ?? '') == 'no' ? 'selected' : '' }}>No</option>
-                                                        </select>
-                                                        @error('pension_fund')
-                                                            <span class="invalid-feedback">{{ $message }}</span>
-                                                        @enderror
-                                                    </div>
-
-
-
-                                                    </div>
-
-
-                                                    <!-- New Row: Education Details Title and Education Qualification -->
-
-
-
-                                                    <!-- Submit Button -->
-                                                    <div class="modal-footer">
-                                                        <button type="submit" class="btn btn-primary">{{ isset($job_data['job_id']) ? 'Update Job' : 'Add Job' }}</button>
-                                                        <button type="button" class="btn btn-danger" data-dismiss="modal">Cancel</button>
-                                                    </div>
-                                                </form>
+                                            <div class="form-group col-md-3">
+                                                <label for="employee_status">Employee Status:</label>
+                                                <select class="form-control @error('employee_status') is-invalid @enderror" id="employee_status" name="employee_status">
+                                                    <option value="">Select Employment Status</option>
+                                                    <option value="1" {{ (old('employee_status', $job_data->employee_status ?? '') == '1') ? 'selected' : '' }}>Active</option>
+                                                    <option value="0" {{ (old('employee_status', $job_data->employee_status ?? '') == '0') ? 'selected' : '' }}>Inactive</option>
+                                                </select>
+                                                @error('employee_status')
+                                                    <span class="invalid-feedback">{{ $message }}</span>
+                                                @enderror
                                             </div>
+                                                <!-- Resignation Date -->
+                                                <div class="form-group col-md-3" id="resignation_date_field" style="display: none;">
+                                                    <label for="date_of_resignation">Date of Resignation:</label>
+                                                    <input type="date" class="form-control @error('date_of_resignation') is-invalid @enderror" id="date_of_resignation" name="date_of_resignation" value="{{ old('date_of_resignation', $job_data->date_of_resignation ?? '') }}">
+                                                    @error('date_of_resignation')
+                                                        <span class="invalid-feedback">{{ $message }}</span>
+                                                    @enderror
+                                                </div>
+
+                                                <!-- Last Working Day -->
+                                                <div class="form-group col-md-3" id="last_working_day_field" style="display: none;">
+                                                    <label for="date_of_last_working_day">Date of Last Working Day:</label>
+                                                    <input type="date" class="form-control @error('date_of_last_working_day') is-invalid @enderror" id="date_of_last_working_day" name="date_of_last_working_day" value="{{ old('date_of_last_working_day', $job_data->date_of_last_working_day ?? '') }}">
+                                                    @error('last_working_day')
+                                                        <span class="invalid-feedback">{{ $message }}</span>
+                                                    @enderror
+                                                </div>
+
+
+                                                <!-- Reason for Last Working Day -->
+                                        <div class="form-group col-md-3" id="reason_for_last_working_day_field" style="display: none;">
+                                            <label for="reason_for_last_working_day">Reason for Last Working Day:</label>
+                                            <select class="form-control @error('reason_for_last_working_day') is-invalid @enderror" id="reason_for_last_working_day" name="reason_for_last_working_day">
+                                                <option value="">Select Reason</option>
+                                                <option value="resignation" {{ old('reason_for_last_working_day', $job_data->reason_for_last_working_day ?? '') == 'resignation' ? 'selected' : '' }}>Resignation</option>
+                                                <option value="absconding" {{ old('reason_for_last_working_day', $job_data->reason_for_last_working_day ?? '') == 'absconding' ? 'selected' : '' }}>Absconding</option>
+                                                <option value="termination" {{ old('reason_for_last_working_day', $job_data->reason_for_last_working_day ?? '') == 'termination' ? 'selected' : '' }}>Termination</option>
+                                                <option value="personal" {{ old('reason_for_last_working_day', $job_data->reason_for_last_working_day ?? '') == 'personal' ? 'selected' : '' }}>Personal</option>
+                                                <option value="death" {{ old('reason_for_last_working_day', $job_data->reason_for_last_working_day ?? '') == 'death' ? 'selected' : '' }}>Death</option>
+                                            </select>
+                                            @error('reason_for_last_working_day')
+                                                <span class="invalid-feedback">{{ $message }}</span>
+                                            @enderror
                                         </div>
-                                    </div>
-                                </div>
+
+
+
+                                                                                <!-- Member of Pension Fund -->
+                                        <div class="form-group col-md-3">
+                                            <label for="pension_fund">Are you a member of Pension Fund?</label>
+                                            <select class="form-control @error('pension_fund') is-invalid @enderror" id="pension_fund" name="pension_fund">
+                                                <option value="">Select</option>
+                                                <option value="yes" {{ old('pension_fund', $job_data->pension_fund ?? '') == 'yes' ? 'selected' : '' }}>Yes</option>
+                                                <option value="no" {{ old('pension_fund', $job_data->pension_fund ?? '') == 'no' ? 'selected' : '' }}>No</option>
+                                            </select>
+                                            @error('pension_fund')
+                                                <span class="invalid-feedback">{{ $message }}</span>
+                                            @enderror
+                                        </div>
+
+
+
+                    </div>
+
+
+                    <!-- New Row: Education Details Title and Education Qualification -->
+                           
+
+
+                    <!-- Submit Button -->
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-primary">{{ isset($job_data['job_id']) ? 'Update Job' : 'Add Job' }}</button>
+                        <button type="button" class="btn btn-danger" data-dismiss="modal">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
 
 
 
@@ -2192,8 +1965,8 @@ handleFormSubmit(addressForm);
 const paymentForm = document.getElementById('paymentForm');
 handleFormSubmit(paymentForm);
 
-const allIdentityForm = document.getElementById('allIdentityForm');
-handleFormSubmit(allIdentityForm);
+// const allIdentityForm = document.getElementById('allIdentityForm');
+// handleFormSubmit(allIdentityForm);
 
 const identityForm = document.getElementById('identityForm');
 handleFormSubmit(identityForm);
@@ -2289,25 +2062,25 @@ function toggleDocumentUpload() {
 
 
     // Show the selected section and set required fields
-    if (identityType === 'aadhaar') {
-        document.getElementById('aadhaar_section').style.display = 'block';
-        document.getElementById('aadhaar_card_number').style.display = 'block';
-        aadhaarInput.required = true;
-        aadhaarFile.required = true;
-    } else if (identityType === 'pan') {
-        document.getElementById('pan_section').style.display = 'block';
-        document.getElementById('pan_card_number').style.display = 'block';
-        panInput.required = true;
-        panFile.required = true;
-    }
+    // if (identityType === 'aadhaar') {
+    //     document.getElementById('aadhaar_section').style.display = 'block';
+    //     document.getElementById('aadhaar_card_number').style.display = 'block';
+    //     aadhaarInput.required = true;
+    //     aadhaarFile.required = true;
+    // } else if (identityType === 'pan') {
+    //     document.getElementById('pan_section').style.display = 'block';
+    //     document.getElementById('pan_card_number').style.display = 'block';
+    //     panInput.required = true;
+    //     panFile.required = true;
+    // }
 }
 document.addEventListener('DOMContentLoaded', function() {
     toggleALLDocumentUpload(); // Call on page load
 });
 
-function hideIdentityTypeDropdown() {
-    document.getElementById('identity_type').style.display = 'none';
-}
+// function hideIdentityTypeDropdown() {
+//     document.getElementById('identity_type').style.display = 'none';
+// }
 
 
 
@@ -2318,31 +2091,31 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 
-// Function to handle form submission
-function handleFormSubmission(e) {
-    const aadhaarFile = document.getElementById('aadhaar_file');
-    const panFile = document.getElementById('pan_file');
-    const identityType = document.getElementById('identity_type').value; // Get the currently selected identity type
+// // Function to handle form submission
+// function handleFormSubmission(e) {
+//     const aadhaarFile = document.getElementById('aadhaar_edit_file');
+//     const panFile = document.getElementById('pan_edit_file');
+//     const identityType = document.getElementById('identity_type').value; // Get the currently selected identity type
 
-    const aadhaarFileCount = aadhaarFile.files.length; // Aadhaar file check
-    const panFileCount = panFile.files.length; // PAN file check
+//     const aadhaarFileCount = aadhaarFile.files.length; // Aadhaar file check
+//     const panFileCount = panFile.files.length; // PAN file check
 
 
-    // Check for Aadhaar file when Aadhaar is selected
-    if (identityType === 'aadhaar' && aadhaarFileCount === 0) {
-        e.preventDefault(); // Stop form submission
-        alert('Please upload the Aadhaar card document before submitting the form.');
-        return;
-    }
+//     // Check for Aadhaar file when Aadhaar is selected
+//     if (identityType === 'aadhaar' && aadhaarFileCount === 0) {
+//         e.preventDefault(); // Stop form submission
+//         alert('Please upload the Aadhaar card document before submitting the form.');
+//         return;
+//     }
 
-    // Check for PAN file when PAN is selected
-    if (identityType === 'pan' && panFileCount === 0) {
-        e.preventDefault(); // Stop form submission
-        alert('Please upload the PAN card document before submitting the form.');
-        return;
-    }
+//     // Check for PAN file when PAN is selected
+//     if (identityType === 'pan' && panFileCount === 0) {
+//         e.preventDefault(); // Stop form submission
+//         alert('Please upload the PAN card document before submitting the form.');
+//         return;
+//     }
 
-}
+// }
 
 // Attach the submit event to the form and log to confirm
 document.getElementById('identityForm').addEventListener('submit', function(e) {
@@ -2407,21 +2180,21 @@ document.getElementById('identityForm').addEventListener('submit', function(e) {
 }
     $(document).ready(function() {
     // Mask for Aadhaar number (12 digits)
-        $('#aadhaar_card_number_input').mask('9999 9999 9999', {
+        $('#aadhaar_card_number').mask('9999 9999 9999', {
             placeholder: "XXXX XXXX XXXX"
         });
         $('#aadhaar_edit_number_input').mask('9999 9999 9999', {
             placeholder: "XXXX XXXX XXXX"
         });
 
-    $('#pan_card_number_input').mask('AAAAA9999A', {
+    $('#pan_card_number').mask('AAAAA9999A', {
         translation: {
             'A': { pattern: /[A-Za-z]/ }, // Only uppercase letters
             '9': { pattern: /[0-9]/ }  // Only digits
         },
     placeholder: "AAAAA9999A"
     });
-    $('#pan_card_number_input').on('input', function() {
+    $('#pan_card_number').on('input', function() {
     this.value = this.value.toUpperCase();
     });
     $('#pf_number').mask('AA9999999A', {
@@ -2451,18 +2224,6 @@ document.getElementById('identityForm').addEventListener('submit', function(e) {
     $('#pan_edit_card_number_input').on('input', function() {
     this.value = this.value.toUpperCase();
     });
-
-    $('#employee_id').mask('AAAA999999', {
-    translation: {
-        'A': { pattern: /[A-Za-z]/ }, // Only letters for alphanumeric part
-        '9': { pattern: /[0-9]/ }      // Only digits for numeric part
-    },
-    placeholder: "AAAA999999"
-});
-
-$('#employee_id').on('input', function() {
-    this.value = this.value.toUpperCase(); // Converts letters to uppercase
-});
 
 
      // Mask for Bank Account Number (assuming 10-18 digits)
@@ -2495,12 +2256,6 @@ $('#employee_id').on('input', function() {
         placeholder: "example@domain.com"
     });
     });
-
-    function convertFirstTwoToUpper(value) {
-        // Convert the first two characters to uppercase, if they are lowercase
-        return value.substring(0, 2).toUpperCase() + value.substring(2).replace(/[^A-Z0-9]/g, '').toUpperCase();
-    }
-                                               
 </script>
 
 
@@ -2597,7 +2352,7 @@ function toggleHandicappedFileGroup() {
         const experienceSelect = document.getElementById('experience');
         const yearsOfExperienceContainer = document.getElementById('years_of_experience_container');
         const yearsOfExperienceField = document.getElementById('years_of_experience'); // Assume this is the ID of the input field
-
+        
         // Show/Hide the "Years of Experience" field based on the selected option
         experienceSelect.addEventListener('change', function() {
             if (experienceSelect.value === 'yes') {
@@ -2647,6 +2402,7 @@ function toggleHandicappedFileGroup() {
 });
 
     // JavaScript to Toggle Fields Based on Selection
+    document.addEventListener('DOMContentLoaded', function() {
         // Toggle PF details
         const pfMember = document.getElementById('pf_member');
         const pfDetails = document.getElementById('pf_details');
@@ -2669,25 +2425,7 @@ function toggleHandicappedFileGroup() {
                 pfUanField.removeAttribute('required');
                 pfNumberField.removeAttribute('required');
             }
-
-            if (pfMember.value === 'yes') {
-                pfDetails.style.display = '';
-                pfUanField.style.display = '';
-                pfNumberField.style.display = '';
-
-
-                pfUanField.setAttribute('required', 'required');
-                pfNumberField.setAttribute('required', 'required');
-            } else {
-                pfDetails.style.display = 'none';
-                pfUanField.style.display = 'none';
-                pfNumberField.style.display = 'none';
-                pfUanField.removeAttribute('required');
-                pfNumberField.removeAttribute('required');
-            }
-
-
-
+        });
 
           // Toggle ESIC details visibility and required attribute
     const esicMember = document.getElementById('select_esic_member');
@@ -2713,32 +2451,38 @@ function toggleHandicappedFileGroup() {
         esicDetails.style.display = 'none'; // Hide the ESIC number field
         esicNumberField.removeAttribute('required'); // Ensure it's not required
     }
-
     });
-
-    document.addEventListener('DOMContentLoaded', function() {
+  document.addEventListener('DOMContentLoaded', function() {
     const employeeStatus = document.getElementById('employee_status');
-    const resignationDateField = document.getElementById('resignation_date_field');
+    const resignationDateField = document.getElementById('reason_for_last_working_day_field');
     const lastWorkingDayField = document.getElementById('last_working_day_field');
-    const reasonForResignationField = document.getElementById('reason_for_resignation_field');
+    const resignationDateInput = document.getElementById('resignation_date');
+    const lastWorkingDayInput = document.getElementById('last_working_day');
 
+    // Function to show the fields and set required attributes
+    function showResignationFields() {
+        resignationDateField.style.display = 'block';
+        lastWorkingDayField.style.display = 'block';
+
+        resignationDateInput.setAttribute('required', 'required');
+        lastWorkingDayInput.setAttribute('required', 'required');
+    }
+
+    // Function to hide the fields and remove required attributes
+    function hideResignationFields() {
+        resignationDateField.style.display = 'none';
+        lastWorkingDayField.style.display = 'none';
+
+        resignationDateInput.removeAttribute('required');
+        lastWorkingDayInput.removeAttribute('required');
+    }
+
+    // Function to toggle fields based on employee status
     function toggleResignationFields() {
-        if (employeeStatus.value === '0') { // Show fields when status is 'Inactive'
-            resignationDateField.style.display = 'block';
-            lastWorkingDayField.style.display = 'block';
-            reasonForResignationField.style.display = 'block';
-
-            resignationDateField.querySelector('input').setAttribute('required', 'required');
-            lastWorkingDayField.querySelector('input').setAttribute('required', 'required');
-            reasonForResignationField.querySelector('select').setAttribute('required', 'required');
-        } else { // Hide fields when status is 'Active' or unset
-            resignationDateField.style.display = 'none';
-            lastWorkingDayField.style.display = 'none';
-            reasonForResignationField.style.display = 'none';
-
-            resignationDateField.querySelector('input').removeAttribute('required');
-            lastWorkingDayField.querySelector('input').removeAttribute('required');
-            reasonForResignationField.querySelector('select').removeAttribute('required');
+        if (employeeStatus.value === '0') { // If "Inactive" is selected
+            showResignationFields();
+        } else {
+            hideResignationFields();
         }
     }
 
@@ -2749,44 +2493,62 @@ function toggleHandicappedFileGroup() {
     employeeStatus.addEventListener('change', toggleResignationFields);
 });
 
+document.addEventListener('DOMContentLoaded', function () {
+    let alertShown = false; // Prevents duplicate alerts
 
-</script>
+    const aadhaarNumberField = document.getElementById('aadhaar_card_number');
+    const aadhaarFile = document.getElementById('aadhaar_edit_file');
+    const panNumberField = document.getElementById('pan_card_number');
+    const panFile = document.getElementById('pan_edit_file');
 
+    // Store the initial Aadhaar and PAN numbers (for comparison)
+    const originalAadhaarNumber = aadhaarNumberField.value;
+    const originalPanNumber = panNumberField.value;
 
+    // Function to handle form submission
+    function handleFormSubmission(e) {
+        const currentAadhaarNumber = aadhaarNumberField.value;
+        const aadhaarFileCount = aadhaarFile.files.length;
+        const currentPanNumber = panNumberField.value;
+        const panFileCount = panFile.files.length;
 
+        // Flag to track if the form is valid or not
+        let isValid = true;
 
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        // Function to handle PF member selection
-        const pfMemberSelect = document.getElementById('pf_member');
-        const pfDetails = document.getElementById('pf_details');
-        const pfDetailsUan = document.getElementById('pf_details_uan');
-        const pfDetailsPfNumber = document.getElementById('pf_details_pf_number');
-
-        // Function to handle ESIC member selection
-        const esicSelect = document.getElementById('select_esic_member');
-        const esicDetails = document.getElementById('esic_details');
-
-        // Function to toggle the display of PF fields based on selection
-        function togglePfDetails() {
-            const isPfMember = pfMemberSelect.value === 'yes';
-            pfDetails.style.display = isPfMember ? '' : 'none';
-            pfDetailsUan.style.display = isPfMember ? '' : 'none';
-            pfDetailsPfNumber.style.display = isPfMember ? '' : 'none';
+        // Check if Aadhaar number was changed and no Aadhaar document uploaded
+        if (currentAadhaarNumber !== originalAadhaarNumber && aadhaarFileCount === 0) {
+            e.preventDefault(); // Prevent form submission
+            if (!alertShown) {
+                alert('Please upload the Aadhaar card document before submitting.');
+                alertShown = true; // Prevent duplicate alerts
+            }
+            isValid = false; // Mark the form as invalid
         }
 
-        // Function to toggle the display of ESIC fields based on selection
-        function toggleEsicDetails() {
-            const isEsicMember = esicSelect.value === 'yes';
-            esicDetails.style.display = isEsicMember ? '' : 'none';
+        // Check if PAN number was changed and no PAN document uploaded
+        if (currentPanNumber !== originalPanNumber && panFileCount === 0) {
+            e.preventDefault(); // Prevent form submission
+            if (!alertShown) {
+                alert('Please upload the PAN card document before submitting.');
+                alertShown = true; // Prevent duplicate alerts
+            }
+            isValid = false; // Mark the form as invalid
         }
 
-        // Initial toggle based on current values
-        togglePfDetails();
-        toggleEsicDetails();
+        // If any validation fails, prevent form submission
+        if (!isValid) {
+            e.preventDefault();
+        }
+    }
 
-        // Add event listeners for dynamic updating
-        pfMemberSelect.addEventListener('change', togglePfDetails);
-        esicSelect.addEventListener('change', toggleEsicDetails);
-    });
+    // Attach the form submission handler
+    document.getElementById('identityForm').addEventListener('submit', handleFormSubmission);
+});
+
+
+
+
+
+
+
 </script>
