@@ -209,7 +209,7 @@
 
                                         
                                             @if(isset($edit) && isset($companyData) && $companyData->gst_number)
-                                            </div >
+                                           </div >
                                             <div class="row">
                                             @endif
 

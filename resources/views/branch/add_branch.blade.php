@@ -34,20 +34,24 @@
                                 <div class="row">
                                     <!-- Company List -->
                                     <div class="form-group col-md-4">
-                                        <label for="company_id">Group of Companies:</label>
-                                        <select class="form-control @error('company_id') is-invalid @enderror" id="company_id" name="company_id" required>
-                                            <option value="">Select Group of Companies</option>
-                                            @foreach ($companies as $company)
-                                                <option value="{{ $company->company_id }}"
-                                                    {{ old('company_id', $branchData->company_id ?? '') == $company->company_id ? 'selected' : '' }}>
-                                                    {{ $company->company_name }}
-                                                </option>
-                                            @endforeach
-                                        </select>
-                                        @error('company_id')
-                                            <span class="invalid-feedback">{{ $message }}</span>
-                                        @enderror
-                                    </div>
+                                    <label class="required" for="company_id">Group Name:</label>
+                                    <select class="form-control @error('company_id') is-invalid @enderror" name="company_id" id="company_id">
+                                        <option value="">Select company</option>
+                                        @foreach ($companies as $company)
+                                            <option value="{{ $company->company_id }}"
+                                            {{ isset($edit) ? (isset($branchData) && $branchData->company_id == $company->company_id ? 'selected' : (old('company_id') == $company->company_id ? 'selected' : '')) : (request('company_id') == $company->company_id ? 'selected' : (old('company_id') == $company->company_id ? 'selected' : '')) }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                    @error('company_id')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+
+
+
+
+                                    
 
 
                                 <!-- Entity Name -->
