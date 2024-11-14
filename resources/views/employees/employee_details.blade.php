@@ -2424,7 +2424,7 @@ function toggleHandicappedFileGroup() {
                 pfNumberField.style.display = 'none';
                 pfUanField.removeAttribute('required');
                 pfNumberField.removeAttribute('required');
-            }
+            }   
         });
 
           // Toggle ESIC details visibility and required attribute
