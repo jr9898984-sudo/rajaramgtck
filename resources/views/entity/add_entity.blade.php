@@ -132,16 +132,16 @@
                                         </div><!-- TAN Registration -->
                                         <div class="form-group col-md-4">
                                             <label for="tan_registered">TAN Registered:</label>
-                                            <select class="form-control" id="tan_registered" name="tan_registered" onchange="toggleTanFields()">
-                                                <option value="" disabled {{ !isset($companyData) && old('tan_registered') === null ? 'selected' : '' }}>Select an option</option>
-                                                <option value="Yes" {{ old('tan_registered', isset($companyData ) && $companyData->tan ? 'selected' : '') }}>Yes</option>
-                                                <option value="No" {{ old('tan_registered', isset($companyData) &&  $companyData->tan == null) ? 'selected' : '' }}>No</option>
+                                            <select class="form-control" id="tan_registered"  name="tan_registered" onchange="toggleTanDocumentField()">
+                                                <option value="{{old('tan_registered')}}" disabled {{ !isset($companyData) && old('tan_registered') === null ? 'selected' : '' }}>Select an option</option>
+                                                <option value="Yes" {{ isset($companyData ) && $companyData->tan ? 'selected' : '' }}>Yes</option>
+                                                <option value="No" {{ old('tan_registered') == 'No' ? 'selected' : '' }}>No</option>
                                             </select>
                                         </div>
 
 
                                         <!-- TAN Field -->
-                                        <div class="form-group col-md-4" id="tan_field" style="display: {{ isset($companyData) && $companyData->tan_registered == 'Yes' ? 'block' : 'none' }}">
+                                        <div class="form-group col-md-4" id="tan_field" style="display: {{ isset($companyData) && $companyData->tan_registered == 'Yes' ? 'block' : (old('tan_registered') == 'Yes' ? 'block' : 'none') }};">
                                             <label for="tan">TAN:</label>
                                             <input type="text" class="form-control @error('tan') is-invalid @enderror" id="tan" name="tan" placeholder="ABCD12345E"
                                                 value="{{ isset($companyData) ? $companyData->tan : old('tan') }}">
@@ -152,7 +152,7 @@
 
                                         <div class="form-group col-md-4">
                                             <label for="lin_registered">LIN Registered:</label>
-                                            <select class="form-control" id="lin_registered" name="lin_registered" onchange="toggleLinFields()">
+                                            <select class="form-control" id="lin_registered" name="lin_registered" onchange="toggleLinDocumentField()">
                                                 <option value="" disabled {{ old('lin_registered', isset($companyData) ? $companyData->lin_registered : null) === null ? 'selected' : '' }}>Select an option</option>
                                                 <option value="Yes" {{ old('lin_registered', isset($companyData ) && $companyData->lin_number ? 'selected' : '') }}>Yes</option>
                                                 <option value="No" {{ old('lin_registered', isset($companyData) &&  $companyData->lin_number == null) ? 'selected' : '' }}>No</option>
@@ -217,7 +217,7 @@
                                            <!-- GST Registration -->
                                         <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}">
                                             <label for="gst_registered">GST Registered:</label>
-                                            <select class="form-control" id="gst_registered" name="gst_registered" onchange="toggleGstFields()">
+                                            <select class="form-control" id="gst_registered" name="gst_registered" data-pre-selected="{{old('gst_registered') }}" onchange="toggleGstDocumentField()">
                                                 <option value="" >
                                                     Select an option
                                                 </option>
@@ -233,7 +233,7 @@
 
 
                                             <!-- GST Number Field -->
-                                            <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}" id="gst_number_field" style="display: {{ isset($companyData) && $companyData->gst_registered == 'Yes' ? 'block' : 'none' }}">
+                                            <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}" id="gst_number_field" style="display: {{ isset($companyData) && $companyData->gst_registered == 'Yes' ? 'block' : (old('gst_registered') == 'Yes' ? 'block' : 'none') }}">
                                                 <label for="gst_number">GST Number:</label>
                                                 <input type="text"  class="form-control @error('gst_number') is-invalid @enderror" id="gst_number" name="gst_number" placeholder="GST Number"
                                                     value="{{ isset($companyData) ? $companyData->gst_number : old('gst_number') }}">
@@ -242,7 +242,7 @@
                                             </div>
 
                                           <!-- GST Document Upload -->
-                                            <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}" id="gst_document_field" style="display: {{ isset($companyData) && $companyData->gst_registered == 'Yes' ? 'block' : 'none' }}">
+                                            <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}" id="gst_document_field" style="display: {{ isset($companyData) && $companyData->gst_registered == 'Yes' ? 'block' : (old('gst_registered') == 'Yes' ? 'block' : 'none') }};">
                                                 <label for="gst_document">Upload GST Document:</label>
                                                 
                                        
@@ -278,7 +278,7 @@
                                           <!-- ESIC Registration -->
                                                 <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}">
                                                     <label for="esic_registered">ESIC Registered:</label>
-                                                    <select class="form-control" id="esic_registered" name="esic_registered" onchange="toggleEsicFields()">
+                                                    <select class="form-control" id="esic_registered" name="esic_registered" onchange="toggleesicDocumentField()">
                                                         <option value="">Select an option</option>
                                                         <option value="Yes" {{ (isset($companyData) && $companyData->esic_number) || old('esic_registered') === 'Yes' ? 'selected' : '' }}>Yes</option>
                                                         <option value="No" {{ old('esic_registered', isset($companyData) && !$companyData->esic_number ? 'No' : null) === 'No' ? 'selected' : '' }}>No</option>
@@ -288,7 +288,7 @@
 
 
                                             <!-- ESIC Number Field -->
-                                            <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}" id="esic_number_field" style="display: {{ isset($companyData) && $companyData->esic_registered == 'Yes' ? 'block' : 'none' }}">
+                                            <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}" id="esic_number_field" style="display: {{ isset($companyData) && $companyData->esic_registered == 'Yes' ? 'block' : (old('esic_registered') == 'Yes' ? 'block' : 'none') }};">
                                                 <label for="esic_number">ESIC Number:</label>
                                                 <input type="text" class="form-control @error('esic_number') is-invalid @enderror" id="esic_number" name="esic_number" placeholder="GG999999999999999"
                                                     value="{{ isset($companyData) ? $companyData->esic_number : old('esic_number') }}">
@@ -297,7 +297,7 @@
                                             </div>
 
                                             <!-- ESIC Document Upload -->
-                                            <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}" id="esic_document_field" style="display: {{ isset($companyData) && $companyData->esic_registered == 'Yes' ? 'block' : 'none' }}">
+                                            <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}" id="esic_document_field" style="display: {{ isset($companyData) && $companyData->esic_registered == 'Yes' ? 'block' : (old('esic_registered') == 'Yes' ? 'block' : 'none') }};">
                                                 <label for="esic_document">Upload ESIC Document:</label>
                                                 <input type="file" class="form-control-file"  class="form-control @error('esic_document') is-invalid @enderror" id="esic_document" name="esic_document">
                                                 <div class="invalid-feedback">Please upload the document.</div>
@@ -325,7 +325,7 @@
 
                                                 <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}">
                                                         <label for="pf_registered">PF Code Registered:</label>
-                                                        <select class="form-control" id="pf_registered" name="pf_registered" onchange="togglePfFields()">
+                                                        <select class="form-control" id="pf_registered" name="pf_registered" onchange="togglepfDocumentField()">
                                                             <option value="">Select an option</option>
                                                             <option value="Yes" {{ (isset($companyData) && $companyData->pf_code_number) || old('pf_code_number') ? 'selected' : '' }}>Yes</option>
                                                             <option value="No" {{ old('pf_registered', isset($companyData) && !$companyData->pf_code_number ? 'No' : null) === 'No' ? 'selected' : '' }}>No</option>
@@ -366,7 +366,7 @@
 
                                                     <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}">
                                                     <label for="pan_registered">PAN Registered:</label>
-                                                        <select class="form-control" id="pan_registered" name="pan_registered">
+                                                        <select class="form-control" id="pan_registered" name="pan_registered"  onchange="togglepanDocumentField()">
                                                 
                                                             <option value="" >Select an option</option>
                                                             <option value="Yes" {{ (isset($companyData) && $companyData->pan) || old('pan') ? 'selected' : '' }}>Yes</option>
@@ -385,6 +385,7 @@
                                                             <input type="hidden" id="original_pan_number" value="{{ isset($companyData) ? $companyData->pan : '' }}">
                                                             
                                                         </div>
+                                                        
 
                                                         <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}" id="pan_file_field" style="display: {{ isset($companyData) && $companyData->pan_registered == 'Yes' ? 'block' : (old('pan_registered') == 'Yes' ? 'block' : 'none') }};">
                                                             <label for="pan_file">Upload PAN Document (PDF/DOC/Images, Max: 2MB)</label>
@@ -418,7 +419,7 @@
                                                 <!-- Incorporation Registered Dropdown -->
                                                 <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}">
                                                 <label for="incorp_registered">Incorporation Registered:</label>
-                                                <select class="form-control" id="incorp_registered" name="incorp_registered" onchange="toggleIncorpFields()">
+                                                <select class="form-control" id="incorp_registered" name="incorp_registered" onchange="toggleincorDocumentField()">
                                                         <option value="">Select an option</option>
                                                         <option value="Yes" {{ (isset($companyData) && $companyData->incorporation_date) || old('incorporation_date') ? 'selected' : '' }}>Yes</option>
                                                         <option value="No" {{ old('incorp_registered', isset($companyData) && !$companyData->incorporation_date ? 'No' : null) === 'No' ? 'selected' : '' }}>No</option>
@@ -499,49 +500,249 @@
         translation: { 'A': { pattern: /[A-Za-z]/ }, '9': { pattern: /[0-9]/ } },
         placeholder: "XXAAAA9999A1Z9"
     }).on('input', function() { this.value = this.value.toUpperCase(); });
+    
+    $('#tan').mask('AAAA99999A', {
+        translation: { 'A': { pattern: /[A-Za-z]/ }, '9': { pattern: /[0-9]/ } },
+        placeholder: "AAAAXXXXXA"
+    }).on('input', function() { this.value = this.value.toUpperCase(); });
 
+    $('#lin_number').mask('A999999999', {
+        translation: { 'A': { pattern: /[A-Za-z]/ }, '9': { pattern: /[0-9]/ } },
+        placeholder: "AXXXXXXX"
+    }).on('input', function() { this.value = this.value.toUpperCase(); });
+
+    $('#pf_code_number').mask('AAAAA9999999A', {
+        translation: { 'A': { pattern: /[A-Za-z]/ }, '9': { pattern: /[0-9]/ } },
+        placeholder: "AAAAAXXXXXXXA"
+    }).on('input', function() { this.value = this.value.toUpperCase(); });
+       
    
 
     validateField('tan', 'tanError', /^[A-Z]{4}[0-9]{5}[A-Z]{1}$/);
     validateField('lin_number', 'linError', /^[A-Z]{1}[0-9]{7}$/);
 
 });
-document.addEventListener('DOMContentLoaded', function () {
-    // Get the elements
-    const gstRegisteredRadio = document.querySelector('input[name="gst_registered"]');
+   
+function toggleGstDocumentField() {
+    // Get the GST Registered dropdown and GST fields
+    const gstRegisteredDropdown = document.getElementById('gst_registered');
     const gstDocumentField = document.getElementById('gst_document_field');
-    const gstDocumentInput = document.getElementById('gst_document');
     const gstNumberField = document.getElementById('gst_number_field');
-    
-    // Check if GST Registered is Yes
-    gstRegisteredRadio.forEach(radio => {
-        radio.addEventListener('change', function() {
-            if (this.value === 'Yes') {
-                gstDocumentField.style.display = 'block'; // Show GST Document field
-                if (!gstDocumentInput.value) {
-                    showGstDocumentAlert();
-                }
-            } else {
-                gstDocumentField.style.display = 'none'; // Hide GST Document field
-            }
-        });
-    });
+    const gstDocumentInput = document.getElementById('gst_document'); // GST Document input field
 
-    // Show alert if document is missing after selecting "Yes"
-    function showGstDocumentAlert() {
-        if (gstDocumentInput.value === '') {
-            alert("Please upload the GST document.");
-        }
+    // Show or hide the GST fields based on the selected value
+    if (gstRegisteredDropdown.value === 'Yes') {
+        gstDocumentField.style.display = 'block';
+        gstNumberField.style.display = 'block';
+    // Set GST number required
+    } else {
+        gstDocumentField.style.display = 'none';
+        gstNumberField.style.display = 'none';
+        gstDocumentInput.removeAttribute('required'); // Remove document required
+        gstNumberField.removeAttribute('required'); // Remove GST number required
     }
+}
 
-    // Check for form submission and validate GST document
-    document.querySelector('form').addEventListener('submit', function(e) {
-        if (gstRegisteredRadio && gstRegisteredRadio.value === 'Yes' && gstDocumentInput && !gstDocumentInput.value) {
-            e.preventDefault();
-            showGstDocumentAlert(); // Show the alert if the document is not uploaded
-        }
-    });
-});
+// Function to check for GST document after form submission
+function validateGstDocumentOnSubmit(event) {
+    const gstRegisteredDropdown = document.getElementById('gst_registered');
+    const gstNumberInput = document.getElementById('gst_number');
+    const gstDocumentInput = document.getElementById('gst_document');
+ 
+    // Check if GST Registered is "Yes" and GST Number is entered but GST Document is missing
+    if (gstRegisteredDropdown.value === 'Yes' && gstNumberInput.value && !gstDocumentInput.value) {
+        event.preventDefault(); // Prevent form submission
+        alert("Please upload the GST document.");
+    }
+}
+
+// Add event listener to the form submit event
+document.querySelector('form').addEventListener('submit', validateGstDocumentOnSubmit);
+
+function toggleTanDocumentField() {
+    // Get the TAN Registered dropdown and TAN fields
+    const tanRegisteredDropdown = document.getElementById('tan_registered');
+    const tanNumberField = document.getElementById('tan_field');
+// TAN Document input field
+
+    // Show or hide the TAN fields based on the selected value
+    if (tanRegisteredDropdown.value === 'Yes') {
+        tanNumberField.style.display = 'block';
+        tanNumberField.setAttribute('required', 'required'); // Set TAN number required // Set document required
+    } else {
+        tanNumberField.style.display = 'none';
+        tanNumberField.removeAttribute('required'); // Remove TAN number required
+    }
+}
+function toggleLinDocumentField() {
+    // Get the LIN Registered dropdown and LIN fields
+    const linRegisteredDropdown = document.getElementById('lin_registered');
+    const linNumberField = document.getElementById('lin_number_field'); // LIN number field
+
+    // Show or hide the LIN fields based on the selected value
+    if (linRegisteredDropdown.value === 'Yes') {
+        linNumberField.style.display = 'block';
+        linNumberField.setAttribute('required', 'required'); // Set LIN number required
+    } else {
+        linNumberField.style.display = 'none';
+        linNumberField.removeAttribute('required'); // Remove LIN number required
+    }
+}
+
+
+
+function togglepanDocumentField() {
+    // Get the GST Registered dropdown and GST fields
+    const panRegisteredDropdown = document.getElementById('pan_registered');
+    const panDocumentField = document.getElementById('pan_file_field');
+    const panNumberField = document.getElementById('pan_code_number_field');
+    const panDocumentInput = document.getElementById('pan_file'); // GST Document input field
+
+    // Show or hide the GST fields based on the selected value
+    if (panRegisteredDropdown.value === 'Yes') {
+        panDocumentField.style.display = 'block';
+        panNumberField.style.display = 'block';
+    // Set GST number required
+    } else {
+        panDocumentField.style.display = 'none';
+        panNumberField.style.display = 'none';
+        panDocumentField.removeAttribute('required'); // Remove document required
+        panNumberField.removeAttribute('required'); // Remove GST number required
+    }
+}
+
+// Function to check for GST document after form submission
+function validatepanDocumentOnSubmit(event) {
+    const panRegisteredDropdown = document.getElementById('pan_registered');
+    const panNumberInput = document.getElementById('pan');
+    const DocumentInput = document.getElementById('pan_file');
+
+    // Check if GST Registered is "Yes" and GST Number is entered but GST Document is missing
+    if (panRegisteredDropdown.value === 'Yes' && panNumberInput.value && !panDocumentInput.value) {
+        event.preventDefault(); // Prevent form submission
+        alert("Please upload the pan document.");
+    }
+}
+
+// Add event listener to the form submit event
+document.querySelector('form').addEventListener('submit', validatepanDocumentOnSubmit);
+
+
+
+
+function toggleesicDocumentField() {
+    // Get the GST Registered dropdown and GST fields
+    const esicRegisteredDropdown = document.getElementById('esic_registered');
+    const esicDocumentField = document.getElementById('esic_document_field');
+    const esicNumberField = document.getElementById('esic_number_field');
+    const DocumentInput = document.getElementById('esic_document'); // GST Document input field
+
+    // Show or hide the GST fields based on the selected value
+    if (esicRegisteredDropdown.value === 'Yes') {
+        esicDocumentField.style.display = 'block';
+        esicNumberField.style.display = 'block';
+    // Set GST number required
+    } else {
+        esicDocumentField.style.display = 'none';
+        esicNumberField.style.display = 'none';
+        esicDocumentField.removeAttribute('required'); // Remove document required
+        esicNumberField.removeAttribute('required'); // Remove GST number required
+    }
+}
+
+// Function to check for GST document after form submission
+function validateesicDocumentOnSubmit(event) {
+    const esicRegisteredDropdown = document.getElementById('esic_registered');
+    const esicNumberInput = document.getElementById('esic_number');
+    const esicDocumentInput = document.getElementById('esic_document');
+
+    // Check if GST Registered is "Yes" and GST Number is entered but GST Document is missing
+    if (esicRegisteredDropdown.value === 'Yes' && esicNumberInput.value && !esicDocumentInput.value) {
+        event.preventDefault(); // Prevent form submission
+        alert("Please upload the esic document.");
+    }
+}
+
+// Add event listener to the form submit event
+document.querySelector('form').addEventListener('submit', validateesicDocumentOnSubmit);
+
+
+
+function toggleincorDocumentField() {
+    // Get the GST Registered dropdown and GST fields
+    const incorRegisteredDropdown = document.getElementById('incorp_registered');
+    const incorDocumentField = document.getElementById('incorp_file_field');
+    const incorNumberField = document.getElementById('incorp_date_field');
+    const DocumentInput = document.getElementById('incorp_file'); // GST Document input field
+
+    // Show or hide the GST fields based on the selected value
+    if (incorRegisteredDropdown.value === 'Yes') {
+        incorDocumentField.style.display = 'block';
+        incorNumberField.style.display = 'block';
+    // Set GST number required
+    } else {
+        incorDocumentField.style.display = 'none';
+        incorNumberField.style.display = 'none';
+        incorDocumentField.removeAttribute('required'); // Remove document required
+        incorNumberField.removeAttribute('required'); // Remove GST number required
+    }
+}
+
+// Function to check for GST document after form submission
+function validateincorDocumentOnSubmit(event) {
+    const incorRegisteredDropdown = document.getElementById('incorp_registered');
+    const incorNumberInput = document.getElementById('incorp_date_field');
+    const incorDocumentInput = document.getElementById('incorp_file');
+
+    // Check if GST Registered is "Yes" and GST Number is entered but GST Document is missing
+    if (incorRegisteredDropdown.value === 'Yes' && incorNumberInput.value && !incorDocumentInput.value) {
+        event.preventDefault(); // Prevent form submission
+        alert("Please upload the incorporation document.");
+    }
+}
+
+// Add event listener to the form submit event
+document.querySelector('form').addEventListener('submit', validateincorDocumentOnSubmit);
+
+
+
+
+function togglepfDocumentField() {
+    // Get the GST Registered dropdown and GST fields
+    const pfRegisteredDropdown = document.getElementById('pf_registered');
+    const pfDocumentField = document.getElementById('pf_file_field');
+    const pfNumberField = document.getElementById('pf_code_number_field');
+    const DocumentInput = document.getElementById('pf_file'); // GST Document input field
+
+    // Show or hide the GST fields based on the selected value
+    if (pfRegisteredDropdown.value === 'Yes') {
+        pfDocumentField.style.display = 'block';
+        pfNumberField.style.display = 'block';
+    // Set GST number required
+    } else {
+        pfDocumentField.style.display = 'none';
+        pfNumberField.style.display = 'none';
+        pfDocumentField.removeAttribute('required'); // Remove document required
+        pfNumberField.removeAttribute('required'); // Remove GST number required
+    }
+}
+
+// Function to check for GST document after form submission
+function validateincorDocumentOnSubmit(event) {
+    const pfRegisteredDropdown = document.getElementById('pf_registered');
+    const pfNumberInput = document.getElementById('pf_code_number');
+    const pfDocumentInput = document.getElementById('pf_file');
+
+    // Check if GST Registered is "Yes" and GST Number is entered but GST Document is missing
+    if (pfRegisteredDropdown.value === 'Yes' && pfNumberInput.value && !pfDocumentInput.value) {
+        event.preventDefault(); // Prevent form submission
+        alert("Please upload the PF document.");
+    }
+}
+
+// Add event listener to the form submit event
+document.querySelector('form').addEventListener('submit', validatepfDocumentOnSubmit);
+
 
 
 
