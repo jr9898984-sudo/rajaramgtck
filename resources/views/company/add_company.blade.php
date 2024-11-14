@@ -38,7 +38,7 @@
                                                     <div class="form-group col-md-12 position-relative">
                                                         <label for="company">Group Name:</label>
                                                         <input type="text" class="form-control @error('company') is-invalid @enderror"
-                                                               id="company" name="company" placeholder="Name"
+                                                               id="company" name="company" placeholder="Group Name"
                                                                value="{{ isset($companyData) ? $companyData->company_name : old('company') }}">
                                                         @error('company')
                                                             <div class="invalid-feedback">{{ $message }}</div>
@@ -48,7 +48,7 @@
                                                     <div class="form-group col-md-12 position-relative">
                                                         <label for="company_address">Group Name Registered Address:</label>
                                                         <input type="text" class="form-control @error('company_address') is-invalid @enderror"
-                                                               id="company_address" name="company_address" placeholder="Address"
+                                                               id="company_address" name="company_address" placeholder="Registered Address"
                                                                value="{{ isset($companyData) ? $companyData->company_address : old('company_address') }}">
                                                         @error('company_address')
                                                             <div class="invalid-feedback">{{ $message }}</div>

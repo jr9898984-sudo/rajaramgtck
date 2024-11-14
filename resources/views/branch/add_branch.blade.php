@@ -68,7 +68,7 @@
                                         class="form-control @error('location_code') is-invalid @enderror"
                                         id="location_code" name="location_code"
                                         value="{{ isset($branchData) ? $branchData->location_code : old('location_code')}}"
-                                        placeholder="Location Code">
+                                        placeholder="Location Code" maxlength="6" minlength="6" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
                                         @error('location_code')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
