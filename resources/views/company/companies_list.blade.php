@@ -22,7 +22,8 @@
                     <div class="card">
                         <div class="card-header d-flex justify-content-between">
                             <div class="header-title">
-                                <h2 class="card-title">Group of Companies</h2>
+                                <h2 class="card-title "> Group of Companies</h2>
+
                             </div>
                         </div>
                         <div class="card-body">
@@ -102,11 +103,23 @@
         });
     });
 
-    
     function deleteCompany(company_id, group_name, entity_count) {
+    if (entity_count !== 0) {
+        // Alert with only a Cancel button when there are entities
+        Swal.fire({
+            title: 'Deletion not allowed',
+            html: `The group "<span style="color: red;">${group_name}</span>" contains <span style="color: red;">${entity_count}</span> entities so it can't be deleted.`,
+            icon: 'warning',
+            showCancelButton: true,
+            showConfirmButton: false, // Disable the confirm button
+            cancelButtonColor: '#3085d6',
+            cancelButtonText: 'Okay'
+        });
+    } else {
+        // Proceed with the normal deletion flow if no entities are present
         Swal.fire({
             title: 'Are you sure?',
-            text: `The group "${group_name}" contains entities. Do you really want to delete it?`,
+            html: `Do you really want to delete the group "<span style="color: red;">${group_name}</span>"?`,
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#d33',
@@ -115,38 +128,37 @@
             cancelButtonText: 'Cancel'
         }).then((result) => {
             if (result.isConfirmed) {
-                // Use AJAX to check if the group has branches or entities associated
-                $.ajax({
-                    url: '/delete-companies/' + company_id, // Adjust the URL according to your route
-                    type: 'GET',
-                    dataType: 'json',
-                    success: function (data) {
-                            // Show success alert
-                            Swal.fire({
-                                title: 'Success',
-                                text: 'The company has entities. Proceeding with deletion.',
-                                icon: 'success'
-                            }).then((result) => {
-                                // After the alert is closed, redirect to the list page
-                                if (result.isConfirmed) {
-                                    // Redirect to the list page, replace 'your-list-page-url' with the actual URL
-                                    window.location.href = '/companies'; // This redirects to the index function of CompanyController
-                                }
-                            });
-                        },
-                    error: function () {
-                        Swal.fire({
-                            title: 'Error',
-                            text: 'An error occurred while checking the entities.',
-                            icon: 'error'
-                        });
-                    }
-                });
+                performDeletion(company_id);
             }
         });
-    } 
-    
+    }
+}
 
+function performDeletion(company_id) {
+    // AJAX request to delete the company
+    $.ajax({
+        url: '/delete-companies/' + company_id, // Adjust the URL according to your route
+        type: 'GET',
+        dataType: 'json',
+        success: function (data) {
+            Swal.fire({
+                title: 'Success',
+                text: 'The company has been deleted.',
+                icon: 'success'
+            }).then(() => {
+                // Redirect after success
+                window.location.href = '/companies'; // Redirect to the index function of CompanyController
+            });
+        },
+        error: function () {
+            Swal.fire({
+                title: 'Error',
+                text: 'An error occurred while deleting the company.',
+                icon: 'error'
+            });
+        }
+    });
+}
 
 
 </script>

@@ -242,6 +242,8 @@ Route::get('/download-handicapped-file/{emp_per_id}', [PaymentController::class,
 Route::resource('states', StateController::class);
 Route::resource('cities', CityController::class);
 Route::resource('zones', ZoneController::class);
+Route::get('/get-states', [Entity_controller::class, 'getStates']);
+
 Route::get('/get-cities/{state_id}', [BranchController::class, 'getCities']);
 Route::get('/get-branches/{entityId}', [BranchController::class, 'getBranches']);
 

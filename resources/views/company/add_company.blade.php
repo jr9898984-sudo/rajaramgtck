@@ -1,3 +1,4 @@
+
 <div class="wrapper">
     <div class="content-page">
         <div class="container-fluid">
@@ -42,7 +43,7 @@
                                                 <div class="col-md-6">
 
                                                     <div class="form-group col-md-12 position-relative">
-                                                        <label for="company">Group Name:</label>
+                                                        <label for="company" >Group Name:</label>
                                                         <input type="text" class="form-control @error('company') is-invalid @enderror"
                                                                id="company" name="company" placeholder="Group Name"
                                                                value="{{ isset($companyData) ? $companyData->company_name : old('company') }}">

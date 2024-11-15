@@ -135,49 +135,62 @@
                 "pageLength": 10 // Default number of rows per page
             });
         });
-
         function deleteCompanyEntity(company_entity_id, entity_name, branches_count) {
-                Swal.fire({
-                    title: 'Are you sure?',
-                    text: `The Company Entity "${entity_name}" contains branches. Do you really want to delete it?`,
-                    icon: 'warning',
-                    showCancelButton: true,
-                    confirmButtonColor: '#d33',
-                    cancelButtonColor: '#3085d6',
-                    confirmButtonText: 'Yes, delete it!',
-                    cancelButtonText: 'Cancel'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        // AJAX call to delete the company entity
-                        $.ajax({
-                            url: '/delete-companyEntity/' + company_entity_id, // Assuming this matches your delete route
-                            type: 'GET',
-                            dataType: 'json', 
-                            headers: {
-                                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') // Include CSRF token if using Laravel
-                            },
-                            success: function () {
-                                Swal.fire({
-                                    title: 'Deleted!',
-                                    text: 'The company entity has been successfully deleted.',
-                                    icon: 'success'
-                                }).then(() => {
-                                    // Redirect to the list page
-                                    window.location.href = '/company-entity'; // Redirect to CompanyController's index
-                                });
-                            },
-                            error: function () {
-                                Swal.fire({
-                                    title: 'Error',
-                                    text: 'An error occurred while deleting the company entity.',
-                                    icon: 'error'
-                                });
-                            }
+    // Case where the company entity has branches
+    if (branches_count !== 0) {
+        // Alert with only a Cancel button when there are branches
+        Swal.fire({
+            title: 'Deletion not allowed',
+            html: `The company entity "<span style="color: red;">${entity_name}</span>" contains <span style="color: red;">${branches_count}</span> branches, so it can't be deleted.`,
+            icon: 'warning',
+            showCancelButton: true,
+            showConfirmButton: false, // Disable the confirm button
+            cancelButtonColor: '#3085d6',
+            cancelButtonText: 'Okay'
+        });
+    } else {
+        // Case where there are no branches, proceed with deletion prompt
+        Swal.fire({
+            title: 'Are you sure?',
+            html: `Do you really want to delete the company entity "<span style="color: red;">${entity_name}</span>"?.`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Yes, delete it!',
+            cancelButtonText: 'Cancel'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                // AJAX call to delete the company entity
+                $.ajax({
+                    url: '/delete-companyEntity/' + company_entity_id, // Assuming this matches your delete route
+                    type: 'GET',
+                    dataType: 'json', 
+                    headers: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') // Include CSRF token if using Laravel
+                    },
+                    success: function () {
+                        Swal.fire({
+                            title: 'Deleted!',
+                            text: 'The company entity has been successfully deleted.',
+                            icon: 'success'
+                        }).then(() => {
+                            // Redirect to the list page
+                            window.location.href = '/company-entity'; // Redirect to CompanyController's index
+                        });
+                    },
+                    error: function () {
+                        Swal.fire({
+                            title: 'Error',
+                            text: 'An error occurred while deleting the company entity.',
+                            icon: 'error'
                         });
                     }
                 });
             }
-
+        });
+    }
+}
 
 
     </script>

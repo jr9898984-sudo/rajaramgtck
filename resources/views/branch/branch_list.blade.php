@@ -186,7 +186,7 @@ $(document).ready(function() {
     function deleteBranch(branch_entity_id, branch_name) {
                 Swal.fire({
                     title: 'Are you sure?',
-                    text: `company "${branch_name}" contains branches. Do you really want to delete it?`,
+                    html: `Do you really want to delete the Branch "<span style="color: red;">${branch_name}</span>"?.`,
                     icon: 'warning',
                     showCancelButton: true,
                     confirmButtonColor: '#d33',

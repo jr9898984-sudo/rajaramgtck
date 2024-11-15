@@ -559,4 +559,14 @@ public function store(Request $request)
     }
     
 
+
+
+    public function getStates()
+    {
+        $states = State::where('is_active', '1')->get(['id as state_id', 'state_name']);
+        return response()->json($states);
+    }
+
+
+
     }

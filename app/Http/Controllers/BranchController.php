@@ -253,6 +253,7 @@ class BranchController extends Controller
         $cities = City::where('state_id', $state_id)->get(['id as city_id', 'city_name']);
         return response()->json($cities);
     }
+
     public function showUploadForm()
     {
         $data['page'] = "branch.upload_branch";
