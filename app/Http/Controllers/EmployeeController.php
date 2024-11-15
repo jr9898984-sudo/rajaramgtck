@@ -20,6 +20,7 @@ use App\Models\EmpJobDetail;
 use Illuminate\Support\Facades\Storage;
 use App\Models\State;
 use App\Models\City;
+use App\Models\Religion;
 use App\Models\Tracker;
 use Carbon\Carbon;
 use App\Models\Zone;
@@ -52,6 +53,7 @@ class EmployeeController extends Controller
         $data['page'] = "employees.employee_details";
         $data['bloodgroup'] = BloodGroup::where('is_active', 1)->get(['blood_group_name', 'id']);
         $data['nationalities'] = Nationality::orderBy('nationality_name', 'asc')->get();
+        $data['religions'] = Religion::orderBy('name', 'asc')->get();
         $data['states'] = State::orderBy('state_name', 'asc')->get();
         $data['cities'] = City::orderBy('city_name', 'asc')->get();
         $data['zones'] = Zone::orderBy('zone_name', 'asc')->get();
@@ -238,7 +240,7 @@ class EmployeeController extends Controller
         $data['page'] = "employees.personal_detail";
         $data['bloodgroup'] = BloodGroup::where('is_active', 1)->get(['blood_group_name', 'id']);
         $data['nationalities'] = Nationality::orderBy('nationality_name', 'asc')->get();
-
+        $data['religions'] = Religion::orderBy('name', 'asc')->get();
         return view('admin-main-view')->with($data);
     }
 
@@ -265,7 +267,7 @@ class EmployeeController extends Controller
             'nationality' => 'required|string|max:50',
             'blood_group' => 'nullable|string|max:10',
             'physical_handicapped' => 'required|in:yes,no',
-            'handicapped_file' => 'required_if:physical_handicapped,yes|nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
+            'handicapped_file' => '|nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
         ]);
         
         $age = Carbon::parse($validatedData['date_of_birth'])->age;
