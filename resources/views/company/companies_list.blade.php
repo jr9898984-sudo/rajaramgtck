@@ -1,9 +1,19 @@
 <!-- Wrapper Start -->
 <div class="wrapper">
     <div class="content-page">
-        @if (session('success'))
-            <div class="alert alert-success">
-                {{ session('success') }}
+    @if (session('success'))
+        <div class="alert alert-success">
+            {{ session('success') }}
+        </div>
+    @endif
+
+    @if($errors->any())
+            <div class="alert alert-danger">
+                <ul>
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
             </div>
         @endif
         <div class="container-fluid">
@@ -12,7 +22,7 @@
                     <div class="card">
                         <div class="card-header d-flex justify-content-between">
                             <div class="header-title">
-                                <h4 class="card-title">Group of Companies</h4>
+                                <h2 class="card-title">Group of Companies</h2>
                             </div>
                         </div>
                         <div class="card-body">
@@ -92,8 +102,51 @@
         });
     });
 
-    function deleteCompany(group_id,group_name,entity_count){
-        console.log(group_id+group_name+entity_count);
+    
+    function deleteCompany(company_id, group_name, entity_count) {
+        Swal.fire({
+            title: 'Are you sure?',
+            text: `The group "${group_name}" contains entities. Do you really want to delete it?`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Yes, delete it!',
+            cancelButtonText: 'Cancel'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                // Use AJAX to check if the group has branches or entities associated
+                $.ajax({
+                    url: '/delete-companies/' + company_id, // Adjust the URL according to your route
+                    type: 'GET',
+                    dataType: 'json',
+                    success: function (data) {
+                            // Show success alert
+                            Swal.fire({
+                                title: 'Success',
+                                text: 'The company has entities. Proceeding with deletion.',
+                                icon: 'success'
+                            }).then((result) => {
+                                // After the alert is closed, redirect to the list page
+                                if (result.isConfirmed) {
+                                    // Redirect to the list page, replace 'your-list-page-url' with the actual URL
+                                    window.location.href = '/companies'; // This redirects to the index function of CompanyController
+                                }
+                            });
+                        },
+                    error: function () {
+                        Swal.fire({
+                            title: 'Error',
+                            text: 'An error occurred while checking the entities.',
+                            icon: 'error'
+                        });
+                    }
+                });
+            }
+        });
+    } 
+    
 
-    }
+
+
 </script>

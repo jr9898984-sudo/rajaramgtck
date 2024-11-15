@@ -105,6 +105,7 @@ public function downloadEntityGstDocument($gstNumber)
     // Fetch the GST document information using the gst_number
     $companyEntityData = CompanyEntity::where('gst_number', $gstNumber)->first();
 
+
     if (!$companyEntityData) {
         return response()->json(['error' => 'GST document not found'], 404);
     }

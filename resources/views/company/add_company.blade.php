@@ -1,19 +1,25 @@
 <div class="wrapper">
     <div class="content-page">
         <div class="container-fluid">
-            @if ($errors->any())
-                <div class="alert alert-danger">
-                    <ul>
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
+        @if (session('success'))
+                        <div class="alert alert-success">
+                            {{ session('success') }}
+                        </div>
+                    @endif
+
+                    @if($errors->any())
+                            <div class="alert alert-danger">
+                                <ul>
+                                    @foreach($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
 
             <div class="row">
                 <div class="col-sm-12">
-                    <div class="card">
+                    <div class="card bg-secondary">
                         <div class="card-header d-flex justify-content-between">
                             <div class="header-title">
                                 <h4 class="card-title">
@@ -22,7 +28,7 @@
                             </div>
                         </div>
 
-                        <div class="card-body">
+                        <div class="card-body bg-primary">
                             <div class="new-user-info">
                                 <form action="{{ '/companies' }}" method="post">
                                     <div class="row">
@@ -38,7 +44,7 @@
                                                     <div class="form-group col-md-12 position-relative">
                                                         <label for="company">Group Name:</label>
                                                         <input type="text" class="form-control @error('company') is-invalid @enderror"
-                                                               id="company" name="company" placeholder="Name"
+                                                               id="company" name="company" placeholder="Group Name"
                                                                value="{{ isset($companyData) ? $companyData->company_name : old('company') }}">
                                                         @error('company')
                                                             <div class="invalid-feedback">{{ $message }}</div>
@@ -48,7 +54,7 @@
                                                     <div class="form-group col-md-12 position-relative">
                                                         <label for="company_address">Group Name Registered Address:</label>
                                                         <input type="text" class="form-control @error('company_address') is-invalid @enderror"
-                                                               id="company_address" name="company_address" placeholder="Address"
+                                                               id="company_address" name="company_address" placeholder="Registered Address"
                                                                value="{{ isset($companyData) ? $companyData->company_address : old('company_address') }}">
                                                         @error('company_address')
                                                             <div class="invalid-feedback">{{ $message }}</div>
@@ -81,8 +87,8 @@
                                     </div>
 
                                     <div class="col-md-12 text-center">
-                                        <button type="submit" class="btn btn-primary mt-2">{{ isset($edit) ? "Update" : "Save" }}</button>
-                                        <button type="button" onclick="window.history.go(-1); return false;" class="btn btn-danger mt-2">Cancel</button>
+                                        <button type="submit" class="btn btn-dark mt-2">{{ isset($edit) ? "Update" : "Save" }}</button>
+                                            <button type="button" onclick="window.history.go(-1); return false;" class="btn btn-danger mt-2">Cancel</button>
                                     </div>
 
                                 </form>

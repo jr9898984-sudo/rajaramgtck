@@ -71,6 +71,26 @@ class BranchController extends Controller
         $data['states'] = State::select('id as state_id', 'state_name')->get();
         $data['servicetype'] = ServiceType::all()->where('is_active',1);
 
+
+
+        if (isset($_GET['company_entity_id'])) {
+            $companyEntityId = $_GET['company_entity_id'];
+        
+            // Fetch the company entity based on company_entity_id and ensure it's active
+            $companyEntity = CompanyEntity::where('company_entity_id', $companyEntityId) ->where('is_active', 1) ->first(); // Using first() to get a single record
+        
+            if ($companyEntity) {
+                // Fetch the related companies based on the company_id from the company entity and ensure they are active
+                $data['companydetailsData'] = CompanyModel::where('company_id', $companyEntity->company_id)
+                                                   ->where('is_active', 1)
+                                                   ->get(); // Fetch all companies that match the conditions
+        
+                // Optional: You can dump the $data['companyData'] to debug
+                // dd($data['companyData']);
+            }
+          
+        }
+        
         // Initialize cities as an empty array
         return view('admin-main-view')->with($data);
     }
@@ -210,6 +230,7 @@ class BranchController extends Controller
     {
         // Fetch the companies and states
         $companies = CompanyModel::all();
+     
         $states = State::select('id as state_id', 'state_name', 'zone_id')->get(); // Fetching state_id, state_name, and zone_id
 
         // Pass the data to the view
@@ -291,52 +312,47 @@ class BranchController extends Controller
     return view('admin-main-view')->with($data);
 }
 
-    public function destroy(Request $request, string $id)
-    {   
-        // Attempt to find the company by its ID and check if it is active
-        $branchEntity = BranchEntity::where('branch_entity_id', $id)->where('is_active', 1)->first();
     
-        if ($branchEntity) {
-            // Update the is_active status to 0 to deactivate the company
-            $branchEntity->update(['is_active' => 0]);
-    
-            // Get necessary details for logging
-            $user_id = $request->user()->id; // Get the user ID from the authenticated user
-            $action = 'DELETED'; // Define the action
-            $module = 'EntityBranch'; // Define the module
-    
-            // Prepare details for logging
-            $details = [
-                'message' => 'Entity Branch deactivated', // Change to deactivated for clarity
-                'branch_name' => $branchEntity->branch_name,
-                'branch_id' => $branchEntity->branch_entity_id , // Use the correct variable
-                'deactivated_by' => $user_id, // Record who deactivated the company
-                'timestamp' => now()->toString(),
-            ];
-    
-            // Log the action in the Tracker model
-            Tracker::create([
-                'action' => $action,        // Set the action
-                'model' => $module,         // Set the module name
-                'record_id' => $branchEntity->branch_entity_id, // Set the ID of the deactivated company
-                'user_id' => $user_id,      // Set the user ID who performed the action
-                'details' => json_encode($details), // Convert details to JSON
-                'created_at' => now(),      // Timestamp for when the action was logged
-                'updated_at' => now(),      // Timestamp for when the action was logged
-            ]);
-    
-            return redirect()->route('branch.index')->with('success', 'Entity Branch deactivated successfully.');
+
+   public function deleteBranch($branch_entity_id)
+{
+    try {
+        // Find the branch by ID
+        $branch = BranchEntity::findOrFail($branch_entity_id);
+        // Check if the branch is already inactive
+        if ($branch->is_active == 0) {
+            return response()->json([
+                'success' => false,
+                'message' => 'The Entity Branch is already inactive.'
+            ], 400);
         }
-    
-        // Redirect with an error message if the company is not found or already inactive
-        return redirect()->route('branch.index')->with('error', 'Entity Branch not found or already deactivated.');
+
+        // Mark the branch as inactive
+        $branch->is_active = 0;
+        $branch->save();
+
+        // Respond with success message
+        return response()->json([
+            'success' => true,
+            'message' => 'The Branch has been marked as inactive successfully.'
+        ]);
+        
+    } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Branch not found.'
+        ], 404);
+    } catch (\Illuminate\Database\QueryException $e) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Database error: ' . $e->getMessage()
+        ], 500);
+    } catch (\Exception $e) {
+        return response()->json([
+            'success' => false,
+            'message' => 'An unexpected error occurred: ' . $e->getMessage()
+        ], 500);
     }
-    
-    
-    
-    }
 
-
-
-
-
+}
+}

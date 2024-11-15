@@ -144,46 +144,47 @@ class BusinessCategoryController extends Controller
     // return redirect()->route('business-category.index')->with('error', 'Business category not found.');
     // }
 
-    public function destroy(BussinessCategory $bussinessCategory, Request $request)
-    {
-        // Get the user ID from the request for tracking purposes
-        $user_id = $request->user()->id;
-        $module = 'BusinessCategory';
-        $action = 'DEACTIVATED'; // Change to DEACTIVATED since we're not deleting but deactivating
-    
-        try {
-            // Capture the existing business category data before deactivation
-            $oldData = $bussinessCategory->getAttributes();
-    
-            // Deactivate the business category instead of deleting
-            $bussinessCategory->update(['is_active' => 0]);
-    
-            // Prepare details for tracking the deactivation
-            $details = [
-                'message' => 'Business category deactivated',
-                'business_category_id' => $bussinessCategory->business_category_id,
-                'deactivated_by' => $user_id,
-                'old_data' => $oldData,
-                'timestamp' => now()->toString(),
-            ];
-    
-            // Log the deactivation action in the Tracker model
-            Tracker::create([
-                'action' => $action,
-                'model' => $module,
-                'record_id' => $bussinessCategory->business_category_id,
-                'user_id' => $user_id,
-                'details' => json_encode($details),
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-    
-            // Redirect to business category index page with a success message
-            return redirect()->route('business-category.index')->with('success', 'Business category deactivated successfully.');
-        } catch (\Exception $e) {
-            // Handle any exception that occurs during the deactivation process
-            return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
-        }
+    public function destroy(Request $request, string $id)
+{
+    // Attempt to find the BusinessCategory by its ID and check if it is active
+    $businessCategory = BussinessCategory::where('business_category_id', $id)->where('is_active', 1)->first();
+
+    if ($businessCategory) {
+        // Update the is_active status to 0 to deactivate the business category
+        $businessCategory->update(['is_active' => 0]);
+
+        // Get necessary details for logging
+        $user_id = $request->user()->id; // Get the user ID from the authenticated user
+        $action = 'DEACTIVATED'; // Define the action (DEACTIVATED instead of DELETED)
+        $module = 'BusinessCategory'; // Define the module (BusinessCategory)
+
+        // Prepare details for logging
+        $details = [
+            'message' => 'Business category deactivated', // Change to deactivated for clarity
+            'business_category_name' => $businessCategory->name, // Assuming the category has a name
+            'business_category_id' => $businessCategory->business_category_id, // Use the correct column
+            'deactivated_by' => $user_id, // Record who deactivated the business category
+            'timestamp' => now()->toString(),
+        ];
+
+        // Log the action in the Tracker model
+        Tracker::create([
+            'action' => $action,          // Set the action
+            'model' => $module,           // Set the module name
+            'record_id' => $businessCategory->business_category_id, // Set the ID of the deactivated business category
+            'user_id' => $user_id,        // Set the user ID who performed the action
+            'details' => json_encode($details), // Convert details to JSON
+            'created_at' => now(),        // Timestamp for when the action was logged
+            'updated_at' => now(),        // Timestamp for when the action was logged
+        ]);
+
+        // Redirect to the business category index page with a success message
+        return redirect()->route('business-category.index')->with('success', 'Business category deactivated successfully.');
     }
+
+    // Redirect with an error message if the business category is not found or already inactive
+    return redirect()->route('business-category.index')->with('error', 'Business category not found or already deactivated.');
+}
+
     
 }

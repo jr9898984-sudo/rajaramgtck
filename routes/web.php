@@ -89,12 +89,18 @@ Route::middleware([LoginAuth::class])->group(function () {
 
     Route::resources([
         'companies' => CompanyController::class,
-        'posts' => CompanyController::class
+        'posts' => CompanyController::class,
+
+       
     ]);
+
+
+
     Route::resources([
         'company-entity' => Entity_controller::class,
         'posts' => Entity_controller::class
     ]);
+
     Route::resources([
         'branch' => BranchController::class,
         'posts' => BranchController::class
@@ -129,7 +135,7 @@ Route::middleware([LoginAuth::class])->group(function () {
     // Route::get('/view-entity', [Entity_controller::class, 'showCompanyEntity']);
     Route::get('/view-entity/{id}', [Entity_controller::class, 'showCompanyEntity'])->name('view_entity');
     // Route::get('/view_entity/{id}', [Entity_controller::class, 'showCompanyEntity'])->name('company.entity.details'); 
-    Route::get('/download-pancard/{pan_card_number}', [EntityDocController::class, 'downloadEntityPanDocument'])->name('downloadEntityPan');
+    Route::get('/download-pancard/{pan}', [EntityDocController::class, 'downloadEntityPanDocument'])->name('downloadEntityPan');
     Route::get('/download-pf/{pf_code_number}', [EntityDocController::class, 'downloadEntityPfDocument'])->name('downloadEntityPf');
     Route::get('/download-esic/{esic_number}', [EntityDocController::class, 'downloadEntityEsicDocument'])->name('downloadEntityEsic');
     Route::get('/download-gst-document/{gst_number}', [EntityDocController::class, 'downloadEntityGstDocument'])->name('downloadEntityGst');
@@ -223,6 +229,10 @@ Route::get('/download-bank-file/{bank_account_number}', [PaymentController::clas
 Route::get('/download-aadhaar-file/{aadhaar_card_number}', [PaymentController::class, 'downloadAadhaarFile'])->name('downloadAadhaarFile');
 Route::get('/download-pancard-file/{pan_card_number}', [PaymentController::class, 'downloadPanCardFile'])->name('downloadPanCardFile');
 Route::get('/download-handicapped-file/{emp_per_id}', [PaymentController::class, 'downloadHandicappedFile'])->name('downloadHandicappedFile');
+ Route::get('/delete-viewEmployee/{emp_per_id}', [EmployeeController::class, 'deleteEmployee']);
+
+
+
 
 
 // Route::get('/get-all-companies', [Entity_controller::class, 'getAllCompany']);
@@ -235,7 +245,12 @@ Route::resource('zones', ZoneController::class);
 Route::get('/get-cities/{state_id}', [BranchController::class, 'getCities']);
 Route::get('/get-branches/{entityId}', [BranchController::class, 'getBranches']);
 
+Route::get('/delete-companies/{company_id}', [CompanyController::class, 'deleteCompanies']);
+Route::get('/delete-branches/{branch_entity_id}', [BranchController::class, 'deleteBranch']);
 
+Route::get('/delete-companyEntity/{company_entity_id}', [Entity_controller::class, 'deleteCompanyEntity']);
+ 
+       
 Route::resource('company-types', CompanyTypeController::class);
 Route::resource('service-types', ServiceTypeController::class);
 Route::resource('business-category', BusinessCategoryController::class);

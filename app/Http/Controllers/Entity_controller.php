@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers;
 use App\Models\CompanyType;
+use App\Services\DocumentValidator;
+
+use Illuminate\Validation\Rule;
 
 use App\Models\BranchEntity;
 use App\Models\City;
@@ -60,6 +63,12 @@ public function show(string $id)
     // Fetch specific company entity based on $id
     $data['companyData'] = CompanyEntity::where('company_entity_id', $id)->first(); // Fetch a single entity
 
+    $data['gst_img_path'] = $this->getImagePath(  $data['companyData']['gst_doc_path'] ?? null);
+    $data['pan_img_path'] = $this->getImagePath(  $data['companyData']['pan_doc_path'] ?? null);
+    $data['esic_img_path'] = $this->getImagePath(  $data['companyData']['esic_doc_path'] ?? null);
+    $data['pf_img_path'] = $this->getImagePath(  $data['companyData']['pf_doc_path'] ?? null);
+    $data['incor_img_path'] = $this->getImagePath(  $data['companyData']['incorporation_certificate_path'] ?? null);
+    
 
     // Check if the entity was found
     if (!$data['companyData']) {
@@ -89,38 +98,40 @@ public function show(string $id)
 
 
 
-    public function store(Request $request)
+public function store(Request $request)
     {
-
         $data['userDetails'] = session('user_details');
         // Validate the input data
         $entityCount=CompanyEntity::all()->where('company_id',$request->company_id)->count();
         $prefix=CompanyModel::find($request->company_id,'prefix');
 
-         $validatedData =$request->validate([
-            'company_id' => 'required',
-            'entity_name' => 'required',
-            'entity_reg_office_address' => 'required',
+        $entitycomapringdata = CompanyEntity::where('company_entity_id', $request->entity_id)->first();
+          // Validate ESIC document if ESIC number has changed and both are set
+             // Validate the document files, including ESIC validation
+      
+             $validatedData = $request->validate([
+                'company_id' => 'required',
+                'entity_name' => 'required',
+                'entity_reg_office_address' => 'required',
+                'entity_state_id' => 'required|exists:states,id',
+                'entity_city_id' => 'required|exists:cityes,id',
+                'gst_number' => 'required_if:gst_registered,Yes|nullable|regex:/^[0-9]{2}[A-Z]{4}[0-9]{4}[A-Z]{1}[1-9]{1}[A-Z]{1}[0-9]{1}$/',
+                'pf_code_number' => 'required_if:pf_registered,Yes|nullable|regex:/^[A-Z]{2}[A-Z]{3}[0-9]{7}[A-Z0-9]{0,3}$/',
+                'pan' => 'required_if:pan_registered,Yes|nullable|regex:/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/',
+                'lin_number' => 'required_if:lin_registered,Yes|nullable|regex:/^[A-Z]{1}[0-9]{7}$/',
+                'tan' => 'required_if:tan_registered,Yes|nullable|regex:/^[A-Z]{4}[0-9]{5}[A-Z]{1}$/',
+                'incorporation_date' => 'required_if:incorp_registered,Yes|nullable|date',
+                'commencement_date' => 'required|date',
+                'entity_type_id' => 'required|integer',
+                'director_name' => 'required',
+                'no_of_directors' => 'required|integer',
+                'esic_number' => 'required_if:esic_registered,Yes|nullable|regex:/^[A-Z]{2}\d{15}$/',
+                'nature_of_work' => 'required|string',
+                'pan_file' => 'required_if:pan_registered,Yes|file',
+            ]);
+            
+        
 
-            'entity_state_id' =>  'required|exists:states,id',
-            'entity_city_id' =>  'required|exists:cityes,id',
-            'gst_number' => 'required|regex:/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/',
-            'pf_code_number' => 'required |nullable|regex:/^[A-Z]{2}[A-Z]{3}[0-9]{7}[A-Z0-9]{0,3}$/',
-            'pan' => 'required|nullable|regex:/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/',
-            'lin_number' => 'required|nullable|regex:/^[A-Z]{1}[0-9]{7}$/',
-            'tan' => 'required|nullable|regex:/^[A-Z]{4}[0-9]{5}[A-Z]{1}$/',
-            'incorporation_date' => 'required|date',
-            'commencement_date' => 'required|date',
-
-             'entity_type_id' => 'required|integer',
-            'director_name' => 'required',
-            'no_of_directors' => 'required|integer',
-            'esic_number'=>'required|Regex:/^[A-Z]{2}\d{15}$/',
-
-                'nature_of_work'=> 'string',
-
-
-        ]);
         $validatedData['pan_file_path'] = null;
         if ($request->hasFile('pan_file')) {
             // Generate a custom filename using the account number
@@ -134,26 +145,27 @@ public function show(string $id)
         }
 
         $validatedData['gst_file_path'] = null;
-        if ($request->hasFile('gst_file')) {
+        if ($request->hasFile('gst_document')) {
             // Generate a custom filename using the account number
             $gstNumber = $validatedData['gst_number'] ?: 'default';
-            $gstFileName = 'gst_' . $gstNumber . '.' . $request->file('gst_file')->getClientOriginalExtension();
-            $gstFilePath = $request->file('gst_file')->storeAs('gstInfo', $gstFileName);
+            $gstFileName = 'gst_' . $gstNumber . '.' . $request->file('gst_document')->getClientOriginalExtension();
+            $gstFilePath = $request->file('gst_document')->storeAs('gstInfo', $gstFileName);
             $validatedData['gst_file_path'] = $gstFilePath;
 
-            $gstOriginalName = $request->file('gst_file')->getClientOriginalName();
-             $validatedData['gst_doc_path'] = $gstOriginalName;
+
+            $gstOriginalName = $request->file('gst_document')->getClientOriginalName();
+      
         }
 
         $validatedData['esic_file_path'] = null;
-        if ($request->hasFile('esic_file')) {
+        if ($request->hasFile('esic_document')) {
             // Generate a custom filename using the account number
             $esicNumber = $validatedData['esic_number'] ?: 'default';
-            $esicFileName = 'esic_' . $esicNumber . '.' . $request->file('esic_file')->getClientOriginalExtension();
-            $esicFilePath = $request->file('esic_file')->storeAs('esicInfo', $esicFileName);
+            $esicFileName = 'esic_' . $esicNumber . '.' . $request->file('esic_document')->getClientOriginalExtension();
+            $esicFilePath = $request->file('esic_document')->storeAs('esicInfo', $esicFileName);
             $validatedData['esic_file_path'] = $esicFilePath;
 
-            $esicOriginalName = $request->file('esic_file')->getClientOriginalName();
+            $esicOriginalName = $request->file('esic_document')->getClientOriginalName();
             $validatedData['esic_doc_path'] = $esicOriginalName;
 
         }
@@ -170,18 +182,18 @@ public function show(string $id)
         }
 
         $validatedData['incorporation_file_path'] = null;
-        if ($request->hasFile('incorporation_doc_file')) {
+        if ($request->hasFile('incorp_file')) {
             // Generate a custom filename using the account number
             $incorporationNumber = $validatedData['entity_name'] ?: 'default';
-            $incorporationFileName = 'incorporation_' . $incorporationNumber . '.' . $request->file('incorporation_doc_file')->getClientOriginalExtension();
-            $incorporationFilePath = $request->file('incorporation_doc_file')->storeAs('incorporationInfo', $incorporationFileName);
+            $incorporationFileName = 'incorporation_' . $incorporationNumber . '.' . $request->file('incorp_file')->getClientOriginalExtension();
+            $incorporationFilePath = $request->file('incorp_file')->storeAs('incorporationInfo', $incorporationFileName);
             $validatedData['incorporation_file_path'] = $incorporationFilePath;
 
-            $incorporationOriginalName = $request->file('incorporation_file')->getClientOriginalName();
+            $incorporationOriginalName = $request->file('incorp_file')->getClientOriginalName();
              $validatedData['incorporation_certificate_path'] = $incorporationOriginalName;
 
 
-        // }
+         }
 
 
         // Create and save the entity
@@ -209,7 +221,6 @@ public function show(string $id)
         $entity->director_name = $request->director_name;
 
         $entity->no_of_directors = $request->no_of_directors;
-
         if (isset($esicOriginalName) && !empty($esicOriginalName)) {
             $entity->esic_doc_path = $esicOriginalName;
         }
@@ -219,6 +230,7 @@ public function show(string $id)
         }
 
         if (isset($gstOriginalName) && !empty($gstOriginalName)) {
+
             $entity->gst_doc_path = $gstOriginalName;
         }
 
@@ -237,6 +249,7 @@ public function show(string $id)
 
         if($request->entity_id==0)
             $entity->save();
+        
         else{
             CompanyEntity::where('company_entity_id',operator: $request->entity_id)->update($entity->toArray());
          }
@@ -264,16 +277,153 @@ public function show(string $id)
                 'updated_at' => now(),      // Timestamp for when the action was logged
             ]);
 
-
-
-
-
-
         // Flash success message
-        return redirect('/company-entity')->with('message', 'Company Entity successfully created');
-    }
+        return redirect('/company-entity')->with('success', 'Company Entity successfully created');
     }
 
+            public function validateDocumentFiles($request, $entitycomapringdata)
+        {
+            // GST validation
+            if ($request->form_name_value == '1' && $request->gst_registered === 'Yes') {
+                if (isset($request->gst_number, $entitycomapringdata->gst_number) &&
+                    $request->gst_number !== $entitycomapringdata->gst_number) {
+
+                    if ($request->hasFile('gst_document')) {
+                        $oldDocumentName = $entitycomapringdata->gst_doc_path ? basename($entitycomapringdata->gst_doc_path) : null;
+                        $newDocumentName = $request->file('gst_document')->getClientOriginalName();
+
+                        if ($oldDocumentName && $oldDocumentName !== $newDocumentName) {
+                            return back()->withErrors(['gst_document' => 'GST number has changed. Please upload a new document.'])->withInput();
+                        }
+                    } else {
+                        return back()->withErrors(['gst_number' => 'GST number cannot be changed without updating the document.'])->withInput();
+                    }
+                }
+            } else {
+                if ($request->form_name_value == '0' && $request->gst_registered === 'Yes') {
+                    if (isset($request->gst_number) && !$request->hasFile('gst_document')) {
+                        return back()->withErrors(['gst_document' => 'GST number has been added. Please upload the corresponding document.'])->withInput();
+                    }
+                }
+            }
+
+            // PF validation
+            if ($request->form_name_value == '1' && $request->pf_registered === 'Yes') {
+                if (isset($request->pf_code_number, $entitycomapringdata->pf_code_number) &&
+                    $request->pf_code_number !== $entitycomapringdata->pf_code_number) {
+
+                    if ($request->hasFile('pf_file')) {
+                        $oldDocumentName = $entitycomapringdata->pf_file_path ? basename($entitycomapringdata->pf_file_path) : null;
+                        $newDocumentName = $request->file('pf_file')->getClientOriginalName();
+
+                        if ($oldDocumentName && $oldDocumentName !== $newDocumentName) {
+                            return back()->withErrors(['pf_file' => 'PF number has changed. Please upload a new document.'])->withInput();
+                        }
+                    } else {
+                        return back()->withErrors(['pf_code_number' => 'GST number cannot be changed without updating the document.'])->withInput();
+                    }
+                }
+            } else {
+                if ($request->form_name_value == '0' && $request->pf_registered === 'Yes') {
+                    if (isset($request->pf_code_number) && !$request->hasFile('pf_file')) {
+                        return back()->withErrors(['pf_file' => 'PF number has been added. Please upload the corresponding document.'])->withInput();
+                    }
+                }
+            }
+
+            // Incorporation certificate validation
+            if ($request->form_name_value == '1' && $request->incorp_registered === 'Yes') {
+                if (isset($request->incorporation_date, $entitycomapringdata->incorporation_date) &&
+                    $request->incorporation_date !== $entitycomapringdata->incorporation_date) {
+
+                    if ($request->hasFile('incorp_file')) {
+                        $oldDocumentName = $entitycomapringdata->incorporation_certificate_path ? basename($entitycomapringdata->incorporation_certificate_path) : null;
+                        $newDocumentName = $request->file('incorp_file')->getClientOriginalName();
+
+                        if ($oldDocumentName && $oldDocumentName !== $newDocumentName) {
+                            return back()->withErrors(['incorp_file' => 'Incorpation number has changed. Please upload a new document.'])->withInput();
+                        }
+                    } else {
+                        return back()->withErrors(['incorporation_date' => 'Incorpation number cannot be changed without updating the document.'])->withInput();
+                    }
+                }
+            } else {
+                if ($request->form_name_value == '0' && $request->incorp_registered === 'Yes') {
+                    if (isset($request->incorporation_date) && !$request->hasFile('incorp_file')) {
+                        return back()->withErrors(['incorp_file' => 'Incorpation number has been added. Please upload the corresponding document.'])->withInput();
+                    }
+                }
+            }
+
+            // PAN validation
+            if ($request->form_name_value == '1' && $request->pan_registered === 'Yes') {
+                if (isset($request->pan, $entitycomapringdata->pan) &&
+                    $request->pan !== $entitycomapringdata->pan) {
+
+                    if ($request->hasFile('pan_file')) {
+                        $oldDocumentName = $entitycomapringdata->pan_doc_path ? basename($entitycomapringdata->pan_doc_path) : null;
+                        $newDocumentName = $request->file('pan_file')->getClientOriginalName();
+
+                        if ($oldDocumentName && $oldDocumentName !== $newDocumentName) {
+                            return back()->withErrors(['gst_document' => 'GST number has changed. Please upload a new document.'])->withInput();
+                        }
+                    } else {
+                        return back()->withErrors(['pan' => 'Pan number cannot be changed without updating the document.'])->withInput();
+                    }
+                }
+            } else {
+                if ($request->form_name_value == '0' && $request->pan_registered === 'Yes') {
+                    if (isset($request->pan) && !$request->hasFile('pan_file')) {
+                        return back()->withErrors(['pan_file' => 'Pan number has been added. Please upload the corresponding document.'])->withInput();
+                    }
+                }
+            }
+
+            // ESIC validation
+            if ($request->form_name_value == '1' && $request->esic_registered === 'Yes') {
+                if (isset($request->esic_number, $entitycomapringdata->esic_number) &&
+                    $request->esic_number !== $entitycomapringdata->esic_number) {
+
+                    if ($request->hasFile('esic_document')) {
+                        $oldDocumentName = $entitycomapringdata->esic_doc_path ? basename($entitycomapringdata->esic_doc_path) : null;
+                        $newDocumentName = $request->file('esic_document')->getClientOriginalName();
+
+                        if ($oldDocumentName && $oldDocumentName !== $newDocumentName) {
+                            return back()->withErrors(['esic_document' => 'ESIC number has changed. Please upload a new document.'])->withInput();
+                        }
+                    } else {
+                        return back()->withErrors(['esic_number' => 'ESIC number cannot be changed without updating the document.'])->withInput();
+                    }
+                }
+            } else {
+                if ($request->form_name_value == '0' && $request->esic_registered === 'Yes') {
+                    if (isset($request->esic_number) && !$request->hasFile('esic_document')) {
+                        return back()->withErrors(['esic_document' => 'ESIC number has been added. Please upload the corresponding document.'])->withInput();
+                    }
+                }
+            }
+
+            return null; // No validation errors
+        }
+
+
+    public function getImagePath($imagePath)
+    {
+        if (!$imagePath) return null;
+
+        $extension = strtolower(pathinfo($imagePath, PATHINFO_EXTENSION));
+        $imagePaths = [
+            'png'  => '../assets/images/layouts/page-7/image2.svg',
+            'jpg'  => '../assets/images/layouts/page-7/image2.svg',
+            'jpeg' => '../assets/images/layouts/page-7/image2.svg',
+            'svg'  => '../assets/images/layouts/page-7/image2.svg',
+            'pdf'  => '../assets/images/layouts/page-7/pdf.png',
+            'doc'  => '../assets/images/layouts/page-7/doc.png',
+            'docx' => '../assets/images/layouts/page-7/doc.png',
+        ];
+
+        return $imagePaths[$extension] ?? null;
+    }
     public function getCompanyEntities($company_id)
     {
         $entities = CompanyEntity::where('company_id', $company_id)->where('is_active', 1)->get();
@@ -334,6 +484,12 @@ public function show(string $id)
             ->leftJoin('company', 'company_entity.company_id', '=', 'company.company_id')
             ->where('company_entity.company_entity_id', $id)  // Ensure the primary key is correct
             ->first();
+            $data['gst_img_path'] = $this->getImagePath(  $data['companyData']['gst_doc_path'] ?? null);
+            $data['pan_img_path'] = $this->getImagePath(  $data['companyData']['pan_doc_path'] ?? null);
+            $data['esic_img_path'] = $this->getImagePath(  $data['companyData']['esic_doc_path'] ?? null);
+            $data['pf_img_path'] = $this->getImagePath(  $data['companyData']['pf_doc_path'] ?? null);
+            $data['incor_img_path'] = $this->getImagePath(  $data['companyData']['incorporation_certificate_path'] ?? null);
+
 
         // Check if the entity was found
         if (!$data['companyData']) {
@@ -349,45 +505,58 @@ public function show(string $id)
         // Render the view with the retrieved data
         return view('admin-main-view')->with($data);
     }
-    public function destroy(Request $request, string $id)
+   
+
+
+     
+    public function deleteCompanyEntity($company_entity_id)
     {
-        // Attempt to find the company by its ID and check if it is active
-        $companyEntity = CompanyEntity::where('company_entity_id', $id)->where('is_active', 1)->first();
-
-        if ($companyEntity) {
-            // Update the is_active status to 0 to deactivate the company
-            $companyEntity->update(['is_active' => 0]);
-            BranchEntity::where('company_entity_id', $id)->update(['is_active' => 0]);
-
-            // Get necessary details for logging
-            $user_id = $request->user()->id; // Get the user ID from the authenticated user
-            $action = 'DELETED'; // Define the action
-            $module = 'CompanyEntity'; // Define the module
-
-            // Prepare details for logging
-            $details = [
-                'message' => 'Company Entity deactivated', // Change to deactivated for clarity
-                'entity_name' => $companyEntity->entity_name,
-                'entity_id' => $companyEntity->company_entity_id , // Use the correct variable
-                'deactivated_by' => $user_id, // Record who deactivated the company
-                'timestamp' => now()->toString(),
-            ];
-
-            // Log the action in the Tracker model
-            Tracker::create([
-                'action' => $action,        // Set the action
-                'model' => $module,         // Set the module name
-                'record_id' => $companyEntity->company_entity_id, // Set the ID of the deactivated company
-                'user_id' => $user_id,      // Set the user ID who performed the action
-                'details' => json_encode($details), // Convert details to JSON
-                'created_at' => now(),      // Timestamp for when the action was logged
-                'updated_at' => now(),      // Timestamp for when the action was logged
+        try {
+            // Query to check if the company exists
+            $companyEntity = CompanyEntity::findOrFail($company_entity_id); // Assuming you have a Company model
+    
+            // Check if the company is already inactive
+            if ($companyEntity->is_active == 0) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'The company  Entity is already inactive.'
+                ], 400);
+            }
+    
+            // Mark the company as inactive
+            $companyEntity->is_active = 0;
+            $companyEntity->save();
+    
+            if (BranchEntity::where('company_entity_id', $company_entity_id)
+            ->where('is_active', 1)
+            ->exists()) {
+            
+                BranchEntity::where('company_entity_id', $company_entity_id)->update(['is_active' => 0]);
+            }
+            
+            // Respond with success message
+            return response()->json([
+                'success' => true,
+                'message' => 'The company Entity has been marked as inactive successfully.'
             ]);
-
-            return redirect()->route('company-entity.index')->with('success', 'Company Entity deactivated successfully.');
+            
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Company Entity not found.'
+            ], 404);
+        } catch (\Illuminate\Database\QueryException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Database error: ' . $e->getMessage()
+            ], 500);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'An unexpected error occurred: ' . $e->getMessage()
+            ], 500);
         }
-
-        // Redirect with an error message if the company is not found or already inactive
-        return redirect()->route('company-entity.index')->with('error', 'Company Entuty not found or already deactivated.');
     }
+    
+
     }
