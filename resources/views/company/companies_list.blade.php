@@ -30,7 +30,7 @@
                                 <div class="col-sm-6 col-md-6 text-right">
                                     <div class="user-list-files d-flex">
                                         <a class="bg-primary" href="{{ '/companies/create' }}">
-                                            Add New Company
+                                            Add New Group 
                                         </a>
                                     </div>
                                 </div>
@@ -67,7 +67,7 @@
                                                 <td>
                                                     <div class="d-flex justify-content-around">
                                                         <a class="btn btn-primary btn-sm" href="{{ '/companies/'.$company['company_id'] }}" aria-label="Edit Company">
-                                                            <i class="ri-pencil-line"></i> Edit Company
+                                                            <i class="ri-pencil-line"></i> Edit Group
                                                         </a>
                                                         <button type="submit" class="btn btn-danger btn-sm" onclick="deleteCompany({{ $company['company_id'] }},'{{ $company['company_name'] }}',{{ $company->entities_count }})" aria-label="Delete Company">Delete</button>
                                                     </div>
