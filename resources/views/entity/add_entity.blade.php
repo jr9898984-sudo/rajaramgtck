@@ -259,7 +259,7 @@
                                             
                                             @if(isset($companyData) && !empty($companyData['gst_number']))
 
-                                            <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}">
+                                            <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}" id = "update_gst_document_field" style="display: {{ isset($companyData) && $companyData->gst_registered == 'Yes' ? 'block' : (old('gst_registered') == 'Yes' ? 'block' : 'none') }};">
 
                                             <a href="{{ route('downloadEntityGst', ['gst_number' => $companyData['gst_number']]) }}" target="_blank">
                                                     <img class="form-control-image" src="{{ $gst_img_path ?? asset('assets/images/layouts/page-7/nofiles.png') }}" class="img-fluid" alt="GST Image"  style="width: 80px; height: auto;"/>
@@ -305,17 +305,26 @@
                                                     <div class="invalid-feedback">{{ $message }}</div>
                                                 @enderror
                                             </div>
-                                            @if(isset($companyData['esic_number']))
+                                           
 
-                                            <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}" id="update_esic_document_field" style="display: {{ isset($companyData) && $companyData->esic_registered == 'Yes' ? 'block' : 'none' }}">
-                                                    <a href="{{ route('downloadEntityEsic', ['esic_number' => $companyData['esic_number']]) }}" target="_blank">
-                                                    <img src="{{ $esic_img_path ?? asset('assets/images/layouts/page-7/nofiles.png') }}" class="img-fluid" alt="ESIC  Image" style="width: 80px; height: auto;"/>     
-                                                           <h5 class="mt-2" >
-                                                            {{ 'esic_number_' . $companyData['esic_number'] }}
+
+                                            @if(isset($companyData) && !empty($companyData['esic_number']))
+                                                <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}" id="update_esic_document_field"
+                                                    style="display: {{ $companyData->esic_registered == 'Yes' || old('esic_registered') == 'Yes' ? 'block' : 'none' }};">
+                                                    
+                                                    <a href="{{ route('downloadEntityEsic', ['esic_number' => $companyData->esic_number]) }}" target="_blank">
+                                                        <img src="{{ $esic_img_path ?? asset('assets/images/layouts/page-7/nofiles.png') }}"
+                                                            class="img-fluid" 
+                                                            alt="ESIC Image" 
+                                                            style="width: 80px; height: auto;"/>     
+                                                        <h5 class="mt-2">
+                                                            {{ 'esic_number_' . $companyData->esic_number }}
                                                         </h5>
                                                     </a>
                                                 </div>
-                                             @endif
+                                            @endif
+
+
 
 
                                             @if(isset($edit) && isset($companyData) && $companyData->pf_code_number)
@@ -522,33 +531,59 @@
     validateField('lin_number', 'linError', /^[A-Z]{1}[0-9]{7}$/);
 
 });
-   
+
+
+
+let originalGstNumber = document.getElementById('gst_number')?.value;
+
+
+
 function toggleGstDocumentField() {
     // Get the GST Registered dropdown and GST fields
     const gstRegisteredDropdown = document.getElementById('gst_registered');
     const gstDocumentField = document.getElementById('gst_document_field');
     const gstNumberField = document.getElementById('gst_number_field');
     const gstDocumentInput = document.getElementById('gst_document'); // GST Document input field
+    const gstNumberInput = document.getElementById('gst_number');     // GST Number input field
+    const updateGstDocumentField = document.getElementById('update_gst_document_field'); 
 
     // Show or hide the GST fields based on the selected value
-    if (gstRegisteredDropdown.value === 'Yes') {
+  
+    if (gstRegisteredDropdown?.value === 'Yes') {
         gstDocumentField.style.display = 'block';
         gstNumberField.style.display = 'block';
-    // Set GST number required
+        updateGstDocumentField.style.display = 'block';
+        gstNumberInput.setAttribute('required', 'required');
     } else {
         gstDocumentField.style.display = 'none';
         gstNumberField.style.display = 'none';
-        gstDocumentInput.removeAttribute('required'); // Remove document required
-        gstNumberField.removeAttribute('required'); // Remove GST number required
+        updateGstDocumentField.style.display = 'none';
+        gstDocumentInput.removeAttribute('required');
+        gstNumberInput.removeAttribute('required');
     }
 }
 
+document.getElementById('gst_registered')?.addEventListener('change', toggleGstDocumentField);
+
+toggleGstDocumentField();
 // Function to check for GST document after form submission
 function validateGstDocumentOnSubmit(event) {
     const gstRegisteredDropdown = document.getElementById('gst_registered');
     const gstNumberInput = document.getElementById('gst_number');
     const gstDocumentInput = document.getElementById('gst_document');
+    const form_name_value = document.getElementById('form_name_value'); // Form type (Add/Edit)
+   // Case 1: GST Registered is 'Yes', GST number changed, but GST document is not provided
+
+
+   const gstNumberChanged = gstNumberInput.value !== originalGstNumber;
+
+   if (gstRegisteredDropdown.value === 'Yes'  && form_name_value.value == '1' && gstNumberChanged && !gstDocumentInput.value) {
+        event.preventDefault(); // Prevent form submission
+        alert("Please upload the GST document due to the change in GST number.");
+        gstDocumentInput.setAttribute('required', 'required'); // Set GST document as required
+    }
  
+    console.log(form_name_value);
     // Check if GST Registered is "Yes" and GST Number is entered but GST Document is missing
     if (gstRegisteredDropdown.value === 'Yes' && gstNumberInput.value && !gstDocumentInput.value) {
         event.preventDefault(); // Prevent form submission
@@ -558,6 +593,98 @@ function validateGstDocumentOnSubmit(event) {
 
 // Add event listener to the form submit event
 document.querySelector('form').addEventListener('submit', validateGstDocumentOnSubmit);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+let originalEsicNumber = document.getElementById('esic_number')?.value;
+
+function toggleEsicDocumentField() {
+    // Get the ESIC Registered dropdown and ESIC fields
+    const esicRegisteredDropdown = document.getElementById('esic_registered');
+    const esicDocumentField = document.getElementById('esic_document_field');
+    const esicNumberField = document.getElementById('esic_number_field');
+    const esicDocumentInput = document.getElementById('esic_document'); // ESIC Document input field
+    const esicNumberInput = document.getElementById('esic_number');     // ESIC Number input field
+    const updateEsicDocumentField = document.getElementById('update_esic_document_field'); // ESIC Document update field
+
+    const form_name_value = document.getElementById('form_name_value'); // Form type (Add/Edit)
+
+
+    
+    // Check if the ESIC Registered dropdown value is 'Yes'
+    if (esicRegisteredDropdown?.value === 'Yes' ) {
+        esicDocumentField.style.display = 'block';
+        esicNumberField.style.display = 'block';
+        updateEsicDocumentField.style.display = 'block';
+
+        // Set ESIC document and number as required
+        esicNumberInput.setAttribute('required', 'required');
+    } else {
+        esicDocumentField.style.display = 'none';
+        esicNumberField.style.display = 'none';
+        updateEsicDocumentField.style.display = 'none';
+
+        // Remove required attributes for ESIC fields
+        esicDocumentInput.removeAttribute('required');
+        esicNumberInput.removeAttribute('required');
+    }
+}
+
+// Attach the toggle function to the ESIC Registered dropdown's change event
+document.getElementById('esic_registered')?.addEventListener('change', toggleEsicDocumentField);
+
+// Call the function once when the form loads to set the correct visibility (for editing)
+toggleEsicDocumentField();
+
+// Function to check for ESIC document after form submission
+function validateEsicDocumentOnSubmit(event) {
+    const esicRegisteredDropdown = document.getElementById('esic_registered');
+    const esicNumberInput = document.getElementById('esic_number');
+    const esicDocumentInput = document.getElementById('esic_document');
+    
+    const form_name_value = document.getElementById('form_name_value'); // Form type (Add/Edit)
+
+    const esicNumberChanged = esicNumberInput.value !== originalEsicNumber;
+
+    if (esicRegisteredDropdown.value === 'Yes' && form_name_value.value == '1' && esicNumberChanged && !esicDocumentInput.value) {
+        event.preventDefault(); // Prevent form submission
+        alert("Please upload the ESIC document due to the change in ESIC number.");
+        esicDocumentInput.setAttribute('required', 'required'); // Set ESIC document as required
+    }
+
+    // Check if ESIC Registered is "Yes" and ESIC Number is entered but ESIC Document is missing
+    if (esicRegisteredDropdown.value === 'Yes' && form_name_value.value == '0' && esicNumberInput.value && !esicDocumentInput.value) {
+        event.preventDefault(); // Prevent form submission
+        alert("Please upload the ESIC document.");
+    }
+}
+
+// Attach the function to the form's submit event
+document.querySelector('form')?.addEventListener('submit', validateEsicDocumentOnSubmit);
+
+
+
+
 
 function toggleTanDocumentField() {
     // Get the TAN Registered dropdown and TAN fields
@@ -618,7 +745,7 @@ function validatepanDocumentOnSubmit(event) {
     const DocumentInput = document.getElementById('pan_file');
 
     // Check if GST Registered is "Yes" and GST Number is entered but GST Document is missing
-    if (panRegisteredDropdown.value === 'Yes' && panNumberInput.value && !panDocumentInput.value) {
+    if (panRegisteredDropdown.value === 'Yes'  && panNumberInput.value && !panDocumentInput.value) {
         event.preventDefault(); // Prevent form submission
         alert("Please upload the pan document.");
     }
@@ -627,44 +754,6 @@ function validatepanDocumentOnSubmit(event) {
 // Add event listener to the form submit event
 document.querySelector('form').addEventListener('submit', validatepanDocumentOnSubmit);
 
-
-
-
-function toggleesicDocumentField() {
-    // Get the GST Registered dropdown and GST fields
-    const esicRegisteredDropdown = document.getElementById('esic_registered');
-    const esicDocumentField = document.getElementById('esic_document_field');
-    const esicNumberField = document.getElementById('esic_number_field');
-    const DocumentInput = document.getElementById('esic_document'); // GST Document input field
-
-    // Show or hide the GST fields based on the selected value
-    if (esicRegisteredDropdown.value === 'Yes') {
-        esicDocumentField.style.display = 'block';
-        esicNumberField.style.display = 'block';
-    // Set GST number required
-    } else {
-        esicDocumentField.style.display = 'none';
-        esicNumberField.style.display = 'none';
-        esicDocumentField.removeAttribute('required'); // Remove document required
-        esicNumberField.removeAttribute('required'); // Remove GST number required
-    }
-}
-
-// Function to check for GST document after form submission
-function validateesicDocumentOnSubmit(event) {
-    const esicRegisteredDropdown = document.getElementById('esic_registered');
-    const esicNumberInput = document.getElementById('esic_number');
-    const esicDocumentInput = document.getElementById('esic_document');
-
-    // Check if GST Registered is "Yes" and GST Number is entered but GST Document is missing
-    if (esicRegisteredDropdown.value === 'Yes' && esicNumberInput.value && !esicDocumentInput.value) {
-        event.preventDefault(); // Prevent form submission
-        alert("Please upload the esic document.");
-    }
-}
-
-// Add event listener to the form submit event
-document.querySelector('form').addEventListener('submit', validateesicDocumentOnSubmit);
 
 
 

@@ -130,11 +130,7 @@ public function store(Request $request)
                 'pan_file' => 'required_if:pan_registered,Yes|file',
             ]);
             
-            
-            $validationResponse = $this->validateDocumentFiles($request, $entitycomapringdata);
-            if ($validationResponse) {
-                return $validationResponse; 
-            }
+        
 
         $validatedData['pan_file_path'] = null;
         if ($request->hasFile('pan_file')) {
