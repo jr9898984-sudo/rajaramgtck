@@ -36,7 +36,7 @@
                                     <div class="form-group col-md-4">
                                     <label class="required" for="company_id">Group Name:</label>
                                     <select class="form-control @error('company_id') is-invalid @enderror" name="company_id" id="company_id">
-                                        <option value="">Select company</option>
+                                        <option value="">Select Group Name</option>
                                         @foreach ($companies as $company)
                                             <option value="{{ $company->company_id }}"
                                                 @if(isset($edit))
@@ -183,7 +183,7 @@
 
                                 <div class="d-flex justify-content-center">
                                     <button class="btn btn-dark" type="submit">{{ isset($edit) ? "Update" : "Save" }}</button>
-                                    <button type="button" onclick="window.history.back();" class="btn btn-danger ml-2">Cancel</button>
+                                    <a href="/branch"> <button type="button" class="btn btn-danger">Cancel</button></a>
                                 </div>
 
                             </form>

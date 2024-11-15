@@ -33,7 +33,7 @@
                                         <div class="form-group col-md-4">
                                             <label class="required" for="company_id">Group Name:</label>
                                             <select class="form-control  @error('company_id') is-invalid @enderror" name="company_id" id="company_id">
-                                                <option value="">Select company</option>
+                                                <option value="">Select Group Name</option>
                                                 @foreach ($companies as $company)
                                                     <option value="{{ $company->company_id }}"
                                                     {{ isset($edit) ? (isset($companyData) && $companyData->company_id == $company->company_id ? 'selected' : (old('company_id') == $company->company_id ? 'selected' : '')) : (request('company_id') == $company->company_id ? 'selected' : (old('company_id') == $company->company_id ? 'selected' : '')) }}

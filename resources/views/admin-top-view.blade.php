@@ -29,7 +29,7 @@
                     <li class="active">
                         <a href="#company-menu" class="collapsed" data-toggle="collapse"
                            aria-expanded="{{ Request::is('company', 'company-entity', 'add-entity') ? 'true' : 'false' }}">
-                            <i class="las la-hdd"></i><span>Company</span>
+                            <i class="las la-hdd"></i><span>Group</span>
                             <i class="las la-angle-right iq-arrow-right arrow-active"></i>
                             <i class="las la-angle-down iq-arrow-right arrow-hover"></i>
                         </a>

@@ -88,7 +88,7 @@
 
                                     <div class="col-md-12 text-center">
                                         <button type="submit" class="btn btn-dark mt-2">{{ isset($edit) ? "Update" : "Save" }}</button>
-                                            <button type="button" onclick="window.history.go(-1); return false;" class="btn btn-danger mt-2">Cancel</button>
+                                         <a href="/companies"> <button type="button" class="btn btn-danger">Cancel</button></a>
                                     </div>
 
                                 </form>

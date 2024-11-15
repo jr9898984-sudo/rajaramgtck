@@ -550,7 +550,7 @@
                                                         </div>
                                                         <div class="col-sm-4">
                                                             <blockquote class="blockquote">
-                                                                <h5>Company Name</h5>
+                                                                <h5>Group Name</h5>
                                                             </blockquote>
                                                             <p>{{ $job_data->company_name ?? 'Not Set' }}</p>
                                                         </div>

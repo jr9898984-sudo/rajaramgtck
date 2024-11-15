@@ -42,10 +42,10 @@
                                     <thead>
                                         <tr>
                                             <th scope="col">S.No</th>
-                                            <th scope="col">Company Name</th>
+                                            <th scope="col">Group Name</th>
                                             <th scope="col">Registered Address</th>
                                             <th scope="col">Registered Date</th>
-                                            <th scope="col">Company Prefix</th>
+                                            <th scope="col">Group Short Name</th>
                                             <th scope="col">Entity Count</th>
                                             <th scope="col">Action</th>
                                         </tr>

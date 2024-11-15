@@ -31,9 +31,9 @@
                                     <div id="user_list_datatable_info" class="dataTables_filter">
                                         <form action="{{ '/company-entity' }}" method="get" class="mr-3 position-relative">
                                             <div class="form-group mb-4">
-                                                <label for="company_id">Select Company:</label>
+                                                <label for="company_id">Select Group :</label>
                                                 <select id="company_id" name="company_id" class="form-control">
-                                                    <option value="">Select Company</option>
+                                                    <option value="">Select Group name</option>
                                                     @foreach ($companies as $company)
                                                         <option value="{{ $company->company_id }}" @if(isset($_GET['company_id']) && $_GET['company_id'] == $company->company_id) selected @endif>
                                                             {{ $company->company_name }}
