@@ -60,58 +60,49 @@
                                             </div>
 
                                             <div class="card-body ">
-                                                <div class="row mt-2">
-                                                    <div class="col-sm-6">
-                                                        <blockquote class="blockquote">
-                                                            <h5>Title</h5>
-                                                        </blockquote>
-                                                        <p class="text-muted">{{ isset($personal_data['title']) ? $personal_data['title'] : 'Not set' }}</p>
-                                                    </div>
-                                                    <div class="col-sm-6">
-                                                        <blockquote class="blockquote">
-                                                            <h5>First Name*</h5>
-                                                        </blockquote>
-                                                        <p class="text-muted">{{ isset($personal_data['first_name']) ? $personal_data['first_name'] : 'Not set' }}</p>
-                                                    </div>
+                                             <div class="row mt-2">
+                                                <div class="col-sm-6">
+                                                    <blockquote class="blockquote">
+                                                        <h5>Full Name</h5>
+                                                    </blockquote>
+                                                    <p class="text-muted">
+                                                        {{
+                                                            implode(' ', array_filter([
+                                                                isset($personal_data['title']) ? $personal_data['title'] : null,
+                                                                isset($personal_data['first_name']) ? $personal_data['first_name'] : null,
+                                                                isset($personal_data['middle_name']) ? $personal_data['middle_name'] : null,
+                                                                isset($personal_data['last_name']) ? $personal_data['last_name'] : null
+                                                            ])) ?: 'Not set'
+                                                        }}
+                                                    </p>
                                                 </div>
-                                                <div class="row mt-2">
                                                     <div class="col-sm-6">
                                                         <blockquote class="blockquote">
-                                                            <h5>Middle Name</h5>
-                                                        </blockquote>
-                                                        <p class="text-muted">{{ isset($personal_data['middle_name']) ? $personal_data['middle_name'] : 'Not set' }}</p>
-                                                    </div>
-                                                    <div class="col-sm-6">
-                                                        <blockquote class="blockquote">
-                                                            <h5>Last Name*</h5>
-                                                        </blockquote>
-                                                        <p class="text-muted">{{ isset($personal_data['last_name']) ? $personal_data['last_name'] : 'Not set' }}</p>
-                                                    </div>
-                                                </div>
-                                                <div class="row mt-2">
-                                                    <div class="col-sm-6">
-                                                        <blockquote class="blockquote">
-                                                            <h5>Gender*</h5>
-                                                        </blockquote>
-                                                        <p class="text-muted">{{ isset($personal_data['gender']) ? ucfirst($personal_data['gender']) : 'Not set' }}</p>
-                                                    </div>
-                                                    <div class="col-sm-6">
-                                                        <blockquote class="blockquote">
-                                                            <h5>Father's Name*</h5>
+                                                            <h5>Father's Name</h5>
                                                         </blockquote>
                                                         <p class="text-muted">{{ isset($personal_data['father_name']) ? $personal_data['father_name'] : 'Not set' }}</p>
                                                     </div>
+                                               
+                                                
+                                                   
+
+                                                    
+                                                </div>
+                                                
+                                                <div class="row mt-2">
+                                                    
+                                                    
                                                 </div>
                                                 <div class="row mt-2">
                                                     <div class="col-sm-6">
                                                         <blockquote class="blockquote">
-                                                            <h5>Mother's Name*</h5>
+                                                            <h5>Mother's Name</h5>
                                                         </blockquote>
                                                         <p class="text-muted">{{ isset($personal_data['mother_name']) ? $personal_data['mother_name'] : 'Not set' }}</p>
                                                     </div>
                                                     <div class="col-sm-6">
                                                         <blockquote class="blockquote">
-                                                            <h5>Date of Birth*</h5>
+                                                            <h5>Date of Birth</h5>
                                                         </blockquote>
                                                         <p class="text-muted">{{ isset($personal_data['date_of_birth']) ? $personal_data['date_of_birth'] : 'Not set' }}</p>
                                                     </div>
@@ -125,7 +116,7 @@
                                                     </div>
                                                     <div class="col-sm-6">
                                                         <blockquote class="blockquote">
-                                                            <h5>Religion*</h5>
+                                                            <h5>Religion</h5>
                                                         </blockquote>
                                                         <p class="text-muted">{{ isset($personal_data['religion']) ? $personal_data['religion'] : 'Not set' }}</p>
                                                     </div>
@@ -133,25 +124,25 @@
                                                 <div class="row mt-2">
                                                     <div class="col-sm-6">
                                                         <blockquote class="blockquote">
-                                                            <h5>Nationality*</h5>
+                                                            <h5>Nationality</h5>
                                                         </blockquote>
                                                         <p class="text-muted">{{ isset($personal_data['nationality']) ? $personal_data['nationality'] : 'Not set' }}</p>
                                                     </div>
                                                     <div class="col-sm-6">
                                                         <blockquote class="blockquote">
-                                                            <h5>Blood Group*</h5>
+                                                            <h5>Blood Group</h5>
                                                         </blockquote>
                                                         <p class="text-muted">{{ isset($personal_data['blood_group']) ? $personal_data['blood_group'] : 'Not set' }}</p>
                                                     </div>
                                                     <div class="col-sm-6">
                                                         <blockquote class="blockquote">
-                                                            <h5>Marital Status*</h5>
+                                                            <h5>Marital Status</h5>
                                                         </blockquote>
                                                         <p class="text-muted">{{ isset($personal_data['marital_status']) ? ucfirst($personal_data['marital_status']) : 'Not set' }}</p>
                                                     </div>
                                                     <div class="col-sm-6">
                                                         <blockquote class="blockquote">
-                                                            <h5>Physical Handicapped*</h5>
+                                                            <h5>Physical Handicapped</h5>
                                                         </blockquote>
                                                         <p class="text-muted">{{ isset($personal_data['physical_handicapped']) ? ucfirst($personal_data['physical_handicapped']) : 'Not set' }}</p>
                                                     </div>
