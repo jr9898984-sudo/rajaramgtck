@@ -84,15 +84,22 @@
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror
                                         </div>
+                                  <!-- Pin Code Input -->
+                                        <div class="form-group col-md-4">
+                                            <label class="required" for="entity_pincode">Pin Code:</label>
+                                            <input type="text" class="form-control @error('entity_pincode') is-invalid @enderror" id="entity_pincode" name="entity_pincode" value="{{ old('entity_pincode') ?? ($companyData->entity_pincode ?? '') }}">
+                                            @error('entity_pincode')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                        </div>
 
                                         <!-- State Selection -->
                                         <div class="form-group col-md-4">
                                             <label class="required" for="entity_state_id">State:</label>
-                                            <select class="form-control @error('entity_state_id') is-invalid @enderror" id="entity_state_id" name="entity_state_id">
+                                            <select class="form-control @error('entity_state_id') is-invalid @enderror" id="entity_state_id" name="entity_state_id" disabled>
                                                 <option value="">Select State</option>
                                                 @foreach ($states as $state)
-                                                    <option value="{{ $state->state_id }}"
-                                                        {{ (isset($companyData) && $companyData->entity_state_id == $state->state_id) || old('entity_state_id') == $state->state_id ? 'selected' : '' }}>
+                                                    <option value="{{ $state->state_id }}" {{ old('entity_state_id') == $state->state_id ? 'selected' : '' }}>
                                                         {{ $state->state_name }}
                                                     </option>
                                                 @endforeach
@@ -105,12 +112,11 @@
                                         <!-- City Selection -->
                                         <div class="form-group col-md-4">
                                             <label class="required" for="entity_city_id">City:</label>
-                                            <select class="form-control @error('entity_city_id') is-invalid @enderror" id="entity_city_id" name="entity_city_id">
+                                            <select class="form-control @error('entity_city_id') is-invalid @enderror" id="entity_city_id" name="entity_city_id" >
                                                 <option value="">Select City</option>
                                                 @if(isset($cities))
                                                     @foreach ($cities as $city)
-                                                        <option value="{{ $city->city_id }}"
-                                                            {{ (old('entity_city_id') ?? $companyData->entity_city_id) == $city->city_id ? 'selected' : '' }}>
+                                                        <option value="{{ $city->city_id }}" {{ old('entity_city_id') == $city->city_id ? 'selected' : '' }}>
                                                             {{ $city->city_name }}
                                                         </option>
                                                     @endforeach
@@ -120,6 +126,8 @@
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror
                                         </div>
+
+
 
                                         <!-- Director Name -->
                                         <div class="form-group col-md-4">
@@ -524,8 +532,15 @@
         translation: { 'A': { pattern: /[A-Za-z]/ }, '9': { pattern: /[0-9]/ } },
         placeholder: "AAAAAXXXXXXXA"
     }).on('input', function() { this.value = this.value.toUpperCase(); });
-       
-   
+    
+    $('#entity_pincode').mask('000000', {
+    translation: {  
+        '0': { pattern: /[0-9]/, optional: false } 
+    },
+        placeholder: "______"  // Placeholder with underscores
+    }).on('input', function() {
+        // You can add any custom logic here if needed, such as validation
+    });
 
     validateField('tan', 'tanError', /^[A-Z]{4}[0-9]{5}[A-Z]{1}$/);
     validateField('lin_number', 'linError', /^[A-Z]{1}[0-9]{7}$/);
@@ -836,3 +851,4 @@ document.querySelector('form').addEventListener('submit', validatepfDocumentOnSu
 
 
 </script>
+
