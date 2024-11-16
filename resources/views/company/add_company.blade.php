@@ -63,7 +63,7 @@
                                                     </div>
 
                                                     <div class="form-group col-md-12 position-relative">
-                                                        <label for="company_registered_date">Group Name incorporation date<span style="color: red;">*</span>:</label>
+                                                        <label for="company_registered_date">Group Name incorporation date<span class="requiredClass">*</span>:</label>
                                                         <input type="date" class="form-control @error('company_registered_date') is-invalid @enderror"
                                                                id="company_registered_date" name="company_registered_date"
                                                                placeholder="01-01-1990" value="{{ isset($companyData) ? $companyData->company_registered_date : old('company_registered_date') }}">

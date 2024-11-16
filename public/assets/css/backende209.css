@@ -116,6 +116,10 @@ address {
   font-style: normal;
   line-height: inherit; }
 
+  .requiredClass{
+    color: red;
+}
+
 ol,
 ul,
 dl {
@@ -10896,7 +10900,7 @@ a.iq-tab-toggle.active .arr-next:before {
     transform: translateX(-10px) scale(0.9) rotate(0deg); } }
 
 /*
- * Background color 
+ * Background color
  */
 .bg-blue {
   color: #fff !important;
