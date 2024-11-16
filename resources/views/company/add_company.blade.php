@@ -43,7 +43,7 @@
                                                 <div class="col-md-6">
 
                                                     <div class="form-group col-md-12 position-relative">
-                                                    <label for="company" >Group Name<span style="color: red;">*</span>:</label>
+                                                    <label for="company" >Group Name<span class="requiredClass">*</span>:</label>
                                                         <input type="text" class="form-control @error('company') is-invalid @enderror"
                                                                id="company" name="company" placeholder="Group Name"
                                                                value="{{ isset($companyData) ? $companyData->company_name : old('company') }}">
@@ -53,7 +53,7 @@
                                                     </div>
 
                                                     <div class="form-group col-md-12 position-relative">
-                                                        <label for="company_address">Group Name Registered Address<span style="color: red;">*</span>:</label>
+                                                        <label for="company_address">Group Name Registered Address<span class="requiredClass">*</span>:</label>
                                                         <input type="text" class="form-control @error('company_address') is-invalid @enderror"
                                                                id="company_address" name="company_address" placeholder="Registered Address"
                                                                value="{{ isset($companyData) ? $companyData->company_address : old('company_address') }}">
@@ -73,7 +73,7 @@
                                                     </div>
 
                                                     <div class="form-group col-md-12 position-relative">
-                                                        <label for="prefix">Group Short Name(Identifier)<span style="color: red;">*</span>:</label>
+                                                        <label for="prefix">Group Short Name(Identifier)<span class="requiredClass">*</span>:</label>
                                                         <input type="text" {{ isset($companyData) ? "readonly" : "" }} minlength="4" maxlength="4"
                                                                class="form-control @error('prefix') is-invalid @enderror" id="prefix" name="prefix"
                                                                placeholder="WXYZ" value="{{ isset($companyData) ? strtoupper($companyData->prefix) : strtoupper(old('prefix')) }}">

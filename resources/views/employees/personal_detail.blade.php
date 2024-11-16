@@ -29,7 +29,7 @@
                                 <div class="row">
                                     <!-- Title -->
                                     <div class="form-group col-md-4">
-                                        <label for="title">Title<span style="color: red;">*</span>:</label>
+                                        <label for="title">Title<span class="requiredClass">*</span>:</label>
                                         @php
                                             $titles = ['Mr.', 'Ms.', 'Mrs.', 'Dr.', 'Prof.']; // Hardcoded array of titles
                                         @endphp
@@ -49,7 +49,7 @@
 
                                     <!-- First Name -->
                                     <div class="form-group col-md-4">
-                                        <label for="first_name">First Name<span style="color: red;">*</span>:</label>
+                                        <label for="first_name">First Name<span class="requiredClass">*</span>:</label>
                                         <input type="text" class="form-control @error('first_name') is-invalid @enderror" id="first_name" name="first_name" placeholder="Enter First Name"
                                                value="{{ old('first_name', $employeeData->first_name ?? '') }}">
                                         @error('first_name')
@@ -69,7 +69,7 @@
 
                                     <!-- Last Name -->
                                     <div class="form-group col-md-4">
-                                        <label for="last_name">Last Name<span style="color: red;">*</span>:</label>
+                                        <label for="last_name">Last Name<span class="requiredClass">*</span>:</label>
                                         <input type="text" class="form-control @error('last_name') is-invalid @enderror" id="last_name" name="last_name" placeholder="Enter Last Name"
                                                value="{{ old('last_name', $employeeData->last_name ?? '') }}">
                                         @error('last_name')
@@ -79,7 +79,7 @@
 
                                     <!-- Date of Birth -->
                                     <div class="form-group col-md-4">
-                                        <label for="date_of_birth">Date of Birth<span style="color: red;">*</span>:</label>
+                                        <label for="date_of_birth">Date of Birth<span class="requiredClass">*</span>:</label>
                                         <input type="date" class="form-control @error('date_of_birth') is-invalid @enderror" id="date_of_birth" name="date_of_birth"
                                                value="{{ old('date_of_birth', $employeeData->date_of_birth ?? '') }}">
                                         @error('date_of_birth')
@@ -99,7 +99,7 @@
 
                                     <!-- Gender -->
                                     <div class="form-group col-md-4">
-                                        <label for="gender">Gender<span style="color: red;">*</span>:</label>
+                                        <label for="gender">Gender<span class="requiredClass">*</span>:</label>
                                         @php
                                             $genders = ['male', 'female', 'other']; // Hardcoded array for gender
                                         @endphp
@@ -118,7 +118,7 @@
 
                                     <!-- Father Name -->
                                     <div class="form-group col-md-4">
-                                        <label for="father_name">Father Name<span style="color: red;">*</span>:</label>
+                                        <label for="father_name">Father Name<span class="requiredClass">*</span>:</label>
                                         <input type="text" class="form-control @error('father_name') is-invalid @enderror" id="father_name" name="father_name" placeholder="Enter Father's Name"
                                                value="{{ old('father_name', $employeeData->father_name ?? '') }}">
                                         @error('father_name')
@@ -128,7 +128,7 @@
 
                                     <!-- Mother Name -->
                                     <div class="form-group col-md-4">
-                                        <label for="mother_name">Mother Name<span style="color: red;">*</span>:</label>
+                                        <label for="mother_name">Mother Name<span class="requiredClass">*</span>:</label>
                                         <input type="text" class="form-control @error('mother_name') is-invalid @enderror" id="mother_name" name="mother_name" placeholder="Enter Mother's Name"
                                                value="{{ old('mother_name', $employeeData->mother_name ?? '') }}">
                                         @error('mother_name')
@@ -157,7 +157,7 @@
 
                                 
                                     <div class="form-group col-md-4">
-                                        <label for="religion">Religion<span style="color: red;">*</span>:</label>
+                                        <label for="religion">Religion<span class="requiredClass">*</span>:</label>
                                         <select class="form-control @error('religion') is-invalid @enderror" id="religion" name="religion">
                                             <option value="">Select Religion</option>
                                             @foreach ($religions as $religion)
@@ -174,7 +174,7 @@
 
                                     <!-- Nationality -->
                                     <div class="form-group col-md-4">
-                                    <label for="nationality">Nationality<span style="color: red;">*</span>:</label>
+                                    <label for="nationality">Nationality<span class="requiredClass">*</span>:</label>
                                     <select class="form-control @error('nationality') is-invalid @enderror" id="nationality" name="nationality">
                                         <option value="">Select Nationality</option>
                                         @foreach ($nationalities as $nationality)
@@ -207,7 +207,7 @@
 
                                     <!-- Physical Handicapped -->
                                     <div class="form-group col-md-4">
-                                        <label for="physical_handicapped">Physical Handicapped<span style="color: red;">*</span>:</label>
+                                        <label for="physical_handicapped">Physical Handicapped<span class="requiredClass">*</span>:</label>
                                         @php
                                             $handicapped_options = ['yes', 'no']; // Hardcoded array for physical handicapped
                                         @endphp
