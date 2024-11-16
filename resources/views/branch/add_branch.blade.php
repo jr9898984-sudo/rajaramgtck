@@ -34,7 +34,7 @@
                                 <div class="row">
                                     <!-- Company List -->
                                     <div class="form-group col-md-4">
-                                    <label class="required" for="company_id">Group Name:</label>
+                                    <label class="required" for="company_id">Group Name<span style="color: red;">*</span>:</label>
                                     <select class="form-control @error('company_id') is-invalid @enderror" name="company_id" id="company_id">
                                         <option value="">Select Group Name</option>
                                         @foreach ($companies as $company)
@@ -65,7 +65,7 @@
 
                                 <!-- Entity Name -->
                                 <div class="form-group col-md-4">
-                                    <label for="company_entity_id">Entity Name:</label>
+                                    <label for="company_entity_id">Entity Name<span style="color: red;">*</span>:</label>
                                     <select class="form-control @error('company_entity_id') is-invalid @enderror" id="company_entity_id" name="company_entity_id" data-pre-selected="{{ $branchData->company_entity_id ?? '' }}" required>
                                       
                                     </select>
@@ -76,7 +76,7 @@
 
 
                                 <div class="form-group col-md-4">
-                                    <label class="" for="location_code">Location Code:</label>
+                                    <label class="" for="location_code">Location Code<span style="color: red;">*</span>:</label>
                                     <input type="text"
                                         class="form-control @error('location_code') is-invalid @enderror"
                                         id="location_code" name="location_code"
@@ -89,7 +89,7 @@
                                     
                                     <!-- Branch Name -->
                                     <div class="form-group col-md-4">
-                                        <label class="" for="branch_name">Branch Name:</label>
+                                        <label class="" for="branch_name">Branch Name<span style="color: red;">*</span>:</label>
                                         <input type="text"
                                             class="form-control @error('branch_name') is-invalid @enderror"
                                             id="branch_name" name="branch_name" placeholder="Branch Name"
@@ -100,7 +100,7 @@
                                     </div>
 
                                   <div class="form-group col-md-4">
-                                        <label class="required" for="branch_state_id">Branch State:</label>
+                                        <label class="required" for="branch_state_id">Branch State<span style="color: red;">*</span>:</label>
                                         <select class="form-control @error('branch_state_id') is-invalid @enderror"
                                             id="branch_state_id" name="branch_state_id">
                                             <option value="">Select State</option>
@@ -117,7 +117,7 @@
                                     </div>
 
                                         <div class="form-group col-md-4">
-                                        <label class="required" for="branch_city_id">Branch City:</label>
+                                        <label class="required" for="branch_city_id">Branch City<span style="color: red;">*</span>:</label>
                                                 <select class="form-control @error('branch_city_id') is-invalid @enderror" id="branch_city_id" name="branch_city_id">
                                                     <option value="">Select City</option>
                                                     @if(isset($cities))
@@ -136,7 +136,7 @@
                                     </div>
                                     <!-- Branch Address -->
                                     <div class="form-group col-md-4">
-                                        <label class="" for="branch_address">Branch Address:</label>
+                                        <label class="" for="branch_address">Branch Address<span style="color: red;">*</span>:</label>
                                         <input type="text"
                                             class="form-control @error('branch_address') is-invalid @enderror"
                                             id="branch_address" name="branch_address" placeholder="Branch Address"
@@ -148,7 +148,7 @@
 
 
                                     <div class="form-group col-md-4">
-                                        <label class="required" for="branch_category_id">Branch Category:</label>
+                                        <label class="required" for="branch_category_id">Branch Category<span style="color: red;">*</span>:</label>
                                         <select class="form-control @error('branch_category_id') is-invalid @enderror" id="branch_category_id" name="branch_category_id">
                                             <option value="">Select branch category</option>
                                             @foreach ($servicetype as $service_type)
@@ -168,7 +168,7 @@
 
                                     <!-- Commencement Date -->
                                     <div class="form-group col-md-4">
-                                        <label for="commencement_date">Commencement Date:</label>
+                                        <label for="commencement_date">Commencement Date<span style="color: red;">*</span>:</label>
                                         <input type="date"
                                             class="form-control @error('commencement_date') is-invalid @enderror"
                                             id="commencement_date" name="commencement_date" placeholder="Branch Address"

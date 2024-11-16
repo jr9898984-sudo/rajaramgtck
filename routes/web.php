@@ -91,7 +91,7 @@ Route::middleware([LoginAuth::class])->group(function () {
         'companies' => CompanyController::class,
         'posts' => CompanyController::class,
 
-       
+
     ]);
 
 
@@ -121,7 +121,7 @@ Route::middleware([LoginAuth::class])->group(function () {
 
     });
 
- 
+
 
 
     Route::get('/employee-details', [EmployeeController::class, 'edit'])->name('employee-details');
@@ -134,7 +134,7 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/upload-branch', [BranchController::class, 'showUploadForm'])->name('upload-branch');
     // Route::get('/view-entity', [Entity_controller::class, 'showCompanyEntity']);
     Route::get('/view-entity/{id}', [Entity_controller::class, 'showCompanyEntity'])->name('view_entity');
-    // Route::get('/view_entity/{id}', [Entity_controller::class, 'showCompanyEntity'])->name('company.entity.details'); 
+    // Route::get('/view_entity/{id}', [Entity_controller::class, 'showCompanyEntity'])->name('company.entity.details');
     Route::get('/download-pancard/{pan}', [EntityDocController::class, 'downloadEntityPanDocument'])->name('downloadEntityPan');
     Route::get('/download-pf/{pf_code_number}', [EntityDocController::class, 'downloadEntityPfDocument'])->name('downloadEntityPf');
     Route::get('/download-esic/{esic_number}', [EntityDocController::class, 'downloadEntityEsicDocument'])->name('downloadEntityEsic');
@@ -150,7 +150,7 @@ Route::middleware([LoginAuth::class])->group(function () {
 
 
 
- 
+
 
 
 
@@ -242,17 +242,17 @@ Route::get('/download-handicapped-file/{emp_per_id}', [PaymentController::class,
 Route::resource('states', StateController::class);
 Route::resource('cities', CityController::class);
 Route::resource('zones', ZoneController::class);
-Route::get('/get-states', [Entity_controller::class, 'getStates']);
+Route::get('/get-states', [CommanController::class, 'getStates']);
 
-Route::get('/get-cities/{state_id}', [BranchController::class, 'getCities']);
+Route::get('/get-cities/{state_id}', [CommanController::class, 'getCities']);
 Route::get('/get-branches/{entityId}', [BranchController::class, 'getBranches']);
 
 Route::get('/delete-companies/{company_id}', [CompanyController::class, 'deleteCompanies']);
 Route::get('/delete-branches/{branch_entity_id}', [BranchController::class, 'deleteBranch']);
 
 Route::get('/delete-companyEntity/{company_entity_id}', [Entity_controller::class, 'deleteCompanyEntity']);
- 
-       
+
+
 Route::resource('company-types', CompanyTypeController::class);
 Route::resource('service-types', ServiceTypeController::class);
 Route::resource('business-category', BusinessCategoryController::class);

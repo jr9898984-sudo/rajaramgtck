@@ -1,7 +1,7 @@
 $(document).ready(function () {
     $("#entity_pincode").on('blur', function () {
         var pincode = $(this).val();
-    
+
         if (pincode.length === 6) { // Ensure the pin code is 6 digits
             $.ajax({
                 url: `https://api.postalpincode.in/pincode/${pincode}`, // API to get state and city by pin code
@@ -9,21 +9,21 @@ $(document).ready(function () {
                 success: function (data) {
                     if (data[0].Status === "Success") {
                         var postOffices = data[0].PostOffice;
-    
+
                         if (postOffices.length > 0) {
                             var state = postOffices[0].State; // Assuming all locations have the same state
                             var city = postOffices[0].District; // Using district as city
-    
+
                             console.log('State from Pincode API:', state);
                             console.log('City from Pincode API:', city);
-    
+
                             // Fetch and populate states
                             $.ajax({
                                 url: "/get-states", // Endpoint to fetch states
                                 type: "GET",
                                 success: function (statesData) {
                                     $("#entity_state_id").empty().append('<option value="">Select State</option>');
-    
+
                                     var stateFound = false;
                                     $.each(statesData, function (key, value) {
                                         if (state === value.state_name) {
@@ -33,7 +33,7 @@ $(document).ready(function () {
                                             $("#entity_state_id").append('<option value="' + value.state_id + '">' + value.state_name + '</option>');
                                         }
                                     });
-    
+
                                     if (stateFound) {
                                         $("#entity_state_id").trigger('change', { city: city }); // Pass city as data to the event
                                     } else {
@@ -53,15 +53,13 @@ $(document).ready(function () {
                     alert("Error retrieving data. Please try again.");
                 }
             });
-        } else {
-            alert("Please enter a valid 6-digit pin code.");
-        }
+        } 
     });
-    
+
     $("#entity_state_id").on('change', function (event, data) {
         var stateId = $(this).val();
         var city = data ? data.city : null; // Retrieve city from event data if available
-    
+
         if (stateId) {
             $.ajax({
                 url: `/get-cities/${stateId}`,
@@ -69,7 +67,7 @@ $(document).ready(function () {
                 success: function (citiesData) {
                     console.log('Cities data:', citiesData);
                     $("#entity_city_id").empty().append('<option value="">Select City</option>');
-    
+
                     if (citiesData.length > 0) {
                         var cityFound = false;
                         $.each(citiesData, function (key, value) {
@@ -80,7 +78,7 @@ $(document).ready(function () {
                                 $("#entity_city_id").append('<option value="' + value.city_id + '">' + value.city_name + '</option>');
                             }
                         });
-    
+
                         if (!cityFound && city) {
                             alert("City from Pincode API not found in the cities list.");
                         }
@@ -94,7 +92,7 @@ $(document).ready(function () {
             });
         }
     });
-    
+
 
     $("#branch_state_id").change(function () {
         var state_id = $(this).val();
@@ -219,7 +217,7 @@ $("#permanent_state").change(function () {
                 });
             }
         });
-      
+
 
 var preSelectedWorkingStateId = $('#working_state').data('pre-selected');
 var preSelectedWorkingCityId = $('#working_city').data('pre-selected');
@@ -420,7 +418,7 @@ if ( $('#company_entity_id').length > 0) {
                 type: "GET",
                 dataType: "json",
                 success: function (data) {
-                    if (data.length > 0) { 
+                    if (data.length > 0) {
                         // Populate the company_entity_id dropdown
                         $.each(data, function (key, value) {
                             // Set the selected attribute based on preSelectedCompanyEntityId

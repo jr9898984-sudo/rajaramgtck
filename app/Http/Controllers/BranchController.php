@@ -18,13 +18,13 @@ class BranchController extends Controller
     {
         $userDetails = session('user_details');
         $data['page'] = "branch.branch_list";
-    
+
         // Fetch active companies
         $data['companies'] = CompanyModel::where('is_active', 1)->orderBy('company_name', 'asc')->get();
-        
+
         // Fetch all active entities
         $data['entities'] = CompanyEntity::select('company_entity_id', 'entity_name')->where('is_active', 1)->get();
-        
+
         // Check if 'company_entity_id' is provided in the request
         if (isset($_GET['company_entity_id'])) {
             // Fetch branch entities based on the given company entity id
@@ -38,17 +38,17 @@ class BranchController extends Controller
                 ->where('company_branch.is_active', 1)
                 ->where('company_entity.is_active', 1)
                 ->get();
-              
-    
+
+
             // Check if branch entities were found and update entities based on company id
             if ($data['brachentity']->isNotEmpty()) {
                 $data['entities'] = CompanyEntity::select(['company_entity_id', 'entity_name'])
                     ->where('company_id', $data['brachentity'][0]->company_id)
                     ->where('is_active', 1)
                     ->get();
-                    
+
             } else {
-             
+
 
             }
         } else {
@@ -59,10 +59,10 @@ class BranchController extends Controller
                 ->where('company_entity.is_active', 1)
                 ->get();
         }
-    
+
         return view('admin-main-view')->with($data);
     }
-    
+
     public function create()
     {
         $data['userDetails'] = session('user_details');
@@ -75,26 +75,26 @@ class BranchController extends Controller
 
         if (isset($_GET['company_entity_id'])) {
             $companyEntityId = $_GET['company_entity_id'];
-        
+
             // Fetch the company entity based on company_entity_id and ensure it's active
             $companyEntity = CompanyEntity::where('company_entity_id', $companyEntityId) ->where('is_active', 1) ->first(); // Using first() to get a single record
-        
+
             if ($companyEntity) {
                 // Fetch the related companies based on the company_id from the company entity and ensure they are active
                 $data['companydetailsData'] = CompanyModel::where('company_id', $companyEntity->company_id)
                                                    ->where('is_active', 1)
                                                    ->get(); // Fetch all companies that match the conditions
-        
+
                 // Optional: You can dump the $data['companyData'] to debug
                 // dd($data['companyData']);
             }
-          
+
         }
-        
+
         // Initialize cities as an empty array
         return view('admin-main-view')->with($data);
     }
-            
+
 
     public function store(Request $request)
     {
@@ -117,17 +117,17 @@ class BranchController extends Controller
                 // Update existing branch
                 $branch = BranchEntity::findOrFail($request->branch_entity_id);
                 $branch->update($validated);
-    
+
                 $action = 'UPDATED';
                 $message = 'Branch Entity has been updated successfully.';
             } else {
                 // Create new branch entity
                 $branch = BranchEntity::create($validated);
-    
+
                 $action = 'ADDED';
                 $message = 'Branch Entity has been added successfully.';
             }
-    
+
             // Log the action in the Tracker model
             $insertedId = $branch->branch_entity_id;
             $user_id = $request->user_id; // Get the user ID from the request
@@ -139,7 +139,7 @@ class BranchController extends Controller
                 'user_id' => $user_id,
                 'timestamp' => now()->toString(),
             ];
-    
+
             Tracker::create([
                 'action' => $action,
                 'model' => $module,
@@ -149,10 +149,10 @@ class BranchController extends Controller
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
-    
+
             // Redirect with success message
             return redirect('/branch')->with('success', $message);
-    
+
         } catch (QueryException $e) {
             Log::error('Database Query Error: ' . $e->getMessage());
             return redirect()->back()->withErrors(['error' => 'An unexpected database error occurred.']);
@@ -161,7 +161,7 @@ class BranchController extends Controller
             return redirect()->back()->withErrors(['error' => 'An unexpected error occurred.']);
         }
     }
-    
+
 
     public function view()
     {
@@ -176,36 +176,36 @@ class BranchController extends Controller
         $entities = CompanyEntity::where('company_id', $company_id)->get();
         return response()->json($entities);
     }
-   
 
-    
+
+
      public function show(string $id)
     {
         $data['userDetails'] = session('user_details');
         $data['page'] = "branch.add_branch";
         $data['edit'] = 1;
-    
+
         // Get the list of all states for dropdown
         $data['states'] = State::select('id as state_id', 'state_name')->get();
-    
+
         // Get active service types for dropdown
         $data['servicetype'] = ServiceType::where('is_active', 1)->get();
-         
+
         // Get the list of companies for dropdown
-        
+
         $data['companies'] = CompanyModel::where('is_active', 1)->orderBy('company_name','asc')->get();
 
         // Fetch branch details with the necessary joins
-       
+
             $data['branchData'] = BranchEntity::select(['company_branch.*', 'company.company_name', 'states.state_name', 'cityes.city_name','company_entity.entity_name','service_types.service_type_name'])
             ->join('company_entity', 'company_entity.company_entity_id', '=', 'company_branch.company_entity_id')
             ->join('company', 'company.company_id', '=', 'company_entity.company_id')
             ->join('states', 'states.id', '=', 'company_branch.branch_state_id')
             ->join('cityes', 'cityes.id', '=', 'company_branch.branch_city_id') // Use correct table name
-            ->join('service_types', 'service_types.service_type_id', '=', 'company_branch.branch_category_id') 
+            ->join('service_types', 'service_types.service_type_id', '=', 'company_branch.branch_category_id')
             ->where('branch_entity_id', $id)
             ->first();
-    
+
         // Check if branch data exists
         if (!$data['branchData']) {
             return redirect()->back()->withErrors(['Branch not found.']);
@@ -219,18 +219,18 @@ class BranchController extends Controller
         $data['cities'] = City::select('id', 'city_name')
             ->where('state_id', $data['branchData']->branch_state_id)
             ->get();
-    
+
         // Return the view with the data
         return view('admin-main-view')->with($data);
     }
-    
+
 
 
     public function createBranch()
     {
         // Fetch the companies and states
         $companies = CompanyModel::all();
-     
+
         $states = State::select('id as state_id', 'state_name', 'zone_id')->get(); // Fetching state_id, state_name, and zone_id
 
         // Pass the data to the view
@@ -248,11 +248,7 @@ class BranchController extends Controller
 
         return view('admin-main-view')->with($data);
     }
-    public function getCities($state_id)
-    {
-        $cities = City::where('state_id', $state_id)->get(['id as city_id', 'city_name']);
-        return response()->json($cities);
-    }
+    
 
     public function showUploadForm()
     {
@@ -269,7 +265,7 @@ class BranchController extends Controller
         return response()->json($branches);
     }
 
-   
+
     public function showCompanyEntity($id)
 {
     // Set the view page
@@ -290,7 +286,7 @@ class BranchController extends Controller
         ->join('company', 'company.company_id', '=', 'company_entity.company_id')
         ->join('states', 'states.id', '=', 'company_branch.branch_state_id')
         ->join('cityes', 'cityes.id', '=', 'company_branch.branch_city_id') // Use correct table name
-        ->join('service_types', 'service_types.service_type_id', '=', 'company_branch.branch_category_id') 
+        ->join('service_types', 'service_types.service_type_id', '=', 'company_branch.branch_category_id')
         ->where('branch_entity_id', $id)
         ->first();
 
@@ -313,7 +309,7 @@ class BranchController extends Controller
     return view('admin-main-view')->with($data);
 }
 
-    
+
 
    public function deleteBranch($branch_entity_id)
 {
@@ -337,7 +333,7 @@ class BranchController extends Controller
             'success' => true,
             'message' => 'The Branch has been marked as inactive successfully.'
         ]);
-        
+
     } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
         return response()->json([
             'success' => false,

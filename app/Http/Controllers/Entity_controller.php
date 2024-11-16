@@ -68,7 +68,7 @@ public function show(string $id)
     $data['esic_img_path'] = $this->getImagePath(  $data['companyData']['esic_doc_path'] ?? null);
     $data['pf_img_path'] = $this->getImagePath(  $data['companyData']['pf_doc_path'] ?? null);
     $data['incor_img_path'] = $this->getImagePath(  $data['companyData']['incorporation_certificate_path'] ?? null);
-    
+
 
     // Check if the entity was found
     if (!$data['companyData']) {
@@ -108,7 +108,7 @@ public function store(Request $request)
         $entitycomapringdata = CompanyEntity::where('company_entity_id', $request->entity_id)->first();
           // Validate ESIC document if ESIC number has changed and both are set
              // Validate the document files, including ESIC validation
-      
+
              $validatedData = $request->validate([
                 'company_id' => 'required',
                 'entity_name' => 'required',
@@ -129,8 +129,8 @@ public function store(Request $request)
                 'nature_of_work' => 'required|string',
                 'pan_file' => 'required_if:pan_registered,Yes|file',
             ]);
-            
-        
+
+
 
         $validatedData['pan_file_path'] = null;
         if ($request->hasFile('pan_file')) {
@@ -154,7 +154,7 @@ public function store(Request $request)
 
 
             $gstOriginalName = $request->file('gst_document')->getClientOriginalName();
-      
+
         }
 
         $validatedData['esic_file_path'] = null;
@@ -249,7 +249,7 @@ public function store(Request $request)
 
         if($request->entity_id==0)
             $entity->save();
-        
+
         else{
             CompanyEntity::where('company_entity_id',operator: $request->entity_id)->update($entity->toArray());
          }
@@ -505,16 +505,16 @@ public function store(Request $request)
         // Render the view with the retrieved data
         return view('admin-main-view')->with($data);
     }
-   
 
 
-     
+
+
     public function deleteCompanyEntity($company_entity_id)
     {
         try {
             // Query to check if the company exists
             $companyEntity = CompanyEntity::findOrFail($company_entity_id); // Assuming you have a Company model
-    
+
             // Check if the company is already inactive
             if ($companyEntity->is_active == 0) {
                 return response()->json([
@@ -522,24 +522,24 @@ public function store(Request $request)
                     'message' => 'The company  Entity is already inactive.'
                 ], 400);
             }
-    
+
             // Mark the company as inactive
             $companyEntity->is_active = 0;
             $companyEntity->save();
-    
+
             if (BranchEntity::where('company_entity_id', $company_entity_id)
             ->where('is_active', 1)
             ->exists()) {
-            
+
                 BranchEntity::where('company_entity_id', $company_entity_id)->update(['is_active' => 0]);
             }
-            
+
             // Respond with success message
             return response()->json([
                 'success' => true,
                 'message' => 'The company Entity has been marked as inactive successfully.'
             ]);
-            
+
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             return response()->json([
                 'success' => false,
@@ -557,15 +557,8 @@ public function store(Request $request)
             ], 500);
         }
     }
-    
 
 
-
-    public function getStates()
-    {
-        $states = State::where('is_active', '1')->get(['id as state_id', 'state_name']);
-        return response()->json($states);
-    }
 
 
 
