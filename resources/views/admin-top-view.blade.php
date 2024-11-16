@@ -143,6 +143,11 @@
                             <i class="las la-user-tag"></i><span>User Role</span>
                             </a>
                         </li>
+                        <li class="{{ Request::is('departments') ? 'active' : '' }}">
+                            <a href="{{ url('/departments') }}">
+                            <i class="las la-sitemap"></i> <span>Department</span>
+                            </a>
+                        </li>
                     </ul>
                 </li>
                
