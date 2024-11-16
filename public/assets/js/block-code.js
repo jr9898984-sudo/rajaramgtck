@@ -43,7 +43,7 @@ $(document).ready(function () {
                                     // If state is found, populate cities
                                     if (stateFound && stateId) {
                                         $.each(statesData.cities_by_state[stateId] || [], function (key, value) {
-                                            var selected = city === value.city_name ? 'selected' : '';
+                                            var selected = (city === value.city_name || city === value.alternate_city_name) ? 'selected' : '';
                                             $("#entity_city_id").append('<option value="' + value.city_id + '" ' + selected + '>' + value.city_name + '</option>');
                                             if (city === value.city_name) {
                                                 cityFound = true;
