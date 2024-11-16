@@ -59,8 +59,6 @@ Route::get('/branch_list', function () {
 
 
 
-
-
 Route::get('/admin-login', [LoginController::class, 'index'])->name('admin-login');
 Route::post('/login', [LoginController::class, 'authenticate'])->name('login');
 
@@ -76,25 +74,10 @@ Route::middleware([LoginAuth::class])->group(function () {
         return view('admin-main-view')->with($data);
     });
 
-
-
-    // Route::post('/check-data', [companyController::class, 'check'])->name('check.data');
-
-    // Route::delete('/companies/{company_id}', [CompanyController::class, 'destroy'])->name('companyController.destroy');
-
-    // Route::get('/companies', [CompanyController::class, 'index'])->name('companies.index');
-
-
-
-
     Route::resources([
         'companies' => CompanyController::class,
         'posts' => CompanyController::class,
-
-
-    ]);
-
-
+        ]);
 
     Route::resources([
         'company-entity' => Entity_controller::class,
@@ -112,8 +95,6 @@ Route::middleware([LoginAuth::class])->group(function () {
         'posts' =>EmployeeController::class
     ]);
 
-
-
     Route::get('/branch-list', function () {
 
         $data['page'] = "branch.branch-list";
@@ -121,13 +102,8 @@ Route::middleware([LoginAuth::class])->group(function () {
 
     });
 
-
-
-
     Route::get('/employee-details', [EmployeeController::class, 'edit'])->name('employee-details');
     Route::get('/add-employee', [EmployeeController::class, 'create'])->name('add-employee');
-
-
     Route::get('/add-entity', [Entity_controller::class, 'create'])->name('add-entity');
     Route::get('/add-entity', [Entity_controller::class, 'create'])->name('add-entity');
     Route::get('/upload-entity', [Entity_controller::class, 'showUploadForm'])->name('upload-entity');
@@ -141,20 +117,17 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/download-gst-document/{gst_number}', [EntityDocController::class, 'downloadEntityGstDocument'])->name('downloadEntityGst');
     Route::get('/download-incorporation/{entity_name}', [EntityDocController::class, 'downloadEntityIncorporationDocument'])->name('downloadEntityIncorporationDocument');
 
-
-
     Route::get('/add-branch', [BranchController::class, 'create'])->name('add-branch');
     Route::get('/view-branch', [BranchController::class, 'view'])->name('view-branch');
     Route::get('/view-branch/{id}', [BranchController::class, 'showCompanyEntity'])->name('view_branches');
     Route::get('/get-all-company-entity', [BranchController::class, 'getCompanyEntities']);
 
 
-
-
-
-
-
-
+    Route::get('/get-zones', [CommanController::class, 'getZones']);
+    Route::get('/get-states', [CommanController::class, 'getStates']);
+    Route::get('/states-and-cities', [CommanController::class, 'getStatesAndCities']);
+    Route::get('/get-cities/{state_id}', [CommanController::class, 'getCities']);
+    
     Route::resources([
         'branch-entity' => BranchController::class,
         'posts' => BranchController::class
@@ -162,101 +135,89 @@ Route::middleware([LoginAuth::class])->group(function () {
 
 
     Route::get('/get-company-entities/{company_id}', [Entity_controller::class, 'getCompanyEntities']);
-    Route::get('/get-cities', [CommanController::class, 'getCities']);
-    Route::get('/get-zones', [CommanController::class, 'getZones']);
-
-
+    // Route::get('/get-cities', [CommanController::class, 'getCities']);
+    // Route::get('/get-zones', [CommanController::class, 'getZones']);
     // Route::post('/company/store',[CompanyController::class, 'store'])->name ('createCompany');
 
-});
+    });
+
+    // Route::get('/add-Employees', [EmployeeController::class, 'create'])->name('add_Employees');
+    //  Route::get('/employee-details', [EmployeeController::class, 'edit'])->name('employee-details');
+    Route::get('/add-employee', [EmployeeController::class, 'create'])->name('add-employee');
+    Route::get('/employee-all-details', [EmployeeController::class, 'showEmpinfo'])->name('employee-all-details');
 
 
+    Route::get('/get-all-company-entities', [EmployeeController::class, 'getAllEntities']);
 
- // Route::get('/add-Employees', [EmployeeController::class, 'create'])->name('add_Employees');
-//  Route::get('/employee-details', [EmployeeController::class, 'edit'])->name('employee-details');
- Route::get('/add-employee', [EmployeeController::class, 'create'])->name('add-employee');
- Route::get('/employee-all-details', [EmployeeController::class, 'showEmpinfo'])->name('employee-all-details');
+    // Route::get('/employee', [EmployeeController::class, 'index']);
+    Route::get('/view-employee', [EmployeeController::class, 'view'])->name('view-employee');
 
+    Route::get('/employees/create', [EmployeeController::class, 'create'])->name('employees.create'); // Route to show the form for creating a new employee
 
+    Route::post('/employees/store', [EmployeeController::class, 'store'])->name('employees.store'); // Route to store the new employee data
+    // Personal Details
+    Route::get('/personal-detail', [EmployeeController::class, 'personal'])->name('personal-detail');
 
-
-Route::get('/get-all-company-entities', [EmployeeController::class, 'getAllEntities']);
-
-// Route::get('/employee', [EmployeeController::class, 'index']);
-Route::get('/view-employee', [EmployeeController::class, 'view'])->name('view-employee');
-
-Route::get('/employees/create', [EmployeeController::class, 'create'])->name('employees.create'); // Route to show the form for creating a new employee
-
-Route::post('/employees/store', [EmployeeController::class, 'store'])->name('employees.store'); // Route to store the new employee data
-// Personal Details
-Route::get('/personal-detail', [EmployeeController::class, 'personal'])->name('personal-detail');
-
-// Contact Details
-Route::get('/contact-detail', [EmployeeController::class, 'contact'])->name('contact-detail');
+    // Contact Details
+    Route::get('/contact-detail', [EmployeeController::class, 'contact'])->name('contact-detail');
 
 
-// Address Details
-Route::get('/address-detail', [EmployeeController::class, 'address'])->name('address-detail');
+    // Address Details
+    Route::get('/address-detail', [EmployeeController::class, 'address'])->name('address-detail');
 
-// Identification Information
-Route::get('/identity-info', [EmployeeController::class, 'identity'])->name('identity-info');
+    // Identification Information
+    Route::get('/identity-info', [EmployeeController::class, 'identity'])->name('identity-info');
 
-// Job Details
-Route::get('/job-info', [EmployeeController::class, 'job'])->name('job-info');
+    // Job Details
+    Route::get('/job-info', [EmployeeController::class, 'job'])->name('job-info');
 
-// Bank Information
-Route::get('/bank-info', [EmployeeController::class, 'bank'])->name('bank-info');
-
-
-Route::post('/store-personal-info/{emp_per_id?}', [EmployeeController::class, 'storePersonalInfo'])->name('storePersonalInfo');
-// Contact Details
-Route::post('/store-contact-info/{con_id?}', [EmployeeController::class, 'storeContactInfo'])->name('storeContactInfo');
-// Route::post('/contact-info/store', [EmpContactInfoController::class, 'store'])->name('storeContactInfo');
-
-// Address Details
-Route::post('store-address-info/{address_id?}', [EmployeeController::class, 'storeAddress'])->name('storeAddress');
-
-// Identification Information
-Route::post('/store-identity-info/{idef_id?}', [EmployeeController::class, 'storeIdentityInfo'])->name('storeIdentityInfo');
-
-// Job Details
-Route::post('/store-job-info/{job_id?}', [EmployeeController::class, 'storeJobInfo'])->name('storeJobInfo');
-
-// Bank Information
-Route::post('/store-bank-info/{bank_id?}', [EmployeeController::class, 'storeBankInfo'])->name('storeBankInfo');
-
-Route::get('/download-bank-file/{bank_account_number}', [PaymentController::class, 'downloadBankFile'])->name('downloadBankFile');
-Route::get('/download-aadhaar-file/{aadhaar_card_number}', [PaymentController::class, 'downloadAadhaarFile'])->name('downloadAadhaarFile');
-Route::get('/download-pancard-file/{pan_card_number}', [PaymentController::class, 'downloadPanCardFile'])->name('downloadPanCardFile');
-Route::get('/download-handicapped-file/{emp_per_id}', [PaymentController::class, 'downloadHandicappedFile'])->name('downloadHandicappedFile');
- Route::get('/delete-viewEmployee/{emp_per_id}', [EmployeeController::class, 'deleteEmployee']);
+    // Bank Information
+    Route::get('/bank-info', [EmployeeController::class, 'bank'])->name('bank-info');
 
 
+    Route::post('/store-personal-info/{emp_per_id?}', [EmployeeController::class, 'storePersonalInfo'])->name('storePersonalInfo');
+    // Contact Details
+    Route::post('/store-contact-info/{con_id?}', [EmployeeController::class, 'storeContactInfo'])->name('storeContactInfo');
+    // Route::post('/contact-info/store', [EmpContactInfoController::class, 'store'])->name('storeContactInfo');
+
+    // Address Details
+    Route::post('store-address-info/{address_id?}', [EmployeeController::class, 'storeAddress'])->name('storeAddress');
+
+    // Identification Information
+    Route::post('/store-identity-info/{idef_id?}', [EmployeeController::class, 'storeIdentityInfo'])->name('storeIdentityInfo');
+
+    // Job Details
+    Route::post('/store-job-info/{job_id?}', [EmployeeController::class, 'storeJobInfo'])->name('storeJobInfo');
+
+    // Bank Information
+    Route::post('/store-bank-info/{bank_id?}', [EmployeeController::class, 'storeBankInfo'])->name('storeBankInfo');
+
+    Route::get('/download-bank-file/{bank_account_number}', [PaymentController::class, 'downloadBankFile'])->name('downloadBankFile');
+    Route::get('/download-aadhaar-file/{aadhaar_card_number}', [PaymentController::class, 'downloadAadhaarFile'])->name('downloadAadhaarFile');
+    Route::get('/download-pancard-file/{pan_card_number}', [PaymentController::class, 'downloadPanCardFile'])->name('downloadPanCardFile');
+    Route::get('/download-handicapped-file/{emp_per_id}', [PaymentController::class, 'downloadHandicappedFile'])->name('downloadHandicappedFile');
+    Route::get('/delete-viewEmployee/{emp_per_id}', [EmployeeController::class, 'deleteEmployee']);
+
+    // Route::get('/get-all-companies', [Entity_controller::class, 'getAllCompany']);
+
+    Route::resource('states', StateController::class);
+    Route::resource('cities', CityController::class);
+    Route::resource('zones', ZoneController::class);
+    // Route::get('/get-states', [CommanController::class, 'getStates']);
+
+    // Route::get('/get-cities/{state_id}', [CommanController::class, 'getCities']);
+    Route::get('/get-branches/{entityId}', [BranchController::class, 'getBranches']);
+
+    Route::get('/delete-companies/{company_id}', [CompanyController::class, 'deleteCompanies']);
+    Route::get('/delete-branches/{branch_entity_id}', [BranchController::class, 'deleteBranch']);
+
+    Route::get('/delete-companyEntity/{company_entity_id}', [Entity_controller::class, 'deleteCompanyEntity']);
 
 
+    Route::resource('company-types', CompanyTypeController::class);
+    Route::resource('service-types', ServiceTypeController::class);
+    Route::resource('business-category', BusinessCategoryController::class);
+    Route::resource('bloodgroup', BloodGroupController::class);
 
-// Route::get('/get-all-companies', [Entity_controller::class, 'getAllCompany']);
-
-
-
-Route::resource('states', StateController::class);
-Route::resource('cities', CityController::class);
-Route::resource('zones', ZoneController::class);
-Route::get('/get-states', [CommanController::class, 'getStates']);
-
-Route::get('/get-cities/{state_id}', [CommanController::class, 'getCities']);
-Route::get('/get-branches/{entityId}', [BranchController::class, 'getBranches']);
-
-Route::get('/delete-companies/{company_id}', [CompanyController::class, 'deleteCompanies']);
-Route::get('/delete-branches/{branch_entity_id}', [BranchController::class, 'deleteBranch']);
-
-Route::get('/delete-companyEntity/{company_entity_id}', [Entity_controller::class, 'deleteCompanyEntity']);
-
-
-Route::resource('company-types', CompanyTypeController::class);
-Route::resource('service-types', ServiceTypeController::class);
-Route::resource('business-category', BusinessCategoryController::class);
-Route::resource('bloodgroup', BloodGroupController::class);
-
-Route::resource('user', UserController::class);
-Route::resource('user-role', UserRoleController::class);
+    Route::resource('user', UserController::class);
+    Route::resource('user-role', UserRoleController::class);

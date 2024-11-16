@@ -1,98 +1,82 @@
 $(document).ready(function () {
     $("#entity_pincode").on('blur', function () {
         var pincode = $(this).val();
-
-        if (pincode.length === 6) { // Ensure the pin code is 6 digits
+    
+        if (pincode.length === 6) {
+            // First AJAX call to Pincode API
             $.ajax({
-                url: `https://api.postalpincode.in/pincode/${pincode}`, // API to get state and city by pin code
+                url: `https://api.postalpincode.in/pincode/${pincode}`,
                 type: "GET",
                 success: function (data) {
                     if (data[0].Status === "Success") {
                         var postOffices = data[0].PostOffice;
-
                         if (postOffices.length > 0) {
-                            var state = postOffices[0].State; // Assuming all locations have the same state
-                            var city = postOffices[0].District; // Using district as city
-
-                            console.log('State from Pincode API:', state);
-                            console.log('City from Pincode API:', city);
-
-                            // Fetch and populate states
+                            var state = postOffices[0].State;
+                            var city = postOffices[0].District;
+    
                             $.ajax({
-                                url: "/get-states", // Endpoint to fetch states
+                                url: "/states-and-cities",
                                 type: "GET",
                                 success: function (statesData) {
                                     $("#entity_state_id").empty().append('<option value="">Select State</option>');
-
+                                    $("#entity_city_id").empty().append('<option value="">Select City</option>');
+    
                                     var stateFound = false;
-                                    $.each(statesData, function (key, value) {
+                                    var stateId = null;
+                                    var cityFound = false;
+    
+                                    // Populate state dropdown
+                                    $.each(statesData.states, function (key, value) {
                                         if (state === value.state_name) {
                                             $("#entity_state_id").append('<option value="' + value.state_id + '" selected>' + value.state_name + '</option>');
                                             stateFound = true;
+                                            stateId = value.state_id;
                                         } else {
                                             $("#entity_state_id").append('<option value="' + value.state_id + '">' + value.state_name + '</option>');
                                         }
                                     });
-
-                                    if (stateFound) {
-                                        $("#entity_state_id").trigger('change', { city: city }); // Pass city as data to the event
-                                    } else {
-                                        alert('State from Pincode API not found in the states list.');
+    
+                                    if (!stateFound) {
+                                        showError("State from Pincode API not found in the list.");
+                                    }
+    
+                                    // If state is found, populate cities
+                                    if (stateFound && stateId) {
+                                        $.each(statesData.cities_by_state[stateId] || [], function (key, value) {
+                                            var selected = city === value.city_name ? 'selected' : '';
+                                            $("#entity_city_id").append('<option value="' + value.city_id + '" ' + selected + '>' + value.city_name + '</option>');
+                                            if (city === value.city_name) {
+                                                cityFound = true;
+                                            }
+                                        });
+    
+                                        if (!cityFound) {
+                                            showError("City from Pincode API not found in the list.");
+                                        }
                                     }
                                 },
                                 error: function () {
-                                    alert("Error retrieving states. Please try again.");
+                                    showError("Error retrieving states and cities. Please try again.");
                                 }
                             });
                         }
                     } else {
-                        alert("Invalid Pincode or No Data Found!");
+                        showError("Invalid Pincode or No Data Found!");
                     }
                 },
                 error: function () {
-                    alert("Error retrieving data. Please try again.");
-                }
-            });
-        } 
-    });
-
-    $("#entity_state_id").on('change', function (event, data) {
-        var stateId = $(this).val();
-        var city = data ? data.city : null; // Retrieve city from event data if available
-
-        if (stateId) {
-            $.ajax({
-                url: `/get-cities/${stateId}`,
-                type: "GET",
-                success: function (citiesData) {
-                    console.log('Cities data:', citiesData);
-                    $("#entity_city_id").empty().append('<option value="">Select City</option>');
-
-                    if (citiesData.length > 0) {
-                        var cityFound = false;
-                        $.each(citiesData, function (key, value) {
-                            if (city && city === value.city_name) {
-                                $("#entity_city_id").append('<option value="' + value.city_id + '" selected>' + value.city_name + '</option>');
-                                cityFound = true;
-                            } else {
-                                $("#entity_city_id").append('<option value="' + value.city_id + '">' + value.city_name + '</option>');
-                            }
-                        });
-
-                        if (!cityFound && city) {
-                            alert("City from Pincode API not found in the cities list.");
-                        }
-                    } else {
-                        alert("No cities found for this state.");
-                    }
-                },
-                error: function () {
-                    alert("Error retrieving cities. Please try again.");
+                    showError("Error retrieving data. Please try again.");
                 }
             });
         }
     });
-
+    
+    function showError(message) {
+        // You can modify this function to display errors as needed
+        var errorMessage = `<div class="alert alert-danger">${message}</div>`;
+        $('#errorContainer').html(errorMessage); // Assuming an element with ID errorContainer exists to hold the error message
+    }
+    
 
     $("#branch_state_id").change(function () {
         var state_id = $(this).val();

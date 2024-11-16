@@ -9,48 +9,69 @@ use Illuminate\Http\Request;
 
 class CommanController extends Controller
 {
-    //
-
     protected $state;
-    public function __construct(){
-        $this->state = new State();
-    }
+    protected $city;
 
-
-
-
-     function getZones()
+    public function __construct(State $state, City $city)
     {
-     $state = State::find($_GET['state_id']);        ;
-
-        // Fetch zones based on the state_id
-        return response()->json(Zone::where('id', $state->zone_id)->get());
+        $this->state = $state;
+        $this->city = $city;
     }
 
+    // Fetch zones based on state ID
+    public function getZones(Request $request)
+    {
+        $request->validate([
+            'state_id' => 'required|integer|exists:states,id',
+        ]);
+
+        $state = $this->state->find($request->state_id);
+
+        // If the state or zone is not found, return a clear error
+        if (!$state || !$state->zone_id) {
+            return response()->json(['error' => 'No zones found for the specified state.'], 404);
+        }
+
+        // Fetch the zone using the zone_id from the state
+        $zones = Zone::where('id', $state->zone_id)->get(['id as zone_id', 'zone_name']);
+        return response()->json($zones);
+    }
+
+    // Fetch all states
     public function getStates()
     {
-        $states = $this->state->getStates();
+        $states = $this->state->all(['id as state_id', 'state_name']);
         return response()->json($states);
     }
 
-    public function getStatesAndCitiesByStateName(){
-        $data['states'] = $this->state->getStates();
+    // Fetch states and cities, grouped by state
+    public function getStatesAndCities()
+    {
+        // Fetch states
+        $states = $this->state->all(['id as state_id', 'state_name']);
         
-        $data['cities']
+        // Fetch cities and group them by state_id
+        $cities = $this->city->all(['id as city_id', 'city_name', 'state_id']);
+        $citiesByState = $cities->groupBy('state_id');
+
+        return response()->json([
+            'states' => $states,
+            'cities_by_state' => $citiesByState, // Grouped cities by state
+        ]);
     }
 
+    // Fetch cities based on state ID
     public function getCities($state_id)
     {
-        $cities = City::where('state_id', $state_id)->get(['id as city_id', 'city_name']);
+        $cities = $this->city
+            ->where('state_id', $state_id)
+            ->get(['id as city_id', 'city_name']);
+
+        // Return an error if no cities are found for the given state
+        if ($cities->isEmpty()) {
+            return response()->json(['error' => 'No cities found for this state.'], 404);
+        }
+
         return response()->json($cities);
     }
-
-
 }
-
-
-
-
-
-
-
