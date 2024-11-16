@@ -32,7 +32,7 @@
                                         <!-- Group Name -->
                                         <div class="form-group col-md-4">
 
-                                            <label class="required" for="company_id">Group Name<span style="color: red;">*</span>:</label>
+                                            <label class="required" for="company_id">Group Name<span class="requiredClass">*</span>:</label>
                                             <select class="form-control  @error('company_id') is-invalid @enderror" name="company_id" id="company_id">
                                                 <option value="">Select Group Name</option>
                                                 @foreach ($companies as $company)
@@ -50,7 +50,7 @@
 
                                         <!-- Entity Name -->
                                         <div class="form-group col-md-4">
-                                            <label class="required" for="entity_name">Entity Name<span style="color: red;">*</span>:</label>
+                                            <label class="required" for="entity_name">Entity Name<span class="requiredClass">*</span>:</label>
                                             <input type="text" class="form-control @error('entity_name') is-invalid @enderror" id="entity_name" name="entity_name" placeholder="Entity Name"
                                                 value="{{ isset($companyData) ? $companyData->entity_name : old('entity_name') }}">
                                             @error('entity_name')
@@ -60,7 +60,7 @@
 
 
                                         <div class="form-group col-md-4">
-                                            <label class="required" for="entity_type_id">Entity Type<span style="color: red;">*</span>:</label>
+                                            <label class="required" for="entity_type_id">Entity Type<span class="requiredClass">*</span>:</label>
                                             <select class="form-control @error('entity_type_id') is-invalid @enderror" id="entity_type_id" name="entity_type_id">
                                                 <option value="">Select entity type</option>
                                                 @foreach ($companies_types as $companyType)
@@ -78,7 +78,7 @@
 
                                         <!-- Registered Address -->
                                         <div class="form-group col-md-4">
-                                            <label class="required" for="entity_reg_office_address">Entity Registered Address<span style="color: red;">*</span>:</label>
+                                            <label class="required" for="entity_reg_office_address">Entity Registered Address<span class="requiredClass">*</span>:</label>
                                             <textarea class="form-control @error('entity_reg_office_address') is-invalid @enderror" id="entity_reg_office_address" name="entity_reg_office_address"
                                                 placeholder="Entity Registered Office Address" rows="1">{{ isset($companyData) ? $companyData->entity_reg_office_address : old('entity_reg_office_address') }}</textarea>
                                             @error('entity_reg_office_address')
@@ -87,7 +87,7 @@
                                         </div>
                                   <!-- Pin Code Input -->
                                         <div class="form-group col-md-4">
-                                            <label class="required" for="entity_pincode">Pin Code:</label>
+                                            <label class="required" for="entity_pincode">Pin Code<span class="requiredClass">*</span>:</label>
                                             <input type="text" class="form-control @error('entity_pincode') is-invalid @enderror" id="entity_pincode" name="entity_pincode" value="{{ old('entity_pincode') ?? ($companyData->entity_pincode ?? '') }}">
                                             @error('entity_pincode')
                                                 <div class="invalid-feedback">{{ $message }}</div>
@@ -96,7 +96,7 @@
 
                                         <!-- State Selection -->
                                         <div class="form-group col-md-4">
-                                            <label class="required" for="entity_state_id">State<span style="color: red;">*</span>:</label>
+                                            <label class="required" for="entity_state_id">State<span class="requiredClass">*</span>:</label>
                                             <select class="form-control @error('entity_state_id') is-invalid @enderror" id="entity_state_id" name="entity_state_id" disabled>
                                                 <option value="">Select State</option>
                                                 @foreach ($states as $state)
@@ -112,7 +112,7 @@
 
                                         <!-- City Selection -->
                                         <div class="form-group col-md-4">
-                                            <label class="required" for="entity_city_id">City<span style="color: red;">*</span>:</label>
+                                            <label class="required" for="entity_city_id">City<span class="requiredClass">*</span>:</label>
                                             <select class="form-control @error('entity_city_id') is-invalid @enderror" id="entity_city_id" name="entity_city_id" >
                                                 <option value="">Select City</option>
                                                 @if(isset($cities))
@@ -132,7 +132,7 @@
 
                                         <!-- Director Name -->
                                         <div class="form-group col-md-4">
-                                            <label for="director_name">Director Name<span style="color: red;">*</span>:</label>
+                                            <label for="director_name">Director Name<span class="requiredClass">*</span>:</label>
                                             <input type="text" class="form-control @error('director_name') is-invalid @enderror" id="director_name" name="director_name" placeholder="Director Name"
                                                 value="{{ isset($companyData) ? $companyData->director_name : old('director_name') }}">
                                             @error('director_name')
@@ -140,7 +140,7 @@
                                             @enderror
                                         </div><!-- TAN Registration -->
                                         <div class="form-group col-md-4">
-                                            <label for="tan_registered">TAN Registered<span style="color: red;">*</span>:</label>
+                                            <label for="tan_registered">TAN Registered<span class="requiredClass">*</span>:</label>
                                             <select class="form-control" id="tan_registered"  name="tan_registered" onchange="toggleTanDocumentField()">
                                                 <option value="{{old('tan_registered')}}" disabled {{ !isset($companyData) && old('tan_registered') === null ? 'selected' : '' }}>Select an option</option>
                                                 <option value="Yes" {{ isset($companyData ) && $companyData->tan ? 'selected' : '' }}>Yes</option>
@@ -151,7 +151,7 @@
 
                                         <!-- TAN Field -->
                                         <div class="form-group col-md-4" id="tan_field" style="display: {{ isset($companyData) && $companyData->tan_registered == 'Yes' ? 'block' : (old('tan_registered') == 'Yes' ? 'block' : 'none') }};">
-                                            <label for="tan">TAN<span style="color: red;">*</span>:</label>
+                                            <label for="tan">TAN<span class="requiredClass">*</span>:</label>
                                             <input type="text" class="form-control @error('tan') is-invalid @enderror" id="tan" name="tan" placeholder="ABCD12345E"
                                                 value="{{ isset($companyData) ? $companyData->tan : old('tan') }}">
                                                 <div class="invalid-feedback">Please provide a valid TAN Number.</div>
@@ -160,7 +160,7 @@
 
 
                                         <div class="form-group col-md-4">
-                                            <label for="lin_registered">LIN Registered<span style="color: red;">*</span>:</label>
+                                            <label for="lin_registered">LIN Registered<span class="requiredClass">*</span>:</label>
                                             <select class="form-control" id="lin_registered" name="lin_registered" onchange="toggleLinDocumentField()">
                                                 <option value="" disabled {{ old('lin_registered', isset($companyData) ? $companyData->lin_registered : null) === null ? 'selected' : '' }}>Select an option</option>
                                                 <option value="Yes" {{ old('lin_registered', isset($companyData ) && $companyData->lin_number ? 'selected' : '') }}>Yes</option>
@@ -170,7 +170,7 @@
 
 
                                             <div class="form-group col-md-4" id="lin_number_field" style="display: {{ (isset($companyData) && $companyData->lin_registered == 'Yes') || old('lin_registered') == 'Yes' ? 'block' : 'none' }};">
-                                                <label for="lin_number">LIN<span style="color: red;">*</span>:</label>
+                                                <label for="lin_number">LIN<span class="requiredClass">*</span>:</label>
                                                 <input type="text" class="form-control @error('lin_number') is-invalid @enderror" id="lin_number" name="lin_number" placeholder="L1234567"
                                                     value="{{ isset($companyData) ? $companyData->lin_number : old('lin_number') }}">
                                                     <div class="invalid-feedback">Please provide a valid LIN Number.</div>
@@ -180,7 +180,7 @@
 
                                             <!-- Commencement Date -->
                                             <div class="form-group col-md-4">
-                                                <label for="commencement_date">Commencement Date<span style="color: red;">*</span>:</label>
+                                                <label for="commencement_date">Commencement Date<span class="requiredClass">*</span>:</label>
                                                 <input type="date"
                                                     class="form-control  @error('commencement_date') is-invalid @enderror"
                                                     id="commencement_date" name="commencement_date"
@@ -192,7 +192,7 @@
 
                                             <!-- Number of Directors -->
                                             <div class="form-group col-md-4">
-                                                <label for="no_of_directors">Number of Directors<span style="color: red;">*</span>:</label>
+                                                <label for="no_of_directors">Number of Directors<span class="requiredClass">*</span>:</label>
                                                 <input type="number"
                                                     class="form-control @error('no_of_directors') is-invalid @enderror"
                                                     id="no_of_directors" name="no_of_directors" placeholder="Number of Directors"
@@ -204,7 +204,7 @@
 
                                             <!-- Nature of Work -->
                                             <div class="form-group col-md-4">
-                                            <label for="nature_of_work"> Nature of work<span style="color: red;">*</span>:</label>
+                                            <label for="nature_of_work"> Nature of work<span class="requiredClass">*</span>:</label>
                                                 <input type="text"
                                                     class="form-control @error('nature_of_work') is-invalid @enderror"
                                                     id="nature_of_work"
@@ -225,7 +225,7 @@
 
                                            <!-- GST Registration -->
                                         <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}">
-                                            <label for="gst_registered">GST Registered<span style="color: red;">*</span>:</label>
+                                            <label for="gst_registered">GST Registered<span class="requiredClass">*</span>:</label>
                                             <select class="form-control" id="gst_registered" name="gst_registered" data-pre-selected="{{old('gst_registered') }}" onchange="toggleGstDocumentField()">
                                                 <option value="" >
                                                     Select an option
@@ -243,7 +243,7 @@
 
                                             <!-- GST Number Field -->
                                             <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}" id="gst_number_field" style="display: {{ isset($companyData) && $companyData->gst_registered == 'Yes' ? 'block' : (old('gst_registered') == 'Yes' ? 'block' : 'none') }}">
-                                                <label for="gst_number">GST Number<span style="color: red;">*</span>:</label>
+                                                <label for="gst_number">GST Number<span class="requiredClass">*</span>:</label>
                                                 <input type="text"  class="form-control @error('gst_number') is-invalid @enderror" id="gst_number" name="gst_number" placeholder="GST Number"
                                                     value="{{ isset($companyData) ? $companyData->gst_number : old('gst_number') }}">
                                                     <input type="hidden" id="original_gst_number" value="{{ isset($companyData) ? $companyData->gst_number : '' }}">
@@ -286,7 +286,7 @@
 
                                           <!-- ESIC Registration -->
                                                 <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}">
-                                                    <label for="esic_registered">ESIC Registered<span style="color: red;">*</span>:</label>
+                                                    <label for="esic_registered">ESIC Registered<span class="requiredClass">*</span>:</label>
                                                     <select class="form-control" id="esic_registered" name="esic_registered" onchange="toggleesicDocumentField()">
                                                         <option value="">Select an option</option>
                                                         <option value="Yes" {{ (isset($companyData) && $companyData->esic_number) || old('esic_registered') === 'Yes' ? 'selected' : '' }}>Yes</option>
@@ -298,7 +298,7 @@
 
                                             <!-- ESIC Number Field -->
                                             <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}" id="esic_number_field" style="display: {{ isset($companyData) && $companyData->esic_registered == 'Yes' ? 'block' : (old('esic_registered') == 'Yes' ? 'block' : 'none') }};">
-                                                <label for="esic_number">ESIC Number<span style="color: red;">*</span>:</label>
+                                                <label for="esic_number">ESIC Number<span class="requiredClass">*</span>:</label>
                                                 <input type="text" class="form-control @error('esic_number') is-invalid @enderror" id="esic_number" name="esic_number" placeholder="GG999999999999999"
                                                     value="{{ isset($companyData) ? $companyData->esic_number : old('esic_number') }}">
                                                     <div class="invalid-feedback">Please provide a valid ESIC Number.</div>
@@ -342,7 +342,7 @@
                                                 @endif
 
                                                 <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}">
-                                                        <label for="pf_registered">PF Code Registered<span style="color: red;">*</span>:</label>
+                                                        <label for="pf_registered">PF Code Registered<span class="requiredClass">*</span>:</label>
                                                         <select class="form-control" id="pf_registered" name="pf_registered" onchange="togglepfDocumentField()">
                                                             <option value="">Select an option</option>
                                                             <option value="Yes" {{ (isset($companyData) && $companyData->pf_code_number) || old('pf_code_number') ? 'selected' : '' }}>Yes</option>
@@ -352,7 +352,7 @@
                                                     </div>
 
                                                     <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}" id="pf_code_number_field" style="display: {{ isset($companyData) && $companyData->pf_registered == 'Yes' ? 'block' : (old('pf_registered') == 'Yes' ? 'block' : 'none') }};">
-                                                        <label for="pf_code_number">PF Code Number<span style="color: red;">*</span>:</label>
+                                                        <label for="pf_code_number">PF Code Number<span class="requiredClass">*</span>:</label>
                                                         <input type="text" class="form-control @error('pf_code_number') is-invalid @enderror" id="pf_code_number" name="pf_code_number" placeholder="AAABC1234567X1"
                                                             value="{{ isset($companyData) ? $companyData->pf_code_number : old('pf_code_number') }}">
                                                         <div id="pfCodeError" class="text-dark" style="display: none;">Invalid PF Code format. Correct format: AAABC1234567X1</div>
@@ -383,7 +383,7 @@
                                                     @endif
 
                                                     <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}">
-                                                    <label for="pan_registered">PAN Registered<span style="color: red;">*</span>:</label>
+                                                    <label for="pan_registered">PAN Registered<span class="requiredClass">*</span>:</label>
                                                         <select class="form-control" id="pan_registered" name="pan_registered"  onchange="togglepanDocumentField()">
 
                                                             <option value="" >Select an option</option>
@@ -395,7 +395,7 @@
                                                         </div>
 
                                                         <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}" id="pan_code_number_field" style="display: {{ isset($companyData) && $companyData->pan_registered == 'Yes' ? 'block' : (old('pan_registered') == 'Yes' ? 'block' : 'none') }};">
-                                                            <label for="pan">PAN Card Number<span style="color: red;">*</span>:</label>
+                                                            <label for="pan">PAN Card Number<span class="requiredClass">*</span>:</label>
                                                             <input type="text" class="form-control @error('pan') is-invalid @enderror" id="pan" name="pan" placeholder="PAN Code Number"
                                                                 value="{{ isset($companyData) ? $companyData->pan : old('pan') }}">
                                                             <div id="panCodeError" class="text-dark" style="display: none;">Invalid PAN Code format. Correct format: AAAAA1234A</div>
@@ -436,7 +436,7 @@
 
                                                 <!-- Incorporation Registered Dropdown -->
                                                 <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}">
-                                                <label for="incorp_registered">Incorporation Registered<span style="color: red;">*</span>:</label>
+                                                <label for="incorp_registered">Incorporation Registered<span class="requiredClass">*</span>:</label>
                                                 <select class="form-control" id="incorp_registered" name="incorp_registered" onchange="toggleincorDocumentField()">
                                                         <option value="">Select an option</option>
                                                         <option value="Yes" {{ (isset($companyData) && $companyData->incorporation_date) || old('incorporation_date') ? 'selected' : '' }}>Yes</option>
@@ -448,7 +448,7 @@
 
                                                 <!-- Incorporation Date Field -->
                                                 <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}" id="incorp_date_field" style="display: {{ isset($companyData) && $companyData->incorp_registered == 'Yes' ? 'block' : (old('incorp_registered') == 'Yes' ? 'block' : 'none') }}">
-                                                    <label for="incorporation_date">Incorporation Date<span style="color: red;">*</span>:</label>
+                                                    <label for="incorporation_date">Incorporation Date<span class="requiredClass">*</span>:</label>
                                                     <input type="date" class="form-control @error('incorporation_date') is-invalid @enderror" id="incorporation_date" name="incorporation_date"
                                                         value="{{ isset($companyData) ? $companyData->incorporation_date : old('incorporation_date') }}">
                                                         <input type="hidden" id="original_incorporation_number" value="{{ isset($companyData) ? $companyData->incorporation_date : '' }}">
