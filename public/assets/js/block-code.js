@@ -2,6 +2,11 @@ $(document).ready(function () {
     $("#entity_pincode").on('blur', function () {
         var pincode = $(this).val();
     
+        // Clear previous error message and reset dropdowns
+        $('#errorContainer').html('');
+        $("#entity_state_id").empty().append('<option value="">Select State</option>');
+        $("#entity_city_id").empty().append('<option value="">Select City</option>');
+    
         if (pincode.length === 6) {
             // First AJAX call to Pincode API
             $.ajax({
@@ -45,7 +50,7 @@ $(document).ready(function () {
                                         $.each(statesData.cities_by_state[stateId] || [], function (key, value) {
                                             var selected = (city === value.city_name || city === value.alternate_city_name) ? 'selected' : '';
                                             $("#entity_city_id").append('<option value="' + value.city_id + '" ' + selected + '>' + value.city_name + '</option>');
-                                            if (city === value.city_name) {
+                                            if (city === value.city_name || city === value.alternate_city_name ) {
                                                 cityFound = true;
                                             }
                                         });
@@ -72,10 +77,11 @@ $(document).ready(function () {
     });
     
     function showError(message) {
-        // You can modify this function to display errors as needed
+        // Display error message
         var errorMessage = `<div class="alert alert-danger">${message}</div>`;
         $('#errorContainer').html(errorMessage); // Assuming an element with ID errorContainer exists to hold the error message
     }
+    
     
 
     $("#branch_state_id").change(function () {

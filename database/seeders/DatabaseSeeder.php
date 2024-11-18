@@ -58,7 +58,9 @@ class DatabaseSeeder extends Seeder
             CompanyTypeSeeder::class,
             NationalitySeeder::class,
             ReligionSeeder::class,
-            AlterCityNamesSeeder::class, // Ensure this is singular
+            AlterCityNamesSeeder::class, 
+            AddStateNamesSeeder::class,
+            AddCityNamesSeeder::class,
         ]);
         
     }
