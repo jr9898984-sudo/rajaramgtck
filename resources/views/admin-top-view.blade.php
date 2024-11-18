@@ -143,6 +143,11 @@
                             <i class="las la-user-tag"></i><span>User Role</span>
                             </a>
                         </li>
+                        <li class="{{ Request::is('designations') ? 'active' : '' }}">
+                            <a href="{{ url('/designations') }}">
+                            <i class="las la-user-tag"></i><span>Desigantion</span>
+                            </a>
+                        </li>
                     </ul>
                 </li>
                

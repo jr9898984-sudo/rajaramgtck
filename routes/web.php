@@ -19,6 +19,7 @@ use App\Http\Controllers\ZoneController;
 use App\Http\Controllers\CompanyTypeController;
 use App\Http\Controllers\ServiceTypeController;
 use App\Http\Controllers\BusinessCategoryController;
+use App\Http\Controllers\DesignationController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserRoleController;
 use App\Http\Controllers\EntityDocController;
@@ -127,7 +128,7 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/get-states', [CommanController::class, 'getStates']);
     Route::get('/states-and-cities', [CommanController::class, 'getStatesAndCities']);
     Route::get('/get-cities/{state_id}', [CommanController::class, 'getCities']);
-    
+
     Route::resources([
         'branch-entity' => BranchController::class,
         'posts' => BranchController::class
@@ -221,3 +222,5 @@ Route::middleware([LoginAuth::class])->group(function () {
 
     Route::resource('user', UserController::class);
     Route::resource('user-role', UserRoleController::class);
+Route::resource('designations', DesignationController::class);
+
