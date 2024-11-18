@@ -51,7 +51,7 @@ class CommanController extends Controller
         $states = $this->state->all(['id as state_id', 'state_name']);
         
         // Fetch cities and group them by state_id
-        $cities = $this->city->all(['id as city_id', 'city_name', 'state_id']);
+        $cities = $this->city->all(['id as city_id', 'city_name', 'state_id','alternate_city_name']);
         $citiesByState = $cities->groupBy('state_id');
 
         return response()->json([

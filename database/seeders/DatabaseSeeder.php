@@ -48,7 +48,6 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // Call the necessary seeders
         $this->call([
             ZoneSeeder::class,
             StateSeeder::class,
@@ -58,8 +57,9 @@ class DatabaseSeeder extends Seeder
             ServiceTypeSeeder::class,
             CompanyTypeSeeder::class,
             NationalitySeeder::class,
-            ReligionSeeder::class
-
+            ReligionSeeder::class,
+            AlterCityNamesSeeder::class, // Ensure this is singular
         ]);
+        
     }
 }
