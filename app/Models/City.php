@@ -17,5 +17,12 @@ class City extends Model
     {
         return $this->belongsTo(State::class);
     }
+    public function getCities(){
+
+        return City:: where('is_active', '1')->get(['id as city_id','city_name']);
+    }
+    public function getcitiesByName($city_name){
+        return City::where('is_active', '1')->whereLike('city_name',$city_name)->get(['id as city_id', 'city_name']);
+    }
 }
 

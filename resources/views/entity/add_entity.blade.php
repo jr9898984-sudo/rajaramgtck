@@ -1,14 +1,18 @@
 <div class="content-page">
     <div class="container-fluid">
-        @if ($errors->any())
-            <div class="alert alert-danger">
-                <ul>
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
+    @if ($errors->any())
+    <div class="alert alert-danger">
+        <ul>
+            @foreach ($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+    </div>
+@endif
+
+<!-- This is where dynamic errors will be displayed -->
+<div id="errorContainer"></div>
+
         <div class="row">
             <div class="col-sm-12">
                 <div class="card bg-secondary">
@@ -85,50 +89,10 @@
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror
                                         </div>
-                                  <!-- Pin Code Input -->
-                                        <div class="form-group col-md-4">
-                                            <label class="required" for="entity_pincode">Pin Code<span class="requiredClass">*</span>:</label>
-                                            <input type="text" class="form-control @error('entity_pincode') is-invalid @enderror" id="entity_pincode" name="entity_pincode" value="{{ old('entity_pincode') ?? ($companyData->entity_pincode ?? '') }}">
-                                            @error('entity_pincode')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
-                                        </div>
-
-                                        <!-- State Selection -->
-                                        <div class="form-group col-md-4">
-                                            <label class="required" for="entity_state_id">State<span class="requiredClass">*</span>:</label>
-                                            <select class="form-control @error('entity_state_id') is-invalid @enderror" id="entity_state_id" name="entity_state_id" disabled>
-                                                <option value="">Select State</option>
-                                                @foreach ($states as $state)
-                                                    <option value="{{ $state->state_id }}" {{ old('entity_state_id') == $state->state_id ? 'selected' : '' }}>
-                                                        {{ $state->state_name }}
-                                                    </option>
-                                                @endforeach
-                                            </select>
-                                            @error('entity_state_id')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
-                                        </div>
-
-                                        <!-- City Selection -->
-                                        <div class="form-group col-md-4">
-                                            <label class="required" for="entity_city_id">City<span class="requiredClass">*</span>:</label>
-                                            <select class="form-control @error('entity_city_id') is-invalid @enderror" id="entity_city_id" name="entity_city_id" >
-                                                <option value="">Select City</option>
-                                                @if(isset($cities))
-                                                    @foreach ($cities as $city)
-                                                        <option value="{{ $city->city_id }}" {{ old('entity_city_id') == $city->city_id ? 'selected' : '' }}>
-                                                            {{ $city->city_name }}
-                                                        </option>
-                                                    @endforeach
-                                                @endif
-                                            </select>
-                                            @error('entity_city_id')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
-                                        </div>
-
-
+                                            <!-- Pin Code Input -->
+                                            <div class="form-group col-md-4"><label class="required" for="entity_pincode">Pin Code<span class="requiredClass">*</span>:</label><input type="text" class="form-control @error('entity_pincode') is-invalid @enderror" id="entity_pincode" name="entity_pincode" value="{{ old('entity_pincode') ?? ($companyData->entity_pincode ?? '') }}" maxlength="6" placeholder="Enter 6-digit Pincode">@error('entity_pincode')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+                                            <div class="form-group col-md-4"><label class="required" for="entity_state_id">State<span class="requiredClass">*</span>:</label><select class="form-control @error('entity_state_id') is-invalid @enderror" id="entity_state_id" name="entity_state_id" disabled><option value="">Select State</option></select>@error('entity_state_id')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+                                            <div class="form-group col-md-4"><label class="required" for="entity_city_id">City<span class="requiredClass">*</span>:</label><select class="form-control @error('entity_city_id') is-invalid @enderror" id="entity_city_id" name="entity_city_id" disabled><option value="">Select City</option></select>@error('entity_city_id')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
 
                                         <!-- Director Name -->
                                         <div class="form-group col-md-4">
