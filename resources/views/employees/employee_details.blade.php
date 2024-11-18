@@ -1531,13 +1531,30 @@
                                     </div>
 
                                 <!-- Department -->
-                                <div class="form-group col-md-3">
-                                    <label for="department">Department:</label>
-                                    <input type="text" class="form-control @error('department') is-invalid @enderror" id="department" name="department" value="{{ old('department', $job_data->department ?? '') }}" placeholder="Department">
-                                    @error('department')
-                                        <span class="invalid-feedback">{{ $message }}</span>
-                                    @enderror
-                                </div>
+                               <!-- Department Dropdown -->
+                         <div class="form-group col-md-3">
+                            <label for="department">Department<span class="requiredClass">*</span>:</label>
+                            <select class="form-control @error('department') is-invalid @enderror" id="department" name="department" required>
+                                <option value="">Select Department</option>
+                                @foreach($department as $dept)
+                                    <option value="{{ $dept->id }}" 
+                                       
+                                        {{ old('department', $job_data->department ?? '') == $dept->department_name ? 'selected' : '' }}>
+                                        {{ $dept->department_name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            @error('department')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+
+
+
+
+
+
 
                                     <!-- International Worker -->
                                     <div class="form-group col-md-3">
@@ -1553,13 +1570,25 @@
                                     </div>
 
 
-                                        <div class="form-group col-md-3">
+                                    <div class="form-group col-md-3">
                                         <label for="designation">Designation<span class="requiredClass">*</span>:</label>
-                                        <input type="text" class="form-control @error('designation') is-invalid @enderror" id="designation" name="designation" value="{{ old('designation', $job_data->designation ?? '') }}" placeholder="Designation" required>
+                                        <select class="form-control @error('designation') is-invalid @enderror" id="designation" name="designation" required>
+                                            <option value="">Select Designation</option>
+                                            @foreach($designations as $designation)
+                                                <option value="{{ $designation->id }}" 
+                                                    
+                                                    {{ old('designation', $job_data->designation ?? '') == $designation->designation_name ? 'selected' : '' }}>
+                                                    {{ $designation->designation_name }}
+                                                </option>
+                                            @endforeach
+                                        </select>
                                         @error('designation')
                                             <span class="invalid-feedback">{{ $message }}</span>
                                         @enderror
                                     </div>
+
+
+
                                     <!-- Education Qualification -->
                                     <div class="form-group col-md-3">
                                         <label for="education_qualification">Education Qualification<span style="color: red;">*</span>:</label>
