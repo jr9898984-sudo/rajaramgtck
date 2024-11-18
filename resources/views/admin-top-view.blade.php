@@ -64,7 +64,7 @@
                             <i class="las la-angle-down iq-arrow-right arrow-hover"></i>
                         </a>
                         <ul id="employee-menu" class="iq-submenu collapse {{ Request::is('employee', 'view-employee', 'add-employee') ? 'show' : '' }}">
-                           
+
                             <li class="{{ Request::is('view-employee') ? 'active' : '' }}">
                                 <a href="{{'/view-employee'}}">
                                     <i class="lab la-blogger-b"></i><span>View Employee </span>
@@ -148,10 +148,15 @@
                             <i class="las la-user-tag"></i><span>Desigantion</span>
                             </a>
                         </li>
+                        <li class="{{ Request::is('departments') ? 'active' : '' }}">
+                            <a href="{{ url('/departments') }}">
+                            <i class="las la-sitemap"></i> <span>Department</span>
+                            </a>
+                        </li>
                     </ul>
                 </li>
-               
-              
+
+
                 </ul>
             </nav>
         </div>

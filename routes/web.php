@@ -19,6 +19,7 @@ use App\Http\Controllers\ZoneController;
 use App\Http\Controllers\CompanyTypeController;
 use App\Http\Controllers\ServiceTypeController;
 use App\Http\Controllers\BusinessCategoryController;
+use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\DesignationController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserRoleController;
@@ -27,6 +28,7 @@ use App\Http\Middleware\LoginAuth;
 use App\Models\BranchEntity;
 use App\Models\BussinessCategory;
 use App\Models\CompanyType;
+use App\Models\Department;
 use App\Models\ServiceType;
 use Illuminate\Support\Facades\Route;
 
@@ -222,5 +224,8 @@ Route::middleware([LoginAuth::class])->group(function () {
 
     Route::resource('user', UserController::class);
     Route::resource('user-role', UserRoleController::class);
+Route::resource('departments', DepartmentController::class);
+
+
 Route::resource('designations', DesignationController::class);
 

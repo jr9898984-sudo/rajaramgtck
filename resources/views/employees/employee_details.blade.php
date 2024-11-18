@@ -1074,7 +1074,7 @@
                         </div>
 
                         <div class="form-group col-md-6">
-                            <label for="work_phone_number">Work Phone Number<span class="requiredClass">*</span>:</label>
+                            <label for="work_phone_number">Work Phone Number:</label>
                             <input type="tel" class="form-control @error('work_phone_number') is-invalid @enderror" id="work_phone_number" name="work_phone_number" minlength="10" maxlength="10" pattern="[0-9]{10}" placeholder="Enter Work Phone Number" required value="{{ old('work_phone_number', $contact_info->work_phone_number ?? '') }}" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
 
                             <div class="invalid-feedback">Please provide a valid 10-digit work phone number.</div>
