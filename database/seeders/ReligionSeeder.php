@@ -9,7 +9,7 @@ class ReligionSeeder extends Seeder
 {
     public function run()
     {
-        DB::table('religions')->insert([
+        DB::table('religions')->insertOrIgnore([
             ['name' => 'Hinduism', 'is_active' => 1],
             ['name' => 'Islam', 'is_active' => 1],
             ['name' => 'Christianity', 'is_active' => 1],
