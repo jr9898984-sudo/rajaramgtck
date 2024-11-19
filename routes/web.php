@@ -20,7 +20,7 @@ use App\Http\Controllers\CompanyTypeController;
 use App\Http\Controllers\ServiceTypeController;
 use App\Http\Controllers\BusinessCategoryController;
 use App\Http\Controllers\DesignationController;
-use App\Http\Controllers\DepartmentController;
+
 
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserRoleController;
