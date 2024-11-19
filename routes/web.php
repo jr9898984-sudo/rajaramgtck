@@ -26,6 +26,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserRoleController;
 use App\Http\Controllers\EntityDocController;
 use App\Http\Controllers\DepartmentController;
+use App\Http\Controllers\empyformdetailsController;
 use App\Http\Middleware\LoginAuth;
 use App\Models\BranchEntity;
 use App\Models\BussinessCategory;
@@ -216,6 +217,8 @@ Route::get('/job-info', [EmployeeController::class, 'job'])->name('job-info');
 Route::get('/bank-info', [EmployeeController::class, 'bank'])->name('bank-info');
 
 
+
+
 Route::post('/store-personal-info/{emp_per_id?}', [EmployeeController::class, 'storePersonalInfo'])->name('storePersonalInfo');
 // Contact Details
 Route::post('/store-contact-info/{con_id?}', [EmployeeController::class, 'storeContactInfo'])->name('storeContactInfo');
@@ -269,5 +272,6 @@ Route::resource('bloodgroup', BloodGroupController::class);
 Route::resource('user', UserController::class);
 Route::resource('user-role', UserRoleController::class);
 Route::resource('designations', DesignationController::class);
+Route::resource('forms', empyformdetailsController::class);
 
 
