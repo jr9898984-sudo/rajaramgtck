@@ -48,7 +48,7 @@ class CompanyController extends Controller
         // Validate the incoming request data
         $request->validate([
             'company' => 'required|string|max:255',
-            'company_registered_date' => 'required|date',
+           
             'company_address' => 'required|string|max:255',
             'prefix' => 'required|string|min:4|max:4|' . Rule::unique('company')->whereNot('company_id', $request->post('company_id')),
         ]);
