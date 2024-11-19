@@ -269,5 +269,5 @@ Route::resource('bloodgroup', BloodGroupController::class);
 Route::resource('user', UserController::class);
 Route::resource('user-role', UserRoleController::class);
 Route::resource('designations', DesignationController::class);
-Route::resource('departments', DepartmentController::class);
+
 
