@@ -168,7 +168,7 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/get-zones', [CommanController::class, 'getZones']);
     Route::get('/get-states', [CommanController::class, 'getStates']);
     Route::get('/states-and-cities', [CommanController::class, 'getStatesAndCities']);
-    Route::get('/get-cities/{state_id}', [CommanController::class, 'getCities']);
+    Route::get('/get-cities-details/{state_id}', [CommanController::class, 'getCitiesDetails']);
 
 
 
