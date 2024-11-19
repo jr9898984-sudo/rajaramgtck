@@ -123,11 +123,11 @@ public function store(Request $request)
                 'incorporation_date' => 'required_if:incorp_registered,Yes|nullable|date',
                 'commencement_date' => 'required|date',
                 'entity_type_id' => 'required|integer',
-                'director_name' => 'required',
-                'no_of_directors' => 'required|integer',
+                'no_of_directors' => 'required|integer|min:1|max:5',
                 'esic_number' => 'required_if:esic_registered,Yes|nullable|regex:/^[A-Z]{2}\d{15}$/',
                 'nature_of_work' => 'required|string',
                 'pan_file' => 'required_if:pan_registered,Yes|file',
+                'director_names' => 'nullable|string|max:255',
             ]);
 
 
@@ -217,8 +217,7 @@ public function store(Request $request)
         $entity->commencement_date = $request->commencement_date;
         $entity->entity_type_id = $request->entity_type_id;
         $entity->esic_number = $request->esic_number;
-
-        $entity->director_name = $request->director_name;
+        $entity->director_names = $request->director_names ? json_encode($request->director_names) : null;
 
         $entity->no_of_directors = $request->no_of_directors;
         if (isset($esicOriginalName) && !empty($esicOriginalName)) {

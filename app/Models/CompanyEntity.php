@@ -28,7 +28,7 @@ class CompanyEntity extends Model
         'incorporation_date',
         'commencement_date',
         'entity_type_id',
-        'director_name',
+        'director_names',
         'esic_number',
         'is_active',
         'pan_doc_path',
