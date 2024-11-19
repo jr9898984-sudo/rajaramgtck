@@ -1,32 +1,88 @@
 $(document).ready(function () {
-
-
-
-
-    $("#entity_state_id").change(function () {
-        var state_id = $(this).val();
-        $("#entity_city_id")
-            .empty()
-            .append('<option value="">Select a City</option>');
-        $.ajax({
-            url: "/get-cities?state_id=" + state_id,
-            type: "GET",
-            success: function (data) {
-                if (data.length > 0) {
-                    $.each(data, function (key, value) {
-                        $("#entity_city_id").append(
-                            '<option value="' +
-                                value.id +
-                                '">' +
-                                value.city_name +
-                                "</option>"
-                        );
-                    });
-                    setCityData();
+    $("#entity_pincode").on('blur', function () {
+        var pincode = $(this).val();
+    
+        // Clear previous error message and reset dropdowns
+        $('#errorContainer').html('');
+        $("#entity_state_id").empty().append('<option value="">Select State</option>');
+        $("#entity_city_id").empty().append('<option value="">Select City</option>');
+    
+        if (pincode.length === 6) {
+            // First AJAX call to Pincode API
+            $.ajax({
+                url: `https://api.postalpincode.in/pincode/${pincode}`,
+                type: "GET",
+                success: function (data) {
+                    if (data[0].Status === "Success") {
+                        var postOffices = data[0].PostOffice;
+                        if (postOffices.length > 0) {
+                            var state = postOffices[0].State;
+                            var city = postOffices[0].District;
+    
+                            $.ajax({
+                                url: "/states-and-cities",
+                                type: "GET",
+                                success: function (statesData) {
+                                    $("#entity_state_id").empty().append('<option value="">Select State</option>');
+                                    $("#entity_city_id").empty().append('<option value="">Select City</option>');
+    
+                                    var stateFound = false;
+                                    var stateId = null;
+                                    var cityFound = false;
+    
+                                    // Populate state dropdown
+                                    $.each(statesData.states, function (key, value) {
+                                        if (state === value.state_name) {
+                                            $("#entity_state_id").append('<option value="' + value.state_id + '" selected>' + value.state_name + '</option>');
+                                            stateFound = true;
+                                            stateId = value.state_id;
+                                        } else {
+                                            $("#entity_state_id").append('<option value="' + value.state_id + '">' + value.state_name + '</option>');
+                                        }
+                                    });
+    
+                                    if (!stateFound) {
+                                        showError("State from Pincode API not found in the list.");
+                                    }
+    
+                                    // If state is found, populate cities
+                                    if (stateFound && stateId) {
+                                        $.each(statesData.cities_by_state[stateId] || [], function (key, value) {
+                                            var selected = (city === value.city_name || city === value.alternate_city_name) ? 'selected' : '';
+                                            $("#entity_city_id").append('<option value="' + value.city_id + '" ' + selected + '>' + value.city_name + '</option>');
+                                            if (city === value.city_name || city === value.alternate_city_name ) {
+                                                cityFound = true;
+                                            }
+                                        });
+    
+                                        if (!cityFound) {
+                                            showError("City from Pincode API not found in the list.");
+                                        }
+                                    }
+                                },
+                                error: function () {
+                                    showError("Error retrieving states and cities. Please try again.");
+                                }
+                            });
+                        }
+                    } else {
+                        showError("Invalid Pincode or No Data Found!");
+                    }
+                },
+                error: function () {
+                    showError("Error retrieving data. Please try again.");
                 }
-            }
-        });
+            });
+        }
     });
+    
+    function showError(message) {
+        // Display error message
+        var errorMessage = `<div class="alert alert-danger">${message}</div>`;
+        $('#errorContainer').html(errorMessage); // Assuming an element with ID errorContainer exists to hold the error message
+    }
+    
+    
 
     $("#branch_state_id").change(function () {
         var state_id = $(this).val();
@@ -151,7 +207,7 @@ $("#permanent_state").change(function () {
                 });
             }
         });
-      
+
 
 var preSelectedWorkingStateId = $('#working_state').data('pre-selected');
 var preSelectedWorkingCityId = $('#working_city').data('pre-selected');
@@ -352,7 +408,7 @@ if ( $('#company_entity_id').length > 0) {
                 type: "GET",
                 dataType: "json",
                 success: function (data) {
-                    if (data.length > 0) { 
+                    if (data.length > 0) {
                         // Populate the company_entity_id dropdown
                         $.each(data, function (key, value) {
                             // Set the selected attribute based on preSelectedCompanyEntityId

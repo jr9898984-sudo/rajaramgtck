@@ -1,3 +1,4 @@
+
 <div class="wrapper">
     <div class="content-page">
         <div class="container-fluid">
@@ -42,7 +43,7 @@
                                                 <div class="col-md-6">
 
                                                     <div class="form-group col-md-12 position-relative">
-                                                        <label for="company">Group Name:</label>
+                                                    <label for="company" >Group Name<span class="requiredClass">*</span>:</label>
                                                         <input type="text" class="form-control @error('company') is-invalid @enderror"
                                                                id="company" name="company" placeholder="Group Name"
                                                                value="{{ isset($companyData) ? $companyData->company_name : old('company') }}">
@@ -52,7 +53,8 @@
                                                     </div>
 
                                                     <div class="form-group col-md-12 position-relative">
-                                                        <label for="company_address">Group Name Registered Address:</label>
+                                                        <label for="company_address">Group registered Address
+                                                        <span class="requiredClass">*</span>:</label>
                                                         <input type="text" class="form-control @error('company_address') is-invalid @enderror"
                                                                id="company_address" name="company_address" placeholder="Registered Address"
                                                                value="{{ isset($companyData) ? $companyData->company_address : old('company_address') }}">
@@ -61,18 +63,10 @@
                                                         @enderror
                                                     </div>
 
-                                                    <div class="form-group col-md-12 position-relative">
-                                                        <label for="company_registered_date">Group Name incorporation date:</label>
-                                                        <input type="date" class="form-control @error('company_registered_date') is-invalid @enderror"
-                                                               id="company_registered_date" name="company_registered_date"
-                                                               placeholder="01-01-1990" value="{{ isset($companyData) ? $companyData->company_registered_date : old('company_registered_date') }}">
-                                                        @error('company_registered_date')
-                                                            <div class="invalid-feedback">{{ $message }}</div>
-                                                        @enderror
-                                                    </div>
+                                                   
 
                                                     <div class="form-group col-md-12 position-relative">
-                                                        <label for="prefix">Group Short Name(Identifier):</label>
+                                                        <label for="prefix">Group Short Name(Identifier)<span class="requiredClass">*</span>:</label>
                                                         <input type="text" {{ isset($companyData) ? "readonly" : "" }} minlength="4" maxlength="4"
                                                                class="form-control @error('prefix') is-invalid @enderror" id="prefix" name="prefix"
                                                                placeholder="WXYZ" value="{{ isset($companyData) ? strtoupper($companyData->prefix) : strtoupper(old('prefix')) }}">
@@ -88,7 +82,7 @@
 
                                     <div class="col-md-12 text-center">
                                         <button type="submit" class="btn btn-dark mt-2">{{ isset($edit) ? "Update" : "Save" }}</button>
-                                            <button type="button" onclick="window.history.go(-1); return false;" class="btn btn-danger mt-2">Cancel</button>
+                                         <a href="/companies"> <button type="button" class="btn btn-danger">Cancel</button></a>
                                     </div>
 
                                 </form>

@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class State extends Model
-{ 
+{
     use HasFactory;
 
     protected $fillable = ['zone_id', 'state_name','is_active'];
@@ -21,5 +21,13 @@ class State extends Model
     public function cities()
     {
         return $this->hasMany(City::class);
+    }
+
+    public function getStates(){
+        return State::where('is_active', '1')->get(['id as state_id', 'state_name']);
+    }
+
+    public function getstatesByName($state_name){
+        return State::where('is_active', '1')->whereLike('state_name',$state_name)->get(['id as state_id', 'state_name']);
     }
 }

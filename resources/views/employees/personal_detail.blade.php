@@ -29,7 +29,7 @@
                                 <div class="row">
                                     <!-- Title -->
                                     <div class="form-group col-md-4">
-                                        <label for="title">Title:</label>
+                                        <label for="title">Title<span class="requiredClass">*</span>:</label>
                                         @php
                                             $titles = ['Mr.', 'Ms.', 'Mrs.', 'Dr.', 'Prof.']; // Hardcoded array of titles
                                         @endphp
@@ -49,7 +49,7 @@
 
                                     <!-- First Name -->
                                     <div class="form-group col-md-4">
-                                        <label for="first_name">First Name:</label>
+                                        <label for="first_name">First Name<span class="requiredClass">*</span>:</label>
                                         <input type="text" class="form-control @error('first_name') is-invalid @enderror" id="first_name" name="first_name" placeholder="Enter First Name"
                                                value="{{ old('first_name', $employeeData->first_name ?? '') }}">
                                         @error('first_name')
@@ -69,7 +69,7 @@
 
                                     <!-- Last Name -->
                                     <div class="form-group col-md-4">
-                                        <label for="last_name">Last Name:</label>
+                                        <label for="last_name">Last Name<span class="requiredClass">*</span>:</label>
                                         <input type="text" class="form-control @error('last_name') is-invalid @enderror" id="last_name" name="last_name" placeholder="Enter Last Name"
                                                value="{{ old('last_name', $employeeData->last_name ?? '') }}">
                                         @error('last_name')
@@ -79,7 +79,7 @@
 
                                     <!-- Date of Birth -->
                                     <div class="form-group col-md-4">
-                                        <label for="date_of_birth">Date of Birth:</label>
+                                        <label for="date_of_birth">Date of Birth<span class="requiredClass">*</span>:</label>
                                         <input type="date" class="form-control @error('date_of_birth') is-invalid @enderror" id="date_of_birth" name="date_of_birth"
                                                value="{{ old('date_of_birth', $employeeData->date_of_birth ?? '') }}">
                                         @error('date_of_birth')
@@ -99,7 +99,7 @@
 
                                     <!-- Gender -->
                                     <div class="form-group col-md-4">
-                                        <label for="gender">Gender:</label>
+                                        <label for="gender">Gender<span class="requiredClass">*</span>:</label>
                                         @php
                                             $genders = ['male', 'female', 'other']; // Hardcoded array for gender
                                         @endphp
@@ -118,7 +118,7 @@
 
                                     <!-- Father Name -->
                                     <div class="form-group col-md-4">
-                                        <label for="father_name">Father Name:</label>
+                                        <label for="father_name">Father Name<span class="requiredClass">*</span>:</label>
                                         <input type="text" class="form-control @error('father_name') is-invalid @enderror" id="father_name" name="father_name" placeholder="Enter Father's Name"
                                                value="{{ old('father_name', $employeeData->father_name ?? '') }}">
                                         @error('father_name')
@@ -128,7 +128,7 @@
 
                                     <!-- Mother Name -->
                                     <div class="form-group col-md-4">
-                                        <label for="mother_name">Mother Name:</label>
+                                        <label for="mother_name">Mother Name<span class="requiredClass">*</span>:</label>
                                         <input type="text" class="form-control @error('mother_name') is-invalid @enderror" id="mother_name" name="mother_name" placeholder="Enter Mother's Name"
                                                value="{{ old('mother_name', $employeeData->mother_name ?? '') }}">
                                         @error('mother_name')
@@ -155,10 +155,18 @@
                                         @enderror
                                     </div>
 
+                                
                                     <div class="form-group col-md-4">
-                                        <label for="religion">Religion:</label>
-                                        <input type="text" class="form-control @error('religion') is-invalid @enderror" id="religion" name="religion" placeholder="Enter Religion"
-                                               value="{{ old('religion', $employeeData->religion ?? '') }}">
+                                        <label for="religion">Religion<span class="requiredClass">*</span>:</label>
+                                        <select class="form-control @error('religion') is-invalid @enderror" id="religion" name="religion">
+                                            <option value="">Select Religion</option>
+                                            @foreach ($religions as $religion)
+                                                <option value="{{ $religion->name }}" 
+                                                    {{ old('religion', $employeeData->religion ?? '') == $religion->name ? 'selected' : '' }}>
+                                                    {{ $religion->name }}
+                                                </option>
+                                            @endforeach
+                                        </select>
                                         @error('religion')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -166,7 +174,7 @@
 
                                     <!-- Nationality -->
                                     <div class="form-group col-md-4">
-                                    <label for="nationality">Nationality:</label>
+                                    <label for="nationality">Nationality<span class="requiredClass">*</span>:</label>
                                     <select class="form-control @error('nationality') is-invalid @enderror" id="nationality" name="nationality">
                                         <option value="">Select Nationality</option>
                                         @foreach ($nationalities as $nationality)
@@ -199,11 +207,11 @@
 
                                     <!-- Physical Handicapped -->
                                     <div class="form-group col-md-4">
-                                        <label for="physical_handicapped">Physical Handicapped:</label>
+                                        <label for="physical_handicapped">Physical Handicapped<span class="requiredClass">*</span>:</label>
                                         @php
                                             $handicapped_options = ['yes', 'no']; // Hardcoded array for physical handicapped
                                         @endphp
-                                        <select class="form-control @error('physical_handicapped') is-invalid @enderror" id="physical_handicapped" name="physical_handicapped">
+                                        <select class="form-control @error('physical_handicapped') is-invalid @enderror" id="physical_handicapped" name="physical_handicapped" onchange="toggleHandicappedFileGroup()">
                                             <option value="">Select Option</option>
                                             @foreach($handicapped_options as $option)
                                                 <option value="{{ $option }}" {{ old('physical_handicapped', $employeeData->physical_handicapped ?? '') == $option ? 'selected' : '' }}>
@@ -216,7 +224,7 @@
                                         @enderror
                                     </div>
 
-                                    <div class="form-group col-md-4" id="handicapped-document" style="display: none;">
+                                    <div class="form-group col-md-4" id="handicapped_document" style="display: none;">
                                         <label for="handicapped_file">Upload Document (PDF/DOC/Images, Max: 2MB):</label>
                                         <input type="file" class="form-control-file @error('handicapped_file') is-invalid @enderror" id="handicapped_file" name="handicapped_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
                                         @error('handicapped_file')
@@ -241,20 +249,35 @@
 
 
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const physicalHandicappedSelect = document.getElementById('physical_handicapped');
-        const handicappedDocumentDiv = document.getElementById('handicapped-document');
-
-        function toggleHandicappedDocument() {
-            if (physicalHandicappedSelect.value === 'yes') {
-                handicappedDocumentDiv.style.display = 'block';
-            } else {
-                handicappedDocumentDiv.style.display = 'none';
-            }
+function toggleHandicappedFileGroup() {
+        var handicappedSelect = $('#physical_handicapped');
+        var fileGroup = $('#handicapped_document');
+        
+        // Show the file upload group if 'yes' is selected
+        if (handicappedSelect.val() === 'yes') {
+            fileGroup.show();
+        } else {
+            fileGroup.hide();
         }
-        // Initialize visibility on page load
-        toggleHandicappedDocument();
-        // Listen for changes on the select field
-        physicalHandicappedSelect.addEventListener('change', toggleHandicappedDocument);
+    }
+
+    // Call the function on page load to set the initial state
+    toggleHandicappedFileGroup();
+
+    // Handle the form submission
+    $('form').on('submit', function(event) {
+        var handicappedSelect = $('#physical_handicapped');
+        var handicappedFile = $('#handicapped_file');
+
+        // If "yes" is selected and no file is uploaded, prevent submission and show alert
+        if (handicappedSelect.val() === 'yes' && handicappedFile.val() === '') {
+            event.preventDefault(); // Prevent form submission
+            alert("You must upload a document if 'Yes' is selected for Physical Handicapped.");
+        }
+    });
+
+    // Listen for changes on the 'physical_handicapped' dropdown to toggle file group visibility
+    $('#physical_handicapped').on('change', function() {
+        toggleHandicappedFileGroup();
     });
 </script>

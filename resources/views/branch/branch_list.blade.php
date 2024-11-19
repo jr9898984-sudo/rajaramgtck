@@ -26,7 +26,7 @@
                                     <div id="user_list_datatable_info" class="dataTables_filter">
                                         <form action="{{'/branch'}}" method="get" class="mr-3 position-relative">
                                             <div class="form-group mb-0">
-                                            <label class="required" for="company_id">Group of Companies:</label>
+                                            <label class="required" for="company_id">Group Name:</label>
                                             <select class="form-control @error('company_id') is-invalid @enderror" 
                                                             id="company_id" 
                                                             name="company_id" 
@@ -37,7 +37,7 @@
                                                                 data-pre-selected="{{ $company->company_id }}"
                                                             @endif>
 
-                                                        <option value="">Group of Companies List</option>
+                                                        <option value=""> Select Group Name</option>
 
                                                         @foreach ($companies as $company)
                                                             <option value="{{ $company->company_id }}" 
@@ -186,7 +186,7 @@ $(document).ready(function() {
     function deleteBranch(branch_entity_id, branch_name) {
                 Swal.fire({
                     title: 'Are you sure?',
-                    text: `company "${branch_name}" contains branches. Do you really want to delete it?`,
+                    html: `Do you really want to delete the Branch "<span style="color: red;">${branch_name}</span>"?.`,
                     icon: 'warning',
                     showCancelButton: true,
                     confirmButtonColor: '#d33',

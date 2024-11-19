@@ -17,11 +17,11 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Open+Sans:wght@400;600&display=swap"
         rel="stylesheet">
-        
+
     <!-- Icon Font Stylesheet -->
     <link href="vendor/bladewind/css/animate.min.css" rel="stylesheet" />
     <link href="vendor/bladewind/css/bladewind-ui.min.css" rel="stylesheet" />
-    <link href="assets/img/css/style.css?v=1" rel="stylesheet"/>
+    <link href="assets/img/css/style.css?v=2" rel="stylesheet"/>
     <script src="vendor/bladewind/js/helpers.js"></script>
     <script src="//unpkg.com/alpinejs" defer></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet">
@@ -47,7 +47,7 @@
         <?php } else if (sizeof($url)>3 && $url[3]=="contact"){ ?>
         <x-main-contact-view/>
         <?php } else if (sizeof($url)>3 && $url[3]=="calender"){ ?>
-           
+
             <livewire:DropdownComponent />
 
         <?php } ?>

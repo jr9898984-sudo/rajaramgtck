@@ -29,7 +29,7 @@
                     <li class="active">
                         <a href="#company-menu" class="collapsed" data-toggle="collapse"
                            aria-expanded="{{ Request::is('company', 'company-entity', 'add-entity') ? 'true' : 'false' }}">
-                            <i class="las la-hdd"></i><span>Company</span>
+                            <i class="las la-hdd"></i><span>Group</span>
                             <i class="las la-angle-right iq-arrow-right arrow-active"></i>
                             <i class="las la-angle-down iq-arrow-right arrow-hover"></i>
                         </a>
@@ -64,7 +64,7 @@
                             <i class="las la-angle-down iq-arrow-right arrow-hover"></i>
                         </a>
                         <ul id="employee-menu" class="iq-submenu collapse {{ Request::is('employee', 'view-employee', 'add-employee') ? 'show' : '' }}">
-                           
+
                             <li class="{{ Request::is('view-employee') ? 'active' : '' }}">
                                 <a href="{{'/view-employee'}}">
                                     <i class="lab la-blogger-b"></i><span>View Employee </span>
@@ -143,10 +143,20 @@
                             <i class="las la-user-tag"></i><span>User Role</span>
                             </a>
                         </li>
+                        <li class="{{ Request::is('designations') ? 'active' : '' }}">
+                            <a href="{{ url('/designations') }}">
+                            <i class="las la-user-tag"></i><span>Desigantion</span>
+                            </a>
+                        </li>
+                        <li class="{{ Request::is('departments') ? 'active' : '' }}">
+                            <a href="{{ url('/departments') }}">
+                            <i class="las la-sitemap"></i> <span>Department</span>
+                            </a>
+                        </li>
                     </ul>
                 </li>
-               
-              
+
+
                 </ul>
             </nav>
         </div>

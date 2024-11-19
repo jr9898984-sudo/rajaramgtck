@@ -19,9 +19,13 @@ use App\Http\Controllers\ZoneController;
 use App\Http\Controllers\CompanyTypeController;
 use App\Http\Controllers\ServiceTypeController;
 use App\Http\Controllers\BusinessCategoryController;
+use App\Http\Controllers\DesignationController;
+use App\Http\Controllers\DepartmentController;
+
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserRoleController;
 use App\Http\Controllers\EntityDocController;
+use App\Http\Controllers\DepartmentController;
 use App\Http\Middleware\LoginAuth;
 use App\Models\BranchEntity;
 use App\Models\BussinessCategory;
@@ -91,7 +95,7 @@ Route::middleware([LoginAuth::class])->group(function () {
         'companies' => CompanyController::class,
         'posts' => CompanyController::class,
 
-       
+
     ]);
 
 
@@ -121,7 +125,7 @@ Route::middleware([LoginAuth::class])->group(function () {
 
     });
 
- 
+
 
 
     Route::get('/employee-details', [EmployeeController::class, 'edit'])->name('employee-details');
@@ -134,7 +138,7 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/upload-branch', [BranchController::class, 'showUploadForm'])->name('upload-branch');
     // Route::get('/view-entity', [Entity_controller::class, 'showCompanyEntity']);
     Route::get('/view-entity/{id}', [Entity_controller::class, 'showCompanyEntity'])->name('view_entity');
-    // Route::get('/view_entity/{id}', [Entity_controller::class, 'showCompanyEntity'])->name('company.entity.details'); 
+    // Route::get('/view_entity/{id}', [Entity_controller::class, 'showCompanyEntity'])->name('company.entity.details');
     Route::get('/download-pancard/{pan}', [EntityDocController::class, 'downloadEntityPanDocument'])->name('downloadEntityPan');
     Route::get('/download-pf/{pf_code_number}', [EntityDocController::class, 'downloadEntityPfDocument'])->name('downloadEntityPf');
     Route::get('/download-esic/{esic_number}', [EntityDocController::class, 'downloadEntityEsicDocument'])->name('downloadEntityEsic');
@@ -149,8 +153,8 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/get-all-company-entity', [BranchController::class, 'getCompanyEntities']);
 
 
+    Route::resource('departments', DepartmentController::class);
 
- 
 
 
 
@@ -164,6 +168,10 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/get-company-entities/{company_id}', [Entity_controller::class, 'getCompanyEntities']);
     Route::get('/get-cities', [CommanController::class, 'getCities']);
     Route::get('/get-zones', [CommanController::class, 'getZones']);
+    Route::get('/get-states', [CommanController::class, 'getStates']);
+    Route::get('/states-and-cities', [CommanController::class, 'getStatesAndCities']);
+    Route::get('/get-cities/{state_id}', [CommanController::class, 'getCities']);
+
 
 
     // Route::post('/company/store',[CompanyController::class, 'store'])->name ('createCompany');
@@ -242,15 +250,17 @@ Route::get('/download-handicapped-file/{emp_per_id}', [PaymentController::class,
 Route::resource('states', StateController::class);
 Route::resource('cities', CityController::class);
 Route::resource('zones', ZoneController::class);
-Route::get('/get-cities/{state_id}', [BranchController::class, 'getCities']);
+Route::get('/get-states', [CommanController::class, 'getStates']);
+
+Route::get('/get-cities/{state_id}', [CommanController::class, 'getCities']);
 Route::get('/get-branches/{entityId}', [BranchController::class, 'getBranches']);
 
 Route::get('/delete-companies/{company_id}', [CompanyController::class, 'deleteCompanies']);
 Route::get('/delete-branches/{branch_entity_id}', [BranchController::class, 'deleteBranch']);
 
 Route::get('/delete-companyEntity/{company_entity_id}', [Entity_controller::class, 'deleteCompanyEntity']);
- 
-       
+
+
 Route::resource('company-types', CompanyTypeController::class);
 Route::resource('service-types', ServiceTypeController::class);
 Route::resource('business-category', BusinessCategoryController::class);
@@ -258,3 +268,6 @@ Route::resource('bloodgroup', BloodGroupController::class);
 
 Route::resource('user', UserController::class);
 Route::resource('user-role', UserRoleController::class);
+Route::resource('designations', DesignationController::class);
+Route::resource('departments', DepartmentController::class);
+

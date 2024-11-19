@@ -16,10 +16,13 @@ use App\Models\IdentityInformation;
 use App\Models\JobDetail;
 use App\Models\BankDetail;
 use App\Models\EmpJobDetail;
+use App\Models\Designation;
+use App\Models\Department;
 
 use Illuminate\Support\Facades\Storage;
 use App\Models\State;
 use App\Models\City;
+use App\Models\Religion;
 use App\Models\Tracker;
 use Carbon\Carbon;
 use App\Models\Zone;
@@ -46,20 +49,27 @@ class EmployeeController extends Controller
     }
 
 
-
     public function showEmpinfo()
     {
+        // Fetch necessary data for the page
         $data['page'] = "employees.employee_details";
         $data['bloodgroup'] = BloodGroup::where('is_active', 1)->get(['blood_group_name', 'id']);
         $data['nationalities'] = Nationality::orderBy('nationality_name', 'asc')->get();
+        $data['religions'] = Religion::orderBy('name', 'asc')->get();
         $data['states'] = State::orderBy('state_name', 'asc')->get();
         $data['cities'] = City::orderBy('city_name', 'asc')->get();
         $data['zones'] = Zone::orderBy('zone_name', 'asc')->get();
         $data['companies'] = CompanyModel::where('is_active', 1)->orderBy('company_name', 'asc')->get();
-
+        
+        // Fetch active designations
+        $data['designations'] = Designation::where('is_active', 1)->orderBy('designation_name', 'asc')->get();
+    
+        // Fetch departments for dropdown or display
+        $data['department'] = Department::where('is_active', 1)->orderBy('department_name', 'asc')->get();
+    
         if (isset($_GET['employee_id'])) {
             $employeeId = $_GET['employee_id'];
-
+    
             // Fetch employee details
             $data['personal_data'] = EmployeePersonalDetail::where('emp_per_id', $employeeId)->first();
             if ($data['personal_data']) {
@@ -67,11 +77,11 @@ class EmployeeController extends Controller
             }
             $data['contact_data'] = EmpContactInfo::where('emp_personal_details_id', $employeeId)->first();
             $data['payment_data'] = BankDetail::where('emp_personal_details_id', $employeeId)->first();
-
+    
             if ($data['payment_data']) {
                 $data['bank_img_path'] = $this->getImagePath($data['payment_data']['bank_doc_image_path'] ?? null);
             }
-
+    
             // Fetch address details
             $data['address_data'] = AddressDetail::select('address_details.*', 'cityes.city_name', 'states.state_name', 'permanent_states.state_name as permanent_state', 'permanent_city.city_name as permanent_city')
                 ->leftJoin('states', 'address_details.current_state', '=', 'states.id')
@@ -80,16 +90,16 @@ class EmployeeController extends Controller
                 ->leftJoin('cityes as permanent_city', 'address_details.permanent_city', '=', 'permanent_city.id')
                 ->where('address_details.emp_personal_details_id', $employeeId)
                 ->first();
-
+    
             // Fetch identity and job details
             $identityData = IdentityInformation::where('emp_personal_details_id', $employeeId)->first();
             $data['identity_data'] = $identityData;
-
+    
             if ($identityData) {
                 $data['aadhaar_image_path'] = $this->getImagePath($identityData['adhar_image_path'] ?? null);
                 $data['pan_image_path'] = $this->getImagePath($identityData['pdf_image_path'] ?? null);
             }
-
+    
             $data['job_data'] = EmpJobDetail::select(
                 'emp_job_detail.*',
                 'company.company_name',
@@ -126,18 +136,18 @@ class EmployeeController extends Controller
             // Filter by employee ID
             ->where('emp_job_detail.emp_personal_details_id', $employeeId)
             ->first();
-
+    
         } else {
             // Handle the case when employee_id is not provided
             $data['error'] = "No employee ID provided.";
             return view('admin-main-view')->with($data); // Optionally, redirect or render an error view
         }
-
+    
         // Return the main admin view with the necessary data
         return view('admin-main-view')->with($data);
     }
-
-    private function getImagePath($imagePath)
+    
+        private function getImagePath($imagePath)
     {
         if (!$imagePath) return null;
 
@@ -221,6 +231,9 @@ class EmployeeController extends Controller
     public function job()
     {
         $data['page'] = "employees.job_detail";
+        $data['department'] = Department::orderBy('department_name', 'asc')->get();
+        $data['designations'] = Designation::orderBy('designation_name', 'asc')->get();
+        
         return view('admin-main-view')->with($data);
     }
 
@@ -238,7 +251,7 @@ class EmployeeController extends Controller
         $data['page'] = "employees.personal_detail";
         $data['bloodgroup'] = BloodGroup::where('is_active', 1)->get(['blood_group_name', 'id']);
         $data['nationalities'] = Nationality::orderBy('nationality_name', 'asc')->get();
-
+        $data['religions'] = Religion::orderBy('name', 'asc')->get();
         return view('admin-main-view')->with($data);
     }
 
@@ -265,7 +278,7 @@ class EmployeeController extends Controller
             'nationality' => 'required|string|max:50',
             'blood_group' => 'nullable|string|max:10',
             'physical_handicapped' => 'required|in:yes,no',
-            'handicapped_file' => 'required_if:physical_handicapped,yes|nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
+            'handicapped_file' => '|nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
         ]);
         
         $age = Carbon::parse($validatedData['date_of_birth'])->age;
@@ -716,6 +729,7 @@ public function storeIdentityInfo(Request $request, $idef_id = null)
                     'pf_number' => 'nullable|string|max:255|regex:/^[A-Z]{2}[0-9]{7}[A-Z]{1}$/|required_if:pf_member,yes',
                     'uan_number' => 'nullable|string|max:255|required_if:pf_member,yes',
                     'pension_fund' => 'nullable|string|max:255',
+                    'designation'=>'nullable|string|max:255',
                 ]);
 
 

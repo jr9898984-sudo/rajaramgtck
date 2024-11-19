@@ -60,58 +60,49 @@
                                             </div>
 
                                             <div class="card-body ">
-                                                <div class="row mt-2">
-                                                    <div class="col-sm-6">
-                                                        <blockquote class="blockquote">
-                                                            <h5>Title</h5>
-                                                        </blockquote>
-                                                        <p class="text-muted">{{ isset($personal_data['title']) ? $personal_data['title'] : 'Not set' }}</p>
-                                                    </div>
-                                                    <div class="col-sm-6">
-                                                        <blockquote class="blockquote">
-                                                            <h5>First Name*</h5>
-                                                        </blockquote>
-                                                        <p class="text-muted">{{ isset($personal_data['first_name']) ? $personal_data['first_name'] : 'Not set' }}</p>
-                                                    </div>
+                                             <div class="row mt-2">
+                                                <div class="col-sm-6">
+                                                    <blockquote class="blockquote">
+                                                        <h5>Full Name</h5>
+                                                    </blockquote>
+                                                    <p class="text-muted">
+                                                        {{
+                                                            implode(' ', array_filter([
+                                                                isset($personal_data['title']) ? $personal_data['title'] : null,
+                                                                isset($personal_data['first_name']) ? $personal_data['first_name'] : null,
+                                                                isset($personal_data['middle_name']) ? $personal_data['middle_name'] : null,
+                                                                isset($personal_data['last_name']) ? $personal_data['last_name'] : null
+                                                            ])) ?: 'Not set'
+                                                        }}
+                                                    </p>
                                                 </div>
-                                                <div class="row mt-2">
                                                     <div class="col-sm-6">
                                                         <blockquote class="blockquote">
-                                                            <h5>Middle Name</h5>
-                                                        </blockquote>
-                                                        <p class="text-muted">{{ isset($personal_data['middle_name']) ? $personal_data['middle_name'] : 'Not set' }}</p>
-                                                    </div>
-                                                    <div class="col-sm-6">
-                                                        <blockquote class="blockquote">
-                                                            <h5>Last Name*</h5>
-                                                        </blockquote>
-                                                        <p class="text-muted">{{ isset($personal_data['last_name']) ? $personal_data['last_name'] : 'Not set' }}</p>
-                                                    </div>
-                                                </div>
-                                                <div class="row mt-2">
-                                                    <div class="col-sm-6">
-                                                        <blockquote class="blockquote">
-                                                            <h5>Gender*</h5>
-                                                        </blockquote>
-                                                        <p class="text-muted">{{ isset($personal_data['gender']) ? ucfirst($personal_data['gender']) : 'Not set' }}</p>
-                                                    </div>
-                                                    <div class="col-sm-6">
-                                                        <blockquote class="blockquote">
-                                                            <h5>Father's Name*</h5>
+                                                            <h5>Father's Name</h5>
                                                         </blockquote>
                                                         <p class="text-muted">{{ isset($personal_data['father_name']) ? $personal_data['father_name'] : 'Not set' }}</p>
                                                     </div>
+                                               
+                                                
+                                                   
+
+                                                    
+                                                </div>
+                                                
+                                                <div class="row mt-2">
+                                                    
+                                                    
                                                 </div>
                                                 <div class="row mt-2">
                                                     <div class="col-sm-6">
                                                         <blockquote class="blockquote">
-                                                            <h5>Mother's Name*</h5>
+                                                            <h5>Mother's Name</h5>
                                                         </blockquote>
                                                         <p class="text-muted">{{ isset($personal_data['mother_name']) ? $personal_data['mother_name'] : 'Not set' }}</p>
                                                     </div>
                                                     <div class="col-sm-6">
                                                         <blockquote class="blockquote">
-                                                            <h5>Date of Birth*</h5>
+                                                            <h5>Date of Birth</h5>
                                                         </blockquote>
                                                         <p class="text-muted">{{ isset($personal_data['date_of_birth']) ? $personal_data['date_of_birth'] : 'Not set' }}</p>
                                                     </div>
@@ -125,7 +116,7 @@
                                                     </div>
                                                     <div class="col-sm-6">
                                                         <blockquote class="blockquote">
-                                                            <h5>Religion*</h5>
+                                                            <h5>Religion</h5>
                                                         </blockquote>
                                                         <p class="text-muted">{{ isset($personal_data['religion']) ? $personal_data['religion'] : 'Not set' }}</p>
                                                     </div>
@@ -133,25 +124,25 @@
                                                 <div class="row mt-2">
                                                     <div class="col-sm-6">
                                                         <blockquote class="blockquote">
-                                                            <h5>Nationality*</h5>
+                                                            <h5>Nationality</h5>
                                                         </blockquote>
                                                         <p class="text-muted">{{ isset($personal_data['nationality']) ? $personal_data['nationality'] : 'Not set' }}</p>
                                                     </div>
                                                     <div class="col-sm-6">
                                                         <blockquote class="blockquote">
-                                                            <h5>Blood Group*</h5>
+                                                            <h5>Blood Group</h5>
                                                         </blockquote>
                                                         <p class="text-muted">{{ isset($personal_data['blood_group']) ? $personal_data['blood_group'] : 'Not set' }}</p>
                                                     </div>
                                                     <div class="col-sm-6">
                                                         <blockquote class="blockquote">
-                                                            <h5>Marital Status*</h5>
+                                                            <h5>Marital Status</h5>
                                                         </blockquote>
                                                         <p class="text-muted">{{ isset($personal_data['marital_status']) ? ucfirst($personal_data['marital_status']) : 'Not set' }}</p>
                                                     </div>
                                                     <div class="col-sm-6">
                                                         <blockquote class="blockquote">
-                                                            <h5>Physical Handicapped*</h5>
+                                                            <h5>Physical Handicapped</h5>
                                                         </blockquote>
                                                         <p class="text-muted">{{ isset($personal_data['physical_handicapped']) ? ucfirst($personal_data['physical_handicapped']) : 'Not set' }}</p>
                                                     </div>
@@ -550,7 +541,7 @@
                                                         </div>
                                                         <div class="col-sm-4">
                                                             <blockquote class="blockquote">
-                                                                <h5>Company Name</h5>
+                                                                <h5>Group Name</h5>
                                                             </blockquote>
                                                             <p>{{ $job_data->company_name ?? 'Not Set' }}</p>
                                                         </div>
@@ -807,7 +798,7 @@
                         <div class="row">
                                     <!-- Title -->
                                     <div class="form-group col-md-3">
-                                        <label for="title">Title:</label>
+                                        <label for="title">Title<span class="requiredClass">*</span>:</label>
                                         @php
                                             $titles = ['Mr.', 'Ms.', 'Mrs.', 'Dr.', 'Prof.']; // Hardcoded array of titles
                                         @endphp
@@ -827,7 +818,7 @@
 
                                     <!-- First Name -->
                                     <div class="form-group col-md-3">
-                                        <label for="first_name">First Name:</label>
+                                        <label for="first_name">First Name<span class="requiredClass">*</span>:</label>
                                         <input type="text" class="form-control @error('first_name') is-invalid @enderror" id="first_name" name="first_name" placeholder="Enter First Name"
                                                value="{{ old('first_name', $personal_data->first_name ?? '') }}">
                                         @error('first_name')
@@ -847,7 +838,7 @@
 
                                     <!-- Last Name -->
                                     <div class="form-group col-md-3">
-                                        <label for="last_name">Last Name:</label>
+                                        <label for="last_name">Last Name<span class="requiredClass">*</span>:</label>
                                         <input type="text" class="form-control @error('last_name') is-invalid @enderror" id="last_name" name="last_name" placeholder="Enter Last Name"
                                                value="{{ old('last_name', $personal_data->last_name ?? '') }}">
                                         @error('last_name')
@@ -857,7 +848,7 @@
 
                                     <!-- Date of Birth -->
                                     <div class="form-group col-md-3">
-                                        <label for="date_of_birth">Date of Birth:</label>
+                                        <label for="date_of_birth">Date of Birth<span class="requiredClass">*</span>:</label>
                                         <input type="date" class="form-control @error('date_of_birth') is-invalid @enderror" id="date_of_birth" name="date_of_birth"
                                                value="{{ old('date_of_birth', $personal_data->date_of_birth ?? '') }}">
                                         @error('date_of_birth')
@@ -877,7 +868,7 @@
 
                                     <!-- Gender -->
                                     <div class="form-group col-md-3">
-                                        <label for="gender">Gender:</label>
+                                        <label for="gender">Gender<span class="requiredClass">*</span>:</label>
                                         @php
                                             $genders = ['male', 'female', 'other']; // Hardcoded array for gender
                                         @endphp
@@ -896,7 +887,7 @@
 
                                     <!-- Father Name -->
                                     <div class="form-group col-md-3">
-                                        <label for="father_name">Father Name:</label>
+                                        <label for="father_name">Father Name<span class="requiredClass">*</span>:</label>
                                         <input type="text" class="form-control @error('father_name') is-invalid @enderror" id="father_name" name="father_name" placeholder="Enter Father's Name"
                                                value="{{ old('father_name', $personal_data->father_name ?? '') }}">
                                         @error('father_name')
@@ -906,7 +897,7 @@
 
                                     <!-- Mother Name -->
                                     <div class="form-group col-md-3">
-                                        <label for="mother_name">Mother Name:</label>
+                                        <label for="mother_name">Mother Name<span class="requiredClass">*</span>:</label>
                                         <input type="text" class="form-control @error('mother_name') is-invalid @enderror" id="mother_name" name="mother_name" placeholder="Enter Mother's Name"
                                                value="{{ old('mother_name', $personal_data->mother_name ?? '') }}">
                                         @error('mother_name')
@@ -933,10 +924,18 @@
                                         @enderror
                                     </div>
 
+                                   
                                     <div class="form-group col-md-3">
-                                        <label for="religion">Religion:</label>
-                                        <input type="text" class="form-control @error('religion') is-invalid @enderror" id="religion" name="religion" placeholder="Enter Religion"
-                                               value="{{ old('religion', $personal_data->religion ?? '') }}">
+                                        <label for="religion">Religion<span class="requiredClass">*</span>:</label>
+                                        <select class="form-control @error('religion') is-invalid @enderror" id="religion" name="religion">
+                                            <option value="">Select Religion</option>
+                                            @foreach ($religions as $religion)
+                                                <option value="{{ $religion->name }}" 
+                                                    {{ old('religion', $personal_data->religion ?? '') == $religion->name ? 'selected' : '' }}>
+                                                    {{ $religion->name }}
+                                                </option>
+                                            @endforeach
+                                        </select>
                                         @error('religion')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -944,7 +943,7 @@
 
                                     <!-- Nationality -->
                                     <div class="form-group col-md-3">
-                                    <label for="nationality">Nationality:</label>
+                                    <label for="nationality">Nationality<span class="requiredClass">*</span>:</label>
                                     <select class="form-control @error('nationality') is-invalid @enderror" id="nationality" name="nationality">
                                         <option value="">Select Nationality</option>
                                         @foreach ($nationalities as $nationality)
@@ -978,7 +977,7 @@
 
 
                                     <div class="form-group col-md-3">
-                                        <label for="physical_handicapped">Physical Handicapped:</label>
+                                        <label for="physical_handicapped">Physical Handicapped<span class="requiredClass">*</span>:</label>
                                         @php
                                             $handicapped_options = ['yes', 'no']; // Hardcoded array for physical handicapped
                                         @endphp
@@ -1051,7 +1050,7 @@
 
                     <div class="row">
                         <div class="form-group col-md-6">
-                            <label class="required" for="mobile_number">Mobile Number:</label>
+                            <label class="required" for="mobile_number">Mobile Number<span class="requiredClass">*</span>:</label>
                             <input type="text" class="form-control @error('mobile_number') is-invalid @enderror" id="mobile_number" name="mobile_number" placeholder="Enter Mobile Number" minlength="10" maxlength="10" pattern="[0-9]{10}" required value="{{ old('mobile_number', $contact_info->mobile_number ?? '') }}" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
                             <div class="invalid-feedback">Please provide a valid 10-digit mobile number.</div>
                         </div>
@@ -1063,13 +1062,13 @@
                         </div>
 
                         <div class="form-group col-md-6">
-                            <label class="required" for="official_email">Official Email ID:</label>
+                            <label class="required" for="official_email">Official Email ID<span class="requiredClass">*</span>:</label>
                             <input type="email" class="form-control @error('official_email') is-invalid @enderror" id="official_email" name="official_email" placeholder="Enter Official Email ID" required value="{{ old('official_email', $contact_info->official_email ?? '') }}">
                             <div class="invalid-feedback">Please provide a valid official email address.</div>
                         </div>
 
                         <div class="form-group col-md-6">
-                            <label class="required" for="personal_email">Personal Email ID:</label>
+                            <label class="required" for="personal_email">Personal Email ID<span class="requiredClass">*</span>:</label>
                             <input type="email" class="form-control @error('personal_email') is-invalid @enderror" id="personal_email" name="personal_email" placeholder="Enter Personal Email ID" required value="{{ old('personal_email', $contact_info->personal_email ?? '') }}">
                             <div class="invalid-feedback">Please provide a valid personal email address.</div>
                         </div>
@@ -1116,7 +1115,7 @@
 
                         <!-- Country -->
                         <div class="form-group col-md-6">
-                            <label for="current_country">Country</label>
+                            <label for="current_country">Country<span class="requiredClass">*</span></label>
                             <select class="form-control @error('current_address.country') is-invalid @enderror" id="current_country" name="current_country" required>
                                 <option value="">Select Country</option>
                                 @foreach ($nationalities as $nationality)
@@ -1133,7 +1132,7 @@
 
                         <!-- State -->
                         <div class="form-group col-md-6">
-                            <label for="current_state">State</label>
+                            <label for="current_state">State<span class="requiredClass">*</span></label>
                             <select class="form-control @error('current_address.state') is-invalid @enderror" id="current_state" name="current_state" required>
                                 <option value="">Select State</option>
                                 @foreach ($states as $state)
@@ -1150,7 +1149,7 @@
 
                         <!-- City -->
                         <div class="form-group col-md-6">
-                            <label for="current_city">City</label>
+                            <label for="current_city">City<span class="requiredClass">*</span></label>
                             <select class="form-control @error('current_city') is-invalid @enderror" id="current_city" name="current_city" required>
                                 <option value="">Select City</option>
                                 @foreach ($cities as $city)
@@ -1168,7 +1167,7 @@
 
                         <!-- Postal Code -->
                         <div class="form-group col-md-6">
-                            <label for="current_zip_code">Postal Code</label>
+                            <label for="current_zip_code">Postal Code<span class="requiredClass">*</span></label>
                             <input type="text" class="form-control @error('current_address.zip_code') is-invalid @enderror" id="current_zip_code" name="current_zip_code" placeholder="Enter Postal Code" maxlength="6" minlength="6" pattern="[0-9]{6}" value="{{ old('current_address.zip_code', $address_data->current_zip_code?? '') }}" oninput="this.value = this.value.replace(/[^0-9]/g, '')" required>
                             @error('current_address.zip_code')
                                 <div class="invalid-feedback">{{ $message }}</div>
@@ -1177,7 +1176,7 @@
 
                         <!-- Street Address -->
                         <div class="form-group col-md-6">
-                            <label for="current_address_line1">Street Address</label>
+                            <label for="current_address_line1">Street Address<span class="requiredClass">*</span></label>
                             <textarea type="text" class="form-control @error('current_address.line1') is-invalid @enderror" id="current_address_line1" name="current_address_line1" placeholder="Enter Street Address" required>{{ old('current_address.line1', $address_data->current_address_line1 ?? '') }}
                             </textarea>
                             @error('current_address.line1')
@@ -1199,7 +1198,7 @@
 
                         <!-- Country -->
                         <div class="form-group col-md-6">
-                            <label for="permanent_country">Country</label>
+                            <label for="permanent_country">Country<span class="requiredClass">*</span></label>
                             <select class="form-control @error('permanent_address.country') is-invalid @enderror" id="permanent_country" name="permanent_country" required>
                                 <option value="">Select Country</option>
                                 @foreach ($nationalities as $nationality)
@@ -1216,7 +1215,7 @@
 
                         <!-- State -->
                         <div class="form-group col-md-6">
-                            <label for="permanent_state">State</label>
+                            <label for="permanent_state">State<span class="requiredClass">*</span></label>
                             <select class="form-control @error('permanent_address.state') is-invalid @enderror" id="permanent_state" name="permanent_state" required>
                                 <option value="">Select State</option>
                                 @foreach ($states as $state)
@@ -1233,7 +1232,7 @@
 
                         <!-- City -->
                         <div class="form-group col-md-6">
-                            <label for="permanent_city">City</label>
+                            <label for="permanent_city">City<span class="requiredClass">*</span></label>
                             <select class="form-control @error('permanent_address.city') is-invalid @enderror" id="permanent_city" name="permanent_city" required>
                                 <option value="">Select City</option>
                                 @foreach ($cities as $city)
@@ -1250,7 +1249,7 @@
 
                         <!-- Postal Code -->
                         <div class="form-group col-md-6">
-                            <label for="permanent_zip_code">Postal Code</label>
+                            <label for="permanent_zip_code">Postal Code<span class="requiredClass">*</span></label>
                             <input type="text" class="form-control @error('permanent_address.zip_code') is-invalid @enderror" id="permanent_zip_code" name="permanent_zip_code" placeholder="Enter Postal Code" maxlength="6" minlength="6" pattern="[0-9]{6}" value="{{ old('permanent_address.zip_code', $address_data->permanent_zip_code ?? '') }}" oninput="this.value = this.value.replace(/[^0-9]/g, '')" required>
                             @error('permanent_address.zip_code')
                                 <div class="invalid-feedback">{{ $message }}</div>
@@ -1259,7 +1258,7 @@
 
                         <!-- Street Address -->
                         <div class="form-group col-md-6">
-                            <label for="permanent_address_line1">Street Address</label>
+                            <label for="permanent_address_line1">Street Address<span class="requiredClass">*</span></label>
                             <textarea type="text" class="form-control @error('permanent_address.line1') is-invalid @enderror" id="permanent_address_line1" name="permanent_address_line1" placeholder="Enter Street Address" rows="2" required>{{ old('permanent_address.line1', $address_data->permanent_address_line1 ?? '') }}
                             </textarea>
                             @error('permanent_address.line1')
@@ -1301,15 +1300,15 @@
                 <div class="modal-body">
                     <div class="form-row">
                         <div class="form-group col-md-6">
-                            <label for="bank_name">Bank Name</label>
+                            <label for="bank_name">Bank Name<span class="requiredClass">*</span></label>
                             <input type="text" class="form-control" id="bank_name" name="bank_name" placeholder="Enter Bank Name" value="{{ isset($payment_data['bank_name']) ? $payment_data['bank_name'] : '' }}" required>
                         </div>
                         <div class="form-group col-md-6">
-                            <label for="account_holder_name">A/C Holder Name</label>
+                            <label for="account_holder_name">A/C Holder Name<span class="requiredClass">*</span></label>
                             <input type="text" class="form-control" id="account_holder_name" name="account_holder_name" placeholder="Enter Account Holder Name" value="{{ isset($payment_data['account_holder_name']) ? $payment_data['account_holder_name'] : '' }}" required>
                         </div>
                         <div class="form-group col-md-6">
-                            <label for="bank_account_number">Bank A/C Number</label>
+                            <label for="bank_account_number">Bank A/C Number<span class="requiredClass">*</span></label>
                             <input type="tel" class="form-control" id="bank_account_number" name="bank_account_number" placeholder="Enter Account Number" maxlength="18" minlength="9"  value="{{ isset($payment_data['bank_account_number']) ? $payment_data['bank_account_number'] : '' }}" required>
                             <div class="invalid-feedback">Please provide 9 to 18 digits Account Number.</div>
                             <div id="accountError" class="text-dark" style="display: none;">Invalid Account number format. Account Number should be min 9 to max 18 digits.</div>
@@ -1317,7 +1316,7 @@
 
 
                         <div class="form-group col-md-6">
-                            <label for="ifsc_code_input">IFSC Code</label>
+                            <label for="ifsc_code_input">IFSC Code<span class="requiredClass">*</span></label>
                             <input type="text" class="form-control" id="ifsc_code_input" name="ifsc_code"
                                 placeholder="Enter IFSC Code" maxlength="11"
                                 value="{{ isset($payment_data['ifsc_code']) ? $payment_data['ifsc_code'] : '' }}" pattern="[A-Z]{4}0[0-9]{6}"
@@ -1329,7 +1328,7 @@
                             </div>
                         </div>
                         <div class="form-group col-md-6">
-                            <label for="bank_file">Upload Bank Document (PDF/DOC/Images, Max: 2MB)</label>
+                            <label for="bank_file">Upload Bank Document (PDF/DOC/Images, Max: 2MB)<span style="color: red;">*</span></label>
                             <input type="file" class="form-control-file" id="bank_file" name="bank_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"  >
                         </div>
 
@@ -1399,21 +1398,21 @@
                                     <!-- Aadhaar Section -->
                                     
                                         <div class="form-group col-md-12">
-                                            <label for="aadhaar_card_number">Aadhaar Number</label>
+                                            <label for="aadhaar_card_number">Aadhaar Number<span class="requiredClass">*</span></label>
                                             <input type="text" class="form-control @error('aadhaar_card_number') is-invalid @enderror" id="aadhaar_card_number" name="aadhaar_card_number" placeholder="Enter Aadhaar Card Number"
                                                 value="{{ isset($identity_data) ? $identity_data->aadhaar_card_number : old('aadhaar_card_number') }}" minlength="14" maxlength="14">
                                                 <div class="invalid-feedback">Please provide 12 digits aadhar Number.</div>
                                         </div>
                                                                        
                                         <div class="form-group col-md-12">
-                                            <label for="aadhaar_edit_file">Upload Aadhaar Document (PDF/DOC/Images, Max: 2MB)</label>
+                                            <label for="aadhaar_edit_file">Upload Aadhaar Document (PDF/DOC/Images, Max: 2MB)<span class="requiredClass">*</span></label>
                                             <input type="file" class="form-control-file" id="aadhaar_edit_file" name="aadhaar_edit_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
                                         </div>
                                     
                                     <!-- PAN Section -->
                                     
                                         <div class="form-group col-md-12">
-                                            <label for="pan_card_number">PAN Number</label>
+                                            <label for="pan_card_number">PAN Number<span class="requiredClass">*</span></label>
                                             <input type="text" class="form-control @error('pan_card_number') is-invalid @enderror" id="pan_card_number" name="pan_card_number" placeholder="Enter PAN Card Number"
                                                 minlength="10" maxlength="10" value="{{ isset($identity_data) ? $identity_data->pan_card_number : old('pan_card_number') }}" pattern="[A-Z]{5}[0-9]{4}[A-Z]{1}">
                                                 <div class="invalid-feedback">Please provide pan Number this formate ABCDE1234F.</div>
@@ -1422,7 +1421,7 @@
 
                                     
                                         <div class="form-group col-md-12">
-                                            <label for="pan_edit_file">Upload PAN Document (PDF/DOC/Images, Max: 2MB)</label>
+                                            <label for="pan_edit_file">Upload PAN Document (PDF/DOC/Images, Max: 2MB)<span class="requiredClass">*</span></label>
                                             <input type="file" class="form-control-file" id="pan_edit_file" name="pan_edit_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
                                         </div>
                              
@@ -1516,7 +1515,7 @@
                                         @enderror
                                     </div>
                                     <div class="form-group col-md-3">
-                                            <label for="employee_id">Employee ID:</label>
+                                            <label for="employee_id">Employee ID<span class="requiredClass">*</span>:</label>
                                             <input type="text" class="form-control @error('employee_id') is-invalid @enderror" id="employee_id" name="employee_id" value="{{ old('employee_id', $job_data->employee_id ?? '') }}" placeholder="AAAAA99999" required>
                                             @error('employee_id')
                                                 <span class="invalid-feedback">{{ $message }}</span>
@@ -1532,13 +1531,30 @@
                                     </div>
 
                                 <!-- Department -->
-                                <div class="form-group col-md-3">
-                                    <label for="department">Department:</label>
-                                    <input type="text" class="form-control @error('department') is-invalid @enderror" id="department" name="department" value="{{ old('department', $job_data->department ?? '') }}" placeholder="Department">
-                                    @error('department')
-                                        <span class="invalid-feedback">{{ $message }}</span>
-                                    @enderror
-                                </div>
+                               <!-- Department Dropdown -->
+                         <div class="form-group col-md-3">
+                            <label for="department">Department<span class="requiredClass">*</span>:</label>
+                            <select class="form-control @error('department') is-invalid @enderror" id="department" name="department" required>
+                                <option value="">Select Department</option>
+                                @foreach($department as $dept)
+                                    <option value="{{ $dept->id }}" 
+                                       
+                                        {{ old('department', $job_data->department ?? '') == $dept->department_name ? 'selected' : '' }}>
+                                        {{ $dept->department_name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            @error('department')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+
+
+
+
+
+
 
                                     <!-- International Worker -->
                                     <div class="form-group col-md-3">
@@ -1554,16 +1570,28 @@
                                     </div>
 
 
-                                        <div class="form-group col-md-3">
-                                        <label for="designation">Designation:</label>
-                                        <input type="text" class="form-control @error('designation') is-invalid @enderror" id="designation" name="designation" value="{{ old('designation', $job_data->designation ?? '') }}" placeholder="Designation" required>
+                                    <div class="form-group col-md-3">
+                                        <label for="designation">Designation<span class="requiredClass">*</span>:</label>
+                                        <select class="form-control @error('designation') is-invalid @enderror" id="designation" name="designation" required>
+                                            <option value="">Select Designation</option>
+                                            @foreach($designations as $designation)
+                                                <option value="{{ $designation->id }}" 
+                                                    
+                                                    {{ old('designation', $job_data->designation ?? '') == $designation->designation_name ? 'selected' : '' }}>
+                                                    {{ $designation->designation_name }}
+                                                </option>
+                                            @endforeach
+                                        </select>
                                         @error('designation')
                                             <span class="invalid-feedback">{{ $message }}</span>
                                         @enderror
                                     </div>
+
+
+
                                     <!-- Education Qualification -->
                                     <div class="form-group col-md-3">
-                                        <label for="education_qualification">Education Qualification:</label>
+                                        <label for="education_qualification">Education Qualification<span style="color: red;">*</span>:</label>
                                         <select class="form-control @error('education_qualification') is-invalid @enderror" id="education_qualification" name="education_qualification" required>
                                             <option value="">Select</option>
                                             <option value="10th" {{ (old('education_qualification', $job_data->education_qualification ?? '') == '10th') ? 'selected' : '' }}>10th Std</option>
@@ -1579,7 +1607,7 @@
 
                                     <!-- Reporting Manager Name -->
                                     <div class="form-group col-md-3">
-                                        <label for="reporting_manager_name">Reporting Manager Name:</label>
+                                        <label for="reporting_manager_name">Reporting Manager Name<span class="requiredClass">*</span>:</label>
                                         <input type="text" class="form-control @error('reporting_manager_name') is-invalid @enderror" id="reporting_manager_name" name="reporting_manager_name" value="{{ old('reporting_manager_name', $job_data->reporting_manager_name ?? '') }}" placeholder="Reporting Manager Name" required>
                                         @error('reporting_manager_name')
                                             <span class="invalid-feedback">{{ $message }}</span>
@@ -1587,7 +1615,7 @@
                                     </div>
                                     <!-- Company List -->
                                     <div class="form-group col-md-3">
-                                        <label for="company_id">Group Name :</label>
+                                        <label for="company_id">Group Name <span class="requiredClass">*</span>:</label>
                                         <select class="form-control @error('company_id') is-invalid @enderror" id="company_id" name="company_id" required>
                                             <option value="">Select Group Name</option>
                                             @foreach ($companies as $company)
@@ -1603,7 +1631,7 @@
 
                                     <!-- Entity Name -->
                                     <div class="form-group col-md-3">
-                                        <label for="company_entity_id">Entity Name:</label>
+                                        <label for="company_entity_id">Entity Name<span class="requiredClass">*</span>:</label>
                                         <select class="form-control @error('company_entity_id') is-invalid @enderror" id="company_entity_id" name="company_entity_id" data-pre-selected="{{ $job_data->company_entity_id ?? '' }}" required disabled>
                                             <option value="">Select entity</option>
                                             @if(isset($entities))
@@ -1621,7 +1649,7 @@
 
                                     <!-- Branch Name -->
                                     <div class="form-group col-md-3">
-                                        <label for="company_branch_id">Branch Name:</label>
+                                        <label for="company_branch_id">Branch Name<span class="requiredClass">*</span>:</label>
                                         <select class="form-control @error('company_branch_id') is-invalid @enderror" id="company_branch_id" name="company_branch_id" data-pre-selected="{{ $job_data->company_branch_id ?? '' }}" required disabled>
                                             <option value="">Select branch</option>
                                             @if(isset($branches))
@@ -1655,7 +1683,7 @@
                                     </div>
                                     <!-- Grade -->
                                     <div class="form-group col-md-3">
-                                        <label for="grade">Grade:</label>
+                                        <label for="grade">Grade<span class="requiredClass">*</span>:</label>
                                         <input type="text" class="form-control @error('grade') is-invalid @enderror" id="grade" name="grade" value="{{ old('grade', $job_data->grade ?? '') }}" placeholder="Grade" required>
                                         @error('grade')
                                             <span class="invalid-feedback">{{ $message }}</span>
@@ -1664,7 +1692,7 @@
 
                                     <!-- Band -->
                                     <div class="form-group col-md-3">
-                                        <label for="band">Band:</label>
+                                        <label for="band">Band<span class="requiredClass">*</span>:</label>
                                         <input type="text" class="form-control @error('band') is-invalid @enderror" id="band" name="band" value="{{ old('band', $job_data->band ?? '') }}" placeholder="Band" required>
                                         @error('band')
                                             <span class="invalid-feedback">{{ $message }}</span>
@@ -1673,7 +1701,7 @@
 
                             
                                     <div class="form-group col-md-3">
-                                        <label for="working_location_code">Working Location Code:</label>
+                                        <label for="working_location_code">Working Location Code<span class="requiredClass">*</span>:</label>
                                         <input type="text" 
                                             class="form-control @error('working_location_code') is-invalid @enderror"
                                             id="working_location_code" 
@@ -1694,7 +1722,7 @@
 
                                         <!-- Working Location Name -->
                                         <div class="form-group col-md-3">
-                                            <label for="working_location_name">Working Location Name:</label>
+                                            <label for="working_location_name">Working Location Name<span class="requiredClass">*</span>:</label>
                                             <input type="text" class="form-control @error('working_location_name') is-invalid @enderror" id="working_location_name" name="working_location_name" value="{{ old('working_location_name', $job_data->working_location_name ?? '') }}" placeholder="Working Location Name" required>
                                             @error('working_location_name')
                                                 <span class="invalid-feedback">{{ $message }}</span>
@@ -1703,7 +1731,7 @@
 
                                         <!-- Working State Dropdown -->
                                             <div class="form-group col-md-3">
-                                                <label for="working_state">Working State:</label>
+                                                <label for="working_state">Working State<span class="requiredClass">*</span>:</label>
                                                 <select class="form-control @error('working_state') is-invalid @enderror" id="working_state" name="working_state"  data-pre-selected="{{ $job_data->working_state ?? '' }}" required>
                                                     <option value="">Select State</option>
                                                     @foreach ($states as $state)
@@ -1719,7 +1747,7 @@
 
                                             <!-- Working City Dropdown -->
                                             <div class="form-group col-md-3">
-                                                <label for="working_city">Working City:</label>
+                                                <label for="working_city">Working City<span class="requiredClass">*</span>:</label>
                                                 <select class="form-control @error('working_city') is-invalid @enderror" id="working_city" data-pre-selected="{{ $job_data->working_city ?? '' }}" name="working_city" disabled required>
                                                     <option value="">Select City</option>
                                                 </select>
@@ -1731,7 +1759,7 @@
 
                                             <!-- Working Zone Dropdown -->
                                             <div class="form-group col-md-3">
-                                                <label for="working_zone">Working Zone:</label>
+                                                <label for="working_zone">Working Zone<span class="requiredClass">*</span>:</label>
                                                 <select class="form-control @error('working_zone') is-invalid @enderror" id="working_zone" data-pre-selected="{{ $job_data->working_zone ?? '' }}" name="working_zone" required disabled>
                                                     <option value="">Select Zone</option>
                                                 </select>
@@ -1750,7 +1778,7 @@
                                             @enderror
                                         </div> -->
                                         <div class="form-group col-md-3">
-                                            <label for="statutory_location_code">Statutory Location Code:</label>
+                                            <label for="statutory_location_code">Statutory Location Code<span class="requiredClass">*</span>:</label>
                                             <input type="text" 
                                                 class="form-control @error('statutory_location_code') is-invalid @enderror"
                                                 id="statutory_location_code" 
@@ -1771,7 +1799,7 @@
 
                                         <!-- Statutory Location Name -->
                                         <div class="form-group col-md-3">
-                                            <label for="statutory_location_name">Statutory Location Name:</label>
+                                            <label for="statutory_location_name">Statutory Location Name<span class="requiredClass">*</span>:</label>
                                             <input type="text" class="form-control @error('statutory_location_name') is-invalid @enderror" id="statutory_location_name" name="statutory_location_name" value="{{ old('statutory_location_name', $job_data->statutory_location_name ?? '') }}" placeholder="Statutory Location Name" required>
                                             @error('statutory_location_name')
                                                 <span class="invalid-feedback">{{ $message }}</span>
@@ -1780,7 +1808,7 @@
 
                                     <!-- Statutory State Dropdown -->
                                         <div class="form-group col-md-3">
-                                            <label for="statutory_state">Statutory State:</label>
+                                            <label for="statutory_state">Statutory State<span class="requiredClass">*</span>:</label>
                                             <select class="form-control @error('statutory_state') is-invalid @enderror" id="statutory_state" name="statutory_state" data-pre-selected="{{ $job_data->statutory_state ?? '' }}" required>
                                                 <option value="">Select State</option>
                                                 @foreach ($states as $state)
@@ -1796,7 +1824,7 @@
 
                                         <!-- Statutory City Dropdown -->
                                         <div class="form-group col-md-3">
-                                            <label for="statutory_city">Statutory City:</label>
+                                            <label for="statutory_city">Statutory City<span class="requiredClass">*</span>:</label>
                                             <select class="form-control @error('statutory_city') is-invalid @enderror" id="statutory_city"   data-pre-selected="{{ $job_data->statutory_city ?? '' }}" name="statutory_city" required disabled>
                                                 <option value="">Select City</option>
                                             </select>
@@ -1806,7 +1834,7 @@
                                         </div>
                                             <!-- Statutory Zone Dropdown -->
                                             <div class="form-group col-md-3">
-                                                <label for="statutory_zone">Statutory Zone:</label>
+                                                <label for="statutory_zone">Statutory Zone<span class="requiredClass">*</span>:</label>
                                                 <select class="form-control @error('statutory_zone') is-invalid @enderror" id="statutory_zone"    data-pre-selected="{{ $job_data->statutory_zone ?? '' }}" name="statutory_zone" required disabled>
                                                     <option value="">Select Zone</option>
                                                 </select>
@@ -1819,7 +1847,7 @@
 
                                         <!-- Employment Type -->
                                     <div class="form-group col-md-3">
-                                        <label for="employment_type">Employment Type:</label>
+                                        <label for="employment_type">Employment Type<span class="requiredClass">*</span>:</label>
                                         <select class="form-control @error('employment_type') is-invalid @enderror" id="employment_type" name="employment_type" required>
                                             <option value="">Select Employment Type</option>
                                             <option value="full_time" {{ (old('employment_type', $job_data->employment_type ?? '') == 'full_time') ? 'selected' : '' }}>Full Time</option>
@@ -1851,7 +1879,7 @@
 
                                                                                         <!-- PF Membership Details -->
                                     <div class="form-group col-md-3">
-                                        <label for="pf_member">Are you a member of PF?</label>
+                                        <label for="pf_member">Are you a member of PF?<span class="requiredClass">*</span></label>
                                         <select class="form-control @error('pf_member') is-invalid @enderror" id="pf_member" name="pf_member" required>
                                             <option value="">Select</option>
                                             <option value="yes" {{ old('pf_member', isset($job_data ) && $job_data->uan_number ? 'selected' : '') }}>Yes</option>
@@ -1899,7 +1927,7 @@
 
                                     <!-- UAN Linked (displayed only if Pension Fund member is "Yes") -->
                                     <div class="form-group col-md-3" id="uan_linked_field">
-                                        <label for="uan_linked">UAN Linked:</label>
+                                        <label for="uan_linked">UAN Linked<span class="requiredClass">*</span>:</label>
                                         <select class="form-control @error('uan_linked') is-invalid @enderror" id="uan_linked" name="uan_linked" required>
                                             <option value="">Select</option>
                                             <option value="1" {{ old('uan_linked', $job_data->uan_linked ?? '') == '1' ? 'selected' : '' }}>Yes</option>
@@ -1913,7 +1941,7 @@
                                     <!-- ESIC Membership Details -->
                                         <!-- ESIC Membership Details -->
                                         <div class="form-group col-md-3">
-                                        <label for="select_esic_member">Are you a member of ESIC?</label>
+                                        <label for="select_esic_member">Are you a member of ESIC?<span class="requiredClass">*</span></label>
                                         <select class="form-control @error('select_esic_member') is-invalid @enderror" id="select_esic_member" name="select_esic_member" required>
                                             <option value="">Select</option>
                                             <option value="yes" {{ old('select_esic_member', isset($job_data ) && $job_data->esic_number ? 'selected' : '') }}>Yes</option>
@@ -1946,7 +1974,7 @@
                                     </div>
 
                                             <div class="form-group col-md-3">
-                                                <label for="employee_status">Employee Status:</label>
+                                                <label for="employee_status">Employee Status<span class="requiredClass">*</span>:</label>
                                                 <select class="form-control @error('employee_status') is-invalid @enderror" id="employee_status" name="employee_status" required>
                                                     <option value="">Select Employment Status</option>
                                                     <option value="1" {{ (old('employee_status', $job_data->employee_status ?? '') == '1') ? 'selected' : '' }}>Active</option>
@@ -1996,7 +2024,7 @@
 
                                                                                 <!-- Member of Pension Fund -->
                                         <div class="form-group col-md-3">
-                                            <label for="pension_fund">Are you a member of Pension Fund?</label>
+                                            <label for="pension_fund">Are you a member of Pension Fund?<span class="requiredClass">*</span></label>
                                             <select class="form-control @error('pension_fund') is-invalid @enderror" id="pension_fund" name="pension_fund" required>
                                                 <option value="">Select</option>
                                                 <option value="yes" {{ old('pension_fund', $job_data->pension_fund ?? '') == 'yes' ? 'selected' : '' }}>Yes</option>
