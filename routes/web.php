@@ -20,6 +20,8 @@ use App\Http\Controllers\CompanyTypeController;
 use App\Http\Controllers\ServiceTypeController;
 use App\Http\Controllers\BusinessCategoryController;
 use App\Http\Controllers\DesignationController;
+use App\Http\Controllers\DepartmentController;
+
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserRoleController;
 use App\Http\Controllers\EntityDocController;
@@ -267,4 +269,5 @@ Route::resource('bloodgroup', BloodGroupController::class);
 Route::resource('user', UserController::class);
 Route::resource('user-role', UserRoleController::class);
 Route::resource('designations', DesignationController::class);
+Route::resource('departments', DepartmentController::class);
 
