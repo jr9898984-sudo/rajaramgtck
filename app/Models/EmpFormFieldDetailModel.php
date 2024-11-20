@@ -5,14 +5,17 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class EmpFormDetails extends Model
+class EmpFormFieldDetailModel extends Model
 {
     use HasFactory;
-    protected $table = 'empy_form_details';
-    protected $primaryKey = 'form_id';
+
+    protected $table = 'field_for_empy_form';
+    protected $primaryKey = 'f_emp_id';
+
     protected $fillable = [
-        'form_name	',
+        'field_name',
+        'input_type',
          'is_active',
-    
+
     ];
 }

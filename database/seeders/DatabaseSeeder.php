@@ -58,10 +58,11 @@ class DatabaseSeeder extends Seeder
             CompanyTypeSeeder::class,
             NationalitySeeder::class,
             ReligionSeeder::class,
-            AlterCityNamesSeeder::class, 
+            AlterCityNamesSeeder::class,
             AddStateNamesSeeder::class,
             AddCityNamesSeeder::class,
+            emp_form_details::class
         ]);
-        
+
     }
 }
