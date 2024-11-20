@@ -39,6 +39,7 @@ class CompanyEntity extends Model
         'esic_number',
         'incorporation_certificate_path',
         'nature_of_work',
+        'director_responsible_for_compliances',
     ];
 
     // Enable timestamps for created_at and updated_at

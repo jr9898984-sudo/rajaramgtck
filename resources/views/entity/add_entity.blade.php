@@ -95,28 +95,39 @@
                                             <div class="form-group col-md-4"><label class="required" for="entity_state_id">State<span class="requiredClass">*</span>:</label><select class="form-control @error('entity_state_id') is-invalid @enderror" id="entity_state_id" name="entity_state_id" disabled><option value=""  value="{{old('tan_registered')}}">Select State</option></select>@error('entity_state_id')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
                                             <div class="form-group col-md-4"><label class="required" for="entity_city_id">City<span class="requiredClass">*</span>:</label><select class="form-control @error('entity_city_id') is-invalid @enderror" id="entity_city_id" name="entity_city_id" ><option value="">Select City</option></select>@error('entity_city_id')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
                                         
-                                            <!-- Number of Directors -->
                                             <div class="form-group col-md-4">
                                                 <label for="no_of_directors">Number of Directors<span class="requiredClass">*</span>:</label>
-                                                <input type="number"
-                                                    class="form-control @error('no_of_directors') is-invalid @enderror"
-                                                    id="no_of_directors" name="no_of_directors" placeholder="Number of Directors" maxlength="5" minlength="1"
-                                                    value="{{ old('no_of_directors', $companyData->no_of_directors ?? '') }}" onchange="updateDirectorFields()">
+                                                <input type="number" 
+                                                    class="form-control @error('no_of_directors') is-invalid @enderror" 
+                                                    id="no_of_directors" 
+                                                    name="no_of_directors" 
+                                                    placeholder="Number of Directors" 
+                                                    value="{{ old('no_of_directors', $companyData->no_of_directors ?? '') }}" 
+                                                    min="1" max="5"
+                                                    oninput="updateDirectorFields()">
                                                 @error('no_of_directors')
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                                 @enderror
                                             </div>
-                                            <div class="form-group col-md-4" >
 
-                                                <div id="director_names_container" class="row" >
-                                                <!-- Existing director fields will be appended here -->
+                                            @for ($i = 1; $i <= 5; $i++)
+                                                <div  class="form-group col-md-4" class="director-field" id="director-field-{{ $i }}" style="display: none;" >
+                                                    <label for="director_names_{{ $i }}">Director Name {{ $i }}<span class="requiredClass">*</span>:</label>
+                                                    <input type="text" class="form-control @error('director_name_'.$i) is-invalid @enderror" 
+                                                        id="director_names_{{ $i }}" name="director_names_{{ $i }}" 
+                                                        placeholder="Director Name"
+                                                        value="{{ isset($companyData) ? $companyData->{"director_names_$i"} : old("director_names_$i") }}">
+                                                    @error('director_names_'.$i)
+                                                        <div class="invalid-feedback">{{ $message }}</div>
+                                                    @enderror
                                                 </div>
-                                            </div>
+                                            @endfor
+
 
                                         <div class="form-group col-md-4">
-                                            <label for="director_compliance">Director responsible for Compliance<span class="requiredClass">*</span>:</label>
-                                            <input type="text" class="form-control @error('lin_number') is-invalid @enderror" id="director_compliance" name="director_compliance" placeholder="Enter Director responsible for Compliance"
-                                                value="{{ isset($companyData) ? $companyData->director_compliance : old('director_compliance') }}">
+                                            <label for="director_responsible_for_compliances">Director responsible for Compliance<span class="requiredClass">*</span>:</label>
+                                            <input type="text" class="form-control @error('director_responsible_for_compliances') is-invalid @enderror" id="director_responsible_for_compliances" name="director_responsible_for_compliances" placeholder="Enter Director responsible for Compliance"
+                                             value="{{ isset($companyData) ? $companyData->director_responsible_for_compliances : old('director_responsible_for_compliances') }}">
 
                                         </div>
                                         <!-- TAN Registration -->
@@ -838,44 +849,23 @@ document.getElementById('esic_number').addEventListener('input', alertOnEsicNumb
 // Initialize the toggle logic on page load
 window.onload = toggleEsicDocumentField;
 
+
 function updateDirectorFields() {
-        // Get the current value of "Number of Directors"
-        const numDirectors = Math.min(document.getElementById('no_of_directors').value, 5); // Limit to 5
+    const numDirectors = Math.min(5, Math.max(1, document.getElementById('no_of_directors').value)); // Ensure value is between 1 and 5
+    document.getElementById('no_of_directors').value = numDirectors; // Update input value to stay within the allowed range
 
-        // Get the container for the director name fields
-        const container = document.getElementById('director_names_container');
-        container.innerHTML = ''; // Clear all existing fields
-
-        // Generate the director name fields
-        for (let i = 0; i < numDirectors; i++) {
-            const colDiv = document.createElement('div');
-            colDiv.classList.add('form-group', 'col-md-12'); // Each field takes half width of a row
-
-            // Create label for each director name field
-            const label = document.createElement('label');
-            label.setAttribute('for', 'director_names_' + i);
-            label.innerHTML = `Director Names ${i + 1}<span class="requiredClass">*</span>:`;
-
-            // Create input for each director name field
-            const input = document.createElement('input');
-            input.type = 'text';
-            input.classList.add('form-control');
-            input.name = 'director_names[]';
-            input.id = 'director_names_' + i;
-            input.placeholder = 'Director Name';
-
-            // Append the label and input to the form group div
-            colDiv.appendChild(label);
-            colDiv.appendChild(input);
-
-            // Append the form group to the container
-            container.appendChild(colDiv);
+    for (let i = 1; i <= 5; i++) {
+        const directorField = document.getElementById('director-field-' + i);
+        if (i <= numDirectors) {
+            directorField.style.display = 'block';
+        } else {
+            directorField.style.display = 'none';
         }
     }
+}
 
-    // Automatically populate fields on page load if there are pre-existing values
-    document.addEventListener('DOMContentLoaded', function () {
-        updateDirectorFields();
-    });
+// Initialize the director fields based on the initial value
+updateDirectorFields();
+
 </script>
 

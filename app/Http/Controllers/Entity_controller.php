@@ -62,7 +62,7 @@ public function show(string $id)
 
     // Fetch specific company entity based on $id
     $data['companyData'] = CompanyEntity::where('company_entity_id', $id)->first(); // Fetch a single entity
-
+    
     $data['gst_img_path'] = $this->getImagePath(  $data['companyData']['gst_doc_path'] ?? null);
     $data['pan_img_path'] = $this->getImagePath(  $data['companyData']['pan_doc_path'] ?? null);
     $data['esic_img_path'] = $this->getImagePath(  $data['companyData']['esic_doc_path'] ?? null);
@@ -128,9 +128,12 @@ public function store(Request $request)
                 'nature_of_work' => 'required|string',
                 'pan_file' => 'required_if:pan_registered,Yes|file',
                 'director_names' => 'nullable|string|max:255',
+                'director_responsible_for_compliances' => 'required|string|max:255',
             ]);
-
-
+            $directorNames = [];
+            for ($i = 1; $i <= 5; $i++) {
+                $directorNames[] = $request->input("director_names_$i");
+            }
 
         $validatedData['pan_file_path'] = null;
         if ($request->hasFile('pan_file')) {
@@ -217,8 +220,8 @@ public function store(Request $request)
         $entity->commencement_date = $request->commencement_date;
         $entity->entity_type_id = $request->entity_type_id;
         $entity->esic_number = $request->esic_number;
-        $entity->director_names = $request->director_names ? json_encode($request->director_names) : null;
-
+        $entity->director_names = json_encode($directorNames);
+        $entity->director_responsible_for_compliances = $request->director_responsible_for_compliances;
         $entity->no_of_directors = $request->no_of_directors;
         if (isset($esicOriginalName) && !empty($esicOriginalName)) {
             $entity->esic_doc_path = $esicOriginalName;
