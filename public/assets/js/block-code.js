@@ -402,7 +402,6 @@ $("#permanent_state").change(function () {
             var preSelectedCompanyId = $('#company_id').data('pre-selected');
             var preSelectedCompanyEntityId = $('#company_entity_id').data('pre-selected');
             var preSelectedBranchId = $('#company_branch_id').data('pre-selected');
-            console.log(preSelectedCompanyEntityId);
 
             if ( $('#company_entity_id').length > 0) {
                 // Handle company selection change
@@ -597,113 +596,120 @@ $("#permanent_state").change(function () {
             // START --> This code is for employee details, specifically in the job details section, to handle employment inactivity and registration codes.
 
 
+
             document.addEventListener('DOMContentLoaded', function () {
                 const employeeStatus = document.getElementById('employee_status');
                 const reasonForResignationField = document.getElementById('reason_for_resignation_field');
                 const reasonForResignationSelect = document.getElementById('reason_for_resignation');
                 const resignationDateField = document.getElementById('resignation_date_field');
                 const lastWorkingDayField = document.getElementById('last_working_day_field');
-
+            
                 const resignationDateInput = resignationDateField.querySelector('input');
                 const lastWorkingDayInput = lastWorkingDayField.querySelector('input');
-
+            
                 const resignationDateLabel = resignationDateField.querySelector('label');
                 const lastWorkingDayLabel = lastWorkingDayField.querySelector('label');
+                var preSelectedReason_for_resignation = $('#reason_for_resignation').data('pre-selected');
 
                 // Function to reset all fields
                 function resetFields() {
                     resignationDateField.style.display = 'none';
                     lastWorkingDayField.style.display = 'none';
-
+            
                     resignationDateInput.removeAttribute('required');
                     lastWorkingDayInput.removeAttribute('required');
-
+            
                     resignationDateField.setAttribute('id', 'resignation_date_field');
                     lastWorkingDayField.setAttribute('id', 'last_working_day_field');
                 }
-
+            
                 // Function to update the fields and IDs based on the selected reason
                 function updateFieldsForReason(reason) {
                     resetFields(); // Reset fields first
-
+            
                     if (reason === 'Resignation') {
                         resignationDateField.style.display = 'block';
                         lastWorkingDayField.style.display = 'block';
-
+            
                         resignationDateLabel.innerText = 'Date of Resignation:';
                         lastWorkingDayLabel.innerText = 'Date of Last Working Day:';
-
+            
                         resignationDateInput.setAttribute('required', 'required');
                         lastWorkingDayInput.setAttribute('required', 'required');
-
+            
                         resignationDateField.setAttribute('id', 'resignation_date_resignation');
                         lastWorkingDayField.setAttribute('id', 'last_working_day_resignation');
                     } else if (reason === 'Absconding') {
                         resignationDateField.style.display = 'block';
                         lastWorkingDayField.style.display = 'block';
-
+            
                         resignationDateLabel.innerText = 'Absconding Date:';
                         lastWorkingDayLabel.innerText = 'Last Working Day:';
-
+            
                         resignationDateInput.setAttribute('required', 'required');
                         lastWorkingDayInput.setAttribute('required', 'required');
-
+            
                         resignationDateField.setAttribute('id', 'resignation_date_absconding');
                         lastWorkingDayField.setAttribute('id', 'last_working_day_absconding');
                     } else if (reason === 'Immediate Termination') {
                         resignationDateField.style.display = 'block';
-
+            
                         resignationDateLabel.innerText = 'Termination Date:';
                         resignationDateInput.setAttribute('required', 'required');
-
+            
                         resignationDateField.setAttribute('id', 'resignation_date_termination');
                     } else if (reason === 'Personal') {
                         resignationDateField.style.display = 'block';
                         lastWorkingDayField.style.display = 'block';
-
+            
                         resignationDateLabel.innerText = 'Resignation Date:';
                         lastWorkingDayLabel.innerText = 'Last Working Day:';
-
+            
                         resignationDateInput.setAttribute('required', 'required');
                         lastWorkingDayInput.setAttribute('required', 'required');
-
+            
                         resignationDateField.setAttribute('id', 'resignation_date_personal');
                         lastWorkingDayField.setAttribute('id', 'last_working_day_personal');
                     } else if (reason === 'Death') {
                         resignationDateField.style.display = 'block';
-
+            
                         resignationDateLabel.innerText = 'Death Date:';
                         resignationDateInput.setAttribute('required', 'required');
-
+            
                         resignationDateField.setAttribute('id', 'resignation_date_death');
                     }
                 }
-
+            
                 // Function to toggle fields based on employee status
                 function toggleFields() {
                     const isInactive = employeeStatus.value === '0';
                     reasonForResignationField.style.display = isInactive ? 'block' : 'none';
-
+            
                     if (!isInactive) {
                         resetFields();
                     }
                 }
-
+            
                 // Initial toggle on page load
                 toggleFields();
-
+            
+                // If there's a pre-selected reason, update fields accordingly
+                if (preSelectedReason_for_resignation) {
+                    reasonForResignationSelect.value = preSelectedReason_for_resignation;
+                    updateFieldsForReason(preSelectedReason_for_resignation);
+                }
+            
                 // Event listeners
                 employeeStatus.addEventListener('change', () => {
                     toggleFields();
                 });
-
+            
                 reasonForResignationSelect.addEventListener('change', () => {
                     const selectedReason = reasonForResignationSelect.value;
                     updateFieldsForReason(selectedReason);
                 });
             });
-
-            // END
+            
 
 
             // International Worker If Yes, Passport to be uploaded
@@ -823,3 +829,21 @@ $("#permanent_state").change(function () {
             }
 
 
+// code for add entity no of directors
+
+function updateDirectorFields() {
+    const numDirectors = Math.min(5, Math.max(1, document.getElementById('no_of_directors').value)); // Ensure value is between 1 and 5
+    document.getElementById('no_of_directors').value = numDirectors; // Update input value to stay within the allowed range
+
+    for (let i = 1; i <= 5; i++) {
+        const directorField = document.getElementById('director-field-' + i);
+        if (i <= numDirectors) {
+            directorField.style.display = 'block';
+        } else {
+            directorField.style.display = 'none';
+        }
+    }
+}
+
+// Initialize the director fields based on the initial value
+updateDirectorFields();

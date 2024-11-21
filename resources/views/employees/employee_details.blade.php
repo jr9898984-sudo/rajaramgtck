@@ -1571,7 +1571,7 @@
                                         @foreach($department as $dept)
                                             <option value="{{ $dept->department_id }}" 
                                             
-                                                {{ old('department', $job_data->department ?? '') == $dept->department_name ? 'selected' : '' }}>
+                                                {{ old('department', $job_data->department ?? '') == $dept->department_id ? 'selected' : '' }}>
                                                 {{ $dept->department_name }}
                                             </option>
                                         @endforeach
@@ -1589,7 +1589,7 @@
                                             @foreach($designations as $designation)
                                                 <option value="{{ $designation->designation_id }}" 
                                                     
-                                                    {{ old('designation', $job_data->designation ?? '') == $designation->designation_name ? 'selected' : '' }}>
+                                                    {{ old('designation', $job_data->designation ?? '') == $designation->designation_id ? 'selected' : '' }}>
                                                     {{ $designation->designation_name }}
                                                 </option>
                                             @endforeach
@@ -1998,7 +1998,11 @@
                                                                 <!-- Reason for Last Working Day -->
                                                             <div class="form-group col-md-3" id="reason_for_resignation_field" style="display: none;">
                                                                 <label for="reason_for_resignation">Reason for Last Working Day:</label>
-                                                                <select class="form-control @error('reason_for_resignation') is-invalid @enderror" id="reason_for_resignation" name="reason_for_resignation">
+                                                                <select 
+                                                                    class="form-control @error('reason_for_resignation') is-invalid @enderror" 
+                                                                    id="reason_for_resignation" 
+                                                                    name="reason_for_resignation"
+                                                                    data-pre-selected="{{ old('reason_for_resignation', $job_data->reason_for_resignation ?? '') }}">
                                                                     <option value="">Select Reason</option>
                                                                     <option value="Resignation" {{ old('reason_for_resignation', $job_data->reason_for_resignation ?? '') == 'Resignation' ? 'selected' : '' }}>Resignation</option>
                                                                     <option value="Absconding" {{ old('reason_for_resignation', $job_data->reason_for_resignation ?? '') == 'Absconding' ? 'selected' : '' }}>Absconding</option>
