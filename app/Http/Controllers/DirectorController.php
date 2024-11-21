@@ -46,7 +46,8 @@ class DirectorController extends Controller
         // Validate the incoming request data
         $validated = $request->validate([
             'director_names' => 'required|array|min:1',                // Ensure 'director_names' is a non-empty array
-            'compliance_lead' => 'required|string|max:255',             // Validate 'compliance_lead'
+            'compliance_lead' => 'required|string|max:255',     
+            'company_entity_id' => 'required'       // Validate 'compliance_lead'
         ]);
     
         // Convert the director_names array to a JSON string
@@ -76,5 +77,55 @@ class DirectorController extends Controller
         return view('admin-main-view')->with($data);
     }
 
+
+
+
+    
+
+    public function getDirectors($company_entity_id)
+    {
+        try {
+            // Fetch directors for the given company_entity_id
+            $directors = Directors::where('company_entity_id', $company_entity_id)->get(['id', 'name']);
+
+            // Check if directors exist
+            if ($directors->isEmpty()) {
+                return response()->json([
+                    'message' => 'No directors found for this company.',
+                    'directors' => []
+                ], 404);
+            }
+
+            // Return directors in JSON format
+            return response()->json([
+                'message' => 'Directors retrieved successfully.',
+                'directors' => $directors
+            ], 200);
+        } catch (\Exception $e) {
+            // Handle exceptions and return error response
+            return response()->json([
+                'message' => 'An error occurred while fetching directors.',
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+
+
+
+    public function getstoredirectors($company_entity_id)
+    {
+        $directors = Directors::where('company_entity_id', $company_entity_id)->get();
+
+
+        // Return an error if no cities are found for the given state
+        if ($directors->isEmpty()) {
+            return response()->json(['error' => 'No cities found for this state.'], 404);
+        }
+
+        return response()->json($directors);
+    }
+
+    
 
 }

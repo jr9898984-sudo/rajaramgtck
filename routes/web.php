@@ -147,7 +147,10 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/download-incorporation/{entity_name}', [EntityDocController::class, 'downloadEntityIncorporationDocument'])->name('downloadEntityIncorporationDocument');
 
 
-    Route::get('/get-directors/{company_entity_id}', [EntityDocController::class, 'getDirectors']);
+    Route::get('/get-directors/{company_entity_id}', [DirectorController::class, 'getDirectors']);
+
+    Route::post('/storedirectors/{company_entity_id}', [DirectorController::class, 'storeD']);
+
 
 
 
@@ -178,6 +181,10 @@ Route::middleware([LoginAuth::class])->group(function () {
 
     Route::get('/directors/{company_entity_id}', [DirectorController::class, 'setDirectors']);
     Route::post('/storedirectors/{company_entity_id}', [DirectorController::class, 'storeDirectors']);
+
+
+
+    Route::get('/get-storedirectors-details/{company_entity_id}', [DirectorController::class, 'getstoredirectors']);
 
     // Route::post('/company/store',[CompanyController::class, 'store'])->name ('createCompany');
 
@@ -277,5 +284,8 @@ Route::resource('user', UserController::class);
 Route::resource('user-role', UserRoleController::class);
 Route::resource('designations', DesignationController::class);
 Route::resource('forms', empyformdetailsController::class);
+
+
+
 
 

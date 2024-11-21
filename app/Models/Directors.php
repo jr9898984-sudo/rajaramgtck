@@ -8,17 +8,23 @@ use Illuminate\Database\Eloquent\Model;
 class Directors extends Model
 {
     use HasFactory;
+
     protected $table = 'directors';
 
-    
     // Specify the primary key
     protected $primaryKey = 'director_id';
+
     protected $fillable = [
         'director_id',
         'company_entity_id',
         'director_names',
         'compliance_lead',
         'is_active',
-        
     ];
+
+    // Define the relationship with the CompanyEntity model
+    public function companyEntity()
+    {
+        return $this->belongsTo(CompanyEntity::class, 'company_entity_id');
+    }
 }
