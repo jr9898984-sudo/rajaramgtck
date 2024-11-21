@@ -145,6 +145,9 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/download-incorporation/{entity_name}', [EntityDocController::class, 'downloadEntityIncorporationDocument'])->name('downloadEntityIncorporationDocument');
 
 
+    Route::get('/get-directors/{company_entity_id}', [EntityDocController::class, 'getDirectors']);
+
+
 
     Route::get('/add-branch', [BranchController::class, 'create'])->name('add-branch');
     Route::get('/view-branch', [BranchController::class, 'view'])->name('view-branch');

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 use App\Models\CompanyType;
 use App\Services\DocumentValidator;
+use App\Models\Directors;
 
 use Illuminate\Validation\Rule;
 
@@ -27,6 +28,7 @@ class Entity_controller extends Controller
     {
         $data['userDetails'] = session('user_details');
         $data['page'] = "entity.entity_list";
+
         $data['companies'] = CompanyModel::all()->where('status', 1)->where('is_active',1);
         if (isset($_GET['company_id']))
             $data['entity'] = CompanyEntity::select(['company_entity.*', 'company.prefix'])->withCount(['branches' => function ($query) { $query->where('is_active', 1);}])->join('company', 'company.company_id', '=', 'company_entity.company_id')->where('company_entity.company_id', $_GET['company_id'])->where('company_entity.is_active',1)->get();
@@ -559,9 +561,22 @@ public function store(Request $request)
             ], 500);
         }
     }
-
-
-
-
-
+    public function getDirectors($company_entity_id)
+    {
+      
+        $directors = Directors::where('company_entity_id', $company_entity_id)->get();
+    
+        // Check if directors were found
+        if ($directors->isEmpty()) {
+            return response()->json(['success' => false, 'message' => 'No directors found.']);
+        }
+    
+        // Return the directors data as JSON
+        return response()->json([
+            'success' => true,
+            'data' => $directors
+        ]);
     }
+    
+
+}
