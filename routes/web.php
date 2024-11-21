@@ -174,7 +174,8 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/states-and-cities', [CommanController::class, 'getStatesAndCities']);
     Route::get('/get-cities-details/{state_id}', [CommanController::class, 'getCitiesDetails']);
 
-
+    Route::get('/directors/{company_entity_id}', [DirectorController::class, 'setDirectors']);
+    Route::post('/storedirectors/{company_entity_id}', [DirectorController::class, 'storeDirectors']);
 
     // Route::post('/company/store',[CompanyController::class, 'store'])->name ('createCompany');
 
@@ -272,4 +273,3 @@ Route::resource('user', UserController::class);
 Route::resource('user-role', UserRoleController::class);
 Route::resource('designations', DesignationController::class);
 
-Route::resource('directors', DirectorController::class);

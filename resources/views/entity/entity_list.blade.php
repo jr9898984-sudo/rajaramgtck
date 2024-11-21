@@ -85,24 +85,19 @@
                                                 <td>{{ strtoupper($entities['prefix']).'#'.$entities['company_entity_id'] }}</td>
                                                 <td>{{ $entities['entity_name'] }}</td>
                                                 <td>
-                                                    <a class="btn btn-primary btn-sm" href="{{ 'branch?company_entity_id=' . $entities->company_entity_id }}">
-                                                        <i class="ri-eye-line"></i> {{ $entities->branches_count }}
-                                                    </a>
-                                                </td>
-                                                <td>
-                                                    <a class="btn btn-primary btn-sm" href="{{ 'directors/' }}{{ $entities['company_entity_id'] }}">
-                                                        <i class="ri-eye-line"></i> Add Directors
-                                                    </a>
-
-                                                    <a href="#" class="card-link bg-primary-light pl-3 pr-3 pt-2 pb-2 rounded d-inline-block" 
-                                                        data-toggle="modal" 
-                                                        data-target="#editDirectorModal" 
-                                                        id="viewDirectorsBtn" 
-                                                        data-company_entity_id="{{ $entities['company_entity_id'] }}" 
-                                                        data-entity_name="{{ $entities['entity_name'] }}">
-                                                            View Directors
+                                                    <div class="d-flex justify-content-around">
+                                                        <a class="btn btn-primary btn-sm" href="{{ 'branch?company_entity_id=' . $entities->company_entity_id }}">
+                                                            <i class="ri-eye-line"></i>{{ $entities->branches_count }}
                                                         </a>
+                                                    </div>
+                                                </td> 
+                                                <td>
+                                                    <div class="d-flex justify-content-around">
+                                                    <a class="btn btn-primary btn-sm" href="{{ url('/directors/' . $entities['company_entity_id']) }}">
+                                                    <i class="ri-eye-line"></i>Add Directors
+                                                    </a>
 
+                                                    </div>
                                                 </td>
                                                 <td>
                                                     <a class="btn btn-secondary btn-sm" href="{{ isset($entities['company_entity_id']) ? route('view_entity', $entities['company_entity_id']) : route('view_entity') }}">
