@@ -28,7 +28,7 @@ class CompanyEntity extends Model
         'incorporation_date',
         'commencement_date',
         'entity_type_id',
-        'director_name',
+        'director_names',
         'esic_number',
         'is_active',
         'pan_doc_path',
@@ -39,6 +39,7 @@ class CompanyEntity extends Model
         'esic_number',
         'incorporation_certificate_path',
         'nature_of_work',
+        'director_responsible_for_compliances',
     ];
 
     // Enable timestamps for created_at and updated_at

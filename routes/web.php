@@ -26,7 +26,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserRoleController;
 use App\Http\Controllers\EntityDocController;
 use App\Http\Controllers\DepartmentController;
-use App\Http\Controllers\empyformdetailsController;
+use App\Http\Controllers\DirectorController;
 use App\Http\Middleware\LoginAuth;
 use App\Models\BranchEntity;
 use App\Models\BussinessCategory;
@@ -147,6 +147,9 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/download-incorporation/{entity_name}', [EntityDocController::class, 'downloadEntityIncorporationDocument'])->name('downloadEntityIncorporationDocument');
 
 
+    Route::get('/get-directors/{company_entity_id}', [EntityDocController::class, 'getDirectors']);
+
+
 
     Route::get('/add-branch', [BranchController::class, 'create'])->name('add-branch');
     Route::get('/view-branch', [BranchController::class, 'view'])->name('view-branch');
@@ -171,9 +174,10 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/get-zones', [CommanController::class, 'getZones']);
     Route::get('/get-states', [CommanController::class, 'getStates']);
     Route::get('/states-and-cities', [CommanController::class, 'getStatesAndCities']);
-    Route::get('/get-cities/{state_id}', [CommanController::class, 'getCities']);
+    Route::get('/get-cities-details/{state_id}', [CommanController::class, 'getCitiesDetails']);
 
-
+    Route::get('/directors/{company_entity_id}', [DirectorController::class, 'setDirectors']);
+    Route::post('/storedirectors/{company_entity_id}', [DirectorController::class, 'storeDirectors']);
 
     // Route::post('/company/store',[CompanyController::class, 'store'])->name ('createCompany');
 
