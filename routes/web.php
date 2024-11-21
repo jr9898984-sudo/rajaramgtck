@@ -24,6 +24,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserRoleController;
 use App\Http\Controllers\EntityDocController;
 use App\Http\Controllers\DepartmentController;
+use App\Http\Controllers\DirectorController;
 use App\Http\Middleware\LoginAuth;
 use App\Models\BranchEntity;
 use App\Models\BussinessCategory;
@@ -268,3 +269,4 @@ Route::resource('user', UserController::class);
 Route::resource('user-role', UserRoleController::class);
 Route::resource('designations', DesignationController::class);
 
+Route::resource('directors', DirectorController::class);

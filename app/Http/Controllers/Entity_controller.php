@@ -62,7 +62,7 @@ public function show(string $id)
 
     // Fetch specific company entity based on $id
     $data['companyData'] = CompanyEntity::where('company_entity_id', $id)->first(); // Fetch a single entity
-
+    
     $data['gst_img_path'] = $this->getImagePath(  $data['companyData']['gst_doc_path'] ?? null);
     $data['pan_img_path'] = $this->getImagePath(  $data['companyData']['pan_doc_path'] ?? null);
     $data['esic_img_path'] = $this->getImagePath(  $data['companyData']['esic_doc_path'] ?? null);
@@ -123,14 +123,17 @@ public function store(Request $request)
                 'incorporation_date' => 'required_if:incorp_registered,Yes|nullable|date',
                 'commencement_date' => 'required|date',
                 'entity_type_id' => 'required|integer',
-                'director_name' => 'required',
-                'no_of_directors' => 'required|integer',
+                'no_of_directors' => 'required|integer|min:1|max:5',
                 'esic_number' => 'required_if:esic_registered,Yes|nullable|regex:/^[A-Z]{2}\d{15}$/',
                 'nature_of_work' => 'required|string',
                 'pan_file' => 'required_if:pan_registered,Yes|file',
+                'director_names' => 'nullable|string|max:255',
+                'director_responsible_for_compliances' => 'required|string|max:255',
             ]);
-
-
+            $directorNames = [];
+            for ($i = 1; $i <= 5; $i++) {
+                $directorNames[] = $request->input("director_names_$i");
+            }
 
         $validatedData['pan_file_path'] = null;
         if ($request->hasFile('pan_file')) {
@@ -217,9 +220,8 @@ public function store(Request $request)
         $entity->commencement_date = $request->commencement_date;
         $entity->entity_type_id = $request->entity_type_id;
         $entity->esic_number = $request->esic_number;
-
-        $entity->director_name = $request->director_name;
-
+        $entity->director_names = json_encode($directorNames);
+        $entity->director_responsible_for_compliances = $request->director_responsible_for_compliances;
         $entity->no_of_directors = $request->no_of_directors;
         if (isset($esicOriginalName) && !empty($esicOriginalName)) {
             $entity->esic_doc_path = $esicOriginalName;
