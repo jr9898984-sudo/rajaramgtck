@@ -24,18 +24,23 @@
 
                     <div class="card-body bg-primary">
                         <div class="new-user-info">
+                        <form id="directorForm" action="{{ url('/storedirectors/' . (isset($entities) ? $entities->company_entity_id : '')) }}" method="post">
+                        @csrf
+                        <input type="hidden" name="company_entity_id" value="{{ isset($entities) ? $entities->company_entity_id : '' }}">
+
                             <div id="row-container" class="row">
                                 <!-- Initial Row -->
                                 <div class="form-group col-md-4">
-                                    <label for="director_responsible_for_compliances">Director responsible for Compliance<span class="requiredClass">*</span>:</label>
-                                    <input type="text" class="form-control @error('director_responsible_for_compliances') is-invalid @enderror" id="director_responsible_for_compliances" name="director_responsible_for_compliances" placeholder="Enter Director responsible for Compliance"
-                                        value="{{ isset($companyData) ? $companyData->director_responsible_for_compliances : old('director_responsible_for_compliances') }}">
+                                    <label for="compliance_lead">Director responsible for Compliance<span class="requiredClass">*</span>:</label>
+                                    <input type="text" class="form-control @error('compliance_lead') is-invalid @enderror" id="compliance_lead" name="compliance_lead" placeholder="Enter Director responsible for Compliance"
+                                        value="{{ isset($director) ? $director->compliance_lead : old('compliance_lead') }}">
 
                                 </div>
                                 <div class="col-md-4 mb-3">
-                                    <label for="director_name0" class="form-label">Director Name 1</label>
+                                    <label for="director_names1" class="form-label">Director Name 1</label>
                                     <div class="input-group">
-                                        <input type="text" id="director_name1" name="director_name[1]" class="form-control m-input" placeholder="Enter Director Name 1">
+                                        <input type="text" id="director_names1" name="director_names[1]" class="form-control m-input" placeholder="Enter Director Name 1"
+                                        value="{{ old('director_names.1', isset($director) ? $director->director_names[1] : '') }}">
                                         <div class="input-group-append">
                                             <button class="btn btn-danger" id="DeleteRow" type="button">
                                                 <i class="bi bi-trash"></i> Delete
@@ -48,13 +53,18 @@
                             <button id="rowAdder" type="button" class="btn btn-dark mt-3">
                                 <span class="bi bi-plus-square-dotted"></span> ADD
                             </button>
+                            <div class="form-group col-md-12 text-center ">
+                                <button class="btn btn-primary bg-secondary" type="submit">Submit</button>
+                                    <a href="/company-entity"> <button type="button" class="btn btn-danger">Cancel</button></a>
+                            </div>
+                            </form>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
-
+    
     <script type="text/javascript">
         $(document).ready(function () {
             // Counter for unique IDs
@@ -70,9 +80,9 @@
 
                 let newRow = `
                     <div class="col-md-4 mb-3">
-                        <label for="director_name${counter}" class="form-label">Director Name ${counter}</label>
+                        <label for="director_names${counter}" class="form-label">Director Name ${counter}</label>
                         <div class="input-group">
-                            <input type="text" id="director_name${counter}" name="director_name[${counter}]" class="form-control m-input" placeholder="Enter Director Name ${counter}">
+                            <input type="text" id="director_names${counter}" name="director_names[${counter}]" class="form-control m-input" placeholder="Enter Director Name ${counter}" >
                             <div class="input-group-append">
                                 <button class="btn btn-danger" id="DeleteRow" type="button">
                                     <i class="bi bi-trash"></i> Delete

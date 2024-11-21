@@ -85,12 +85,13 @@
                                                             <i class="ri-eye-line"></i>{{ $entities->branches_count }}
                                                         </a>
                                                     </div>
-                                                </td>
+                                                </td> 
                                                 <td>
                                                     <div class="d-flex justify-content-around">
-                                                        <a class="btn btn-primary btn-sm" href="{{ 'directors/' }}{{ $entities['company_entity_id'] }}">
-                                                            <i class="ri-eye-line"></i>Add Directors
-                                                        </a>
+                                                    <a class="btn btn-primary btn-sm" href="{{ url('/directors/' . $entities['company_entity_id']) }}">
+                                                    <i class="ri-eye-line"></i>Add Directors
+                                                    </a>
+
                                                     </div>
                                                 </td>
 
