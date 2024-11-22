@@ -45,7 +45,7 @@
                                             <th scope="col">S.No</th>
                                             <th scope="col">Group Name</th>
                                             <th scope="col">Registered Address</th>
-                                            <th scope="col">Registered Date</th>
+                                           
                                             <th scope="col">Group Short Name</th>
                                             <th scope="col">Entity Count</th>
                                             <th scope="col">Action</th>
@@ -58,7 +58,7 @@
                                                 <td>{{ $i++ }}</td>
                                                 <td>{{ $company['company_name'] }}</td>
                                                 <td>{{ $company['company_address'] }}</td>
-                                                <td>{{ date('d M, Y', strtotime($company['company_registered_date'])) }}</td>
+                                               
                                                 <td>{{ strtoupper($company['prefix']) }}</td>
                                                 <td>
                                                     <a class="btn btn-primary btn-sm" href="{{ ('company-entity?company_id='.$company->company_id) }}">

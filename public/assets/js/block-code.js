@@ -1,4 +1,117 @@
+
+
 $(document).ready(function () {
+    $(document).on('click', '#viewDirectorsButton', function () {
+        let companyEntityId = $(this).data('company_entity_id');
+        let entityName = $(this).data('entity_name');
+    
+        $.ajax({
+            url: "/get-storedirectors-details/" + companyEntityId,  // Correct URL endpoint
+            type: "GET",
+            success: function (data) {
+                console.log(data); // Debugging the response data
+    
+                // Check if directors data is available
+                if (data) {
+                    // Clear the existing rows before adding the new ones
+                    $('#directorForm tbody').empty();
+    
+                    // Loop through the directors and add a row for each
+                    data.forEach(function (directorData, index) {
+                        // Parse the director_names string to convert it back to an object
+                        let directorNames = JSON.parse(directorData.director_names);
+    
+                        // If the parsed directorNames object contains data, display the values
+                        let directorNamesText = Object.values(directorNames).join(', ');
+    
+                        // Create a new row
+                        var row = $('<tr>');
+    
+                        // Add table data for each column
+                        row.append('<td>' + (index + 1) + '</td>'); // S.No
+                        row.append('<td>' + directorNamesText + '</td>'); // Director Name(s)
+    
+                        // Add action buttons (for ADD, EDIT, DELETE)
+                        row.append('<td><button class="btn btn-success add-director" data-director-id="' + directorData.director_id + '">ADD</button></td>');
+                        row.append('<td><button class="btn btn-warning edit-director" data-director-id="' + directorData.director_id + '">EDIT</button></td>');
+                        row.append('<td><button class="btn btn-danger delete-director" data-director-id="' + directorData.director_id + '">DELETE</button></td>');
+    
+                        // Append the row to the table body
+                        $('#directorForm tbody').append(row);
+                    });
+    
+                    // Open the modal dynamically
+                    $('#editDirectorModal .modal-title').text(' Directors for ' + entityName);
+                    var myModal = new bootstrap.Modal(document.getElementById('editDirectorModal'));
+                    myModal.show();
+                }
+            },
+            error: function () {
+                alert('Error fetching directors. Please try again later.');
+            }
+        });
+    });
+    
+    // Handle DELETE action for directors
+    $(document).on('click', '.delete-director', function () {
+        var directorId = $(this).data('director-id');
+        if (confirm("Are you sure you want to delete this director?")) {
+            // Send AJAX request to delete the director
+            $.ajax({
+                url: '/delete-director/' + directorId,
+                type: 'DELETE',
+                success: function (response) {
+                    alert(response.message); // Display response message
+                    // Optionally, remove the row from the table after successful deletion
+                    $(this).closest('tr').remove();
+                },
+                error: function () {
+                    alert('Error deleting director. Please try again later.');
+                }
+            });
+        }
+    });
+    
+    // Handle EDIT action for directors
+    $(document).on('click', '.edit-director', function () {
+        var directorId = $(this).data('director-id');
+        // You can fetch the director details and populate a form for editing
+        // For example:
+        console.log('Edit Director ID: ' + directorId);
+    });
+    
+    // Handle ADD action for directors (you can trigger a form or modal for adding)
+    $(document).on('click', '.add-director', function () {
+        var directorId = $(this).data('director-id');
+        // You can show a modal to add a new director
+        // For example:
+        console.log('Add Director ID: ' + directorId);
+    });
+    
+    
+    // Function to set the director data for editing
+    function setDirectorData(directorId, directorName) {
+        $('#director_id').val(directorId);
+        $('#director_names').val(directorName);
+    
+        // Update modal title and button text based on action (Edit or Add)
+        $('#editDirectorModalLabel').text('Edit Director');
+        $('#saveButton').hide();
+        $('#editButton').show();
+    }
+    
+    // Reset modal to Add mode when opening
+    $('#editDirectorModal').on('show.bs.modal', function () {
+        $('#director_id').val('');
+        $('#director_names').val('');
+        $('#editDirectorModalLabel').text('Add Director');
+        $('#saveButton').show();
+        $('#editButton').hide();
+    });
+        
+    
+
+
     $("#entity_pincode").on('blur', function () {
         var pincode = $(this).val();
     
@@ -847,3 +960,5 @@ function updateDirectorFields() {
 
 // Initialize the director fields based on the initial value
 updateDirectorFields();
+
+

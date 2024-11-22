@@ -5,8 +5,8 @@
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="editDirectorModalLabel">Add Director</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <h5 class="modal-title" id="editDirectorModalLabel">Edit Directors</h5>
+                <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
@@ -15,6 +15,7 @@
                 <form action="" method="POST" id="directorForm" novalidate>
                     @csrf
                     <input type="hidden" id="director_id" name="director_id">
+                    <input type="hidden" id="company_entity_id" name="company_entity_id">
 
                     <!-- Table for displaying director details -->
                     <table class="table table-bordered">
@@ -22,8 +23,8 @@
                             <tr>
                                 <th>S.No</th>
                                 <th>Director Name</th>
-                                <th>Action</th>
-                            </tr>
+                                <th colspan="3">Action</th>
+                                </tr>
                         </thead>
                         <tbody id="directorsTableBody">
                             <!-- Rows will be dynamically populated -->

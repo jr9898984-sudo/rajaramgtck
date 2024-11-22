@@ -20,6 +20,8 @@ use App\Http\Controllers\CompanyTypeController;
 use App\Http\Controllers\ServiceTypeController;
 use App\Http\Controllers\BusinessCategoryController;
 use App\Http\Controllers\DesignationController;
+
+
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserRoleController;
 use App\Http\Controllers\EntityDocController;
@@ -146,6 +148,10 @@ Route::middleware([LoginAuth::class])->group(function () {
 
 
     Route::get('/get-directors/{company_entity_id}', [Entity_controller::class, 'getDirectors']);
+    Route::get('/get-directors/{company_entity_id}', [DirectorController::class, 'getDirectors']);
+
+    Route::post('/storedirectors/{company_entity_id}', [DirectorController::class, 'storeD']);
+
 
 
 
@@ -175,6 +181,10 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/get-cities-details/{state_id}', [CommanController::class, 'getCitiesDetails']);
 
 
+
+
+
+    Route::get('/get-storedirectors-details/{company_entity_id}', [DirectorController::class, 'getstoredirectors']);
 
     // Route::post('/company/store',[CompanyController::class, 'store'])->name ('createCompany');
 
@@ -216,6 +226,8 @@ Route::get('/job-info', [EmployeeController::class, 'job'])->name('job-info');
 
 // Bank Information
 Route::get('/bank-info', [EmployeeController::class, 'bank'])->name('bank-info');
+
+
 
 
 Route::post('/store-personal-info/{emp_per_id?}', [EmployeeController::class, 'storePersonalInfo'])->name('storePersonalInfo');
@@ -271,5 +283,10 @@ Route::resource('bloodgroup', BloodGroupController::class);
 Route::resource('user', UserController::class);
 Route::resource('user-role', UserRoleController::class);
 Route::resource('designations', DesignationController::class);
+Route::resource('forms', empyformdetailsController::class);
+
+
+
+
 
 Route::resource('directors', DirectorController::class);

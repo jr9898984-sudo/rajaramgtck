@@ -33,11 +33,6 @@
                                     <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0'}}">
                                     <input type="hidden"  id = "form_name_value" name = "form_name_value" value = "{{ isset($edit) ? '1' : '0' }}">
                                     <div class="row">
-
-                             
-
-
-
                                         <!-- Group Name -->
                                         <div class="form-group col-md-4">
 
@@ -97,66 +92,13 @@
                                             <!-- Pin Code Input -->
                                             <div class="form-group col-md-4"><label class="required" for="entity_pincode">Pin Code<span class="requiredClass">*</span>:</label>
                                             <input type="text" class="form-control @error('entity_pincode') is-invalid @enderror" id="entity_pincode" name="entity_pincode" value="{{ old('entity_pincode') ?? ($companyData->entity_pincode ?? '') }}" maxlength="6" placeholder="Enter 6-digit Pincode">@error('entity_pincode')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
-                                            <div class="form-group col-md-4"><label class="required" for="entity_state_id">State<span class="requiredClass">*</span>:</label><select class="form-control @error('entity_state_id') is-invalid @enderror" id="entity_state_id" name="entity_state_id" disabled><option value=""  value="{{old('tan_registered')}}">Select State</option></select>@error('entity_state_id')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+                                            <div class="form-group col-md-4"><label class="required" for="entity_state_id">State<span class="requiredClass">*</span>:</label><select class="form-control @error('entity_state_id') is-invalid @enderror" id="entity_state_id" name="entity_state_id"><option value=""  value="{{old('tan_registered')}}">Select State</option></select>@error('entity_state_id')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
                                             <div class="form-group col-md-4"><label class="required" for="entity_city_id">City<span class="requiredClass">*</span>:</label><select class="form-control @error('entity_city_id') is-invalid @enderror" id="entity_city_id" name="entity_city_id" ><option value="">Select City</option></select>@error('entity_city_id')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
-                                            <div class="form-group col-md-4">
-    <label for="no_of_directors">Number of Directors<span class="requiredClass">*</span>:</label>
-    <input type="number"
-        class="form-control @error('no_of_directors') is-invalid @enderror"
-        id="no_of_directors" name="no_of_directors" placeholder="Number of Directors"
-        value="{{ old('no_of_directors', $companyData->no_of_directors ?? '') }}">
-    @error('no_of_directors')
-    <div class="invalid-feedback">{{ $message }}</div>
-    @enderror
-</div>
+            
 
-<!-- Dynamic Director Fields will be added here directly -->
-<div id="director_name" ></div>
 
-<script type="text/javascript">
-    // Get the elements
-    const rowNumberInput = document.getElementById('no_of_directors');
-    const directorNameDiv = document.getElementById('director_name');
-    const errorContainer = document.getElementById('errorContainer'); // For error display if needed
-
-    // Add Event Listener for row number change
-    rowNumberInput.addEventListener('input', function () {
-        const numberOfRows = parseInt(rowNumberInput.value); // Get the number of rows to add
-
-        // Clear previous rows (if any)
-        directorNameDiv.innerHTML = '';
-
-        if (numberOfRows && numberOfRows > 0) {
-            // Clear previous errors if any
-            errorContainer.innerHTML = '';
-
-            // Add the specified number of rows
-            for (let i = 1; i <= numberOfRows; i++) {
-                const newRow = document.createElement('div');
-                newRow.classList.add('form-group', 'col-md-4'); // 3 columns side by side
-
-                newRow.innerHTML = `
-                    <label for="director_names_${i}">Director Name ${i}<span class="requiredClass">*</span>:</label>
-                    <input type="text" 
-                        class="form-control @error('director_names_${i}') is-invalid @enderror" 
-                        id="director_names_${i}" 
-                        name="director_names[${i}]" 
-                        placeholder="Director Name" 
-                        value="{{ old('director_names.${i}', isset($companyData) ? $companyData['director_names'][${i}] : '') }}">
-                    @error('director_names_${i}')
-                    <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                `;
-                directorNameDiv.appendChild(newRow); // Append to the parent div
-            }
-        } else {
-            // Display error if number is not valid
-            errorContainer.innerHTML = '<div class="alert alert-danger">Please enter a valid number of rows to add.</div>';
-        }
-    });
-</script>
-
-                                            <!-- Director Name -->
+                                        
+                                        <!-- TAN Registration -->
                                         <div class="form-group col-md-4">
                                             <label for="tan_registered">TAN Registered<span class="requiredClass">*</span>:</label>
                                             <select class="form-control" id="tan_registered"  name="tan_registered" onchange="toggleTanDocumentField()">
@@ -198,7 +140,7 @@
 
                                             <!-- Commencement Date -->
                                             <div class="form-group col-md-4">
-                                                <label for="commencement_date">Commencement Date<span class="requiredClass">*</span>:</label>
+                                                <label for="commencement_date">Operations Start date<span class="requiredClass">*</span>:</label>
                                                 <input type="date"
                                                     class="form-control  @error('commencement_date') is-invalid @enderror"
                                                     id="commencement_date" name="commencement_date"
@@ -207,6 +149,8 @@
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                                 @enderror
                                             </div>
+
+
 
                                             <!-- Nature of Work -->
                                             <div class="form-group col-md-4">
@@ -618,91 +562,71 @@ document.querySelector('form').addEventListener('submit', validateGstDocumentOnS
 
 
 
+// let originalEsicNumber = document.getElementById('esic_number')?.value;
+
+// function toggleEsicDocumentField() {
+//     // Get the ESIC Registered dropdown and ESIC fields
+//     const esicRegisteredDropdown = document.getElementById('esic_registered');
+//     const esicDocumentField = document.getElementById('esic_document_field');
+//     const esicNumberField = document.getElementById('esic_number_field');
+//     const esicDocumentInput = document.getElementById('esic_document'); // ESIC Document input field
+//     const esicNumberInput = document.getElementById('esic_number');     // ESIC Number input field
+//     const updateEsicDocumentField = document.getElementById('update_esic_document_field'); // ESIC Document update field
+
+//     const form_name_value = document.getElementById('form_name_value'); // Form type (Add/Edit)
 
 
 
+//     // Check if the ESIC Registered dropdown value is 'Yes'
+//     if (esicRegisteredDropdown?.value === 'Yes' ) {
+//         esicDocumentField.style.display = 'block';
+//         esicNumberField.style.display = 'block';
+//         updateEsicDocumentField.style.display = 'block';
 
+//         // Set ESIC document and number as required
+//         esicNumberInput.setAttribute('required', 'required');
+//     } else {
+//         esicDocumentField.style.display = 'none';
+//         esicNumberField.style.display = 'none';
+//         updateEsicDocumentField.style.display = 'none';
 
+//         // Remove required attributes for ESIC fields
+//         esicDocumentInput.removeAttribute('required');
+//         esicNumberInput.removeAttribute('required');
+//     }
+// }
 
+// // Attach the toggle function to the ESIC Registered dropdown's change event
+// document.getElementById('esic_registered')?.addEventListener('change', toggleEsicDocumentField);
 
+// // Call the function once when the form loads to set the correct visibility (for editing)
+// toggleEsicDocumentField();
 
+// // Function to check for ESIC document after form submission
+// function validateEsicDocumentOnSubmit(event) {
+//     const esicRegisteredDropdown = document.getElementById('esic_registered');
+//     const esicNumberInput = document.getElementById('esic_number');
+//     const esicDocumentInput = document.getElementById('esic_document');
 
+//     const form_name_value = document.getElementById('form_name_value'); // Form type (Add/Edit)
 
+//     const esicNumberChanged = esicNumberInput.value !== originalEsicNumber;
 
+//     if (esicRegisteredDropdown.value === 'Yes' && form_name_value.value == '1' && esicNumberChanged && !esicDocumentInput.value) {
+//         event.preventDefault(); // Prevent form submission
+//         alert("Please upload the ESIC document due to the change in ESIC number.");
+//         esicDocumentInput.setAttribute('required', 'required'); // Set ESIC document as required
+//     }
 
+//     // Check if ESIC Registered is "Yes" and ESIC Number is entered but ESIC Document is missing
+//     if (esicRegisteredDropdown.value === 'Yes' && form_name_value.value == '0' && esicNumberInput.value && !esicDocumentInput.value) {
+//         event.preventDefault(); // Prevent form submission
+//         alert("Please upload the ESIC document.");
+//     }
+// }
 
-
-
-
-
-
-
-
-let originalEsicNumber = document.getElementById('esic_number')?.value;
-
-function toggleEsicDocumentField() {
-    // Get the ESIC Registered dropdown and ESIC fields
-    const esicRegisteredDropdown = document.getElementById('esic_registered');
-    const esicDocumentField = document.getElementById('esic_document_field');
-    const esicNumberField = document.getElementById('esic_number_field');
-    const esicDocumentInput = document.getElementById('esic_document'); // ESIC Document input field
-    const esicNumberInput = document.getElementById('esic_number');     // ESIC Number input field
-    const updateEsicDocumentField = document.getElementById('update_esic_document_field'); // ESIC Document update field
-
-    const form_name_value = document.getElementById('form_name_value'); // Form type (Add/Edit)
-
-
-
-    // Check if the ESIC Registered dropdown value is 'Yes'
-    if (esicRegisteredDropdown?.value === 'Yes' ) {
-        esicDocumentField.style.display = 'block';
-        esicNumberField.style.display = 'block';
-        updateEsicDocumentField.style.display = 'block';
-
-        // Set ESIC document and number as required
-        esicNumberInput.setAttribute('required', 'required');
-    } else {
-        esicDocumentField.style.display = 'none';
-        esicNumberField.style.display = 'none';
-        updateEsicDocumentField.style.display = 'none';
-
-        // Remove required attributes for ESIC fields
-        esicDocumentInput.removeAttribute('required');
-        esicNumberInput.removeAttribute('required');
-    }
-}
-
-// Attach the toggle function to the ESIC Registered dropdown's change event
-document.getElementById('esic_registered')?.addEventListener('change', toggleEsicDocumentField);
-
-// Call the function once when the form loads to set the correct visibility (for editing)
-toggleEsicDocumentField();
-
-// Function to check for ESIC document after form submission
-function validateEsicDocumentOnSubmit(event) {
-    const esicRegisteredDropdown = document.getElementById('esic_registered');
-    const esicNumberInput = document.getElementById('esic_number');
-    const esicDocumentInput = document.getElementById('esic_document');
-
-    const form_name_value = document.getElementById('form_name_value'); // Form type (Add/Edit)
-
-    const esicNumberChanged = esicNumberInput.value !== originalEsicNumber;
-
-    if (esicRegisteredDropdown.value === 'Yes' && form_name_value.value == '1' && esicNumberChanged && !esicDocumentInput.value) {
-        event.preventDefault(); // Prevent form submission
-        alert("Please upload the ESIC document due to the change in ESIC number.");
-        esicDocumentInput.setAttribute('required', 'required'); // Set ESIC document as required
-    }
-
-    // Check if ESIC Registered is "Yes" and ESIC Number is entered but ESIC Document is missing
-    if (esicRegisteredDropdown.value === 'Yes' && form_name_value.value == '0' && esicNumberInput.value && !esicDocumentInput.value) {
-        event.preventDefault(); // Prevent form submission
-        alert("Please upload the ESIC document.");
-    }
-}
-
-// Attach the function to the form's submit event
-document.querySelector('form')?.addEventListener('submit', validateEsicDocumentOnSubmit);
+// // Attach the function to the form's submit event
+// document.querySelector('form')?.addEventListener('submit', validateEsicDocumentOnSubmit);
 
 
 
@@ -854,7 +778,121 @@ function validateincorDocumentOnSubmit(event) {
 // Add event listener to the form submit event
 document.querySelector('form').addEventListener('submit', validatepfDocumentOnSubmit);
 
+function toggleEsicDocumentField() {
+    // Get the ESIC Registered dropdown and related fields
+    const esicRegisteredDropdown = document.getElementById('esic_registered');
+    const esicDocumentField = document.getElementById('esic_document_field');
+    const esicNumberField = document.getElementById('esic_number_field');
+    const esicDocumentInput = document.getElementById('esic_document');
+    const esicNumberInput = document.getElementById('esic_number');
+
+    // Check the value of ESIC Registered dropdown
+    if (esicRegisteredDropdown.value === 'Yes') {
+        // Show the ESIC document and number fields
+        esicDocumentField.style.display = 'block';
+        esicNumberField.style.display = 'block';
+
+        // Make the fields required
+        esicDocumentInput.setAttribute('required', 'required');
+        esicNumberInput.setAttribute('required', 'required');
+    } else {
+        // Hide the ESIC document and number fields
+        esicDocumentField.style.display = 'none';
+        esicNumberField.style.display = 'none';
+
+        // Remove the required attribute
+        esicDocumentInput.removeAttribute('required');
+        esicNumberInput.removeAttribute('required');
+    }
+}
+
+// Alert when the ESIC number is entered or changed (only if 'Yes' is selected)
+function alertOnEsicNumberChange() {
+    const esicRegisteredDropdown = document.getElementById('esic_registered');
+    const esicNumberInput = document.getElementById('esic_number');
+
+    if (esicRegisteredDropdown.value === 'Yes' && esicNumberInput.value) {
+        alert('You have entered or changed the ESIC number. Please ensure you upload the corresponding ESIC document.');
+    }
+}
+
+// Event listener for dropdown change
+document.getElementById('esic_registered').addEventListener('change', toggleEsicDocumentField);
+
+// Event listener for ESIC number input change
+document.getElementById('esic_number').addEventListener('input', alertOnEsicNumberChange);
+
+// Initialize the toggle logic on page load
+window.onload = toggleEsicDocumentField;
 
 
+// function updateDirectorFields() {
+//     const numDirectors = Math.min(5, Math.max(1, document.getElementById('no_of_directors').value)); // Ensure value is between 1 and 5
+//     document.getElementById('no_of_directors').value = numDirectors; // Update input value to stay within the allowed range
 
+//     for (let i = 1; i <= 5; i++) {
+//         const directorField = document.getElementById('director-field-' + i);
+//         if (i <= numDirectors) {
+//             directorField.style.display = 'block';
+//         } else {
+//             directorField.style.display = 'none';
+//         }
+//     }
+// }
+
+// // Initialize the director fields based on the initial value
+// updateDirectorFields();
+// Define a global variable 
+</script>
+
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+
+        // Function to update the visibility of director name fields
+        function updateDirectorFields() {
+            const numDirectors = (document.getElementById('no_of_directors').value); // Ensure between 1 and 5
+            document.getElementById('no_of_directors').value = numDirectors;  // Update input to stay within range
+
+            // Loop through each of the 5 director fields
+            for (let i = 1; i <= 5; i++) {
+                const directorField = document.getElementById('director-field-' + i);
+                const directorInput = document.getElementById('director_names_' + i);
+
+                if (i <= numDirectors) {
+                    // Show the director field if within the specified number
+                    directorField.style.display = 'block';
+
+                    // Ensure old values remain intact (if they exist)
+                    if (directorInput) {
+                        directorInput.value = directorInput.value || '';  // Retain old value if it exists
+                    }
+                } else {
+                    // Hide the director field if beyond the specified number
+                    directorField.style.display = 'none';
+                }
+            }
+        }
+
+        // Initial toggle based on current values
+        updateDirectorFields();
+
+        // Add event listeners for dynamic updating
+        document.getElementById('no_of_directors').addEventListener('input', updateDirectorFields); // Use 'input' for live changes
+    });
+
+
+    $("#rowAdder").click(function () {
+            newRowAdd =
+                '<div id="row"> <div class="input-group m-3">' +
+                '<div class="input-group-prepend">' +
+                '<button class="btn btn-danger" id="DeleteRow" type="button">' +
+                '<i class="bi bi-trash"></i> Delete</button> </div>' +
+                '<input type="text" class="form-control m-input"> </div> </div>';
+
+            $('#newinput').append(newRowAdd);
+        });
+        $("body").on("click", "#DeleteRow", function () {
+            $(this).parents("#row").remove();
+        })
 </script>

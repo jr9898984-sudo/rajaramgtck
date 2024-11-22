@@ -128,7 +128,6 @@ public function store(Request $request)
                 'esic_number' => 'required_if:esic_registered,Yes|nullable|regex:/^[A-Z]{2}\d{15}$/',
                 'nature_of_work' => 'required|string',
                 'pan_file' => 'required_if:pan_registered,Yes|file',
-                'director_names' => 'nullable|string|max:255',
             ]);
             $directorNames = [];
             for ($i = 1; $i <= 5; $i++) {
@@ -220,9 +219,7 @@ public function store(Request $request)
         $entity->commencement_date = $request->commencement_date;
         $entity->entity_type_id = $request->entity_type_id;
         $entity->esic_number = $request->esic_number;
-        $entity->director_names = json_encode($directorNames);
-        $entity->director_responsible_for_compliances = $request->director_responsible_for_compliances;
-        $entity->no_of_directors = $request->no_of_directors;
+      
         if (isset($esicOriginalName) && !empty($esicOriginalName)) {
             $entity->esic_doc_path = $esicOriginalName;
         }
