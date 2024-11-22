@@ -125,12 +125,10 @@ public function store(Request $request)
                 'incorporation_date' => 'required_if:incorp_registered,Yes|nullable|date',
                 'commencement_date' => 'required|date',
                 'entity_type_id' => 'required|integer',
-                'no_of_directors' => 'required|integer|min:1|max:5',
                 'esic_number' => 'required_if:esic_registered,Yes|nullable|regex:/^[A-Z]{2}\d{15}$/',
                 'nature_of_work' => 'required|string',
                 'pan_file' => 'required_if:pan_registered,Yes|file',
                 'director_names' => 'nullable|string|max:255',
-                'director_responsible_for_compliances' => 'required|string|max:255',
             ]);
             $directorNames = [];
             for ($i = 1; $i <= 5; $i++) {

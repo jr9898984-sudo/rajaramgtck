@@ -85,20 +85,29 @@
                                                 <td>{{ strtoupper($entities['prefix']).'#'.$entities['company_entity_id'] }}</td>
                                                 <td>{{ $entities['entity_name'] }}</td>
                                                 <td>
-                                                    <div class="d-flex justify-content-around">
-                                                        <a class="btn btn-primary btn-sm" href="{{ 'branch?company_entity_id=' . $entities->company_entity_id }}">
-                                                            <i class="ri-eye-line"></i>{{ $entities->branches_count }}
-                                                        </a>
-                                                    </div>
-                                                </td> 
+
+                                                    <a class="btn btn-primary btn-sm" href="{{ 'branch?company_entity_id=' . $entities->company_entity_id }}">
+                                                        <i class="ri-eye-line"></i> {{ $entities->branches_count }}
+                                                    </a>
+                                                </td>
                                                 <td>
                                                     <div class="d-flex justify-content-around">
                                                     <a class="btn btn-primary btn-sm" href="{{ url('/directors/' . $entities['company_entity_id']) }}">
                                                     <i class="ri-eye-line"></i>Add Directors
                                                     </a>
 
+                                                    <a href="#" class="card-link bg-primary-light pl-3 pr-3 pt-2 pb-2 rounded d-inline-block" 
+                                                        data-toggle="modal" 
+                                                        data-target="#editDirectorModal" 
+                                                        id="viewDirectorsBtn" 
+                                                        data-company_entity_id="{{ $entities['company_entity_id'] }}" 
+                                                        data-entity_name="{{ $entities['entity_name'] }}">
+                                                            View Directors
+                                                        </a>
                                                     </div>
                                                 </td>
+
+
                                                 <td>
                                                     <a class="btn btn-secondary btn-sm" href="{{ isset($entities['company_entity_id']) ? route('view_entity', $entities['company_entity_id']) : route('view_entity') }}">
                                                         <i class="ri-eye-line"></i> View Entity
@@ -173,6 +182,7 @@ function deleteCompanyEntity(company_entity_id, entity_name, branches_count) {
     }
 }
 
+
 $(document).on('click', '#viewDirectorsBtn', function() {
     // Get the company_entity_id and entity_name from the data attributes
     var company_entity_id = $(this).data('company_entity_id');
@@ -182,47 +192,54 @@ $(document).on('click', '#viewDirectorsBtn', function() {
     console.log("Entity Name:", entity_name);
 
     // Set the modal title dynamically based on the entity_name
-    $('#editDirectorModal .modal-title').text('Directors for ' + entity_name); // Use entity name
+    $('#editDirectorModal .modal-title').text('Edit Directors for ' + entity_name);
 
     // Show the modal
     $('#editDirectorModal').modal('show');
 
     // Make AJAX request to get the directors list
     $.ajax({
-        url: '/get-directors/' + company_entity_id, // Concatenate company_entity_id with the URL
+        url: '/get-directors/' + company_entity_id, // Replace with your actual route
         type: 'GET',
-        data: { company_entity_id: company_entity_id }, // Send company_entity_id with the request
+        data: { company_entity_id: company_entity_id },
         dataType: 'json',
         beforeSend: function() {
-            // Optional: Show loading spinner or message before request
-            $('#directors-list-items').html('<li>Loading directors...</li>');
+            // Optional: Show loading spinner
+            $('#editDirectorsForm').html('<p>Loading directors...</p>');
         },
         success: function(response) {
-            // Log the response data to the console
             console.log("AJAX Response:", response);
 
-            // If AJAX request is successful, populate the modal with the directors data
-            if (response.success) {
-                var directorsHtml = '';
+            // Check if response.success is true and directors data is available
+            if (response.success && response.directors && response.directors.length > 0) {
+                var formHtml = '<table class="table table-bordered"><thead><tr><th>S.No</th><th>Director Name</th><th>Action</th></tr></thead><tbody>';
 
-                // Loop through directors and create list items
-                $.each(response.data, function(index, director) {
-                    directorsHtml += '<li>' + director.name + '</li>';
+                // Loop through the directors in the response and generate rows
+                $.each(response.directors, function(index, director) {
+                    formHtml += '<tr>';
+                    formHtml += '<td>' + (index + 1) + '</td>';
+                    formHtml += '<td>' + director.name + '</td>';
+                    formHtml += '<td><button class="btn btn-primary btn-sm">Edit</button></td>';
+                    formHtml += '</tr>';
                 });
 
-                // Populate the modal's list with directors
-                $('#directors-list-items').html(directorsHtml);
+                formHtml += '</tbody></table>';
+
+                // Populate the form with the generated HTML
+                $('#editDirectorsForm').html(formHtml);
             } else {
-                $('#directors-list-items').html('<li>No directors available.</li>');
+                // If no directors are available or empty list
+                $('#editDirectorsForm').html('<p>No directors data available to edit.</p>');
             }
         },
         error: function(xhr, status, error) {
-            // Handle errors and log to console
             console.error("Error fetching directors:", error);
-            $('#directors-list-items').html('<li>Failed to load directors.</li>');
+            // Show a generic error message if the AJAX request fails
+            $('#editDirectorsForm').html('<p>Failed to load directors. Please try again later.</p>');
         }
     });
 });
+
 
 </script>
     

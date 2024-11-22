@@ -46,10 +46,13 @@ class DirectorController extends Controller
         // Validate the incoming request data
         $validated = $request->validate([
             'director_names' => 'required|array|min:1',                // Ensure 'director_names' is a non-empty array
-            'compliance_lead' => 'required|string|max:255',             // Validate 'compliance_lead'
+            'director_names.*' => 'required|string',                    // Ensure each name in the array is a non-empty string
+            'compliance_lead' => 'required|string|max:255', 
+            'company_entity_id' => 'required',             // Validate 'compliance_lead'
+            // Validate 'compliance_lead'
         ]);
     
-        // Convert the director_names array to a JSON string
+        // Convert the 'director_names' array to a JSON string before saving
         $validated['director_names'] = json_encode($request->input('director_names'));
     
         // Check if there's a director_id for updating an existing director
@@ -66,8 +69,6 @@ class DirectorController extends Controller
             return redirect('/company-entity')->with('success', 'Director created successfully.');
         }
     }
-    
-
     public function setDirectors($company_entity_id){
 
         $data['userDetails'] = session('user_details');
