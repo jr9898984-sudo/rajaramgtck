@@ -194,18 +194,35 @@ class DirectorController extends Controller
     }
     
     
-    public function edit($director_id)
+    public function update(Request $request, $id)
     {
-        $data['page'] = "directors.add_directors";
-        // Fetch the director by ID
-        $director = Directors::find($director_id);
-
+    
+        // Validate the incoming request data
+        $validated = $request->validate([
+            'director_names' => 'required|string|max:255',
+            'dir_date_of_joining' => 'required|date',
+        ]);
+    
+        // Use the correct syntax to find the director by their ID
+        $director = Directors::find($id);
+    
         // Check if the director exists
-        if (!$director) {
-            return redirect()->back()->with('error', 'Director not found.');
+        if ($director) {
+            // Update the director's name and joining date
+            $director->director_names = $validated['director_names']; // Correct variable name
+            $director->dir_date_of_joining = $validated['dir_date_of_joining']; // Correct variable name
+            
+            // Save the updated director data
+            $director->save();
+    
+            // Return a success response
+            return response()->json(['success' => true]);
         }
-
-        // Pass the director data to the edit view
-        return view('admin-main-view')->with($data);
+    
+        // If director not found, return a failure response
+        return response()->json(['success' => false, 'message' => 'Director not found']);
     }
+    
+    
+
 }
