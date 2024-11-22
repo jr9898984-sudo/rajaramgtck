@@ -77,6 +77,7 @@ class DirectorController extends Controller
         'compliance_lead' => 'required|string|max:255', // Validate compliance lead
         'company_entity_id' => 'required|integer', // Validate company entity ID
         'dir_date_of_joining.*' => 'required|date', // Each date must be a valid date format
+        'dir_last_working_date.*' => 'nullable|date', // Each date must be a valid date format
         'director_id.*' => 'nullable|integer', // Each ID must be an integer
     ]);
 

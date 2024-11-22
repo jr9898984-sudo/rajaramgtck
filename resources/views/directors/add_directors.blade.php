@@ -30,72 +30,87 @@
                         <input type="hidden" name="director_id" value="{{ isset($director) ? $director->director_id : '' }}">
 
                         <div class="row mb-3">
-    <!-- Director responsible for Compliance (in one row) -->
-    <div class="col-md-4">
-        <label for="compliance_lead">Director responsible for Compliance<span class="requiredClass">*</span>:</label>
-        <input type="text" class="form-control @error('compliance_lead') is-invalid @enderror" id="compliance_lead" name="compliance_lead" placeholder="Enter Director responsible for Compliance"
-            value="{{ old('compliance_lead', isset($director) ? $director->compliance_lead : '') }}">
-    </div>
-</div>
+                            <!-- Director responsible for Compliance (in one row) -->
+                            <div class="col-md-4">
+                                <label for="compliance_lead">Director responsible for Compliance<span class="requiredClass">*</span>:</label>
+                                <input type="text" class="form-control @error('compliance_lead') is-invalid @enderror" id="compliance_lead" name="compliance_lead" placeholder="Enter Director responsible for Compliance"
+                                    value="{{ old('compliance_lead', isset($director) ? $director->compliance_lead : '') }}">
+                                    @error('compliance_lead')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                            </div>
+                        </div>
 
-<div id="row-container">
-    @php
-        $oldDirectors = old('director_names', isset($director) ? $director->director_names : []);
-        $oldJoiningDates = old('joining_dates', isset($director) ? $director->joining_dates : []);
-    @endphp
+                            <div id="row-container">
+                                @php
+                                    $oldDirectors = old('director_names', isset($director) ? $director->director_names : []);
+                                    $oldJoiningDates = old('dir_date_of_joining', isset($director) ? $director->dir_date_of_joining : []);
+                                @endphp
 
-    @if (!empty($oldDirectors))
-        @foreach ($oldDirectors as $index => $value)
-        <div class="row mb-3" id="row{{ $index }}">
-            <!-- Director Name -->
-            <div class="col-md-4">
-                <label for="director_names{{ $index }}" class="form-label">Director Name {{ $index }}</label>
-                <input type="text" id="director_names{{ $index }}" name="director_names[{{ $index }}]" class="form-control" placeholder="Enter Director Name {{ $index }}" value="{{ $value }}">
-            </div>
+                                @if (!empty($oldDirectors))
+                                    @foreach ($oldDirectors as $index => $value)
+                                    <div class="row mb-3" id="row{{ $index }}">
+                                        <!-- Director Name -->
+                                        <div class="col-md-4">
+                                            <label for="director_names{{ $index }}" class="form-label">Director Name {{ $index }}</label>
+                                            <input type="text" class="form-control @error('director_names.' . $index) is-invalid @enderror" id="director_names{{ $index }}" name="director_names[{{ $index }}]" class="form-control" placeholder="Enter Director Name {{ $index }}" value="{{ $value }}">
+                                            @error('director_names.' . $index)
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                        </div>
 
-            <!-- Date of Joining -->
-            <div class="col-md-4">
-                <label for="dir_date_of_joining{{ $index }}" class="form-label">Date of Joining</label>
-                <input type="date" id="dir_date_of_joining{{ $index }}" name="dir_date_of_joining[{{ $index }}]" class="form-control" value="{{ $oldJoiningDates[$index] ?? '' }}">
-            </div>
+                                        <!-- Date of Joining -->
+                                        <div class="col-md-4">
+                                            <label for="dir_date_of_joining{{ $index }}" class="form-label">Date of Joining</label>
+                                            <input type="date" class="form-control @error('dir_date_of_joining.' . $index) is-invalid @enderror" id="dir_date_of_joining{{ $index }}" name="dir_date_of_joining[{{ $index }}]" class="form-control" value="{{ $oldJoiningDates[$index] ?? '' }}">
+                                            @error('dir_date_of_joining.' . $index)
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                        </div>
 
-            <!-- Remove Button -->
-            <div class="col-md-2 d-flex align-items-end">
-                <button class="btn btn-danger w-100" id="DeleteRow" type="button" data-row-id="row{{ $index }}">
-                    <i class="bi bi-trash"></i> Remove
-                </button>
-            </div>
-        </div>
-        @endforeach
-    @else
-        <!-- Initial Row (for the first Director) -->
-        <div class="row mb-3" id="row1">
-            <!-- Director Name -->
-            <div class="col-md-4">
-                <label for="director_names1" class="form-label">Director Name 1</label>
-                <input type="text" id="director_names1" name="director_names[1]" class="form-control" placeholder="Enter Director Name 1" value="{{ old('director_names.1') }}">
-            </div>
+                                        <!-- Remove Button -->
+                                        <div class="col-md-3 d-flex align-items-center">
+                                            <button class="btn btn-danger mt-3" id="DeleteRow" type="button" data-row-id="row{{ $index }}">
+                                                <i class="bi bi-trash"></i> Remove
+                                            </button>
+                                        </div>
+                                    </div>
+                                    @endforeach
+                                @else
+                                    <!-- Initial Row (for the first Director) -->
+                                    <div class="row mb-3" id="row1">
+                                        <!-- Director Name -->
+                                        <div class="col-md-4">
+                                            <label for="director_names1" class="form-label">Director Name 1</label>
+                                            <input type="text" id="director_names1" name="director_names[1]" class="form-control" placeholder="Enter Director Name 1" value="{{ old('director_names.1') }}">
+                                            @error('director_names.*')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                        </div>
 
-            <!-- Date of Joining -->
-            <div class="col-md-4">
-                <label for="dir_date_of_joining1" class="form-label">Date of Joining</label>
-                <input type="date" id="dir_date_of_joining1" name="dir_date_of_joining[1]" class="form-control" value="{{ old('dir_date_of_joining.1') }}">
-            </div>
+                                        <!-- Date of Joining -->
+                                        <div class="col-md-4">
+                                            <label for="dir_date_of_joining1" class="form-label">Date of Joining</label>
+                                            <input type="date" id="dir_date_of_joining1" name="dir_date_of_joining[1]" class="form-control" value="{{ old('dir_date_of_joining.1') }}">
+                                            @error('dir_date_of_joining.*')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                        </div>
 
-            <!-- Remove Button -->
-            <div class="col-md-2 d-flex align-items-end">
-                <button class="btn btn-danger w-100" id="DeleteRow" type="button" data-row-id="row1">
-                    <i class="bi bi-trash"></i> Remove
-                </button>
-            </div>
-        </div>
-    @endif
-</div>
+                                        <!-- Remove Button -->
+                                        <div class="col-md-3 d-flex align-items-end">
+                                            <button class="btn btn-danger mt-3" id="DeleteRow" type="button" data-row-id="row1">
+                                                <i class="bi bi-trash"></i> Remove
+                                            </button>
+                                        </div>
+                                    </div>
+                                @endif
+                            </div>
 
-<!-- Button to Add More Directors -->
-<button id="rowAdder" type="button" class="btn btn-dark mt-3">
-    <span class="bi bi-plus-square-dotted"></span> ADD
-</button>
+                            <!-- Button to Add More Directors -->
+                            <button id="rowAdder" type="button" class="btn btn-dark mt-3">
+                                <span class="bi bi-plus-square-dotted"></span> ADD
+                            </button>
 
 
                             <div class="form-group col-md-12 text-center ">
@@ -166,15 +181,17 @@
                 <div class="col-md-4">
                     <label for="director_names${counter}" class="form-label">Director Name ${counter}</label>
                     <input type="text" id="director_names${counter}" name="director_names[${counter}]" class="form-control" placeholder="Enter Director Name ${counter}">
+                    <div class="invalid-feedback"></div>
                 </div>
 
                 <div class="col-md-4">
                     <label for="dir_date_of_joining${counter}" class="form-label">Date of Joining</label>
                     <input type="date" id="dir_date_of_joining${counter}" name="dir_date_of_joining[${counter}]" class="form-control">
+                   <div class="invalid-feedback"></div>
                 </div>
 
-                <div class="col-md-2 d-flex align-items-end">
-                    <button class="btn btn-danger w-100" id="DeleteRow" type="button" data-row-id="row${counter}">
+                <div class="col-md-3 d-flex align-items-center">
+                    <button class="btn btn-danger mt-3" id="DeleteRow" type="button" data-row-id="row${counter}">
                         <i class="bi bi-trash"></i> Remove
                     </button>
                 </div>
