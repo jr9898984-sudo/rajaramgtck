@@ -180,3 +180,10 @@ function deleteCompanyEntity(company_entity_id, entity_name, branches_count) {
     }
 }
 </script>
+
+
+
+
+
+
+

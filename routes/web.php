@@ -186,7 +186,6 @@ Route::middleware([LoginAuth::class])->group(function () {
     
     Route::get('/get-directors/{company_entity_id}', [DirectorController::class, 'getDirectors']);
 
-    Route::post('/storedirectors/{company_entity_id}', [DirectorController::class, 'storeD']);
 
     Route::get('/destroydirectors/{director_id}', [DirectorController::class, 'destroyDirectors']);
 
