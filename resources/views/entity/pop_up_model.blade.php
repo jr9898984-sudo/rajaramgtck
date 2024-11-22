@@ -6,9 +6,10 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="editDirectorModalLabel">Edit Directors</h5>
-                <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
+                <button type="button" class="btn btn-dark" data-dismiss="modal">  <span aria-hidden="true">&times;</span></button>
+
+                  
+               
             </div>
             <div class="modal-body">
                 <!-- Form for adding/editing director -->
@@ -20,10 +21,10 @@
                     <!-- Table for displaying director details -->
                     <table class="table table-bordered">
                         <thead>
-                            <tr>
+                            <tr class = "bg-secondary">
                                 <th>S.No</th>
                                 <th>Director Name</th>
-                                <th colspan="3">Action</th>
+                                <th colspan="2" style="text-align: center;">Action</th>
                                 </tr>
                         </thead>
                         <tbody id="directorsTableBody">
@@ -34,21 +35,11 @@
                             </tr>
                         </tbody>
                     </table>
-
-                    <!-- Modal Footer with Add and Edit/Save Buttons -->
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                        <button type="submit" class="btn btn-primary" id="saveButton">Add Director</button>
-                        <button type="submit" class="btn btn-primary" id="editButton" style="display: none;">Update Director</button>
+                        <button type="button" class="btn btn-dark" data-dismiss="modal">Cancel</button>
                     </div>
                 </form>
             </div>
         </div>
     </div>
 </div>
-
-
-
-
-
-

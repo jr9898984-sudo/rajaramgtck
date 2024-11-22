@@ -188,11 +188,8 @@
                                                 </option>
                                             </select>
                                         </div>
-
-
-
-                                            <!-- GST Number Field -->
-                                            <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}" id="gst_number_field" style="display: {{ isset($companyData) && $companyData->gst_registered == 'Yes' ? 'block' : (old('gst_registered') == 'Yes' ? 'block' : 'none') }}">
+                                        <!-- GST Number Field -->
+                                        <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}" id="gst_number_field" style="display: {{ isset($companyData) && $companyData->gst_registered == 'Yes' ? 'block' : (old('gst_registered') == 'Yes' ? 'block' : 'none') }}">
                                                 <label for="gst_number">GST Number<span class="requiredClass">*</span>:</label>
                                                 <input type="text"  class="form-control @error('gst_number') is-invalid @enderror" id="gst_number" name="gst_number" placeholder="GST Number"
                                                     value="{{ isset($companyData) ? $companyData->gst_number : old('gst_number') }}">
@@ -237,7 +234,7 @@
                                           <!-- ESIC Registration -->
                                                 <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}">
                                                     <label for="esic_registered">ESIC Registered<span class="requiredClass">*</span>:</label>
-                                                    <select class="form-control" id="esic_registered" name="esic_registered" onchange="toggleesicDocumentField()">
+                                                    <select class="form-control" id="esic_registered" name="esic_registered" onchange="toggleEsicDocumentField()">
                                                         <option value="">Select an option</option>
                                                         <option value="Yes" {{ (isset($companyData) && $companyData->esic_number) || old('esic_registered') === 'Yes' ? 'selected' : '' }}>Yes</option>
                                                         <option value="No" {{ old('esic_registered', isset($companyData) && !$companyData->esic_number ? 'No' : null) === 'No' ? 'selected' : '' }}>No</option>
@@ -385,19 +382,11 @@
                                                     @endif
 
                                                 <!-- Incorporation Registered Dropdown -->
-                                                <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}">
-                                                <label for="incorp_registered">Incorporation Registered<span class="requiredClass">*</span>:</label>
-                                                <select class="form-control" id="incorp_registered" name="incorp_registered" onchange="toggleincorDocumentField()">
-                                                        <option value="">Select an option</option>
-                                                        <option value="Yes" {{ (isset($companyData) && $companyData->incorporation_date) || old('incorporation_date') ? 'selected' : '' }}>Yes</option>
-                                                        <option value="No" {{ old('incorp_registered', isset($companyData) && !$companyData->incorporation_date ? 'No' : null) === 'No' ? 'selected' : '' }}>No</option>
-
-                                                </select>
-                                                </div>
+                                                
 
 
                                                 <!-- Incorporation Date Field -->
-                                                <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}" id="incorp_date_field" style="display: {{ isset($companyData) && $companyData->incorp_registered == 'Yes' ? 'block' : (old('incorp_registered') == 'Yes' ? 'block' : 'none') }}">
+                                                <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}" id="incorp_date_field" >
                                                     <label for="incorporation_date">Incorporation Date<span class="requiredClass">*</span>:</label>
                                                     <input type="date" class="form-control @error('incorporation_date') is-invalid @enderror" id="incorporation_date" name="incorporation_date"
                                                         value="{{ isset($companyData) ? $companyData->incorporation_date : old('incorporation_date') }}">
@@ -408,7 +397,7 @@
                                                 </div>
 
                                                 <!-- Incorporation Document Upload -->
-                                                <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}" id="incorp_file_field" style="display: {{ isset($companyData) && $companyData->incorp_registered == 'Yes' ? 'block' : (old('incorp_registered') == 'Yes' ? 'block' : 'none') }}">
+                                                <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}" id="incorp_file_field">
                                                     <label for="incorp_file">Upload Incorporation Document (PDF/DOC/Images, Max: 2MB)</label>
                                                     <input type="file" class="form-control-file" id="incorp_file" name="incorp_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
                                                     <div class="invalid-feedback">Please upload the document.</div>
@@ -452,7 +441,8 @@
         </div>
     </div>
 
-<script>$(document).ready(function() {
+    <script>
+    $(document).ready(function() {
     // Apply input masks and convert input to uppercase
     $('#pan').mask('AAAAA9999A', {
         translation: { 'A': { pattern: /[A-Za-z]/ }, '9': { pattern: /[0-9]/ } },
@@ -488,7 +478,7 @@
     translation: {
         '0': { pattern: /[0-9]/, optional: false }
     },
-        placeholder: "______"  // Placeholder with underscores
+        placeholder: ""  // Placeholder with underscores
     }).on('input', function() {
         // You can add any custom logic here if needed, such as validation
     });
@@ -825,74 +815,4 @@ document.getElementById('esic_number').addEventListener('input', alertOnEsicNumb
 // Initialize the toggle logic on page load
 window.onload = toggleEsicDocumentField;
 
-
-// function updateDirectorFields() {
-//     const numDirectors = Math.min(5, Math.max(1, document.getElementById('no_of_directors').value)); // Ensure value is between 1 and 5
-//     document.getElementById('no_of_directors').value = numDirectors; // Update input value to stay within the allowed range
-
-//     for (let i = 1; i <= 5; i++) {
-//         const directorField = document.getElementById('director-field-' + i);
-//         if (i <= numDirectors) {
-//             directorField.style.display = 'block';
-//         } else {
-//             directorField.style.display = 'none';
-//         }
-//     }
-// }
-
-// // Initialize the director fields based on the initial value
-// updateDirectorFields();
-// Define a global variable 
-</script>
-
-
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-
-        // Function to update the visibility of director name fields
-        function updateDirectorFields() {
-            const numDirectors = (document.getElementById('no_of_directors').value); // Ensure between 1 and 5
-            document.getElementById('no_of_directors').value = numDirectors;  // Update input to stay within range
-
-            // Loop through each of the 5 director fields
-            for (let i = 1; i <= 5; i++) {
-                const directorField = document.getElementById('director-field-' + i);
-                const directorInput = document.getElementById('director_names_' + i);
-
-                if (i <= numDirectors) {
-                    // Show the director field if within the specified number
-                    directorField.style.display = 'block';
-
-                    // Ensure old values remain intact (if they exist)
-                    if (directorInput) {
-                        directorInput.value = directorInput.value || '';  // Retain old value if it exists
-                    }
-                } else {
-                    // Hide the director field if beyond the specified number
-                    directorField.style.display = 'none';
-                }
-            }
-        }
-
-        // Initial toggle based on current values
-        updateDirectorFields();
-
-        // Add event listeners for dynamic updating
-        document.getElementById('no_of_directors').addEventListener('input', updateDirectorFields); // Use 'input' for live changes
-    });
-
-
-    $("#rowAdder").click(function () {
-            newRowAdd =
-                '<div id="row"> <div class="input-group m-3">' +
-                '<div class="input-group-prepend">' +
-                '<button class="btn btn-danger" id="DeleteRow" type="button">' +
-                '<i class="bi bi-trash"></i> Delete</button> </div>' +
-                '<input type="text" class="form-control m-input"> </div> </div>';
-
-            $('#newinput').append(newRowAdd);
-        });
-        $("body").on("click", "#DeleteRow", function () {
-            $(this).parents("#row").remove();
-        })
 </script>
