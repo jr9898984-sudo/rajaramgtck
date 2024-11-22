@@ -74,7 +74,7 @@
                                             <th>ClientID</th>
                                             <th>Entity Name</th>
                                             <th>Branch Count</th>
-                                            <th>Director Names</th>
+                                            <th style="text-align: center;">Director Names</th>
                                             <th>Action</th>
                                         </tr>
                                     </thead>
@@ -89,16 +89,21 @@
                                                         <i class="ri-eye-line"></i> {{ $entities->branches_count }}
                                                     </a>
                                                 </td> 
-                                                <td>
+                                                <td style="text-align: center;">
+
+                                                @if(isset($directors) && $directors->contains('company_entity_id', $entities['company_entity_id']))
+                                                    <button type="button" class="btn btn-dark btn-sm" id="viewDirectorsButton" 
+                                                        data-company_entity_id="{{ $entities['company_entity_id'] }}" 
+                                                        data-entity_name="{{ $entities['entity_name'] }}">
+                                                        <i class="ri-eye-line"></i> View Directors
+                                                    </button>
+                                                @else
                                                     <a class="btn btn-primary btn-sm" href="{{ url('/directors/' . $entities['company_entity_id']) }}">
                                                         <i class="ri-eye-line"></i> Add Directors
                                                     </a>
-                                                    <button type="button" class="btn btn-info btn-sm" id="viewDirectorsButton" 
-                                                            data-company_entity_id="{{ $entities['company_entity_id'] }}" 
-                                                            data-entity_name="{{ $entities['entity_name'] }}">
-                                                        <i class="ri-eye-line"></i> View Details
-                                                    </button>
+                                                @endif
 
+                                                   
                                                 </td>
                                                 <td>
                                                     <a class="btn btn-secondary btn-sm" href="{{ route('view_entity', $entities['company_entity_id']) }}">

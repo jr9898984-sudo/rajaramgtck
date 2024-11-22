@@ -29,9 +29,13 @@ class Entity_controller extends Controller
         $data['userDetails'] = session('user_details');
         $data['page'] = "entity.entity_list";
 
+        $data['directors'] = Directors::where('is_active', 1)->get(['director_id', 'company_entity_id']);
+
         $data['companies'] = CompanyModel::all()->where('status', 1)->where('is_active',1);
         if (isset($_GET['company_id']))
             $data['entity'] = CompanyEntity::select(['company_entity.*', 'company.prefix'])->withCount(['branches' => function ($query) { $query->where('is_active', 1);}])->join('company', 'company.company_id', '=', 'company_entity.company_id')->where('company_entity.company_id', $_GET['company_id'])->where('company_entity.is_active',1)->get();
+
+
         else
             $data['entity'] = CompanyEntity::select(['company_entity.*', 'company.prefix'])->withCount(['branches' => function ($query) { $query->where('is_active', 1);}])->join('company', 'company.company_id', '=', 'company_entity.company_id')->where('company_entity.is_active',1)->get();
         return view('admin-main-view')->with($data);

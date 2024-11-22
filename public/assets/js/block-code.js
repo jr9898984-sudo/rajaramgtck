@@ -17,28 +17,34 @@ $(document).ready(function () {
                     $('#directorForm tbody').empty();
     
                     // Loop through the directors and add a row for each
-                    data.forEach(function (directorData, index) {
+                   // Initialize a global counter for S.No
+                    let serialNumber = 1;
+
+                    data.forEach(function (directorData) {
                         // Parse the director_names string to convert it back to an object
                         let directorNames = JSON.parse(directorData.director_names);
-    
-                        // If the parsed directorNames object contains data, display the values
-                        let directorNamesText = Object.values(directorNames).join(', ');
-    
-                        // Create a new row
-                        var row = $('<tr>');
-    
-                        // Add table data for each column
-                        row.append('<td>' + (index + 1) + '</td>'); // S.No
-                        row.append('<td>' + directorNamesText + '</td>'); // Director Name(s)
-    
-                        // Add action buttons (for ADD, EDIT, DELETE)
-                        row.append('<td><button class="btn btn-success add-director" data-director-id="' + directorData.director_id + '">ADD</button></td>');
-                        row.append('<td><button class="btn btn-warning edit-director" data-director-id="' + directorData.director_id + '">EDIT</button></td>');
-                        row.append('<td><button class="btn btn-danger delete-director" data-director-id="' + directorData.director_id + '">DELETE</button></td>');
-    
-                        // Append the row to the table body
-                        $('#directorForm tbody').append(row);
+                    
+                        // Iterate over each director name in the parsed object (key and value)
+                        Object.entries(directorNames).forEach(function ([key, directorName]) {
+                            // Create a new row
+                            var row = $('<tr>');
+                    
+                            // Add table data for each column
+                            row.append('<td>' + serialNumber + '</td>'); // Incremental S.No
+                            row.append('<td>' + directorName + '</td>');  // Director Name (value)
+                    
+                            // Add action buttons (for ADD, EDIT, DELETE)
+                            row.append('<td style="text-align: center;"><button class="btn btn-warning edit-director" data-director-id="' + directorData.director_id + '" data-director-key="' + key + '" data-director-name="' + directorName + '">EDIT</button></td>');
+                            row.append('<td style="text-align: center;"><button class="btn btn-danger delete-director" data-director-id="' + directorData.director_id + '" data-url="/destroydirectors/' + directorData.director_id + '">DELETE</button></td>');
+                    
+                            // Append the row to the table body
+                            $('#directorForm tbody').append(row);
+                    
+                            // Increment the serial number for the next row
+                            serialNumber++;
+                        });
                     });
+                    
     
                     // Open the modal dynamically
                     $('#editDirectorModal .modal-title').text(' Directors for ' + entityName);
@@ -53,62 +59,30 @@ $(document).ready(function () {
     });
     
     // Handle DELETE action for directors
-    $(document).on('click', '.delete-director', function () {
+    $(document).on('click', '.delete-director', function() {
         var directorId = $(this).data('director-id');
-        if (confirm("Are you sure you want to delete this director?")) {
-            // Send AJAX request to delete the director
+        var url = $(this).data('url'); // Get the URL from the data-url attribute
+    
+        console.log(directorId);
+        // Confirm before deleting
+        if (confirm('Are you sure you want to delete this director?')) {
+            // Make the AJAX request to delete the director
             $.ajax({
-                url: '/delete-director/' + directorId,
-                type: 'DELETE',
-                success: function (response) {
-                    alert(response.message); // Display response message
-                    // Optionally, remove the row from the table after successful deletion
-                    $(this).closest('tr').remove();
+                url: url, // Use the dynamic URL
+                type: 'GET',
+                success: function(response) {
+                    alert(response.message);
+                    // Optionally, remove the row from the table or refresh the data
+                    // $(this).closest('tr').remove();
                 },
-                error: function () {
-                    alert('Error deleting director. Please try again later.');
+                error: function(error) {
+                    alert('Error: ' + error.responseJSON.message);
                 }
             });
         }
     });
     
-    // Handle EDIT action for directors
-    $(document).on('click', '.edit-director', function () {
-        var directorId = $(this).data('director-id');
-        // You can fetch the director details and populate a form for editing
-        // For example:
-        console.log('Edit Director ID: ' + directorId);
-    });
     
-    // Handle ADD action for directors (you can trigger a form or modal for adding)
-    $(document).on('click', '.add-director', function () {
-        var directorId = $(this).data('director-id');
-        // You can show a modal to add a new director
-        // For example:
-        console.log('Add Director ID: ' + directorId);
-    });
-    
-    
-    // Function to set the director data for editing
-    function setDirectorData(directorId, directorName) {
-        $('#director_id').val(directorId);
-        $('#director_names').val(directorName);
-    
-        // Update modal title and button text based on action (Edit or Add)
-        $('#editDirectorModalLabel').text('Edit Director');
-        $('#saveButton').hide();
-        $('#editButton').show();
-    }
-    
-    // Reset modal to Add mode when opening
-    $('#editDirectorModal').on('show.bs.modal', function () {
-        $('#director_id').val('');
-        $('#director_names').val('');
-        $('#editDirectorModalLabel').text('Add Director');
-        $('#saveButton').show();
-        $('#editButton').hide();
-    });
-        
     
 
 

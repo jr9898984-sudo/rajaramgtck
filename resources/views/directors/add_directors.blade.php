@@ -28,7 +28,7 @@
                         @csrf
                         <input type="hidden" name="company_entity_id" value="{{ isset($entities) ? $entities->company_entity_id : '' }}">
 
-                            <div id="row-container" class="row">
+                            <div class="row">
                                 <!-- Initial Row -->
                                 <div class="form-group col-md-4">
                                     <label for="compliance_lead">Director responsible for Compliance<span class="requiredClass">*</span>:</label>
@@ -36,6 +36,10 @@
                                         value="{{ isset($director) ? $director->compliance_lead : old('compliance_lead') }}">
 
                                 </div>
+                                </div>
+
+                                <div id="row-container" class="row">
+
                                 <div class="col-md-4 mb-3">
                                     <label for="director_names1" class="form-label">Director Name 1</label>
                                     <div class="input-group">
@@ -79,17 +83,26 @@
                 }
 
                 let newRow = `
-                    <div class="col-md-4 mb-3">
-                        <label for="director_names${counter}" class="form-label">Director Name ${counter}</label>
+                   <div class="col-md-4 mb-3">
+                        <label for="director_name_${counter}" class="form-label">Director Name ${counter}</label>
                         <div class="input-group">
-                            <input type="text" id="director_names${counter}" name="director_names[${counter}]" class="form-control m-input" placeholder="Enter Director Name ${counter}" >
+                            <input type="text" id="director_name_${counter}" name="director_names[${counter}]" class="form-control m-input" placeholder="Enter Director Name ${counter}">
+                            
+                        </div>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label for="joining_date_${counter}" class="form-label">Joining Date ${counter}</label>
+                        <div class="input-group">
+                            <input type="date" id="joining_date_${counter}" name="joining_dates[${counter}]" class="form-control m-input">
                             <div class="input-group-append">
-                                <button class="btn btn-danger" id="DeleteRow" type="button">
+                                <button class="btn btn-danger delete-row" type="button">
                                     <i class="bi bi-trash"></i> Delete
                                 </button>
                             </div>
                         </div>
                     </div>
+
                 `;
 
                 // Append the new row to the container

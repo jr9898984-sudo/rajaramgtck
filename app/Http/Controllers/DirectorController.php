@@ -126,6 +126,28 @@ class DirectorController extends Controller
         return response()->json($directors);
     }
 
+
+    public function destroyDirectors($director_id)
+    {
+        // Find the director by ID
+        $director = Directors::find($director_id);
+    
+        if ($director) {
+            // Check if the director is active
+            if ($director->is_active == 1) {
+                // Mark the director as inactive (set is_active to 0)
+                $director->update(['is_active' => 0]);
+                return response()->json(['message' => 'Director marked as inactive successfully']);
+            } else {
+                // If the director is not active, return an error message
+                return response()->json(['message' => 'Director is already inactive and cannot be deleted'], 400);
+            }
+        }
+    
+        // If the director is not found
+        return response()->json(['message' => 'Director not found'], 404);
+    }
+    
     
 
 }
