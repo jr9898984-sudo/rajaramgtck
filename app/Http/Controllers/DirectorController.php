@@ -40,36 +40,85 @@ class DirectorController extends Controller
 
         $data['director'] = $director; // Pass the active zone data to the view
         return view('admin-main-view')->with($data);
-    }
+     }
+    // public function storeDirectors(Request $request)
+    // {
+    //     // Validate the incoming request data
+    //     $validated = $request->validate([
+    //         'director_names' => 'required|min:1',
+    //         'director_names.*' => 'required|string',                // Ensure 'director_names' is a non-empty array
+    //         'compliance_lead' => 'required|string|max:255',     
+    //         'company_entity_id' => 'required',
+    //         'dir_date_of_joining'=> 'nullable',
+    //         'dir_date_of_joining.*' => 'nullable', 
+    //         'dir_last_working_date'=> 'nullable',       // Validate 'compliance_lead'
+    //     ]);
+    
+    //     // Convert the director_names array to a JSON string
+    //     // Check if there's a director_id for updating an existing director
+    //     if ($request->input('director_id')) {
+    //         // Find the existing director by ID and update it
+    //         $director = Directors::findOrFail($request->input('director_id'));
+    //         $director->update($validated);
+    
+    //         return redirect('/company-entity')->with('success', 'Director updated successfully.');
+    //     } else {
+    //         // Create a new director with the validated data
+    //         Directors::create($validated + ['is_active' => 1]); // Default active status
+    
+    //         return redirect('/company-entity')->with('success', 'Director created successfully.');
+    //     }
+    // }
     public function storeDirectors(Request $request)
-    {
-        // Validate the incoming request data
-        $validated = $request->validate([
-            'director_names' => 'required|array|min:1',                // Ensure 'director_names' is a non-empty array
-            'compliance_lead' => 'required|string|max:255',     
-            'company_entity_id' => 'required'       // Validate 'compliance_lead'
-        ]);
-    
-        // Convert the director_names array to a JSON string
-        $validated['director_names'] = json_encode($request->input('director_names'));
-    
-        // Check if there's a director_id for updating an existing director
-        if ($request->input('director_id')) {
-            // Find the existing director by ID and update it
-            $director = Directors::findOrFail($request->input('director_id'));
-            $director->update($validated);
-    
-            return redirect('/company-entity')->with('success', 'Director updated successfully.');
+{
+    // Validate the incoming request data
+    $validated = $request->validate([
+        'director_names' => 'required|array|min:1', // Ensure 'director_names' is a non-empty array
+        'director_names.*' => 'required|string',   // Each director name must be a string
+        'compliance_lead' => 'required|string|max:255', // Validate compliance lead
+        'company_entity_id' => 'required|integer', // Validate company entity ID
+        'dir_date_of_joining' => 'nullable|array', // Validate date of joining as an array
+        'dir_date_of_joining.*' => 'nullable|date', // Each date must be a valid date format
+        'dir_last_working_date' => 'nullable|array', // Validate last working date as an array
+        'dir_last_working_date.*' => 'nullable|date', // Each date must be a valid date format
+        'director_id' => 'nullable|array', // Validate director IDs as an array
+        'director_id.*' => 'nullable|integer', // Each ID must be an integer
+    ]);
+
+    $companyEntityId = $validated['company_entity_id'];
+    $complianceLead = $validated['compliance_lead'];
+    $directorIds = $request->input('director_id', []); // Optional IDs for updates
+    $dateOfJoining = $validated['dir_date_of_joining'] ?? [];
+    $lastWorkingDate = $validated['dir_last_working_date'] ?? [];
+
+    foreach ($validated['director_names'] as $index => $directorName) {
+        $data = [
+            'company_entity_id' => $companyEntityId,
+            'director_names' => $directorName,
+            'compliance_lead' => $complianceLead,
+            'dir_date_of_joining' => $dateOfJoining[$index],
+            'dir_last_working_date' => $lastWorkingDate[$index] ?? null,
+            'is_active' => 1,
+        ];
+
+        if (isset($directorIds[$index]) && $directorIds[$index]) {
+            // Update existing director if ID is provided
+            $director = Directors::find($directorIds[$index]);
+            if ($director) {
+                $director->update($data);
+            }
         } else {
-            // Create a new director with the validated data
-            Directors::create($validated + ['is_active' => 1]); // Default active status
-    
-            return redirect('/company-entity')->with('success', 'Director created successfully.');
+            // Create a new director
+            Directors::create($data);
         }
     }
-    
 
-    public function setDirectors($company_entity_id){
+    return redirect('/company-entity')->with('success', 'Directors saved successfully.');
+}
+
+
+    public function setDirectors($company_entity_id)
+    {
 
         $data['userDetails'] = session('user_details');
         $data['page'] = "directors.add_directors";
@@ -127,55 +176,18 @@ class DirectorController extends Controller
     }
 
     
-
-
-
-    
-
-    public function getDirectors($company_entity_id)
+    public function edit($director_id)
     {
-        try {
-            // Fetch directors for the given company_entity_id
-            $directors = Directors::where('company_entity_id', $company_entity_id)->get(['id', 'name']);
+        $data['page'] = "directors.add_directors";
+        // Fetch the director by ID
+        $director = Directors::find($director_id);
 
-            // Check if directors exist
-            if ($directors->isEmpty()) {
-                return response()->json([
-                    'message' => 'No directors found for this company.',
-                    'directors' => []
-                ], 404);
-            }
-
-            // Return directors in JSON format
-            return response()->json([
-                'message' => 'Directors retrieved successfully.',
-                'directors' => $directors
-            ], 200);
-        } catch (\Exception $e) {
-            // Handle exceptions and return error response
-            return response()->json([
-                'message' => 'An error occurred while fetching directors.',
-                'error' => $e->getMessage()
-            ], 500);
-        }
-    }
-
-
-
-
-    public function getstoredirectors($company_entity_id)
-    {
-        $directors = Directors::where('company_entity_id', $company_entity_id)->get();
-
-
-        // Return an error if no cities are found for the given state
-        if ($directors->isEmpty()) {
-            return response()->json(['error' => 'No cities found for this state.'], 404);
+        // Check if the director exists
+        if (!$director) {
+            return redirect()->back()->with('error', 'Director not found.');
         }
 
-        return response()->json($directors);
+        // Pass the director data to the edit view
+        return view('admin-main-view')->with($data);
     }
-
-    
-
 }

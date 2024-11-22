@@ -27,50 +27,77 @@
                         <form id="directorForm" action="{{ url('/storedirectors/' . (isset($entities) ? $entities->company_entity_id : '')) }}" method="post">
                         @csrf
                         <input type="hidden" name="company_entity_id" value="{{ isset($entities) ? $entities->company_entity_id : '' }}">
+                        <input type="hidden" name="director_id" value="{{ isset($director) ? $director->director_id : '' }}">
 
-                        <div id="row-container" class="row">
-                            <!-- Initial Row -->
-                            <div class="form-group col-md-4">
-                                <label for="compliance_lead">Director responsible for Compliance<span class="requiredClass">*</span>:</label>
-                                <input type="text" class="form-control @error('compliance_lead') is-invalid @enderror" id="compliance_lead" name="compliance_lead" placeholder="Enter Director responsible for Compliance"
-                                    value="{{ old('compliance_lead', isset($director) ? $director->compliance_lead : '') }}">
-                            </div>
+                        <div class="row mb-3">
+    <!-- Director responsible for Compliance (in one row) -->
+    <div class="col-md-4">
+        <label for="compliance_lead">Director responsible for Compliance<span class="requiredClass">*</span>:</label>
+        <input type="text" class="form-control @error('compliance_lead') is-invalid @enderror" id="compliance_lead" name="compliance_lead" placeholder="Enter Director responsible for Compliance"
+            value="{{ old('compliance_lead', isset($director) ? $director->compliance_lead : '') }}">
+    </div>
+</div>
 
-                            @php $oldDirectors = old('director_names', isset($director) ? $director->director_names : []); @endphp
-                            @if (!empty($oldDirectors))
-                                @foreach ($oldDirectors as $index => $value)
-                                <div class="col-md-4 mb-3">
-                                    <label for="director_names{{ $index }}" class="form-label">Director Name {{ $index }}</label>
-                                    <div class="input-group">
-                                        <input type="text" id="director_names{{ $index }}" name="director_names[{{ $index }}]" class="form-control m-input" placeholder="Enter Director Name {{ $index }}"
-                                        value="{{ $value }}">
-                                        <div class="input-group-append">
-                                            <button class="btn btn-danger" id="DeleteRow" type="button">
-                                                <i class="bi bi-trash"></i> Delete
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                                @endforeach
-                            @else
-                                <!-- Render initial row -->
-                                <div class="col-md-4 mb-3">
-                                    <label for="director_names1" class="form-label">Director Name 1</label>
-                                    <div class="input-group">
-                                        <input type="text" id="director_names1" name="director_names[1]" class="form-control m-input" placeholder="Enter Director Name 1"
-                                        value="{{ old('director_names.1') }}">
-                                        <div class="input-group-append">
-                                            <button class="btn btn-danger" id="DeleteRow" type="button">
-                                                <i class="bi bi-trash"></i> Remove
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                            @endif
-                        </div>
-                            <button id="rowAdder" type="button" class="btn btn-dark mt-3">
-                                <span class="bi bi-plus-square-dotted"></span> ADD
-                            </button>
+<div id="row-container">
+    @php
+        $oldDirectors = old('director_names', isset($director) ? $director->director_names : []);
+        $oldJoiningDates = old('joining_dates', isset($director) ? $director->joining_dates : []);
+    @endphp
+
+    @if (!empty($oldDirectors))
+        @foreach ($oldDirectors as $index => $value)
+        <div class="row mb-3" id="row{{ $index }}">
+            <!-- Director Name -->
+            <div class="col-md-4">
+                <label for="director_names{{ $index }}" class="form-label">Director Name {{ $index }}</label>
+                <input type="text" id="director_names{{ $index }}" name="director_names[{{ $index }}]" class="form-control" placeholder="Enter Director Name {{ $index }}" value="{{ $value }}">
+            </div>
+
+            <!-- Date of Joining -->
+            <div class="col-md-4">
+                <label for="dir_date_of_joining{{ $index }}" class="form-label">Date of Joining</label>
+                <input type="date" id="dir_date_of_joining{{ $index }}" name="dir_date_of_joining[{{ $index }}]" class="form-control" value="{{ $oldJoiningDates[$index] ?? '' }}">
+            </div>
+
+            <!-- Remove Button -->
+            <div class="col-md-2 d-flex align-items-end">
+                <button class="btn btn-danger w-100" id="DeleteRow" type="button" data-row-id="row{{ $index }}">
+                    <i class="bi bi-trash"></i> Remove
+                </button>
+            </div>
+        </div>
+        @endforeach
+    @else
+        <!-- Initial Row (for the first Director) -->
+        <div class="row mb-3" id="row1">
+            <!-- Director Name -->
+            <div class="col-md-4">
+                <label for="director_names1" class="form-label">Director Name 1</label>
+                <input type="text" id="director_names1" name="director_names[1]" class="form-control" placeholder="Enter Director Name 1" value="{{ old('director_names.1') }}">
+            </div>
+
+            <!-- Date of Joining -->
+            <div class="col-md-4">
+                <label for="dir_date_of_joining1" class="form-label">Date of Joining</label>
+                <input type="date" id="dir_date_of_joining1" name="dir_date_of_joining[1]" class="form-control" value="{{ old('dir_date_of_joining.1') }}">
+            </div>
+
+            <!-- Remove Button -->
+            <div class="col-md-2 d-flex align-items-end">
+                <button class="btn btn-danger w-100" id="DeleteRow" type="button" data-row-id="row1">
+                    <i class="bi bi-trash"></i> Remove
+                </button>
+            </div>
+        </div>
+    @endif
+</div>
+
+<!-- Button to Add More Directors -->
+<button id="rowAdder" type="button" class="btn btn-dark mt-3">
+    <span class="bi bi-plus-square-dotted"></span> ADD
+</button>
+
+
                             <div class="form-group col-md-12 text-center ">
                                 <button class="btn btn-primary bg-secondary" type="submit">Submit</button>
                                     <a href="/company-entity"> <button type="button" class="btn btn-danger">Cancel</button></a>
@@ -125,8 +152,8 @@
         //     });
         // });
         $(document).ready(function () {
-    let counter = $("#row-container .col-md-4").length ; // Initialize counter from the existing rows
-    const maxDirectors = 6;
+    let counter = $(".row-container .row").length+2; // Initialize counter from existing rows
+    const maxDirectors = 6; // Maximum number of directors
 
     $("#rowAdder").click(function () {
         if (counter >= maxDirectors) {
@@ -135,15 +162,21 @@
         }
 
         let newRow = `
-            <div class="col-md-4 mb-3">
-                <label for="director_names${counter}" class="form-label">Director Name ${counter}</label>
-                <div class="input-group">
-                    <input type="text" id="director_names${counter}" name="director_names[${counter}]" class="form-control m-input" placeholder="Enter Director Name ${counter}" value="">
-                    <div class="input-group-append">
-                        <button class="btn btn-danger" id="DeleteRow" type="button">
-                            <i class="bi bi-trash"></i> Delete
-                        </button>
-                    </div>
+            <div class="row mb-3" id="row${counter}">
+                <div class="col-md-4">
+                    <label for="director_names${counter}" class="form-label">Director Name ${counter}</label>
+                    <input type="text" id="director_names${counter}" name="director_names[${counter}]" class="form-control" placeholder="Enter Director Name ${counter}">
+                </div>
+
+                <div class="col-md-4">
+                    <label for="dir_date_of_joining${counter}" class="form-label">Date of Joining</label>
+                    <input type="date" id="dir_date_of_joining${counter}" name="dir_date_of_joining[${counter}]" class="form-control">
+                </div>
+
+                <div class="col-md-2 d-flex align-items-end">
+                    <button class="btn btn-danger w-100" id="DeleteRow" type="button" data-row-id="row${counter}">
+                        <i class="bi bi-trash"></i> Remove
+                    </button>
                 </div>
             </div>
         `;
@@ -153,9 +186,11 @@
     });
 
     $("body").on("click", "#DeleteRow", function () {
-        $(this).closest('.col-md-4').remove();
+        let rowId = $(this).data("row-id");
+        $("#" + rowId).remove();
         counter--;
     });
 });
+
     </script>
 </div>

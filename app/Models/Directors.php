@@ -20,6 +20,8 @@ class Directors extends Model
         'director_names',
         'compliance_lead',
         'is_active',
+        'dir_date_of_joining',
+        'dir_last_working_date',
     ];
 
     // Define the relationship with the CompanyEntity model
