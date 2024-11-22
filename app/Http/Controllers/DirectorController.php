@@ -73,15 +73,11 @@ class DirectorController extends Controller
 {
     // Validate the incoming request data
     $validated = $request->validate([
-        'director_names' => 'required|array|min:1', // Ensure 'director_names' is a non-empty array
         'director_names.*' => 'required|string',   // Each director name must be a string
         'compliance_lead' => 'required|string|max:255', // Validate compliance lead
         'company_entity_id' => 'required|integer', // Validate company entity ID
-        'dir_date_of_joining' => 'nullable|array', // Validate date of joining as an array
-        'dir_date_of_joining.*' => 'nullable|date', // Each date must be a valid date format
-        'dir_last_working_date' => 'nullable|array', // Validate last working date as an array
+        'dir_date_of_joining.*' => 'required|date', // Each date must be a valid date format
         'dir_last_working_date.*' => 'nullable|date', // Each date must be a valid date format
-        'director_id' => 'nullable|array', // Validate director IDs as an array
         'director_id.*' => 'nullable|integer', // Each ID must be an integer
     ]);
 
