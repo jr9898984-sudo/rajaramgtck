@@ -1,17 +1,17 @@
 <div class="content-page">
     <div class="container-fluid">
-    @if ($errors->any())
-    <div class="alert alert-danger">
-        <ul>
-            @foreach ($errors->all() as $error)
-                <li>{{ $error }}</li>
-            @endforeach
-        </ul>
-    </div>
-@endif
+        @if ($errors->any())
+        <div class="alert alert-danger">
+            <ul>
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+        @endif
 
-<!-- This is where dynamic errors will be displayed -->
-<div id="errorContainer"></div>
+        <!-- Dynamic error container -->
+        <div id="errorContainer"></div>
 
         <div class="row">
             <div class="col-sm-12">
@@ -188,255 +188,13 @@
                                                 </option>
                                             </select>
                                         </div>
-
-
-
-                                            <!-- GST Number Field -->
-                                            <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}" id="gst_number_field" style="display: {{ isset($companyData) && $companyData->gst_registered == 'Yes' ? 'block' : (old('gst_registered') == 'Yes' ? 'block' : 'none') }}">
-                                                <label for="gst_number">GST Number<span class="requiredClass">*</span>:</label>
-                                                <input type="text"  class="form-control @error('gst_number') is-invalid @enderror" id="gst_number" name="gst_number" placeholder="GST Number"
-                                                    value="{{ isset($companyData) ? $companyData->gst_number : old('gst_number') }}">
-                                                    <input type="hidden" id="original_gst_number" value="{{ isset($companyData) ? $companyData->gst_number : '' }}">
-                                                    <div class="invalid-feedback">Please provide a valid GST Number.</div>
-                                            </div>
-
-                                          <!-- GST Document Upload -->
-                                            <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}" id="gst_document_field" style="display: {{ isset($companyData) && $companyData->gst_registered == 'Yes' ? 'block' : (old('gst_registered') == 'Yes' ? 'block' : 'none') }};">
-                                                <label for="gst_document">Upload GST Document:</label>
-
-
-
-                                                <!-- File input for new document -->
-                                                <input type="file"  class="form-control-file @error('gst_document') is-invalid @enderror" id="gst_document" name="gst_document">
-                                                <div class="invalid-feedback">Please upload the document.</div>
-                                                @error('gst_document')
-                                                    <div class="invalid-feedback">{{ $message }}</div>
-                                                @enderror
-                                            </div>
-
-
-
-                                            @if(isset($companyData) && !empty($companyData['gst_number']))
-
-                                            <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}" id = "update_gst_document_field" style="display: {{ isset($companyData) && $companyData->gst_registered == 'Yes' ? 'block' : (old('gst_registered') == 'Yes' ? 'block' : 'none') }};">
-
-                                            <a href="{{ route('downloadEntityGst', ['gst_number' => $companyData['gst_number']]) }}" target="_blank">
-                                                    <img class="form-control-image" src="{{ $gst_img_path ?? asset('assets/images/layouts/page-7/nofiles.png') }}" class="img-fluid" alt="GST Image"  style="width: 80px; height: auto;"/>
-                                                    <h6 class="mt-2">
-                                                        {{ 'gst_number_' . $companyData['gst_number'] }}
-                                                    </h6>
-                                                </a>
-                                            </div>
-                                            @endif
-                                            @if(isset($edit) && isset($companyData) && $companyData->esic_number)
-
-                                            </div>
-                                            <div class  = "row">
-                                            @endif
-
-                                          <!-- ESIC Registration -->
-                                                <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}">
-                                                    <label for="esic_registered">ESIC Registered<span class="requiredClass">*</span>:</label>
-                                                    <select class="form-control" id="esic_registered" name="esic_registered" onchange="toggleEsicDocumentField()">
-                                                        <option value="">Select an option</option>
-                                                        <option value="Yes" {{ (isset($companyData) && $companyData->esic_number) || old('esic_registered') === 'Yes' ? 'selected' : '' }}>Yes</option>
-                                                        <option value="No" {{ old('esic_registered', isset($companyData) && !$companyData->esic_number ? 'No' : null) === 'No' ? 'selected' : '' }}>No</option>
-                                                    </select>
-                                                </div>
-
-
-
-                                            <!-- ESIC Number Field -->
-                                            <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}" id="esic_number_field" style="display: {{ isset($companyData) && $companyData->esic_registered == 'Yes' ? 'block' : (old('esic_registered') == 'Yes' ? 'block' : 'none') }};">
-                                                <label for="esic_number">ESIC Number<span class="requiredClass">*</span>:</label>
-                                                <input type="text" class="form-control @error('esic_number') is-invalid @enderror" id="esic_number" name="esic_number" placeholder="GG999999999999999"
-                                                    value="{{ isset($companyData) ? $companyData->esic_number : old('esic_number') }}">
-                                                    <div class="invalid-feedback">Please provide a valid ESIC Number.</div>
-                                                    <input type="hidden" id="original_esic_number" value="{{ isset($companyData) ? $companyData->esic_number : '' }}">
-                                            </div>
-
-                                            <!-- ESIC Document Upload -->
-                                            <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}" id="esic_document_field" style="display: {{ isset($companyData) && $companyData->esic_registered == 'Yes' ? 'block' : (old('esic_registered') == 'Yes' ? 'block' : 'none') }};">
-                                                <label for="esic_document">Upload ESIC Document:</label>
-                                                <input type="file" class="form-control-file"  class="form-control @error('esic_document') is-invalid @enderror" id="esic_document" name="esic_document">
-                                                <div class="invalid-feedback">Please upload the document.</div>
-                                                @error('esic_document')
-                                                    <div class="invalid-feedback">{{ $message }}</div>
-                                                @enderror
-                                            </div>
-
-
-
-                                            @if(isset($companyData) && !empty($companyData['esic_number']))
-                                                <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}" id="update_esic_document_field"
-                                                    style="display: {{ $companyData->esic_registered == 'Yes' || old('esic_registered') == 'Yes' ? 'block' : 'none' }};">
-
-                                                    <a href="{{ route('downloadEntityEsic', ['esic_number' => $companyData->esic_number]) }}" target="_blank">
-                                                        <img src="{{ $esic_img_path ?? asset('assets/images/layouts/page-7/nofiles.png') }}"
-                                                            class="img-fluid"
-                                                            alt="ESIC Image"
-                                                            style="width: 80px; height: auto;"/>
-                                                        <h5 class="mt-2">
-                                                            {{ 'esic_number_' . $companyData->esic_number }}
-                                                        </h5>
-                                                    </a>
-                                                </div>
-                                            @endif
-
-
-
-
-                                            @if(isset($edit) && isset($companyData) && $companyData->pf_code_number)
-                                                    </div>
-                                                    <div class = "row">
-                                                @endif
-
-                                                <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}">
-                                                        <label for="pf_registered">PF Code Registered<span class="requiredClass">*</span>:</label>
-                                                        <select class="form-control" id="pf_registered" name="pf_registered" onchange="togglepfDocumentField()">
-                                                            <option value="">Select an option</option>
-                                                            <option value="Yes" {{ (isset($companyData) && $companyData->pf_code_number) || old('pf_code_number') ? 'selected' : '' }}>Yes</option>
-                                                            <option value="No" {{ old('pf_registered', isset($companyData) && !$companyData->pf_code_number ? 'No' : null) === 'No' ? 'selected' : '' }}>No</option>
-
-                                                        </select>
-                                                    </div>
-
-                                                    <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}" id="pf_code_number_field" style="display: {{ isset($companyData) && $companyData->pf_registered == 'Yes' ? 'block' : (old('pf_registered') == 'Yes' ? 'block' : 'none') }};">
-                                                        <label for="pf_code_number">PF Code Number<span class="requiredClass">*</span>:</label>
-                                                        <input type="text" class="form-control @error('pf_code_number') is-invalid @enderror" id="pf_code_number" name="pf_code_number" placeholder="AAABC1234567X1"
-                                                            value="{{ isset($companyData) ? $companyData->pf_code_number : old('pf_code_number') }}">
-                                                        <div id="pfCodeError" class="text-dark" style="display: none;">Invalid PF Code format. Correct format: AAABC1234567X1</div>
-                                                        <div class="invalid-feedback">Please provide valid PF Number.</div>
-                                                        <input type="hidden" id="original_pf_number" value="{{ isset($companyData) ? $companyData->pf_code_number : '' }}">
-                                                        <div class="invalid-feedback">Please provide a valid PF code Number.</div>
-                                                    </div>
-
-                                                    <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}" id="pf_file_field" style="display: {{ isset($companyData) && $companyData->pf_registered == 'Yes' ? 'block' : (old('pf_registered') == 'Yes' ? 'block' : 'none') }};">
-                                                        <label for="pf_file">Upload PF Document (PDF/DOC/Images, Max: 2MB)</label>
-                                                        <input type="file" class="form-control-file" id="pf_file" name="pf_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
-                                                        @if(isset($companyData) && $companyData->pf_file)
-                                                            <div class="mt-2">
-                                                                <strong>Current PF Document:</strong>
-                                                                <a href="{{ asset('storage/' . $companyData->pf_file) }}" target="_blank">{{ basename($companyData->pf_file) }}</a>
-                                                            </div>
-                                                        @endif
-                                                        <div class="invalid-feedback">Please upload the document.</div>
-                                                    </div>
-
-                                                    @if(isset($companyData) && !empty($companyData['pf_code_number']))
-                                                        <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}">
-                                                            <a href="{{ route('downloadEntityPf', ['pf_code_number' => $companyData['pf_code_number']]) }}" target="_blank">
-                                                            <img src="{{ $pf_img_path ?? asset('assets/images/layouts/page-7/nofiles.png') }}" class="img-fluid" alt="PF  Image" style="width: 80px; height: auto;"/>
-                                                            <h5 class="mt-2">{{ 'pf_code_number_' . $companyData['pf_code_number'] }}</h5>
-                                                            </a>
-                                                        </div>
-                                                    @endif
-
-                                                    <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}">
-                                                    <label for="pan_registered">PAN Registered<span class="requiredClass">*</span>:</label>
-                                                        <select class="form-control" id="pan_registered" name="pan_registered"  onchange="togglepanDocumentField()">
-
-                                                            <option value="" >Select an option</option>
-                                                            <option value="Yes" {{ (isset($companyData) && $companyData->pan) || old('pan') ? 'selected' : '' }}>Yes</option>
-
-                                                            <option value="No" {{ old('pan_registered', isset($companyData) && !$companyData->pan ? 'No' : null) === 'No' ? 'selected' : '' }}>No</option>
-
-                                                            </select>
-                                                        </div>
-
-                                                        <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}" id="pan_code_number_field" style="display: {{ isset($companyData) && $companyData->pan_registered == 'Yes' ? 'block' : (old('pan_registered') == 'Yes' ? 'block' : 'none') }};">
-                                                            <label for="pan">PAN Card Number<span class="requiredClass">*</span>:</label>
-                                                            <input type="text" class="form-control @error('pan') is-invalid @enderror" id="pan" name="pan" placeholder="PAN Code Number"
-                                                                value="{{ isset($companyData) ? $companyData->pan : old('pan') }}">
-                                                            <div id="panCodeError" class="text-dark" style="display: none;">Invalid PAN Code format. Correct format: AAAAA1234A</div>
-                                                            <div class="invalid-feedback">Please provide valid pan Number.</div>
-                                                            <input type="hidden" id="original_pan_number" value="{{ isset($companyData) ? $companyData->pan : '' }}">
-
-                                                        </div>
-
-
-                                                        <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}" id="pan_file_field" style="display: {{ isset($companyData) && $companyData->pan_registered == 'Yes' ? 'block' : (old('pan_registered') == 'Yes' ? 'block' : 'none') }};">
-                                                            <label for="pan_file">Upload PAN Document (PDF/DOC/Images, Max: 2MB)</label>
-                                                            <input type="file"  class="form-control-file" class="form-control-file" id="pan_file" name="pan_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
-                                                            <div class="invalid-feedback">Please upload the document.</div>
-                                                            @if(isset($companyData) && $companyData->pan_file)
-                                                                <div class="mt-2">
-                                                                    <strong>Current PAN Document:</strong>
-                                                                    <a href="{{ asset('storage/' . $companyData->pan_file) }}" target="_blank">{{ basename($companyData->pan_file) }}</a>
-                                                                </div>
-                                                            @endif
-                                                        </div>
-
-
-                                                        @if(isset($companyData) && !empty($companyData['pan']))
-                                                        <div class="form-group col-md-3">
-                                                        <a href="{{ route('downloadEntityPan', ['pan' => $companyData['pan']]) }}" target="_blank">
-                                                        <img src="{{ $pan_img_path ?? asset('assets/images/layouts/page-7/nofiles.png') }}" class="img-fluid" alt="PAN  Image" style="width: 80px; height: auto;"/>
-                                                         <h5 class="mt-2">
-                                                            {{ 'pan_' . $companyData['pan'] }}
-                                                        </h5>
-                                                    </a>
-                                                </div>
-                                                @endif
-                                                @if(isset($edit) && isset($companyData) && $companyData->incorporation_date)
-
-                                                    </div>
-                                                    <div class  = "row">
-                                                    @endif
-
-                                                <!-- Incorporation Registered Dropdown -->
-                                                
-
-
-                                                <!-- Incorporation Date Field -->
-                                                <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}" id="incorp_date_field" >
-                                                    <label for="incorporation_date">Incorporation Date<span class="requiredClass">*</span>:</label>
-                                                    <input type="date" class="form-control @error('incorporation_date') is-invalid @enderror" id="incorporation_date" name="incorporation_date"
-                                                        value="{{ isset($companyData) ? $companyData->incorporation_date : old('incorporation_date') }}">
-                                                        <input type="hidden" id="original_incorporation_number" value="{{ isset($companyData) ? $companyData->incorporation_date : '' }}">
-                                                    @error('incorporation_date')
-                                                        <div class="invalid-feedback">{{ $message }}</div>
-                                                    @enderror
-                                                </div>
-
-                                                <!-- Incorporation Document Upload -->
-                                                <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}" id="incorp_file_field">
-                                                    <label for="incorp_file">Upload Incorporation Document (PDF/DOC/Images, Max: 2MB)</label>
-                                                    <input type="file" class="form-control-file" id="incorp_file" name="incorp_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
-                                                    <div class="invalid-feedback">Please upload the document.</div>
-                                                    @if(isset($companyData) && $companyData->incorp_file)
-                                                        <div class="mt-2">
-                                                            <strong>Current Incorporation Document:</strong>
-                                                            <a href="{{ asset('storage/' . $companyData->incorp_file) }}" target="_blank">{{ basename($companyData->incorp_file) }}</a>
-
-                                                        </div>
-                                                    @endif
-                                                </div>
-
-                                                            @if(isset($companyData) && !empty($companyData['incorporation_date']))
-                                                            <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}">
-
-                                                            <a href="{{ route('downloadEntityIncorporationDocument', ['entity_name' => $companyData['entity_name']]) }}" target="_blank">
-                                                            <img src="{{ $incor_img_path ?? asset('assets/images/layouts/page-7/nofiles.png') }}" class="img-fluid" alt="Incorporation  Image" style="width: 80px; height: auto;"/>
-                                                                <h5 class="mt-2">
-                                                                    {{ 'incorporation_' . $companyData['entity_name'] }}
-                                                                </h5>
-                                                            </a>
-                                                        </div>
-                                                    </div>
-                                                @endif
-                                                </div>
-                                    <!-- Submit Button -->
-                                                 <br>
-                                                <div class="form-group col-md-12 text-center ">
-                                                    <button class="btn btn-primary bg-secondary" type="submit">Submit</button>
-                                                   <a href="/company-entity"> <button type="button" class="btn btn-danger">Cancel</button></a>
-                                                </div>
-                                            </div>
-                                        </form>
                                     </div>
                                 </div>
                             </div>
+
+                            <button id="rowAdder" type="button" class="btn btn-dark mt-3">
+                                <span class="bi bi-plus-square-dotted"></span> ADD
+                            </button>
                         </div>
                     </div>
                 </div>

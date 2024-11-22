@@ -20,6 +20,8 @@ use App\Http\Controllers\CompanyTypeController;
 use App\Http\Controllers\ServiceTypeController;
 use App\Http\Controllers\BusinessCategoryController;
 use App\Http\Controllers\DesignationController;
+
+
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserRoleController;
 use App\Http\Controllers\EntityDocController;
@@ -145,6 +147,12 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/download-incorporation/{entity_name}', [EntityDocController::class, 'downloadEntityIncorporationDocument'])->name('downloadEntityIncorporationDocument');
 
 
+    Route::get('/get-directors/{company_entity_id}', [DirectorController::class, 'getDirectors']);
+
+    Route::post('/storedirectors/{company_entity_id}', [DirectorController::class, 'storeD']);
+
+
+
 
     Route::get('/add-branch', [BranchController::class, 'create'])->name('add-branch');
     Route::get('/view-branch', [BranchController::class, 'view'])->name('view-branch');
@@ -169,10 +177,14 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/get-zones', [CommanController::class, 'getZones']);
     Route::get('/get-states', [CommanController::class, 'getStates']);
     Route::get('/states-and-cities', [CommanController::class, 'getStatesAndCities']);
-    Route::get('/get-cities/{state_id}', [CommanController::class, 'getCities']);
+    Route::get('/get-cities-details/{state_id}', [CommanController::class, 'getCitiesDetails']);
 
     Route::get('/directors/{company_entity_id}', [DirectorController::class, 'setDirectors']);
     Route::post('/storedirectors/{company_entity_id}', [DirectorController::class, 'storeDirectors']);
+
+
+
+    Route::get('/get-storedirectors-details/{company_entity_id}', [DirectorController::class, 'getstoredirectors']);
 
     // Route::post('/company/store',[CompanyController::class, 'store'])->name ('createCompany');
 
@@ -214,6 +226,8 @@ Route::get('/job-info', [EmployeeController::class, 'job'])->name('job-info');
 
 // Bank Information
 Route::get('/bank-info', [EmployeeController::class, 'bank'])->name('bank-info');
+
+
 
 
 Route::post('/store-personal-info/{emp_per_id?}', [EmployeeController::class, 'storePersonalInfo'])->name('storePersonalInfo');
@@ -269,4 +283,9 @@ Route::resource('bloodgroup', BloodGroupController::class);
 Route::resource('user', UserController::class);
 Route::resource('user-role', UserRoleController::class);
 Route::resource('designations', DesignationController::class);
+Route::resource('forms', empyformdetailsController::class);
+
+
+
+
 
