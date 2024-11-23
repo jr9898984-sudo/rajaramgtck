@@ -76,7 +76,7 @@
                                         </div>
                                     </div>
                                     @endforeach
-                                @else
+                                @else 
                                     <!-- Initial Row (for the first Director) -->
                                     <div class="row mb-3" id="row1">
                                         <!-- Director Name -->
