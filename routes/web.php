@@ -259,7 +259,8 @@ Route::get('/download-handicapped-file/{emp_per_id}', [PaymentController::class,
 
 
 
-
+ Route::get('/directors/{company_entity_id}', [DirectorController::class, 'setDirectors']);
+ Route::post('/storedirectors/{company_entity_id}', [DirectorController::class, 'storeDirectors']);
 
 // Route::get('/get-all-companies', [Entity_controller::class, 'getAllCompany']);
 
