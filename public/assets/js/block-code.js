@@ -45,13 +45,15 @@ $(document).ready(function () {
                         // Check if `directorData` contains the necessary fields
                         if (directorData.director_id && directorData.director_names) {
                             // Build each row in a variable (not yet adding to DOM)
-                            
+                            var lastWorkingDate = directorData.dir_last_working_date ? directorData.dir_last_working_date : ''; // Use an empty string if no date is found
+
                             rows += '<tr data-director-id="' + directorData.director_id + '">'; // Add data-director-id to the <tr>
                             rows += '<td>' + serialNumber + '</td>';
                             rows += '<td><input type="text" class="form-control director-name-input" value="' + directorData.director_names + '" data-director-id="' + directorData.director_id + '" disabled></td>';
                             rows += '<td><input type="date" class="form-control director-joining-date-input" value="' + directorData.dir_date_of_joining + '" data-director-id="' + directorData.director_id + '" disabled></td>';
+                            rows += '<td><input type="date" class="form-control director-last-working-date-input" value="' + lastWorkingDate + '" data-director-id="' + directorData.director_id + '" disabled></td>';
                             rows += '<td style="text-align: center;"><button class="btn btn-warning edit-director" data-joining-date="' + directorData.dir_date_of_joining + '" data-director-id="' + directorData.director_id + '" data-director-name="' + directorData.director_names + '">EDIT</button></td>';
-                            rows += '<td style="text-align: center;"><button class="btn btn-danger delete-director" data-director-id="' + directorData.director_id + '" data-url="/destroydirectors/' + directorData.director_id + '">DELETE</button></td>';
+                                 // rows += '<td style="text-align: center;"><button class="btn btn-danger delete-director" data-director-id="' + directorData.director_id + '" data-url="/destroydirectors/' + directorData.director_id + '">DELETE</button></td>';
                             rows += '</tr>';
     
                             // Increment the serial number for the next row
@@ -73,8 +75,6 @@ $(document).ready(function () {
             }
         });
     });
-    
-
     $(document).on('click', '.edit-director', function (event) {
         event.preventDefault();
     
@@ -82,7 +82,8 @@ $(document).ready(function () {
         
         // Enable the inputs for editing
         $row.find('.director-name-input').prop('disabled', false);
-        $row.find('.director-joining-date-input').prop('disabled', false); 
+        $row.find('.director-joining-date-input').prop('disabled', false);
+        $row.find('.director-last-working-date-input').prop('disabled', false); // Enable Last Working Date
         
         // Change button text and class to indicate update mode
         $(this).text('UPDATE').removeClass('btn-warning').addClass('btn-success update-director');
@@ -95,12 +96,14 @@ $(document).ready(function () {
         var directorId = $row.find('.director-name-input').data('director-id');
         var updatedName = $row.find('.director-name-input').val();
         var updatedJoiningDate = $row.find('.director-joining-date-input').val();
-        
+        var updatedLastWorkingDate = $row.find('.director-last-working-date-input').val(); // Get Last Working Date
+    
         var $button = $(this);
     
-        // Only trigger the AJAX request if there was a change in the director name or joining date
+        // Only trigger the AJAX request if there was a change in the director details
         if (updatedName !== $row.find('.director-name-input').data('original-name') ||
-            updatedJoiningDate !== $row.find('.director-joining-date-input').data('original-joining-date')) {
+            updatedJoiningDate !== $row.find('.director-joining-date-input').data('original-joining-date') ||
+            updatedLastWorkingDate !== $row.find('.director-last-working-date-input').data('original-last-working-date')) {
     
             $.ajax({
                 url: '/update-director/' + directorId, // Dynamic URL with directorId
@@ -109,18 +112,22 @@ $(document).ready(function () {
                     _token: $('meta[name="csrf-token"]').attr('content'), // CSRF token
                     _method: 'GET', // Simulate PUT request using _method
                     director_names: updatedName,
-                    dir_date_of_joining: updatedJoiningDate
+                    dir_date_of_joining: updatedJoiningDate,
+                    dir_last_working_date: updatedLastWorkingDate // Send Last Working Date
                 },
                 success: function (response) {
                     if (response.success) {
                         // Disable inputs and update button text
                         $row.find('.director-name-input').prop('disabled', true);
                         $row.find('.director-joining-date-input').prop('disabled', true);
+                        $row.find('.director-last-working-date-input').prop('disabled', true); // Disable Last Working Date
+    
                         $button.text('EDIT').removeClass('btn-success update-director').addClass('btn-warning edit-director');
     
                         // Optionally, save the updated data to data-original-attributes for future comparison
                         $row.find('.director-name-input').data('original-name', updatedName);
                         $row.find('.director-joining-date-input').data('original-joining-date', updatedJoiningDate);
+                        $row.find('.director-last-working-date-input').data('original-last-working-date', updatedLastWorkingDate); // Store Last Working Date
     
                         alert('Director details updated successfully!');
                     } else {
@@ -135,8 +142,7 @@ $(document).ready(function () {
             alert('No changes detected.');
         }
     });
-
-
+    
    // Handle DELETE action for directors
 $(document).on('click', '.delete-director', function(event) {
     event.preventDefault();  // Prevent default behavior (form submission or link click)

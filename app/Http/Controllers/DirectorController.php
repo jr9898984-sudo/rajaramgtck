@@ -138,7 +138,7 @@ class DirectorController extends Controller
                 $director->formatted_date = \Carbon\Carbon::parse($director->dir_date_of_joining)->format('d M Y');
                 return $director;
             });
-            
+
             // Check if directors exist
             if ($directors->isEmpty()) {
                 return response()->json([
@@ -200,21 +200,34 @@ class DirectorController extends Controller
         return response()->json(['message' => 'Director not found'], 404);
     }
     
-    public function updateDirector(Request $request, $director_id)
-    {
-        $validatedData = $request->validate([
-            'director_names' => 'required|string',
-            'dir_date_of_joining' => 'required|date',
-        ]);
-    
-        // Update director in the database
-        $director = Directors::find($director_id);
-        $director->director_names = $validatedData['director_names'];
-        $director->dir_date_of_joining = $validatedData['dir_date_of_joining'];
-        $director->save();
-    
-        return response()->json(['success' => true]);
+ public function updateDirector(Request $request, $director_id)
+{
+    // Validate the input data, with 'dir_last_working_date' being optional
+    $validatedData = $request->validate([
+        'director_names' => 'required|string',
+        'dir_date_of_joining' => 'required|date',
+        'dir_last_working_date' => 'nullable|date', // Optional field
+    ]);
+
+    // Find the director by their ID
+    $director = Directors::find($director_id);
+
+    // Update the required fields
+    $director->director_names = $validatedData['director_names'];
+    $director->dir_date_of_joining = $validatedData['dir_date_of_joining'];
+
+    // Update the Last Working Date if it's provided
+    if (isset($validatedData['dir_last_working_date'])) {
+        $director->dir_last_working_date = $validatedData['dir_last_working_date'];
     }
+
+    // Save the director
+    $director->save();
+
+    // Return a success response
+    return response()->json(['success' => true]);
+}
+
     
 
 }
