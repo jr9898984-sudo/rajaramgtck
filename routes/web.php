@@ -188,6 +188,7 @@ Route::middleware([LoginAuth::class])->group(function () {
 
     Route::get('/destroydirectors/{director_id}', [DirectorController::class, 'destroyDirectors']);
 
+    Route::put('/update-director/{id}', [DirectorController::class, 'update']);
 
     // Route::post('/company/store',[CompanyController::class, 'store'])->name ('createCompany');
 

@@ -52,8 +52,8 @@
                                     <div class="row mb-3" id="row{{ $index }}">
                                         <!-- Director Name -->
                                         <div class="col-md-4">
-                                            <label for="director_names{{ $index }}" class="form-label">Director Name {{ $index }}</label>
-                                            <input type="text" class="form-control @error('director_names.' . $index) is-invalid @enderror" id="director_names{{ $index }}" name="director_names[{{ $index }}]" class="form-control" placeholder="Enter Director Name {{ $index }}" value="{{ $value }}">
+                                            <label for="director_names{{ $index }}" class="form-label">Director Name<span class="requiredClass">*</span></label>
+                                            <input type="text" class="form-control @error('director_names.' . $index) is-invalid @enderror" id="director_names{{ $index }}" name="director_names[{{ $index }}]" class="form-control" placeholder="Enter Director Name" value="{{ $value }}">
                                             @error('director_names.' . $index)
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror
@@ -61,7 +61,7 @@
 
                                         <!-- Date of Joining -->
                                         <div class="col-md-4">
-                                            <label for="dir_date_of_joining{{ $index }}" class="form-label">Date of Joining</label>
+                                            <label for="dir_date_of_joining{{ $index }}" class="form-label">Date of Joining<span class="requiredClass">*</span></label>
                                             <input type="date" class="form-control @error('dir_date_of_joining.' . $index) is-invalid @enderror" id="dir_date_of_joining{{ $index }}" name="dir_date_of_joining[{{ $index }}]" class="form-control" value="{{ $oldJoiningDates[$index] ?? '' }}">
                                             @error('dir_date_of_joining.' . $index)
                                                 <div class="invalid-feedback">{{ $message }}</div>
@@ -81,8 +81,8 @@
                                     <div class="row mb-3" id="row1">
                                         <!-- Director Name -->
                                         <div class="col-md-4">
-                                            <label for="director_names1" class="form-label">Director Name 1</label>
-                                            <input type="text" id="director_names1" name="director_names[1]" class="form-control" placeholder="Enter Director Name 1" value="{{ old('director_names.1') }}">
+                                            <label for="director_names1" class="form-label">Director Name<span class="requiredClass">*</span></label>
+                                            <input type="text" id="director_names1" name="director_names[1]" class="form-control" placeholder="Enter Director Name" value="{{ old('director_names.1') }}">
                                             @error('director_names.*')
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror
@@ -90,7 +90,7 @@
 
                                         <!-- Date of Joining -->
                                         <div class="col-md-4">
-                                            <label for="dir_date_of_joining1" class="form-label">Date of Joining</label>
+                                            <label for="dir_date_of_joining1" class="form-label">Date of Joining<span class="requiredClass">*</span></label>
                                             <input type="date" id="dir_date_of_joining1" name="dir_date_of_joining[1]" class="form-control" value="{{ old('dir_date_of_joining.1') }}">
                                             @error('dir_date_of_joining.*')
                                                 <div class="invalid-feedback">{{ $message }}</div>
@@ -179,13 +179,13 @@
         let newRow = `
             <div class="row mb-3" id="row${counter}">
                 <div class="col-md-4">
-                    <label for="director_names${counter}" class="form-label">Director Name ${counter}</label>
-                    <input type="text" id="director_names${counter}" name="director_names[${counter}]" class="form-control" placeholder="Enter Director Name ${counter}">
+                    <label for="director_names${counter}" class="form-label">Director Name<span class="requiredClass">*</span></label>
+                    <input type="text" id="director_names${counter}" name="director_names[${counter}]" class="form-control" placeholder="Enter Director Name">
                     <div class="invalid-feedback"></div>
                 </div>
 
                 <div class="col-md-4">
-                    <label for="dir_date_of_joining${counter}" class="form-label">Date of Joining</label>
+                    <label for="dir_date_of_joining${counter}" class="form-label">Date of Joining<span class="requiredClass">*</span></label>
                     <input type="date" id="dir_date_of_joining${counter}" name="dir_date_of_joining[${counter}]" class="form-control">
                    <div class="invalid-feedback"></div>
                 </div>

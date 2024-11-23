@@ -5,38 +5,46 @@ $(document).ready(function () {
         let companyEntityId = $(this).data('company_entity_id');
         let entityName = $(this).data('entity_name');
     
+        // Open the modal immediately
+        $('#editDirectorModal .modal-title').text('Directors for ' + entityName);
+        var myModal = new bootstrap.Modal(document.getElementById('editDirectorModal'));
+        myModal.show();
+    
+        // Empty the table before filling it (but avoid this if the data is already cached)
+        let tableBody = $('#directorForm tbody');
+        tableBody.empty();
+    
+        // Show placeholder loading message or empty state
+        tableBody.append('<tr><td colspan="5" class="text-center">Loading directors...</td></tr>');
+    
+        // Fetch directors asynchronously
         $.ajax({
             url: "/get-storedirectors-details/" + companyEntityId, // Correct URL endpoint
             type: "GET",
             success: function (data) {
                 console.log(data); // Debugging the response data
     
+                // Remove the loading placeholder
+                tableBody.empty();
+    
                 // Check if directors data is available
                 if (data && Array.isArray(data) && data.length > 0) {
-                    // Clear the existing rows before adding the new ones
-                    $('#directorForm tbody').empty();
-    
                     // Initialize a global counter for S.No
                     let serialNumber = 1;
+                    let rows = ''; // Store rows in a variable to append all at once
     
                     // Loop through the directors and add a row for each
                     data.forEach(function (directorData) {
                         // Check if `directorData` contains the necessary fields
-                        console.log(directorData);
                         if (directorData.director_id && directorData.director_names) {
-                            // Create a new row
-                            let row = $('<tr>');
-    
-                            // Add table data for each column
-                            row.append('<td>' + serialNumber + '</td>'); // Incremental S.No
-                            row.append('<td>' + directorData.director_names + '</td>'); // Director Name
-    
-                            // Add action buttons (for ADD, EDIT, DELETE)
-                            row.append('<td style="text-align: center;"><button class="btn btn-warning edit-director"  data-joining-date="' + directorData.dir_date_of_joining + '" + data-director-id="' + directorData.director_id + '" data-director-name="' + directorData.director_names + '">EDIT</button></td>');
-                            row.append('<td style="text-align: center;"><button class="btn btn-danger delete-director" data-director-id="' + directorData.director_id + '" data-url="/destroydirectors/' + directorData.director_id + '">DELETE</button></td>');
-    
-                            // Append the row to the table body
-                            $('#directorForm tbody').append(row);
+                            // Build each row in a variable (not yet adding to DOM)
+                            rows += '<tr>';
+                            rows += '<td>' + serialNumber + '</td>';
+                            rows += '<td><input type="text" class="form-control director-name-input" value="' + directorData.director_names + '" data-director-id="' + directorData.director_id + '" disabled></td>';
+                            rows += '<td><input type="date" class="form-control director-joining-date-input" value="' + directorData.dir_date_of_joining + '" data-director-id="' + directorData.director_id + '" disabled></td>';
+                            rows += '<td style="text-align: center;"><button class="btn btn-warning edit-director" data-joining-date="' + directorData.dir_date_of_joining + '" data-director-id="' + directorData.director_id + '" data-director-name="' + directorData.director_names + '">EDIT</button></td>';
+                            rows += '<td style="text-align: center;"><button class="btn btn-danger delete-director" data-director-id="' + directorData.director_id + '" data-url="/destroydirectors/' + directorData.director_id + '">DELETE</button></td>';
+                            rows += '</tr>';
     
                             // Increment the serial number for the next row
                             serialNumber++;
@@ -45,12 +53,11 @@ $(document).ready(function () {
                         }
                     });
     
-                    // Open the modal dynamically
-                    $('#editDirectorModal .modal-title').text(' Directors for ' + entityName);
-                    var myModal = new bootstrap.Modal(document.getElementById('editDirectorModal'));
-                    myModal.show();
+                    // Append all rows at once after the loop
+                    tableBody.append(rows);
+    
                 } else {
-                    alert('No directors found for this entity.');
+                    tableBody.append('<tr><td colspan="5" class="text-center">No directors found.</td></tr>');
                 }
             },
             error: function () {
@@ -58,6 +65,61 @@ $(document).ready(function () {
             }
         });
     });
+    
+    $(document).on('click', '.edit-director', function (event) {
+        event.preventDefault();
+    
+        $(this).closest('tr').find('.director-name-input').prop('disabled', false);
+        $(this).closest('tr').find('.director-joining-date-input').prop('disabled', false); 
+        $(this).text('UPDATE').removeClass('btn-warning').addClass('btn-success update-director');
+
+
+    });
+    
+   
+    $(document).on('click', '.update-director', function (event) {
+        event.preventDefault();
+    
+        var $row = $(this).closest('tr');
+        var directorId = $row.find('.director-name-input').data('director-id');
+        var updatedName = $row.find('.director-name-input').val();
+        var updatedJoiningDate = $row.find('.director-joining-date-input').val();
+    
+        // Store the reference to the button
+        var $button = $(this);
+
+        console.log(directorId);
+    
+        // Make the AJAX request to update the director data
+        $.ajax({
+            url: '/update-director/' + directorId, // Your update URL endpoint
+            type: 'PUT', // Use PUT for update request
+            data: {
+                _token: $('meta[name="csrf-token"]').attr('content'), // CSRF token for security
+                director_names: updatedName,
+                dir_date_of_joining: updatedJoiningDate
+            },
+            success: function (response) {
+                if (response.success) {
+                    // Update the button text and disable the inputs after success
+                    $row.find('.director-name-input').prop('disabled', true);
+                    $row.find('.director-joining-date-input').prop('disabled', true);
+                    $button.text('EDIT').removeClass('btn-success').addClass('btn-warning');
+    
+                    alert('Director details updated successfully!');
+                } else {
+                    alert('Failed to update director details.');
+                }
+            },
+            error: function () {
+                alert('Error updating director details. Please try again later.');
+            }
+        });
+    });
+    
+
+
+    
     
     // Handle DELETE action for directors
     $(document).on('click', '.delete-director', function() {
@@ -83,103 +145,6 @@ $(document).ready(function () {
         }
     });
     
-    
- 
-$(document).on('click', '.edit-director', function(event) {
-    event.preventDefault(); // Prevent the page from refreshing
-
-    let directorId = $(this).data('director-id');
-    let directorName = $(this).data('director-name');
-    let joiningDate = $(this).data('joining-date');
-
-    // Populate the form fields
-    $('#editDirectorForm #directorId').val(directorId);
-    $('#editDirectorForm #directorName').val(directorName);
-    $('#editDirectorForm #joiningDate').val(joiningDate);
-
-
-    // Trigger SweetAlert for editing
-    Swal.fire({
-    title: 'Edit Director Details - ' + directorId,  // Append directorKey to the title
-    html: `
-        <div style="text-align: left;">
-            <label for="director_name">Director Name:</label>
-            <input type="text" id="director_name" class="swal2-input" value="${directorName}" placeholder="Enter Director Name">
-            
-            <label for="joining_date">Director Joining Date:</label>
-            <input type="date" id="joining_date" class="swal2-input" value="${joiningDate}">
-        </div>
-    `,
-    showCancelButton: true,
-    confirmButtonText: 'Save',
-    cancelButtonText: 'Cancel',
-    preConfirm: () => {
-        const directorName = document.getElementById('director_name').value;
-        const joiningDate = document.getElementById('joining_date').value;
-
-        // Validate input fields
-        if (![directorName, joiningDate].every(Boolean)) {
-            Swal.showValidationMessage('Both fields are required.');
-
-            // Custom CSS to adjust the validation message size
-            const validationMessage = document.querySelector('.swal2-validation-message');
-            validationMessage.style.fontSize = '14px';  // Adjust font size
-            validationMessage.style.padding = '10px';  // Adjust padding
-            validationMessage.style.maxWidth = '400px';  // Adjust max width
-            validationMessage.style.textAlign = 'right';  // Center-align the text
-            validationMessage.style.marginLeft = '40px';  // Adjust margin-left as needed
-
-            return false;
-        }
-
-        return { directorName, joiningDate, directorKey };
-    }
-}).then((result) => {
-        if (result.isConfirmed) {
-            const { directorName, joiningDate, directorKey } = result.value;
-
-            // Show the "form filling" (loading) alert
-            Swal.fire({
-                title: 'Please wait...',
-                text: 'Saving your details, please wait.',
-                showConfirmButton: false,
-                allowOutsideClick: false,
-                didOpen: () => {
-                    Swal.showLoading(); // Show loading spinner
-                }
-            });
-
-            // AJAX request to update the director details
-            $.ajax({
-                url: '/update-director/' + directorId, // Ensure this URL is correct
-                method: 'POST',
-                data: {
-                    director_name: directorName,
-                    joining_date: joiningDate,
-                    _token: $('meta[name="csrf-token"]').attr('content'), // Add CSRF token
-                    director_key: directorKey // Sending the director key if necessary for backend logic
-                },
-                success: function(response) {
-                    // After successful update, close the loading alert and show success message
-                    Swal.close(); // Close the loading alert
-                    Swal.fire('Success', 'Director details updated successfully', 'success').then(() => {
-                        // Update director details in the table without reloading
-                        var row = $('tr').find('.edit-director[data-director-id="'+directorId+'"]').closest('tr');
-                        row.find('td').eq(1).text(directorName);  // Update Director Name in the table
-                        row.find('td').eq(2).text(joiningDate); // Update Joining Date in the table
-                    });
-                },
-                error: function(error) {
-                    Swal.close(); // Close the loading alert
-                    Swal.fire('Error', 'Failed to update director details', 'error');
-                }
-            });
-        }
-    });
-});
-
-
-
 
 
 

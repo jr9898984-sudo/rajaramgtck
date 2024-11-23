@@ -24,6 +24,8 @@
                             <tr class = "bg-secondary">
                                 <th>S.No</th>
                                 <th>Director Name</th>
+                                <th>Director Joining Date</th>
+
                                 <th colspan="2" style="text-align: center;">Action</th>
                                 </tr>
                         </thead>
@@ -42,4 +44,4 @@
             </div>
         </div>
     </div>
-</div>
+</div>   
