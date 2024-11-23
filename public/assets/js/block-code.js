@@ -46,12 +46,13 @@ $(document).ready(function () {
                         if (directorData.director_id && directorData.director_names) {
                             // Build each row in a variable (not yet adding to DOM)
                             var lastWorkingDate = directorData.dir_last_working_date ? directorData.dir_last_working_date : ''; // Use an empty string if no date is found
+                            
 
                             rows += '<tr data-director-id="' + directorData.director_id + '">'; // Add data-director-id to the <tr>
                             rows += '<td>' + serialNumber + '</td>';
                             rows += '<td><input type="text" class="form-control director-name-input" value="' + directorData.director_names + '" data-director-id="' + directorData.director_id + '" disabled></td>';
                             rows += '<td><input type="date" class="form-control director-joining-date-input" value="' + directorData.dir_date_of_joining + '" data-director-id="' + directorData.director_id + '" disabled></td>';
-                            rows += '<td><input type="date" class="form-control director-last-working-date-input" value="' + lastWorkingDate + '" data-director-id="' + directorData.director_id + '" disabled></td>';
+                            rows += '<td><input type="' + (lastWorkingDate ? "date" : "text") + '" class="form-control director-last-working-date-input" value="' + (lastWorkingDate ? lastWorkingDate : "Present") + '" data-director-id="' + directorData.director_id + '" disabled></td>';
                             rows += '<td style="text-align: center;"><button class="btn btn-warning edit-director" data-joining-date="' + directorData.dir_date_of_joining + '" data-director-id="' + directorData.director_id + '" data-director-name="' + directorData.director_names + '">EDIT</button></td>';
                                  // rows += '<td style="text-align: center;"><button class="btn btn-danger delete-director" data-director-id="' + directorData.director_id + '" data-url="/destroydirectors/' + directorData.director_id + '">DELETE</button></td>';
                             rows += '</tr>';
@@ -83,12 +84,15 @@ $(document).ready(function () {
         // Enable the inputs for editing
         $row.find('.director-name-input').prop('disabled', false);
         $row.find('.director-joining-date-input').prop('disabled', false);
-        $row.find('.director-last-working-date-input').prop('disabled', false); // Enable Last Working Date
-        
+        $row.find('.director-last-working-date-input').prop('disabled', false).attr('type', 'date');
+
         // Change button text and class to indicate update mode
         $(this).text('UPDATE').removeClass('btn-warning').addClass('btn-success update-director');
     });
-    
+
+
+
+
     $(document).on('click', '.update-director', function (event) {
         event.preventDefault();
     
@@ -100,14 +104,17 @@ $(document).ready(function () {
     
         var $button = $(this);
     
+        // Normalize Last Working Date to treat empty or null as a default empty string
+        var originalLastWorkingDate = $row.find('.director-last-working-date-input').data('original-last-working-date') || '';
+    
         // Only trigger the AJAX request if there was a change in the director details
         if (updatedName !== $row.find('.director-name-input').data('original-name') ||
             updatedJoiningDate !== $row.find('.director-joining-date-input').data('original-joining-date') ||
-            updatedLastWorkingDate !== $row.find('.director-last-working-date-input').data('original-last-working-date')) {
+            updatedLastWorkingDate !== originalLastWorkingDate) {
     
             $.ajax({
                 url: '/update-director/' + directorId, // Dynamic URL with directorId
-                type: 'GET', // Use POST for updating with _method field to simulate PUT
+                type: 'GET', // Use POST for updating
                 data: {
                     _token: $('meta[name="csrf-token"]').attr('content'), // CSRF token
                     _method: 'GET', // Simulate PUT request using _method
@@ -127,8 +134,12 @@ $(document).ready(function () {
                         // Optionally, save the updated data to data-original-attributes for future comparison
                         $row.find('.director-name-input').data('original-name', updatedName);
                         $row.find('.director-joining-date-input').data('original-joining-date', updatedJoiningDate);
-                        $row.find('.director-last-working-date-input').data('original-last-working-date', updatedLastWorkingDate); // Store Last Working Date
-    
+                      
+                        $row.find('.director-last-working-date-input')
+                        .data('original-last-working-date', updatedLastWorkingDate)
+                        .attr('type', updatedLastWorkingDate ? 'date' : 'text') // Set input type
+                        .val(updatedLastWorkingDate || 'Present'); // Set value to 'Present' if empty
+
                         alert('Director details updated successfully!');
                     } else {
                         alert('Failed to update director details.');
@@ -139,7 +150,27 @@ $(document).ready(function () {
                 }
             });
         } else {
-            alert('No changes detected.');
+            // If no changes are detected, just append the current values and disable the fields again
+            $row.find('.director-name-input').prop('disabled', true).val(updatedName);
+            $row.find('.director-joining-date-input').prop('disabled', true).val(updatedJoiningDate);
+            
+            // If the Last Working Date has no value, ensure it’s treated as empty
+            $row.find('.director-last-working-date-input')
+            .data('original-last-working-date', updatedLastWorkingDate)
+            .attr('type', updatedLastWorkingDate ? 'date' : 'text') // Set input type
+            .prop('disabled', true)
+            .val(updatedLastWorkingDate || 'Present'); // Set value to 'Present' if empty
+
+    
+            // Change the button back to 'EDIT'
+            $button.text('EDIT').removeClass('btn-success update-director').addClass('btn-warning edit-director');
+    
+            // Optionally, save the updated data to data-original-attributes for future comparison
+            $row.find('.director-name-input').data('original-name', updatedName);
+            $row.find('.director-joining-date-input').data('original-joining-date', updatedJoiningDate);
+            $row.find('.director-last-working-date-input').data('original-last-working-date', updatedLastWorkingDate); // Store Last Working Date
+    
+            alert('No changes detected, values retained.');
         }
     });
     
