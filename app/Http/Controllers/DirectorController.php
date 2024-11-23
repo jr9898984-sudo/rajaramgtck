@@ -133,6 +133,12 @@ class DirectorController extends Controller
             // Fetch directors for the given company_entity_id
             $directors = Directors::where('company_entity_id', $company_entity_id)->get(['id', 'name']);
 
+            $directors = $directors->map(function ($director) {
+                // Format the date using Carbon
+                $director->formatted_date = \Carbon\Carbon::parse($director->dir_date_of_joining)->format('d M Y');
+                return $director;
+            });
+
             // Check if directors exist
             if ($directors->isEmpty()) {
                 return response()->json([
@@ -160,7 +166,7 @@ class DirectorController extends Controller
 
     public function getstoredirectors($company_entity_id)
     {
-        $directors = Directors::where('company_entity_id', $company_entity_id)->get();
+        $directors = Directors::where('company_entity_id', $company_entity_id)->where('is_active',1)->get();
 
 
         // Return an error if no cities are found for the given state
@@ -171,58 +177,57 @@ class DirectorController extends Controller
         return response()->json($directors);
     }
 
-
     public function destroyDirectors($director_id)
     {
         // Find the director by ID
         $director = Directors::find($director_id);
-    
+        
         if ($director) {
             // Check if the director is active
             if ($director->is_active == 1) {
                 // Mark the director as inactive (set is_active to 0)
                 $director->update(['is_active' => 0]);
+    
+                // Return success response
                 return response()->json(['message' => 'Director marked as inactive successfully']);
             } else {
-                // If the director is not active, return an error message
+                // If the director is already inactive
                 return response()->json(['message' => 'Director is already inactive and cannot be deleted'], 400);
             }
         }
-    
+        
         // If the director is not found
         return response()->json(['message' => 'Director not found'], 404);
     }
     
-    
-    public function update(Request $request, $id)
-    {
-    
-        // Validate the incoming request data
-        $validated = $request->validate([
-            'director_names' => 'required|string|max:255',
-            'dir_date_of_joining' => 'required|date',
-        ]);
-    
-        // Use the correct syntax to find the director by their ID
-        $director = Directors::find($id);
-    
-        // Check if the director exists
-        if ($director) {
-            // Update the director's name and joining date
-            $director->director_names = $validated['director_names']; // Correct variable name
-            $director->dir_date_of_joining = $validated['dir_date_of_joining']; // Correct variable name
-            
-            // Save the updated director data
-            $director->save();
-    
-            // Return a success response
-            return response()->json(['success' => true]);
-        }
-    
-        // If director not found, return a failure response
-        return response()->json(['success' => false, 'message' => 'Director not found']);
+ public function updateDirector(Request $request, $director_id)
+{
+    // Validate the input data, with 'dir_last_working_date' being optional
+    $validatedData = $request->validate([
+        'director_names' => 'required|string',
+        'dir_date_of_joining' => 'required|date',
+        'dir_last_working_date' => 'nullable|date', // Optional field
+    ]);
+
+    // Find the director by their ID
+    $director = Directors::find($director_id);
+
+    // Update the required fields
+    $director->director_names = $validatedData['director_names'];
+    $director->dir_date_of_joining = $validatedData['dir_date_of_joining'];
+
+    // Update the Last Working Date if it's provided
+    if (isset($validatedData['dir_last_working_date'])) {
+        $director->dir_last_working_date = $validatedData['dir_last_working_date'];
     }
-    
+
+    // Save the director
+    $director->save();
+
+    // Return a success response
+    return response()->json(['success' => true]);
+}
+
     
 
 }

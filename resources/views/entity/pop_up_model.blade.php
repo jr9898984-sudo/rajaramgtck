@@ -24,7 +24,9 @@
                             <tr class = "bg-secondary">
                                 <th>S.No</th>
                                 <th>Director Name</th>
-                                <th>Director Joining Date</th>
+                                <th>Working Period</th>
+                                <th>Last Working Period</th>
+
 
                                 <th colspan="2" style="text-align: center;">Action</th>
                                 </tr>
@@ -38,8 +40,15 @@
                         </tbody>
                     </table>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-dark" data-dismiss="modal">Cancel</button>
+                        <!-- Button for 'Add Directors' with the same size -->
+                        <a class="btn btn-primary btn-sm" href="">
+                            <i class="ri-eye-line"></i> Add Directors
+                        </a>
+                        
+                        <!-- Button for 'Cancel' with the same size -->
+                        <button type="button" class="btn btn-dark btn-sm" data-dismiss="modal">Cancel</button>
                     </div>
+
                 </form>
             </div>
         </div>
