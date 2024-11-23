@@ -60,7 +60,7 @@
                                         </div>
 
                                         <!-- Date of Joining -->
-                                        <div class="col-md-4">
+                                        <div class="col-md-3">
                                             <label for="dir_date_of_joining{{ $index }}" class="form-label">Date of Joining<span class="requiredClass">*</span></label>
                                             <input type="date" class="form-control @error('dir_date_of_joining.' . $index) is-invalid @enderror" id="dir_date_of_joining{{ $index }}" name="dir_date_of_joining[{{ $index }}]" class="form-control" value="{{ $oldJoiningDates[$index] ?? '' }}">
                                             @error('dir_date_of_joining.' . $index)
@@ -89,7 +89,7 @@
                                         </div>
 
                                         <!-- Date of Joining -->
-                                        <div class="col-md-4">
+                                        <div class="col-md-3">
                                             <label for="dir_date_of_joining1" class="form-label">Date of Joining<span class="requiredClass">*</span></label>
                                             <input type="date" id="dir_date_of_joining1" name="dir_date_of_joining[1]" class="form-control" value="{{ old('dir_date_of_joining.1') }}">
                                             @error('dir_date_of_joining.*')
@@ -184,7 +184,7 @@
                     <div class="invalid-feedback"></div>
                 </div>
 
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <label for="dir_date_of_joining${counter}" class="form-label">Date of Joining<span class="requiredClass">*</span></label>
                     <input type="date" id="dir_date_of_joining${counter}" name="dir_date_of_joining[${counter}]" class="form-control">
                    <div class="invalid-feedback"></div>
