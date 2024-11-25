@@ -145,6 +145,8 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/download-esic/{esic_number}', [EntityDocController::class, 'downloadEntityEsicDocument'])->name('downloadEntityEsic');
     Route::get('/download-gst-document/{gst_number}', [EntityDocController::class, 'downloadEntityGstDocument'])->name('downloadEntityGst');
     Route::get('/download-incorporation/{entity_name}', [EntityDocController::class, 'downloadEntityIncorporationDocument'])->name('downloadEntityIncorporationDocument');
+    Route::get('/download-education/{degree_name}', [PaymentController::class, 'downloadEducationFile'])->name('downloadEducationFile');
+
 
 
 
@@ -233,7 +235,6 @@ Route::get('/bank-info', [EmployeeController::class, 'bank'])->name('bank-info')
 
 
 
-
 Route::post('/store-personal-info/{emp_per_id?}', [EmployeeController::class, 'storePersonalInfo'])->name('storePersonalInfo');
 // Contact Details
 Route::post('/store-contact-info/{con_id?}', [EmployeeController::class, 'storeContactInfo'])->name('storeContactInfo');
@@ -250,6 +251,10 @@ Route::post('/store-job-info/{job_id?}', [EmployeeController::class, 'storeJobIn
 
 // Bank Information
 Route::post('/store-bank-info/{bank_id?}', [EmployeeController::class, 'storeBankInfo'])->name('storeBankInfo');
+
+// Education Details
+Route::post('/store-education-info/{education_id?}', [EmployeeController::class, 'storeEducationInfo'])->name('storeEducationInfo');
+
 
 Route::get('/download-bank-file/{bank_account_number}', [PaymentController::class, 'downloadBankFile'])->name('downloadBankFile');
 Route::get('/download-aadhaar-file/{aadhaar_card_number}', [PaymentController::class, 'downloadAadhaarFile'])->name('downloadAadhaarFile');
