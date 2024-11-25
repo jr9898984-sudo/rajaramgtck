@@ -22,6 +22,7 @@ use App\Models\Department;
 use Illuminate\Support\Facades\Storage;
 use App\Models\State;
 use App\Models\City;
+use App\Models\Empexperienedetails;
 use App\Models\Religion;
 use App\Models\Tracker;
 use Carbon\Carbon;
@@ -76,6 +77,17 @@ class EmployeeController extends Controller
                 $data['handicapped_img_path'] = $this->getImagePath($data['personal_data']['handicapped_doc_image_path'] ?? null);
             }
             $data['contact_data'] = EmpContactInfo::where('emp_personal_details_id', $employeeId)->first();
+            $data['exp_data'] = Empexperienedetails::where('employee_personal_id', $employeeId)->first();
+            // $data['exp_data'] = Empexperienedetails::select(
+            //     'emp_experience_details.*', // Use the correct table name
+            //     'states.state_name as experience_state_name',
+            //     'cityes.city_name as experience_city_name'
+            // )
+            // ->leftJoin('states', 'emp_experience_details.state_id', '=', 'states.id')
+            // ->leftJoin('cityes', 'emp_experience_details.city_id', '=', 'cityes.id')
+            // ->where('emp_experience_details.employee_personal_id', $employeeId)
+            // ->first();
+            
             $data['payment_data'] = BankDetail::where('emp_personal_details_id', $employeeId)->first();
     
             if ($data['payment_data']) {
@@ -1057,6 +1069,201 @@ public function destroy(Request $request, string $employeeId)
 
     return redirect()->route('view-employee')->with('success', 'Employee and related data deactivated successfully.');
 }
+
+
+public function storeExperienceInfo(Request $request, $exp_id = null)
+{
+
+    // Validate incoming request data
+    $validatedData = $request->validate([
+        'employee_personal_id' => 'required|integer|exists:employee_personal_details,emp_per_id',
+        'company_name' => 'nullable|string|max:255',
+        'job_title' => 'nullable|string|max:255',
+        'date_of_joining' => 'nullable|date|before_or_equal:today',
+        'date_of_relieving' => 'nullable|date|after_or_equal:date_of_joining',
+        'pincode' => 'nullable|string|max:6',
+        'state_id' => 'nullable|string|max:255',
+        'city_id' => 'nullable|string|max:255',
+        'exp_doc_path' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
+    ]);
+
+    $validatedData['exp_doc_path'] = null;
+
+    try {
+        // Handle file upload if present
+        if ($request->hasFile('exp_doc_path')) {
+            // Generate a custom filename using the employee personal ID and company name
+            $companyName = $validatedData['company_name'] ?: 'default';
+            $experienceFileName = 'experience_' . $companyName . '.' . $request->file('exp_doc_path')->getClientOriginalExtension();
+            $experienceFilePath = $request->file('exp_doc_path')->storeAs('ExperienceDocs', $experienceFileName);
+            $validatedData['exp_doc_path'] = $experienceFilePath;
+        }
+
+        $user_id = $request->user()->id; // Get the user ID
+        $module = 'ExperienceDetail'; // Define the module
+        $action = $exp_id ? 'UPDATED' : 'ADDED'; // Determine the action
+
+        if ($exp_id) {
+            // Update existing experience info
+            $experienceDetail = Empexperienedetails::findOrFail($exp_id);
+            $oldData = $experienceDetail->getAttributes(); // Get old data for tracking
+            $experienceDetail->update($validatedData);
+
+            // Prepare details for tracking
+            $details = [
+                'message' => 'Experience info updated',
+                'experience_id' => $experienceDetail->exp_id,
+                'updated_by' => $user_id,
+                'old_data' => $oldData,
+                'new_data' => $validatedData,
+                'timestamp' => now()->toString(),
+            ];
+
+            // Log the update action in the Tracker model
+            Tracker::create([
+                'action' => $action,
+                'model' => $module,
+                'record_id' => $experienceDetail->exp_id,
+                'user_id' => $user_id,
+                'details' => json_encode($details),
+            ]);
+
+            return redirect()->route('employee-all-details', ['employee_id' => $experienceDetail->employee_personal_id])
+                            ->with('success', 'Experience information updated successfully!');
+        } else {
+            // Create new experience info
+            $experienceDetail = Empexperienedetails::create($validatedData);
+
+            // Prepare details for tracking
+            $details = [
+                'message' => 'Experience info created',
+                'experience_id' => $experienceDetail->exp_id,
+                'created_by' => $user_id,
+                'new_data' => $validatedData,
+                'timestamp' => now()->toString(),
+            ];
+
+            // Log the create action in the Tracker model
+            Tracker::create([
+                'action' => $action,
+                'model' => $module,
+                'record_id' => $experienceDetail->exp_id,
+                'user_id' => $user_id,
+                'details' => json_encode($details),
+            ]);
+
+            return redirect()->route('employee-all-details', ['employee_id' => $experienceDetail->employee_personal_id])
+                            ->with('success', 'Experience information added successfully!');
+        }
+    } catch (QueryException $e) {
+        return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
+    } catch (\Exception $e) {
+        return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
+    }
+}
+
+
+// public function storeexperienceInfo(Request $request, $exp_id = null)
+// {
+//     // Validate incoming request data
+// //  dd($request);
+//     $validatedData = $request->validate([
+//     'employee_personal_id' => 'required|integer|exists:employee_personal_details,emp_per_id',
+//         'company_name' => 'nullable|string|max:255',
+//         'job_title' => 'nullable|string|max:255',
+//         'date_of_joining' => 'nullable|date|before_or_equal:today',
+//         'date_of_relieving' => 'nullable|date|after_or_equal:date_of_joining',
+//         'pincode' => 'nullable|string|max:6',
+//         'state_id' => 'nullable|string|max:255',
+//         'city_id' => 'nullable|string|max:255',
+//         'exp_doc_path' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
+        
+//     ]);
+
+//     $validatedData['exp_doc_path'] = null;
+
+//     try {
+//         $fileExtension = null;
+//         if ($request->hasFile('exp_file')) {
+//             // Generate a custom filename using the account number
+//             $companyname = $validatedData['company_name'] ?: 'default';
+//             $expFileName = 'exp_' . $companyname . '.' . $request->file('exp_file')->getClientOriginalExtension();
+//             $expFilePath = $request->file('exp_file')->storeAs('expInfo', $expFileName);
+//             $validatedData['exp_doc_path'] = $expFilePath;
+
+//             $expOriginalName = $request->file('exp_file')->getClientOriginalName();
+//             $validatedData['exp_doc_path'] = $expOriginalName;
+//         }
+
+//         $user_id = $request->user()->id; // Get the user ID from the request
+//         $module = 'Previous Experience detail'; // Define the module
+//         $action = $exp_id ? 'UPDATED' : 'ADDED'; // Determine the action
+
+//         if ($exp_id) {
+//             // Update existing bank info
+//             $expDetail = Empexperienedetails::findOrFail($exp_id);
+//             $oldData = $expDetail->getAttributes(); // Get old data for tracking
+//             $expDetail->update($validatedData);
+
+//             // Prepare details for tracking
+//             $details = [
+//                 'message' => 'Experince info updated',
+//                 'exp_id' => $expDetail->exp_id,
+//                 'updated_by' => $user_id,
+//                 'old_data' => $oldData,
+//                 'new_data' => $validatedData,
+//                 'timestamp' => now()->toString(),
+//             ];
+
+//             // Log the update action in the Tracker model
+//             Tracker::create([
+//                 'action' => $action,
+//                 'model' => $module,
+//                 'record_id' => $expDetail->exp_id,
+//                 'user_id' => $user_id,
+//                 'details' => json_encode($details),
+//                 // 'created_at' => now(), // Optional if using timestamps
+//                 // 'updated_at' => now(), // Optional if using timestamps
+//             ]);
+
+//             return redirect()->route('employee-all-details', ['employee_id' => $expDetail->emp_personal_details_id])
+//                              ->with('success', 'Experience information updated successfully!');
+//         } else {
+//             // Create new bank info
+//             $expDetail = Empexperienedetails::create($validatedData);
+
+//             // Prepare details for tracking
+//             $details = [
+//                 'message' => 'Experienced info created',
+//                 'exp_id' => $expDetail->exp_id,
+//                 'created_by' => $user_id,
+//                 'new_data' => $validatedData,
+//                 'timestamp' => now()->toString(),
+//             ];
+
+//             // Log the create action in the Tracker model
+//             Tracker::create([
+//                 'action' => $action,
+//                 'model' => $module,
+//                 'record_id' => $expDetail->exp_id,
+//                 'user_id' => $user_id,
+//                 'details' => json_encode($details),
+//                 // 'created_at' => now(), // Optional if using timestamps
+//                 // 'updated_at' => now(), // Optional if using timestamps
+//             ]);
+
+//             return redirect()->route('employee-all-details', ['employee_id' => $expDetail->emp_personal_details_id])
+//                              ->with('success', 'Experince information added successfully!');
+//         }
+//     } catch (QueryException $e) {
+       
+//         return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
+//     } catch (\Exception $e) {
+//         return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
+//     }
+// }
+
+
 
 
 public function deleteEmployee($emp_per_id)

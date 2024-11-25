@@ -181,14 +181,14 @@
                                                         <a href="#"  class="card-link bg-primary-light pl-3 pr-3 pt-2 pb-2 rounded d-inline-block"
                                                             data-toggle="modal"
                                                             data-target="#editContactModal"
-                                                            onclick="setContactData({{ json_encode($contact_data) }})">
+                                                            onclick="setexpData({{ json_encode($contact_data) }})">
                                                             Edit
                                                         </a>
                                                         @else
                                                             <a href="#"  class="card-link bg-primary-light pl-3 pr-3 pt-2 pb-2 rounded d-inline-block"
                                                             data-toggle="modal"
                                                             data-target="#editContactModal"
-                                                            onclick="setContactData({})"> <!-- Pass an empty object to open the modal for adding -->
+                                                            onclick="setexpData({})"> <!-- Pass an empty object to open the modal for adding -->
                                                                 Add
                                                             </a>
                                                         @endif
@@ -514,9 +514,94 @@
                                         </div>
                                     </div> <!-- End of Identity Information Card -->
 
-                        </div>
                         
                     </div> <!-- End of Identity Information Card -->
+
+
+                    <div class="row"> <!-- Parent Row for side by side cards -->
+                                            <div class="col-md-6 col-sm-12"> <!-- Contact Details Card -->
+                                                <div class="card">
+                                                    <div class="card-header blur-shadow p-2 shadow-showcase d-flex justify-content-between align-items-center">
+                                                     
+                                                    <strong >   <h2 >Previous Experience</h2></strong>
+
+                                                        @if(isset($exp_data) && !empty($exp_data))
+                                                        <a href="#"  class="card-link bg-primary-light pl-3 pr-3 pt-2 pb-2 rounded d-inline-block"
+                                                            data-toggle="modal"
+                                                            data-target="#editexperienceModal"
+                                                            onclick="setexpData({{ json_encode($exp_data) }})">
+                                                            Edit
+                                                        </a>
+                                                        @else
+                                                            <a href="#"  class="card-link bg-primary-light pl-3 pr-3 pt-2 pb-2 rounded d-inline-block"
+                                                            data-toggle="modal"
+                                                            data-target="#editexperienceModal"
+                                                            onclick="setexpData({})"> <!-- Pass an empty object to open the modal for adding -->
+                                                                Add
+                                                            </a>
+                                                        @endif
+                                                    </div>
+                                                    <div class="card-body">
+                                                        @if(isset($exp_data) && !empty($exp_data))
+                                                            <div class="row">
+                                                                <div class="col-sm-6">
+                                                                    <blockquote class="blockquote">
+                                                                        <h5>Company Name</h5>
+                                                                    </blockquote>
+                                                                    <p>{{ $exp_data['company_name'] ?? 'N/A' }}</p>
+                                                                </div>
+                                                                <div class="col-sm-6">
+                                                                    <blockquote class="blockquote">
+                                                                        <h5>Job Title</h5>
+                                                                    </blockquote>
+                                                                    <p>{{ $exp_data['job_title'] ?? 'N/A' }}</p>
+                                                                </div>
+                                                            </div>
+                                                            <div class="row mt-2">
+                                                                <div class="col-sm-6">
+                                                                    <blockquote class="blockquote">
+                                                                        <h5>Date of Joining</h5>
+                                                                    </blockquote>
+                                                                    <p>{{ $exp_data['date_of_joining'] ?? 'N/A' }}</p>
+                                                                </div>
+                                                                
+                                                                <div class="col-sm-6">
+                                                                    <blockquote class="blockquote">
+                                                                        <h5>Date of Relieving</h5>
+                                                                    </blockquote>
+                                                                    <p>{{ $exp_data['date_of_relieving'] ?? 'N/A' }}</p>
+                                                                </div>
+                                                                <div class="col-sm-6">
+                                                                    <blockquote class="blockquote">
+                                                                        <h5>Pincode</h5>
+                                                                    </blockquote>
+                                                                    <p>{{ $exp_data['pincode'] ?? 'N/A' }}</p>
+                                                                </div>
+                                                                <div class="col-sm-6">
+                                                                    <blockquote class="blockquote">
+                                                                        <h5>State</h5>
+                                                                    </blockquote>
+                                                                    <p>{{ $exp_data['state_id'] ?? 'N/A' }}</p>
+                                                                </div>
+                                                                <div class="col-sm-6">
+                                                                    <blockquote class="blockquote">
+                                                                        <h5>City</h5>
+                                                                    </blockquote>
+                                                                    <p>{{ $exp_data['city_id'] ?? 'N/A' }}</p>
+                                                                </div>
+                                                               
+
+                                                            </div>
+                                                        @else
+                                                            <p>No Experience details available.</p>
+                                                        @endif
+                                                    </div>
+                                                </div>
+                                            </div>
+                    </div>
+                    </div>
+                    
+
                                                                     <!-- Section 1 End -->
                                         <!-- Section 1 End -->
                                         <div class="tab-pane fade show" id="contact-three" role="tabpanel" aria-labelledby="contact-tab-three">
@@ -1280,6 +1365,7 @@
 
 
 
+
 <!-- Modal for Editing Bank Information -->
 <div class="modal fade" id="editPaymentModal" tabindex="-1" role="dialog" aria-labelledby="editPaymentModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg" role="document">
@@ -1470,6 +1556,104 @@
         </div>
     </div>
 
+
+    
+<!-- Modal for adding/editing contact information -->
+<div class="modal fade" id="editexperienceModal" tabindex="-1" role="dialog" aria-labelledby="editContactModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document"> <!-- Added 'modal-lg' here -->
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editexpModalLabel">
+                {{ isset($exp_data['exp_id']) ? 'Edit Previous Experience Information' : 'Add Previous Experience Information' }} </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+            <form action="{{ isset($exp_data['exp_id']) ? route('storeexperienceInfo', $exp_data['exp_id']) : route('storeexperienceInfo') }}" method="post" id="EForm" enctype="multipart/form-data" novalidate>          
+                    @csrf
+                    <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0'}}">
+                    <input type="hidden" name="employee_personal_id" value="{{ $personal_data['emp_per_id'] ?? '' }}">
+                    <div class="row">
+                      
+                       
+                            <div class="form-group col-md-6">
+                            <label for="company_name">Company Name<span class="requiredClass">*</span></label>
+                            <input type="text" class="form-control" id="company_name" name="company_name" placeholder="Enter Company Name" value="{{ isset($exp_data['company_name']) ? $exp_data['company_name'] : '' }}" required>
+                        </div>
+
+                        
+                        <div class="form-group col-md-6">
+                            <label for="job_title">Job title<span class="requiredClass">*</span></label>
+                            <input type="text" class="form-control" id="job_title" name="job_title" placeholder="Enter Job title" value="{{ isset($exp_data['job_title']) ? $exp_data['job_title'] : '' }}" required>
+                        </div>
+
+                       
+                        <div class="form-group col-md-6">
+                        <label for="date_of_joining">Date of Joining<span class="requiredClass">*</span>:</label>
+                        <input type="date" class="form-control @error('date_of_joining') is-invalid @enderror" id="date_of_joining" name="date_of_joining" placeholder="Enter Date of Joining" 
+                                value="{{ old('date_of_joining', $exp_data->date_of_joining ?? '') }}">
+                        @error('date_of_joining')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                        </div>
+
+                        <div class="form-group col-md-6">
+                        <label for="date_of_relieving">Date of Relieving<span class="requiredClass">*</span>:</label>
+                        <input type="date" class="form-control @error('date_of_relieving') is-invalid @enderror" id="date_of_relieving" name="date_of_relieving"  placeholder="Enter Date of Relieving" 
+                                value="{{ old('date_of_relieving', $exp_data->date_of_relieving ?? '') }}">
+                        @error('date_of_relieving')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                        </div>
+                        
+                                              
+<div class="form-group col-md-6">
+    <label class="required" for="entity_pincode">Pin Code<span class="requiredClass">*</span>:</label>
+    <input type="text" 
+           class="form-control @error('pincode') is-invalid @enderror" 
+           id="entity_pincode" 
+           name="pincode" 
+           value="{{ old('pincode', $exp_data->pincode ?? '') }}" 
+           maxlength="6" 
+           placeholder="Enter 6-digit Pincode">
+    @error('pincode')
+        <div class="invalid-feedback">{{ $message }}</div>
+    @enderror
+</div>  
+<!--                             
+                     <div class="form-group col-md-6"><label class="required" for="entity_pincode">Pin Code<span class="requiredClass">*</span>:</label>
+                        <input type="text" class="form-control @error('entity_pincode') is-invalid @enderror" id="entity_pincode" name="pincode" value="{{ old('entity_pincode') ?? ($companyData->entity_pincode ?? '') }}" maxlength="6" placeholder="Enter 6-digit Pincode">@error('entity_pincode')<div class="invalid-feedback">{{ $message }}</div>@enderror</div> -->
+                        <div class="form-group col-md-6"><label class="required" for="entity_state_id">State<span class="requiredClass">*</span>:</label><select class="form-control @error('entity_state_id') is-invalid @enderror" id="entity_state_id" name="state_id"><option value=""  value="{{old('tan_registered')}}">Select State</option></select>@error('entity_state_id')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+                        <div class="form-group col-md-6"><label class="required" for="entity_city_id">City<span class="requiredClass">*</span>:</label><select class="form-control @error('entity_city_id') is-invalid @enderror" id="entity_city_id" name="city_id" ><option value="">Select City</option></select>@error('entity_city_id')<div class="invalid-feedback">{{ $message }}</div>@enderror</div> 
+
+                    
+
+
+
+
+                        <div class="form-group col-md-12">
+                        <label for="exp_doc_path">Upload Experience Document (PDF/DOC/Images, Max: 2MB)<span class="requiredClass">*</span></label>
+                        <input type="file" class="form-control-file" id="exp_doc_path" name="exp_doc_path" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+                    </div>
+    
+                        
+                       
+                          </div>
+
+                    </div>
+
+                    <!-- Button Group for Contact Details -->
+                    <div class="form-group text-center">
+                            <button type="submit" class="btn btn-dark mt-2 mx-4" id="updateContactBtn">{{ isset($exp_data['exp_id']) ? 'Update' : 'Submit' }}</button>
+                        <button type="button" class="btn btn-danger mt-2" data-dismiss="modal">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+    
 
 <!-- Modal -->
  
@@ -2141,6 +2325,36 @@ function setContactData(contact = {}) {
     }
 }
 
+// Function to set contact data
+function setexpData(exp = {}) {
+    const expFields = [
+        'company_name',
+        'job_title',
+        'date_of_joining',
+        'date_of_relieving',
+        'pincode',
+        'state_id',
+        'city_id',
+        
+    ];
+
+    clearOrPopulateFields(expFields, exp);
+
+    const modalTitle = document.getElementById('editexpModalLabel');
+    const submitButton = document.getElementById('updateexpBtn');
+
+    if (Object.keys(contact).length > 0) {
+        expForm.action = `{{ url('store-exp-info') }}/${exp.exp_id}`;
+        modalTitle.innerText = 'Edit experience Information';
+        submitButton.innerText = 'Update';
+        document.getElementById('exp_id').value = exp.exp_id;
+    } else {
+        expForm.action = "{{ url('store-exp-info') }}";
+        modalTitle.innerText = 'Add exp Information';
+        submitButton.innerText = 'Submit';
+        document.getElementById('exp_id').value = '';
+    }
+}
 
 
 
