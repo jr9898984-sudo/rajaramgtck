@@ -4,7 +4,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class EmpCompanyJob extends Model
+class EmpCompanyTable extends Model
 {
     use HasFactory;
 

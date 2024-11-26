@@ -4,7 +4,7 @@
 <div class="col-md-16 col-sm-12"> <!-- Personal Details Card -->
     <div class="card">
         <div class="card-header blur-shadow p-2 shadow-showcase d-flex justify-content-between align-items-center">
-  
+
         <strong >   <h2 >Personal Details</h2></strong>
 
             @if(isset($personal_data) && !empty($personal_data))
@@ -47,16 +47,16 @@
                     </blockquote>
                     <p class="text-muted">{{ isset($personal_data['father_name']) ? $personal_data['father_name'] : 'Not set' }}</p>
                 </div>
-           
-            
-               
 
-                
+
+
+
+
             </div>
-            
+
             <div class="row mt-2">
-                
-                
+
+
             </div>
             <div class="row mt-2">
                 <div class="col-sm-6">
@@ -139,7 +139,7 @@
         <div class="col-md-6 col-sm-12"> <!-- Contact Details Card -->
             <div class="card">
                 <div class="card-header blur-shadow p-2 shadow-showcase d-flex justify-content-between align-items-center">
-                 
+
                 <strong >   <h2 >Contact Details</h2></strong>
 
                     @if(isset($contact_data) && !empty($contact_data))
@@ -305,7 +305,7 @@
                     <div class="row">
                         <div class="col-sm-6">
                             <blockquote class="blockquote">
-                               
+
                             <h5>Bank Name</h5>
                             </blockquote>
                             <p>{{ $payment_data['bank_name'] ?? 'N/A' }}</p>
@@ -639,7 +639,7 @@
                                                             </blockquote>
                                                             <p>{{ $exp_data['city_id'] ?? 'N/A' }}</p>
                                                         </div>
-                                                        
+
                                                         <div class="col-sm-6">
     <blockquote class="blockquote">
         <h5>Experience Document Uploaded
@@ -693,7 +693,7 @@
 
 
 
-                              
+
     <!-- Section 1 End -->
     <div class="tab-pane fade show" id="contact-three" role="tabpanel" aria-labelledby="contact-tab-three">
 <div class="col-md-12 col-sm-12">
@@ -733,15 +733,15 @@
                         </blockquote>
                         <p>{{ $job_data->branch_name ?? 'Not Set' }}</p>
                     </div>
-                    
+
                     <div class="col-sm-4">
                         <blockquote class="blockquote">
                             <h5>Group Date of Joining</h5>
                         </blockquote>
                         <p>{{ $job_data->group_date_of_joining ?? 'Not Set' }}</p>
                     </div>
-                    
-                    
+
+
                     <div class="col-sm-4">
                         <blockquote class="blockquote">
                             <h5>Entity Date of Joining</h5>
@@ -810,7 +810,7 @@
                         </blockquote>
                         <p>{{ $job_data->band ?? 'Not Set' }}</p>
                     </div>
-                    
+
                 </div>
 
                 <!-- Statutory Location Details -->
@@ -851,22 +851,73 @@
                         </blockquote>
                         <p>{{ $job_data->statutory_location_name ?? 'Not Set' }}</p>
                     </div>
-                   
+                    <div class="col-sm-4">
+                        <blockquote class="blockquote">
+                            <h5>PF Type</h5>
+                        </blockquote>
+                        <p>{{ $job_data->pf_type ?? 'Not Set' }}</p>
+                    </div>
+                    <div class="col-sm-4">
+                        <blockquote class="blockquote">
+                            <h5>PF Number</h5>
+                        </blockquote>
+                        <p>{{ $job_data->current_pf_number ?? 'Not Set' }}</p>
+                    </div>
+                    <div class="col-sm-4">
+                        <blockquote class="blockquote">
+                            <h5>UAN Number</h5>
+                        </blockquote>
+                        <p>{{ $job_data->uan_number ?? 'Not Set' }}</p>
+                    </div>
                 </div>
 
                 <!-- Additional Employment Details -->
                 <div class="row mt-2">
-                    
-                    
+                    <div class="col-sm-4">
+                        <blockquote class="blockquote">
+                            <h5>UAN Linked</h5>
+                        </blockquote>
+                        <p>{{ $job_data->uan_linked ? 'Yes' : 'No' }}</p>
+                    </div>
+                    <div class="col-sm-4">
+                        <blockquote class="blockquote">
+                            <h5>ESIC Number</h5>
+                        </blockquote>
+                        <p>{{ $job_data->esic_number ?? 'Not Set' }}</p>
+                    </div>
+                    <div class="col-sm-4">
+                        <blockquote class="blockquote">
+                            <h5>Date of Resignation</h5>
+                        </blockquote>
+                        <p>{{ $job_data->date_of_resignation ?? 'Not Set' }}</p>
+                    </div>
+                    <div class="col-sm-4">
+                        <blockquote class="blockquote">
+                            <h5>Date of Last Working Day</h5>
+                        </blockquote>
+                        <p>{{ $job_data->date_of_last_working_day ?? 'Not Set' }}</p>
+                    </div>
+                    <div class="col-sm-4">
+                        <blockquote class="blockquote">
+                            <h5>Reason for Resignation</h5>
+                        </blockquote>
+                        <p>{{ $job_data->reason_for_resignation ?? 'Not Set' }}</p>
+                    </div>
+                    <div class="col-sm-4">
+                        <blockquote class="blockquote">
+                            <h5>Pension Fund</h5>
+                        </blockquote>
+                        <p>{{ $job_data->is_member_of_pension_fund ?? 'Not Set' }}</p>
+                    </div>
                 </div>
 
                 <!-- Resignation Details -->
                 <div class="row mt-2">
-                    
+
                 </div>
 
                 <!-- Pension Fund Details -->
-   
+
             @else
                 <p>No Job information available.</p>
             @endif
