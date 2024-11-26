@@ -704,30 +704,15 @@
                         </blockquote>
                         <p>{{ $job_data->branch_name ?? 'Not Set' }}</p>
                     </div>
-                    <div class="col-sm-4">
-                        <blockquote class="blockquote">
-                            <h5>Years of Experience</h5>
-                        </blockquote>
-                        <p>{{ $job_data->years_of_experience ?? 'Not Set' }}</p>
-                    </div>
+                    
                     <div class="col-sm-4">
                         <blockquote class="blockquote">
                             <h5>Group Date of Joining</h5>
                         </blockquote>
                         <p>{{ $job_data->group_date_of_joining ?? 'Not Set' }}</p>
                     </div>
-                    <div class="col-sm-4">
-                        <blockquote class="blockquote">
-                            <h5>International Worker</h5>
-                        </blockquote>
-                        <p>{{ $job_data->international_worker ?? 'Not Set' }}</p>
-                    </div>
-                    <div class="col-sm-4">
-                        <blockquote class="blockquote">
-                            <h5>Educational Qualification</h5>
-                        </blockquote>
-                        <p>{{ $job_data->education_qualification ?? 'Not Set' }}</p>
-                    </div>
+                    
+                    
                     <div class="col-sm-4">
                         <blockquote class="blockquote">
                             <h5>Entity Date of Joining</h5>
@@ -837,64 +822,13 @@
                         </blockquote>
                         <p>{{ $job_data->statutory_location_name ?? 'Not Set' }}</p>
                     </div>
-                    <div class="col-sm-4">
-                        <blockquote class="blockquote">
-                            <h5>PF Type</h5>
-                        </blockquote>
-                        <p>{{ $job_data->pf_type ?? 'Not Set' }}</p>
-                    </div>
-                    <div class="col-sm-4">
-                        <blockquote class="blockquote">
-                            <h5>PF Number</h5>
-                        </blockquote>
-                        <p>{{ $job_data->current_pf_number ?? 'Not Set' }}</p>
-                    </div>
-                    <div class="col-sm-4">
-                        <blockquote class="blockquote">
-                            <h5>UAN Number</h5>
-                        </blockquote>
-                        <p>{{ $job_data->uan_number ?? 'Not Set' }}</p>
-                    </div>
+                   
                 </div>
 
                 <!-- Additional Employment Details -->
                 <div class="row mt-2">
-                    <div class="col-sm-4">
-                        <blockquote class="blockquote">
-                            <h5>UAN Linked</h5>
-                        </blockquote>
-                        <p>{{ $job_data->uan_linked ? 'Yes' : 'No' }}</p>
-                    </div>
-                    <div class="col-sm-4">
-                        <blockquote class="blockquote">
-                            <h5>ESIC Number</h5>
-                        </blockquote>
-                        <p>{{ $job_data->esic_number ?? 'Not Set' }}</p>
-                    </div>
-                    <div class="col-sm-4">
-                        <blockquote class="blockquote">
-                            <h5>Date of Resignation</h5>
-                        </blockquote>
-                        <p>{{ $job_data->date_of_resignation ?? 'Not Set' }}</p>
-                    </div>
-                    <div class="col-sm-4">
-                        <blockquote class="blockquote">
-                            <h5>Date of Last Working Day</h5>
-                        </blockquote>
-                        <p>{{ $job_data->date_of_last_working_day ?? 'Not Set' }}</p>
-                    </div>
-                    <div class="col-sm-4">
-                        <blockquote class="blockquote">
-                            <h5>Reason for Resignation</h5>
-                        </blockquote>
-                        <p>{{ $job_data->reason_for_resignation ?? 'Not Set' }}</p>
-                    </div>
-                    <div class="col-sm-4">
-                        <blockquote class="blockquote">
-                            <h5>Pension Fund</h5>
-                        </blockquote>
-                        <p>{{ $job_data->is_member_of_pension_fund ?? 'Not Set' }}</p>
-                    </div>
+                    
+                    
                 </div>
 
                 <!-- Resignation Details -->
