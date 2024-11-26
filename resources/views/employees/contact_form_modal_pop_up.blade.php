@@ -60,3 +60,97 @@
         </div>
     </div>
 </div>
+
+<script>
+
+    
+
+// Utility function to clear or populate form fields
+function clearOrPopulateFields(fields, data = {}) {
+    fields.forEach(field => {
+        $('#' + field).val(data[field] || '');
+    });
+}
+
+// Function to handle form submission and validation
+function handleFormSubmit($form) {
+    const form = $form[0]; // Convert jQuery object to DOM element
+
+    form.addEventListener('submit', function(event) {
+        // Check for validity before submission
+        if (!form.checkValidity()) {
+            event.preventDefault(); // Prevent form submission
+            event.stopPropagation(); // Stop further event propagation
+        }
+        form.classList.add('was-validated'); // Add validation class
+    });
+}
+
+// Initialize forms
+$('#contactForm').each(function() { handleFormSubmit($(this)); });
+
+
+function setContactData(contact = {}) {
+    const contactFields = [
+        'mobile_number',
+        'alternate_mobile_number',
+        'official_email',
+        'personal_email',
+        'work_phone_number'
+    ];
+
+    // Clear or populate fields with the contact data
+    clearOrPopulateFields(contactFields, contact);
+
+    const modalTitle = $('#editContactModalLabel');
+    const submitButton = $('#updateContactBtn');
+    const contactForm = $('#contactForm');
+
+    // Check if there is contact data (i.e., in edit mode)
+    if (Object.keys(contact).length > 0) {
+        contactForm.attr('action', `/store-contact-info/${contact.con_id}`);
+        modalTitle.text('Edit Contact Information');
+        submitButton.text('Update');
+        $('#con_id').val(contact.con_id);
+    } else {
+        contactForm.attr('action', '/store-contact-info');
+        modalTitle.text('Add Contact Information');
+        submitButton.text('Submit');
+        $('#con_id').val('');
+    }
+
+    // Add validation before form submission
+    contactForm.on('submit', function(e) {
+        e.preventDefault(); // Prevent the default form submission
+
+        // Flag to track if all required fields are filled
+        let isValid = true;
+
+        // Loop through each field to check if it's required and filled
+        contactFields.forEach(function(field) {
+            const fieldElement = $(`#${field}`);
+            const errorElement = $(`#${field}_error`); // Assuming error elements have '_error' suffix
+
+            if (fieldElement.prop('required') && fieldElement.val().trim() === '') {
+                // If the field is required and empty, add an error message below the field
+                fieldElement.addClass('is-invalid');
+                errorElement.text('This field is required').show();
+                isValid = false;
+            } else {
+                // Remove the error class and hide the error message if the field is valid
+                fieldElement.removeClass('is-invalid');
+                errorElement.hide();
+            }
+        });
+
+        // If all fields are valid, submit the form
+        if (isValid) {
+            contactForm.off('submit').submit(); // Remove the event listener and submit the form
+        }
+    });
+}
+
+
+
+
+</script>
