@@ -245,7 +245,7 @@ Route::post('store-address-info/{address_id?}', [EmployeeController::class, 'sto
 
 // Identification Information
 Route::post('/store-identity-info/{idef_id?}', [EmployeeController::class, 'storeIdentityInfo'])->name('storeIdentityInfo');
-
+Route::post('/store-exp-info/{exp_id?}', [EmployeeController::class, 'storeexperienceInfo'])->name('storeexperienceInfo');
 // Job Details
 Route::post('/store-job-info/{job_id?}', [EmployeeController::class, 'storeJobInfo'])->name('storeJobInfo');
 
