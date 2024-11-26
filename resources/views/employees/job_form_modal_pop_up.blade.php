@@ -155,7 +155,7 @@
                                     <!-- Employment Type -->
                                             <div class="form-group col-md-3">
                                                 <label for="employment_type">Employment Type:</label>
-                                                <select class="form-control @error('employment_type') is-invalid @enderror" id="employment_type" name="employment_type">
+                                                <select class="form-control @error('employment_type') is-invalid @enderror" id="employment_type" name="employment_type" required>
                                                     <option value="">Select Employment Type</option>
                                                     <option value="full_time" {{ (old('employment_type', $job_data->employment_type ?? '') == 'full_time') ? 'selected' : '' }}>Full Time</option>
                                                     <option value="contract" {{ (old('employment_type', $job_data->employment_type ?? '') == 'contract') ? 'selected' : '' }}>Contract</option>
@@ -356,45 +356,114 @@
                             </div>
 
 
+                            <script>
+document.addEventListener("DOMContentLoaded", function() {
+    const employmentType = document.getElementById('employment_type');
+    const entityDateOfJoiningField = document.getElementById('entity_date_of_joining_field');
+    const groupDateOfJoiningField = document.getElementById('group_date_of_joining_field');
+    const startDateField = document.getElementById('position_start_date_field');
+    const endDateField = document.getElementById('position_end_date_field');
 
-<script>
-    $('#jobForm').on('submit', function (e) {
-        // Clear previous error messages
-        $('.is-invalid').removeClass('is-invalid');
-        $('.invalid-feedback').remove();
+    // Function to toggle visibility based on selected Employment Type
+    function toggleEmploymentFields() {
+        const selectedType = employmentType.value;
 
+        if (selectedType === 'full_time') { 
+            // Show entity and group date of joining
+            entityDateOfJoiningField.style.display = 'block';
+            groupDateOfJoiningField.style.display = 'block';
+
+            // Hide start and end date fields
+            startDateField.style.display = 'none';
+            endDateField.style.display = 'none';
+
+            // Set required attributes for entity and group dates
+            entityDateOfJoiningField.querySelector('input').setAttribute('required', 'required');
+            groupDateOfJoiningField.querySelector('input').setAttribute('required', 'required');
+
+            // Remove required attributes from start and end dates
+            startDateField.querySelector('input').removeAttribute('required');
+            endDateField.querySelector('input').removeAttribute('required');
+        } else if (['contract', 'part_time', 'internship'].includes(selectedType)) {
+            // Show start and end date fields
+            startDateField.style.display = 'block';
+            endDateField.style.display = 'block';
+
+            // Hide entity and group date of joining fields
+            entityDateOfJoiningField.style.display = 'none';
+            groupDateOfJoiningField.style.display = 'none';
+
+            // Set required attributes for start and end dates
+            startDateField.querySelector('input').setAttribute('required', 'required');
+            endDateField.querySelector('input').setAttribute('required', 'required');
+
+            // Remove required attributes from entity and group dates
+            entityDateOfJoiningField.querySelector('input').removeAttribute('required');
+            groupDateOfJoiningField.querySelector('input').removeAttribute('required');
+        } else {
+            // Hide all fields if no employment type is selected
+            entityDateOfJoiningField.style.display = 'none';
+            groupDateOfJoiningField.style.display = 'none';
+            startDateField.style.display = 'none';
+            endDateField.style.display = 'none';
+        }
+    }
+
+    // Initial toggle on page load
+    toggleEmploymentFields();
+
+    // Event listener to toggle fields when employment type changes
+    employmentType.addEventListener('change', toggleEmploymentFields);
+
+    // Sync group date with entity date on change
+    function syncGroupDate() {
+        const entityDate = document.getElementById('entity_date_of_joining').value;
+        const groupDate = document.getElementById('group_date_of_joining');
+
+        // Ensure the Group Date of Joining is not empty and sync the value
+        if (entityDate) {
+            groupDate.value = entityDate;
+        }
+    }
+
+    // Add event listener to sync group date when entity date changes
+    document.getElementById('entity_date_of_joining').addEventListener('change', syncGroupDate);
+
+    // Form validation on submit
+    const form = document.getElementById('jobForm'); // Replace 'jobForm' with your form's ID.
+
+    form.addEventListener('submit', function(event) {
         let isValid = true;
 
-        // Validate required fields
-        const requiredFields = [
-            { id: '#company_id', name: 'Group Name' },
-            { id: '#company_entity_id', name: 'Entity Name' },
-            { id: '#statutory_zone', name: 'Statutory Zone' },
-            { id: 'input[name="employee_personal_id"]', name: 'Employee Personal ID' }
-        ];
+        // Find all required inputs and selects
+        const requiredFields = form.querySelectorAll('[required]');
 
-        requiredFields.forEach(field => {
-            const $input = $(field.id);
+        requiredFields.forEach(function(field) {
+            // Reset previous validation messages
+            field.classList.remove('is-invalid');
 
-            if ($input.is(':disabled') || $input.is('[readonly]')) {
-                // Skip disabled or readonly fields
-                return;
-            }
-
-            if (!$input.val()) {
+            // Check if the field is empty
+            if (!field.value.trim()) {
                 isValid = false;
 
-                // Add error feedback
-                $input.addClass('is-invalid');
-                $input.after(`<span class="invalid-feedback">${field.name} is required.</span>`);
+                // Add a validation class for styling
+                field.classList.add('is-invalid');
+
+                // Display custom error message (if applicable)
+                let errorSpan = field.nextElementSibling;
+                if (!errorSpan || !errorSpan.classList.contains('invalid-feedback')) {
+                    errorSpan = document.createElement('span');
+                    errorSpan.classList.add('invalid-feedback');
+                    field.parentNode.appendChild(errorSpan);
+                }
+                errorSpan.textContent = `${field.name} is required.`;
             }
         });
 
-        // Stop form submission if any field is invalid
+        // Prevent form submission if validation fails
         if (!isValid) {
-            e.preventDefault();
+            event.preventDefault();
         }
     });
-
-
+});
 </script>

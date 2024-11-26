@@ -18,7 +18,7 @@ use App\Models\BankDetail;
 use App\Models\EmpJobDetail;
 use App\Models\Designation;
 use App\Models\Department;
-use App\Models\EmpCompanyJob;
+use App\Models\EmpCompanyTable;
 use App\Models\EmpJobsDeptDetail;
 use App\Models\EmpWorkLocation;
 use App\Models\EmployeeContributionDetail;
@@ -126,42 +126,32 @@ class EmployeeController extends Controller
                 $data['pan_image_path'] = $this->getImagePath($identityData['pdf_image_path'] ?? null);
             }
     
-            $data['job_data'] = EmpJobDetail::select(
-                'emp_job_detail.*',
-                'company.company_name',
-                'company.company_id as company_id',
-                'company_entity.entity_name',
-                'company_entity.company_entity_id as company_entity_id',
-                'company_branch.branch_name',
-                'company_branch.branch_entity_id as company_branch_id',
-                
-                // Statutory location names
-                'cityes.city_name as statutory_city_name',
-                'states.state_name as statutory_state_name',
-                'zones.zone_name as statutory_zone_name',
-                
-                // Working location names
-                'working_city.city_name as working_city_name',
-                'working_state.state_name as working_state_name',
-                'working_zone.zone_name as working_zone_name'
+            $data['job_data'] = EmpCompanyTable::select(
+                'emp_company_table.*', 
+                'emp_jobs_dept_detail.*', 
+                'emp_work_location.*', 
+                'company_entity.entity_name as entity_name', // Added alias for clarity
+                'company_branch.branch_name as branch_name', // Corrected typo and added alias
+                'company.company_name as company_name', // Fully qualified column name
+                'statutory_zone.zone_name as statutory_zone_name', // Join for statutory zone
+                'working_zone.zone_name as working_zone_name' // Join for working zone
             )
-            ->join('company', 'emp_job_detail.company_id', '=', 'company.company_id')
-            ->join('company_entity', 'emp_job_detail.company_entity_id', '=', 'company_entity.company_entity_id')
-            ->join('company_branch', 'emp_job_detail.company_branch_id', '=', 'company_branch.branch_entity_id')
-            
-            // Statutory joins
-            ->leftJoin('states', 'emp_job_detail.statutory_state', '=', 'states.id')
-            ->leftJoin('cityes', 'emp_job_detail.statutory_city', '=', 'cityes.id')
-            ->leftJoin('zones', 'emp_job_detail.statutory_zone', '=', 'zones.id')
-            
-            // Working joins
-            ->leftJoin('states as working_state', 'emp_job_detail.working_state', '=', 'working_state.id')
-            ->leftJoin('cityes as working_city', 'emp_job_detail.working_city', '=', 'working_city.id')
-            ->leftJoin('zones as working_zone', 'emp_job_detail.working_zone', '=', 'working_zone.id')
-            
+            ->join('emp_jobs_dept_detail', 'emp_jobs_dept_detail.employee_personal_id', '=', 'emp_company_table.employee_personal_id')
+            ->join('emp_work_location', 'emp_work_location.employee_personal_id', '=', 'emp_company_table.employee_personal_id')
+
+            ->join('company', 'emp_company_table.company_id', '=', 'company.company_id')
+            ->join('company_entity', 'emp_company_table.company_entity_id', '=', 'company_entity.company_entity_id')
+            ->join('company_branch', 'emp_company_table.company_branch_id', '=', 'company_branch.branch_entity_id')
+
+            ->leftJoin('zones as statutory_zone', 'emp_work_location.statutory_zone', '=', 'statutory_zone.id') // Statutory zone
+            ->leftJoin('zones as working_zone', 'emp_work_location.working_zone', '=', 'working_zone.id') // Working zone
+
             // Filter by employee ID
-            ->where('emp_job_detail.emp_personal_details_id', $employeeId)
+            ->where('emp_company_table.employee_personal_id', $employeeId)
             ->first();
+
+
+
     
         } else {
             // Handle the case when employee_id is not provided
@@ -842,7 +832,7 @@ public function storeJobInfo(Request $request, $job_id = null)
                 
                 // Commit the transaction if everything is successful
                 DB::commit();
-                return redirect()->route('employee-all-details', ['employee_id' => $request->employee_id])
+                return redirect()->route('employee-all-details', ['employee_id' => $request->employee_personal_id])
                     ->with('success', 'Job information added successfully!');
             } else {
                 // Rollback if the initial insertion fails

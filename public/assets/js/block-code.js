@@ -515,7 +515,8 @@ $("#permanent_state").change(function () {
                     if (data.length > 0) {
                         // Populate zone dropdown
                         $.each(data, function (key, value) {
-                            $workingZone.append('<option value="' + value.id + '">' + value.zone_name + '</option>');
+                            console.log(data);
+                            $workingZone.append('<option value="' + value.zone_id + '">' + value.zone_name + '</option>');
                         });
         
                         // Set the pre-selected zone if available
@@ -611,7 +612,7 @@ $("#permanent_state").change(function () {
                             if (data.length > 0) {
                                 // Populate zone dropdown
                                 $.each(data, function (key, value) {
-                                    $statutoryZone.append('<option value="' + value.id + '">' + value.zone_name + '</option>');
+                                    $statutoryZone.append('<option value="' + value.zone_id + '">' + value.zone_name + '</option>');
                                 });
 
                                 // Set the pre-selected zone if available
@@ -1008,74 +1009,7 @@ $("#permanent_state").change(function () {
 
 
             //THIS IS employment_type
-            document.addEventListener('DOMContentLoaded', function() {
-                const employmentType = document.getElementById('employment_type');
-                const entityDateOfJoiningField = document.getElementById('entity_date_of_joining_field');
-                const groupDateOfJoiningField = document.getElementById('group_date_of_joining_field');
-                const startDateField = document.getElementById('position_start_date_field');
-                const endDateField = document.getElementById('position_end_date_field');
-
-                // Function to toggle visibility based on selected Employment Type
-                function toggleEmploymentFields() {
-                    const selectedType = employmentType.value;
-
-                    if (selectedType === 'full_time') { 
-                        // Show entity and group date of joining
-                        entityDateOfJoiningField.style.display = 'block';
-                        groupDateOfJoiningField.style.display = 'block';
-
-                        // Hide start and end date fields
-                        startDateField.style.display = 'none';
-                        endDateField.style.display = 'none';
-
-                        // Set required attributes for entity and group dates
-                        entityDateOfJoiningField.querySelector('input').setAttribute('required', 'required');
-                        groupDateOfJoiningField.querySelector('input').setAttribute('required', 'required');
-
-                        // Remove required attributes from start and end dates
-                        startDateField.querySelector('input').removeAttribute('required');
-                        endDateField.querySelector('input').removeAttribute('required');
-                    } else if (['contract', 'part_time', 'internship'].includes(selectedType)) {
-                        // Show start and end date fields
-                        startDateField.style.display = 'block';
-                        endDateField.style.display = 'block';
-
-                        // Hide entity and group date of joining fields
-                        entityDateOfJoiningField.style.display = 'none';
-                        groupDateOfJoiningField.style.display = 'none';
-
-                        // Set required attributes for start and end dates
-                        startDateField.querySelector('input').setAttribute('required', 'required');
-                        endDateField.querySelector('input').setAttribute('required', 'required');
-
-                        // Remove required attributes from entity and group dates
-                        entityDateOfJoiningField.querySelector('input').removeAttribute('required');
-                        groupDateOfJoiningField.querySelector('input').removeAttribute('required');
-                    } else {
-                        // Hide all fields if no employment type is selected
-                        entityDateOfJoiningField.style.display = 'none';
-                        groupDateOfJoiningField.style.display = 'none';
-                        startDateField.style.display = 'none';
-                        endDateField.style.display = 'none';
-                    }
-                }
-
-                // Initial toggle on page load
-                toggleEmploymentFields();
-
-                // Event listener to toggle fields when employment type changes
-                employmentType.addEventListener('change', toggleEmploymentFields);
-            });
-
-            function syncGroupDate() {
-                const entityDate = document.getElementById('entity_date_of_joining').value;
-                const groupDate = document.getElementById('group_date_of_joining');
-                
-                // Ensure the Group Date of Joining is not empty and sync the value
-                if (entityDate) {
-                    groupDate.value = entityDate;
-                }
-            }
+              
 
 
 // code for add entity no of directors
