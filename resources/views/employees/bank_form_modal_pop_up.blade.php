@@ -1,0 +1,89 @@
+
+<!-- Modal for Editing Bank Information -->
+<div class="modal fade" id="editPaymentModal" tabindex="-1" role="dialog" aria-labelledby="editPaymentModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editPaymentModalLabel">
+                    {{ isset($payment_data['bank_id']) ? 'Edit Bank Information' : 'Add Bank Information' }}
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <form id="paymentForm" method="POST" action="{{ isset($payment_data['bank_id']) ? route('storeBankInfo', $payment_data['bank_id']) : route('storeBankInfo') }}" enctype="multipart/form-data" novalidate>
+                @csrf
+                <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0'}}">
+                <input type="hidden" name="emp_personal_details_id" value="{{ isset($personal_data['emp_per_id']) ? $personal_data['emp_per_id'] : '' }}">
+
+                <div class="modal-body">
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <label for="bank_name">Bank Name<span class="requiredClass">*</span></label>
+                            <input type="text" class="form-control" id="bank_name" name="bank_name" placeholder="Enter Bank Name" value="{{ isset($payment_data['bank_name']) ? $payment_data['bank_name'] : '' }}" required>
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label for="account_holder_name">A/C Holder Name<span class="requiredClass">*</span></label>
+                            <input type="text" class="form-control" id="account_holder_name" name="account_holder_name" placeholder="Enter Account Holder Name" value="{{ isset($payment_data['account_holder_name']) ? $payment_data['account_holder_name'] : '' }}" required>
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label for="bank_account_number">Bank A/C Number<span class="requiredClass">*</span></label>
+                            <input type="tel" class="form-control" id="bank_account_number" name="bank_account_number" placeholder="Enter Account Number" maxlength="18" minlength="9"  value="{{ isset($payment_data['bank_account_number']) ? $payment_data['bank_account_number'] : '' }}" required>
+                            <div class="invalid-feedback">Please provide 9 to 18 digits Account Number.</div>
+                            <div id="accountError" class="text-dark" style="display: none;">Invalid Account number format. Account Number should be min 9 to max 18 digits.</div>
+                        </div>
+
+
+                        <div class="form-group col-md-6">
+                            <label for="ifsc_code_input">IFSC Code<span class="requiredClass">*</span></label>
+                            <input type="text" class="form-control" id="ifsc_code_input" name="ifsc_code"
+                                placeholder="Enter IFSC Code" maxlength="11"
+                                value="{{ isset($payment_data['ifsc_code']) ? $payment_data['ifsc_code'] : '' }}" pattern="[A-Z]{4}0[0-9]{6}"
+                                required>
+                            <div class="invalid-feedback">Invalid PAN format. correct format: ABCD01234567</div>
+                            <div id="ifscError" class="text-dark" style="display: none;">Invalid PAN format. correct format: ABCD01234567</div>
+                            <div id="IFSCError" class="text-dark" style="display: none;">
+                                Invalid IFSC. Format: 4 letters, '0', 6 digits.
+                            </div>
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label for="bank_file">Upload Bank Document (PDF/DOC/Images, Max: 2MB)<span style="color: red;">*</span></label>
+                            <input type="file" class="form-control-file" id="bank_file" name="bank_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"  >
+                        </div>
+
+                        @if(isset($payment_data['bank_id']))
+                        <div class="form-group col-md-6" style="height: 200px;bottom: 20px;">
+
+
+                            <div class="card-body image-thumb">
+                                <label class="mb-4 text-center" for="ifsc_code" style="margin-left: 60px;">Bank Document Uploaded  <i class="las la-check  text-success" style="font-size: 50px;"></i></label>
+
+                                <div class="mb-4 text-center p-3 rounded iq-thumb">
+                                    <a href="{{ route('downloadBankFile', ['bank_account_number' => $payment_data['bank_account_number']]) }}" target = "_blank">
+
+                                    <img src="{{ $bank_img_path ?? '../assets/images/layouts/page-7/default.png' }}" class="img-fluid" alt="Bank Image" />
+
+                                        <h6>
+                                            {{ 'bank_' . ($payment_data['bank_account_number'] ?? 'N/A') }}
+                                        </h6>
+                                    </a>
+                                </div>
+                            </div>
+                            </div>
+
+                        @endif
+                    </div>
+                </div>
+
+                <div class="form-group text-center">
+                    <button type="submit" class="btn btn-dark mt-2 mx-4" id="submitPaymentBtn">
+                        {{ isset($payment_data['bank_id']) ? 'Update' : 'Submit' }}
+                    </button>
+                    <button type="button" class="btn btn-danger mt-2" data-dismiss="modal">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+

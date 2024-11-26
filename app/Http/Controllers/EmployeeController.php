@@ -775,8 +775,7 @@ public function storeJobInfo(Request $request, $job_id = null)
 
             // Additional Employment Information
             'business_unit' => 'nullable|string|max:255',
-            'uan_number' => 'nullable|string|max:255|required_if:pf_member,yes',
-            'is_member_of_pension_fund' => 'nullable|string|max:255',
+
         ]);
 
 
