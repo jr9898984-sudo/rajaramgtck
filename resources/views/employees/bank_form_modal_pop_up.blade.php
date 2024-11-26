@@ -87,3 +87,64 @@
 </div>
 
 
+<script>
+    
+$(document).ready(function() {
+    $('#paymentForm').on('submit', function(e) {
+        e.preventDefault(); // Prevent the default form submission first to handle validation
+
+        var bankFile = $('#bank_file')[0].files.length;
+        var bankNumber = $('#bank_account_number'); // Bank number input field
+        var originalBankNumber = $('#bank_account_number').data('original'); // Original bank number from data attribute
+        var isEditMode = $('#paymentForm').data('edit-mode'); // Edit mode check from a data attribute
+
+        // Check if in edit mode and bank number has changed
+        if (isEditMode && bankNumber.val() !== originalBankNumber && bankFile === 0) {
+            alert('Please upload a bank document because the bank number was changed.');
+            return; // Prevent form submission
+        }
+
+        // Check if not in edit mode and no bank file is uploaded
+        if (!isEditMode && bankFile === 0) {
+            alert('Please upload a bank document before submitting the form.');
+            return; // Prevent form submission
+        }
+
+        // Now, handle dynamic validation for bank account number
+        var accountNumberField = $('#bank_account_number');
+        var accountNumberError = $('#bank_account_number_error');
+        var accountNumberRegex = /^\d{10,16}$/; // Regex for valid account number (10-16 digits)
+
+        // Run the validation function
+        validateInput(accountNumberField, accountNumberError, accountNumberRegex);
+
+        // If input is valid, proceed with the form submission
+        if (accountNumberError.is(':hidden')) {
+            this.submit(); // Submit the form if everything is valid
+        }
+    });
+
+    // Reusable input validation function
+    function validateInput(inputElement, errorElement, regex) {
+        var inputValue = inputElement.val();
+
+        // Validate the input based on the regex pattern
+        if (regex.test(inputValue)) {
+            errorElement.hide(); // Hide error message
+            inputElement.removeClass('is-invalid').addClass('is-valid'); // Update classes
+        } else {
+            errorElement.show(); // Show error message
+            inputElement.removeClass('is-valid').addClass('is-invalid'); // Update classes
+        }
+    }
+
+    // Optional: Show validation status immediately on input (e.g., for bank account number)
+    $('#bank_account_number').on('input', function() {
+        var accountNumberField = $(this);
+        var accountNumberError = $('#bank_account_number_error');
+        var accountNumberRegex = /^\d{10,16}$/;
+        validateInput(accountNumberField, accountNumberError, accountNumberRegex);
+    });
+});
+
+</script>

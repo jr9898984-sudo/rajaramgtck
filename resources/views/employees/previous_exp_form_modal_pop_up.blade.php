@@ -151,3 +151,37 @@
     </div>
 </div>
 </div>
+
+<script>
+    
+// Function to set experience data
+function setexpData(exp = {}) {
+    const expFields = [
+        'company_name',
+        'job_data_title',
+        'date_of_joining',
+        'date_of_relieving',
+        'pincode',
+        'state_id',
+        'city_id',
+    ];
+
+    clearOrPopulateFields(expFields, exp);
+
+    const modalTitle = $('#editexpModalLabel');
+    const submitButton = $('#updateexpBtn');
+    const expForm = $('#expForm');
+
+    if (Object.keys(exp).length > 0) {
+        expForm.attr('action', `/store-exp-info/${exp.exp_id}`);
+        modalTitle.text('Edit Experience Information');
+        submitButton.text('Update');
+        $('#exp_id').val(exp.exp_id);
+    } else {
+        expForm.attr('action', '/store-exp-info');
+        modalTitle.text('Add Experience Information');
+        submitButton.text('Submit');
+        $('#exp_id').val('');
+    }
+}
+</script>

@@ -98,3 +98,145 @@
 
 <!-- Modal -->
  
+<script>
+    
+$(document).ready(function () {
+    const $identityForm = $('#identityForm');
+    const $aadhaarFile = $('#aadhaar_edit_file');
+    const $aadhaarNumberInput = $('#aadhaar_card_number');
+    const $panFile = $('#pan_edit_file');
+    const $panNumberInput = $('#pan_card_number');
+
+    // Original Aadhaar and PAN numbers for comparison
+    const originalAadhaarNumber = $aadhaarNumberInput.val();
+    const originalPanNumber = $panNumberInput.val();
+
+    // Initial required settings
+    $aadhaarFile.prop('required', false);
+    $aadhaarNumberInput.prop('required', false);
+    $panFile.prop('required', false);
+    $panNumberInput.prop('required', false);
+
+    $identityForm.submit(function (e) {
+        let valid = true;
+
+        // Check if Aadhaar number has changed and no Aadhaar document is uploaded
+        if ($aadhaarNumberInput.val() !== originalAadhaarNumber && $aadhaarFile[0].files.length === 0) {
+            e.preventDefault();
+            $aadhaarFile.prop('required', true);
+            $aadhaarNumberInput.prop('required', true);
+            valid = false;
+            showAlert('Please upload the Aadhaar document.');
+        } else {
+            // Reset required fields if the document is uploaded or number is valid
+            $aadhaarFile.prop('required', false);
+            $aadhaarNumberInput.prop('required', false);
+        }
+
+        // Check if PAN number has changed and no PAN document is uploaded
+        if ($panNumberInput.val() !== originalPanNumber && $panFile[0].files.length === 0) {
+            e.preventDefault();
+            $panNumberInput.prop('required', true);
+            $panFile.prop('required', true);
+            valid = false;
+            showAlert('Please upload the PAN document.');
+        } else {
+            // Reset required fields if the document is uploaded or number is valid
+            $panFile.prop('required', false);
+            $panNumberInput.prop('required', false);
+        }
+
+        // Additional visual feedback for required fields (if desired)
+        if (!valid) {
+            if ($aadhaarFile.prop('required')) {
+                $aadhaarFile.addClass('is-invalid'); // Bootstrap class example for styling
+            }
+            if ($panFile.prop('required')) {
+                $panFile.addClass('is-invalid'); // Bootstrap class example for styling
+            }
+        }
+    });
+});
+
+// Function to show custom alert modals instead of standard alert
+function showAlert(message) {
+    alert(message); // Replace this with your custom modal logic if desired
+}
+
+
+  // Mask for Aadhaar number (12 digits)
+  $('#aadhaar_card_number').mask('9999 9999 9999', {
+        placeholder: "XXXX XXXX XXXX"
+    });
+    $('#aadhaar_edit_number_input').mask('9999 9999 9999', {
+        placeholder: "XXXX XXXX XXXX"
+    });
+
+    // Mask for PAN card number
+    $('#pan_card_number').mask('AAAAA9999A', {
+        translation: {
+            'A': { pattern: /[A-Za-z]/ }, // Only uppercase letters
+            '9': { pattern: /[0-9]/ }  // Only digits
+        },
+        placeholder: "AAAAA9999A"
+    });
+    $('#pan_card_number').on('input', function() {
+        this.value = this.value.toUpperCase();
+    });
+
+    // Mask for ESIC number
+    $('#esic_number').mask('AA999999999999999', {
+        translation: {
+            'A': { pattern: /[A-Za-z]/ }, // Only uppercase letters
+            '9': { pattern: /[0-9]/ }  // Only digits
+        },
+        placeholder: "AA999999999999999"
+    });
+    $('#esic_number').on('input', function() {
+        this.value = this.value.toUpperCase();
+    });
+
+    // Mask for PAN card (Edit)
+    $('#pan_edit_card_number_input').mask('AAAAA9999A', {
+        translation: {
+            'A': { pattern: /[A-Za-z]/ }, // Only uppercase letters
+            '9': { pattern: /[0-9]/ }  // Only digits
+        },
+        placeholder: "AAAAA9999A"
+    });
+    $('#pan_edit_card_number_input').on('input', function() {
+        this.value = this.value.toUpperCase();
+    });
+
+    // Mask for Bank Account Number (assuming 10-18 digits)
+    $('#bank_account_number').mask('000000000000000000', {
+        placeholder: "________________"
+    });
+
+    // Mask for IFSC code
+    $('#ifsc_code_input').mask('AAAA0999999', {
+        translation: {
+            'A': { pattern: /[A-Za-z]/ },    // Allows only uppercase letters
+            '0': { pattern: /0/, fallback: '0' },  // Fixed character '0'
+            '9': { pattern: /[0-9]/ }
+        },
+        placeholder: "XXXX0XXXXXX"  // Placeholder to guide user input
+    });
+    $('#ifsc_code_input').on('input', function() {
+        this.value = this.value.toUpperCase();
+    });
+
+    // Mask for email (official and personal)
+    $('#official_email').mask("A", {
+        translation: {
+            "A": { pattern: /[\w@\-.+]/, recursive: true }
+        },
+        placeholder: "example@domain.com"
+    });
+    $('#personal_email').mask("A", {
+        translation: {
+            "A": { pattern: /[\w@\-.+]/, recursive: true }
+        },
+        placeholder: "example@domain.com"
+    });
+</script>

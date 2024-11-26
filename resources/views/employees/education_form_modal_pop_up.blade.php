@@ -90,3 +90,52 @@
         </div>
     </div>
 </div>
+
+<script>
+
+    
+
+// Function to set education data
+function setEducationData(education = {}) {
+    const educationFields = [
+        'employee_personal_id',
+        'degree_name',
+        'college_name',
+        'branch_name',
+        'degree_joining_date',
+        'degree_ending_date',
+        'degree_status',
+        'cgpa',
+    ];
+
+    clearOrPopulateFields(educationFields, education);
+
+    const modalTitle = $('#editEducationModalLabel');
+    const submitButton = $('#updateEducationtBtn');
+    const educationForm = $('#educationForm');
+
+    if (Object.keys(education).length > 0) {
+        educationForm.attr('action', `/store-education-info/${education.education_id}`);
+        modalTitle.text('Edit Education Information');
+        submitButton.text('Update');
+        $('#education_id').val(education.education_id);
+    } else {
+        educationForm.attr('action', '/store-education-info');
+        modalTitle.text('Add Education Information');
+        submitButton.text('Submit');
+        $('#education_id').val('');
+    }
+}
+
+// Show/hide degree ending date based on status
+$('#degree_status').change(function() {
+    if ($(this).val() === 'completed') {
+        $('#degree_ending_date_field').show();
+        $('#degree_ending_date').attr('required', 'required');
+    } else {
+        $('#degree_ending_date_field').hide();
+        $('#degree_ending_date').removeAttr('required');
+    }
+});
+
+</script>
