@@ -515,6 +515,85 @@
                                     </div> <!-- End of Identity Information Card -->
 
                         </div>
+                                        <div class="row"> <!-- Parent Row for side by side cards -->
+                                            <div class="col-md-6 col-sm-12"> <!-- Contact Details Card -->
+                                                <div class="card">
+                                                    <div class="card-header blur-shadow p-2 shadow-showcase d-flex justify-content-between align-items-center">
+                                                     
+                                                    <strong >   <h2 >Education Details</h2></strong>
+
+                                                        @if(isset($education_data) && !empty($education_data))
+                                                        <a href="#"  class="card-link bg-primary-light pl-3 pr-3 pt-2 pb-2 rounded d-inline-block"
+                                                            data-toggle="modal"
+                                                            data-target="#editEducationModal"
+                                                            onclick="setEducationData({{ json_encode($education_data) }})">
+                                                            Edit
+                                                        </a>
+                                                        @else
+                                                            <a href="#"  class="card-link bg-primary-light pl-3 pr-3 pt-2 pb-2 rounded d-inline-block"
+                                                            data-toggle="modal"
+                                                            data-target="#editEducationModal"
+                                                            onclick="setEducationData({})"> <!-- Pass an empty object to open the modal for adding -->
+                                                                Add
+                                                            </a>
+                                                        @endif
+                                                    </div>
+                                                    <div class="card-body">
+                                                        @if(isset($education_data) && !empty($education_data))
+                                                            <div class="row">
+                                                                <div class="col-sm-6">
+                                                                    <blockquote class="blockquote">
+                                                                        <h5>Degree</h5>
+                                                                    </blockquote>
+                                                                    <p>{{ $education_data['degree_name'] ?? 'N/A' }}</p>
+                                                                </div>
+                                                                <div class="col-sm-6">
+                                                                    <blockquote class="blockquote">
+                                                                        <h5>College</h5>
+                                                                    </blockquote>
+                                                                    <p>{{ $education_data['college_name'] ?? 'N/A' }}</p>
+                                                                </div>
+                                                            </div>
+                                                            <div class="row mt-2">
+                                                                <div class="col-sm-6">
+                                                                    <blockquote class="blockquote">
+                                                                        <h5>Branch</h5>
+                                                                    </blockquote>
+                                                                    <p>{{ $education_data['branch_name'] ?? 'N/A' }}</p>
+                                                                </div>
+                                                                <div class="col-sm-6">
+                                                                    <blockquote class="blockquote">
+                                                                        <h5>Degree Joining Date</h5>
+                                                                    </blockquote>
+                                                                    <p>{{ $education_data['degree_joining_date'] ?? 'N/A' }}</p>
+                                                                </div>
+                                                                <div class="col-sm-6">
+                                                                    <blockquote class="blockquote">
+                                                                        <h5>Degree Ending Date</h5>
+                                                                    </blockquote>
+                                                                    <p>{{ $education_data['degree_ending_date'] ?? 'N/A' }}</p>
+                                                                </div>
+                                                                <div class="col-sm-6">
+                                                                    <blockquote class="blockquote">
+                                                                        <h5>Degree Status</h5>
+                                                                    </blockquote>
+                                                                    <p>{{ $education_data['degree_status'] ?? 'N/A' }}</p>
+                                                                </div>
+                                                                <div class="col-sm-6">
+                                                                    <blockquote class="blockquote">
+                                                                        <h5>CGPA</h5>
+                                                                    </blockquote>
+                                                                    <p>{{ $education_data['cgpa'] ?? 'N/A' }}</p>
+                                                                </div>
+                                                            </div>
+                                                        @else
+                                                            <p>No Education details available.</p>
+                                                        @endif
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            </div>
+
                         
                     </div> <!-- End of Identity Information Card -->
                                                                     <!-- Section 1 End -->
@@ -1470,7 +1549,102 @@
         </div>
     </div>
 
+<!-- Modal for adding/editing contact information -->
+<div class="modal fade" id="editEducationModal" tabindex="-1" role="dialog" aria-labelledby="editEducationModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document"> <!-- Added 'modal-lg' here -->
+        <div class="modal-content">
+            <div class="modal-header">
 
+                <h5 class="modal-title" id="editEducationModalLabel">
+                {{ isset($education_data['education_id']) ? 'Edit Education Information' : 'Add Education Information' }}
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form action="{{ isset($education_data['education_id']) ? route('storeEducationInfo', $education_data['education_id']) : route('storeEducationInfo') }}" method="post" id="EducationForm" enctype="multipart/form-data" novalidate>
+                    @csrf
+                    <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0'}}">
+                    <input type="hidden" name="employee_personal_id" value="{{ $personal_data['emp_per_id'] ?? '' }}">
+
+                    <div class="row">
+                        <div class="form-group col-md-6">
+                            <label class="required" for="degree_name">Degree<span class="requiredClass">*</span>:</label>
+                            <input type="text" class="form-control @error('degree_name') is-invalid @enderror" id="degree_name" name="degree_name" placeholder="Enter Degree"  required value="{{ isset($education_data['degree_name']) ? $education_data['degree_name'] : '' }}">
+                            <div class="invalid-feedback">This field is required.</div>
+                        </div>
+
+                        <div class="form-group col-md-6">
+                            <label for="college_name">College:</label>
+                            <input type="text" class="form-control @error('college_name') is-invalid @enderror" id="college_name" name="college_name" placeholder="Enter College Name" value="{{ isset($education_data['college_name']) ? $education_data['college_name'] : '' }}">
+                        </div>
+
+                        <div class="form-group col-md-6">
+                            <label class="required" for="branch_name">Branch<span class="requiredClass">*</span>:</label>
+                            <input type="text" class="form-control @error('branch_name') is-invalid @enderror" id="branch_name" name="branch_name" placeholder="Enter branch" required value="{{ isset($education_data['branch_name']) ? $education_data['branch_name'] : '' }}">
+                            <div class="invalid-feedback">This field is required.</div>
+                        </div>
+
+                        <div class="form-group col-md-6">
+                            <label class="required" for="degree_joining_date">Degree Joining date<span class="requiredClass">*</span>:</label>
+                            <input type="date" class="form-control @error('degree_joining_date') is-invalid @enderror" id="degree_joining_date" name="degree_joining_date" placeholder="" required value="{{ isset($education_data['degree_joining_date']) ? $education_data['degree_joining_date'] : '' }}">
+                            <div class="invalid-feedback">This field is required.</div>
+                        </div>
+
+                        <div class="form-group col-md-6">
+                            <label for="degree_status">Degree Status<span class="requiredClass">*</span>:</label>
+                            <select class="form-control @error('degree_status') is-invalid @enderror" id="degree_status" name="degree_status" required>
+                                <option value="">Select Status</option>
+                                <option value="completed" {{ old('degree_status', isset($education_data ) && $education_data->degree_ending_date ? 'selected' : '') }}>Completed</option>
+                                <option value="pursuing" {{ old('degree_status', isset($education_data) &&  $education_data->degree_ending_date == null) ? 'selected' : '' }}>Pursuing</option>
+                            </select>
+                            <div class="invalid-feedback">This field is required.</div>
+                        </div>
+
+                        <div class="form-group col-md-6" id="degree_ending_date_field" style="{{ old('degree_status', $education_data->degree_status ?? '') == 'completed' ? '' : 'display:none;' }}">
+                            <label for="degree_ending_date">Degree Ending Date:</label>
+                            <input type="date" class="form-control" id="degree_ending_date" name="degree_ending_date" value="{{ isset($education_data['degree_ending_date']) ? $education_data['degree_ending_date'] : '' }}">
+                            <div class="invalid-feedback">Please provide a valid date.</div>
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label for="cgpa">CGPA:</label>
+                            <input type="text" class="form-control @error('cgpa') is-invalid @enderror" id="cgpa" name="cgpa" placeholder="Enter CGPA" value="{{ isset($education_data['cgpa']) ? $education_data['cgpa'] : '' }}">
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label for="education_file">Upload certificates (PDF/DOC/Images, Max: 2MB)</label>
+                            <input type="file" class="form-control-file" id="education_file" name="education_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+                        </div>
+                        @if(isset($personal_data['emp_per_id']) && (isset($education_img_path) && !empty($education_img_path)) || (old('education_img_path') && !empty(old('education_img_path'))))
+                            <div class="form-group col-md-6"  id="handicapped_file_group" style="height: 200px; bottom: 20px; padding-left: 6px; right: 70px;">
+                                <div class="card-body image-thumb">
+                                    <label class="mb-4 text-center" for="ifsc_code" style="margin-left: 60px;">
+                                        Education Document Uploaded
+                                        <i class="las la-check text-success" style="font-size: 50px;"></i>
+                                    </label>
+                                    <div class="mb-4 text-center p-3 rounded iq-thumb" style="padding-left: 6px; right: 70px; margin-bottom: 4px; bottom: 30px;">
+                                        <a href="{{ $education_img_path ? route('downloadEducationFile', ['degree_name' => $education_data['degree_name']]) : '#' }}" target="_blank">
+                                            <img src="{{ $education_img_path ?? '../assets/images/layouts/page-7/default.png' }}" class="img-fluid" alt="Education Image" />
+                                            <h6>{{ 'education_' . ($education_data['degree_name'] ?? 'N/A') }}</h6>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        @endif
+                    </div>
+
+                    <!-- Button Group for Contact Details -->
+                    <div class="form-group text-center">
+                            <button type="submit" class="btn btn-dark mt-2 mx-4" id="updateEducationtBtn">
+                            {{ isset($education_data['education_id']) ? 'Update' : 'Submit' }}
+                            </button>
+                        <button type="button" class="btn btn-danger mt-2" data-dismiss="modal">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
 <!-- Modal -->
  
 
@@ -1974,7 +2148,8 @@ const identityForm = document.getElementById('identityForm');
 handleFormSubmit(identityForm);
 const jobForm = document.getElementById('jobForm');
 handleFormSubmit(jobForm);
-
+const educationForm = document.getElementById('EducationForm');
+handleFormSubmit(educationForm);
 // Function to set contact data
 function setContactData(contact = {}) {
     const contactFields = [
@@ -2003,6 +2178,35 @@ function setContactData(contact = {}) {
     }
 }
 
+function setEducationData(education = {}) {
+    const educationFields = [
+        'employee_personal_id',
+        'degree_name',
+        'college_name',
+        'branch_name',
+        'degree_joining_date',
+        'degree_ending_date',
+        'degree_status',
+        'cgpa',
+    ];
+
+    clearOrPopulateFields(educationFields, education);
+
+    const modalTitle = document.getElementById('editEducationModalLabel');
+    const submitButton = document.getElementById('updateEducationtBtn');
+
+    if (Object.keys(education).length > 0) {
+        educationForm.action = `{{ url('store-education-info') }}/${education.education_id}`;
+        modalTitle.innerText = 'Edit Education Information';
+        submitButton.innerText = 'Update';
+        document.getElementById('education_id').value = education.education_id;
+    } else {
+        educationForm.action = "{{ url('store-education-info') }}";
+        modalTitle.innerText = 'Add Education Information';
+        submitButton.innerText = 'Submit';
+        document.getElementById('education_id').value = '';
+    }
+}
 
 
 
@@ -2492,5 +2696,16 @@ function toggleHandicappedFileGroup() {
         esicSelect.addEventListener('change', toggleEsicDetails);
     });
 
+    $(document).ready(function () {
+    $('#degree_status').change(function () {
+        if ($(this).val() === 'completed') {
+            $('#degree_ending_date_field').show();
+            $('#degree_ending_date').attr('required', 'required');
+        } else {
+            $('#degree_ending_date_field').hide();
+            $('#degree_ending_date').removeAttr('required');
+        }
+    });
+});
 
 </script>

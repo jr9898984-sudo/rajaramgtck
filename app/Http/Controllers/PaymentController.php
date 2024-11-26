@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\Request;
 use App\Models\IdentityInformation;
 use App\Models\BankDetail;
+use App\Models\EducationDetail;
 use App\Models\EmployeePersonalDetail;
 
 class PaymentController extends Controller
@@ -134,7 +135,36 @@ class PaymentController extends Controller
     // Return error if no file found
     return response()->json(['error' => 'Handicapped document not found'], 404);
 }
- 
+
+public function downloadEducationFile($education_id)
+{
+    // Fetch the education record using the ID
+    $educationData = EducationDetail::where('education_id', $education_id)->first();
+
+    if (!$educationData) {
+        return response()->json(['error' => 'Education record not found'], 404);
+    }
+
+    // Access the education document file path property
+    $educationFilePath = $educationData->education_doc_path;
+
+    // Use preg_match to extract the file extension
+    preg_match('/\.([a-zA-Z0-9]+)$/', $educationFilePath, $matches);
+    $extension = isset($matches[1]) ? strtolower($matches[1]) : '';
+
+    // Build the full file path
+    $filePath = "Education_Document/education_{$educationData->degree_name}.{$extension}";
+
+    // Check if the file exists
+    if (Storage::exists($filePath)) {
+        $mimeType = Storage::mimeType($filePath);
+        return response()->file(Storage::path($filePath), ['Content-Type' => $mimeType]);
+    }
+
+    // Return error if no file found
+    return response()->json(['error' => 'Education document not found'], 404);
+}
+
 
     
 }

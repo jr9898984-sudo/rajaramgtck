@@ -28,6 +28,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use App\Models\State;
 use App\Models\City;
+use App\Models\EducationDetail;
 use App\Models\Religion;
 use App\Models\Tracker;
 use Carbon\Carbon;
@@ -82,6 +83,10 @@ class EmployeeController extends Controller
                 $data['handicapped_img_path'] = $this->getImagePath($data['personal_data']['handicapped_doc_image_path'] ?? null);
             }
             $data['contact_data'] = EmpContactInfo::where('emp_personal_details_id', $employeeId)->first();
+            $data['education_data'] = EducationDetail::where('employee_personal_id', $employeeId)->first();
+            if ($data['education_data']) {
+                $data['education_img_path'] = $this->getImagePath($data['education_data']['education_doc_image_path'] ?? null);
+            }
             $data['payment_data'] = BankDetail::where('emp_personal_details_id', $employeeId)->first();
     
             if ($data['payment_data']) {
@@ -226,6 +231,11 @@ class EmployeeController extends Controller
         return view('admin-main-view')->with($data);
     }
 
+    public function education()
+    {
+        $data['page'] = "employees.education_detail";
+        return view('admin-main-view')->with($data);
+    }
     // Identification Information View
     public function identity()
     {
@@ -883,7 +893,6 @@ public function storeJobInfo(Request $request, $job_id = null)
     $validatedData['bank_file_path'] = null;
 
     try {
-        $fileExtension = null;
         if ($request->hasFile('bank_file')) {
             // Generate a custom filename using the account number
             $accountNumber = $validatedData['bank_account_number'] ?: 'default';
@@ -995,6 +1004,103 @@ public function storeJobInfo(Request $request, $job_id = null)
 
                 return view('admin-main-view')->with($data);
             }
+
+            public function storeEducationInfo(Request $request, $education_id = null)
+            {
+                // Validate incoming request data
+                $validatedData = $request->validate([
+                    'employee_personal_id' => 'required|integer|exists:employee_personal_details,emp_per_id',
+                    'degree_name' => 'required|string|max:100',
+                    'college_name' => 'required|string|max:100',
+                    'branch_name' => 'required|string|max:100',
+                    'degree_joining_date' => 'required|date',
+                    'degree_ending_date' => 'nullable|date|after_or_equal:degree_joining_date',
+                    'degree_status' => 'required|string|max:50|in:completed,pursuing',
+                    'cgpa' => 'nullable|numeric|between:0,10',
+                    'education_file' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
+                ]);
+            
+                $validatedData['education_doc_path'] = null;
+            
+                try {
+                    if ($request->degree_status != 'completed') {
+                        $validatedData['degree_ending_date'] = null;
+                    }
+            
+                    // Handle file upload
+                    if ($request->hasFile('education_file')) {
+                        $degreeName = $validatedData['degree_name'] ?: 'default';
+                        $educationFileName = 'education_' . $degreeName . '.' . $request->file('education_file')->getClientOriginalExtension();
+                        $educationFilePath = $request->file('education_file')->storeAs('Education_Document', $educationFileName);
+                        $validatedData['education_doc_path'] = $educationFilePath;
+            
+                        $educationOriginalName = $request->file('education_file')->getClientOriginalName();
+                        $validatedData['education_doc_image_path'] = $educationOriginalName;
+                    }
+            
+                    $user_id = $request->user()->id; // Get the user ID
+                    $module = 'EducationDetail'; // Define the module
+                    $action = $education_id ? 'UPDATED' : 'ADDED'; // Determine the action
+            
+                    if ($education_id) {
+                        // Update existing education info
+                        $educationDetail = EducationDetail::findOrFail($education_id);
+                        $oldData = $educationDetail->getAttributes(); // Get old data for tracking
+                        $educationDetail->update($validatedData);
+            
+                        // Prepare details for tracking
+                        $details = [
+                            'message' => 'Education info updated',
+                            'education_id' => $educationDetail->education_id,
+                            'updated_by' => $user_id,
+                            'old_data' => $oldData,
+                            'new_data' => $validatedData,
+                            'timestamp' => now()->toString(),
+                        ];
+            
+                        // Log the update action in the Tracker model
+                        Tracker::create([
+                            'action' => $action,
+                            'model' => $module,
+                            'record_id' => $educationDetail->education_id,
+                            'user_id' => $user_id,
+                            'details' => json_encode($details),
+                        ]);
+            
+                        return redirect()->route('employee-all-details', ['employee_id' => $educationDetail->employee_personal_id])
+                                        ->with('success', 'Education information updated successfully!');
+                    } else {
+                        // Create new education info
+                        $educationDetail = EducationDetail::create($validatedData);
+            
+                        // Prepare details for tracking
+                        $details = [
+                            'message' => 'Education info created',
+                            'education_id' => $educationDetail->education_id,
+                            'created_by' => $user_id,
+                            'new_data' => $validatedData,
+                            'timestamp' => now()->toString(),
+                        ];
+            
+                        // Log the create action in the Tracker model
+                        Tracker::create([
+                            'action' => $action,
+                            'model' => $module,
+                            'record_id' => $educationDetail->education_id,
+                            'user_id' => $user_id,
+                            'details' => json_encode($details),
+                        ]);
+            
+                        return redirect()->route('employee-all-details', ['employee_id' => $educationDetail->employee_personal_id])
+                                        ->with('success', 'Education information added successfully!');
+                    }
+                } catch (QueryException $e) {
+                    return redirect()->back()->withErrors(['error' => 'An unexpected database error occurred: ' . $e->getMessage()]);
+                } catch (\Exception $e) {
+                    return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
+                }
+            }
+            
 
 
 public function destroy(Request $request, string $employeeId)
