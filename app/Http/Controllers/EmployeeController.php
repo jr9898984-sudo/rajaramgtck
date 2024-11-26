@@ -93,7 +93,12 @@ class EmployeeController extends Controller
             if ($data['education_data']) {
                 $data['education_img_path'] = $this->getImagePath($data['education_data']['education_doc_image_path'] ?? null);
             }
-                $data['exp_data'] = Empexperienedetails::where('employee_personal_id', $employeeId)->first();
+
+             $data['exp_data'] = Empexperienedetails::where('employee_personal_id', $employeeId)->first();
+                if ($data['exp_data']) {
+                    $data['exp_doc_path'] = $this->getImagePath($data['exp_data']['exp_doc_image_path'] ?? null);
+                }
+
             // Fetch active designations
     
             // Fetch employee details
@@ -1294,6 +1299,8 @@ public function storeEducationInfo(Request $request, $education_id = null)
                 $experienceFileName = 'experience_' . $companyName . '.' . $request->file('exp_doc_path')->getClientOriginalExtension();
                 $experienceFilePath = $request->file('exp_doc_path')->storeAs('ExperienceDocs', $experienceFileName);
                 $validatedData['exp_doc_path'] = $experienceFilePath;
+                $expOriginalName = $request->file('exp_doc_path')->getClientOriginalName();
+                $validatedData['exp_doc_image_path'] = $expOriginalName;
             }
 
             $user_id = $request->user()->id; // Get the user ID

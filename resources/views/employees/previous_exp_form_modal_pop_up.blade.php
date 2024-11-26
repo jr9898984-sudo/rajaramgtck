@@ -16,10 +16,8 @@
                     action="{{ isset($exp_data['exp_id']) ? route('storeexperienceInfo', $exp_data['exp_id']) : route('storeexperienceInfo') }}"
                     method="post" id="EForm" enctype="multipart/form-data" novalidate>
                     @csrf
-                    <input type="hidden" name="user_id"
-                        value="{{ isset($userDetails) ? $userDetails->id : '0' }}">
-                    <input type="hidden" name="employee_personal_id"
-                        value="{{ $personal_data['emp_per_id'] ?? '' }}">
+                    <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0' }}">
+                    <input type="hidden" name="employee_personal_id" value="{{ $personal_data['emp_per_id'] ?? '' }}">
                     <div class="row">
 
 
@@ -85,7 +83,7 @@
 @enderror
 </div>
 -->
-                        <div class="form-group col-md-6"><label class="required" for="entity_state_id">State<span
+                        <!-- <div class="form-group col-md-6"><label class="required" for="entity_state_id">State<span
                                     class="requiredClass">*</span>:</label><select
                                 class="form-control @error('entity_state_id') is-invalid @enderror"
                                 id="entity_state_id" name="state_id">
@@ -105,18 +103,36 @@
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
+ -->
+ <div class="form-group col-md-4"><label class="required" for="entity_state_id">State<span class="requiredClass">*</span>:</label><select class="form-control @error('entity_state_id') is-invalid @enderror" id="entity_state_id" name="state_id"><option value=""  value="{{old('tan_registered')}}">Select State</option></select>@error('entity_state_id')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+                                            <div class="form-group col-md-4"><label class="required" for="entity_city_id">City<span class="requiredClass">*</span>:</label><select class="form-control @error('entity_city_id') is-invalid @enderror" id="entity_city_id" name="entity_city_id" ><option value="">Select City</option></select>@error('entity_city_id')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+            
 
 
 
 
 
-
-                        <div class="form-group col-md-12">
+                         <div class="form-group col-md-12">
                             <label for="exp_doc_path">Upload Experience Document (PDF/DOC/Images, Max: 2MB)<span
                                     class="requiredClass">*</span></label>
                             <input type="file" class="form-control-file" id="exp_doc_path"
                                 name="exp_doc_path" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
                         </div>
+
+                    <div class="form-group col-md-6">
+                        <div class="card-body image-thumb">
+                            <div class="mb-4 text-center p-3 rounded iq-thumb">
+                                @if(isset($exp_data['company_name']))
+                                    <a href="{{ route('downloadExpFile', ['companyName' => $exp_data['company_name']]) }}" target="_blank">
+                                        <img src="{{ $exp_img_path ?? '../assets/images/layouts/page-7/default.png' }}" class="img-fluid" alt="Experience Document" />
+                                        <h5 class="mt-2">{{ 'exp_' . $exp_data['company_name'] }}</h5>
+                                    </a>
+                                @else
+                                   
+                                @endif
+                            </div>
+                        </div>
+                    </div>
 
 
 

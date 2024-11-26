@@ -639,6 +639,35 @@
                                                             </blockquote>
                                                             <p>{{ $exp_data['city_id'] ?? 'N/A' }}</p>
                                                         </div>
+                                                        
+                                                        <div class="col-sm-6">
+    <blockquote class="blockquote">
+        <h5>Experience Document Uploaded
+            {!! isset($exp_data['company_name']) && !empty($exp_data['company_name'])
+                ? '<i class="las la-check text-success" style="font-size: 30px;"></i>'
+                : '<i class="las la-times text-danger" style="font-size: 30px;"></i>' !!}
+        </h5>
+    </blockquote>
+
+    <div class="card-body image-thumb">
+        <div class="mb-4 text-center p-3 rounded iq-thumb">
+            @if(isset($exp_data['company_name']) && !empty($exp_data['company_name']))
+                <a href="{{ route('downloadExpFile', ['companyName' => $exp_data['company_name']]) }}" target="_blank">
+                    <img src="{{ $exp_img_path ?? '../assets/images/layouts/page-7/default.png' }}" class="img-fluid" alt="Experience Document" />
+                    <h5 class="mt-2">
+                        {{ 'exp_' . $exp_data['company_name'] }}
+                    </h5>
+                </a>
+            @else
+                <img src="../assets/images/layouts/page-1/file.png" class="img-fluid" alt="No Document Icon" />
+                <h5 class="mt-2">
+                    NOT SET
+                </h5>
+            @endif
+        </div>
+    </div>
+</div>
+
 
 
                                                     </div>

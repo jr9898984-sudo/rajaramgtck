@@ -262,7 +262,7 @@ Route::get('/download-pancard-file/{pan_card_number}', [PaymentController::class
 Route::get('/download-handicapped-file/{emp_per_id}', [PaymentController::class, 'downloadHandicappedFile'])->name('downloadHandicappedFile');
  Route::get('/delete-viewEmployee/{emp_per_id}', [EmployeeController::class, 'deleteEmployee']);
 
-
+ Route::get('/download-exp-file/{companyName}', [PaymentController::class, 'downloadExpFile'])->name('downloadExpFile');
 
  Route::get('/directors/{company_entity_id}', [DirectorController::class, 'setDirectors']);
  Route::post('/storedirectors/{company_entity_id}', [DirectorController::class, 'storeDirectors']);
