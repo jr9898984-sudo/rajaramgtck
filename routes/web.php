@@ -145,7 +145,7 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/download-esic/{esic_number}', [EntityDocController::class, 'downloadEntityEsicDocument'])->name('downloadEntityEsic');
     Route::get('/download-gst-document/{gst_number}', [EntityDocController::class, 'downloadEntityGstDocument'])->name('downloadEntityGst');
     Route::get('/download-incorporation/{entity_name}', [EntityDocController::class, 'downloadEntityIncorporationDocument'])->name('downloadEntityIncorporationDocument');
-    Route::get('/download-education/{degree_name}', [PaymentController::class, 'downloadEducationFile'])->name('downloadEducationFile');
+    Route::get('/download-education/{education_id}', [PaymentController::class, 'downloadEducationFile'])->name('downloadEducationFile');
 
 
 
