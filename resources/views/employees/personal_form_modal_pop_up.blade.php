@@ -1,0 +1,252 @@
+
+
+        <!-- Edit Modal -->
+        <div class="modal fade" id="editPersonalDetailsModal" tabindex="-1" aria-labelledby="editPersonalDetailsLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editPersonalDetailsModalLabel">Edit Personal Details</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body" style="height: 550px; overflow-y: auto;">
+                    <form id="personalForm" method="POST" action=""  enctype="multipart/form-data" >
+                        @csrf
+                        <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0'}}">
+                        <div class="row">
+                                    <!-- Title -->
+                                    <div class="form-group col-md-3">
+                                        <label for="title">Title<span class="requiredClass">*</span>:</label>
+                                        @php
+                                            $titles = ['Mr.', 'Ms.', 'Mrs.', 'Dr.', 'Prof.']; // Hardcoded array of titles
+                                        @endphp
+                                        <select class="form-control @error('title') is-invalid @enderror" id="title" name="title">
+                                            <option value="">Select Title</option>
+                                            @foreach($titles as $title_data)
+                                                <option value="{{ $title_data }}" {{ old('title', $personal_data->title ?? '') == $title_data ? 'selected' : '' }}>
+                                                    {{ $title_data }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                        @error('title')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
+
+                                    <!-- First Name -->
+                                    <div class="form-group col-md-3">
+                                        <label for="first_name">First Name<span class="requiredClass">*</span>:</label>
+                                        <input type="text" class="form-control @error('first_name') is-invalid @enderror" id="first_name" name="first_name" placeholder="Enter First Name"
+                                               value="{{ old('first_name', $personal_data->first_name ?? '') }}">
+                                        @error('first_name')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+ 
+                                    <!-- Middle Name -->
+                                    <div class="form-group col-md-3">
+                                        <label for="middle_name">Middle Name:</label>
+                                        <input type="text" class="form-control @error('middle_name') is-invalid @enderror" id="middle_name" name="middle_name" placeholder="Enter Middle Name"
+                                              >
+                                        @error('middle_name')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
+                                    <!-- Last Name -->
+                                    <div class="form-group col-md-3">
+                                        <label for="last_name">Last Name<span class="requiredClass">*</span>:</label>
+                                        <input type="text" class="form-control @error('last_name') is-invalid @enderror" id="last_name" name="last_name" placeholder="Enter Last Name"
+                                               value="{{ old('last_name', $personal_data->last_name ?? '') }}">
+                                        @error('last_name')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
+                                    <!-- Date of Birth -->
+                                    <div class="form-group col-md-3">
+                                        <label for="date_of_birth">Date of Birth<span class="requiredClass">*</span>:</label>
+                                        <input type="date" class="form-control @error('date_of_birth') is-invalid @enderror" id="date_of_birth" name="date_of_birth"
+                                               value="{{ old('date_of_birth', $personal_data->date_of_birth ?? '') }}">
+                                        @error('date_of_birth')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
+                                    <!-- Place of Birth -->
+                                    <div class="form-group col-md-3">
+                                        <label for="place_of_birth">Place of Birth:</label>
+                                        <input type="text" class="form-control @error('place_of_birth') is-invalid @enderror" id="place_of_birth" name="place_of_birth" placeholder="Enter Place of Birth"
+                                               value="{{ old('place_of_birth', $personal_data->place_of_birth ?? '') }}">
+                                        @error('place_of_birth')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
+                                    <!-- Gender -->
+                                    <div class="form-group col-md-3">
+                                        <label for="gender">Gender<span class="requiredClass">*</span>:</label>
+                                        @php
+                                            $genders = ['male', 'female', 'other']; // Hardcoded array for gender
+                                        @endphp
+                                        <select class="form-control @error('gender') is-invalid @enderror" id="gender" name="gender">
+                                            <option value="">Select Gender</option>
+                                            @foreach($genders as $gender)
+                                                <option value="{{ $gender }}" {{ old('gender', $personal_data->gender ?? '') == $gender ? 'selected' : '' }}>
+                                                    {{ ucfirst($gender) }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                        @error('gender')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
+                                    <!-- Father Name -->
+                                    <div class="form-group col-md-3">
+                                        <label for="father_name">Father Name<span class="requiredClass">*</span>:</label>
+                                        <input type="text" class="form-control @error('father_name') is-invalid @enderror" id="father_name" name="father_name" placeholder="Enter Father's Name"
+                                               value="{{ old('father_name', $personal_data->father_name ?? '') }}">
+                                        @error('father_name')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
+                                    <!-- Mother Name -->
+                                    <div class="form-group col-md-3">
+                                        <label for="mother_name">Mother Name<span class="requiredClass">*</span>:</label>
+                                        <input type="text" class="form-control @error('mother_name') is-invalid @enderror" id="mother_name" name="mother_name" placeholder="Enter Mother's Name"
+                                               value="{{ old('mother_name', $personal_data->mother_name ?? '') }}">
+                                        @error('mother_name')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
+                                    <!-- Marital Status -->
+                                    <div class="form-group col-md-3">
+                                        <label for="marital_status">Marital Status:</label>
+                                        @php
+                                            $marital_statuses = ['single', 'married', 'divorced', 'widowed']; // Hardcoded array for marital status
+                                        @endphp
+                                        <select class="form-control @error('marital_status') is-invalid @enderror" id="marital_status" name="marital_status">
+                                            <option value="">Select Status</option>
+                                            @foreach($marital_statuses as $status)
+                                                <option value="{{ $status }}" {{ old('marital_status', $personal_data->marital_status ?? '') == $status ? 'selected' : '' }}>
+                                                    {{ ucfirst($status) }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                        @error('marital_status')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
+                                   
+                                    <div class="form-group col-md-3">
+                                        <label for="religion">Religion<span class="requiredClass">*</span>:</label>
+                                        <select class="form-control @error('religion') is-invalid @enderror" id="religion" name="religion">
+                                            <option value="">Select Religion</option>
+                                            @foreach ($religions as $religion)
+                                                <option value="{{ $religion->name }}" 
+                                                    {{ old('religion', $personal_data->religion ?? '') == $religion->name ? 'selected' : '' }}>
+                                                    {{ $religion->name }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                        @error('religion')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
+                                    <!-- Nationality -->
+                                    <div class="form-group col-md-3">
+                                    <label for="nationality">Nationality<span class="requiredClass">*</span>:</label>
+                                    <select class="form-control @error('nationality') is-invalid @enderror" id="nationality" name="nationality">
+                                        <option value="">Select Nationality</option>
+                                        @foreach ($nationalities as $nationality)
+                                            <option value="{{ $nationality->nationality_name }}"
+                                                {{ old('nationality', $personal_data->nationality ?? '') == $nationality->nationality_name ? 'selected' : '' }}>
+                                                {{ $nationality->nationality_name }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                    @error('nationality')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+
+                                    <!-- Blood Group -->
+                                    <div class="form-group col-md-3">
+                                        <label for="blood_group">Blood Group:</label>
+                                        <select class="form-control @error('blood_group') is-invalid @enderror" id="blood_group" name="blood_group">
+                                            <option value="">Select Blood Group</option>
+                                            @foreach($bloodgroup as $group)
+                                                <option value="{{ $group->blood_group_name }}" {{ old('blood_group', $personal_data->blood_group ?? '') == $group->blood_group_name ? 'selected' : '' }}>
+                                                    {{ $group->blood_group_name }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                        @error('blood_group')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
+
+
+                                    <div class="form-group col-md-3">
+                                        <label for="physical_handicapped">Physical Handicapped<span class="requiredClass">*</span>:</label>
+                                        @php
+                                            $handicapped_options = ['yes', 'no']; // Hardcoded array for physical handicapped
+                                        @endphp
+                                        <select class="form-control @error('physical_handicapped') is-invalid @enderror" id="physical_handicapped" name="physical_handicapped" onchange="toggleHandicappedFileGroup()">
+                                            <option value="">Select Option</option>
+                                            @foreach($handicapped_options as $option)
+                                                <option value="{{ $option }}" {{ old('physical_handicapped', $personal_data->physical_handicapped ?? '') == $option ? 'selected' : '' }}>
+                                                    {{ ucfirst($option) }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                        @error('physical_handicapped')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                            
+ 
+                                    <div class="form-group col-md-6" id="handicapped_file_group">
+                                            <label for="handicapped_file">Upload Document (PDF/DOC/Images, Max: 2MB)</label>
+                                            <input type="file" class="form-control-file" id="handicapped_file" name="handicapped_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"  >
+                                    </div>
+                                        @if(isset($personal_data['emp_per_id']) && (isset($handicapped_img_path) && !empty($handicapped_img_path)) || (old('handicapped_img_path') && !empty(old('handicapped_img_path'))))
+                                                    <div class="form-group col-md-6"  id="handicapped_file_group" style="height: 200px; bottom: 20px; padding-left: 6px; right: 70px;">
+                                                        <div class="card-body image-thumb">
+                                                            <label class="mb-4 text-center" for="ifsc_code" style="margin-left: 60px;">
+                                                                Physical Handicapped Document Uploaded
+                                                                <i class="las la-check text-success" style="font-size: 50px;"></i>
+                                                            </label>
+                                                            <div class="mb-4 text-center p-3 rounded iq-thumb" style="padding-left: 6px; right: 70px; margin-bottom: 4px; bottom: 30px;">
+                                                                <a href="{{ $handicapped_img_path ? route('downloadHandicappedFile', ['emp_per_id' => $personal_data['emp_per_id']]) : '#' }}" target="_blank">
+                                                                    <img src="{{ $handicapped_img_path ?? '../assets/images/layouts/page-7/default.png' }}" class="img-fluid" alt="Handicapped Image" />
+                                                                    <h6>{{ 'handicapped_' . ($personal_data['first_name'] ?? 'N/A') }}</h6>
+                                                                </a>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                @endif
+                                    </div>
+
+                                </div>
+
+
+                        <div class="form-group text-center modal-footer">
+                                <button type="submit" class="btn btn-dark mt-2 mx-4" id="updatepersonalBtn">Update</button>
+                            <button type="button" class="btn btn-danger mt-2" data-dismiss="modal">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+

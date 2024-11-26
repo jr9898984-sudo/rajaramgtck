@@ -1,6 +1,10 @@
 
 
 $(document).ready(function () {
+
+
+
+    
     $(document).on('click', '#viewDirectorsButton', function () {
         let companyEntityId = $(this).data('company_entity_id');
         let entityName = $(this).data('entity_name');
@@ -1076,5 +1080,489 @@ function updateDirectorFields() {
 
 // Initialize the director fields based on the initial value
 updateDirectorFields();
+
+
+
+
+
+
+// Utility function to clear or populate form fields
+function clearOrPopulateFields(fields, data = {}) {
+    fields.forEach(field => {
+        document.getElementById(field).value = data[field] || '';
+    });  
+}
+
+// Function to handle form submission and validation
+function handleFormSubmit(form) {
+    form.addEventListener('submit', function(event) {
+        // Check for validity before submission
+        if (!form.checkValidity()) {
+            event.preventDefault(); // Prevent form submission
+            event.stopPropagation(); // Stop further event propagation
+            // Optional: alert the user
+            // alert("Please fill out all required fields correctly.");
+        }
+        form.classList.add('was-validated'); // Add validation class
+    });
+}
+
+// Initialize forms
+const contactForm = document.getElementById('contactForm');
+handleFormSubmit(contactForm);
+
+const addressForm = document.getElementById('addressForm');
+handleFormSubmit(addressForm);
+
+const paymentForm = document.getElementById('paymentForm');
+handleFormSubmit(paymentForm);
+
+// const allIdentityForm = document.getElementById('allIdentityForm');
+// handleFormSubmit(allIdentityForm);
+
+const identityForm = document.getElementById('identityForm');
+handleFormSubmit(identityForm);
+const jobForm = document.getElementById('jobForm');
+handleFormSubmit(jobForm);
+
+// Function to set contact data
+function setContactData(contact = {}) {
+    const contactFields = [
+        'mobile_number',
+        'alternate_mobile_number',
+        'official_email',
+        'personal_email',
+        'work_phone_number'
+    ];
+
+    clearOrPopulateFields(contactFields, contact);
+
+    const modalTitle = document.getElementById('editContactModalLabel');
+    const submitButton = document.getElementById('updateContactBtn');
+
+    if (Object.keys(contact).length > 0) {
+        contactForm.action = `{{ url('store-contact-info') }}/${contact.con_id}`;
+        modalTitle.innerText = 'Edit Contact Information';
+        submitButton.innerText = 'Update';
+        document.getElementById('con_id').value = contact.con_id;
+    } else {
+        contactForm.action = "{{ url('store-contact-info') }}";
+        modalTitle.innerText = 'Add Contact Information';
+        submitButton.innerText = 'Submit';
+        document.getElementById('con_id').value = '';
+    }
+}
+
+function setEducationData(education = {}) {
+    const educationFields = [
+        'employee_personal_id',
+        'degree_name',
+        'college_name',
+        'branch_name',
+        'degree_joining_date',
+        'degree_ending_date',
+        'degree_status',
+        'cgpa',
+    ];
+
+    clearOrPopulateFields(educationFields, education);
+
+    const modalTitle = $('#editEducationModalLabel');
+    const submitButton = $('#updateEducationtBtn');
+    const educationForm = $('#educationForm'); // Make sure this is the form's ID
+
+    if (Object.keys(education).length > 0) {
+        educationForm.attr('action', `{{ url('store-education-info') }}/${education.education_id}`); // Use .attr() for setting attributes
+        modalTitle.text('Edit Education Information');
+        submitButton.text('Update');
+        $('#education_id').val(education.education_id);
+    } else {
+        educationForm.attr('action', "{{ url('store-education-info') }}"); // Set the default form action
+        modalTitle.text('Add Education Information');
+        submitButton.text('Submit');
+        $('#education_id').val('');
+    }
+}
+
+
+
+
+$('#degree_status').change(function() {
+    if ($(this).val() === 'completed') {
+        $('#degree_ending_date_field').show();
+        $('#degree_ending_date').attr('required', 'required');
+    } else {
+        $('#degree_ending_date_field').hide();
+        $('#degree_ending_date').removeAttr('required');
+    }
+     });
+
+
+
+function setexpData(exp = {}) {
+    const expFields = [
+        'company_name',
+        'job_title',
+        'date_of_joining',
+        'date_of_relieving',
+        'pincode',
+        'state_id',
+        'city_id',
+    ];
+
+    clearOrPopulateFields(expFields, exp);
+
+    const modalTitle = $('#editexpModalLabel');
+    const submitButton = $('#updateexpBtn');
+    const expForm = $('#expForm'); // Ensure this is the form's ID
+
+    if (Object.keys(exp).length > 0) {
+        expForm.attr('action', `{{ url('store-exp-info') }}/${exp.exp_id}`); // Use .attr() to set action attribute
+        modalTitle.text('Edit Experience Information');
+        submitButton.text('Update');
+        $('#exp_id').val(exp.exp_id);
+    } else {
+        expForm.attr('action', "{{ url('store-exp-info') }}"); // Default form action for adding new data
+        modalTitle.text('Add Experience Information');
+        submitButton.text('Submit');
+        $('#exp_id').val(''); // Clear the exp_id for new entry
+    }
+}
+
+
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Function to handle PF member selection
+    const pfMemberSelect = document.getElementById('pf_member');
+    const pfDetails = document.getElementById('pf_details');
+    const pfDetailsUan = document.getElementById('pf_details_uan');
+    const pfDetailsPfNumber = document.getElementById('pf_details_current_pf_number');
+
+    // Function to handle ESIC member selection
+    const esicSelect = document.getElementById('select_esic_member');
+    const esicDetails = document.getElementById('esic_details');
+
+    // Function to toggle the display of PF fields based on selection
+    function togglePfDetails() {
+        const isPfMember = pfMemberSelect.value === 'yes';
+        pfDetails.style.display = isPfMember ? '' : 'none';
+        pfDetailsUan.style.display = isPfMember ? '' : 'none';
+        pfDetailsPfNumber.style.display = isPfMember ? '' : 'none';
+    }
+
+    // Function to toggle the display of ESIC fields based on selection
+    function toggleEsicDetails() {
+        const isEsicMember = esicSelect.value === 'yes';
+        esicDetails.style.display = isEsicMember ? '' : 'none';
+    }
+
+    // Initial toggle based on current values
+    togglePfDetails();
+    toggleEsicDetails();
+
+    // Add event listeners for dynamic updating
+    pfMemberSelect.addEventListener('change', togglePfDetails);
+    esicSelect.addEventListener('change', toggleEsicDetails);
+});
+
+
+document.addEventListener("DOMContentLoaded", function() {
+    const experienceSelect = document.getElementById('experience');
+    const yearsOfExperienceContainer = document.getElementById('years_of_experience_container');
+    const yearsOfExperienceField = document.getElementById('years_of_experience'); // Assume this is the ID of the input field
+    
+    // Show/Hide the "Years of Experience" field based on the selected option
+    experienceSelect.addEventListener('change', function() {
+        if (experienceSelect.value === 'yes') {
+            yearsOfExperienceContainer.style.display = 'block';
+            yearsOfExperienceField.setAttribute('required', 'required');
+        } else {
+            yearsOfExperienceContainer.style.display = 'none';
+            yearsOfExperienceField.removeAttribute('required');
+        }
+    });
+
+    // Initial check for the pre-selected value
+    if (experienceSelect.value === 'yes') {
+        yearsOfExperienceContainer.style.display = 'block';
+        yearsOfExperienceField.setAttribute('required', 'required');
+    }
+});
+
+// JavaScript to Toggle Fields Based on Selection
+document.addEventListener('DOMContentLoaded', function() {
+    // Toggle PF details
+    const pfMember = document.getElementById('pf_member');
+    const pfDetails = document.getElementById('pf_details');
+    const pfUanField = document.getElementById('pf_details_uan'); // Assuming this is UAN input
+    const pfNumberField = document.getElementById('pf_details_current_pf_number'); // Assuming this is PF number input
+    const uan_linked_field = document.getElementById('uan_linked_field'); // Assuming this is PF number input
+
+    uan_linked_field
+
+
+    pfMember.addEventListener('change', function() {
+        if (pfMember.value === 'yes') {
+            pfDetails.style.display = '';
+            pfUanField.style.display = '';
+            pfNumberField.style.display = '';
+            uan_linked_field.style.display = '';
+
+            uan_linked_field.setAttribute('required', 'required');
+            pfUanField.setAttribute('required', 'required');
+            pfNumberField.setAttribute('required', 'required');
+        } else {
+            pfDetails.style.display = 'none';
+            pfUanField.style.display = 'none';
+            pfNumberField.style.display = 'none';
+            uan_linked_field.style.display = 'none';
+
+            uan_linked_field.removeAttribute('required', 'required');
+            pfUanField.removeAttribute('required');
+            pfNumberField.removeAttribute('required');
+        }   
+    });
+
+      // Toggle ESIC details visibility and required attribute
+const esicMember = document.getElementById('select_esic_member');
+const esicDetails = document.getElementById('esic_details');
+const esicNumberField = document.getElementById('esic_number'); // ESIC number input
+
+esicMember.addEventListener('change', function() {
+    // Show or hide the ESIC details based on the selected value
+    if (esicMember.value === 'yes') {
+        esicDetails.style.display = ''; // Show the ESIC number field
+        esicNumberField.setAttribute('required', 'required'); // Make the ESIC number input required
+    } else {
+        esicDetails.style.display = 'none'; // Hide the ESIC number field
+        esicNumberField.removeAttribute('required'); // Remove the required attribute
+    }
+});
+
+// Optionally, initialize the form state based on the current selection
+if (esicMember.value === 'yes') {
+    esicDetails.style.display = ''; // Show the ESIC number field
+    esicNumberField.setAttribute('required', 'required'); // Ensure it's required
+} else {
+    esicDetails.style.display = 'none'; // Hide the ESIC number field
+    esicNumberField.removeAttribute('required'); // Ensure it's not required
+}
+});
+
+document.addEventListener('DOMContentLoaded', function () {
+    const allIdentityForm = document.getElementById('identityForm');
+    const aadhaarFile = document.getElementById('aadhaar_edit_file');
+    const aadhaarNumberInput = document.getElementById('aadhaar_card_number');
+    const panFile = document.getElementById('pan_edit_file');
+    const panNumberInput = document.getElementById('pan_card_number');
+
+    // Original Aadhaar and PAN numbers for comparison
+    const originalAadhaarNumber = aadhaarNumberInput.value;
+    const originalPanNumber = panNumberInput.value;
+
+    // Initial required settings
+    aadhaarFile.required = false;
+    aadhaarNumberInput.required = false;
+    panFile.required = false;
+    panNumberInput.required = false;
+
+    allIdentityForm.addEventListener('submit', function (e) {
+        let valid = true;
+
+        // Check if Aadhaar number has changed and no Aadhaar document is uploaded
+        if (aadhaarNumberInput.value !== originalAadhaarNumber && aadhaarFile.files.length === 0) {
+            e.preventDefault();
+            aadhaarFile.required = true;
+            aadhaarNumberInput.required = true;
+            valid = false;
+
+            showAlert('Please upload the Aadhaar document.');
+        } else {
+            // Reset required fields if the document is uploaded or number is valid
+            aadhaarFile.required = false;
+            aadhaarNumberInput.required = false;
+        }
+
+        // Check if PAN number has changed and no PAN document is uploaded
+        if (panNumberInput.value !== originalPanNumber && panFile.files.length === 0) {
+            e.preventDefault();
+            panNumberInput.required = true;
+            panFile.required = true;
+            valid = false;
+
+            showAlert('Please upload the PAN document.');
+        } else {
+            // Reset required fields if the document is uploaded or number is valid
+            panFile.required = false;
+            panNumberInput.required = false;
+        }
+
+        // Additional visual feedback for required fields (if desired)
+        if (!valid) {
+            if (aadhaarFile.required) {
+                aadhaarFile.classList.add('is-invalid'); // Bootstrap class example for styling
+            }
+            if (panFile.required) {
+                panFile.classList.add('is-invalid'); // Bootstrap class example for styling
+            }
+        }
+    });
+});
+
+// Function to show custom alert modals instead of standard alert
+function showAlert(message) {
+    alert(message); // Replace this with your custom modal logic if desired
+}
+
+
+function toggleHandicappedFileGroup() {
+        var handicappedSelect = document.getElementById('physical_handicapped');
+        var fileGroup = document.getElementById('handicapped_file_group');
+        
+        // Show the file upload group if 'yes' is selected
+        if (handicappedSelect.value === 'yes') {
+            fileGroup.style.display = 'block';
+        } else {
+            fileGroup.style.display = 'none';
+        }
+    }
+
+    // Initialize the state based on the selected value
+    document.addEventListener('DOMContentLoaded', function() {
+        toggleHandicappedFileGroup();
+    });
+
+
+
+
+    $(document).ready(function() {
+        // Mask for Aadhaar number (12 digits)
+            $('#aadhaar_card_number').mask('9999 9999 9999', {
+                placeholder: "XXXX XXXX XXXX"
+            });
+            $('#aadhaar_edit_number_input').mask('9999 9999 9999', {
+                placeholder: "XXXX XXXX XXXX"
+            });
+    
+        $('#pan_card_number').mask('AAAAA9999A', {
+            translation: {
+                'A': { pattern: /[A-Za-z]/ }, // Only uppercase letters
+                '9': { pattern: /[0-9]/ }  // Only digits
+            },
+        placeholder: "AAAAA9999A"
+        });
+        $('#pan_card_number').on('input', function() {
+        this.value = this.value.toUpperCase();
+        });
+    
+        $('#esic_number').mask('AA999999999999999', {
+            translation: {
+                'A': { pattern: /[A-Za-z]/ }, // Only uppercase letters
+                '9': { pattern: /[0-9]/ }  // Only digits
+            },
+        placeholder: "AA999999999999999"
+        });
+        $('#esic_number').on('input', function() {
+        this.value = this.value.toUpperCase();
+        });
+    
+    
+    
+    
+        $('#pan_edit_card_number_input').mask('AAAAA9999A', {
+            translation: {
+                'A': { pattern: /[A-Za-z]/ }, // Only uppercase letters
+                '9': { pattern: /[0-9]/ }  // Only digits
+            },
+        placeholder: "AAAAA9999A"
+        });
+        $('#pan_edit_card_number_input').on('input', function() {
+        this.value = this.value.toUpperCase();
+        });
+    
+    
+         // Mask for Bank Account Number (assuming 10-18 digits)
+        $('#bank_account_number').mask('000000000000000000', {
+            placeholder: "________________"
+        });
+    
+        $('#ifsc_code_input').mask('AAAA0999999', {
+            translation: {
+                'A': { pattern: /[A-Za-z]/ },    // Allows only uppercase letters
+                '0': { pattern: /0/, fallback: '0' },  // Fixed character '0'
+                '9': { pattern: /[0-9]/ }
+            },
+            placeholder: "XXXX0XXXXXX"  // Placeholder to guide user input
+        });
+        $('#ifsc_code_input').on('input', function() {
+        this.value = this.value.toUpperCase();
+        });
+    
+        $('#official_email').mask("A", {
+                    translation: {
+                        "A": { pattern: /[\w@\-.+]/, recursive: true }
+                    },
+                    placeholder: "example@domain.com"
+                });
+        $('#personal_email').mask("A", {
+            translation: {
+                "A": { pattern: /[\w@\-.+]/, recursive: true }
+        },
+            placeholder: "example@domain.com"
+        });
+    });
+
+    $('#paymentForm').on('submit', function(e) {
+        e.preventDefault(); // Prevent the default form submission first to handle validation
+    
+        var bankFile = $('#bank_file')[0].files.length;
+        var bankNumber = $('#bank_account_number'); // Bank number input field
+        var originalBankNumber = $('#bank_account_number').data('original'); // Original bank number from data attribute
+        var isEditMode = $('#paymentForm').data('edit-mode'); // Edit mode check from a data attribute
+    
+        // Check if in edit mode and bank number has changed
+        if (isEditMode && bankNumber.val() !== originalBankNumber && bankFile === 0) {
+            alert('Please upload a bank document because the bank number was changed.');
+            return; // Prevent form submission
+        }
+    
+        // Check if not in edit mode and no bank file is uploaded
+        if (!isEditMode && bankFile === 0) {
+            alert('Please upload a bank document before submitting the form.');
+            return; // Prevent form submission
+        }
+    
+        // Now, handle dynamic validation for bank account number
+        var accountNumberField = $('#bank_account_number');
+        var accountNumberError = $('#bank_account_number_error');
+        var accountNumberRegex = /^\d{10,16}$/; // Regex for valid account number (10-16 digits)
+    
+        // Run the validation function
+        validateInput(accountNumberField, accountNumberError, accountNumberRegex);
+    
+        // If input is valid, proceed with the form submission
+        if (accountNumberError.is(':hidden')) {
+            this.submit(); // Submit the form if everything is valid
+        }
+    });
+    
+    // Reusable input validation function
+    function validateInput(inputElement, errorElement, regex) {
+        var inputValue = inputElement.val();
+    
+        // Validate the input based on the regex pattern
+        if (regex.test(inputValue)) {
+            errorElement.hide(); // Hide error message
+            inputElement.removeClass('is-invalid').addClass('is-valid'); // Update classes
+        } else {
+            errorElement.show(); // Show error message
+            inputElement.removeClass('is-valid').addClass('is-invalid'); // Update classes
+        }
+    }
+
+    
+    
+
+    
 
 

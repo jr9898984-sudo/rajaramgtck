@@ -73,6 +73,18 @@ class EmployeeController extends Controller
         // Fetch departments for dropdown or display
         $data['department'] = Department::where('is_active', 1)->orderBy('department_name', 'asc')->get();
     
+        $data['modalFiles'] = [
+            'employees.job_form_modal_pop_up',
+            'employees.identity_form_modal_pop_up',
+            'employees.bank_form_modal_pop_up',
+            'employees.address_form_modal_pop_up',
+            'employees.contact_form_modal_pop_up',
+            'employees.personal_form_modal_pop_up',
+            'employees.education_form_modal_pop_up',
+            'employees.previous_exp_form_modal_pop_up',
+                        // Add more modal file paths as needed
+        ];
+
         if (isset($_GET['employee_id'])) {
             $employeeId = $_GET['employee_id'];
     
@@ -737,24 +749,8 @@ public function storeJobInfo(Request $request, $job_id = null)
             'position_start_date' => 'nullable|date|required_if:employment_type,part_time,contract,internship',
             'position_end_date' => 'nullable|date|after_or_equal:position_start_date|required_if:employment_type,part_time,contract,internship',
         
-            // Statutory Membership (PF & ESIC)
-            'pf_member' => 'required|in:yes,no',
-            'pf_type' => 'nullable|string|max:255|required_if:pf_member,yes|in:PFUN,PFR,PFBR',
-            'uan_linked' => 'nullable|boolean|required_if:pf_member,yes',
-            'current_pf_number' => 'nullable|string|max:255|required_if:pf_member,yes',
-        
-            'select_esic_member' => 'required|in:yes,no',
-            'esic_number' => 'nullable|string|max:255|required_if:select_esic_member,yes',
-        
-            // Resignation Information (for inactive employees)
-            'date_of_resignation' => 'nullable|date|required_if:employee_status,0',
-            'date_of_last_working_day' => 'nullable|date|required_if:employee_status,0',
-            'reason_for_resignation' => 'nullable|string|in:Resignation,Absconding,Immediate Termination,Personal,Death',
-        
-            // Additional Employment Information
             'business_unit' => 'nullable|string|max:255',
-            'uan_number' => 'nullable|string|max:255|required_if:pf_member,yes',
-            'is_member_of_pension_fund' => 'nullable|string|max:255',
+      
         ]);
 
  
@@ -833,18 +829,8 @@ public function storeJobInfo(Request $request, $job_id = null)
                 DB::table('emp_work_location')->insert($emp_work_location);
                 
                 // Insert into employee_contribution_details
-                $employee_contribution_details = [
-                    'emp_comapny_job_id' => $SavedDataCompany,
-                    'employee_personal_id' => $request->input('employee_personal_id'),
-                    'pf_type' => $request->input('pf_type'),
-                    'current_pf_number' => $request->input('current_pf_number'),
-                    'uan_number' => $request->input('uan_number'),
-                    'esic_number' => $request->input('esic_number'),
-                    'is_member_of_pension_fund' => $request->input('is_member_of_pension_fund'),
-                 
-                ];
+               
                 
-                DB::table('employee_contribution_details')->insert($employee_contribution_details);
                 
                 // Commit the transaction if everything is successful
                 DB::commit();
