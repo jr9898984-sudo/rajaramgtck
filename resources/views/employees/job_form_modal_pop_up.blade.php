@@ -346,7 +346,7 @@
 
                                                 <!-- Submit Button -->
                                                 <div class="modal-footer">
-                                                    <button type="submit" class="btn btn-primary">{{ isset($job_data['job_id']) ? 'Update Job' : 'Add Job' }}</button>
+                                                    <button type="submit" id = "submitformJoBBtn" class="btn btn-primary">{{ isset($job_data['job_id']) ? 'Update Job' : 'Add Job' }}</button>
                                                     <button type="button" class="btn btn-danger" data-dismiss="modal">Cancel</button>
                                                 </div>
                                             </form>
@@ -354,3 +354,47 @@
                                     </div>
                                 </div>
                             </div>
+
+
+
+<script>
+    $('#jobForm').on('submit', function (e) {
+        // Clear previous error messages
+        $('.is-invalid').removeClass('is-invalid');
+        $('.invalid-feedback').remove();
+
+        let isValid = true;
+
+        // Validate required fields
+        const requiredFields = [
+            { id: '#company_id', name: 'Group Name' },
+            { id: '#company_entity_id', name: 'Entity Name' },
+            { id: '#statutory_zone', name: 'Statutory Zone' },
+            { id: 'input[name="employee_personal_id"]', name: 'Employee Personal ID' }
+        ];
+
+        requiredFields.forEach(field => {
+            const $input = $(field.id);
+
+            if ($input.is(':disabled') || $input.is('[readonly]')) {
+                // Skip disabled or readonly fields
+                return;
+            }
+
+            if (!$input.val()) {
+                isValid = false;
+
+                // Add error feedback
+                $input.addClass('is-invalid');
+                $input.after(`<span class="invalid-feedback">${field.name} is required.</span>`);
+            }
+        });
+
+        // Stop form submission if any field is invalid
+        if (!isValid) {
+            e.preventDefault();
+        }
+    });
+
+
+</script>

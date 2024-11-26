@@ -250,3 +250,29 @@
     </div>
 
 
+<script>
+
+    
+$(document).ready(function() {
+    // Function to toggle visibility of the file group based on the select value
+    function toggleHandicappedFileGroup() {
+        var handicappedSelect = $('#physical_handicapped');
+        var fileGroup = $('#handicapped_file_group');
+        
+        // Show the file upload group if 'yes' is selected
+        if (handicappedSelect.val() === 'yes') {
+            fileGroup.show();
+        } else {
+            fileGroup.hide();
+        }
+    }
+
+    // Trigger the function when the select value changes
+    $('#physical_handicapped').change(function() {
+        toggleHandicappedFileGroup();
+    });
+
+    // Initialize the state based on the selected value on page load
+    toggleHandicappedFileGroup();
+});
+</script>
