@@ -20,31 +20,29 @@
                     <div class="form-row">
                         <div class="form-group col-md-6">
                             <label for="bank_name">Bank Name<span class="requiredClass">*</span></label>
-                            <input type="text" class="form-control" id="bank_name" name="bank_name" placeholder="Enter Bank Name" value="{{ isset($payment_data['bank_name']) ? $payment_data['bank_name'] : '' }}" required>
+                            <input type="text" class="form-control @error('bank_name') is-invalid @enderror" id="bank_name" name="bank_name" placeholder="Enter Bank Name" value="{{ isset($payment_data['bank_name']) ? $payment_data['bank_name'] : '' }}" required>
+                            <div class="invalid-feedback">provide Bank Name.</div>
                         </div>
                         <div class="form-group col-md-6">
                             <label for="account_holder_name">A/C Holder Name<span class="requiredClass">*</span></label>
-                            <input type="text" class="form-control" id="account_holder_name" name="account_holder_name" placeholder="Enter Account Holder Name" value="{{ isset($payment_data['account_holder_name']) ? $payment_data['account_holder_name'] : '' }}" required>
+                            <input type="text" class="form-control  @error('account_holder_name') is-invalid @enderror" id="account_holder_name" name="account_holder_name" placeholder="Enter Account Holder Name" value="{{ isset($payment_data['account_holder_name']) ? $payment_data['account_holder_name'] : '' }}" required>
+                            <div class="invalid-feedback">provide Holder Name.</div>
                         </div>
                         <div class="form-group col-md-6">
                             <label for="bank_account_number">Bank A/C Number<span class="requiredClass">*</span></label>
-                            <input type="tel" class="form-control" id="bank_account_number" name="bank_account_number" placeholder="Enter Account Number" maxlength="18" minlength="9"  value="{{ isset($payment_data['bank_account_number']) ? $payment_data['bank_account_number'] : '' }}" required>
-                            <div class="invalid-feedback">Please provide 9 to 18 digits Account Number.</div>
+                            <input type="tel" class="form-control @error('bank_account_number') is-invalid @enderror" id="bank_account_number" name="bank_account_number" placeholder="Enter Account Number" maxlength="18" minlength="9"  value="{{ isset($payment_data['bank_account_number']) ? $payment_data['bank_account_number'] : '' }}" required>
+                            <div class="invalid-feedback">Please provide 10 to 16 digits Account Number.</div>
                             <div id="accountError" class="text-dark" style="display: none;">Invalid Account number format. Account Number should be min 9 to max 18 digits.</div>
                         </div>
 
 
                         <div class="form-group col-md-6">
                             <label for="ifsc_code_input">IFSC Code<span class="requiredClass">*</span></label>
-                            <input type="text" class="form-control" id="ifsc_code_input" name="ifsc_code"
+                            <input type="text" class="form-control @error('ifsc_code_input') is-invalid @enderror" id="ifsc_code_input" name="ifsc_code"
                                 placeholder="Enter IFSC Code" maxlength="11"
                                 value="{{ isset($payment_data['ifsc_code']) ? $payment_data['ifsc_code'] : '' }}" pattern="[A-Z]{4}0[0-9]{6}"
                                 required>
-                            <div class="invalid-feedback">Invalid PAN format. correct format: ABCD01234567</div>
-                            <div id="ifscError" class="text-dark" style="display: none;">Invalid PAN format. correct format: ABCD01234567</div>
-                            <div id="IFSCError" class="text-dark" style="display: none;">
-                                Invalid IFSC. Format: 4 letters, '0', 6 digits.
-                            </div>
+                            <div class="invalid-feedback">provide valid IFSC Code</div>
                         </div>
                         <div class="form-group col-md-6">
                             <label for="bank_file">Upload Bank Document (PDF/DOC/Images, Max: 2MB)<span style="color: red;">*</span></label>
@@ -88,40 +86,37 @@
 
 
 <script>
-    
 $(document).ready(function() {
-    $('#paymentForm').on('submit', function(e) {
-        e.preventDefault(); // Prevent the default form submission first to handle validation
-
-        var bankFile = $('#bank_file')[0].files.length;
+    $('#paymentForm').on('submit', function (e) {
+        var bankFile = $('#bank_file')[0].files.length; // Uploaded file count
         var bankNumber = $('#bank_account_number'); // Bank number input field
-        var originalBankNumber = $('#bank_account_number').data('original'); // Original bank number from data attribute
-        var isEditMode = $('#paymentForm').data('edit-mode'); // Edit mode check from a data attribute
+        var originalBankNumber = bankNumber.data('original'); // Original bank number from data attribute
+        var isEditMode = $('input[name="is_edit_mode"]').val() === '1'; // Edit mode check from hidden input
 
         // Check if in edit mode and bank number has changed
         if (isEditMode && bankNumber.val() !== originalBankNumber && bankFile === 0) {
             alert('Please upload a bank document because the bank number was changed.');
-            return; // Prevent form submission
+            e.preventDefault(); // Prevent form submission
+            return;
         }
 
         // Check if not in edit mode and no bank file is uploaded
         if (!isEditMode && bankFile === 0) {
             alert('Please upload a bank document before submitting the form.');
-            return; // Prevent form submission
+            e.preventDefault(); // Prevent form submission
+            return;
         }
 
-        // Now, handle dynamic validation for bank account number
-        var accountNumberField = $('#bank_account_number');
-        var accountNumberError = $('#bank_account_number_error');
+        // Account number validation
         var accountNumberRegex = /^\d{10,16}$/; // Regex for valid account number (10-16 digits)
-
-        // Run the validation function
-        validateInput(accountNumberField, accountNumberError, accountNumberRegex);
-
-        // If input is valid, proceed with the form submission
-        if (accountNumberError.is(':hidden')) {
-            this.submit(); // Submit the form if everything is valid
+        if (!accountNumberRegex.test(bankNumber.val())) {
+            alert('Please provide a valid account number (10-16 digits).');
+            e.preventDefault(); // Prevent form submission
+            return;
         }
+
+        // If all checks pass, allow form submission
+        // Remove `e.preventDefault()` here to proceed
     });
 
     // Reusable input validation function
@@ -145,6 +140,32 @@ $(document).ready(function() {
         var accountNumberRegex = /^\d{10,16}$/;
         validateInput(accountNumberField, accountNumberError, accountNumberRegex);
     });
+
+    // Apply mask to the bank account number field
+    $('#bank_account_number').mask('000000000000000000', { placeholder: "" });
+
+    // Mask for IFSC code
+    $('#ifsc_code_input').mask('AAAA0999999', {
+        translation: {
+            'A': { pattern: /[A-Za-z]/ },    // Allows only uppercase letters
+            '0': { pattern: /0/, fallback: '0' },  // Fixed character '0'
+            '9': { pattern: /[0-9]/ }
+        },
+        placeholder: "XXXX0XXXXXX"  // Placeholder to guide user input
+    });
+
+    // Make IFSC code uppercase
+    $('#ifsc_code_input').on('input', function() {
+        this.value = this.value.toUpperCase();
+    });
 });
+document.getElementById('identityForm').addEventListener('submit', function(event) {
+    if (!this.checkValidity()) {
+        event.preventDefault();
+        event.stopPropagation();
+    }
+    this.classList.add('was-validated');
+});
+
 
 </script>
