@@ -3,17 +3,19 @@
     <div class="modal-dialog modal-xl" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="editJobModalLabel">{{ isset($job_data['job_id']) ? 'Edit Job Details' : 'Add Job Details' }}</h5>
+                <h5 class="modal-title" id="editJobModalLabel">{{ isset($job_data['emp_comapny_job_id']) ? 'Edit Job Details' : 'Add Job Details' }}</h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
              </div>
              <div class="modal-body">
-                    <form id="jobForm" method="POST" action="{{ isset($job_data['job_id']) ? route('storeJobInfo', $job_data['job_id']) : route('storeJobInfo') }}" enctype="multipart/form-data" novalidate>
+                    <form id="jobForm" method="POST" action="{{ isset($job_data['emp_comapny_job_id']) ? route('storeJobInfo', $job_data['emp_comapny_job_id']) : route('storeJobInfo') }}" enctype="multipart/form-data" novalidate>
                     @csrf
                     <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0'}}">
                     <!-- Hidden field for employee personal details -->
                     <input type="hidden" name="employee_personal_id" value="{{ $personal_data['emp_per_id'] ?? '' }}"required>
+
+                    <input type="hidden" name="emp_company_job_id" value="{{ $job_data['emp_company_job_id'] ?? null }}" >
 
                         <div class="row">
                           
@@ -356,7 +358,7 @@
                             </div>
 
 
-                            <script>
+<script>
 document.addEventListener("DOMContentLoaded", function() {
     const employmentType = document.getElementById('employment_type');
     const entityDateOfJoiningField = document.getElementById('entity_date_of_joining_field');

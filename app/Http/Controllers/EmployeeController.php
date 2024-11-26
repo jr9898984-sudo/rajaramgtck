@@ -701,21 +701,18 @@ public function storeIdentityInfo(Request $request, $idef_id = null)
         return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
     }
 }
-
-public function storeJobInfo(Request $request, $job_id = null)
+public function storeJobInfo(Request $request, $emp_company_job_id = null)
 {
-
+    // Start by validating the request data
     try {
-        // Validation rules
         $validated = $request->validate([
             // Employee Personal Details
             'employee_personal_id' => 'required|integer',
-
-            // Employee Job Details
             'employee_id' => [
                 'required',
                 'string',
-                Rule::unique('emp_company_table', 'employee_id')->whereNot('employee_personal_id', $request->post('employee_personal_id'))->ignore($job_id, 'job_id'),
+                Rule::unique('emp_company_table', 'employee_id')
+                    ->ignore($emp_company_job_id, 'emp_comapny_job_id'), // Ignore the current job ID during update
             ],
             'company_id' => 'required|integer',
             'company_entity_id' => 'required|integer',
@@ -753,12 +750,9 @@ public function storeJobInfo(Request $request, $job_id = null)
             'position_end_date' => 'nullable|date|after_or_equal:position_start_date|required_if:employment_type,part_time,contract,internship',
 
             'business_unit' => 'nullable|string|max:255',
-
         ]);
 
-
-
-
+        // Handle ESIC and PF membership conditions
         if ($request->select_esic_member != 'yes') {
             $validated['esic_number'] = null;
         }
@@ -769,16 +763,17 @@ public function storeJobInfo(Request $request, $job_id = null)
             $validated['pf_type'] = null;
         }
 
+        // Set null contract dates for full-time employees
         if ($request->employment_type == 'full_time') {
             $validated['position_start_date'] = null;
             $validated['position_end_date'] = null;
         }
 
-        // Begin the transaction
+        // Begin a transaction to ensure data consistency
         DB::beginTransaction();
 
         try {
-            // Insert into emp_company_table
+            // Prepare the company-related data
             $emp_company_table = [
                 'employee_id' => $request->input('employee_id'),
                 'employee_personal_id' => $request->input('employee_personal_id'),
@@ -787,66 +782,63 @@ public function storeJobInfo(Request $request, $job_id = null)
                 'company_branch_id' => $request->input('company_branch_id'),
             ];
 
-            // Insert and retrieve the inserted ID
-            $SavedDataCompany = DB::table('emp_company_table')->insertGetId($emp_company_table);
-
-            if ($SavedDataCompany) {
-                // Insert into emp_jobs_dept_detail
-                $emp_jobs_dept_detail = [
-                    'emp_comapny_job_id' => $SavedDataCompany,
-                    'employee_personal_id' => $request->input('employee_personal_id'),
-                    'department' => $request->input('department'),
-                    'grade' => $request->input('grade'),
-                    'band' => $request->input('band'),
-                    'designation' => $request->input('designation'),
-                    'business_unit' => $request->input('business_unit'),
-                    'reporting_manager_name' => $request->input('reporting_manager_name'),
-                    'employment_type' => $request->input('employment_type'),
-                    'entity_date_of_joining' => $request->input('entity_date_of_joining'),
-                    'group_date_of_joining' => $request->input('group_date_of_joining'),
-                    'position_start_date' => $request->input('position_start_date'),
-                    'position_end_date' => $request->input('position_end_date'),
-                ];
-
-                DB::table('emp_jobs_dept_detail')->insert($emp_jobs_dept_detail);
-
-                // Insert into emp_work_location
-                $emp_work_location = [
-                    'emp_comapny_job_id' => $SavedDataCompany,
-                    'employee_personal_id' => $request->input('employee_personal_id'),
-                    'work_location' => $request->input('work_location'),
-                    'working_location_code' => $request->input('working_location_code'),
-                    'working_location_name' => $request->input('working_location_name'),
-                    'working_state' => $request->input('working_state'),
-                    'working_city' => $request->input('working_city'),
-                    'working_zone' => $request->input('working_zone'),
-                    'statutory_location' => $request->input('statutory_location'),
-                    'statutory_location_code' => $request->input('statutory_location_code'),
-                    'statutory_location_name' => $request->input('statutory_location_name'),
-                    'statutory_state' => $request->input('statutory_state'),
-                    'statutory_city' => $request->input('statutory_city'),
-                    'statutory_zone' => $request->input('statutory_zone'),
-
-                ];
-
-                DB::table('emp_work_location')->insert($emp_work_location);
-
-                // Insert into employee_contribution_details
-
-
-
-                // Commit the transaction if everything is successful
-                DB::commit();
-                return redirect()->route('employee-all-details', ['employee_id' => $request->employee_personal_id])
-                    ->with('success', 'Job information added successfully!');
+            // If updating, update the existing record; otherwise, insert a new one
+            if ($emp_company_job_id) {
+                DB::table('emp_company_table')
+                    ->where('emp_comapny_job_id', $emp_company_job_id)
+                    ->update($emp_company_table);
+                $SavedDataCompany = $emp_company_job_id;
             } else {
-                // Rollback if the initial insertion fails
-                DB::rollBack();
-                return response()->json(['error' => 'Failed to insert company data.'], 500);
+                $SavedDataCompany = DB::table('emp_company_table')->insertGetId($emp_company_table);
             }
 
+            // Insert department and job-related data into emp_jobs_dept_detail
+            $emp_jobs_dept_detail = [
+                'emp_comapny_job_id' => $SavedDataCompany,
+                'employee_personal_id' => $request->input('employee_personal_id'),
+                'department' => $request->input('department'),
+                'grade' => $request->input('grade'),
+                'band' => $request->input('band'),
+                'designation' => $request->input('designation'),
+                'business_unit' => $request->input('business_unit'),
+                'reporting_manager_name' => $request->input('reporting_manager_name'),
+                'employment_type' => $request->input('employment_type'),
+                'entity_date_of_joining' => $request->input('entity_date_of_joining'),
+                'group_date_of_joining' => $request->input('group_date_of_joining'),
+                'position_start_date' => $request->input('position_start_date'),
+                'position_end_date' => $request->input('position_end_date'),
+            ];
+
+            DB::table('emp_jobs_dept_detail')->insert($emp_jobs_dept_detail);
+
+            // Insert work location data into emp_work_location
+            $emp_work_location = [
+                'emp_comapny_job_id' => $SavedDataCompany,
+                'employee_personal_id' => $request->input('employee_personal_id'),
+                'work_location' => $request->input('work_location'),
+                'working_location_code' => $request->input('working_location_code'),
+                'working_location_name' => $request->input('working_location_name'),
+                'working_state' => $request->input('working_state'),
+                'working_city' => $request->input('working_city'),
+                'working_zone' => $request->input('working_zone'),
+                'statutory_location' => $request->input('statutory_location'),
+                'statutory_location_code' => $request->input('statutory_location_code'),
+                'statutory_location_name' => $request->input('statutory_location_name'),
+                'statutory_state' => $request->input('statutory_state'),
+                'statutory_city' => $request->input('statutory_city'),
+                'statutory_zone' => $request->input('statutory_zone'),
+            ];
+
+            DB::table('emp_work_location')->insert($emp_work_location);
+
+            // Commit the transaction if everything is successful
+            DB::commit();
+
+            // Return success response
+            return redirect()->route('employee-all-details', ['employee_id' => $request->employee_personal_id])
+                ->with('success', 'Job information ' . ($emp_company_job_id ? 'updated' : 'added') . ' successfully!');
         } catch (\Exception $e) {
-            // Rollback the transaction in case of any error
+            // Rollback the transaction in case of an exception
             DB::rollBack();
             return response()->json(['error' => 'An error occurred while saving data: ' . $e->getMessage()], 500);
         }
@@ -855,7 +847,6 @@ public function storeJobInfo(Request $request, $job_id = null)
         return response()->json(['error' => $e->errors()], 422);
     }
 }
-
 
     public function storeBankInfo(Request $request, $bank_id = null)
 {
