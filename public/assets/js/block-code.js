@@ -1008,8 +1008,8 @@ $("#permanent_state").change(function () {
                 const employmentType = document.getElementById('employment_type');
                 const entityDateOfJoiningField = document.getElementById('entity_date_of_joining_field');
                 const groupDateOfJoiningField = document.getElementById('group_date_of_joining_field');
-                const startDateField = document.getElementById('start_date_field');
-                const endDateField = document.getElementById('end_date_field');
+                const startDateField = document.getElementById('position_start_date_field');
+                const endDateField = document.getElementById('position_end_date_field');
 
                 // Function to toggle visibility based on selected Employment Type
                 function toggleEmploymentFields() {
