@@ -135,28 +135,46 @@ class EmployeeController extends Controller
                 'emp_company_table.*',
                 'emp_jobs_dept_detail.*',
                 'emp_work_location.*',
-                'company_entity.entity_name as entity_name', // Added alias for clarity
-                'company_branch.branch_name as branch_name', // Corrected typo and added alias
-                'company.company_name as company_name', // Fully qualified column name
-                'statutory_zone.zone_name as statutory_zone_name', // Join for statutory zone
-                'working_zone.zone_name as working_zone_name' // Join for working zone
+                'company_entity.entity_name as entity_name', // Company entity name
+                'company_branch.branch_name as branch_name', // Branch name
+                'company.company_name as company_name', // Company name
+                'statutory_zone.zone_name as statutory_zone_name', // Statutory zone
+                'working_zone.zone_name as working_zone_name', // Working zone
+                'working_states.state_name as working_state_name', // Working state
+                'working_cityes.city_name as working_city_name', // Working city
+                'statutory_states.state_name as statutory_state_name', // Statutory state
+                'statutory_cityes.city_name as statutory_city_name', // Statutory city
+                'department.department_name as department_name', // Department name
+                'designation.designation_name as designation_name' // Designation name
             )
             ->join('emp_jobs_dept_detail', 'emp_jobs_dept_detail.employee_personal_id', '=', 'emp_company_table.employee_personal_id')
             ->join('emp_work_location', 'emp_work_location.employee_personal_id', '=', 'emp_company_table.employee_personal_id')
-
+            
             ->join('company', 'emp_company_table.company_id', '=', 'company.company_id')
             ->join('company_entity', 'emp_company_table.company_entity_id', '=', 'company_entity.company_entity_id')
             ->join('company_branch', 'emp_company_table.company_branch_id', '=', 'company_branch.branch_entity_id')
-
+            
             ->leftJoin('zones as statutory_zone', 'emp_work_location.statutory_zone', '=', 'statutory_zone.id') // Statutory zone
             ->leftJoin('zones as working_zone', 'emp_work_location.working_zone', '=', 'working_zone.id') // Working zone
-
+            
+            // Join for working state and city
+            ->leftJoin('states as working_states', 'emp_work_location.working_state', '=', 'working_states.id')
+            ->leftJoin('cityes as working_cityes', 'emp_work_location.working_city', '=', 'working_cityes.id')
+            
+            // Join for statutory state and city
+            ->leftJoin('states as statutory_states', 'emp_work_location.statutory_state', '=', 'statutory_states.id')
+            ->leftJoin('cityes as statutory_cityes', 'emp_work_location.statutory_city', '=', 'statutory_cityes.id')
+            
+            // Join for department
+            ->leftJoin('department', 'emp_jobs_dept_detail.department', '=', 'department.department_id')
+            
+            // Join for designation
+            ->leftJoin('designation', 'emp_jobs_dept_detail.designation', '=', 'designation.designation_id')
+            
             // Filter by employee ID
             ->where('emp_company_table.employee_personal_id', $employeeId)
             ->first();
-
-
-
+            
 
         } else {
             // Handle the case when employee_id is not provided
@@ -701,6 +719,7 @@ public function storeIdentityInfo(Request $request, $idef_id = null)
         return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
     }
 }
+
 public function storeJobInfo(Request $request, $emp_company_job_id = null)
 {
     // Start by validating the request data
@@ -809,7 +828,9 @@ public function storeJobInfo(Request $request, $emp_company_job_id = null)
                 'position_end_date' => $request->input('position_end_date'),
             ];
 
-            DB::table('emp_jobs_dept_detail')->insert($emp_jobs_dept_detail);
+
+        DB::table('emp_jobs_dept_detail')->updateOrInsert(['emp_comapny_job_id' => $SavedDataCompany], $emp_jobs_dept_detail);
+
 
             // Insert work location data into emp_work_location
             $emp_work_location = [
@@ -829,7 +850,7 @@ public function storeJobInfo(Request $request, $emp_company_job_id = null)
                 'statutory_zone' => $request->input('statutory_zone'),
             ];
 
-            DB::table('emp_work_location')->insert($emp_work_location);
+            DB::table('emp_work_location')->updateOrInsert(['emp_comapny_job_id' => $SavedDataCompany], $emp_work_location);
 
             // Commit the transaction if everything is successful
             DB::commit();
