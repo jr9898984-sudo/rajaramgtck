@@ -90,11 +90,14 @@ class EmployeeController extends Controller
             $employeeId = $_GET['employee_id'];
 
             $data['education_data'] = EducationDetail::where('employee_personal_id', $employeeId)->first();
+             
             if ($data['education_data']) {
                 $data['education_img_path'] = $this->getImagePath($data['education_data']['education_doc_image_path'] ?? null);
             }
-
-             $data['exp_data'] = Empexperienedetails::where('employee_personal_id', $employeeId)->first();
+ 
+             $data['exp_data'] = Empexperienedetails::where('employee_personal_id', $employeeId)->get();
+          
+             
                 if ($data['exp_data']) {
                     $data['exp_doc_path'] = $this->getImagePath($data['exp_data']['exp_doc_image_path'] ?? null);
                 }

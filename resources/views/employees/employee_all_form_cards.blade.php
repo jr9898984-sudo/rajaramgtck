@@ -566,120 +566,10 @@
                                 </div>
                             </div>
 
-                                <div class="col-md-6 col-sm-12"> <!-- Identity Information Card -->
-                                    <div class="card">
-                                         <div class="card-header blur-shadow p-2 shadow-showcase d-flex justify-content-between align-items-center">
-
-                                                <strong>
-                                                    <h2>Previous Experience</h2>
-                                                </strong>
-
-                                                @if (isset($exp_data) && !empty($exp_data))
-                                                    <a href="#"
-                                                        class="card-link bg-primary-light pl-3 pr-3 pt-2 pb-2 rounded d-inline-block"
-                                                        data-toggle="modal" data-target="#editexperienceModal"
-                                                        onclick="setexpData({{ json_encode($exp_data) }})">
-                                                        Edit
-                                                    </a>
-                                                @else
-                                                    <a href="#"
-                                                        class="card-link bg-primary-light pl-3 pr-3 pt-2 pb-2 rounded d-inline-block"
-                                                        data-toggle="modal" data-target="#editexperienceModal"
-                                                        onclick="setexpData({})">
-                                                        <!-- Pass an empty object to open the modal for adding -->
-                                                        Add
-                                                    </a>
-                                                @endif
-                                                </div>
-                                            <div class="card-body">
-                                                @if (isset($exp_data) && !empty($exp_data))
-                                                    <div class="row">
-                                                        <div class="col-sm-6">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Company Name</h5>
-                                                            </blockquote>
-                                                            <p>{{ $exp_data['company_name'] ?? 'N/A' }}</p>
-                                                        </div>
-                                                        <div class="col-sm-6">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Job Title</h5>
-                                                            </blockquote>
-                                                            <p>{{ $exp_data['job_title'] ?? 'N/A' }}</p>
-                                                        </div>
-                                                    </div>
-                                                    <div class="row mt-2">
-                                                        <div class="col-sm-6">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Date of Joining</h5>
-                                                            </blockquote>
-                                                            <p>{{ $exp_data['date_of_joining'] ?? 'N/A' }}</p>
-                                                        </div>
-
-                                                        <div class="col-sm-6">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Date of Relieving</h5>
-                                                            </blockquote>
-                                                            <p>{{ $exp_data['date_of_relieving'] ?? 'N/A' }}</p>
-                                                        </div>
-                                                        <div class="col-sm-6">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Pincode</h5>
-                                                            </blockquote>
-                                                            <p>{{ $exp_data['pincode'] ?? 'N/A' }}</p>
-                                                        </div>
-                                                        <div class="col-sm-6">
-                                                            <blockquote class="blockquote">
-                                                                <h5>State</h5>
-                                                            </blockquote>
-                                                            <p>{{ $exp_data['state_id'] ?? 'N/A' }}</p>
-                                                        </div>
-                                                        <div class="col-sm-6">
-                                                            <blockquote class="blockquote">
-                                                                <h5>City</h5>
-                                                            </blockquote>
-                                                            <p>{{ $exp_data['city_id'] ?? 'N/A' }}</p>
-                                                        </div>
-
-                                                        <div class="col-sm-6">
-                                                            <blockquote class="blockquote">
-                                                                <h5>Experience Document Uploaded
-                                                                    {!! isset($exp_data['company_name']) && !empty($exp_data['company_name'])
-                                                                        ? '<i class="las la-check text-success" style="font-size: 30px;"></i>'
-                                                                        : '<i class="las la-times text-danger" style="font-size: 30px;"></i>' !!}
-                                                                </h5>
-                                                            </blockquote>
-
-                                                            <div class="card-body image-thumb">
-                                                                <div class="mb-4 text-center p-3 rounded iq-thumb">
-                                                                    @if(isset($exp_data['company_name']) && !empty($exp_data['company_name']))
-                                                                        <a href="{{ route('downloadExpFile', ['companyName' => $exp_data['company_name']]) }}" target="_blank">
-                                                                            <img src="{{ $exp_img_path ?? '../assets/images/layouts/page-7/default.png' }}" class="img-fluid" alt="Experience Document" />
-                                                                            <h5 class="mt-2">
-                                                                                {{ 'exp_' . $exp_data['company_name'] }}
-                                                                            </h5>
-                                                                        </a>
-                                                                    @else
-                                                                        <img src="../assets/images/layouts/page-1/file.png" class="img-fluid" alt="No Document Icon" />
-                                                                        <h5 class="mt-2">
-                                                                            NOT SET
-                                                                        </h5>
-                                                                    @endif
-                                                                </div>
-                                                            </div>
-                                                        </div>
+                          @include('employees.employee_pervious_exp_layouts')
 
 
-
-                                                    </div>
-                                                @else
-                                                    <p>No Experience details available.</p>
-                                                @endif
-                                            </div>
-                                        </div>
-                                    </div> <!-- End of previous exp  Card -->
-
-
-                                    </div> <!-- End of ROW  -->
+                                </div> <!-- End of ROW  -->
 
 
 
@@ -734,14 +624,14 @@
                                                         <blockquote class="blockquote">
                                                             <h5>Group Date of Joining</h5>
                                                         </blockquote>
-                                                        <p>{{ isset($job_data->group_date_of_joining) ? \Carbon\Carbon::parse($job_data->group_date_of_joining)->format('d M Y') : 'Not Set' }}</p>
+                                                        <p></p>
                                                     </div>
 
                                                     <div class="col-sm-4">
                                                         <blockquote class="blockquote">
                                                             <h5>Entity Date of Joining</h5>
                                                         </blockquote>
-                                                        <p>{{ isset($job_data->entity_date_of_joining) ? \Carbon\Carbon::parse($job_data->entity_date_of_joining)->format('d M Y') : 'Not Set' }}</p>
+                                                        <p></p>
                                                     </div>
 
                                                     <div class="col-sm-4">
