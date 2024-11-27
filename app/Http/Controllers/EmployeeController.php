@@ -1281,13 +1281,13 @@ public function deleteEmployee($emp_per_id)
         // Validate incoming request data
         $validatedData = $request->validate([
             'employee_personal_id' => 'required|integer|exists:employee_personal_details,emp_per_id',
-            'company_name' => 'nullable|string|max:255',
-            'job_title' => 'nullable|string|max:255',
-            'date_of_joining' => 'nullable|date|before_or_equal:today',
-            'date_of_relieving' => 'nullable|date|after_or_equal:date_of_joining',
-            'pincode' => 'nullable|string|max:6',
-            'state_id' => 'nullable|string|max:255',
-            'city_id' => 'nullable|string|max:255',
+            'company_name' => 'required|string|max:255',
+            'job_title' => 'required|string|max:255',
+            'date_of_joining' => 'required|date|before_or_equal:today',
+            'date_of_relieving' => 'required|date|after_or_equal:date_of_joining',
+            'pincode' => 'required|string|max:6',
+            'state_id' => 'required|string|max:255',
+            'city_id' => 'required|string|max:255',
             'exp_doc_path' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
         ]);
 
