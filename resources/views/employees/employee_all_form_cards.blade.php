@@ -728,8 +728,8 @@
                                                     </div>
                                                     <div class="col-sm-4">
                                                         <h5>Employment Type</h5>
-                                                        <p>{{ $job_data->employment_type ?? 'Not Set' }}</p>
-                                                    </div>
+                                                        <p>{{ isset($job_data->employment_type) ? ucfirst(str_replace('_', ' ', $job_data->employment_type)) : 'Not Set' }}</p>
+                                                        </div>
                                                     <div class="col-sm-4">
                                                         <blockquote class="blockquote">
                                                             <h5>Group Date of Joining</h5>
