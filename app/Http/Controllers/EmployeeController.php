@@ -1368,6 +1368,40 @@ public function deleteEmployee($emp_per_id)
         }
     }
 
+    public function storeEducationInfo(Request $request)
+    {
+            // Validate the data
+            $validatedData = $request->validate([
+                'educations.*.degree_name' => 'required|string|max:255',
+                'educations.*.college_name' => 'nullable|string|max:255',
+                'educations.*.branch_name' => 'required|string|max:255',
+                'educations.*.degree_joining_date' => 'required|date',
+                'educations.*.degree_status' => 'required|in:completed,pursuing',
+                'educations.*.degree_ending_date' => 'nullable|date|after:degree_joining_date',
+                'educations.*.cgpa' => 'nullable|numeric|between:0,10',
+                'employee_personal_id' => 'required|exists:employee_personal_details,emp_per_id',  // Ensure employee exists
+            ]);
+
+            // Insert each education record
+            foreach ($request->educations as $education) {
+                DB::table('emp_education_details')->insert([
+                    'degree_name' => $education['degree_name'],
+                    'college_name' => $education['college_name'],
+                    'branch_name' => $education['branch_name'],
+                    'degree_joining_date' => $education['degree_joining_date'],
+                    'degree_status' => $education['degree_status'],
+                    'cgpa' => $education['cgpa'],
+                    'degree_ending_date' => $education['degree_ending_date'] ?? null,
+                    'employee_personal_id' => $request->employee_personal_id,  // Assuming this is passed correctly
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            }
+
+            return redirect()->route('employee-all-details', ['employee_id' => $validatedData['employee_personal_id']])
+            ->with('success', 'Education information added successfully!');
+        }
+
 
 
 }
