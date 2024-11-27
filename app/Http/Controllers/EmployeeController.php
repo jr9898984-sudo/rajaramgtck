@@ -130,7 +130,6 @@ class EmployeeController extends Controller
                 $data['aadhaar_image_path'] = $this->getImagePath($identityData['adhar_image_path'] ?? null);
                 $data['pan_image_path'] = $this->getImagePath($identityData['pdf_image_path'] ?? null);
             }
-
             $data['job_data'] = EmpCompanyTable::select(
                 'emp_company_table.*',
                 'emp_jobs_dept_detail.*',
@@ -145,32 +144,27 @@ class EmployeeController extends Controller
                 'statutory_states.state_name as statutory_state_name', // Statutory state
                 'statutory_cityes.city_name as statutory_city_name', // Statutory city
                 'department.department_name as department_name', // Department name
-                'designation.designation_name as designation_name' // Designation name
+                'designation.designation_name as designation_name', // Designation name
+                'employee_personal_details.title', // Title
+                'employee_personal_details.first_name', // First Name
+                'employee_personal_details.middle_name', // Middle Name
+                'employee_personal_details.last_name' // Last Name
             )
             ->join('emp_jobs_dept_detail', 'emp_jobs_dept_detail.employee_personal_id', '=', 'emp_company_table.employee_personal_id')
             ->join('emp_work_location', 'emp_work_location.employee_personal_id', '=', 'emp_company_table.employee_personal_id')
-            
             ->join('company', 'emp_company_table.company_id', '=', 'company.company_id')
             ->join('company_entity', 'emp_company_table.company_entity_id', '=', 'company_entity.company_entity_id')
             ->join('company_branch', 'emp_company_table.company_branch_id', '=', 'company_branch.branch_entity_id')
-            
             ->leftJoin('zones as statutory_zone', 'emp_work_location.statutory_zone', '=', 'statutory_zone.id') // Statutory zone
             ->leftJoin('zones as working_zone', 'emp_work_location.working_zone', '=', 'working_zone.id') // Working zone
-            
-            // Join for working state and city
-            ->leftJoin('states as working_states', 'emp_work_location.working_state', '=', 'working_states.id')
-            ->leftJoin('cityes as working_cityes', 'emp_work_location.working_city', '=', 'working_cityes.id')
-            
-            // Join for statutory state and city
-            ->leftJoin('states as statutory_states', 'emp_work_location.statutory_state', '=', 'statutory_states.id')
-            ->leftJoin('cityes as statutory_cityes', 'emp_work_location.statutory_city', '=', 'statutory_cityes.id')
-            
-            // Join for department
-            ->leftJoin('department', 'emp_jobs_dept_detail.department', '=', 'department.department_id')
-            
-            // Join for designation
-            ->leftJoin('designation', 'emp_jobs_dept_detail.designation', '=', 'designation.designation_id')
-            
+            ->leftJoin('states as working_states', 'emp_work_location.working_state', '=', 'working_states.id') // Working state
+            ->leftJoin('cityes as working_cityes', 'emp_work_location.working_city', '=', 'working_cityes.id') // Working city
+            ->leftJoin('states as statutory_states', 'emp_work_location.statutory_state', '=', 'statutory_states.id') // Statutory state
+            ->leftJoin('cityes as statutory_cityes', 'emp_work_location.statutory_city', '=', 'statutory_cityes.id') // Statutory city
+            ->leftJoin('department', 'emp_jobs_dept_detail.department', '=', 'department.department_id') // Department
+            ->leftJoin('designation', 'emp_jobs_dept_detail.designation', '=', 'designation.designation_id') // Designation
+            // Join for personal details
+            ->join('employee_personal_details', 'emp_company_table.employee_personal_id', '=', 'employee_personal_details.emp_per_id') // Personal details join
             // Filter by employee ID
             ->where('emp_company_table.employee_personal_id', $employeeId)
             ->first();
@@ -766,7 +760,7 @@ public function storeJobInfo(Request $request, $emp_company_job_id = null)
 
             // Contract Information (for part-time, contract, internship)
             'position_start_date' => 'nullable|date|required_if:employment_type,part_time,contract,internship',
-            'position_end_date' => 'nullable|date|after_or_equal:position_start_date|required_if:employment_type,part_time,contract,internship',
+            'position_end_date' => 'nullable|date|',
 
             'business_unit' => 'nullable|string|max:255',
         ]);
@@ -787,6 +781,7 @@ public function storeJobInfo(Request $request, $emp_company_job_id = null)
             $validated['position_start_date'] = null;
             $validated['position_end_date'] = null;
         }
+   
 
         // Begin a transaction to ensure data consistency
         DB::beginTransaction();
