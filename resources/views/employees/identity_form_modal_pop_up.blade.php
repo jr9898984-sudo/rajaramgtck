@@ -162,7 +162,13 @@ $(document).ready(function () {
 function showAlert(message) {
     alert(message); // Replace this with your custom modal logic if desired
 }
-
+document.getElementById('identityForm').addEventListener('submit', function(event) {
+    if (!this.checkValidity()) {
+        event.preventDefault();
+        event.stopPropagation();
+    }
+    this.classList.add('was-validated');
+});
 
   // Mask for Aadhaar number (12 digits)
   $('#aadhaar_card_number').mask('9999 9999 9999', {
