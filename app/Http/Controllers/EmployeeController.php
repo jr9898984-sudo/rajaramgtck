@@ -89,8 +89,9 @@ class EmployeeController extends Controller
         if (isset($_GET['employee_id'])) {
             $employeeId = $_GET['employee_id'];
 
-            $data['education_data'] = EducationDetail::where('employee_personal_id', $employeeId)->first();
+            $data['education_data'] = EducationDetail::where('employee_personal_id', $employeeId)->get();    
             if ($data['education_data']) {
+
                 $data['education_img_path'] = $this->getImagePath($data['education_data']['education_doc_image_path'] ?? null);
             }
 
@@ -1177,101 +1178,101 @@ public function deleteEmployee($emp_per_id)
 
 
 
-// public function storeEducationInfo(Request $request, $education_id = null)
-//             {
-//                 // Validate incoming request data
-//                 $validatedData = $request->validate([
-//                     'employee_personal_id' => 'required|integer|exists:employee_personal_details,emp_per_id',
-//                     'degree_name' => 'required|string|max:100',
-//                     'college_name' => 'required|string|max:100',
-//                     'branch_name' => 'required|string|max:100',
-//                     'degree_joining_date' => 'required|date',
-//                     'degree_ending_date' => 'nullable|date|after_or_equal:degree_joining_date',
-//                     'degree_status' => 'required|string|max:50|in:completed,pursuing',
-//                     'cgpa' => 'nullable|numeric|between:0,10',
-//                     'education_file' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
-//                 ]);
+public function storeEducationInfo(Request $request, $education_id = null)
+            {
+                // Validate incoming request data
+                $validatedData = $request->validate([
+                    'employee_personal_id' => 'required|integer|exists:employee_personal_details,emp_per_id',
+                    'degree_name' => 'nullable|string|max:100',
+                    'college_name' => 'required|string|max:100',
+                    'branch_name' => 'nullable|string|max:100',
+                    'degree_joining_date' => 'required|date',
+                    'degree_ending_date' => 'nullable|date|after_or_equal:degree_joining_date',
+                    'degree_status' => 'required|string|max:50|in:completed,pursuing',
+                    'cgpa' => 'nullable|numeric',
+                    'education_file' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
+                ]);
 
-//                 $validatedData['education_doc_path'] = null;
+                $validatedData['education_doc_path'] = null;
 
-//                 try {
-//                     if ($request->degree_status != 'completed') {
-//                         $validatedData['degree_ending_date'] = null;
-//                     }
+                try {
+                    if ($request->degree_status != 'completed') {
+                        $validatedData['degree_ending_date'] = null;
+                    }
 
-//                     // Handle file upload
-//                     if ($request->hasFile('education_file')) {
-//                         $degreeName = $validatedData['degree_name'] ?: 'default';
-//                         $educationFileName = 'education_' . $degreeName . '.' . $request->file('education_file')->getClientOriginalExtension();
-//                         $educationFilePath = $request->file('education_file')->storeAs('Education_Document', $educationFileName);
-//                         $validatedData['education_doc_path'] = $educationFilePath;
+                    // Handle file upload
+                    if ($request->hasFile('education_file')) {
+                        $degreeName = $validatedData['degree_name'] ?: 'default';
+                        $educationFileName = 'education_' . $degreeName . '.' . $request->file('education_file')->getClientOriginalExtension();
+                        $educationFilePath = $request->file('education_file')->storeAs('Education_Document', $educationFileName);
+                        $validatedData['education_doc_path'] = $educationFilePath;
 
-//                         $educationOriginalName = $request->file('education_file')->getClientOriginalName();
-//                         $validatedData['education_doc_image_path'] = $educationOriginalName;
-//                     }
+                        $educationOriginalName = $request->file('education_file')->getClientOriginalName();
+                        $validatedData['education_doc_image_path'] = $educationOriginalName;
+                    }
 
-//                     $user_id = $request->user()->id; // Get the user ID
-//                     $module = 'EducationDetail'; // Define the module
-//                     $action = $education_id ? 'UPDATED' : 'ADDED'; // Determine the action
+                    $user_id = $request->user()->id; // Get the user ID
+                    $module = 'EducationDetail'; // Define the module
+                    $action = $education_id ? 'UPDATED' : 'ADDED'; // Determine the action
 
-//                     if ($education_id) {
-//                         // Update existing education info
-//                         $educationDetail = EducationDetail::findOrFail($education_id);
-//                         $oldData = $educationDetail->getAttributes(); // Get old data for tracking
-//                         $educationDetail->update($validatedData);
+                    if ($education_id) {
+                        // Update existing education info
+                        $educationDetail = EducationDetail::findOrFail($education_id);
+                        $oldData = $educationDetail->getAttributes(); // Get old data for tracking
+                        $educationDetail->update($validatedData);
 
-//                         // Prepare details for tracking
-//                         $details = [
-//                             'message' => 'Education info updated',
-//                             'education_id' => $educationDetail->education_id,
-//                             'updated_by' => $user_id,
-//                             'old_data' => $oldData,
-//                             'new_data' => $validatedData,
-//                             'timestamp' => now()->toString(),
-//                         ];
+                        // Prepare details for tracking
+                        $details = [
+                            'message' => 'Education info updated',
+                            'education_id' => $educationDetail->education_id,
+                            'updated_by' => $user_id,
+                            'old_data' => $oldData,
+                            'new_data' => $validatedData,
+                            'timestamp' => now()->toString(),
+                        ];
 
-//                         // Log the update action in the Tracker model
-//                         Tracker::create([
-//                             'action' => $action,
-//                             'model' => $module,
-//                             'record_id' => $educationDetail->education_id,
-//                             'user_id' => $user_id,
-//                             'details' => json_encode($details),
-//                         ]);
+                        // Log the update action in the Tracker model
+                        Tracker::create([
+                            'action' => $action,
+                            'model' => $module,
+                            'record_id' => $educationDetail->education_id,
+                            'user_id' => $user_id,
+                            'details' => json_encode($details),
+                        ]);
 
-//                         return redirect()->route('employee-all-details', ['employee_id' => $educationDetail->employee_personal_id])
-//                                         ->with('success', 'Education information updated successfully!');
-//                     } else {
-//                         // Create new education info
-//                         $educationDetail = EducationDetail::create($validatedData);
+                        return redirect()->route('employee-all-details', ['employee_id' => $educationDetail->employee_personal_id])
+                                        ->with('success', 'Education information updated successfully!');
+                    } else {
+                        // Create new education info
+                        $educationDetail = EducationDetail::create($validatedData);
 
-//                         // Prepare details for tracking
-//                         $details = [
-//                             'message' => 'Education info created',
-//                             'education_id' => $educationDetail->education_id,
-//                             'created_by' => $user_id,
-//                             'new_data' => $validatedData,
-//                             'timestamp' => now()->toString(),
-//                         ];
+                        // Prepare details for tracking
+                        $details = [
+                            'message' => 'Education info created',
+                            'education_id' => $educationDetail->education_id,
+                            'created_by' => $user_id,
+                            'new_data' => $validatedData,
+                            'timestamp' => now()->toString(),
+                        ];
 
-//                         // Log the create action in the Tracker model
-//                         Tracker::create([
-//                             'action' => $action,
-//                             'model' => $module,
-//                             'record_id' => $educationDetail->education_id,
-//                             'user_id' => $user_id,
-//                             'details' => json_encode($details),
-//                         ]);
+                        // Log the create action in the Tracker model
+                        Tracker::create([
+                            'action' => $action,
+                            'model' => $module,
+                            'record_id' => $educationDetail->education_id,
+                            'user_id' => $user_id,
+                            'details' => json_encode($details),
+                        ]);
 
-//                         return redirect()->route('employee-all-details', ['employee_id' => $educationDetail->employee_personal_id])
-//                                         ->with('success', 'Education information added successfully!');
-//                     }
-//                 } catch (QueryException $e) {
-//                     return redirect()->back()->withErrors(['error' => 'An unexpected database error occurred: ' . $e->getMessage()]);
-//                 } catch (\Exception $e) {
-//                     return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
-//                 }
-//             }
+                        return redirect()->route('employee-all-details', ['employee_id' => $educationDetail->employee_personal_id])
+                                        ->with('success', 'Education information added successfully!');
+                    }
+                } catch (QueryException $e) {
+                    return redirect()->back()->withErrors(['error' => 'An unexpected database error occurred: ' . $e->getMessage()]);
+                } catch (\Exception $e) {
+                    return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
+                }
+            }
 
 
 
@@ -1367,41 +1368,5 @@ public function deleteEmployee($emp_per_id)
             return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
         }
     }
-
-    public function storeEducationInfo(Request $request)
-    {
-            // Validate the data
-            $validatedData = $request->validate([
-                'educations.*.degree_name' => 'required|string|max:255',
-                'educations.*.college_name' => 'nullable|string|max:255',
-                'educations.*.branch_name' => 'required|string|max:255',
-                'educations.*.degree_joining_date' => 'required|date',
-                'educations.*.degree_status' => 'required|in:completed,pursuing',
-                'educations.*.degree_ending_date' => 'nullable|date|after:degree_joining_date',
-                'educations.*.cgpa' => 'nullable|numeric|between:0,10',
-                'employee_personal_id' => 'required|exists:employee_personal_details,emp_per_id',  // Ensure employee exists
-            ]);
-
-            // Insert each education record
-            foreach ($request->educations as $education) {
-                DB::table('emp_education_details')->insert([
-                    'degree_name' => $education['degree_name'],
-                    'college_name' => $education['college_name'],
-                    'branch_name' => $education['branch_name'],
-                    'degree_joining_date' => $education['degree_joining_date'],
-                    'degree_status' => $education['degree_status'],
-                    'cgpa' => $education['cgpa'],
-                    'degree_ending_date' => $education['degree_ending_date'] ?? null,
-                    'employee_personal_id' => $request->employee_personal_id,  // Assuming this is passed correctly
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ]);
-            }
-
-            return redirect()->route('employee-all-details', ['employee_id' => $validatedData['employee_personal_id']])
-            ->with('success', 'Education information added successfully!');
-        }
-
-
 
 }
