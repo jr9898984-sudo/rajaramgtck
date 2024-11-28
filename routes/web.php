@@ -20,6 +20,7 @@ use App\Http\Controllers\CompanyTypeController;
 use App\Http\Controllers\ServiceTypeController;
 use App\Http\Controllers\BusinessCategoryController;
 use App\Http\Controllers\DesignationController;
+use App\Http\Controllers\FileUploadController;
 
 
 use App\Http\Controllers\UserController;
@@ -147,10 +148,11 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/download-incorporation/{entity_name}', [EntityDocController::class, 'downloadEntityIncorporationDocument'])->name('downloadEntityIncorporationDocument');
     Route::get('/download-education/{education_id}', [PaymentController::class, 'downloadEducationFile'])->name('downloadEducationFile');
 
+// Display the file upload form
+Route::get('/file-display_view', [FileUploadController::class, 'showUploadForm']);
 
-
-
-
+// Handle the file upload
+Route::post('/file-upload', [FileUploadController::class, 'uploadFile'])->name('file.upload');
 
 
     Route::get('/add-branch', [BranchController::class, 'create'])->name('add-branch');
