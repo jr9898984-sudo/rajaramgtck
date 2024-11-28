@@ -4,8 +4,8 @@
     <div class="modal-dialog modal-lg" role="document"> <!-- Added 'modal-lg' here -->
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="editexpModalLabel">
-                    {{ isset($exp_data['exp_id']) ? 'Edit Previous Experience Information' : 'Add Previous Experience Information' }}
+                <h5 class="modal-title" id="editexpModalLabel">Add Previous Experience Information
+                   
                 </h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
@@ -13,7 +13,7 @@
             </div>
             <div class="modal-body">
                 <form
-                    action="{{ isset($exp_data['exp_id']) ? route('storeexperienceInfo', $exp_data['exp_id']) : route('storeexperienceInfo') }}"
+                    action="{{ isset($exp_data['exp_id']) ? route('storeExperienceInfo', $exp_data['exp_id']) : route('storeExperienceInfo') }}"
                     method="post" id="EForm" enctype="multipart/form-data" novalidate>
                     @csrf
                     <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0' }}">
@@ -43,7 +43,7 @@
                             <input type="date"
                                 class="form-control @error('date_of_joining') is-invalid @enderror"
                                 id="date_of_joining" name="date_of_joining" placeholder="Enter Date of Joining"
-                                value="{{ old('date_of_joining', $exp_data->date_of_joining ?? '') }}" required>
+                                value="" required>
                             <div class="invalid-feedback">Date of Joining is required.</div>
                         </div>
 
@@ -54,7 +54,7 @@
                                 class="form-control @error('date_of_relieving') is-invalid @enderror"
                                 id="date_of_relieving" name="date_of_relieving"
                                 placeholder="Enter Date of Relieving"
-                                value="{{ old('date_of_relieving', $exp_data->date_of_relieving ?? '') }}" required>
+                                value="" required>
                             <div class="invalid-feedback">Date of Relieving is required.</div>
                         </div>
 
@@ -63,7 +63,7 @@
                                     class="requiredClass">*</span>:</label>
                             <input type="text" class="form-control @error('pincode') is-invalid @enderror"
                                 id="entity_pincode" name="pincode"
-                                value="{{ old('pincode', $exp_data->pincode ?? '') }}" maxlength="6"
+                                value="" maxlength="6"
                                 placeholder="Enter 6-digit Pincode" required>
                             <div class="invalid-feedback">Pincode is required and must be a 6-digit number.</div>
                         </div>
@@ -149,5 +149,62 @@ $('#EForm').on('submit', function(event) {
 
     $(this).addClass('was-validated'); // Apply validation styles
 });
+function clearExperienceForm() {
+    // Clear all input fields
+    document.getElementById('company_name').value = '';
+    document.getElementById('job_title').value = '';
+    document.getElementById('date_of_joining').value = '';
+    document.getElementById('date_of_relieving').value = '';
+    document.getElementById('entity_pincode').value = '';
+    document.getElementById('entity_state_id').value = '';
+    document.getElementById('entity_city_id').value = '';
+    document.getElementById('exp_doc_path').value = ''; // Clear file input
+
+    // Reset validation styles
+    document.querySelectorAll('#EForm .is-invalid').forEach((element) => {
+        element.classList.remove('is-invalid');
+    });
+
+    // Reset the document preview
+    const experienceImage = document.querySelector('.iq-thumb img');
+    if (experienceImage) {
+        experienceImage.src = '../assets/images/layouts/page-7/default.png'; // Default image path
+    }
+
+    // Reset the form action to the default (for adding a new record)
+    document.getElementById('EForm').setAttribute('action', '{{ route("storeExperienceInfo") }}');
+
+    // Clear any dynamically added error messages
+    document.querySelectorAll('#EForm .invalid-feedback').forEach((element) => {
+        element.textContent = '';
+    });
+}
+
+function populateExperienceForm(data) {
+    // Populate input fields with data
+    document.getElementById('company_name').value = data.company_name || '';
+    document.getElementById('job_title').value = data.job_title || '';
+    document.getElementById('date_of_joining').value = data.date_of_joining || '';
+    document.getElementById('date_of_relieving').value = data.date_of_relieving || '';
+    document.getElementById('pincode').value = data.pincode || '';
+    document.getElementById('state_id').value = data.state_id || '';
+    document.getElementById('city_id').value = data.city_id || '';
+    document.getElementById('exp_doc_path').value = ''; // Don't auto-fill file input for security reasons
+
+    // Update the document preview if available
+    const experienceImage = document.querySelector('.iq-thumb img');
+    if (data.exp_doc_image_path) {
+        experienceImage.src = data.exp_doc_image_path;
+    } else {
+        experienceImage.src = '../assets/images/layouts/page-7/default.png';
+    }
+
+    // Update the form action to update the record
+    document.getElementById('ExperienceForm').setAttribute(
+        'action',
+        `{{ route("storeExperienceInfo", "") }}/${data.exp_id}`
+    );
+}
+
 
 </script>
