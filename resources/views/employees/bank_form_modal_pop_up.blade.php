@@ -30,8 +30,8 @@
                         </div>
                         <div class="form-group col-md-6">
                             <label for="bank_account_number">Bank A/C Number<span class="requiredClass">*</span></label>
-                            <input type="tel" class="form-control @error('bank_account_number') is-invalid @enderror" id="bank_account_number" name="bank_account_number" placeholder="Enter Account Number" maxlength="18" minlength="9"  value="{{ isset($payment_data['bank_account_number']) ? $payment_data['bank_account_number'] : '' }}" required>
-                            <div class="invalid-feedback">Please provide 10 to 16 digits Account Number.</div>
+                            <input type="tel" class="form-control @error('bank_account_number') is-invalid @enderror" id="bank_account_number" name="bank_account_number" placeholder="Enter Account Number" maxlength="18" minlength="10"  value="{{ isset($payment_data['bank_account_number']) ? $payment_data['bank_account_number'] : '' }}" required>
+                            <div class="invalid-feedback">Please provide 10 to 18 digits Account Number.</div>
                             <div id="accountError" class="text-dark" style="display: none;">Invalid Account number format. Account Number should be min 9 to max 18 digits.</div>
                         </div>
 
@@ -137,7 +137,7 @@ $(document).ready(function() {
     $('#bank_account_number').on('input', function() {
         var accountNumberField = $(this);
         var accountNumberError = $('#bank_account_number_error');
-        var accountNumberRegex = /^\d{10,16}$/;
+        var accountNumberRegex = /^\d{10,18}$/;
         validateInput(accountNumberField, accountNumberError, accountNumberRegex);
     });
 

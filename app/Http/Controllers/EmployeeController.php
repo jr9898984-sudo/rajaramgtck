@@ -106,10 +106,19 @@ class EmployeeController extends Controller
                 $data['education_img_path'] = $this->getImagePath($data['education_data']['education_doc_image_path'] ?? null);
             }
 
-             $data['exp_data'] = Empexperienedetails::where('employee_personal_id', $employeeId)->get();
-                if ($data['exp_data']) {
-                    $data['exp_doc_path'] = $this->getImagePath($data['exp_data']['exp_doc_image_path'] ?? null);
-                }
+            $data['exp_data'] = Empexperienedetails::select('emp_experience_details.*', 'states.state_name', 'cityes.city_name')
+            ->leftJoin('states', 'emp_experience_details.state_id', '=', 'states.id')
+            ->leftJoin('cityes', 'emp_experience_details.city_id', '=', 'cityes.id')
+            ->where('emp_experience_details.employee_personal_id', $employeeId)
+            ->get();
+        
+        // If there are any documents associated with experience
+        if ($data['exp_data']) {
+            $data['exp_doc_path'] = $this->getImagePath($data['exp_data']->pluck('exp_doc_image_path'));
+        }
+        
+        
+        
 
             // Fetch active designations
 
@@ -882,7 +891,7 @@ public function storeJobInfo(Request $request, $emp_company_job_id = null)
     $validatedData = $request->validate([
         'bank_name' => 'required|string|max:100',
         'account_holder_name' => 'required|string|max:100',
-        'bank_account_number' => 'required|string|max:18|min:9|unique:bank_detail,bank_account_number' . ($bank_id ? ',' . $bank_id . ',bank_id' : ''),
+        'bank_account_number' => 'required|string|max:18|min:10|unique:bank_detail,bank_account_number' . ($bank_id ? ',' . $bank_id . ',bank_id' : ''),
         'ifsc_code' => 'required|string|max:11|regex:/^[A-Z]{4}0[A-Z0-9]{6}$/',
         'bank_file' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
         'emp_personal_details_id' => 'required|integer',
