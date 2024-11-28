@@ -478,93 +478,11 @@
                 </div>
             </div> <!-- End of Identity Information Card -->
 
+  </div>
 
+  @include('employees.employee_education_layouts')
 
-
-
-
-                        </div>
-
-                        <div class="row"> <!-- Start of row for layout -->
-                                <div class="col-md-6 col-sm-12"> <!-- Payment Information Card -->
-                                <div class="card">
-                                    <div class="card-header blur-shadow p-2 shadow-showcase d-flex justify-content-between align-items-center">
-                                    <strong >   <h2 >Education Details</h2></strong>
-
-                                            @if(isset($education_data) && !empty($education_data))
-                                            <a href="#"  class="card-link bg-primary-light pl-3 pr-3 pt-2 pb-2 rounded d-inline-block"
-                                                data-toggle="modal"
-                                                data-target="#editEducationModal"
-                                                onclick="setEducationData({{ json_encode($education_data) }})">
-                                                Edit
-                                            </a>
-                                            @else
-                                                <a href="#"  class="card-link bg-primary-light pl-3 pr-3 pt-2 pb-2 rounded d-inline-block"
-                                                data-toggle="modal"
-                                                data-target="#editEducationModal"
-                                                onclick="setEducationData({})"> <!-- Pass an empty object to open the modal for adding -->
-                                                    Add
-                                                </a>
-                                            @endif
-                                    </div>
-                                    <div class="card-body">
-                                        @if(isset($education_data) && !empty($education_data))
-                                        <div class="row">
-                                            <div class="col-sm-6">
-                                                <blockquote class="blockquote">
-                                                    <h5>Degree</h5>
-                                                </blockquote>
-                                                <p>{{ $education_data['degree_name'] ?? 'N/A' }}</p>
-                                            </div>
-                                            <div class="col-sm-6">
-                                                <blockquote class="blockquote">
-                                                    <h5>College</h5>
-                                                </blockquote>
-                                                <p>{{ $education_data['college_name'] ?? 'N/A' }}</p>
-                                            </div>
-                                        </div>
-                                            <div class="row mt-2">
-                                                <div class="col-sm-6">
-                                                    <blockquote class="blockquote">
-                                                        <h5>Branch</h5>
-                                                    </blockquote>
-                                                    <p>{{ $education_data['branch_name'] ?? 'N/A' }}</p>
-                                                </div>
-                                                <div class="col-sm-6">
-                                                    <blockquote class="blockquote">
-                                                        <h5>Degree Joining Date</h5>
-                                                    </blockquote>
-                                                    <p>{{ $education_data['degree_joining_date'] ?? 'N/A' }}</p>
-                                                </div>
-                                            </div>
-                                            <div class="row mt-2">
-                                                <div class="col-sm-6">
-                                                    <blockquote class="blockquote">
-                                                        <h5>Degree Ending Date</h5>
-                                                    </blockquote>
-                                                    <p>{{ $education_data['degree_ending_date'] ?? 'N/A' }}</p>
-                                                </div>
-                                                <div class="col-sm-6">
-                                                    <blockquote class="blockquote">
-                                                        <h5>Degree Status</h5>
-                                                    </blockquote>
-                                                    <p>{{ $education_data['degree_status'] ?? 'N/A' }}</p>
-                                                </div>
-                                            </div>
-                                            <div class="row mt-2">
-                                                <div class="col-sm-6">
-                                                    <blockquote class="blockquote">
-                                                        <h5>CGPA</h5>
-                                                    </blockquote>
-                                                    <p>{{ $education_data['cgpa'] ?? 'N/A' }}</p>
-                                                </div>
-                                            </div>
-                                        @else
-                                            <p>No education information available.</p>
-                                        @endif
-                                    </div>
-                                </div>
-                            </div>
+                     
 
                           @include('employees.employee_pervious_exp_layouts')
 
