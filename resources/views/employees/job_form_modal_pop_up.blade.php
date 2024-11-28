@@ -153,6 +153,22 @@
                                             <span class="invalid-feedback">{{ $message }}</span>
                                         @enderror
                                     </div>
+                                    
+                                    <div class="form-group col-md-3" id="entity_date_of_joining_field">   
+                                                <label for="entity_date_of_joining">Entity Date of Joining:</label>
+                                                <input type="date" class="form-control @error('entity_date_of_joining') is-invalid @enderror" id="entity_date_of_joining" name="entity_date_of_joining" value="{{ old('entity_date_of_joining', $job_data->entity_date_of_joining ?? '') }}" onchange="syncGroupDate()" required>
+                                                @error('entity_date_of_joining')
+                                                    <span class="invalid-feedback">{{ $message }}</span>
+                                                @enderror
+                                            </div>
+
+                                            <div class="form-group col-md-3" id="group_date_of_joining_field">
+                                                <label for="group_date_of_joining">Group Date of Joining:</label>
+                                                <input type="date" class="form-control @error('group_date_of_joining') is-invalid @enderror" id="group_date_of_joining" name="group_date_of_joining" value="{{ old('group_date_of_joining', $job_data->group_date_of_joining ?? '') }}" required>
+                                                @error('group_date_of_joining')
+                                                    <span class="invalid-feedback">{{ $message }}</span>
+                                                @enderror
+                                            </div>
 
                                     <!-- Employment Type -->
                                             <div class="form-group col-md-3">
@@ -169,21 +185,6 @@
                                                 @enderror
                                             </div>
 
-                                            <div class="form-group col-md-3" id="entity_date_of_joining_field" style="display: none;">
-                                                <label for="entity_date_of_joining">Entity Date of Joining:</label>
-                                                <input type="date" class="form-control @error('entity_date_of_joining') is-invalid @enderror" id="entity_date_of_joining" name="entity_date_of_joining" value="{{ old('entity_date_of_joining', $job_data->entity_date_of_joining ?? '') }}" onchange="syncGroupDate()">
-                                                @error('entity_date_of_joining')
-                                                    <span class="invalid-feedback">{{ $message }}</span>
-                                                @enderror
-                                            </div>
-
-                                            <div class="form-group col-md-3" id="group_date_of_joining_field" style="display: none;">
-                                                <label for="group_date_of_joining">Group Date of Joining:</label>
-                                                <input type="date" class="form-control @error('group_date_of_joining') is-invalid @enderror" id="group_date_of_joining" name="group_date_of_joining" value="{{ old('group_date_of_joining', $job_data->group_date_of_joining ?? '') }}">
-                                                @error('group_date_of_joining')
-                                                    <span class="invalid-feedback">{{ $message }}</span>
-                                                @enderror
-                                            </div>
 
 
                                             <!-- Start Date and End Date (Visible for Contract, Part Time, Internship) -->
@@ -370,42 +371,20 @@ document.addEventListener("DOMContentLoaded", function() {
     function toggleEmploymentFields() {
         const selectedType = employmentType.value;
 
-        if (selectedType === 'full_time') { 
-            // Show entity and group date of joining
-            entityDateOfJoiningField.style.display = 'block';
-            groupDateOfJoiningField.style.display = 'block';
-
-            // Hide start and end date fields
-            startDateField.style.display = 'none';
-            endDateField.style.display = 'none';
-
-            // Set required attributes for entity and group dates
-            entityDateOfJoiningField.querySelector('input').setAttribute('required', 'required');
-            groupDateOfJoiningField.querySelector('input').setAttribute('required', 'required');
-
-            // Remove required attributes from start and end dates
-            startDateField.querySelector('input').removeAttribute('required');
-            endDateField.querySelector('input').removeAttribute('required');
-        } else if (['contract', 'part_time', 'internship'].includes(selectedType)) {
+if (['full_time','contract', 'part_time', 'internship'].includes(selectedType)) {
             // Show start and end date fields
             startDateField.style.display = 'block';
             endDateField.style.display = 'block';
 
-            // Hide entity and group date of joining fields
-            entityDateOfJoiningField.style.display = 'none';
-            groupDateOfJoiningField.style.display = 'none';
+        
 
             // Set required attributes for start and end dates
             startDateField.querySelector('input').setAttribute('required', 'required');
-            endDateField.querySelector('input').setAttribute('required', 'required');
 
             // Remove required attributes from entity and group dates
-            entityDateOfJoiningField.querySelector('input').removeAttribute('required');
             groupDateOfJoiningField.querySelector('input').removeAttribute('required');
         } else {
             // Hide all fields if no employment type is selected
-            entityDateOfJoiningField.style.display = 'none';
-            groupDateOfJoiningField.style.display = 'none';
             startDateField.style.display = 'none';
             endDateField.style.display = 'none';
         }

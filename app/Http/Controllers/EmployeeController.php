@@ -130,7 +130,6 @@ class EmployeeController extends Controller
                 $data['aadhaar_image_path'] = $this->getImagePath($identityData['adhar_image_path'] ?? null);
                 $data['pan_image_path'] = $this->getImagePath($identityData['pdf_image_path'] ?? null);
             }
-
             $data['job_data'] = EmpCompanyTable::select(
                 'emp_company_table.*',
                 'emp_jobs_dept_detail.*',
@@ -145,7 +144,11 @@ class EmployeeController extends Controller
                 'statutory_states.state_name as statutory_state_name', // Statutory state
                 'statutory_cityes.city_name as statutory_city_name', // Statutory city
                 'department.department_name as department_name', // Department name
-                'designation.designation_name as designation_name' // Designation name
+                'designation.designation_name as designation_name', // Designation name
+                'employee_personal_details.title', // Title
+                'employee_personal_details.first_name', // First Name
+                'employee_personal_details.middle_name', // Middle Name
+                'employee_personal_details.last_name' // Last Name
             )
             ->join('emp_jobs_dept_detail', 'emp_jobs_dept_detail.employee_personal_id', '=', 'emp_company_table.employee_personal_id')
             ->join('emp_work_location', 'emp_work_location.employee_personal_id', '=', 'emp_company_table.employee_personal_id')
@@ -766,7 +769,7 @@ public function storeJobInfo(Request $request, $emp_company_job_id = null)
 
             // Contract Information (for part-time, contract, internship)
             'position_start_date' => 'nullable|date|required_if:employment_type,part_time,contract,internship',
-            'position_end_date' => 'nullable|date|after_or_equal:position_start_date|required_if:employment_type,part_time,contract,internship',
+            'position_end_date' => 'nullable|date|',
 
             'business_unit' => 'nullable|string|max:255',
         ]);
@@ -787,6 +790,7 @@ public function storeJobInfo(Request $request, $emp_company_job_id = null)
             $validated['position_start_date'] = null;
             $validated['position_end_date'] = null;
         }
+
 
         // Begin a transaction to ensure data consistency
         DB::beginTransaction();
