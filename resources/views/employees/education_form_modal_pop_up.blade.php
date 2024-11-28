@@ -195,7 +195,7 @@
         document.getElementById('education_file').value = ''; // Don't auto-fill file input for security reasons
 
         // Show or hide the Degree Ending Date field based on status
-        if (data.degree_status === 'completed' || data.degree_status === 'pursuing') {
+        if (data.degree_status === 'completed') {
             document.getElementById('degree_ending_date_field').style.display = 'block';
         } else {
             document.getElementById('degree_ending_date_field').style.display = 'none';

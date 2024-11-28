@@ -1,3 +1,4 @@
+
 <div class="col-md-6 col-sm-12"> <!-- Previous Experience Section -->
     <div class="card">
         <div class="card-header blur-shadow p-2 shadow-showcase d-flex justify-content-between align-items-center">
@@ -56,3 +57,8 @@
         </div>
     </div>
 </div>
+
+</div> <!-- End of ROW  -->
+</div> <!-- End of ROW  -->
+
+

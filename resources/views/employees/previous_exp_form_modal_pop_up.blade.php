@@ -58,7 +58,7 @@
                             <div class="invalid-feedback">Date of Relieving is required.</div>
                         </div>
 
-                        <div class="form-group col-md-6">
+                        <!-- <div class="form-group col-md-6">
                             <label class="required" for="entity_pincode">Pin Code<span
                                     class="requiredClass">*</span>:</label>
                             <input type="text" class="form-control @error('pincode') is-invalid @enderror"
@@ -66,24 +66,24 @@
                                 value="" maxlength="6"
                                 placeholder="Enter 6-digit Pincode" required>
                             <div class="invalid-feedback">Pincode is required and must be a 6-digit number.</div>
-                        </div>
+                        </div> -->
 
-                        <div class="form-group col-md-6">
+                        <!-- <div class="form-group col-md-6">
                             <label class="required" for="entity_state_id">State<span class="requiredClass">*</span>:</label>
                             <select class="form-control @error('state_id') is-invalid @enderror" id="entity_state_id"
                                 name="state_id" required>
                                 <option value="">Select State</option>
-                                <!-- Add state options dynamically -->
+                            
                             </select>
                             <div class="invalid-feedback">State is required.</div>
-                        </div>
+                        </div> -->
 
                         <div class="form-group col-md-6">
                             <label class="required" for="entity_city_id">City<span class="requiredClass">*</span>:</label>
                             <select class="form-control @error('city_id') is-invalid @enderror" id="entity_city_id"
                                 name="city_id" required>
                                 <option value="">Select City</option>
-                                <!-- Add city options dynamically -->
+                              
                             </select>
                             <div class="invalid-feedback">City is required.</div>
                         </div>

@@ -74,6 +74,18 @@ class EmployeeController extends Controller
         // Fetch departments for dropdown or display
         $data['department'] = Department::where('is_active', 1)->orderBy('department_name', 'asc')->get();
 
+        $data['layouts']  = [
+            'employees.employee_personal_layouts',
+            'employees.employee_contact_layouts',
+            'employees.employee_address_layouts ',
+            'employees.employee_bank_layouts',
+            'employees.employee_identity_layouts',
+            'employees.employee_education_layouts',
+            'employees.employee_pervious_exp_layouts',
+            'employees.employee_job_layouts',
+        ];      
+
+
         $data['modalFiles'] = [
             'employees.job_form_modal_pop_up',
             'employees.identity_form_modal_pop_up',
@@ -91,13 +103,10 @@ class EmployeeController extends Controller
 
             $data['education_data'] = EducationDetail::where('employee_personal_id', $employeeId)->get();
             if ($data['education_data']) {
-
                 $data['education_img_path'] = $this->getImagePath($data['education_data']['education_doc_image_path'] ?? null);
             }
 
              $data['exp_data'] = Empexperienedetails::where('employee_personal_id', $employeeId)->get();
-
-
                 if ($data['exp_data']) {
                     $data['exp_doc_path'] = $this->getImagePath($data['exp_data']['exp_doc_image_path'] ?? null);
                 }
@@ -155,32 +164,23 @@ class EmployeeController extends Controller
             )
             ->join('emp_jobs_dept_detail', 'emp_jobs_dept_detail.employee_personal_id', '=', 'emp_company_table.employee_personal_id')
             ->join('emp_work_location', 'emp_work_location.employee_personal_id', '=', 'emp_company_table.employee_personal_id')
-
             ->join('company', 'emp_company_table.company_id', '=', 'company.company_id')
             ->join('company_entity', 'emp_company_table.company_entity_id', '=', 'company_entity.company_entity_id')
             ->join('company_branch', 'emp_company_table.company_branch_id', '=', 'company_branch.branch_entity_id')
-
             ->leftJoin('zones as statutory_zone', 'emp_work_location.statutory_zone', '=', 'statutory_zone.id') // Statutory zone
             ->leftJoin('zones as working_zone', 'emp_work_location.working_zone', '=', 'working_zone.id') // Working zone
-
-            // Join for working state and city
-            ->leftJoin('states as working_states', 'emp_work_location.working_state', '=', 'working_states.id')
-            ->leftJoin('cityes as working_cityes', 'emp_work_location.working_city', '=', 'working_cityes.id')
-
-            // Join for statutory state and city
-            ->leftJoin('states as statutory_states', 'emp_work_location.statutory_state', '=', 'statutory_states.id')
-            ->leftJoin('cityes as statutory_cityes', 'emp_work_location.statutory_city', '=', 'statutory_cityes.id')
-
-            // Join for department
-            ->leftJoin('department', 'emp_jobs_dept_detail.department', '=', 'department.department_id')
-
-            // Join for designation
-            ->leftJoin('designation', 'emp_jobs_dept_detail.designation', '=', 'designation.designation_id')
-
+            ->leftJoin('states as working_states', 'emp_work_location.working_state', '=', 'working_states.id') // Working state
+            ->leftJoin('cityes as working_cityes', 'emp_work_location.working_city', '=', 'working_cityes.id') // Working city
+            ->leftJoin('states as statutory_states', 'emp_work_location.statutory_state', '=', 'statutory_states.id') // Statutory state
+            ->leftJoin('cityes as statutory_cityes', 'emp_work_location.statutory_city', '=', 'statutory_cityes.id') // Statutory city
+            ->leftJoin('department', 'emp_jobs_dept_detail.department', '=', 'department.department_id') // Department
+            ->leftJoin('designation', 'emp_jobs_dept_detail.designation', '=', 'designation.designation_id') // Designation
+            // Join for personal details
+            ->join('employee_personal_details', 'emp_company_table.employee_personal_id', '=', 'employee_personal_details.emp_per_id') // Personal details join
             // Filter by employee ID
             ->where('emp_company_table.employee_personal_id', $employeeId)
             ->first();
-
+            
 
         } else {
             // Handle the case when employee_id is not provided
@@ -793,7 +793,7 @@ public function storeJobInfo(Request $request, $emp_company_job_id = null)
             $validated['position_start_date'] = null;
             $validated['position_end_date'] = null;
         }
-
+   
 
         // Begin a transaction to ensure data consistency
         DB::beginTransaction();
@@ -1189,13 +1189,13 @@ public function storeEducationInfo(Request $request, $education_id = null)
                 // Validate incoming request data
                 $validatedData = $request->validate([
                     'employee_personal_id' => 'required|integer|exists:employee_personal_details,emp_per_id',
-                    'degree_name' => 'nullable|string|max:100',
+                    'degree_name' => 'required|string|max:100',
                     'college_name' => 'required|string|max:100',
-                    'branch_name' => 'nullable|string|max:100',
+                    'branch_name' => 'required|string|max:100',
                     'degree_joining_date' => 'required|date',
                     'degree_ending_date' => 'nullable|date|after_or_equal:degree_joining_date',
                     'degree_status' => 'required|string|max:50|in:completed,pursuing',
-                    'cgpa' => 'nullable|numeric',
+                    'cgpa' => 'nullable|numeric|between:0,10',
                     'education_file' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
                 ]);
 
@@ -1288,13 +1288,13 @@ public function storeEducationInfo(Request $request, $education_id = null)
         // Validate incoming request data
         $validatedData = $request->validate([
             'employee_personal_id' => 'required|integer|exists:employee_personal_details,emp_per_id',
-            'company_name' => 'required|string|max:255',
-            'job_title' => 'required|string|max:255',
-            'date_of_joining' => 'required|date|before_or_equal:today',
-            'date_of_relieving' => 'required|date|after_or_equal:date_of_joining',
-            'pincode' => 'required|string|max:6',
-            'state_id' => 'required|string|max:255',
-            'city_id' => 'required|string|max:255',
+            'company_name' => 'nullable|string|max:255',
+            'job_title' => 'nullable|string|max:255',
+            'date_of_joining' => 'nullable|date|before_or_equal:today',
+            'date_of_relieving' => 'nullable|date|after_or_equal:date_of_joining',
+            'pincode' => 'nullable|string|max:6',
+            'state_id' => 'nullable|string|max:255',
+            'city_id' => 'nullable|string|max:255',
             'exp_doc_path' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
         ]);
 
@@ -1374,5 +1374,7 @@ public function storeEducationInfo(Request $request, $education_id = null)
             return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
         }
     }
+
+
 
 }

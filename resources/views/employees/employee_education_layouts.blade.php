@@ -1,4 +1,4 @@
-<div class="tab-pane fade show" id="contact-three" role="tabpanel" aria-labelledby="contact-tab-three">
+<div class="row"> <!-- Parent Row for side by side cards -->
     <div class="col-md-6 col-sm-12">
         <!-- Job Details Card -->
         <div class="card">
@@ -54,3 +54,5 @@
     </div>
 </div>
 </div>
+
+
