@@ -28,69 +28,54 @@
                                 <h4 class="card-title">Excel List</h4>
                             </div>
                             <div>
-                                <!-- Add the correct route for downloading Excel -->
-                                <a href="" class="btn btn-primary">Download Excel</a>
-                                <!-- Add New button to trigger modal -->
-                                <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addModal">Add New</button>
+                                <form id="excelForm" action="{{ url('file-display-view') }}" method="post" enctype="multipart/form-data">
+                                    @csrf <!-- Add CSRF token for security -->
+                                    <label class="form-label" for="file">Upload File:</label><br>
+                                    <input type="file" class="@error('file') is-invalid @enderror" id="file" name="file" accept=".csv, .xlsx, .xls">
+                                    <button class="btn btn-primary" type="submit">Submit</button>
+
+                                    
+                                    <a href="#" class="btn btn-success">Add New</a>
+
+                                
+                                </form>
+
                             </div>
                         </div>
+
                         <div class="card-body">
                             <div class="table-responsive">
-                                <table class="table table-bordered">
+                                <table class="table table-bordered" id="excelDataTable">
                                     <thead>
                                         <tr>
-                                           
+                                            <th>Sno</th>
+                                            <th>State</th>
+                                            <th>Holiday</th>
+                                            <th>Date</th>
+                                            <th>Day</th>
+                                            <th>Type</th>
                                         </tr>
-
-                                        @foreach($excelList as $item)
-                                            <tr>
-
-                                                <!-- Loop through each item (assuming item is an array of arrays) -->
-                                                @foreach($item as $index => $value)
-                                                @if ($index == 0) <!-- Skip SI No (index 1) -->
-                                                <th> Sno </th> <!-- SI No -->
-
-                                                @if(is_array($value))
-                                                        @foreach($value as $main)
-
-                                                            <th>{{ $main }}</th> <!-- SI No -->
-                                                        @endforeach
-                                                 
-                                                    @endif                                                    @endif
-   
-                                             
-
-                                                @endforeach
-                                            </tr>
-                                        @endforeach
                                     </thead>
                                     <tbody>
-                                        @foreach($excelList as $item)
-                                            <tr>
-
-                                                <!-- Loop through each item (assuming item is an array of arrays) -->
-                                                @foreach($item as $index => $value)
-                                                @if ($index != 0) <!-- Skip SI No (index 1) -->
+                                        @if (isset($insertedData) && count($insertedData) > 0)
+                                            @foreach ($insertedData as $index => $item)
                                                 <tr>
-                                                <td>{{ $loop->iteration -1 }}</td> <!-- SI No -->
-
-                                                @if(is_array($value))
-                                                        @foreach($value as $main)
-
-                                                         <td>{{ $main }}</td> 
-                                                        @endforeach
-                                                 
-                                                    @endif                                                    @endif
-                                                    </tr>
-                                             
-
-                                                @endforeach
-                                        
-                                        @endforeach
+                                                    <td>{{ $loop->iteration }}</td>
+                                                    <td>{{ $item->state_name }}</td>
+                                                    <td>{{ $item->holiday_name }}</td>
+                                                    <td>{{ \Carbon\Carbon::parse($item->date)->format('d-m-Y') }}</td>
+                                                    <td>{{ \Carbon\Carbon::parse($item->date)->format('l') }}</td>
+                                                    <td>{{ $item->holiday_type }}</td>
+                                                </tr>
+                                            @endforeach
+                                        @else
+                                            <tr>
+                                                <td colspan="6" class="text-center">No Data Available</td>
+                                            </tr>
+                                        @endif
                                     </tbody>
                                 </table>
                             </div>
-                            <!-- Pagination -->
                         </div>
                     </div>
                 </div>
@@ -100,3 +85,4 @@
     </div>
 </div>
 <!-- Wrapper End -->
+

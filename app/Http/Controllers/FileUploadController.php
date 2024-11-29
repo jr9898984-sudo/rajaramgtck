@@ -90,8 +90,8 @@ class FileUploadController extends Controller
             }
          
             if(!empty($insert_arrays)){
-                HolidayModel::updateOrinsert($insert_arrays);
-                
+                HolidayModel::insert($insert_arrays);
+            
             }
      
      
@@ -105,14 +105,18 @@ class FileUploadController extends Controller
 
 
         // Pass the data to the view
-        $data['page'] = "file-display";
-        return view('admin-main-view')->with($data);
+        return $this->showUploadForm();
     }
 
     public function showUploadForm()
     {
-        // Pass the data to the view for the upload form
-        $data['page'] = "file-display";
-        return view('admin-main-view', compact('data'));
+        $data['insertedData'] = HolidayModel::join('states', 'master_holidays.state_id', '=', 'states.id')
+        ->select('master_holidays.*', 'states.state_name as state_name')
+        ->get();
+
+        
+          // Pass the data to the view
+          $data['page'] = "file-display";
+          return view('admin-main-view')->with($data);
     }
 }
