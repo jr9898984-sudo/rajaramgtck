@@ -13,7 +13,7 @@
                     <div class="card">
                         <div class="card-header d-flex justify-content-between">
                             <div class="header-title">
-                                <h4 class="card-title">Holiday list</h4>
+                                <h4 class="card-title">Holidays list</h4>
                             </div>
                         </div>
                         <div class="card-body">
@@ -31,7 +31,7 @@
                                 <div class="col-sm-6 col-md-6">
                                     <div class="user-list-files d-flex">
                                         <a class="bg-primary" href="{{ route('holidays.create') }}">
-                                            Add New Holiday
+                                            Add Holidays
                                         </a>
                                     </div>
                                 </div>
@@ -45,7 +45,6 @@
                                             <th scope="col" class="text-center">Holiday</th>
                                             <th scope="col" class="text-center" >Holiday Date</th>
                                             <th scope="col" class="text-center" >CheckBox</th>
-                                            <th scope="col" class="text-center" >Action</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -55,20 +54,7 @@
                                                 <td>{{ $i++ }}</td>
                                                 <td>{{ $holidays->holiday_name }}</td>
                                                 <td>{{ $holidays->date }}</td>
-                                                <td><input type="checkbox" name="select_row[]" value="1"></td>
-                                                <td>
-                                                    <div class="d-flex justify-content-around"> 
-                                                    <a class="btn btn-primary btn-sm"  href="">
-                                                            <i class="ri-pencil-line"></i>Edit holiday
-                                                        </a>
-                                                        <form action="" method="POST" style="display:inline-block;">
-                                                            @csrf
-                                                            @method('DELETE')
-                                                            <input type="hidden" name="user_id" value=""> 
-                                                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure?')">Delete</button>
-                                                        </form>
-                                                    </div>
-                                                </td>
+                                                <td><input type="checkbox" name="select_row[]" value="{{ $holidays->holiday_id }}" {{ $holidays->is_active ? 'checked' : '' }}> </td>
                                             </tr>
                                         @endforeach
                                     </tbody>

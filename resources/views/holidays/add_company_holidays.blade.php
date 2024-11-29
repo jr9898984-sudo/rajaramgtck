@@ -23,7 +23,7 @@
                                 <form action="" method="POST">
                                     @csrf
                                     <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0'}}"> 
-                                    <input type="hidden" name="department_id" value="{{ isset($department) ? $department->department_id : '0' }}">
+                                    <input type="hidden" name="holiday_id" value="{{ isset($holidays) ? $holidays->holiday_id : '0' }}">
                                     <div class="row">
                                         
                                         <div class="form-group col-md-4">
@@ -76,8 +76,7 @@
                                             <span class="invalid-feedback">{{ $message }}</span>
                                         @enderror
                                     </div>
-                                        
-                                            
+                                    
                                             <div class="col-md-12 ">
                                                 <button type="submit" class="btn btn-primary">{{ isset($edit) ? "Update" : "Save" }}</button>
                                                 <button type="button" onclick="window.history.go(-1); return false;" class="btn btn-secondary">Cancel</button>
