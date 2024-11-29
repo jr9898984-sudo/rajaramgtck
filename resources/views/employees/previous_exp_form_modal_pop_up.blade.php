@@ -58,17 +58,17 @@
                             <div class="invalid-feedback">Date of Relieving is required.</div>
                         </div>
 
-                        <!-- <div class="form-group col-md-6">
+                        <div class="form-group col-md-6">
                             <label class="required" for="entity_pincode">Pin Code<span
                                     class="requiredClass">*</span>:</label>
                             <input type="text" class="form-control @error('pincode') is-invalid @enderror"
                                 id="entity_pincode" name="pincode"
-                                value="" maxlength="6"
+                                 value="{{ old('pincode', $experience->pincode ?? '') }}"  maxlength="6"
                                 placeholder="Enter 6-digit Pincode" required>
                             <div class="invalid-feedback">Pincode is required and must be a 6-digit number.</div>
-                        </div> -->
+                        </div> 
 
-                        <!-- <div class="form-group col-md-6">
+                         <div class="form-group col-md-6">
                             <label class="required" for="entity_state_id">State<span class="requiredClass">*</span>:</label>
                             <select class="form-control @error('state_id') is-invalid @enderror" id="entity_state_id"
                                 name="state_id" required>
@@ -76,7 +76,7 @@
                             
                             </select>
                             <div class="invalid-feedback">State is required.</div>
-                        </div> -->
+                        </div>
 
                         <div class="form-group col-md-6">
                             <label class="required" for="entity_city_id">City<span class="requiredClass">*</span>:</label>
