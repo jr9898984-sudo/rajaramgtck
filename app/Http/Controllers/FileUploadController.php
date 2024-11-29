@@ -62,8 +62,14 @@ class FileUploadController extends Controller
             }
             $states = State::all(['id', 'state_name'])->toArray();
             
+
+            $excelData = array_filter($allData, function($value) {
+                return $value !== "State"; // Remove the "State" header
+            });
+            $excelData = array_values($excelData); // Re-index the array after filtering
+            
             // Optionally, output the complete data at the end
-            dd($allData);  // This will dump the modified data array
+            dd($excelData);  // This will dump the modified data array
 
 
 
