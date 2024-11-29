@@ -40,43 +40,39 @@ class FileUploadController extends Controller
 
             // Initialize an empty array to store all data
             $allData = [];
-            
+
             // Loop through each sheet in the Excel file
             foreach ($data['excelList'] as $sheetIndex) {
                 // Iterate through each row in the sheet
                 foreach ($sheetIndex as $main) {
                     // Initialize $i for each row to ensure it starts from 5
                     $i = 0; // Starting from index 5 (zero-based index)
-                    
+                    $allData[]=$main;
                     // Iterate through each cell in the row (main)
-                    foreach ($main as $index => &$mainDate) {
-                        // Check if the current index is one of the positions you're interested in (5th, 10th, 15th, etc.)
-                        if ($index == $i) {
-                            // Store the value at the 5th, 10th, 15th, etc. positions
-                            $allData[] = $mainDate;
 
-                          
-                        }
-                    }
                 }
             }
             $states = State::all(['id', 'state_name'])->toArray();
-            
+            $insert_arrays=array();
+            $error_lists=array();
+           // dd($allData);
+            foreach($allData as $holiday){
+               // echo $holiday[0];
+             
+                $stateId_index=array_search( 'Andaman and Nicobar', array_column($states, 'state_name'));
 
-            $excelData = array_filter($allData, function($value) {
-                return $value !== "State"; // Remove the "State" header
-            });
-            $excelData = array_values($excelData); // Re-index the array after filtering
-            
-            // Optionally, output the complete data at the end
-            dd($excelData);  // This will dump the modified data array
-
-
-
-
-            // Optionally, output the complete data at the end
-            
-
+                if($stateId_index>=0)
+                {
+                    $insert_array=array();
+                    $insert_array['state_id']=$states[$stateId_index]['id'];
+                    $insert_array['holiday_name']=$holiday[1];
+                    array_push($insert_arrays,$insert_array);
+                }else{
+                    $error_lists[]=$holiday;
+                }
+            }
+            dd($error_lists);
+            exit;
             // ['state_id' => $stateId, 'state_name' => $stateName] = $data[array_search("New Delhi", array_column($data, 'state_name'))];
 
             // Debug the data and ensure it's correct
@@ -85,7 +81,7 @@ class FileUploadController extends Controller
             return back()->with('error', 'Error reading file: ' . $e->getMessage());
         }
 
-        
+
         // Pass the data to the view
         $data['page'] = "file-display";
         return view('admin-main-view')->with($data);
@@ -95,6 +91,6 @@ class FileUploadController extends Controller
     {
         // Pass the data to the view for the upload form
         $data['page'] = "file-display";
-        return view('admin-main-view', compact('data'));      
+        return view('admin-main-view', compact('data'));
     }
 }
