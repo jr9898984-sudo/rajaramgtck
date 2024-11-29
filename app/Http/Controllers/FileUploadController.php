@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use Carbon\Carbon;
 use App\Models\State;
 use App\Models\City;
+use App\Models\HolidayModel;
 use Illuminate\Http\Request;
 
 use Maatwebsite\Excel\Facades\Excel;
@@ -54,25 +56,45 @@ class FileUploadController extends Controller
             }
             $states = State::all(['id', 'state_name'])->toArray();
             $insert_arrays=array();
-            $error_lists=array();
+            $error_lists=array(); 
+            $array_retreving = array();
            // dd($allData);
             foreach($allData as $holiday){
                // echo $holiday[0];
-             
-                $stateId_index=array_search( 'Andaman and Nicobar', array_column($states, 'state_name'));
+                    if($holiday[0] == "State"){
+                        continue; // Skip the first row
+                    }
 
+               
+
+             
+                $stateId_index=array_search( $holiday[0], array_column($states, 'state_name'));
                 if($stateId_index>=0)
                 {
-                    $insert_array=array();
-                    $insert_array['state_id']=$states[$stateId_index]['id'];
-                    $insert_array['holiday_name']=$holiday[1];
-                    array_push($insert_arrays,$insert_array);
+                
+
+                    $insert_array = [
+                        'state_id' => $states[$stateId_index]['id'],
+                        'holiday_name' => $holiday[1], // Assuming column 1 is the holiday name
+                        'date' => $holiday[2], // Assuming column 2 is the holiday date
+                        'holiday_type' => $holiday[4], // Assuming column 4 is the holiday type
+                    ];
+
+                    array_push($insert_arrays, $insert_array);
+                     
+
+
                 }else{
                     $error_lists[]=$holiday;
                 }
             }
-            dd($error_lists);
-            exit;
+         
+            if(!empty($insert_arrays)){
+                HolidayModel::updateOrinsert($insert_arrays);
+                
+            }
+     
+     
             // ['state_id' => $stateId, 'state_name' => $stateName] = $data[array_search("New Delhi", array_column($data, 'state_name'))];
 
             // Debug the data and ensure it's correct
