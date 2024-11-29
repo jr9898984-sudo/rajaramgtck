@@ -86,7 +86,7 @@
                         <i class="las la-angle-right iq-arrow-right arrow-active"></i>
                         <i class="las la-angle-down iq-arrow-right arrow-hover"></i>
                     </a>
-                    <ul id="master-menu" class="iq-submenu collapse {{ Request::is('zones', 'states', 'cities','company-types','service-types','business-category','bloodgroup','user','user-role') ? 'show' : '' }}">
+                    <ul id="master-menu" class="iq-submenu collapse {{ Request::is('zones', 'states', 'cities','company-types','service-types','business-category','bloodgroup','user','user-role','holidays') ? 'show' : '' }}">
 
                         <!-- Zones Sidebar Navigation -->
                         <li class="{{ Request::is('zones') ? 'active' : '' }}">
@@ -151,6 +151,11 @@
                         <li class="{{ Request::is('departments') ? 'active' : '' }}">
                             <a href="{{ url('/departments') }}">
                             <i class="las la-sitemap"></i> <span>Department</span>
+                            </a>
+                        </li>
+                        <li class="{{ Request::is('holidays') ? 'active' : '' }}">
+                            <a href="{{ url('/holidays') }}">
+                            <i class="las la-calendar"></i> <span>Company Holidays</span>
                             </a>
                         </li>
                     </ul>
