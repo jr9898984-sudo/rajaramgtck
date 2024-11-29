@@ -20,8 +20,8 @@
 
                     <div class="card-body bg-primary">
                         <div class="new-user-info">
-                            <form action="{{''}}" method="post">
-                                <!-- CSRF Token -->
+                        <form action="{{ route('file.upload') }}" method="post" enctype="multipart/form-data">
+                        <!-- CSRF Token -->
                                 <input type="hidden" name="_token" value="{{ csrf_token() }}">
 
                                 <div class="row">
@@ -58,7 +58,7 @@
 
                                     <div class="form-group col-md-4">
                                         <label class="form-label" for="file">Upload File:</label>
-                                        <input type="file" class="@error('upload') is-invalid @enderror" id="file" name="file" accept=".xls,.xlsx">
+                                        <input type="file" class="@error('upload') is-invalid @enderror" id="file" name="file" accept=".csv, .xlsx, .xls">
                                     </div>
 
                                 </div>

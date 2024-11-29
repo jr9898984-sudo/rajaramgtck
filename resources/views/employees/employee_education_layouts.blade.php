@@ -9,7 +9,7 @@
                         data-toggle="modal"
                         data-target="#editEducationModal"
                         onclick="clearEducationForm()"> <!-- Attach clearEducationForm function -->
-                        Add More Education
+                        Add Education
                     </a>
                     
                 </div>
@@ -41,10 +41,14 @@
                             <tr>
                                 <td><strong>CGPA</strong><br>{{ $education->cgpa ?? 'N/A' }}</td>
                                 <td><strong>Status </strong><br>{{ $education->degree_status ?? 'N/A' }}</td>
-                                <td><strong> Duration</strong><br>{{ $education->degree_joining_date ?? 'N/A' }}
-                                                            to
-                                                            {{ $education->degree_ending_date ?? 'Present' }}</td>
-                            </tr>
+                                <td>
+                                <strong>Duration</strong><br>
+                                {{ isset($education->degree_joining_date) ? \Carbon\Carbon::parse($education->degree_joining_date)->format('d M Y') : 'N/A' }}
+                                <strong>TO</strong>
+                                {{ isset($education->degree_ending_date) ? \Carbon\Carbon::parse($education->degree_ending_date)->format('d M Y') : 'Present' }}
+                            </td>
+
+
                         </tbody>
                     </table>
                 @endforeach
