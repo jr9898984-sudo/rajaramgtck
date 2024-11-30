@@ -89,10 +89,21 @@ class FileUploadController extends Controller
                 }
             }
          
-            if(!empty($insert_arrays)){
-                HolidayModel::insert($insert_arrays);
+            if (!empty($insert_arrays)) {
+                foreach ($insert_arrays as $data) {
+                    // Check if the record already exists
+                    $exists = HolidayModel::where('state_id', $data['state_id'])
+                        ->where('holiday_name', $data['holiday_name'])
+                        ->where('date', $data['date'])
+                        ->exists();
             
+                    // Insert only if the record doesn't exist
+                    if (!$exists) {
+                        HolidayModel::insert($data);
+                    }
+                }
             }
+            
      
      
             // ['state_id' => $stateId, 'state_name' => $stateName] = $data[array_search("New Delhi", array_column($data, 'state_name'))];
