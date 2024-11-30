@@ -21,6 +21,8 @@ use App\Http\Controllers\ServiceTypeController;
 use App\Http\Controllers\BusinessCategoryController;
 use App\Http\Controllers\DesignationController;
 use App\Http\Controllers\FileUploadController;
+use App\Http\Controllers\MasterHolidaysController;
+
 
 
 use App\Http\Controllers\UserController;
@@ -150,10 +152,11 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/download-education/{education_id}', [PaymentController::class, 'downloadEducationFile'])->name('downloadEducationFile');
 
 // Display the file upload form
-Route::get('/file-display-view', [FileUploadController::class, 'showUploadForm'])->name('file-display_view');
+Route::get('/master-holidays', [MasterHolidaysController::class, 'showUploadForm'])->name('file-display_view');
+Route::post('/master-store-holidays', [MasterHolidaysController::class, 'store'])->name('storeHolidays');
 
 // Handle the file upload
-Route::post('/file-display-view', [FileUploadController::class, 'uploadFile'])->name('file.upload');
+Route::post('/master-holidays', [MasterHolidaysController::class, 'uploadFile'])->name('file.upload');
 
 
     Route::get('/add-branch', [BranchController::class, 'create'])->name('add-branch');

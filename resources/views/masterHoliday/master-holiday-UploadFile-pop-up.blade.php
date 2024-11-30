@@ -1,0 +1,45 @@
+<!-- Modal for File Upload -->
+<div class="modal fade" id="uploadModal" tabindex="-1" aria-labelledby="uploadModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="uploadModalLabel"> Master Holidays Upload File</h5>
+                <button type="button" class="btn btn-dark" data-dismiss="modal">  <span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <!-- Add your file upload form here -->
+                <form action="{{ url('master-holidays') }}" method="POST" enctype="multipart/form-data" id="uploadForm">
+                    @csrf
+                    <div class="form-group">
+                        <input type="file" name="file" class="form-control @error('file') is-invalid @enderror" id="fileInput">
+                        @error('file')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+                    <button type="submit" class="btn btn-primary mt-3">Upload</button>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-dark btn-sm" data-dismiss="modal">Cancel</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add JavaScript for client-side validation -->
+<script>
+    document.getElementById("uploadForm").addEventListener("submit", function(event) {
+        var fileInput = document.getElementById("fileInput");
+        var file = fileInput.files[0];
+
+        // Check if the file is empty
+        if (!file) {
+            // Prevent form submission
+            event.preventDefault();
+            fileInput.classList.add("is-invalid");
+        } else {
+            // Clear any previous validation errors
+            fileInput.classList.remove("is-invalid");
+        }
+    });
+</script>

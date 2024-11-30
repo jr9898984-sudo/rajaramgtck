@@ -2,7 +2,23 @@
 
 $(document).ready(function () {
 
+    $(document).on('click', '#uploadFileButton', function () {
+        // Create the modal instance using Bootstrap 5's native JavaScript
+        var myModal = new bootstrap.Modal(document.getElementById('uploadModal'));
+        
+        // Show the modal
+        myModal.show();
+    });
+    
 
+    $(document).on('click', '#AddNewButton', function () {
+        // Create the modal instance
+        var myModal = new bootstrap.Modal(document.getElementById('addNewModal'));
+        
+        // Show the modal
+        myModal.show();
+    });
+    
 
     
     $(document).on('click', '#viewDirectorsButton', function () {
@@ -1030,5 +1046,8 @@ function updateDirectorFields() {
 
 // Initialize the director fields based on the initial value
 updateDirectorFields();
+
+
+
 
 
