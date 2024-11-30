@@ -19,6 +19,7 @@ use App\Http\Controllers\ZoneController;
 use App\Http\Controllers\CompanyTypeController;
 use App\Http\Controllers\ServiceTypeController;
 use App\Http\Controllers\BusinessCategoryController;
+use App\Http\Controllers\CompanyHolidaysController;
 use App\Http\Controllers\DesignationController;
 use App\Http\Controllers\FileUploadController;
 
@@ -165,6 +166,7 @@ Route::post('/file-display-view', [FileUploadController::class, 'uploadFile'])->
     Route::resource('departments', DepartmentController::class);
 
     Route::resource('holidays', HolidaysController::class);
+    Route::resource('company-holidays', CompanyHolidaysController::class);
 
 
 
