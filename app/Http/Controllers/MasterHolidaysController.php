@@ -8,11 +8,80 @@ use App\Models\City;
 use App\Models\HolidayModel;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\DB; // Add this import
 
 
 class MasterHolidaysController extends Controller
 {
-    //
+
+    public function store(Request $request)
+    {
+        // Validate the incoming data
+        $validatedData = $request->validate([
+            'state_id' => 'required|exists:states,id', // Ensure the state exists in the database
+            'holiday_name' => 'required|string|max:255',
+            'holiday_type' => 'required|string|max:50',
+            'date' => 'required|date|unique:holidays,date,NULL,id,state_id,' . $request->state_id, // Ensure date is unique per state
+        ]);
+    
+        try {
+            $holidayId = $request->holiday_id;
+    
+            if ($holidayId) {
+                dd($holidayId);
+                // Update an existing holiday record
+                $holidayDetail = DB::table('master_holidays')->where('holiday_id', $holidayId)->first();
+                if (!$holidayDetail) {
+                    return redirect()->back()->with('error', 'Holiday not found.');
+                }
+    
+                DB::table('master_holidays')
+                    ->where('holiday_id', $holidayId)
+                    ->update($validatedData);
+            } else {
+                // Insert a new holiday record
+                DB::table('master_holidays')->insert([
+                    'state_id' => $request->input('state_id'),
+                    'holiday_name' => $request->input('holiday_name'),
+                    'holiday_type' => $request->input('holiday_type'),
+                    'date' => $request->input('date'),
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            }
+    
+            return redirect()->back()->with('success', 'Holiday information saved successfully.');
+        } catch (\Exception $e) {
+            // Log error and return user-friendly message
+            Log::error('Error saving holiday information: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Failed to save holiday information: ' . $e->getMessage());
+        }
+    }
+    
+
+    public function showUploadForm()
+    {
+        $data['insertedData'] = HolidayModel::join('states', 'master_holidays.state_id', '=', 'states.id')
+        ->select('master_holidays.*', 'states.state_name as state_name')
+        ->orderBy('states.state_name', 'asc')  // First order by state_name
+        ->orderBy('master_holidays.date', 'asc')  // Then order by date
+        ->get();
+    
+   
+        $data['modelPopFiles'] = ['masterHoliday.master-holiday-UploadFile-pop-up', 'masterHoliday.master-holiday-AddNew-pop-up'];
+     
+        $data['stateData'] = State::orderBy('state_name', 'asc')->get(['id', 'state_name']);
+
+          // Pass the data to the view
+          $data['page'] = "masterHoliday.master-holiday";
+          return view('admin-main-view')->with($data);
+    }
+
+
+
+
+
 
     
     public function uploadFile(Request $request)
@@ -122,48 +191,6 @@ class MasterHolidaysController extends Controller
         return $this->showUploadForm();
     }
 
-    public function showUploadForm()
-    {
-        $data['insertedData'] = HolidayModel::join('states', 'master_holidays.state_id', '=', 'states.id')
-        ->select('master_holidays.*', 'states.state_name as state_name')
-        ->orderBy('states.state_name', 'asc')  // First order by state_name
-        ->orderBy('master_holidays.date', 'asc')  // Then order by date
-        ->get();
+  
     
-   
-        $data['modelPopFiles'] = ['masterHoliday.master-holiday-UploadFile-pop-up', 'masterHoliday.master-holiday-AddNew-pop-up'];
-     
-        $data['stateData'] = State::orderBy('state_name', 'asc')->get(['id', 'state_name']);
-
-          // Pass the data to the view
-          $data['page'] = "masterHoliday.master-holiday";
-          return view('admin-main-view')->with($data);
-    }
-
-
-
-
-    public function store(Request $request)
-    {
-        // Validate the incoming data
-        $request->validate([
-            'state_id' => 'required', // Assuming you have a states table
-            'holiday_name' => 'required|string|max:255',
-            'holiday_type' => 'required|string|max:255',
-            'date' => 'required|date',
-        ]);
-
-        // Create a new Holiday record in the database
-        $holiday = new HolidayModel();
-        $holiday->state_id = $request->input('state_id');
-        $holiday->holiday_name = $request->input('holiday_name');
-        $holiday->holiday_type = $request->input('holiday_type');
-        $holiday->date = $request->input('date');
-        $holiday->save();
-
-        // Redirect back with a success message
-        return redirect()->back()->with('success', 'Holiday information saved successfully.');
-    }
-
-
 }

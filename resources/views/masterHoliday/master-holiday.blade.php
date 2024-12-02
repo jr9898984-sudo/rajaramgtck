@@ -63,6 +63,8 @@
                                             <th>Date</th>
                                             <th>Day</th>
                                             <th>Type</th>
+                                            <th>Action</th>
+
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -72,9 +74,28 @@
                                                     <td>{{ $loop->iteration }}</td>
                                                     <td>{{ $item->state_name }}</td>
                                                     <td>{{ $item->holiday_name }}</td>
-                                                    <td>{{ \Carbon\Carbon::parse($item->date)->format('d-m-Y') }}</td>
+                                                    <td>{{ \Carbon\Carbon::parse($item->date)->format('j M Y') }}</td>
                                                     <td>{{ \Carbon\Carbon::parse($item->date)->format('l') }}</td>
+
                                                     <td>{{ $item->holiday_type }}</td>
+                                                    <td>
+                                                    <button 
+                                                        type="button" 
+                                                        class="btn btn-primary btn-sm EditButton" 
+                                                        data-holiday-id="{{ $item->holiday_id }}"
+                                                        data-holiday-state-id="{{ $item->state_id }}"
+                                                        data-holiday-name="{{ $item->holiday_name }}"
+                                                        data-holiday-type="{{ $item->holiday_type }}"
+                                                        data-holiday-date="{{ \Carbon\Carbon::parse($item->date)->format('Y-m-d') }}">
+                                                        <i class="ri-pencil-line"></i> Edit
+                                                    </button>
+
+
+                                                <button type="button" class="btn btn-danger btn-sm" 
+                                                    onclick="deleteMasterHolidays({{ $item->holiday_id }}, '{{ addslashes($item->holiday_name) }}')">
+                                                    <i class="ri-delete-bin-line"></i> Delete
+                                                </button>
+                                            </td>
                                                 </tr>
                                             @endforeach
                                         @else
@@ -113,6 +134,37 @@ $(document).ready(function() {
         "pageLength": 15 // Default number of rows per page
     });
 });
+
+
+
+   // SweetAlert2 Delete Confirmation
+   function deleteMasterHolidays(holiday_id, holiday_name) {
+        console.log('Triggered delete for:', holiday_id, holiday_name); // Debugging
+
+        if (typeof Swal === 'undefined') {
+            console.error('SweetAlert2 is not loaded.');
+            return;
+        }
+
+        Swal.fire({
+            title: 'Are you sure?',
+            html: `Do you really want to delete the holiday <br>"<span style="color: red;">${holiday_name}</span>"?`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Yes, delete it!',
+            cancelButtonText: 'Cancel',
+        }).then((result) => {
+            if (result.isConfirmed) {
+                console.log('Confirmed deletion for:', holiday_id); // Debugging
+                // Redirect to delete URL
+                window.location.href = `{{ url('/delete-master-holiday') }}/${holiday_id}`;
+            }
+        });
+    }
+
+
 </script>
 
 

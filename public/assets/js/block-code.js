@@ -9,15 +9,52 @@ $(document).ready(function () {
         // Show the modal
         myModal.show();
     });
-    
+  
 
-    $(document).on('click', '#AddNewButton', function () {
-        // Create the modal instance
+
+    $(document).on('click', '#AddNewButton, .EditButton', function () {
+        // Create a new modal instance
         var myModal = new bootstrap.Modal(document.getElementById('addNewModal'));
-        
+    
+        if ($(this).attr('id') === 'AddNewButton') {
+            // Title for Add New
+            $('#addNewModalLabel').text('Add New Master Holiday');
+    
+            // Clear all input fields
+            $('#state_id').val('').change();
+            $('#holiday_name').val('');
+            $('#holiday_type').val('');
+            $('#date').val('');
+            $('#holiday_id').val('');  // Clear the hidden holiday ID field
+    
+            // Change the button text to "Add"
+            $('#saveButton').text('Add');
+        } else if ($(this).hasClass('EditButton')) {
+            // Title for Edit
+            $('#addNewModalLabel').text('Edit Master Holiday');
+    
+            // Populate input fields with data from the clicked button
+            let holidayId = $(this).data('holiday-id'); // Get the holiday ID
+            let stateId = $(this).data('holiday-state-id');
+            let holidayName = $(this).data('holiday-name');
+            let holidayType = $(this).data('holiday-type');
+            let holidayDate = $(this).data('holiday-date');
+    
+            $('#holiday_id').val(holidayId); // Set the holiday ID
+            $('#state_id').val(stateId).change(); // Set the state
+            $('#holiday_name').val(holidayName); // Set holiday name
+            $('#holiday_type').val(holidayType); // Set holiday type
+            $('#date').val(holidayDate); // Set holiday date (ensure the date is in YYYY-MM-DD format)
+    
+            // Change the button text to "Update"
+            $('#saveButton').text('Update');
+        }
+    
         // Show the modal
         myModal.show();
     });
+
+    
     
 
     
