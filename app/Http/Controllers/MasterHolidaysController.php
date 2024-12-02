@@ -26,14 +26,14 @@ class MasterHolidaysController extends Controller
         ]);
         try {
             $holidayId = $request->holiday_id;
-    
+
             if ($holidayId) {
                 // Update an existing holiday record
                 $holidayDetail = DB::table('master_holidays')->where('holiday_id', $holidayId)->first();
                 if (!$holidayDetail) {
                     return redirect()->back()->with('error', 'Holiday not found.');
                 }
-    
+
                 DB::table('master_holidays')
                     ->where('holiday_id', $holidayId)
                     ->update($validatedData);
@@ -52,14 +52,14 @@ class MasterHolidaysController extends Controller
                 return redirect()->back()->with('success', 'Holiday information saved successfully.');
 
             }
-    
+
         } catch (\Exception $e) {
             // Log error and return user-friendly message
             Log::error('Error saving holiday information: ' . $e->getMessage());
             return redirect()->back()->with('error', 'Failed to save holiday information: ' . $e->getMessage());
         }
     }
-    
+
 
     public function showUploadForm()
     {
@@ -68,10 +68,10 @@ class MasterHolidaysController extends Controller
         ->orderBy('states.state_name', 'asc')  // First order by state_name
         ->orderBy('master_holidays.date', 'asc')  // Then order by date
         ->get();
-    
-   
+
+
         $data['modelPopFiles'] = ['masterHoliday.master-holiday-UploadFile-pop-up', 'masterHoliday.master-holiday-AddNew-pop-up'];
-     
+
         $data['stateData'] = State::orderBy('state_name', 'asc')->get(['id', 'state_name']);
 
           // Pass the data to the view
@@ -79,7 +79,7 @@ class MasterHolidaysController extends Controller
           return view('admin-main-view')->with($data);
     }
 
-    
+
     public function uploadFile(Request $request)
     {
         // Validate the uploaded file
@@ -114,6 +114,7 @@ class MasterHolidaysController extends Controller
             // Loop through each sheet in the Excel file
             foreach ($data['excelList'] as $sheetIndex) {
                 // Iterate through each row in the sheet
+
                 foreach ($sheetIndex as $main) {
                     // Initialize $i for each row to ensure it starts from 5
                     $i = 0; // Starting from index 5 (zero-based index)
@@ -122,41 +123,42 @@ class MasterHolidaysController extends Controller
 
                 }
             }
+           // dd($allData);
             $states = State::all(['id', 'state_name'])->toArray();
             $insert_arrays=array();
-            $error_lists=array(); 
+            $error_lists=array();
             $array_retreving = array();
            // dd($allData);
             foreach($allData as $holiday){
-               // echo $holiday[0];
-                    if($holiday[0] == "State"){
-                        continue; // Skip the first row
-                    }
 
-               
-
-             
                 $stateId_index=array_search( $holiday[0], array_column($states, 'state_name'));
                 if($stateId_index>=0)
                 {
-                
 
+                    $checkdatetime=strtotime($holiday[2]);
+                    if($checkdatetime)
+                   {
                     $insert_array = [
                         'state_id' => $states[$stateId_index]['id'],
                         'holiday_name' => $holiday[1], // Assuming column 1 is the holiday name
-                        'date' => $holiday[2], // Assuming column 2 is the holiday date
+                        'date' => date('Y-m-d',strtotime($holiday[2])), // Assuming column 2 is the holiday date
                         'holiday_type' => $holiday[4], // Assuming column 4 is the holiday type
                     ];
 
                     array_push($insert_arrays, $insert_array);
-                     
+                   }else{
+                    $error_lists[]=$holiday;
+                }
+
 
 
                 }else{
                     $error_lists[]=$holiday;
                 }
             }
-         
+
+           // dd($error_lists);
+
             if (!empty($insert_arrays)) {
                 foreach ($insert_arrays as $data) {
                     // Check if the record already exists
@@ -164,16 +166,16 @@ class MasterHolidaysController extends Controller
                         ->where('holiday_name', $data['holiday_name'])
                         ->where('date', $data['date'])
                         ->exists();
-            
+
                     // Insert only if the record doesn't exist
                     if (!$exists) {
                         HolidayModel::insert($data);
                     }
                 }
             }
-            
-     
-     
+
+
+
             // ['state_id' => $stateId, 'state_name' => $stateName] = $data[array_search("New Delhi", array_column($data, 'state_name'))];
 
             // Debug the data and ensure it's correct
@@ -187,6 +189,6 @@ class MasterHolidaysController extends Controller
         return $this->showUploadForm();
     }
 
-  
-    
+
+
 }
