@@ -2,17 +2,26 @@
 
 namespace App\Http\Controllers;
 
-use Carbon\Carbon;
-use App\Models\State;
-use App\Models\City;
-use App\Models\HolidayModel;
-use Illuminate\Http\Request;
-
-use Maatwebsite\Excel\Facades\Excel;
+use Illuminate\Support\Facades\Storage;
 
 class FileUploadController extends Controller
 {
-   
+    public function downloadSample()
+    {
+        // Define the relative path to the file in the public disk
+        $filePath = 'uploads/Holidays.xlsx';
 
-    
+        // Check if the file exists in the public storage disk
+        if (Storage::disk('public')->exists($filePath)) {
+            // Return the file for download
+            return response()->download(
+                Storage::disk('public')->path($filePath), // Full path to the file
+                'Holidays.xlsx', // Name for the downloaded file
+                ['Content-Type' => Storage::disk('public')->mimeType($filePath)] // MIME type
+            );
+        }
+
+        // Return error if the file does not exist
+        return response()->json(['error' => 'Sample file not found'], 404);
+    }
 }

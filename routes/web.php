@@ -152,13 +152,16 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/download-incorporation/{entity_name}', [EntityDocController::class, 'downloadEntityIncorporationDocument'])->name('downloadEntityIncorporationDocument');
     Route::get('/download-education/{education_id}', [PaymentController::class, 'downloadEducationFile'])->name('downloadEducationFile');
 
-// Display the file upload form
-Route::get('/master-holidays', [MasterHolidaysController::class, 'showUploadForm'])->name('file-display_view');
+    // Display the file upload form
+    Route::get('/master-holidays', [MasterHolidaysController::class, 'showUploadForm'])->name('file-display_view');
 
-Route::post('/master-store-holidays', [MasterHolidaysController::class, 'storeHolidays'])->name('storeHolidays');
+    Route::post('/master-store-holidays', [MasterHolidaysController::class, 'storeHolidays'])->name('storeHolidays');
 
-// Handle the file upload
-Route::post('/master-holidays', [MasterHolidaysController::class, 'uploadFile'])->name('file.upload');
+    // Handle the file upload
+    Route::post('/master-holidays', [MasterHolidaysController::class, 'uploadFile'])->name('file.upload');
+
+
+    Route::get('/download-sample', [FileUploadController::class, 'downloadSample'])->name('download.sample');
 
 
     Route::get('/add-branch', [BranchController::class, 'create'])->name('add-branch');
