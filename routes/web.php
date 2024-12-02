@@ -160,6 +160,8 @@ Route::middleware([LoginAuth::class])->group(function () {
     // Handle the file upload
     Route::post('/master-holidays', [MasterHolidaysController::class, 'uploadFile'])->name('file.upload');
 
+// Route for deleting a master holiday
+Route::get('/delete-master-holiday/{holiday_id}', [MasterHolidaysController::class, 'deactivateHoliday'])->name('deleteHoliday');
 
     Route::get('/download-sample', [FileUploadController::class, 'downloadSample'])->name('download.sample');
 

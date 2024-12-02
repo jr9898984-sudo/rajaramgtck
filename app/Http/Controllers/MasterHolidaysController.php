@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB; // Add this import
+use Illuminate\Support\Facades\Storage;
 
 
 class MasterHolidaysController extends Controller
@@ -60,135 +61,218 @@ class MasterHolidaysController extends Controller
         }
     }
 
-
     public function showUploadForm()
     {
+        // Fetch holiday data, joined with states
         $data['insertedData'] = HolidayModel::join('states', 'master_holidays.state_id', '=', 'states.id')
         ->select('master_holidays.*', 'states.state_name as state_name')
+        ->where('master_holidays.is_active', 1)  // Only get active holidays
         ->orderBy('states.state_name', 'asc')  // First order by state_name
         ->orderBy('master_holidays.date', 'asc')  // Then order by date
         ->get();
-
-
+    
+    
+        // Specify files for modal pop-ups
         $data['modelPopFiles'] = ['masterHoliday.master-holiday-UploadFile-pop-up', 'masterHoliday.master-holiday-AddNew-pop-up'];
-
+    
+        // Fetch state data
         $data['stateData'] = State::orderBy('state_name', 'asc')->get(['id', 'state_name']);
-
-          // Pass the data to the view
-          $data['page'] = "masterHoliday.master-holiday";
-          return view('admin-main-view')->with($data);
+    
+        // Add current date and time using Carbon
+        $data['carbon'] = Carbon::now();  // Current date and time
+    
+        // Pass the data to the view
+        $data['page'] = "masterHoliday.master-holiday";
+        return view('admin-main-view')->with($data);
     }
-
-
+    
     public function uploadFile(Request $request)
     {
+        // Check if file is uploaded
+        if (!$request->hasFile('file')) {
+            return back()->with('error', 'No file selected.');
+        }
+    
         // Validate the uploaded file
         $request->validate([
             'file' => 'required|mimes:csv,xlsx,xls|max:2048',
         ]);
-
-        // Store the file
+    
         $file = $request->file('file');
         $fileName = $file->getClientOriginalName();
-        $filePath = $file->storeAs('uploads', $fileName, 'public');
-
-        // Get the full file path
-        $fullPath = storage_path('app/public/uploads/' . $fileName);
-
-        // Debugging: Check if the file exists
+        $extension = pathinfo($fileName, PATHINFO_EXTENSION);
+    
+        // Handle file storage
+        $filePath = $file->storeAs('uploads', $fileName, 'public');  // Save the file to public storage
+        $fullPath = storage_path('app/public/uploads/' . $fileName);  // Get the full path of the uploaded file
+    
+        // Check if file exists after upload
         if (!file_exists($fullPath)) {
             return back()->with('error', 'File not found.');
         }
-
-        // Initialize an empty array to store the data
-        $data = [];
-
+    
+        // Load Excel or CSV
         try {
-            // Read the file and get the data as an array
-            // Use the correct file path
-            $data['excelList'] = Excel::toArray([], $fullPath);  // Corrected file path
-
-            // Initialize an empty array to store all data
-            $allData = [];
-
-            // Loop through each sheet in the Excel file
-            foreach ($data['excelList'] as $sheetIndex) {
-                // Iterate through each row in the sheet
-
-                foreach ($sheetIndex as $main) {
-                    // Initialize $i for each row to ensure it starts from 5
-                    $i = 0; // Starting from index 5 (zero-based index)
-                    $allData[]=$main;
-                    // Iterate through each cell in the row (main)
-
-                }
-            }
-           // dd($allData);
-            $states = State::all(['id', 'state_name'])->toArray();
-            $insert_arrays=array();
-            $error_lists=array();
-            $array_retreving = array();
-           // dd($allData);
-            foreach($allData as $holiday){
-
-                $stateId_index=array_search( $holiday[0], array_column($states, 'state_name'));
-                if($stateId_index>=0)
-                {
-
-                    $checkdatetime=strtotime($holiday[2]);
-                    if($checkdatetime)
-                   {
-                    $insert_array = [
-                        'state_id' => $states[$stateId_index]['id'],
-                        'holiday_name' => $holiday[1], // Assuming column 1 is the holiday name
-                        'date' => date('Y-m-d',strtotime($holiday[2])), // Assuming column 2 is the holiday date
-                        'holiday_type' => $holiday[4], // Assuming column 4 is the holiday type
-                    ];
-
-                    array_push($insert_arrays, $insert_array);
-                   }else{
-                    $error_lists[]=$holiday;
-                }
-
-
-
-                }else{
-                    $error_lists[]=$holiday;
-                }
-            }
-
-           // dd($error_lists);
-
-            if (!empty($insert_arrays)) {
-                foreach ($insert_arrays as $data) {
-                    // Check if the record already exists
-                    $exists = HolidayModel::where('state_id', $data['state_id'])
-                        ->where('holiday_name', $data['holiday_name'])
-                        ->where('date', $data['date'])
-                        ->exists();
-
-                    // Insert only if the record doesn't exist
-                    if (!$exists) {
-                        HolidayModel::insert($data);
-                    }
-                }
-            }
-
-
-
-            // ['state_id' => $stateId, 'state_name' => $stateName] = $data[array_search("New Delhi", array_column($data, 'state_name'))];
-
-            // Debug the data and ensure it's correct
+            $data['excelList'] = Excel::toArray([], $fullPath);
         } catch (\Exception $e) {
-            // Catch any exceptions and return the error message
-            return back()->with('error', 'Error reading file: ' . $e->getMessage());
+            return back()->with('error', 'Error reading the file. Please check the file format.');
         }
+    
+        // Process Excel files (XLSX, XLS)
+        if (in_array($extension, ["xlsx", "xls"])) {
+            foreach ($data['excelList'][0] as $key => $row) {
+                // Skip header row
+                if ($key == 0) continue;
+    
+                // Convert Excel date to readable format
+                $dateSerial = $row[2];  // Assuming the date is in the third column
+                $formattedDate = Carbon::createFromFormat('Y-m-d', '1900-01-01')
+                    ->addDays($dateSerial - 2)  // Adjust for Excel's leap year bug
+                    ->format('d-m-Y');
+    
+                // Replace the date serial with formatted date
+                $data['excelList'][0][$key][2] = $formattedDate;
+            }
+        }
+    
+        // Prepare the file path for the sample Excel file
+        $sampleFilePath = 'uploads/Holidays.xlsx';
+    
+        // Check if sample file exists and process it
+        if (Storage::disk('public')->exists($sampleFilePath)) {
+            $sampleFilePath = Storage::disk('public')->path($sampleFilePath);
+            $data['sampleexcelList'] = Excel::toArray([], $sampleFilePath);
+    
+            // Format dates in the sample Excel data
+            foreach ($data['sampleexcelList'][0] as $key => $row) {
+                if ($key == 0) continue; // Skip header row
+                $dateSerial = $row[2];  // Assuming date is in the third column
+                $formattedDate = Carbon::createFromFormat('Y-m-d', '1900-01-01')
+                    ->addDays($dateSerial - 2)
+                    ->format('d-m-Y');
+                $data['sampleexcelList'][0][$key][2] = $formattedDate;
+            }
+        }
+    
+        // Compare headers between uploaded file and sample file
+        $excelListHeaders = $data['excelList'][0][0] ?? null;
+        $sampleExcelListHeaders = $data['sampleexcelList'][0][0] ?? null;
+    
+        if ($excelListHeaders && $sampleExcelListHeaders) {
+            if ($excelListHeaders !== $sampleExcelListHeaders) {
+                $errorMessage = 'Invalid header format. Please make sure the headers match.';
+                return redirect()->back()->with('error', $errorMessage);
+            }
+        } else {
+            return redirect()->back()->with('error', 'Missing headers in one or both sheets.');
+        }
+    
+        // Initialize arrays to hold insert and error data
+        $insert_arrays = [];
+        $error_lists = [];
+        $allData = $data['excelList'][0];  // Get the actual Excel data
+    
+        // Get all states for matching
+        $states = State::all(['id', 'state_name'])->toArray();
+    
+        // Process each row in the data
+                foreach ($allData as $holiday) {
 
+                    if ($key == 0) {
+                        continue;
+                    }
+                
+                    // Find the state ID based on the state name
+                    $stateId_index = array_search($holiday[0], array_column($states, 'state_name'));
+            
+                    if ($stateId_index >= 0) {
+                        $checkdatetime = strtotime($holiday[2]);
+                        
+                        if ($checkdatetime) {
+                            $insert_array = [
+                                'state_id' => $states[$stateId_index]['id'],
+                                'holiday_name' => $holiday[1], // Assuming column 1 is the holiday name
+                                'date' => date('d-m-Y', strtotime($holiday[2])), // Assuming column 2 is the holiday date
+                                'holiday_type' => $holiday[3], // Assuming column 4 is the holiday type
+                            ];
+            
+                            array_push($insert_arrays, $insert_array);
+                        } else {
+                            $error_lists[] = $holiday;
+                        }
+                    }
 
-        // Pass the data to the view
+                }
+            
+    
+        // Insert valid data into the database
+        if (!empty($insert_arrays)) {
+            foreach ($insert_arrays as $data) {
+                // Check if the record already exists
+                $exists = HolidayModel::where('state_id', $data['state_id'])
+                    ->where('holiday_name', $data['holiday_name'])
+                    ->where('date', $data['date'])
+                    ->exists();
+    
+                // Insert only if the record doesn't exist
+                if (!$exists) {
+                    HolidayModel::insert($data);
+                }
+            }
+        }
+    
+
+    
+        // Return to the upload form or a success page
         return $this->showUploadForm();
     }
 
 
 
+    public function deactivateHoliday($holiday_id)
+    {
+        try {
+            // Find the holiday by its ID, or throw a ModelNotFoundException if not found
+            $holiday = HolidayModel::findOrFail($holiday_id);
+    
+            // Check if the holiday is already inactive
+            if ($holiday->is_active == 0) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'The holiday is already inactive.'
+                ], 400);
+            }
+    
+            // Mark the holiday as inactive (set is_active to 0)
+            $holiday->is_active = 0;
+            $holiday->save();
+    
+            // Respond with a success message
+            return response()->json([
+                'success' => true,
+                'message' => 'The holiday has been marked as inactive successfully.'
+            ]);
+    
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            // Handle the case where the holiday is not found
+            return response()->json([
+                'success' => false,
+                'message' => 'Holiday not found.'
+            ], 404);
+        } catch (\Illuminate\Database\QueryException $e) {
+            // Handle any database-related exceptions
+            return response()->json([
+                'success' => false,
+                'message' => 'Database error: ' . $e->getMessage()
+            ], 500);
+        } catch (\Exception $e) {
+            // Handle any other unexpected exceptions
+            return response()->json([
+                'success' => false,
+                'message' => 'An unexpected error occurred: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+    
+    
 }

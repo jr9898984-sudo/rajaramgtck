@@ -11,7 +11,6 @@ $(document).ready(function () {
     });
   
 
-
     $(document).on('click', '#AddNewButton, .EditButton', function () {
         // Create a new modal instance
         var myModal = new bootstrap.Modal(document.getElementById('addNewModal'));
@@ -44,7 +43,7 @@ $(document).ready(function () {
             $('#state_id').val(stateId).change(); // Set the state
             $('#holiday_name').val(holidayName); // Set holiday name
             $('#holiday_type').val(holidayType); // Set holiday type
-            $('#date').val(holidayDate); // Set holiday date (ensure the date is in YYYY-MM-DD format)
+            $('#date').val(holidayDate); // Set holiday date (in YYYY-MM-DD format)
     
             // Change the button text to "Update"
             $('#saveButton').text('Update');
@@ -53,7 +52,7 @@ $(document).ready(function () {
         // Show the modal
         myModal.show();
     });
-
+    
     
     
 
