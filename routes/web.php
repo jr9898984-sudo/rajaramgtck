@@ -154,7 +154,8 @@ Route::middleware([LoginAuth::class])->group(function () {
 
 // Display the file upload form
 Route::get('/master-holidays', [MasterHolidaysController::class, 'showUploadForm'])->name('file-display_view');
-Route::post('/master-store-holidays', [MasterHolidaysController::class, 'store'])->name('storeHolidays');
+
+Route::post('/master-store-holidays', [MasterHolidaysController::class, 'storeHolidays'])->name('storeHolidays');
 
 // Handle the file upload
 Route::post('/master-holidays', [MasterHolidaysController::class, 'uploadFile'])->name('file.upload');

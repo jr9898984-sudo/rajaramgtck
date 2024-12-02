@@ -15,21 +15,19 @@ use Illuminate\Support\Facades\DB; // Add this import
 class MasterHolidaysController extends Controller
 {
 
-    public function store(Request $request)
+    public function storeHolidays(Request $request)
     {
         // Validate the incoming data
         $validatedData = $request->validate([
             'state_id' => 'required|exists:states,id', // Ensure the state exists in the database
             'holiday_name' => 'required|string|max:255',
             'holiday_type' => 'required|string|max:50',
-            'date' => 'required|date|unique:holidays,date,NULL,id,state_id,' . $request->state_id, // Ensure date is unique per state
+            'date' => 'required|date|', // Ensure date is unique per state
         ]);
-    
         try {
             $holidayId = $request->holiday_id;
     
             if ($holidayId) {
-                dd($holidayId);
                 // Update an existing holiday record
                 $holidayDetail = DB::table('master_holidays')->where('holiday_id', $holidayId)->first();
                 if (!$holidayDetail) {
@@ -39,6 +37,8 @@ class MasterHolidaysController extends Controller
                 DB::table('master_holidays')
                     ->where('holiday_id', $holidayId)
                     ->update($validatedData);
+                    return redirect()->back()->with('success', 'Holiday Updated saved successfully.');
+
             } else {
                 // Insert a new holiday record
                 DB::table('master_holidays')->insert([
@@ -49,9 +49,10 @@ class MasterHolidaysController extends Controller
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);
+                return redirect()->back()->with('success', 'Holiday information saved successfully.');
+
             }
     
-            return redirect()->back()->with('success', 'Holiday information saved successfully.');
         } catch (\Exception $e) {
             // Log error and return user-friendly message
             Log::error('Error saving holiday information: ' . $e->getMessage());
@@ -77,11 +78,6 @@ class MasterHolidaysController extends Controller
           $data['page'] = "masterHoliday.master-holiday";
           return view('admin-main-view')->with($data);
     }
-
-
-
-
-
 
     
     public function uploadFile(Request $request)
