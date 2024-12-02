@@ -92,7 +92,7 @@
                                             <tr>
                                                 <td>{{ $i++ }}</td>
                                                 <td>{{ $holidays->holiday_name }}</td>
-                                                <td>{{ $holidays->date }}</td>
+                                                <td>{{ \Carbon\Carbon::parse($holidays->date)->format('d M, Y') }}</td>
                                                 <td><input type="checkbox" name="select_row[]" value="{{ $holidays->holiday_id }}" checked></td>
                                             </tr>
                                         @endforeach
