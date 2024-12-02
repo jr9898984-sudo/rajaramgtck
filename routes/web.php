@@ -171,6 +171,7 @@ Route::post('/master-holidays', [MasterHolidaysController::class, 'uploadFile'])
 
     Route::resource('holidays', HolidaysController::class);
     Route::resource('company-holidays', CompanyHolidaysController::class);
+    Route::get('/delete-company-holiday/{company_holidays_id}', [CompanyHolidaysController::class, 'deleteHoliday']);
 
 
 
