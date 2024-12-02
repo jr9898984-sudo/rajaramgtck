@@ -16,7 +16,7 @@ class HolidayModel extends Model
 
     // Disable timestamps if not needed (optional)
     public $timestamps = true;
-
+    
     // Specify fillable attributes
     protected $fillable = [
         'state_id ',

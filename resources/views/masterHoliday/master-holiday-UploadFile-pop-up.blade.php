@@ -5,6 +5,7 @@
             <div class="modal-header">
                 <h5 class="modal-title" id="uploadModalLabel"> Master Holidays Upload File</h5>
                 <button type="button" class="btn btn-dark" data-dismiss="modal">  <span aria-hidden="true">&times;</span></button>
+                
             </div>
             <div class="modal-body">
                 <!-- Add your file upload form here -->

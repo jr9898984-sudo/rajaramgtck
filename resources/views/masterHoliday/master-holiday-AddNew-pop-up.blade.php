@@ -12,6 +12,7 @@
                 <!-- Add New Form -->
                 <form id="addNewForm" action="{{ route('storeHolidays') }}" method="POST" novalidate>
                     @csrf
+                    <input type="hidden" id="holiday_id" name="holiday_id" value="">
 
                     <!-- State Selection and Holiday Name in the Same Row -->
                     <div class="form-row">
@@ -72,7 +73,7 @@
                   
 
                     <!-- Submit Button -->
-                    <button type="submit" class="btn btn-primary">Save</button>
+                    <button type="submit" id = "saveButton" class="btn btn-primary">Save</button>
                 </form>
             </div>
 
