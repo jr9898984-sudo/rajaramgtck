@@ -176,6 +176,7 @@ Route::get('/delete-master-holiday/{holiday_id}', [MasterHolidaysController::cla
 
     Route::resource('holidays', HolidaysController::class);
     Route::resource('company-holidays', CompanyHolidaysController::class);
+    Route::get('/delete-company-holiday/{company_holidays_id}', [CompanyHolidaysController::class, 'deleteHoliday']);
 
 
 
