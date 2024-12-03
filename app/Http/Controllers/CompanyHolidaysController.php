@@ -19,61 +19,51 @@ class CompanyHolidaysController extends Controller
     $data['page'] = "holidays.company_holidays_list";
 
             // Fetch data from the database
+            // $companies = DB::table('company')
+            // ->join('company_entity', 'company.company_id', '=', 'company_entity.company_id')
+            // ->join('company_branch', 'company_entity.company_entity_id', '=', 'company_branch.company_entity_id')
+            // ->select('company.company_name', 'company_entity.entity_name', 'company_branch.branch_name')
+            // ->where('company.is_active', 1)          // Filter only active companies
+            // ->where('company_entity.is_active', 1)   // Filter only active entities
+            // ->where('company_branch.is_active', 1)   // Filter only active branches
+            // ->get();
+
             $companies = DB::table('company')
-            ->join('company_entity', 'company.company_id', '=', 'company_entity.company_id')
-            ->join('company_branch', 'company_entity.company_entity_id', '=', 'company_branch.company_entity_id')
-            ->select('company.company_name', 'company_entity.entity_name', 'company_branch.branch_name')
-            ->where('company.is_active', 1)          // Filter only active companies
-            ->where('company_entity.is_active', 1)   // Filter only active entities
-            ->where('company_branch.is_active', 1)   // Filter only active branches
-            ->get();
-        
-        
-        // Initialize an array for the final structure
-        $result = [];
-        
-        // Group data by company name and entity name
-        $entities = [];
-        foreach ($companies as $company) {
-            // Check if the company already exists in the entities array, if not, create it
-            if (!isset($entities[$company->company_name])) {
-                $entities[$company->company_name] = [
-                    'name' => $company->company_name,
-                    'entity' => []
+    ->join('company_entity', 'company.company_id', '=', 'company_entity.company_id','left')
+    ->join('company_branch', 'company_entity.company_entity_id', '=', 'company_branch.company_entity_id','left')
+    ->select(
+        'company.company_id',
+        'company.company_name',
+        'company_entity.entity_name',
+        'company_entity.company_entity_id',
+        'company_branch.branch_name',
+        'company_branch.branch_entity_id'
+    )
+    ->where('company.is_active', 1) // Filter active companies
+     // Filter active branches
+    ->get()
+    ->groupBy('company_id') // Group by company_id
+    ->map(function ($companyGroup) {
+        return [
+            'company_name' => $companyGroup->first()->company_name,
+            'company_id'=>$companyGroup->first()->company_id,
+            'entities' => $companyGroup->groupBy('company_entity_id')->map(function ($entityGroup) {
+                return [
+                    'entity_name' => $entityGroup->first()->entity_name,
+                    'company_entity_id'=>$entityGroup->first()->company_entity_id,
+                    'branches' => $entityGroup->map(function ($branch) {
+                        return [
+                            'branch_name' => $branch->branch_name,
+                            'branch_entity_id' => $branch->branch_entity_id,
+                        ];
+                    })->values()->toArray(),
                 ];
-            }
-        
-            // Check if the entity already exists within the company
-            if (!isset($entities[$company->company_name]['entity'][$company->entity_name])) {
-                $entities[$company->company_name]['entity'][$company->entity_name] = [
-                    'entity_name' => $company->entity_name,
-                    'branch' => []
-                ];
-            }
-        
-            // Add the branch to the corresponding entity
-            $entities[$company->company_name]['entity'][$company->entity_name]['branch'][] = [
-                'branch_name' => $company->branch_name
-            ];
-        }
-        
-        // Convert to an indexed array
-        $result['group_name'] = array_values($entities);
-        
-        // Assign the result to `$this->items`
-        $this->items = $result;
-        
-        // Debug the output of `$this->items`
-        
+            })->values()->toArray(),
+        ];
+    })->values()->toArray();
 
 
 
-    // Fetch active companies, entities, and branches
-    $data['companies'] = CompanyModel::where('is_active', 1)->orderBy('company_name', 'asc')->get();
-    $data['entities'] = CompanyEntity::where('is_active', 1)->orderBy('entity_name', 'asc')->get();
-    $data['branches'] = BranchEntity::where('is_active', 1)->orderBy('branch_name', 'asc')->get();
-
-    // Query holidays
     $query = CompanyHolidaysModel::select(
          'company_holidays_list.*',
         'master_holidays.holiday_name',
@@ -88,6 +78,7 @@ class CompanyHolidaysController extends Controller
     ->where('company_holidays_list.is_active', 1);
 
     $data['companyholiday'] = $query->get();
+    $data['companies']=$companies;
     $data['holidays'] = HolidayModel::all()->where('is_active',1);
 
     return view('admin-main-view')->with($data);
@@ -102,12 +93,12 @@ class CompanyHolidaysController extends Controller
         $data['holiday'] = HolidayModel::all()->where('is_active',1);
         return view('admin-main-view')->with($data);
     }
-    
+
     public function store(Request $request)
 {
     // Start a transaction for better error handling
     DB::beginTransaction();
-    
+
     try {
         // Validate request
         $request->validate([
@@ -208,7 +199,7 @@ public function show(string $id)
     // Retrieve the specific holiday record based on its ID
     $data['holidayData'] = CompanyHolidaysModel::find($id);
 
-    
+
     // Check if the holiday record exists
     if (!$data['holidayData']) {
         return redirect()->route('company-holidays.index')->withErrors('Holiday not found.');
@@ -223,13 +214,13 @@ public function show(string $id)
 }
 
 
-    
+
     public function deleteHoliday($company_holidays_id)
     {
         try {
             // Find the company holiday by its ID
             $companyHoliday = CompanyHolidaysModel::findOrFail($company_holidays_id);
-            
+
             // Check if the holiday is already inactive (is_active = 0)
             if ($companyHoliday->is_active == 0) {
                 return response()->json([
@@ -237,16 +228,16 @@ public function show(string $id)
                     'message' => 'The holiday is already inactive.'
                 ], 400);
             }
-    
+
             // Mark the holiday as inactive (is_active = 0)
             $companyHoliday->is_active = 0;
             $companyHoliday->update();
-    
+
             return response()->json([
                 'success' => true,
                 'message' => 'The holiday has been successfully marked as inactive.'
             ]);
-    
+
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             return response()->json([
                 'success' => false,
@@ -264,11 +255,11 @@ public function show(string $id)
             ], 500);
         }
     }
-    
 
-    
 
-    
+
+
+
 }
 
 

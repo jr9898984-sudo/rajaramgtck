@@ -1,4 +1,5 @@
 <!-- Wrapper Start -->
+<script></script>
 <div class="wrapper">
 
     <div class="content-page">
@@ -18,112 +19,128 @@
                         </div>
                         <div class="card-body">
                             <div class="row justify-content-between">
-                                <div class="col-sm-8 col-md-12"> 
+                                <div class="col-sm-8 col-md-12">
                                     <div id="user_list_datatable_info" class="dataTables_filter">
-                                    <form action="{{ url('company-holidays-details') }}" method="POST">
-                                    <meta name="csrf-token" content="{{ csrf_token() }}">
-                                    @csrf
-                                        <div class="form-row">
+                                        <form action="{{ url('company-holidays-details') }}" method="POST">
+                                            <meta name="csrf-token" content="{{ csrf_token() }}">
+                                            @csrf
+                                            <div class="form-row">
 
-                                        <x-company_hierarchy_dropdown label="Group Name" name="company_id" :options="$companies" valueKey="company_id" displayKey="company_name" defaultOption="Select Group Name" />
+                                                <x-company_hierarchy_dropdown label="Group Name" name="company_id"
+                                                    :options="$companies" valueKey="company_id" displayKey="company_name"
+                                                    defaultOption="Select Group Name" />
 
-                                            <!-- Entities Name Selector -->
-                                        <x-company_hierarchy_dropdown label="Entities Name" name="company_entity_id" :options="$companies" valueKey="company_entity_id" displayKey="entity_name" defaultOption="Select Entity Name" />
-
-
-                                        <!-- Branch Name Selector -->
-                                        <x-company_hierarchy_dropdown label="Branch Name" name="company_branch_id" :options="$companies" valueKey="company_branch_id" displayKey="branch_name" defaultOption="Select Branch Name" />
-
-
-                                    </div>
-                                    <div class="col-md-12 text-right">
-                                        <button type="submit" class="btn btn-primary">Add Company Holiday</button>
-                                    </div>
-                                    
-                                    </form>
+                                                <!-- Entities Name Selector -->
+                                                <x-company_hierarchy_dropdown label="Entities Name"
+                                                    name="company_entity_id" :options="$companies"
+                                                    valueKey="company_entity_id" displayKey="entity_name"
+                                                    defaultOption="Select Entity Name" />
 
 
-                                    <div class="table-responsive" id="holiday-table" style="{{ isset($edit) ? '' : 'display: none;' }}">
-                                    <div class="col-md-12 text-right">
-                                        <button type="submit" class="btn btn-primary">{{ isset($edit) ? 'Update' : 'Save' }}</button>
-                                    </div>
-                                    <table id="user-list-table" class="table table-striped table-bordered mt-4" role="grid">
-                                        <thead>
-                                            <tr>
-                                                <th scope="col">S.No</th>
-                                                <th scope="col" class="text-center">Holiday</th>
-                                                <th scope="col" class="text-center">Holiday Date</th>
-                                                <th scope="col" class="text-center">CheckBox</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                    <?php $i = 1; ?>
-                                    @foreach($holidays as $holiday)
-                                        <tr>
-                                            <td>{{ $i++ }}</td>
-                                            <td>{{ $holiday->holiday_name }}</td>
-                                            <td>{{ \Carbon\Carbon::parse($holiday->date)->format('d M, Y') }}</td>
-                                            <td>
-                                                <input 
-                                                    type="checkbox" 
-                                                    name="select_row[]" 
-                                                    value="{{ $holiday->holiday_id }}" 
-                                                    checked>
-                                            </td>
-                                        </tr>
-                                    @endforeach
-                                </tbody>
+                                                <!-- Branch Name Selector -->
+                                                <x-company_hierarchy_dropdown label="Branch Name"
+                                                    name="company_branch_id" :options="$companies"
+                                                    valueKey="company_branch_id" displayKey="branch_name"
+                                                    defaultOption="Select Branch Name" />
 
-                                    </table>
-                                </div>
 
-                               
-                                                                    
-                                
-                                @if (!isset($edit) || !$edit)
-                            <div class="table-responsive" id="other-table">
-                                <table id="user-list-table" class="table table-striped table-bordered mt-4" role="grid">
-                                    <thead>
-                                        <tr>
-                                            <th scope="col">S.No</th>
-                                            <th scope="col">Branch Name</th>
-                                            <th scope="col">Holiday</th>
-                                            <th scope="col" class="text-center" >Action</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <?php $i = 1; ?>
-                                        @if (isset($companyholiday) && count($companyholiday) > 0)
-                                        @foreach($companyholiday as $companyholidays)
-                                            <tr>
-                                                <td>{{ $i++ }}</td>
-                                                <td>{{ $companyholidays->branch_name }}</td>
-                                                <td>{{ $companyholidays->holiday_name }}</td>
-                                                <td>
-                                                <div class="d-flex justify-content-around"> 
-                                                <a class="btn btn-primary btn-sm" href="{{ 'company-holidays/' . $companyholidays['company_holidays_id'] }}">
-                                                        <i class="ri-pencil-line"></i> Edit Holiday
-                                                    </a>
+                                            </div>
+                                            <div class="col-md-12 text-right">
+                                                <button type="submit" class="btn btn-primary">Add Company
+                                                    Holiday</button>
+                                            </div>
 
-                                                <button class="btn btn-danger btn-sm" onclick="deleteHoliday({{ $companyholidays->company_holidays_id }}, '{{ $companyholidays->branch_name }}')" aria-label="Delete Holiday">Delete</button>
-                                
+                                        </form>
 
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        @endforeach
-                                        @else
-                                            <tr>
-                                                <td colspan="6" class="text-center">No Data Available</td>
-                                            </tr>
+
+                                        <div class="table-responsive" id="holiday-table"
+                                            style="{{ isset($edit) ? '' : 'display: none;' }}">
+                                            <div class="col-md-12 text-right">
+                                                <button type="submit"
+                                                    class="btn btn-primary">{{ isset($edit) ? 'Update' : 'Save' }}</button>
+                                            </div>
+                                            <table id="user-list-table" class="table table-striped table-bordered mt-4"
+                                                role="grid">
+                                                <thead>
+                                                    <tr>
+                                                        <th scope="col">S.No</th>
+                                                        <th scope="col" class="text-center">Holiday</th>
+                                                        <th scope="col" class="text-center">Holiday Date</th>
+                                                        <th scope="col" class="text-center">CheckBox</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <?php $i = 1; ?>
+                                                    @foreach ($holidays as $holiday)
+                                                        <tr>
+                                                            <td>{{ $i++ }}</td>
+                                                            <td>{{ $holiday->holiday_name }}</td>
+                                                            <td>{{ \Carbon\Carbon::parse($holiday->date)->format('d M, Y') }}
+                                                            </td>
+                                                            <td>
+                                                                <input type="checkbox" name="select_row[]"
+                                                                    value="{{ $holiday->holiday_id }}" checked>
+                                                            </td>
+                                                        </tr>
+                                                    @endforeach
+                                                </tbody>
+
+                                            </table>
+                                        </div>
+
+
+
+
+                                        @if (!isset($edit) || !$edit)
+                                            <div class="table-responsive" id="other-table">
+                                                <table id="user-list-table"
+                                                    class="table table-striped table-bordered mt-4" role="grid">
+                                                    <thead>
+                                                        <tr>
+                                                            <th scope="col">S.No</th>
+                                                            <th scope="col">Branch Name</th>
+                                                            <th scope="col">Holiday</th>
+                                                            <th scope="col" class="text-center">Action</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <?php $i = 1; ?>
+                                                        @if (isset($companyholiday) && count($companyholiday) > 0)
+                                                            @foreach ($companyholiday as $companyholidays)
+                                                                <tr>
+                                                                    <td>{{ $i++ }}</td>
+                                                                    <td>{{ $companyholidays->branch_name }}</td>
+                                                                    <td>{{ $companyholidays->holiday_name }}</td>
+                                                                    <td>
+                                                                        <div class="d-flex justify-content-around">
+                                                                            <a class="btn btn-primary btn-sm"
+                                                                                href="{{ 'company-holidays/' . $companyholidays['company_holidays_id'] }}">
+                                                                                <i class="ri-pencil-line"></i> Edit
+                                                                                Holiday
+                                                                            </a>
+
+                                                                            <button class="btn btn-danger btn-sm"
+                                                                                onclick="deleteHoliday({{ $companyholidays->company_holidays_id }}, '{{ $companyholidays->branch_name }}')"
+                                                                                aria-label="Delete Holiday">Delete</button>
+
+
+                                                                        </div>
+                                                                    </td>
+                                                                </tr>
+                                                            @endforeach
+                                                        @else
+                                                            <tr>
+                                                                <td colspan="6" class="text-center">No Data Available
+                                                                </td>
+                                                            </tr>
+                                                        @endif
+                                                    </tbody>
+                                                </table>
+                                            </div>
                                         @endif
-                                    </tbody>
-                                </table>
-                            </div>
-                            @endif
-                            </div>
+                                    </div>
                                 </div>
-                               
+
                             </div>
                         </div>
                     </div>
@@ -134,82 +151,108 @@
 </div>
 
 <script>
+    function showEntity(companies) {
+        var selectCompany=$("#company_id").val();
+        console.log(selectCompany);
+        var index = companies.findIndex(function(company) {
+            return company.company_id == selectCompany
+        });
+
+        console.log(companies[index]['entities']);
+        $("#company_entity_id")
+                        .empty()
+                        .append('<option value="">Select a Company Entity</option>')
+                        .prop('disabled', false);
+        $.each(companies[index]['entities'], function (key, value) {
+
+            console.log( value.entity_name);
+                                        // Set the selected attribute based on preSelectedCompanyEntityId
+                                        var selected ="";
+                                        $("#company_entity_id").append(
+                                            '<option value="' + value.company_entity_id + '" ' + selected + '>' + value.entity_name + '</option>'
+                                        );
+                                    });
 
 
-document.getElementById('company_branch_id').addEventListener('change', function() {
-    const holidayTable = document.getElementById('holiday-table');
-    const otherTable = document.getElementById('other-table');
-    
-    if (this.value) {
-        // Show holiday table and hide other table
-        holidayTable.style.display = 'block';
-        otherTable.style.display = 'none';
-    } else {
-        // Hide holiday table and show other table if no branch is selected
-        holidayTable.style.display = 'none';
-        otherTable.style.display = 'block';
+
+
     }
-});
+
+    document.getElementById('company_branch_id').addEventListener('change', function() {
+        const holidayTable = document.getElementById('holiday-table');
+        const otherTable = document.getElementById('other-table');
+
+        if (this.value) {
+            // Show holiday table and hide other table
+            holidayTable.style.display = 'block';
+            otherTable.style.display = 'none';
+        } else {
+            // Hide holiday table and show other table if no branch is selected
+            holidayTable.style.display = 'none';
+            otherTable.style.display = 'block';
+        }
+    });
 
 
     function deleteHoliday(company_holidays_id, branch_name) {
-    Swal.fire({
-        title: 'Are you sure?',
-        html: `Do you really want to delete the Holiday under this branch "<span style="color: red;">${branch_name}</span>"?`, // Insert the branch_name dynamically
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#d33',
-        cancelButtonColor: '#3085d6',
-        confirmButtonText: 'Yes, delete it!',
-        cancelButtonText: 'Cancel'
-    }).then((result) => {
-        if (result.isConfirmed) {
-            // AJAX call to delete the company holiday
-            $.ajax({
-                url: '/delete-company-holiday/' + company_holidays_id, // Ensure this matches your route
-                type: 'GET',
-                dataType: 'json',
-                headers: {
-                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') // Include CSRF token
-                },
-                success: function(response) {
-                    if (response.success) {
-                        Swal.fire({
-                            title: 'Deleted!',
-                            text: 'The holiday has been successfully marked as inactive.',
-                            icon: 'success'
-                        }).then(() => {
-                            // Uncheck the checkbox for the deleted holiday
-                            $('input[type="checkbox"][data-holiday-id="' + company_holidays_id + '"]').prop('checked', false);
+        Swal.fire({
+            title: 'Are you sure?',
+            html: `Do you really want to delete the Holiday under this branch "<span style="color: red;">${branch_name}</span>"?`, // Insert the branch_name dynamically
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Yes, delete it!',
+            cancelButtonText: 'Cancel'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                // AJAX call to delete the company holiday
+                $.ajax({
+                    url: '/delete-company-holiday/' +
+                    company_holidays_id, // Ensure this matches your route
+                    type: 'GET',
+                    dataType: 'json',
+                    headers: {
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr(
+                            'content') // Include CSRF token
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            Swal.fire({
+                                title: 'Deleted!',
+                                text: 'The holiday has been successfully marked as inactive.',
+                                icon: 'success'
+                            }).then(() => {
+                                // Uncheck the checkbox for the deleted holiday
+                                $('input[type="checkbox"][data-holiday-id="' +
+                                    company_holidays_id + '"]').prop('checked', false);
 
-                            // Optionally, you can update the row to reflect the holiday is now inactive
-                            $('tr[data-holiday-id="' + company_holidays_id + '"]')
-                                .find('.holiday-status')  // Assuming you have a status column or similar
-                                .text('Inactive')
-                                .css('color', 'gray');
-                        });
-                    } else {
+                                // Optionally, you can update the row to reflect the holiday is now inactive
+                                $('tr[data-holiday-id="' + company_holidays_id + '"]')
+                                    .find(
+                                    '.holiday-status') // Assuming you have a status column or similar
+                                    .text('Inactive')
+                                    .css('color', 'gray');
+                            });
+                        } else {
+                            Swal.fire({
+                                title: 'Error',
+                                text: response
+                                .message, // Show error message from the backend
+                                icon: 'error'
+                            });
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        // Handle any unexpected errors from the AJAX request itself
                         Swal.fire({
                             title: 'Error',
-                            text: response.message,  // Show error message from the backend
+                            text: 'An unexpected error occurred: ' + error,
                             icon: 'error'
                         });
                     }
-                },
-                error: function(xhr, status, error) {
-                    // Handle any unexpected errors from the AJAX request itself
-                    Swal.fire({
-                        title: 'Error',
-                        text: 'An unexpected error occurred: ' + error,
-                        icon: 'error'
-                    });
-                }
-            });
-        }
-    });
-}
-
-
-
-
+                });
+            }
+        });
+    }
 </script>

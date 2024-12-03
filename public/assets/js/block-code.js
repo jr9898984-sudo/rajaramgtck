@@ -5,104 +5,104 @@ $(document).ready(function () {
     $(document).on('click', '#uploadFileButton', function () {
         // Create the modal instance using Bootstrap 5's native JavaScript
         var myModal = new bootstrap.Modal(document.getElementById('uploadModal'));
-        
+
         // Show the modal
         myModal.show();
     });
-  
+
 
     $(document).on('click', '#AddNewButton, .EditButton', function () {
         // Create a new modal instance
         var myModal = new bootstrap.Modal(document.getElementById('addNewModal'));
-    
+
         if ($(this).attr('id') === 'AddNewButton') {
             // Title for Add New
             $('#addNewModalLabel').text('Add New Master Holiday');
-    
+
             // Clear all input fields
             $('#state_id').val('').change();
             $('#holiday_name').val('');
             $('#holiday_type').val('');
             $('#date').val('');
             $('#holiday_id').val('');  // Clear the hidden holiday ID field
-    
+
             // Change the button text to "Add"
             $('#saveButton').text('Add');
         } else if ($(this).hasClass('EditButton')) {
             // Title for Edit
             $('#addNewModalLabel').text('Edit Master Holiday');
-    
+
             // Populate input fields with data from the clicked button
             let holidayId = $(this).data('holiday-id'); // Get the holiday ID
             let stateId = $(this).data('holiday-state-id');
             let holidayName = $(this).data('holiday-name');
             let holidayType = $(this).data('holiday-type');
             let holidayDate = $(this).data('holiday-date');
-    
+
             $('#holiday_id').val(holidayId); // Set the holiday ID
             $('#state_id').val(stateId).change(); // Set the state
             $('#holiday_name').val(holidayName); // Set holiday name
             $('#holiday_type').val(holidayType); // Set holiday type
             $('#date').val(holidayDate); // Set holiday date (in YYYY-MM-DD format)
-    
+
             // Change the button text to "Update"
             $('#saveButton').text('Update');
         }
-    
+
         // Show the modal
         myModal.show();
     });
-    
-    
-    
 
-    
+
+
+
+
     $(document).on('click', '#viewDirectorsButton', function () {
         let companyEntityId = $(this).data('company_entity_id');
         let entityName = $(this).data('entity_name');
         let directorsUrl = `/directors/${companyEntityId}`;
-    
-        
+
+
         // Open the modal immediately
         $('#editDirectorModal .modal-title').text('Directors for ' + entityName);
         var myModal = new bootstrap.Modal(document.getElementById('editDirectorModal'));
         myModal.show();
-    
+
         // Empty the table before filling it (but avoid this if the data is already cached)
         let tableBody = $('#directorForm tbody');
         tableBody.empty();
-    
+
         // Show placeholder loading message or empty state
         tableBody.append('<tr><td colspan="5" class="text-center">Loading directors...</td></tr>');
 
         $('#editDirectorModal .modal-footer a').attr('href', directorsUrl);
 
 
-        
-    
+
+
         // Fetch directors asynchronously
         $.ajax({
             url: "/get-storedirectors-details/" + companyEntityId, // Correct URL endpoint
             type: "GET",
             success: function (data) {
                 console.log(data); // Debugging the response data
-    
+
                 // Remove the loading placeholder
                 tableBody.empty();
-    
+
                 // Check if directors data is available
                 if (data && Array.isArray(data) && data.length > 0) {
                     // Initialize a global counter for S.No
                     let serialNumber = 1;
                     let rows = ''; // Store rows in a variable to append all at once
-    
+
                     // Loop through the directors and add a row for each
                     data.forEach(function (directorData) {
                         // Check if `directorData` contains the necessary fields
                         if (directorData.director_id && directorData.director_names) {
                             // Build each row in a variable (not yet adding to DOM)
                             var lastWorkingDate = directorData.dir_last_working_date ? directorData.dir_last_working_date : ''; // Use an empty string if no date is found
-                            
+
 
                             rows += '<tr data-director-id="' + directorData.director_id + '">'; // Add data-director-id to the <tr>
                             rows += '<td>' + serialNumber + '</td>';
@@ -112,17 +112,17 @@ $(document).ready(function () {
                             rows += '<td style="text-align: center;"><button class="btn btn-warning edit-director" data-joining-date="' + directorData.dir_date_of_joining + '" data-director-id="' + directorData.director_id + '" data-director-name="' + directorData.director_names + '">EDIT</button></td>';
                                  // rows += '<td style="text-align: center;"><button class="btn btn-danger delete-director" data-director-id="' + directorData.director_id + '" data-url="/destroydirectors/' + directorData.director_id + '">DELETE</button></td>';
                             rows += '</tr>';
-    
+
                             // Increment the serial number for the next row
                             serialNumber++;
                         } else {
                             console.warn("Incomplete director data:", directorData);
                         }
                     });
-    
+
                     // Append all rows at once after the loop
                     tableBody.append(rows);
-    
+
                 } else {
                     tableBody.append('<tr><td colspan="5" class="text-center">No directors found.</td></tr>');
                 }
@@ -134,9 +134,9 @@ $(document).ready(function () {
     });
     $(document).on('click', '.edit-director', function (event) {
         event.preventDefault(); // Prevent form submission or page refresh
-        
+
         var $row = $(this).closest('tr');
-    
+
         // Enable the inputs for editing
         $row.find('.director-name-input').prop('disabled', false);
         $row.find('.director-joining-date-input')
@@ -147,12 +147,12 @@ $(document).ready(function () {
             .prop('disabled', false)
             .val($row.find('.director-last-working-date-input').data('original-value')) // Restore original value
             .attr('type', 'date');
-    
+
         // Change button text and class to indicate update mode
         $(this).text('UPDATE').removeClass('btn-warning edit-director').addClass('btn-success update-director');
     });
-    
-    
+
+
     function formatDisplayDate(dateString) {
         if (!dateString) return 'Present'; // Default for empty or null dates
         const date = new Date(dateString);
@@ -164,23 +164,23 @@ $(document).ready(function () {
 
     $(document).on('click', '.update-director', function (event) {
         event.preventDefault();
-    
+
         var $row = $(this).closest('tr');
         var directorId = $row.find('.director-name-input').data('director-id');
         var updatedName = $row.find('.director-name-input').val();
         var updatedJoiningDate = $row.find('.director-joining-date-input').val();
         var updatedLastWorkingDate = $row.find('.director-last-working-date-input').val(); // Get Last Working Date
-    
+
         var $button = $(this);
-    
+
         // Normalize Last Working Date to treat empty or null as a default empty string
         var originalLastWorkingDate = $row.find('.director-last-working-date-input').data('original-last-working-date') || '';
-    
+
         // Only trigger the AJAX request if there was a change in the director details
         if (updatedName !== $row.find('.director-name-input').data('original-name') ||
             updatedJoiningDate !== $row.find('.director-joining-date-input').data('original-joining-date') ||
             updatedLastWorkingDate !== originalLastWorkingDate) {
-    
+
             $.ajax({
                 url: '/update-director/' + directorId, // Dynamic URL with directorId
                 type: 'GET', // Use POST for updating
@@ -197,21 +197,21 @@ $(document).ready(function () {
                         $row.find('.director-name-input').prop('disabled', true);
                         $row.find('.director-joining-date-input').prop('disabled', true);
                         $row.find('.director-last-working-date-input').prop('disabled', true); // Disable Last Working Date
-    
+
                         $button.text('EDIT').removeClass('btn-success update-director').addClass('btn-warning edit-director');
-    
+
                         // Optionally, save the updated data to data-original-attributes for future comparison
                         $row.find('.director-name-input').data('original-name', updatedName);
 
                         // Format and update the joining date
                         $row.find('.director-joining-date-input').data('original-joining-date', updatedJoiningDate).attr('type', 'text') // Change input type to text for formatted display.val(formatDisplayDate(updatedJoiningDate)); // Format the date
-                        
+
                         // Format and update the last working date
                         $row.find('.director-last-working-date-input')
                             .data('original-last-working-date', updatedLastWorkingDate)
                             .attr('type', 'text') // Change input type to text for formatted display
                             .val(updatedLastWorkingDate ? formatDisplayDate(updatedLastWorkingDate) : 'Present'); // Format the date or show "Present"
-                        
+
                         alert('Director details updated successfully!');
                     } else {
                         alert('Failed to update director details.');
@@ -225,7 +225,7 @@ $(document).ready(function () {
             // If no changes are detected, just append the current values and disable the fields again
             $row.find('.director-name-input').prop('disabled', true).val(updatedName);
             $row.find('.director-joining-date-input').prop('disabled', true).val(updatedJoiningDate);
-            
+
             // If the Last Working Date has no value, ensure it’s treated as empty
             $row.find('.director-last-working-date-input')
             .data('original-last-working-date', updatedLastWorkingDate)
@@ -233,19 +233,19 @@ $(document).ready(function () {
             .prop('disabled', true)
             .val(updatedLastWorkingDate || 'Present'); // Set value to 'Present' if empty
 
-    
+
             // Change the button back to 'EDIT'
             $button.text('EDIT').removeClass('btn-success update-director').addClass('btn-warning edit-director');
-    
+
             // Optionally, save the updated data to data-original-attributes for future comparison
             $row.find('.director-name-input').data('original-name', updatedName);
             $row.find('.director-joining-date-input').data('original-joining-date', updatedJoiningDate);
             $row.find('.director-last-working-date-input').data('original-last-working-date', updatedLastWorkingDate); // Store Last Working Date
-    
+
             alert('No changes detected, values retained.');
         }
     });
-    
+
    // Handle DELETE action for directors
 $(document).on('click', '.delete-director', function(event) {
     event.preventDefault();  // Prevent default behavior (form submission or link click)
@@ -302,12 +302,12 @@ function reassignSerialNumbers() {
 
     $("#entity_pincode").on('blur', function () {
         var pincode = $(this).val();
-    
+
         // Clear previous error message and reset dropdowns
         $('#errorContainer').html('');
         $("#entity_state_id").empty().append('<option value="">Select State</option>');
         $("#entity_city_id").empty().append('<option value="">Select City</option>');
-    
+
         if (pincode.length === 6) {
             // First AJAX call to Pincode API
             $.ajax({
@@ -319,18 +319,18 @@ function reassignSerialNumbers() {
                         if (postOffices.length > 0) {
                             var state = postOffices[0].State;
                             var city = postOffices[0].District;
-    
+
                             $.ajax({
                                 url: "/states-and-cities",
                                 type: "GET",
                                 success: function (statesData) {
                                     $("#entity_state_id").empty().append('<option value="">Select State</option>');
                                     $("#entity_city_id").empty().append('<option value="">Select City</option>');
-    
+
                                     var stateFound = false;
                                     var stateId = null;
                                     var cityFound = false;
-    
+
                                     // Populate state dropdown
                                     $.each(statesData.states, function (key, value) {
                                         if (state === value.state_name) {
@@ -341,11 +341,11 @@ function reassignSerialNumbers() {
                                             $("#entity_state_id").append('<option value="' + value.state_id + '">' + value.state_name + '</option>');
                                         }
                                     });
-    
+
                                     if (!stateFound) {
                                         showError("State from Pincode API not found in the list.");
                                     }
-    
+
                                     // If state is found, populate cities
                                     if (stateFound && stateId) {
                                         $.each(statesData.cities_by_state[stateId] || [], function (key, value) {
@@ -355,7 +355,7 @@ function reassignSerialNumbers() {
                                                 cityFound = true;
                                             }
                                         });
-    
+
                                         if (!cityFound) {
                                             showError("City from Pincode API not found in the list.");
                                         }
@@ -376,21 +376,21 @@ function reassignSerialNumbers() {
             });
         }
     });
-    
+
     function showError(message) {
         // Display error message
         var errorMessage = `<div class="alert alert-danger">${message}</div>`;
         $('#errorContainer').html(errorMessage); // Assuming an element with ID errorContainer exists to hold the error message
     }
-    
+
     $("#branch_state_id").change(function () {
         var state_id = $(this).val();
-    
+
         // Clear the city dropdown and set a default message
         $("#branch_city_id")
             .empty()
             .append('<option value="">Select City</option>');
-    
+
         // If a state is selected, fetch cities via AJAX
         if (state_id) {
             $.ajax({
@@ -421,9 +421,9 @@ function reassignSerialNumbers() {
         }
     });
 
-    
 
-    
+
+
  // Current Address State Change
  $("#current_state").change(function () {
     var state_id = $(this).val();
@@ -527,23 +527,23 @@ $("#permanent_state").change(function () {
         var preSelectedWorkingStateId = $('#working_state').data('pre-selected');
         var preSelectedWorkingCityId = $('#working_city').data('pre-selected');
         var preSelectedWorkingZoneId = $('#working_zone').data('pre-selected');
-        
+
         // Function to fetch cities and zones
         function fetchCitiesAndZones(state_id) {
             var $workingCity = $("#working_city");
             var $workingZone = $("#working_zone");
-        
+
             // Clear and disable the city and zone dropdowns initially
             $workingCity.empty().append('<option value="">Select City</option>').prop('disabled', true);
             $workingZone.empty().append('<option value="">Select Zone</option>').prop('disabled', true);
-        
+
             // Exit early if no state is selected
             if (!state_id) return;
-        
+
             // Show loading state (Optional)
             $workingCity.append('<option value="">Loading cities...</option>');
             $workingZone.append('<option value="">Loading zones...</option>');
-        
+
             // Fetch cities based on selected state
             $.ajax({
                 url: "/get-cities-details/" + state_id,  // Updated URL for correct API
@@ -553,16 +553,16 @@ $("#permanent_state").change(function () {
                     if (data.length > 0) {
                         // Populate city dropdown
                         $workingCity.append('<option value="">Select City</option>');
-        
+
                         $.each(data, function (key, value) {
                             $workingCity.append('<option value="' + value.city_id + '">' + value.city_name + "</option>");
                         });
-        
+
                         // Set the pre-selected city if available
                         if (preSelectedWorkingCityId) {
                             $workingCity.val(preSelectedWorkingCityId);
                         }
-        
+
                         $workingCity.prop('disabled', false); // Enable city dropdown after loading cities
                     } else {
                         $workingCity.append('<option value="">No cities available</option>').prop('disabled', true);
@@ -572,7 +572,7 @@ $("#permanent_state").change(function () {
                     $workingCity.empty().append('<option value="">Error fetching cities. Try again later.</option>').prop('disabled', true);
                 }
             });
-        
+
             // Fetch zones based on selected state
             $.ajax({
                 url: "/get-zones?state_id=" + state_id,
@@ -585,12 +585,12 @@ $("#permanent_state").change(function () {
                             console.log(data);
                             $workingZone.append('<option value="' + value.zone_id + '">' + value.zone_name + '</option>');
                         });
-        
+
                         // Set the pre-selected zone if available
                         if (preSelectedWorkingZoneId) {
                             $workingZone.val(preSelectedWorkingZoneId);
                         }
-        
+
                         $workingZone.prop('disabled', false); // Enable zone dropdown after loading zones
                     } else {
                         $workingZone.append('<option value="">No zones available</option>').prop('disabled', true);
@@ -601,13 +601,13 @@ $("#permanent_state").change(function () {
                 }
             });
         }
-        
+
         // Working State change event - Fetch cities and zones based on selected working state
         $("#working_state").change(function () {
             var state_id = $(this).val();
             fetchCitiesAndZones(state_id);
         });
-        
+
         // If a working state is pre-selected on page load, fetch cities and zones for that state
         if (preSelectedWorkingStateId) {
             // Set the working state dropdown to pre-selected value
@@ -618,12 +618,14 @@ $("#permanent_state").change(function () {
 
 
 
-        
+
 
                 // Pre-selected IDs for statutory state, city, and zone
                 var preSelectedStatutoryStateId = $('#statutory_state').data('pre-selected');
                 var preSelectedStatutoryCityId = $('#statutory_city').data('pre-selected');
                 var preSelectedStatutoryZoneId = $('#statutory_zone').data('pre-selected');
+
+
 
                 // Function to fetch cities and zones based on selected state
                 function statutoryfetchCitiesAndZones(state_id) {
@@ -724,40 +726,40 @@ $("#permanent_state").change(function () {
                 // Handle company selection change
                 $("#company_id").change(function () {
                     var companyId = $(this).val();
-                    $("#company_entity_id")
-                        .empty()
-                        .append('<option value="">Select a Company Entity</option>')
-                        .prop('disabled', false);
+                    // $("#company_entity_id")
+                    //     .empty()
+                    //     .append('<option value="">Select a Company Entity</option>')
+                    //     .prop('disabled', false);
 
                     // Fetch company entities based on the selected company ID
                     if (companyId) {
-                        $.ajax({
-                            url: "/get-company-entities/" + companyId,
-                            type: "GET",
-                            dataType: "json",
-                            success: function (data) {
-                                if (data.length > 0) {
-                                    // Populate the company_entity_id dropdown
-                                    $.each(data, function (key, value) {
-                                        // Set the selected attribute based on preSelectedCompanyEntityId
-                                        var selected = value.company_entity_id == preSelectedCompanyEntityId ? 'selected' : '';
-                                        $("#company_entity_id").append(
-                                            '<option value="' + value.company_entity_id + '" ' + selected + '>' + value.entity_name + '</option>'
-                                        );
-                                    });
+                        // $.ajax({
+                        //     url: "/get-company-entities/" + companyId,
+                        //     type: "GET",
+                        //     dataType: "json",
+                        //     success: function (data) {
+                        //         if (data.length > 0) {
+                        //             // Populate the company_entity_id dropdown
+                        //             $.each(data, function (key, value) {
+                        //                 // Set the selected attribute based on preSelectedCompanyEntityId
+                        //                 var selected = value.company_entity_id == preSelectedCompanyEntityId ? 'selected' : '';
+                        //                 $("#company_entity_id").append(
+                        //                     '<option value="' + value.company_entity_id + '" ' + selected + '>' + value.entity_name + '</option>'
+                        //                 );
+                        //             });
 
-                                    // Set the pre-selected company entity if available
-                                    if (preSelectedCompanyEntityId) {
-                                        $("#company_entity_id").val(preSelectedCompanyEntityId).change();
-                                    }
-                                } else {
-                                    alert("We don't have any entity names for this company.");
-                                }
-                            },
-                            error: function () {
-                                alert("Error retrieving company entities.");
-                            },
-                        });
+                        //             // Set the pre-selected company entity if available
+                        //             if (preSelectedCompanyEntityId) {
+                        //                 $("#company_entity_id").val(preSelectedCompanyEntityId).change();
+                        //             }
+                        //         } else {
+                        //             alert("We don't have any entity names for this company.");
+                        //         }
+                        //     },
+                        //     error: function () {
+                        //         alert("Error retrieving company entities.");
+                        //     },
+                        // });
                     }
                 });
 
@@ -920,10 +922,10 @@ $("#permanent_state").change(function () {
                 const reasonForResignationSelect = document.getElementById('reason_for_resignation');
                 const resignationDateField = document.getElementById('resignation_date_field');
                 const lastWorkingDayField = document.getElementById('last_working_day_field');
-            
+
                 const resignationDateInput = resignationDateField.querySelector('input');
                 const lastWorkingDayInput = lastWorkingDayField.querySelector('input');
-            
+
                 const resignationDateLabel = resignationDateField.querySelector('label');
                 const lastWorkingDayLabel = lastWorkingDayField.querySelector('label');
                 var preSelectedReason_for_resignation = $('#reason_for_resignation').data('pre-selected');
@@ -932,101 +934,101 @@ $("#permanent_state").change(function () {
                 function resetFields() {
                     resignationDateField.style.display = 'none';
                     lastWorkingDayField.style.display = 'none';
-            
+
                     resignationDateInput.removeAttribute('required');
                     lastWorkingDayInput.removeAttribute('required');
-            
+
                     resignationDateField.setAttribute('id', 'resignation_date_field');
                     lastWorkingDayField.setAttribute('id', 'last_working_day_field');
                 }
-            
+
                 // Function to update the fields and IDs based on the selected reason
                 function updateFieldsForReason(reason) {
                     resetFields(); // Reset fields first
-            
+
                     if (reason === 'Resignation') {
                         resignationDateField.style.display = 'block';
                         lastWorkingDayField.style.display = 'block';
-            
+
                         resignationDateLabel.innerText = 'Date of Resignation:';
                         lastWorkingDayLabel.innerText = 'Date of Last Working Day:';
-            
+
                         resignationDateInput.setAttribute('required', 'required');
                         lastWorkingDayInput.setAttribute('required', 'required');
-            
+
                         resignationDateField.setAttribute('id', 'resignation_date_resignation');
                         lastWorkingDayField.setAttribute('id', 'last_working_day_resignation');
                     } else if (reason === 'Absconding') {
                         resignationDateField.style.display = 'block';
                         lastWorkingDayField.style.display = 'block';
-            
+
                         resignationDateLabel.innerText = 'Absconding Date:';
                         lastWorkingDayLabel.innerText = 'Last Working Day:';
-            
+
                         resignationDateInput.setAttribute('required', 'required');
                         lastWorkingDayInput.setAttribute('required', 'required');
-            
+
                         resignationDateField.setAttribute('id', 'resignation_date_absconding');
                         lastWorkingDayField.setAttribute('id', 'last_working_day_absconding');
                     } else if (reason === 'Immediate Termination') {
                         resignationDateField.style.display = 'block';
-            
+
                         resignationDateLabel.innerText = 'Termination Date:';
                         resignationDateInput.setAttribute('required', 'required');
-            
+
                         resignationDateField.setAttribute('id', 'resignation_date_termination');
                     } else if (reason === 'Personal') {
                         resignationDateField.style.display = 'block';
                         lastWorkingDayField.style.display = 'block';
-            
+
                         resignationDateLabel.innerText = 'Resignation Date:';
                         lastWorkingDayLabel.innerText = 'Last Working Day:';
-            
+
                         resignationDateInput.setAttribute('required', 'required');
                         lastWorkingDayInput.setAttribute('required', 'required');
-            
+
                         resignationDateField.setAttribute('id', 'resignation_date_personal');
                         lastWorkingDayField.setAttribute('id', 'last_working_day_personal');
                     } else if (reason === 'Death') {
                         resignationDateField.style.display = 'block';
-            
+
                         resignationDateLabel.innerText = 'Death Date:';
                         resignationDateInput.setAttribute('required', 'required');
-            
+
                         resignationDateField.setAttribute('id', 'resignation_date_death');
                     }
                 }
-            
+
                 // Function to toggle fields based on employee status
                 function toggleFields() {
                     const isInactive = employeeStatus.value === '0';
                     reasonForResignationField.style.display = isInactive ? 'block' : 'none';
-            
+
                     if (!isInactive) {
                         resetFields();
                     }
                 }
-            
+
                 // Initial toggle on page load
                 toggleFields();
-            
+
                 // If there's a pre-selected reason, update fields accordingly
                 if (preSelectedReason_for_resignation) {
                     reasonForResignationSelect.value = preSelectedReason_for_resignation;
                     updateFieldsForReason(preSelectedReason_for_resignation);
                 }
-            
+
                 // Event listeners
                 employeeStatus.addEventListener('change', () => {
                     toggleFields();
                 });
-            
+
                 reasonForResignationSelect.addEventListener('change', () => {
                     const selectedReason = reasonForResignationSelect.value;
                     updateFieldsForReason(selectedReason);
                 });
             });
-            
+
 
 
             // International Worker If Yes, Passport to be uploaded
@@ -1035,7 +1037,7 @@ $("#permanent_state").change(function () {
                 const passportUploadField = document.getElementById('passport_upload_field');
                 const passportEditFile = document.getElementById('passport_doc_path');
                 const job_dataForm = document.getElementById('job_dataForm'); // Use job_dataForm as the form identifier.
-            
+
                 // Function to toggle passport upload field visibility and required attribute
                 function togglePassportField() {
                     if (internationalWorker.value === 'yes') {
@@ -1046,7 +1048,7 @@ $("#permanent_state").change(function () {
                         passportEditFile.removeAttribute('required');
                     }
                 }
-            
+
                 // Add event listener for form submission to validate passport field
                 job_dataForm.addEventListener('submit', function (e) {
                     if (internationalWorker.value === 'yes' && !passportEditFile.value) {
@@ -1054,20 +1056,20 @@ $("#permanent_state").change(function () {
                         showAlert('Please upload the passport document.'); // Alert if the field is empty
                     }
                 });
-            
+
                 // Initialize on page load
                 togglePassportField();
-            
+
                 // Add event listener for dropdown change
                 internationalWorker.addEventListener('change', togglePassportField);
             });
-            
+
             // Function to show an alert
             function showAlert(message) {
                 alert(message); // Simple alert; you can replace this with a custom modal if needed
             }
-                        
-            
+
+
 
             //END
 
@@ -1076,7 +1078,7 @@ $("#permanent_state").change(function () {
 
 
             //THIS IS employment_type
-              
+
 
 
 // code for add entity no of directors

@@ -4,7 +4,7 @@
 
 <div class="form-group col-md-4">
     <label for="{{ $name }}">{{ $label }}:</label>
-    <select class="form-control @error($name) is-invalid @enderror" id="{{ $name }}" name="{{ $name }}" required>
+    <select class="form-control @error($name) is-invalid @enderror" id="{{ $name }}" name="{{ $name }}" required onchange="showEntity({{ json_encode($options) }})">
         <option value="">{{ $defaultOption }}</option>
         @foreach ($options as $option)
             @if(isset($option[$valueKey]) && isset($option[$displayKey]))  <!-- Check if key exists -->
