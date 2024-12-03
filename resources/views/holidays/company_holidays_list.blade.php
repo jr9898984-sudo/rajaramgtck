@@ -20,12 +20,17 @@
                             <div class="row justify-content-between">
                                 <div class="col-sm-8 col-md-12">
                                     <div id="user_list_datatable_info" class="dataTables_filter">
-                                    <form action="{{ route('company-holidays.store') }}" method="POST">
-                                    <meta name="csrf-token" content="{{ csrf_token() }}">
-                                    @csrf
+                                    <div class="col-sm-12 col-md-12">
+                                    <div class="user-list-files d-flex">
+                                        <a class="bg-primary" href="{{ route('company-holidays.create') }}">
+                                            Add/Update company Holiday
+                                        </a>
+                                    </div>
+                                </div> 
+                                    <form action="{{'/company-holidays' }}" method="GET">
                                         <div class="form-row">
-
-                                        <div class="form-group col-md-4">
+                                        
+                                        <div class="form-group col-md-3">
                                         <label for="company_id">Group Name:</label>
                                         <select class="form-control @error('company_id') is-invalid @enderror" id="company_id" name="company_id" required>
                                             <option value="">Select Group Name</option>
@@ -41,7 +46,7 @@
                                     </div>
 
                                     <!-- Entity Name -->
-                                    <div class="form-group col-md-4">
+                                    <div class="form-group col-md-3">
                                         <label for="company_entity_id">Entity Name:</label>
                                         <select class="form-control @error('company_entity_id') is-invalid @enderror" id="company_entity_id" name="company_entity_id" data-pre-selected="{{ $holidayData->entity_id ?? '' }}" required disabled>
                                             <option value="">Select entity</option>
@@ -59,7 +64,7 @@
                                     </div>
 
                                     <!-- Branch Name -->
-                                    <div class="form-group col-md-4">
+                                    <div class="form-group col-md-3">
                                         <label for="company_branch_id">Branch Name:</label>
                                         <select class="form-control @error('company_branch_id') is-invalid @enderror" id="company_branch_id" name="company_branch_id" data-pre-selected="{{ $holidayData->branch_id ?? '' }}" required disabled>
                                             <option value="">Select branch</option>
@@ -76,47 +81,21 @@
                                         @enderror
                                     </div>
                                     </div>
-                                    
+                                   
+                                    <div class="form-group mb-0">
+                                            <button class="btn btn-primary" type="submit">Search</button>
+                                            </div>
 
-                                    <div class="table-responsive" id="holiday-table" style="{{ isset($edit) ? '' : 'display: none;' }}">
-                                    <div class="col-md-12 text-right">
-                                        <button type="submit" class="btn btn-primary">{{ isset($edit) ? 'Update' : 'Save' }}</button>
-                                    </div>
-                                    <table id="user-list-table" class="table table-striped table-bordered mt-4" role="grid">
-                                        <thead>
-                                            <tr>
-                                                <th scope="col">S.No</th>
-                                                <th scope="col" class="text-center">Holiday</th>
-                                                <th scope="col" class="text-center">Holiday Date</th>
-                                                <th scope="col" class="text-center">CheckBox</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                    <?php $i = 1; ?>
-                                    @foreach($holidays as $holiday)
-                                        <tr>
-                                            <td>{{ $i++ }}</td>
-                                            <td>{{ $holiday->holiday_name }}</td>
-                                            <td>{{ \Carbon\Carbon::parse($holiday->date)->format('d M, Y') }}</td>
-                                            <td>
-                                                <input 
-                                                    type="checkbox" 
-                                                    name="select_row[]" 
-                                                    value="{{ $holiday->holiday_id }}" 
-                                                    checked>
-                                            </td>
-                                        </tr>
-                                    @endforeach
-                                </tbody>
-
-                                    </table>
-                                </div>
-
-                               
-                                                                    
+                                                                                                
                                 </form>
+                            </div>
+                        </div>
+                               
+                          
                                 
-                                @if (!isset($edit) || !$edit)
+                                </div>
+                                
+                                
                             <div class="table-responsive" id="other-table">
                                 <table id="user-list-table" class="table table-striped table-bordered mt-4" role="grid">
                                     <thead>
@@ -124,7 +103,7 @@
                                             <th scope="col">S.No</th>
                                             <th scope="col">Branch Name</th>
                                             <th scope="col">Holiday</th>
-                                            <th scope="col" class="text-center" >Action</th>
+                                            <th scope="col" class="text-center" >Date</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -135,17 +114,7 @@
                                                 <td>{{ $i++ }}</td>
                                                 <td>{{ $companyholidays->branch_name }}</td>
                                                 <td>{{ $companyholidays->holiday_name }}</td>
-                                                <td>
-                                                <div class="d-flex justify-content-around"> 
-                                                <a class="btn btn-primary btn-sm" href="{{ 'company-holidays/' . $companyholidays['company_holidays_id'] }}">
-                                                        <i class="ri-pencil-line"></i> Edit Holiday
-                                                    </a>
-
-                                                <button class="btn btn-danger btn-sm" onclick="deleteHoliday({{ $companyholidays->company_holidays_id }}, '{{ $companyholidays->branch_name }}')" aria-label="Delete Holiday">Delete</button>
-                                
-
-                                                    </div>
-                                                </td>
+                                                <td>{{ \Carbon\Carbon::parse($companyholidays->date)->format('d M, Y') }}</td>
                                             </tr>
                                         @endforeach
                                         @else
@@ -155,12 +124,9 @@
                                         @endif
                                     </tbody>
                                 </table>
+                            
                             </div>
-                            @endif
-                            </div>
-                                </div>
-                               
-                            </div>
+                            
                         </div>
                     </div>
                 </div>
@@ -170,23 +136,6 @@
 </div>
 
 <script>
-
-
-document.getElementById('company_branch_id').addEventListener('change', function() {
-    const holidayTable = document.getElementById('holiday-table');
-    const otherTable = document.getElementById('other-table');
-    
-    if (this.value) {
-        // Show holiday table and hide other table
-        holidayTable.style.display = 'block';
-        otherTable.style.display = 'none';
-    } else {
-        // Hide holiday table and show other table if no branch is selected
-        holidayTable.style.display = 'none';
-        otherTable.style.display = 'block';
-    }
-});
-
 
     function deleteHoliday(company_holidays_id, branch_name) {
     Swal.fire({
