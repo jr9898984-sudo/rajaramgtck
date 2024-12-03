@@ -18,6 +18,56 @@ class CompanyHolidaysController extends Controller
     $data['userDetails'] = session('user_details');
     $data['page'] = "holidays.company_holidays_list";
 
+            // Fetch data from the database
+            $companies = DB::table('company')
+            ->join('company_entity', 'company.company_id', '=', 'company_entity.company_id')
+            ->join('company_branch', 'company_entity.company_entity_id', '=', 'company_branch.company_entity_id')
+            ->select('company.company_name', 'company_entity.entity_name', 'company_branch.branch_name')
+            ->where('company.is_active', 1)          // Filter only active companies
+            ->where('company_entity.is_active', 1)   // Filter only active entities
+            ->where('company_branch.is_active', 1)   // Filter only active branches
+            ->get();
+        
+        
+        // Initialize an array for the final structure
+        $result = [];
+        
+        // Group data by company name and entity name
+        $entities = [];
+        foreach ($companies as $company) {
+            // Check if the company already exists in the entities array, if not, create it
+            if (!isset($entities[$company->company_name])) {
+                $entities[$company->company_name] = [
+                    'name' => $company->company_name,
+                    'entity' => []
+                ];
+            }
+        
+            // Check if the entity already exists within the company
+            if (!isset($entities[$company->company_name]['entity'][$company->entity_name])) {
+                $entities[$company->company_name]['entity'][$company->entity_name] = [
+                    'entity_name' => $company->entity_name,
+                    'branch' => []
+                ];
+            }
+        
+            // Add the branch to the corresponding entity
+            $entities[$company->company_name]['entity'][$company->entity_name]['branch'][] = [
+                'branch_name' => $company->branch_name
+            ];
+        }
+        
+        // Convert to an indexed array
+        $result['group_name'] = array_values($entities);
+        
+        // Assign the result to `$this->items`
+        $this->items = $result;
+        
+        // Debug the output of `$this->items`
+        
+
+
+
     // Fetch active companies, entities, and branches
     $data['companies'] = CompanyModel::where('is_active', 1)->orderBy('company_name', 'asc')->get();
     $data['entities'] = CompanyEntity::where('is_active', 1)->orderBy('entity_name', 'asc')->get();

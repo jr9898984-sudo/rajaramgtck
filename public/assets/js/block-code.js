@@ -383,32 +383,47 @@ function reassignSerialNumbers() {
         $('#errorContainer').html(errorMessage); // Assuming an element with ID errorContainer exists to hold the error message
     }
     
-    
-
     $("#branch_state_id").change(function () {
         var state_id = $(this).val();
+    
+        // Clear the city dropdown and set a default message
         $("#branch_city_id")
             .empty()
-            .append('<option value="">Select a City</option>');
-        $.ajax({
-            url: "/get-cities?state_id=" + state_id,
-            type: "GET",
-            success: function (data) {
-                if (data.length > 0) {
-                    $.each(data, function (key, value) {
-                        $("#branch_city_id").append(
-                            '<option value="' +
-                                value.id +
-                                '">' +
-                                value.city_name +
-                                "</option>"
-                        );
-                    });
-                    setCityData();
+            .append('<option value="">Select City</option>');
+    
+        // If a state is selected, fetch cities via AJAX
+        if (state_id) {
+            $.ajax({
+                url: "/get-cities/" + state_id,  // Use the updated URL structure
+                type: "GET",
+                success: function (data) {
+                    // Check if the response contains an error
+                    if (data.error) {
+                        // If an error is returned (no cities), show the error message
+                        $("#branch_city_id").append('<option value="">No cities available</option>');
+                    } else if (data.length > 0) {
+                        // If cities are found, populate the city dropdown
+                        $.each(data, function (key, value) {
+                            $("#branch_city_id").append(
+                                '<option value="' + value.city_id + '">' + value.city_name + '</option>'
+                            );
+                        });
+                    }
+                },
+                error: function (xhr, status, error) {
+                    // Handle the AJAX request failure
+                    console.log("Status: " + status);
+                    console.log("Error: " + error);
+                    console.log(xhr.responseText);
+                    alert("An error occurred while fetching cities.");
                 }
-            }
-        });
+            });
+        }
     });
+
+    
+
+    
  // Current Address State Change
  $("#current_state").change(function () {
     var state_id = $(this).val();

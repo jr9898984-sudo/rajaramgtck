@@ -23,7 +23,7 @@ use App\Http\Controllers\CompanyHolidaysController;
 use App\Http\Controllers\DesignationController;
 use App\Http\Controllers\FileUploadController;
 use App\Http\Controllers\MasterHolidaysController;
-
+use  App\Http\Controllers\CompanyHierarchyController;
 
 
 use App\Http\Controllers\UserController;
@@ -176,7 +176,6 @@ Route::get('/delete-master-holiday/{holiday_id}', [MasterHolidaysController::cla
 
     Route::resource('holidays', HolidaysController::class);
     Route::resource('company-holidays', CompanyHolidaysController::class);
-    Route::get('/delete-company-holiday/{company_holidays_id}', [CompanyHolidaysController::class, 'deleteHoliday']);
 
 
 
@@ -188,13 +187,14 @@ Route::get('/delete-master-holiday/{holiday_id}', [MasterHolidaysController::cla
 
 
     Route::get('/get-company-entities/{company_id}', [Entity_controller::class, 'getCompanyEntities']);
-    Route::get('/get-cities', [CommanController::class, 'getCities']);
+    // Route::get('/get-cities', [CommanController::class, 'getCities']);
     Route::get('/get-zones', [CommanController::class, 'getZones']);
     Route::get('/get-states', [CommanController::class, 'getStates']);
     Route::get('/states-and-cities', [CommanController::class, 'getStatesAndCities']);
     Route::get('/get-cities-details/{state_id}', [CommanController::class, 'getCitiesDetails']);
 
 
+    Route::get('/company-hierarchy', [CompanyHierarchyController::class, 'getCompanyHierarchy'])->name('company.hierarchy');
 
 
 

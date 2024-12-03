@@ -20,12 +20,17 @@ use Illuminate\Support\Facades\Storage;
 
 use Illuminate\Contracts\Support\ValidatedData;
 
+use Illuminate\Support\Facades\DB;
+
+
 class Entity_controller extends Controller
 {
     protected $commanClass;
 
     function index()
     {
+            
+
         $data['userDetails'] = session('user_details');
         $data['page'] = "entity.entity_list";
 

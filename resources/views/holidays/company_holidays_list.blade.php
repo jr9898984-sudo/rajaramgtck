@@ -18,65 +18,30 @@
                         </div>
                         <div class="card-body">
                             <div class="row justify-content-between">
-                                <div class="col-sm-8 col-md-12">
+                                <div class="col-sm-8 col-md-12"> 
                                     <div id="user_list_datatable_info" class="dataTables_filter">
-                                    <form action="{{ route('company-holidays.store') }}" method="POST">
+                                    <form action="{{ url('company-holidays-details') }}" method="POST">
                                     <meta name="csrf-token" content="{{ csrf_token() }}">
                                     @csrf
                                         <div class="form-row">
 
-                                        <div class="form-group col-md-4">
-                                        <label for="company_id">Group Name:</label>
-                                        <select class="form-control @error('company_id') is-invalid @enderror" id="company_id" name="company_id" required>
-                                            <option value="">Select Group Name</option>
-                                            @foreach ($companies as $company)
-                                                <option value="{{ old('company_id', $company->company_id) }}" {{ (isset($holidayData) && $holidayData->company_id == $company->company_id) ? 'selected' : '' }}>
-                                                    {{ $company->company_name }}
-                                                </option>
-                                            @endforeach
-                                        </select>
-                                        @error('company_id')
-                                            <span class="invalid-feedback">{{ $message }}</span>
-                                        @enderror
-                                    </div>
+                                        <x-company_hierarchy_dropdown label="Group Name" name="company_id" :options="$companies" valueKey="company_id" displayKey="company_name" defaultOption="Select Group Name" />
 
-                                    <!-- Entity Name -->
-                                    <div class="form-group col-md-4">
-                                        <label for="company_entity_id">Entity Name:</label>
-                                        <select class="form-control @error('company_entity_id') is-invalid @enderror" id="company_entity_id" name="company_entity_id" data-pre-selected="{{ $holidayData->entity_id ?? '' }}" required disabled>
-                                            <option value="">Select entity</option>
-                                            @if(isset($entities))
-                                                @foreach($entities as $entity)
-                                                    <option value="{{ old('company_entity_id', $entity->company_entity_id) }}" {{ (isset($holidayData) && $holidayData->company_entity_id == $entity->company_entity_id) ? 'selected' : '' }}>
-                                                        {{ $entity->entity_name }}
-                                                    </option>
-                                                @endforeach
-                                            @endif
-                                        </select>
-                                        @error('company_entity_id')
-                                            <span class="invalid-feedback">{{ $message }}</span>
-                                        @enderror
-                                    </div>
+                                            <!-- Entities Name Selector -->
+                                        <x-company_hierarchy_dropdown label="Entities Name" name="company_entity_id" :options="$companies" valueKey="company_entity_id" displayKey="entity_name" defaultOption="Select Entity Name" />
 
-                                    <!-- Branch Name -->
-                                    <div class="form-group col-md-4">
-                                        <label for="company_branch_id">Branch Name:</label>
-                                        <select class="form-control @error('company_branch_id') is-invalid @enderror" id="company_branch_id" name="company_branch_id" data-pre-selected="{{ $holidayData->branch_id ?? '' }}" required disabled>
-                                            <option value="">Select branch</option>
-                                            @if(isset($branches))
-                                                @foreach($branches as $branch)
-                                                    <option value="{{ old('company_branch_id', $branch->company_branch_id) }}" {{ (isset($holidayData) && $holidayData->company_branch_id == $branch->company_branch_id) ? 'selected' : '' }}>
-                                                        {{ $branch->branch_name }}
-                                                    </option>
-                                                @endforeach
-                                            @endif
-                                        </select>
-                                        @error('company_branch_id')
-                                            <span class="invalid-feedback">{{ $message }}</span>
-                                        @enderror
+
+                                        <!-- Branch Name Selector -->
+                                        <x-company_hierarchy_dropdown label="Branch Name" name="company_branch_id" :options="$companies" valueKey="company_branch_id" displayKey="branch_name" defaultOption="Select Branch Name" />
+
+
                                     </div>
+                                    <div class="col-md-12 text-right">
+                                        <button type="submit" class="btn btn-primary">Add Company Holiday</button>
                                     </div>
                                     
+                                    </form>
+
 
                                     <div class="table-responsive" id="holiday-table" style="{{ isset($edit) ? '' : 'display: none;' }}">
                                     <div class="col-md-12 text-right">
@@ -114,7 +79,6 @@
 
                                
                                                                     
-                                </form>
                                 
                                 @if (!isset($edit) || !$edit)
                             <div class="table-responsive" id="other-table">

@@ -89,4 +89,5 @@ class CommanController extends Controller
 
         return response()->json($cities);
     }
+    
 }
