@@ -25,7 +25,11 @@
 
     </div>
     <!-- company-hierarchy-->
-     <script>    const companyData = @json($companies);     </script>
+    @if(isset($companies) && !empty($companies))
+        <script>
+            const companyData = @json($companies);
+        </script>
+    @endif
 
 
 
