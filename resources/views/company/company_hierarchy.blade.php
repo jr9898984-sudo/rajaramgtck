@@ -56,10 +56,5 @@
         </div>
     </div>
 </div>
-<script>
-    const companyData = @json($companies);
 
-</script>
 
-<!-- Link to the external JavaScript file -->
-<script src="{{ asset('assets/js/company-hierarchy.js') }}"></script>

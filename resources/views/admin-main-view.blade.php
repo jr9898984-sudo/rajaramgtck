@@ -21,10 +21,15 @@
         @extends('admin-top-view')
 
 
-        @extends($page)
+        @extends($page)     
 
     </div>
-    <!-- Wrapper End-->
+    <!-- company-hierarchy-->
+     <script>    const companyData = @json($companies);     </script>
+
+
+
+
     <!-- Backend Bundle JavaScript -->
     <script src="../assets/js/backend-bundle.min.js"></script>
     <!-- Chart Custom JavaScript -->
@@ -47,6 +52,8 @@
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <!-- Include jQuery Mask Plugin -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.mask/1.14.16/jquery.mask.min.js"></script>
+
+
 
     <script>
         $(document).ready(function () {
