@@ -13,10 +13,10 @@ use Illuminate\Support\Facades\DB;
 
 class CompanyHolidaysController extends Controller
 {
-    public function index(Request $request)
-{
-    $data['userDetails'] = session('user_details');
-    $data['page'] = "holidays.company_holidays_list";
+        public function index(Request $request)
+    {
+        $data['userDetails'] = session('user_details');
+        $data['page'] = "holidays.company_holidays_list";
 
             // Fetch data from the database
             // $companies = DB::table('company')
@@ -70,19 +70,64 @@ class CompanyHolidaysController extends Controller
         'company.company_name',
         'company_entity.entity_name',
         'company_branch.branch_name'
-    )
-    ->leftJoin('company', 'company_holidays_list.company_id', '=', 'company.company_id')
-    ->leftJoin('company_entity', 'company_holidays_list.entity_id', '=', 'company_entity.company_entity_id')
-    ->leftJoin('company_branch', 'company_holidays_list.branch_id', '=', 'company_branch.branch_entity_id')
-    ->leftJoin('master_holidays', 'company_holidays_list.holiday_id', '=', 'master_holidays.holiday_id')
-    ->where('company_holidays_list.is_active', 1);
+        )
+        ->leftJoin('company', 'company_holidays_list.company_id', '=', 'company.company_id')
+        ->leftJoin('company_entity', 'company_holidays_list.entity_id', '=', 'company_entity.company_entity_id')
+        ->leftJoin('company_branch', 'company_holidays_list.branch_id', '=', 'company_branch.branch_entity_id')
+        ->leftJoin('master_holidays', 'company_holidays_list.holiday_id', '=', 'master_holidays.holiday_id')
+        ->where('company_holidays_list.is_active', 1);
 
-    $data['companyholiday'] = $query->get();
+        // Apply search filters
+        if ($request->filled('branch_id')) {
+            $query->where('company_holidays_list.branch_id', $request->get('branch_id'));
+        }
+        if ($request->filled('entity_id')) {
+            $query->where('company_holidays_list.entity_id', $request->get('entity_id'));
+        }
+        if ($request->filled('company_id')) {
+            $query->where('company_holidays_list.company_id', $request->get('company_id'));
+        }
+        $data['companyholiday'] = $query->get();
     $data['companies']=$companies;
-    $data['holidays'] = HolidayModel::all()->where('is_active',1);
 
-    return view('admin-main-view')->with($data);
-}
+
+
+        return view('admin-main-view')->with($data);
+    }
+
+    public function getHolidaysByBranchState(Request $request)
+    {
+        $branchStateId = $request->get('branch_state_id');
+
+        if ($branchStateId) {
+            $holidays = HolidayModel::where('state_id', $branchStateId)
+                ->where('is_active', 1)
+                ->orderBy('holiday_id', 'asc')
+                ->get()
+                ->map(function ($holiday) {
+                    $holiday->date = \Carbon\Carbon::parse($holiday->date)->toDateString(); // Ensure consistent format
+                    return $holiday;
+                });
+        } else {
+            $holidays = collect();
+        }
+
+        return response()->json(['holidays' => $holidays]);
+    }
+
+
+    public function getBranchStateId($branchId)
+    {
+        // Fetch the branch_state_id based on the selected branch ID
+        $branch = BranchEntity::find($branchId);
+
+        if ($branch) {
+            return response()->json(['state_id' => $branch->branch_state_id]); // Return the branch_state_id
+        } else {
+            return response()->json(['error' => 'Branch not found'], 404);
+        }
+    }
+
 
     public function create()
     {
@@ -90,7 +135,7 @@ class CompanyHolidaysController extends Controller
         $data['page'] = "holidays.add_company_holidays";
         $data['companies'] = CompanyModel::where('is_active', 1)->orderBy('company_name', 'asc')->get();
         $entities = CompanyEntity::all();
-        $data['holiday'] = HolidayModel::all()->where('is_active',1);
+
         return view('admin-main-view')->with($data);
     }
 
@@ -108,81 +153,81 @@ class CompanyHolidaysController extends Controller
             'select_row' => 'array', // Ensure it's an array of selected holiday IDs
         ]);
 
-        // Get the selected holidays
-        $selectedHolidays = $request->input('select_row', []);
+            // Get the selected holidays
+            $selectedHolidays = $request->input('select_row', []);
 
-        // Log the selected holidays for debugging
-        \Log::info('Selected Holidays: ', $selectedHolidays);
+            // Log the selected holidays for debugging
+            \Log::info('Selected Holidays: ', $selectedHolidays);
 
-        // Retrieve the request data
-        $companyId = $request->company_id;
-        $entityId = $request->company_entity_id;
-        $branchId = $request->company_branch_id;
+            // Retrieve the request data
+            $companyId = $request->company_id;
+            $entityId = $request->company_entity_id;
+            $branchId = $request->company_branch_id;
 
-        // Get all holiday IDs related to the current company, entity, and branch
-        $existingHolidayIds = CompanyHolidaysModel::where('company_id', $companyId)
-            ->where('entity_id', $entityId)
-            ->where('branch_id', $branchId)
-            ->pluck('holiday_id')
-            ->toArray();
+            // Get all holiday IDs related to the current company, entity, and branch
+            $existingHolidayIds = CompanyHolidaysModel::where('company_id', $companyId)
+                ->where('entity_id', $entityId)
+                ->where('branch_id', $branchId)
+                ->pluck('holiday_id')
+                ->toArray();
 
-        // Identify holidays that are not yet added (i.e., not present in existing holidays)
-        $holidaysToAdd = array_diff($selectedHolidays, $existingHolidayIds);
+            // Identify holidays that are not yet added (i.e., not present in existing holidays)
+            $holidaysToAdd = array_diff($selectedHolidays, $existingHolidayIds);
 
-        // Identify holidays that were selected before but are no longer selected
-        $holidaysToDeactivate = array_diff($existingHolidayIds, $selectedHolidays);
+            // Identify holidays that were selected before but are no longer selected
+            $holidaysToDeactivate = array_diff($existingHolidayIds, $selectedHolidays);
 
-        // Identify holidays that are still selected, but need to be updated (e.g., to reactivate)
-        $holidaysToUpdate = array_intersect($selectedHolidays, $existingHolidayIds);
+            // Identify holidays that are still selected, but need to be updated (e.g., to reactivate)
+            $holidaysToUpdate = array_intersect($selectedHolidays, $existingHolidayIds);
 
-        // Deactivate holidays that were selected before but are no longer selected
-        CompanyHolidaysModel::whereIn('holiday_id', $holidaysToDeactivate)
-            ->where('company_id', $companyId)
-            ->where('entity_id', $entityId)
-            ->where('branch_id', $branchId)
-            ->update(['is_active' => false]);
-
-        // Add only the new holidays that are not yet in the database
-        foreach ($holidaysToAdd as $holidayId) {
-            CompanyHolidaysModel::create([
-                'company_id' => $companyId,
-                'entity_id' => $entityId,
-                'branch_id' => $branchId,
-                'holiday_id' => $holidayId,
-                'is_active' => true, // Set to true or another value as needed
-            ]);
-        }
-
-        // Update holidays that are still selected but may need to be reactivated or modified
-        foreach ($holidaysToUpdate as $holidayId) {
-            CompanyHolidaysModel::where('holiday_id', $holidayId)
+            // Deactivate holidays that were selected before but are no longer selected
+            CompanyHolidaysModel::whereIn('holiday_id', $holidaysToDeactivate)
                 ->where('company_id', $companyId)
                 ->where('entity_id', $entityId)
                 ->where('branch_id', $branchId)
-                ->update(['is_active' => true]); // Reactivate or update other fields if necessary
+                ->update(['is_active' => 0]);
+
+            // Add only the new holidays that are not yet in the database
+            foreach ($holidaysToAdd as $holidayId) {
+                CompanyHolidaysModel::create([
+                    'company_id' => $companyId,
+                    'entity_id' => $entityId,
+                    'branch_id' => $branchId,
+                    'holiday_id' => $holidayId,
+                    'is_active' => 1, // Set to true or another value as needed
+                ]);
+            }
+
+            // Update holidays that are still selected but may need to be reactivated or modified
+            foreach ($holidaysToUpdate as $holidayId) {
+                CompanyHolidaysModel::where('holiday_id', $holidayId)
+                    ->where('company_id', $companyId)
+                    ->where('entity_id', $entityId)
+                    ->where('branch_id', $branchId)
+                    ->update(['is_active' => 1]); // Reactivate or update other fields if necessary
+            }
+
+            DB::commit(); // Commit the transaction
+
+            // Success message based on action
+            $message = '';
+
+            if (count($holidaysToAdd) > 0) {
+                $message .= ' Company holiday added successfully. ';
+            }
+
+            if (count($holidaysToUpdate) > 0) {
+                $message .= 'Company holiday updated successfully. ';
+            }
+
+            // Return success message
+            return redirect()->route('company-holidays.index')->with('success', $message);
+
+        } catch (\Exception $e) {
+            DB::rollBack(); // Rollback the transaction on error
+            return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
         }
-
-        DB::commit(); // Commit the transaction
-
-        // Success message based on action
-        $message = '';
-
-        if (count($holidaysToAdd) > 0) {
-            $message .= ' Company holiday added successfully. ';
-        }
-
-        if (count($holidaysToUpdate) > 0) {
-            $message .= 'Company holiday updated successfully. ';
-        }
-
-        // Return success message
-        return redirect()->route('company-holidays.index')->with('success', $message);
-
-    } catch (\Exception $e) {
-        DB::rollBack(); // Rollback the transaction on error
-        return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
     }
-}
 
 public function show(string $id)
 {

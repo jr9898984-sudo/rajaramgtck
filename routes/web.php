@@ -176,6 +176,10 @@ Route::get('/delete-master-holiday/{holiday_id}', [MasterHolidaysController::cla
 
     Route::resource('holidays', HolidaysController::class);
     Route::resource('company-holidays', CompanyHolidaysController::class);
+    Route::get('/delete-company-holiday/{company_holidays_id}', [CompanyHolidaysController::class, 'deleteHoliday']);
+    Route::get('/get-branch-state-id/{branchId}', [CompanyHolidaysController::class, 'getBranchStateId']);
+    Route::post('/get-holidays-by-state', [CompanyHolidaysController::class, 'getHolidaysByBranchState']);
+
 
 
 
@@ -200,7 +204,7 @@ Route::get('/delete-master-holiday/{holiday_id}', [MasterHolidaysController::cla
 
     Route::get('/get-storedirectors-details/{company_entity_id}', [DirectorController::class, 'getstoredirectors']);
 
-    
+
     Route::get('/get-directors/{company_entity_id}', [DirectorController::class, 'getDirectors']);
 
 
