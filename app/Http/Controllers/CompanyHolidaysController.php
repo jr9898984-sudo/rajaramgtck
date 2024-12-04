@@ -67,6 +67,7 @@ class CompanyHolidaysController extends Controller
     $query = CompanyHolidaysModel::select(
          'company_holidays_list.*',
         'master_holidays.holiday_name',
+        'master_holidays.date',
         'company.company_name',
         'company_entity.entity_name',
         'company_branch.branch_name'
