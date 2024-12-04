@@ -1,5 +1,7 @@
 
 
+
+
 $(document).ready(function () {
 
     $(document).on('click', '#uploadFileButton', function () {
@@ -764,48 +766,48 @@ $("#permanent_state").change(function () {
                 });
 
                 // Handle company entity selection change
-                $('#company_entity_id').change(function () {
-                    var entityId = $(this).val();
-                    $('#company_branch_id').empty().append('<option value="">Select branch</option>').prop('disabled', false);
+                // $('#company_entity_id').change(function () {
+                //     var entityId = $(this).val();
+                //     $('#company_branch_id').empty().append('<option value="">Select branch</option>').prop('disabled', false);
 
-                    // Fetch branches based on the selected company entity ID
-                    if (entityId) {
-                        $.ajax({
-                            url: '/get-branches/' + entityId, // Adjust the URL according to your route
-                            type: 'GET',
-                            dataType: 'json',
-                            success: function (data) {
-                                if (data.length > 0) {
-                                    // Populate the company_branch_id dropdown
-                                    $.each(data, function (index, branch) {
-                                        // Set the selected attribute based on preSelectedBranchId
-                                        var selected = branch.branch_entity_id == preSelectedBranchId ? 'selected' : '';
-                                        $('#company_branch_id').append(
-                                            '<option value="' + branch.branch_entity_id + '" ' + selected + '>' + branch.branch_name + '</option>'
-                                        );
-                                    });
+                //     // Fetch branches based on the selected company entity ID
+                //     if (entityId) {
+                //         $.ajax({
+                //             url: '/get-branches/' + entityId, // Adjust the URL according to your route
+                //             type: 'GET',
+                //             dataType: 'json',
+                //             success: function (data) {
+                //                 if (data.length > 0) {
+                //                     // Populate the company_branch_id dropdown
+                //                     $.each(data, function (index, branch) {
+                //                         // Set the selected attribute based on preSelectedBranchId
+                //                         var selected = branch.branch_entity_id == preSelectedBranchId ? 'selected' : '';
+                //                         $('#company_branch_id').append(
+                //                             '<option value="' + branch.branch_entity_id + '" ' + selected + '>' + branch.branch_name + '</option>'
+                //                         );
+                //                     });
 
-                                    // Set the pre-selected branch if available
-                                    if (preSelectedBranchId) {
-                                        $('#company_branch_id').val(preSelectedBranchId);
-                                    }
-                                } else {
-                                    alert("No branches available for this entity.");
-                                }
-                            },
-                            error: function () {
-                                console.error("Unable to fetch branches.");
-                            }
-                        });
-                    }
-                });
+                //                     // Set the pre-selected branch if available
+                //                     if (preSelectedBranchId) {
+                //                         $('#company_branch_id').val(preSelectedBranchId);
+                //                     }
+                //                 } else {
+                //                     alert("No branches available for this entity.");
+                //                 }
+                //             },
+                //             error: function () {
+                //                 console.error("Unable to fetch branches.");
+                //             }
+                //         });
+                //     }
+                // });
 
                 // Trigger the initial change event to populate the dropdowns on page load
-                if (preSelectedCompanyId) {
-                    $("#company_id").val(preSelectedCompanyId).change();
-                } else if ($("#company_id").val()) {
-                    $("#company_id").trigger("change");
-                }
+                // if (preSelectedCompanyId) {
+                //     $("#company_id").val(preSelectedCompanyId).change();
+                // } else if ($("#company_id").val()) {
+                //     $("#company_id").trigger("change");
+                // }
             }
 
 

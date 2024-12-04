@@ -48,7 +48,7 @@ class CompanyHierarchyController extends Controller
                         ];
                     })->values()->toArray(), // Return entities as an array
                 ];
-            })->values()->toArray(); // Return the final list of companies
+            })->values()->toArray(); // Return the final list of    
 
         // Pass the structured companies data to the view
         $data['page'] = "company.company_hierarchy"; // Specify the page to be loaded in the view
