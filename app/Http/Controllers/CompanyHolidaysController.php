@@ -134,8 +134,41 @@ class CompanyHolidaysController extends Controller
     {
         $data['userDetails'] = session('user_details');
         $data['page'] = "holidays.add_company_holidays";
-        $data['companies'] = CompanyModel::where('is_active', 1)->orderBy('company_name', 'asc')->get();
-        $entities = CompanyEntity::all();
+        $companies = DB::table('company')
+    ->join('company_entity', 'company.company_id', '=', 'company_entity.company_id','left')
+    ->join('company_branch', 'company_entity.company_entity_id', '=', 'company_branch.company_entity_id','left')
+    ->select(
+        'company.company_id',
+        'company.company_name',
+        'company_entity.entity_name',
+        'company_entity.company_entity_id',
+        'company_branch.branch_name',
+        'company_branch.branch_entity_id'
+    )
+    ->where('company.is_active', 1) // Filter active companies
+     // Filter active branches
+    ->get()
+    ->groupBy('company_id') // Group by company_id
+    ->map(function ($companyGroup) {
+        return [
+            'company_name' => $companyGroup->first()->company_name,
+            'company_id'=>$companyGroup->first()->company_id,
+            'entities' => $companyGroup->groupBy('company_entity_id')->map(function ($entityGroup) {
+                return [
+                    'entity_name' => $entityGroup->first()->entity_name,
+                    'company_entity_id'=>$entityGroup->first()->company_entity_id,
+                    'branches' => $entityGroup->map(function ($branch) {
+                        return [
+                            'branch_name' => $branch->branch_name,
+                            'branch_entity_id' => $branch->branch_entity_id,
+                        ];
+                    })->values()->toArray(),
+                ];
+            })->values()->toArray(),
+        ];
+    })->values()->toArray();
+    $data['companies']=$companies;
+    
 
         return view('admin-main-view')->with($data);
     }

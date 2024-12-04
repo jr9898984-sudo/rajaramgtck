@@ -24,80 +24,53 @@
                                     <meta name="csrf-token" content="{{ csrf_token() }}">
                                     @csrf
                                         <div class="form-row">
-                                        <div class="col-md-12 text-right">
-                                        <button type="submit" class="btn btn-primary">Add Holidays</button>
-                                    </div>
-                                        <div class="form-group col-md-4">
-                                        <label for="company_id">Group Name:</label>
-                                        <select class="form-control @error('company_id') is-invalid @enderror" id="company_id" name="company_id" required>
-                                            <option value="">Select Group Name</option>
-                                            @foreach ($companies as $company)
-                                                <option value="{{ old('company_id', $company->company_id) }}" {{ (isset($holidayData) && $holidayData->company_id == $company->company_id) ? 'selected' : '' }}>
-                                                    {{ $company->company_name }}
-                                                </option>
-                                            @endforeach
-                                        </select>
-                                        @error('company_id')
-                                            <span class="invalid-feedback">{{ $message }}</span>
-                                        @enderror
-                                    </div>
+                                            <div class="col-md-12 text-right">
+                                                <button type="submit" class="btn btn-primary">Add Holidays</button>
+                                            </div>
+                                            <x-company_hierarchy_dropdown 
+                                                label="Group Name" 
+                                                name="company_id" 
+                                                :options="$companies" 
+                                                valueKey="company_id" 
+                                                displayKey="company_name" 
+                                                defaultOption="Select Group Name" 
+                                                colSize="4"
+                                                :oldName="old('company_id', isset($holidayData) ? $holidayData->company_id : '')" />
 
-                                    <!-- Entity Name -->
-                                    <div class="form-group col-md-4">
-                                        <label for="company_entity_id">Entity Name:</label>
-                                        <select class="form-control @error('company_entity_id') is-invalid @enderror" id="company_entity_id" name="company_entity_id" data-pre-selected="{{ $holidayData->entity_id ?? '' }}" required disabled>
-                                            <option value="">Select entity</option>
-                                            @if(isset($entities))
-                                                @foreach($entities as $entity)
-                                                    <option value="{{ old('company_entity_id', $entity->company_entity_id) }}" {{ (isset($holidayData) && $holidayData->company_entity_id == $entity->company_entity_id) ? 'selected' : '' }}>
-                                                        {{ $entity->entity_name }}
-                                                    </option>
-                                                @endforeach
-                                            @endif
-                                        </select>
-                                        @error('company_entity_id')
-                                            <span class="invalid-feedback">{{ $message }}</span>
-                                        @enderror
-                                    </div>
+                                                <!-- Entities Name Selector -->
+                                                <x-company_hierarchy_dropdown label="Entities Name"
+                                                    name="company_entity_id" :options="$companies"
+                                                    valueKey="company_entity_id" displayKey="entity_name"
+                                                    defaultOption="Select Entity Name" colSize="4"
+                                                    :oldName="old('company_entity_id', isset($holidayData) ? $holidayData->company_id : '')" />
 
-                                    <!-- Branch Name -->
-                                    <div class="form-group col-md-4">
-                                        <label for="company_branch_id">Branch Name:</label>
-                                        <select class="form-control @error('company_branch_id') is-invalid @enderror" id="company_branch_id" name="company_branch_id" data-pre-selected="{{ $holidayData->branch_id ?? '' }}" required disabled>
-                                            <option value="">Select branch</option>
-                                            @if(isset($branches))
-                                                @foreach($branches as $branch)
-                                                    <option value="{{ old('company_branch_id', $branch->company_branch_id) }}" {{ (isset($holidayData) && $holidayData->company_branch_id == $branch->company_branch_id) ? 'selected' : '' }}>
-                                                        {{ $branch->branch_name }}
-                                                    </option>
-                                                @endforeach
-                                            @endif
-                                        </select>
-                                        @error('company_branch_id')
-                                            <span class="invalid-feedback">{{ $message }}</span>
-                                        @enderror
-                                    </div>
+
+                                                <!-- Branch Name Selector -->
+                                                <x-company_hierarchy_dropdown label="Branch Name"
+                                                    name="company_branch_id" :options="$companies"
+                                                    valueKey="company_branch_id" displayKey="branch_name"
+                                                    defaultOption="Select Branch Name" />
                                     
                                     
 
-                                    <div class="table-responsive" id="holiday-table" style="display: none;">
-                                    
-                                        <table id="user-list-table" class="table table-striped table-bordered mt-4" role="grid">
-                                            <thead>
-                                                <tr>
-                                                    <th scope="col">S.No</th>
-                                                    <th scope="col" class="text-center">Holiday</th>
-                                                    <th scope="col" class="text-center">Holiday Date</th>
-                                                    <th scope="col" class="text-center">CheckBox</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                <tr>
-                                                    <td colspan="4" class="text-center">No holidays available for the selected branch.</td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
+                                                <div class="table-responsive" id="holiday-table" style="display: none;">
+                                                
+                                                    <table id="user-list-table" class="table table-striped table-bordered mt-4" role="grid">
+                                                        <thead>
+                                                            <tr>
+                                                                <th scope="col">S.No</th>
+                                                                <th scope="col" class="text-center">Holiday</th>
+                                                                <th scope="col" class="text-center">Holiday Date</th>
+                                                                <th scope="col" class="text-center">CheckBox</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            <tr>
+                                                                <td colspan="4" class="text-center">No holidays available for the selected branch.</td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
 
 
                                
@@ -133,6 +106,30 @@ document.getElementById('company_branch_id').addEventListener('change', function
         otherTable.style.display = 'block';
     }
 });
+
+function showEntity(companies) {
+        var selectCompany=$("#company_id").val();
+        console.log(selectCompany);
+        var index = companies.findIndex(function(company) {
+            return company.company_id == selectCompany
+        });
+
+        console.log(companies[index]['entities']);
+        $("#company_entity_id")
+                        .empty()
+                        .append('<option value="">Select a Company Entity</option>')
+                        .prop('disabled', false);
+        $.each(companies[index]['entities'], function (key, value) {
+
+            console.log( value.entity_name);
+                    // Set the selected attribute based on preSelectedCompanyEntityId
+                    var selected ="";
+                    $("#company_entity_id").append(
+                        '<option value="' + value.company_entity_id + '" ' + selected + '>' + value.entity_name + '</option>'
+                    );
+                });
+
+    }
 
 
     function deleteHoliday(company_holidays_id, branch_name) {

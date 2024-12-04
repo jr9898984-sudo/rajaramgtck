@@ -1,17 +1,27 @@
-<!-- resources/views/components/company_hierarchy_dropdown-->
+@props(['label', 'name', 'options', 'valueKey', 'displayKey', 'defaultOption', 'colSize' => '4', 'oldName'])
 
-@props(['label', 'name', 'options', 'valueKey', 'displayKey', 'defaultOption'])
-
-<div class="form-group col-md-4">
+<div class="form-group col-md-{{ $colSize }}">
     <label for="{{ $name }}">{{ $label }}:</label>
-    <select class="form-control @error($name) is-invalid @enderror" id="{{ $name }}" name="{{ $name }}" required onchange="showEntity({{ json_encode($options) }})">
+    <select 
+        class="form-control @error($name) is-invalid @enderror" 
+        id="{{ $name }}" 
+        name="{{ $name }}" 
+        required 
+        onchange="showEntity({{ json_encode($options) }})"
+    >
         <option value="">{{ $defaultOption }}</option>
         @foreach ($options as $option)
-            @if(isset($option[$valueKey]) && isset($option[$displayKey]))  <!-- Check if key exists -->
-                <option value="{{ $option[$valueKey] }}">
+            @if(isset($option[$valueKey]) && isset($option[$displayKey]))
+                <option value="{{ $option[$valueKey] }}"
+                    {{ old($name, $oldName) == $option[$valueKey] ? 'selected' : '' }}>
                     {{ $option[$displayKey] }}
                 </option>
             @endif
         @endforeach
     </select>
+    @error($name)
+        <div class="invalid-feedback">
+            {{ $message }}
+        </div>
+    @enderror
 </div>
