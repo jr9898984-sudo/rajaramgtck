@@ -1,4 +1,4 @@
-@props(['label', 'name', 'options', 'valueKey', 'displayKey', 'defaultOption', 'colSize' => '4', 'oldName'])
+@props(['label', 'name', 'options', 'valueKey', 'displayKey', 'defaultOption', 'disabled' => false, 'colSize' => '4', 'oldName'])
 
 <div class="form-group col-md-{{ $colSize }}">
     <label for="{{ $name }}">{{ $label }}:</label>
@@ -7,7 +7,7 @@
         id="{{ $name }}" 
         name="{{ $name }}" 
         required 
-        onchange="showEntity({{ json_encode($options) }})"
+        @if ($disabled) disabled @endif
     >
         <option value="">{{ $defaultOption }}</option>
         @foreach ($options as $option)
