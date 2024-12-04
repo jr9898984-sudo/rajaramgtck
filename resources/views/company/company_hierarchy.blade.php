@@ -13,24 +13,39 @@
                 <div class="card-body">
                     <div class="container mt-5">
                         @if (!empty($companies) && count($companies) > 0)
-                            <!-- Row for Dropdowns (on a single line) -->
                             <div class="row">
-                                <!-- Group Name Selector -->
-                              <x-company_hierarchy_dropdown label="Group Name" name="company_id" :options="$companies" valueKey="company_id" displayKey="company_name" defaultOption="Select Group Name" />
+                                <x-company_hierarchy_dropdown
+                                    label="Group Names"
+                                    name="companySelect"
+                                    :options="$companies"
+                                    valueKey="company_id"
+                                    displayKey="company_name"
+                                    defaultOption="Select Group Name"
+                                    colSize="4"
+                                    :oldName="old('company_id', isset($companyData) ? $companyData->company_id : '')"  
+                                />
 
+                                <x-company_hierarchy_dropdown
+                                    label="Entity Names"
+                                    name="entitySelect"
+                                    :options="[]" 
+                                    valueKey="company_entity_id"
+                                    displayKey="entity_name"
+                                    defaultOption="Select Entity Name"
+                                    :disabled="true"
+                                    :oldName="old('company_entity_id', isset($companyData) ? $companyData->company_entity_id : '')"  
+                                />
 
-                                <!-- Entities Name Selector -->
-                               <x-company_hierarchy_dropdown label="Entities Name" name="company_entity_id" :options="$companies" valueKey="company_entity_id" displayKey="entity_name" defaultOption="Select Entity Name" />
-
-
-                                <!-- Branch Name Selector -->
-                               <x-company_hierarchy_dropdown label="Branch Name" name="company_branch_id" :options="$companies" valueKey="company_branch_id" displayKey="branch_name" defaultOption="Select Branch Name" />
-
-
-
-
-
-
+                                <x-company_hierarchy_dropdown
+                                    label="Branch Names"
+                                    name="branchSelect"
+                                    :options="[]"  
+                                    valueKey="company_branch_id"
+                                    displayKey="branch_name"
+                                    defaultOption="Select Branch Name"
+                                    :disabled="true"
+                                    :oldName="old('company_branch_id', isset($companyData) ? $companyData->company_branch_id : '')" 
+                                />
                             </div>
                         @else
                             <p class="text-center">No company hierarchy data available.</p>
@@ -41,3 +56,5 @@
         </div>
     </div>
 </div>
+
+

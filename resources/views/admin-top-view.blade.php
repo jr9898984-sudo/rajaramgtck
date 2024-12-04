@@ -1,3 +1,6 @@
+
+<script src="{{ asset('assets/js/company-hierarchy.js') }}"></script>
+
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
 <div class="iq-sidebar sidebar-default">
     <div class="iq-sidebar-logo d-flex align-items-center justify-content-between">
