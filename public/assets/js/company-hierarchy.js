@@ -1,5 +1,13 @@
 // Get the company data from the server side
 
+    document.addEventListener("DOMContentLoaded", function () {
+    const companyDataElement = document.getElementById('company-data');
+    const companyData = JSON.parse(companyDataElement.value);
+
+    // Use `companyData` as needed without exposing it in the global scope
+    console.log(companyData); // This will show only if explicitly logged, otherwise it's not exposed.
+});
+
 // Helper function to populate dropdowns
 function populateSelect(selectId, options, valueKey, displayKey) {
     const select = document.getElementById(selectId);
@@ -17,7 +25,7 @@ document.getElementById('companySelect').addEventListener('change', function() {
     const companyId = this.value;
     const entitySelect = document.getElementById('entitySelect');
     const branchSelect = document.getElementById('branchSelect');
-    entitySelect.disabled = branchSelect.disabled = !companyId;
+    entitySelect.disabled = !companyId;
     if (companyId) {
         const selectedCompany = companyData.find(company => company.company_id == companyId);
         populateSelect('entitySelect', selectedCompany.entities, 'company_entity_id', 'entity_name');
