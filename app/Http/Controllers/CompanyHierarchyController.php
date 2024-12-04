@@ -1,5 +1,4 @@
 <?php
-
 namespace App\Http\Controllers;
 
 use Illuminate\Support\Facades\DB;
@@ -48,10 +47,9 @@ class CompanyHierarchyController extends Controller
                         ];
                     })->values()->toArray(), // Return entities as an array
                 ];
-            })->values()->toArray(); // Return the final list of    
+            })->values()->toArray(); // Return the final list of companies
 
-        // Pass the structured companies data to the view
-        $data['page'] = "company.company_hierarchy"; // Specify the page to be loaded in the view
-        return view('admin-main-view')->with($data); // Return the view with the data
+        // Return the structured companies data
+        return $data['companies']; // You can either return this directly or pass to a view
     }
 }

@@ -11,10 +11,26 @@ use App\Models\HolidayModel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
+use App\Http\Controllers\CompanyHierarchyController;
+
+
 class CompanyHolidaysController extends Controller
 {
+
+    protected $CompanyHierarchyController;
+
+    public function __construct(CompanyHierarchyController $CompanyHierarchyController)
+    {
+        $this->CompanyHierarchyController = $CompanyHierarchyController;
+    }
+    
+
+
         public function index(Request $request)
     {
+
+        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+
         $data['userDetails'] = session('user_details');
         $data['page'] = "holidays.company_holidays_list";
 
@@ -28,40 +44,7 @@ class CompanyHolidaysController extends Controller
             // ->where('company_branch.is_active', 1)   // Filter only active branches
             // ->get();
 
-            $companies = DB::table('company')
-    ->join('company_entity', 'company.company_id', '=', 'company_entity.company_id','left')
-    ->join('company_branch', 'company_entity.company_entity_id', '=', 'company_branch.company_entity_id','left')
-    ->select(
-        'company.company_id',
-        'company.company_name',
-        'company_entity.entity_name',
-        'company_entity.company_entity_id',
-        'company_branch.branch_name',
-        'company_branch.branch_entity_id'
-    )
-    ->where('company.is_active', 1) // Filter active companies
-     // Filter active branches
-    ->get()
-    ->groupBy('company_id') // Group by company_id
-    ->map(function ($companyGroup) {
-        return [
-            'company_name' => $companyGroup->first()->company_name,
-            'company_id'=>$companyGroup->first()->company_id,
-            'entities' => $companyGroup->groupBy('company_entity_id')->map(function ($entityGroup) {
-                return [
-                    'entity_name' => $entityGroup->first()->entity_name,
-                    'company_entity_id'=>$entityGroup->first()->company_entity_id,
-                    'branches' => $entityGroup->map(function ($branch) {
-                        return [
-                            'branch_name' => $branch->branch_name,
-                            'branch_entity_id' => $branch->branch_entity_id,
-                        ];
-                    })->values()->toArray(),
-                ];
-            })->values()->toArray(),
-        ];
-    })->values()->toArray();
-
+           
 
 
     $query = CompanyHolidaysModel::select(
@@ -89,9 +72,6 @@ class CompanyHolidaysController extends Controller
             $query->where('company_holidays_list.company_id', $request->get('company_id'));
         }
         $data['companyholiday'] = $query->get();
-    $data['companies']=$companies;
-
-
 
         return view('admin-main-view')->with($data);
     }
