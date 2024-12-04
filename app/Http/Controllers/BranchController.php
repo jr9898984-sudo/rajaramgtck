@@ -12,15 +12,34 @@ use App\Models\City;
 use App\Models\Zone;
 use App\Models\Tracker;
 use App\Models\ServiceType;
+use Illuminate\Support\Facades\DB;
+
+
+use App\Http\Controllers\CompanyHierarchyController;
+
 
 class BranchController extends Controller
-{public function index()
+{
+
+    protected $CompanyHierarchyController;
+
+    public function __construct(CompanyHierarchyController $CompanyHierarchyController)
     {
+        $this->CompanyHierarchyController = $CompanyHierarchyController;
+    }
+    
+    
+    public function index(Request $request)
+    {
+
+        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+
+        // Check if you got data
+
         $userDetails = session('user_details');
         $data['page'] = "branch.branch_list";
 
         // Fetch active companies
-        $data['companies'] = CompanyModel::where('is_active', 1)->orderBy('company_name', 'asc')->get();
 
         // Fetch all active entities
         $data['entities'] = CompanyEntity::select('company_entity_id', 'entity_name')->where('is_active', 1)->get();
