@@ -7,8 +7,7 @@
             @if(isset($personal_data) && !empty($personal_data))
             <a href="#" class="card-link bg-primary-light pl-3 pr-3 pt-2 pb-2 rounded d-inline-block"
             data-toggle="modal"
-            data-target="#editPersonalDetailsModal"
-            onclick="setPersonalData({{ json_encode($personal_data) }})">
+            data-target="#editPersonalDetailsModal">
                 Edit
             </a>
             @else

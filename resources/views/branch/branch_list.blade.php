@@ -84,7 +84,7 @@
 
                                                 </tr>
                                             </thead>
-                                            <tr>
+                                            
                                                 <?php $i=1; ?>
 
                                                         @forelse($brachentity as $branch)
@@ -116,7 +116,7 @@
                                                                 </tr>
                                                             @endforelse
 
-                                                        </tr>
+                                                        
 
 
 
@@ -134,11 +134,7 @@
             </div>
         </div>
     </div>
-    @if(isset($companies) && !empty($companies))
-    <script>
-        const companyData = @json($companies);
-    </script>
-@endif
+ 
 
 <script src="{{ asset('assets/js/company-hierarchy.js') }}"></script>
 

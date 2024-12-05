@@ -7,6 +7,9 @@
         id="{{ $name }}"
         name="{{ $name }}"
         required
+<<<<<<<<< Temporary merge branch 1
+        onchange="showEntity({{ json_encode($options) }})"
+=========
         @if ($disabled) disabled @endif
     >
         <option value="">{{ $defaultOption }}</option>

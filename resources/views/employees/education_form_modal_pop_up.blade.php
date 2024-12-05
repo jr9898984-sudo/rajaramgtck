@@ -167,12 +167,12 @@
         // Hide the Degree Ending Date field by default
         document.getElementById('degree_ending_date_field').style.display = 'none';
 
-        // Clear any previously uploaded education image preview
-        const educationImage = document.querySelector('.iq-thumb img');
-        if (educationImage) {
-            educationImage.src = '../assets/images/layouts/page-7/default.png'; // Reset to the default placeholder image
-            educationImage.alt = 'Default Education Image'; // Optional: Reset alt text
-        }
+        // // Clear any previously uploaded education image preview
+        // const educationImage = document.querySelector('.iq-thumb img');
+        // if (educationImage) {
+        //     educationImage.src = '../assets/images/layouts/page-7/default.png'; // Reset to the default placeholder image
+        //     educationImage.alt = 'Default Education Image'; // Optional: Reset alt text
+        // }
 
         // Optionally clear the text or caption below the image, if present
         const imageCaption = document.querySelector('.iq-thumb h5');

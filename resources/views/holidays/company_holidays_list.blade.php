@@ -164,22 +164,6 @@
 
     }
 
-    document.getElementById('company_branch_id').addEventListener('change', function() {
-        const holidayTable = document.getElementById('holiday-table');
-        const otherTable = document.getElementById('other-table');
-
-        if (this.value) {
-            // Show holiday table and hide other table
-            holidayTable.style.display = 'block';
-            otherTable.style.display = 'none';
-        } else {
-            // Hide holiday table and show other table if no branch is selected
-            holidayTable.style.display = 'none';
-            otherTable.style.display = 'block';
-        }
-    });
-
-
     function deleteHoliday(company_holidays_id, branch_name) {
         Swal.fire({
             title: 'Are you sure?',

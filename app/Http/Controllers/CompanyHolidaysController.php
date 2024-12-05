@@ -112,44 +112,11 @@ class CompanyHolidaysController extends Controller
 
     public function create()
     {
+        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+
         $data['userDetails'] = session('user_details');
         $data['page'] = "holidays.add_company_holidays";
-        $companies = DB::table('company')
-    ->join('company_entity', 'company.company_id', '=', 'company_entity.company_id','left')
-    ->join('company_branch', 'company_entity.company_entity_id', '=', 'company_branch.company_entity_id','left')
-    ->select(
-        'company.company_id',
-        'company.company_name',
-        'company_entity.entity_name',
-        'company_entity.company_entity_id',
-        'company_branch.branch_name',
-        'company_branch.branch_entity_id'
-    )
-    ->where('company.is_active', 1) // Filter active companies
-     // Filter active branches
-    ->get()
-    ->groupBy('company_id') // Group by company_id
-    ->map(function ($companyGroup) {
-        return [
-            'company_name' => $companyGroup->first()->company_name,
-            'company_id'=>$companyGroup->first()->company_id,
-            'entities' => $companyGroup->groupBy('company_entity_id')->map(function ($entityGroup) {
-                return [
-                    'entity_name' => $entityGroup->first()->entity_name,
-                    'company_entity_id'=>$entityGroup->first()->company_entity_id,
-                    'branches' => $entityGroup->map(function ($branch) {
-                        return [
-                            'branch_name' => $branch->branch_name,
-                            'branch_entity_id' => $branch->branch_entity_id,
-                        ];
-                    })->values()->toArray(),
-                ];
-            })->values()->toArray(),
-        ];
-    })->values()->toArray();
-    $data['companies']=$companies;
-    
-
+        
         return view('admin-main-view')->with($data);
     }
 
@@ -161,9 +128,9 @@ class CompanyHolidaysController extends Controller
     try {
         // Validate request
         $request->validate([
-            'company_id' => 'required|exists:company,company_id',
-            'company_entity_id' => 'required|exists:company_entity,company_entity_id',
-            'company_branch_id' => 'required|exists:company_branch,branch_entity_id',
+            'companySelect' => 'required|exists:company,company_id',
+            'entitySelect' => 'required|exists:company_entity,company_entity_id',
+            'branchSelect' => 'required|exists:company_branch,branch_entity_id',
             'select_row' => 'array', // Ensure it's an array of selected holiday IDs
         ]);
 
@@ -174,17 +141,17 @@ class CompanyHolidaysController extends Controller
             \Log::info('Selected Holidays: ', $selectedHolidays);
 
             // Retrieve the request data
-            $companyId = $request->company_id;
-            $entityId = $request->company_entity_id;
-            $branchId = $request->company_branch_id;
-
+            $companyId = $request->companySelect;
+            $entityId = $request->entitySelect;
+            $branchId = $request->branchSelect;
+            
             // Get all holiday IDs related to the current company, entity, and branch
             $existingHolidayIds = CompanyHolidaysModel::where('company_id', $companyId)
                 ->where('entity_id', $entityId)
                 ->where('branch_id', $branchId)
                 ->pluck('holiday_id')
                 ->toArray();
-
+                
             // Identify holidays that are not yet added (i.e., not present in existing holidays)
             $holidaysToAdd = array_diff($selectedHolidays, $existingHolidayIds);
 

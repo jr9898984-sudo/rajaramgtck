@@ -166,10 +166,10 @@ function clearExperienceForm() {
     });
 
     // Reset the document preview
-    const experienceImage = document.querySelector('.iq-thumb img');
-    if (experienceImage) {
-        experienceImage.src = '../assets/images/layouts/page-7/default.png'; // Default image path
-    }
+    // const experienceImage = document.querySelector('.iq-thumb img');
+    // if (experienceImage) {
+    //     experienceImage.src = '../assets/images/layouts/page-7/default.png'; // Default image path
+    // }
 
     // Reset the form action to the default (for adding a new record)
     document.getElementById('EForm').setAttribute('action', '{{ route("storeExperienceInfo") }}');
