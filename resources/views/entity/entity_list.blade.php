@@ -154,6 +154,7 @@ $(document).ready(function() {
 
 <!-- Function for Deleting Company Entity -->
 <script>
+    
 function deleteCompanyEntity(company_entity_id, entity_name, branches_count) {
     if (branches_count !== 0) {
         Swal.fire({
