@@ -83,48 +83,4 @@
     </div>
 </div>
 
-<!-- DataTables JS and CSS -->
-<link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css">
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
 
-<!-- DataTable Initialization -->
-<script>
-$(document).ready(function() {
-    $('#user-list-table').DataTable({
-        "paging": true,
-        "searching": true,
-        "ordering": true,
-        "info": true,
-        "lengthChange": false,
-        "pageLength": 10, // Default number of rows per page
-        "responsive": true // Enable responsive table
-    });
-});
-</script>
-
-
-<script>
-    function deletePolicy(policyId, leaveType, companyName) {
-    // Check if the policy has restrictions (optional - add logic if needed)
-    Swal.fire({
-            title: 'Are you sure?',
-            html: `Do you really want to deactivate the leave policy for "<span style="color: red;">${leaveType}</span>" under the company "<span style="color: red;">${companyName}</span>"?`,
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#d33',
-            cancelButtonColor: '#3085d6',
-            confirmButtonText: 'Yes, delete it!',
-            cancelButtonText: 'Cancel'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                window.location.href = `{{ url('/delete-leave-policies') }}/${policyId}`;
-
-
-                
-            }
-        });
-    }
-
-
-</script>
