@@ -34,36 +34,28 @@
                                     <input type="hidden"  id = "form_name_value" name = "form_name_value" value = "{{ isset($edit) ? '1' : '0' }}">
                                     <div class="row">
                                         <!-- Group Name -->
-                                        <div class="form-group col-md-4">
+                                        <x-company_hierarchy_dropdown
+                                                        label="Group Names"
+                                                        name="companySelect"
+                                                        :options="$companies"
+                                                        valueKey="company_id"
+                                                        displayKey="company_name"
+                                                        defaultOption="Select Group Name"
+                                                        colSize="4"
+                                                        :oldName="old('company_id', isset($companyData) ? $companyData->company_id : '')"
+                                                    />
 
-                                            <label class="required" for="company_id">Group Name<span class="requiredClass">*</span>:</label>
-                                            <select class="form-control  @error('company_id') is-invalid @enderror" name="company_id" id="company_id">
-                                                <option value="">Select Group Name</option>
-                                                @foreach ($companies as $company)
-                                                    <option value="{{ $company->company_id }}"
-                                                    {{ isset($edit) ? (isset($companyData) && $companyData->company_id == $company->company_id ? 'selected' : (old('company_id') == $company->company_id ? 'selected' : '')) : (request('company_id') == $company->company_id ? 'selected' : (old('company_id') == $company->company_id ? 'selected' : '')) }}
-                                                    >
-                                                    {{ $company->company_name }}
-                                                    </option>
-                                                @endforeach
-                                            </select>
-                                            @error('company_id')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
-                                        </div>
-
-                                        <!-- Entity Name -->
-                                        <div class="form-group col-md-4">
-                                            <label class="required" for="entity_name">Entity Name<span class="requiredClass">*</span>:</label>
-                                            <input type="text" class="form-control @error('entity_name') is-invalid @enderror" id="entity_name" name="entity_name" placeholder="Entity Name"
-                                                value="{{ isset($companyData) ? $companyData->entity_name : old('entity_name') }}">
-                                            @error('entity_name')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
-                                        </div>
-
-
-                                        <div class="form-group col-md-4">
+                                                    <x-company_hierarchy_dropdown
+                                                        label="Entity Names"
+                                                        name="entitySelect"
+                                                        :options="[]"
+                                                        valueKey="company_entity_id"
+                                                        displayKey="entity_name"
+                                                        defaultOption="Select Entity Name"
+                                                        :disabled="true"
+                                                        :oldName="old('company_entity_id', isset($companyData) ? $companyData->company_entity_id : '')"
+                                                    />
+                                            <div class="form-group col-md-4">
                                             <label class="required" for="entity_type_id">Entity Type<span class="requiredClass">*</span>:</label>
                                             <select class="form-control @error('entity_type_id') is-invalid @enderror" id="entity_type_id" name="entity_type_id">
                                                 <option value="">Select entity type</option>
@@ -94,10 +86,10 @@
                                             <input type="text" class="form-control @error('entity_pincode') is-invalid @enderror" id="entity_pincode" name="entity_pincode" value="{{ old('entity_pincode') ?? ($companyData->entity_pincode ?? '') }}" maxlength="6" placeholder="Enter 6-digit Pincode">@error('entity_pincode')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
                                             <div class="form-group col-md-4"><label class="required" for="entity_state_id">State<span class="requiredClass">*</span>:</label><select class="form-control @error('entity_state_id') is-invalid @enderror" id="entity_state_id" name="entity_state_id"><option value=""  value="{{old('tan_registered')}}">Select State</option></select>@error('entity_state_id')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
                                             <div class="form-group col-md-4"><label class="required" for="entity_city_id">City<span class="requiredClass">*</span>:</label><select class="form-control @error('entity_city_id') is-invalid @enderror" id="entity_city_id" name="entity_city_id" ><option value="">Select City</option></select>@error('entity_city_id')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
-            
 
 
-                                        
+
+
                                         <!-- TAN Registration -->
                                         <div class="form-group col-md-4">
                                             <label for="tan_registered">TAN Registered<span class="requiredClass">*</span>:</label>
@@ -177,11 +169,11 @@
                                                 <label for="gst_registered">GST Registered<span class="requiredClass">*</span>:</label>
                                                 <select class="form-control" id="gst_registered" name="gst_registered" data-pre-selected="{{ old('gst_registered') }}" onchange="toggleGstDocumentField()">
                                                     <option value="">Select an option</option>
-                                                    <option value="Yes" 
+                                                    <option value="Yes"
                                                         {{ old('gst_registered') == 'Yes' || (isset($companyData) && $companyData->gst_registered === 'Yes') ? 'selected' : '' }}>
                                                         Yes
                                                     </option>
-                                                    <option value="No" 
+                                                    <option value="No"
                                                         {{ old('gst_registered') == 'No' || (isset($companyData) && $companyData->gst_registered === 'No') ? 'selected' : '' }}>
                                                         No
                                                     </option>
@@ -189,17 +181,17 @@
                                             </div>
 
                                             <!-- GST Number Field -->
-                                            <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}" id="gst_number_field" 
+                                            <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}" id="gst_number_field"
                                                 style="display: {{ isset($companyData) && $companyData->gst_registered === 'Yes' ? 'block' : (old('gst_registered') === 'Yes' ? 'block' : 'none') }};">
                                                 <label for="gst_number">GST Number<span class="requiredClass">*</span>:</label>
-                                                <input type="text" class="form-control @error('gst_number') is-invalid @enderror" id="gst_number" name="gst_number" 
+                                                <input type="text" class="form-control @error('gst_number') is-invalid @enderror" id="gst_number" name="gst_number"
                                                     placeholder="GST Number" value="{{ isset($companyData) ? $companyData->gst_number : old('gst_number') }}">
                                                 <input type="hidden" id="original_gst_number" value="{{ isset($companyData) ? $companyData->gst_number : '' }}">
                                                 <div class="invalid-feedback">Please provide a valid GST Number.</div>
                                             </div>
 
                                             <!-- GST Document Upload -->
-                                            <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}" id="gst_document_field" 
+                                            <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}" id="gst_document_field"
                                                 style="display: {{ isset($companyData) && $companyData->gst_registered === 'Yes' ? 'block' : (old('gst_registered') === 'Yes' ? 'block' : 'none') }};">
                                                 <label for="gst_document">Upload GST Document:</label>
                                                 <input type="file" class="form-control-file @error('gst_document') is-invalid @enderror" id="gst_document" name="gst_document">
@@ -213,7 +205,7 @@
                                             @if(isset($companyData) && $companyData->gst_registered === 'Yes' && !empty($companyData['gst_number']))
                                                 <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}" id="update_gst_document_field">
                                                     <a href="{{ route('downloadEntityGst', ['gst_number' => $companyData['gst_number']]) }}" target="_blank">
-                                                        <img class="form-control-image" src="{{ $gst_img_path ?? asset('assets/images/layouts/page-7/nofiles.png') }}" 
+                                                        <img class="form-control-image" src="{{ $gst_img_path ?? asset('assets/images/layouts/page-7/nofiles.png') }}"
                                                             alt="GST Document" style="width: 80px; height: auto;">
                                                         <h6 class="mt-2">{{ 'gst_number_' . $companyData['gst_number'] }}</h6>
                                                     </a>
@@ -376,7 +368,7 @@
                                                     @endif
 
                                                 <!-- Incorporation Registered Dropdown -->
-                                                
+
 
 
                                                 <!-- Incorporation Date Field -->

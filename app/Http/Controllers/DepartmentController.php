@@ -7,15 +7,24 @@ use App\Models\CompanyEntity;
 use App\Models\CompanyModel;
 use App\Models\Department;
 use Illuminate\Http\Request;
+use App\Http\Controllers\CompanyHierarchyController;
 
 class DepartmentController extends Controller
 {
+    protected $CompanyHierarchyController;
+
+    public function __construct(CompanyHierarchyController $CompanyHierarchyController)
+    {
+        $this->CompanyHierarchyController = $CompanyHierarchyController;
+    }
     public function index()
     {
         // Retrieve all active cities with their associated states using a join
         $data['userDetails'] = session('user_details');
         $data['page'] = "department.department_list";
-        $data['companies'] = CompanyModel::where('is_active', 1)->orderBy('company_name', 'asc')->get();
+        // $data['companies'] = CompanyModel::where('is_active', 1)->orderBy('company_name', 'asc')->get();
+        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+
         $entities = CompanyEntity::all();
         $data['department']= Department::select(
             'department.department_name',
@@ -36,7 +45,9 @@ class DepartmentController extends Controller
     public function create()
     {
         $data['page'] = "department.add_department";
-        $data['companies'] = CompanyModel::where('is_active', 1)->orderBy('company_name', 'asc')->get();
+        // $data['companies'] = CompanyModel::where('is_active', 1)->orderBy('company_name', 'asc')->get();
+        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+
         $entities = CompanyEntity::all();
         return view('admin-main-view')->with($data);
     }

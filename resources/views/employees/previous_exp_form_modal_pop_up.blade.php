@@ -192,12 +192,12 @@ function populateExperienceForm(data) {
     document.getElementById('exp_doc_path').value = ''; // Don't auto-fill file input for security reasons
 
     // Update the document preview if available
-    const experienceImage = document.querySelector('.iq-thumb img');
-    if (data.exp_doc_image_path) {
-        experienceImage.src = data.exp_doc_image_path;
-    } else {
-        experienceImage.src = '../assets/images/layouts/page-7/default.png';
-    }
+    // const experienceImage = document.querySelector('.iq-thumb img');
+    // if (data.exp_doc_image_path) {
+    //     experienceImage.src = data.exp_doc_image_path;
+    // } else {
+    //     experienceImage.src = '../assets/images/layouts/page-7/default.png';
+    // }
 
     // Update the form action to update the record
     document.getElementById('ExperienceForm').setAttribute(

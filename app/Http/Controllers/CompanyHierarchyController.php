@@ -9,31 +9,31 @@ class CompanyHierarchyController extends Controller
     {
         // Retrieve company, entity, and branch data from the database
         $data['companies'] = DB::table('company')
-            ->join('company_entity', 'company.company_id', '=', 'company_entity.company_id')
-            ->join('company_branch', 'company_entity.company_entity_id', '=', 'company_branch.company_entity_id')
+            ->join('company_entity', 'company.company_id', '=', 'company_entity.company_id','left')
+            ->join('company_branch', 'company_entity.company_entity_id', '=', 'company_branch.company_entity_id','left')
             ->select(
                 'company.company_id',
                 'company_entity.company_entity_id',
                 'company_branch.branch_entity_id',
                 'company.company_name',
                 'company_entity.entity_name',
-                'company_branch.branch_name'
+                'company_branch.branch_name',
+                'company_entity.is_active as entity_isactive',
+                'company_branch.is_active as branch_isactive'
             )
             ->where('company.is_active', 1)
-            ->where('company_entity.is_active', 1)
-            ->where('company_branch.is_active', 1)
             ->get()
             ->groupBy('company_id') // Group by company_id to structure the hierarchy
             ->map(function ($companyGroup) {
                 // Access first item in the companyGroup (it's an array of items)
-                $firstCompany = $companyGroup->first(); 
+                $firstCompany = $companyGroup->first();
 
                 return [
                     'company_id' => $firstCompany->company_id, // Access company_id correctly
                     'company_name' => $firstCompany->company_name, // Access company_name correctly
                     'entities' => $companyGroup->groupBy('company_entity_id')->map(function ($entityGroup) {
                         // Access first item in the entityGroup (it's an array of items)
-                        $firstEntity = $entityGroup->first(); 
+                        $firstEntity = $entityGroup->first();
 
                         return [
                             'company_entity_id' => $firstEntity->company_entity_id, // Access company_entity_id correctly
