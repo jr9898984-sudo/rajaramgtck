@@ -45,16 +45,14 @@
                                                         :oldName="old('company_id', isset($companyData) ? $companyData->company_id : '')"
                                                     />
 
-                                                    <x-company_hierarchy_dropdown
-                                                        label="Entity Names"
-                                                        name="entitySelect"
-                                                        :options="[]"
-                                                        valueKey="company_entity_id"
-                                                        displayKey="entity_name"
-                                                        defaultOption="Select Entity Name"
-                                                        :disabled="true"
-                                                        :oldName="old('company_entity_id', isset($companyData) ? $companyData->company_entity_id : '')"
-                                                    />
+                                                    <div class="form-group col-md-4">
+                                            <label class="required" for="entity_name">Entity Name<span class="requiredClass">*</span>:</label>
+                                            <input type="text" class="form-control @error('entity_name') is-invalid @enderror" id="entity_name" name="entity_name" placeholder="Entity Name"
+                                                value="{{ isset($companyData) ? $companyData->entity_name : old('entity_name') }}">
+                                            @error('entity_name')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                        </div>
                                             <div class="form-group col-md-4">
                                             <label class="required" for="entity_type_id">Entity Type<span class="requiredClass">*</span>:</label>
                                             <select class="form-control @error('entity_type_id') is-invalid @enderror" id="entity_type_id" name="entity_type_id">
@@ -167,7 +165,7 @@
 
                                             <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}">
                                                 <label for="gst_registered">GST Registered<span class="requiredClass">*</span>:</label>
-                                                <select class="form-control" id="gst_registered" name="gst_registered" data-pre-selected="{{ old('gst_registered') }}" onchange="toggleGstDocumentField()">
+                                                <select class="form-control" id="gst_registered" name="gst_registered" data-pre-selected="{{ old('gst_registered') }}" p>
                                                     <option value="">Select an option</option>
                                                     <option value="Yes"
                                                         {{ old('gst_registered') == 'Yes' || (isset($companyData) && $companyData->gst_registered === 'Yes') ? 'selected' : '' }}>
