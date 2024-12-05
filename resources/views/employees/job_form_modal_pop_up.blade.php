@@ -21,57 +21,38 @@
                           
    
                             <!-- Company List -->
-                            <div class="form-group col-md-3">
-                                <label for="company_id">Group Name <span class="requiredClass">*</span>:</label>
-                                <select class="form-control @error('company_id') is-invalid @enderror" id="company_id" name="company_id" required>
-                                    <option value="">Select Group Name</option>
-                                    @foreach ($companies as $company)
-                                        <option value="{{ old('company_id', $company->company_id) }}" {{ (isset($job_data) && $job_data->company_id == $company->company_id) ? 'selected' : '' }}>
-                                            {{ $company->company_name }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                                @error('company_id')
-                                    <span class="invalid-feedback">{{ $message }}</span>
-                                @enderror
-                            </div>
+                                            <x-company_hierarchy_dropdown
+                                                        label="Group Names"
+                                                        name="companySelect"
+                                                        :options="$companies"
+                                                        valueKey="company_id"
+                                                        displayKey="company_name"
+                                                        defaultOption="Select Group Name"
+                                                        colSize="4"
+                                                        :oldName="old('company_id', isset($companyData) ? $companyData->company_id : '')"  
+                                                    />
 
-                            <!-- Entity Name -->
-                            <div class="form-group col-md-3">
-                                <label for="company_entity_id">Entity Name<span class="requiredClass">*</span>:</label>
-                                <select class="form-control @error('company_entity_id') is-invalid @enderror" id="company_entity_id" name="company_entity_id" data-pre-selected="{{ $job_data->company_entity_id ?? '' }}" required disabled>
-                                    <option value="">Select entity</option>
-                                    @if(isset($entities))
-                                        @foreach($entities as $entity)
-                                            <option value="{{ old('company_entity_id', $entity->company_entity_id) }}" {{ (isset($job_data) && $job_data->company_entity_id == $entity->company_entity_id) ? 'selected' : '' }}>
-                                                {{ $entity->entity_name }}
-                                            </option>
-                                        @endforeach
-                                    @endif
-                                </select>
-                                @error('company_entity_id')
-                                    <span class="invalid-feedback">{{ $message }}</span>
-                                @enderror
-                            </div>
+                                                    <x-company_hierarchy_dropdown
+                                                        label="Entity Names"
+                                                        name="entitySelect"
+                                                        :options="[]" 
+                                                        valueKey="company_entity_id"
+                                                        displayKey="entity_name"
+                                                        defaultOption="Select Entity Name"
+                                                        :disabled="true"
+                                                        :oldName="old('company_entity_id', isset($companyData) ? $companyData->company_entity_id : '')"  
+                                                    />
 
-                            <!-- Branch Name -->
-                            <div class="form-group col-md-3">
-                                <label for="company_branch_id">Branch Name<span class="requiredClass">*</span>:</label>
-                                <select class="form-control @error('company_branch_id') is-invalid @enderror" id="company_branch_id" name="company_branch_id" data-pre-selected="{{ $job_data->company_branch_id ?? '' }}" required disabled>
-                                    <option value="">Select branch</option>
-                                    @if(isset($branches))
-                                        @foreach($branches as $branch)
-                                            <option value="{{ old('company_branch_id', $branch->company_branch_id) }}" {{ (isset($job_data) && $job_data->company_branch_id == $branch->company_branch_id) ? 'selected' : '' }}>
-                                                {{ $branch->branch_name }}
-                                            </option>
-                                        @endforeach
-                                    @endif
-                                </select>
-                                @error('company_branch_id')
-                                    <span class="invalid-feedback">{{ $message }}</span>
-                                @enderror
-                            </div>
-                            
+                                                    <x-company_hierarchy_dropdown
+                                                        label="Branch Names"
+                                                        name="branchSelect"
+                                                        :options="[]"  
+                                                        valueKey="company_branch_id"
+                                                        displayKey="branch_name"
+                                                        defaultOption="Select Branch Name"
+                                                        :disabled="true"
+                                                        :oldName="old('company_branch_id', isset($companyData) ? $companyData->company_branch_id : '')" 
+                                                    />  
                             <div class="form-group col-md-3">
                                     <label for="employee_id">Employee ID<span class="requiredClass">*</span>:</label>
                                     <input type="text" class="form-control @error('employee_id') is-invalid @enderror" id="employee_id" name="employee_id" value="{{ old('employee_id', $job_data->employee_id ?? '') }}"  placeholder="Enter Employee ID"  required>
@@ -359,7 +340,15 @@
                             </div>
 
 
+@if(isset($companies) && !empty($companies))
 <script>
+    const companyData = @json($companies);
+</script>
+@endif
+<script src="{{ asset('assets/js/company-hierarchy.js') }}"></script>
+
+<script>
+
 document.addEventListener("DOMContentLoaded", function() {
     const employmentType = document.getElementById('employment_type');
     const entityDateOfJoiningField = document.getElementById('entity_date_of_joining_field');

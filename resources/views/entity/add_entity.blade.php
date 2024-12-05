@@ -34,36 +34,28 @@
                                     <input type="hidden"  id = "form_name_value" name = "form_name_value" value = "{{ isset($edit) ? '1' : '0' }}">
                                     <div class="row">
                                         <!-- Group Name -->
-                                        <div class="form-group col-md-4">
+                                        <x-company_hierarchy_dropdown
+                                                        label="Group Names"
+                                                        name="companySelect"
+                                                        :options="$companies"
+                                                        valueKey="company_id"
+                                                        displayKey="company_name"
+                                                        defaultOption="Select Group Name"
+                                                        colSize="4"
+                                                        :oldName="old('company_id', isset($companyData) ? $companyData->company_id : '')"  
+                                                    />
 
-                                            <label class="required" for="company_id">Group Name<span class="requiredClass">*</span>:</label>
-                                            <select class="form-control  @error('company_id') is-invalid @enderror" name="company_id" id="company_id">
-                                                <option value="">Select Group Name</option>
-                                                @foreach ($companies as $company)
-                                                    <option value="{{ $company->company_id }}"
-                                                    {{ isset($edit) ? (isset($companyData) && $companyData->company_id == $company->company_id ? 'selected' : (old('company_id') == $company->company_id ? 'selected' : '')) : (request('company_id') == $company->company_id ? 'selected' : (old('company_id') == $company->company_id ? 'selected' : '')) }}
-                                                    >
-                                                    {{ $company->company_name }}
-                                                    </option>
-                                                @endforeach
-                                            </select>
-                                            @error('company_id')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
-                                        </div>
-
-                                        <!-- Entity Name -->
-                                        <div class="form-group col-md-4">
-                                            <label class="required" for="entity_name">Entity Name<span class="requiredClass">*</span>:</label>
-                                            <input type="text" class="form-control @error('entity_name') is-invalid @enderror" id="entity_name" name="entity_name" placeholder="Entity Name"
-                                                value="{{ isset($companyData) ? $companyData->entity_name : old('entity_name') }}">
-                                            @error('entity_name')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
-                                        </div>
-
-
-                                        <div class="form-group col-md-4">
+                                                    <x-company_hierarchy_dropdown
+                                                        label="Entity Names"
+                                                        name="entitySelect"
+                                                        :options="[]" 
+                                                        valueKey="company_entity_id"
+                                                        displayKey="entity_name"
+                                                        defaultOption="Select Entity Name"
+                                                        :disabled="true"
+                                                        :oldName="old('company_entity_id', isset($companyData) ? $companyData->company_entity_id : '')"  
+                                                    />
+                                            <div class="form-group col-md-4">
                                             <label class="required" for="entity_type_id">Entity Type<span class="requiredClass">*</span>:</label>
                                             <select class="form-control @error('entity_type_id') is-invalid @enderror" id="entity_type_id" name="entity_type_id">
                                                 <option value="">Select entity type</option>
@@ -440,7 +432,13 @@
             </div>
         </div>
     </div>
-
+   
+@if(isset($companies) && !empty($companies))
+<script>
+    const companyData = @json($companies);
+</script>
+@endif
+<script src="{{ asset('assets/js/company-hierarchy.js') }}"></script>
     <script>
     $(document).ready(function() {
     // Apply input masks and convert input to uppercase

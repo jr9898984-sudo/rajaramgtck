@@ -84,9 +84,11 @@ class BranchController extends Controller
 
     public function create()
     {
+
         $data['userDetails'] = session('user_details');
         $data['page'] = "branch.add_branch";
-        $data['companies'] = CompanyModel::where('is_active', 1)->get();
+        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+
         $data['states'] = State::select('id as state_id', 'state_name')->get();
         $data['servicetype'] = ServiceType::all()->where('is_active',1);
 
