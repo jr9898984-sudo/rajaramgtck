@@ -194,7 +194,24 @@
                         </li>
                     </ul>
                 </li>
-
+                <li class="active">
+                    <a href="#leave-menu" class="collapsed" data-toggle="collapse"
+                    aria-expanded="{{ Request::is('add_leave_policies', 'leave_policies_list') ? 'true' : 'false' }}">
+                        <!-- Updated icon -->
+                        <i class="las la-paper-plane"></i><span>Leave Policy</span>
+                        <i class="las la-angle-right iq-arrow-right arrow-active"></i>
+                        <i class="las la-angle-down iq-arrow-right arrow-hover"></i>
+                    </a>
+                    <ul id="leave-menu" class="iq-submenu collapse {{ Request::is('leave-policies*') ? 'show' : '' }}">
+                        <!-- Submenu: Master Holidays -->
+                        <li class="{{ Request::is('leave-policies') ? 'active' : '' }}">
+                            <a href="{{ url('/leave-policies') }}">
+                                <!-- Updated icon -->
+                                <i class="las la-sun"></i> <span>Leave Policy List</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
 
 
 

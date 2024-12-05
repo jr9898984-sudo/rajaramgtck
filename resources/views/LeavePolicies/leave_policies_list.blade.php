@@ -84,3 +84,16 @@
 </div>
 
 
+<script>
+
+$(document).ready(function() {
+        $('#user-list-table').DataTable({
+            // Optional: You can customize the DataTable options here
+            "paging": true,
+            "ordering": true,
+            "info": true,
+            "lengthChange": true,
+            "pageLength": 10,
+        });
+    });
+   </script>
