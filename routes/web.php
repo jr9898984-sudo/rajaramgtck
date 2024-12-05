@@ -24,6 +24,7 @@ use App\Http\Controllers\DesignationController;
 use App\Http\Controllers\FileUploadController;
 use App\Http\Controllers\MasterHolidaysController;
 use  App\Http\Controllers\CompanyHierarchyController;
+use App\Http\Controllers\LeavePolicyController;
 
 
 use App\Http\Controllers\UserController;
@@ -181,8 +182,11 @@ Route::get('/delete-master-holiday/{holiday_id}', [MasterHolidaysController::cla
     Route::post('/get-holidays-by-state', [CompanyHolidaysController::class, 'getHolidaysByBranchState']);
 
 
-
-
+    Route::get('/leave-policies/create', [LeavePolicyController::class, 'create'])->name('leave-policies.create');
+    Route::post('/leave-policies/store-or-update/{policy_id?}', [LeavePolicyController::class, 'storeOrUpdate'])->name('leave-policies.storeOrUpdate');
+    Route::get('/leave-policies', [LeavePolicyController::class, 'index'])->name('leave-policies.index');
+    Route::get('/delete-leave-policies/{leavePolicy}', [LeavePolicyController::class, 'destroy'])->name('leave-policies.destroy');
+ 
 
     Route::resources([
         'branch-entity' => BranchController::class,
