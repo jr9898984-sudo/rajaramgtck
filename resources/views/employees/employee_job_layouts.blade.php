@@ -7,8 +7,7 @@
                 <a href="#" 
                    class="card-link bg-primary-light pl-3 pr-3 pt-2 pb-2 rounded d-inline-block" 
                    data-toggle="modal" 
-                   data-target="#editJobModal" 
-                   onclick="setJobData({{ json_encode($job_data) }})">
+                   data-target="#editJobModal">
                     {{ isset($job_data) && !empty($job_data) ? 'Edit' : 'Add' }}
                 </a>
             </div>

@@ -173,57 +173,51 @@
                                             @endif
 
 
-                                           <!-- GST Registration -->
-                                        <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}">
-                                            <label for="gst_registered">GST Registered<span class="requiredClass">*</span>:</label>
-                                            <select class="form-control" id="gst_registered" name="gst_registered" data-pre-selected="{{old('gst_registered') }}" onchange="toggleGstDocumentField()">
-                                                <option value="" >
-                                                    Select an option
-                                                </option>
-                                                <option value="Yes" {{ old('gst_registered') == 'Yes' || (isset($companyData) && $companyData->gst_number) ? 'selected' : '' }}>
-                                                    Yes
-                                                </option>
-                                                <option value="No" {{ old('gst_registered', isset($companyData) && !$companyData->gst_number ? 'No' : null) === 'No' ? 'selected' : '' }}>No</option>
-                                                No
-                                                </option>
-                                            </select>
-                                        </div>
-                                        <!-- GST Number Field -->
-                                        <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}" id="gst_number_field" style="display: {{ isset($companyData) && $companyData->gst_registered == 'Yes' ? 'block' : (old('gst_registered') == 'Yes' ? 'block' : 'none') }}">
-                                                <label for="gst_number">GST Number<span class="requiredClass">*</span>:</label>
-                                                <input type="text"  class="form-control @error('gst_number') is-invalid @enderror" id="gst_number" name="gst_number" placeholder="GST Number"
-                                                    value="{{ isset($companyData) ? $companyData->gst_number : old('gst_number') }}">
-                                                    <input type="hidden" id="original_gst_number" value="{{ isset($companyData) ? $companyData->gst_number : '' }}">
-                                                    <div class="invalid-feedback">Please provide a valid GST Number.</div>
+                                            <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}">
+                                                <label for="gst_registered">GST Registered<span class="requiredClass">*</span>:</label>
+                                                <select class="form-control" id="gst_registered" name="gst_registered" data-pre-selected="{{ old('gst_registered') }}" onchange="toggleGstDocumentField()">
+                                                    <option value="">Select an option</option>
+                                                    <option value="Yes" 
+                                                        {{ old('gst_registered') == 'Yes' || (isset($companyData) && $companyData->gst_registered === 'Yes') ? 'selected' : '' }}>
+                                                        Yes
+                                                    </option>
+                                                    <option value="No" 
+                                                        {{ old('gst_registered') == 'No' || (isset($companyData) && $companyData->gst_registered === 'No') ? 'selected' : '' }}>
+                                                        No
+                                                    </option>
+                                                </select>
                                             </div>
 
-                                          <!-- GST Document Upload -->
-                                            <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}" id="gst_document_field" style="display: {{ isset($companyData) && $companyData->gst_registered == 'Yes' ? 'block' : (old('gst_registered') == 'Yes' ? 'block' : 'none') }};">
+                                            <!-- GST Number Field -->
+                                            <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}" id="gst_number_field" 
+                                                style="display: {{ isset($companyData) && $companyData->gst_registered === 'Yes' ? 'block' : (old('gst_registered') === 'Yes' ? 'block' : 'none') }};">
+                                                <label for="gst_number">GST Number<span class="requiredClass">*</span>:</label>
+                                                <input type="text" class="form-control @error('gst_number') is-invalid @enderror" id="gst_number" name="gst_number" 
+                                                    placeholder="GST Number" value="{{ isset($companyData) ? $companyData->gst_number : old('gst_number') }}">
+                                                <input type="hidden" id="original_gst_number" value="{{ isset($companyData) ? $companyData->gst_number : '' }}">
+                                                <div class="invalid-feedback">Please provide a valid GST Number.</div>
+                                            </div>
+
+                                            <!-- GST Document Upload -->
+                                            <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}" id="gst_document_field" 
+                                                style="display: {{ isset($companyData) && $companyData->gst_registered === 'Yes' ? 'block' : (old('gst_registered') === 'Yes' ? 'block' : 'none') }};">
                                                 <label for="gst_document">Upload GST Document:</label>
-
-
-
-                                                <!-- File input for new document -->
-                                                <input type="file"  class="form-control-file @error('gst_document') is-invalid @enderror" id="gst_document" name="gst_document">
+                                                <input type="file" class="form-control-file @error('gst_document') is-invalid @enderror" id="gst_document" name="gst_document">
                                                 <div class="invalid-feedback">Please upload the document.</div>
                                                 @error('gst_document')
                                                     <div class="invalid-feedback">{{ $message }}</div>
                                                 @enderror
                                             </div>
 
-
-
-                                            @if(isset($companyData) && !empty($companyData['gst_number']))
-
-                                            <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}" id = "update_gst_document_field" style="display: {{ isset($companyData) && $companyData->gst_registered == 'Yes' ? 'block' : (old('gst_registered') == 'Yes' ? 'block' : 'none') }};">
-
-                                            <a href="{{ route('downloadEntityGst', ['gst_number' => $companyData['gst_number']]) }}" target="_blank">
-                                                    <img class="form-control-image" src="{{ $gst_img_path ?? asset('assets/images/layouts/page-7/nofiles.png') }}" class="img-fluid" alt="GST Image"  style="width: 80px; height: auto;"/>
-                                                    <h6 class="mt-2">
-                                                        {{ 'gst_number_' . $companyData['gst_number'] }}
-                                                    </h6>
-                                                </a>
-                                            </div>
+                                            <!-- Existing GST Document (Edit View Only) -->
+                                            @if(isset($companyData) && $companyData->gst_registered === 'Yes' && !empty($companyData['gst_number']))
+                                                <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}" id="update_gst_document_field">
+                                                    <a href="{{ route('downloadEntityGst', ['gst_number' => $companyData['gst_number']]) }}" target="_blank">
+                                                        <img class="form-control-image" src="{{ $gst_img_path ?? asset('assets/images/layouts/page-7/nofiles.png') }}" 
+                                                            alt="GST Document" style="width: 80px; height: auto;">
+                                                        <h6 class="mt-2">{{ 'gst_number_' . $companyData['gst_number'] }}</h6>
+                                                    </a>
+                                                </div>
                                             @endif
                                             @if(isset($edit) && isset($companyData) && $companyData->esic_number)
 
@@ -441,6 +435,7 @@
         </div>
     </div>
 
+
     <script>
     $(document).ready(function() {
     // Apply input masks and convert input to uppercase
@@ -464,7 +459,7 @@
         placeholder: "AAAAXXXXXA"
     }).on('input', function() { this.value = this.value.toUpperCase(); });
 
-    $('#lin_number').mask('A999999999', {
+    $('#lin_number').mask('A9999999', {
         translation: { 'A': { pattern: /[A-Za-z]/ }, '9': { pattern: /[0-9]/ } },
         placeholder: "AXXXXXXX"
     }).on('input', function() { this.value = this.value.toUpperCase(); });
@@ -483,73 +478,74 @@
         // You can add any custom logic here if needed, such as validation
     });
 
-    validateField('tan', 'tanError', /^[A-Z]{4}[0-9]{5}[A-Z]{1}$/);
-    validateField('lin_number', 'linError', /^[A-Z]{1}[0-9]{7}$/);
+    // validateField('tan', 'tanError', /^[A-Z]{4}[0-9]{5}[A-Z]{1}$/);
+    // validateField('lin_number', 'linError', /^[A-Z]{1}[0-9]{7}$/);
 
 });
 
 
+document.addEventListener('DOMContentLoaded', function () {
+    let originalGstNumber = document.getElementById('original_gst_number')?.value || '';
 
-let originalGstNumber = document.getElementById('gst_number')?.value;
+    function toggleGstDocumentField() {
+        // Get the GST Registered dropdown and GST fields
+        const gstRegisteredDropdown = document.getElementById('gst_registered');
+        const gstDocumentField = document.getElementById('gst_document_field');
+        const gstNumberField = document.getElementById('gst_number_field');
+        const gstDocumentInput = document.getElementById('gst_document'); // GST Document input field
+        const gstNumberInput = document.getElementById('gst_number');     // GST Number input field
+        const updateGstDocumentField = document.getElementById('update_gst_document_field');
 
+        if (!gstRegisteredDropdown) return; // Exit if gst_registered is not found
 
-
-function toggleGstDocumentField() {
-    // Get the GST Registered dropdown and GST fields
-    const gstRegisteredDropdown = document.getElementById('gst_registered');
-    const gstDocumentField = document.getElementById('gst_document_field');
-    const gstNumberField = document.getElementById('gst_number_field');
-    const gstDocumentInput = document.getElementById('gst_document'); // GST Document input field
-    const gstNumberInput = document.getElementById('gst_number');     // GST Number input field
-    const updateGstDocumentField = document.getElementById('update_gst_document_field');
-
-    // Show or hide the GST fields based on the selected value
-
-    if (gstRegisteredDropdown?.value === 'Yes') {
-        gstDocumentField.style.display = 'block';
-        gstNumberField.style.display = 'block';
-        updateGstDocumentField.style.display = 'block';
-        gstNumberInput.setAttribute('required', 'required');
-    } else {
-        gstDocumentField.style.display = 'none';
-        gstNumberField.style.display = 'none';
-        updateGstDocumentField.style.display = 'none';
-        gstDocumentInput.removeAttribute('required');
-        gstNumberInput.removeAttribute('required');
-    }
-}
-
-document.getElementById('gst_registered')?.addEventListener('change', toggleGstDocumentField);
-
-toggleGstDocumentField();
-// Function to check for GST document after form submission
-function validateGstDocumentOnSubmit(event) {
-    const gstRegisteredDropdown = document.getElementById('gst_registered');
-    const gstNumberInput = document.getElementById('gst_number');
-    const gstDocumentInput = document.getElementById('gst_document');
-    const form_name_value = document.getElementById('form_name_value'); // Form type (Add/Edit)
-   // Case 1: GST Registered is 'Yes', GST number changed, but GST document is not provided
-
-
-   const gstNumberChanged = gstNumberInput.value !== originalGstNumber;
-
-   if (gstRegisteredDropdown.value === 'Yes'  && form_name_value.value == '1' && gstNumberChanged && !gstDocumentInput.value) {
-        event.preventDefault(); // Prevent form submission
-        alert("Please upload the GST document due to the change in GST number.");
-        gstDocumentInput.setAttribute('required', 'required'); // Set GST document as required
+        // Show or hide the GST fields based on the selected value
+        if (gstRegisteredDropdown.value === 'Yes') {
+            if (gstDocumentField) gstDocumentField.style.display = 'block';
+            if (gstNumberField) gstNumberField.style.display = 'block';
+            if (updateGstDocumentField) updateGstDocumentField.style.display = 'block';
+            if (gstNumberInput) gstNumberInput.setAttribute('required', 'required');
+        } else {
+            if (gstDocumentField) gstDocumentField.style.display = 'none';
+            if (gstNumberField) gstNumberField.style.display = 'none';
+            if (updateGstDocumentField) updateGstDocumentField.style.display = 'none';
+            if (gstDocumentInput) gstDocumentInput.removeAttribute('required');
+            if (gstNumberInput) gstNumberInput.removeAttribute('required');
+        }
     }
 
-    console.log(form_name_value);
-    // Check if GST Registered is "Yes" and GST Number is entered but GST Document is missing
-    if (gstRegisteredDropdown.value === 'Yes' && gstNumberInput.value && !gstDocumentInput.value) {
-        event.preventDefault(); // Prevent form submission
-        alert("Please upload the GST document.");
+    function validateGstDocumentOnSubmit(event) {
+        const gstRegisteredDropdown = document.getElementById('gst_registered');
+        const gstNumberInput = document.getElementById('gst_number');
+        const gstDocumentInput = document.getElementById('gst_document');
+        const formNameValue = document.getElementById('form_name_value'); // Form type (Add/Edit)
+
+        if (!gstRegisteredDropdown || !gstNumberInput) return;
+
+        const gstNumberChanged = gstNumberInput.value !== originalGstNumber;
+
+        // Case 1: GST Registered is 'Yes', GST number changed, but GST document is not provided
+        if (gstRegisteredDropdown.value === 'Yes' && formNameValue?.value === '1' && gstNumberChanged && !gstDocumentInput?.value) {
+            event.preventDefault();
+            alert("Please upload the GST document due to the change in GST number.");
+            gstDocumentInput.setAttribute('required', 'required');
+        }
+
+        // Case 2: GST Registered is 'Yes', GST Number provided, but GST Document missing
+        if (gstRegisteredDropdown.value === 'Yes' && gstNumberInput.value && !gstDocumentInput?.value) {
+            event.preventDefault();
+            alert("Please upload the GST document.");
+        }
     }
-}
 
-// Add event listener to the form submit event
-document.querySelector('form').addEventListener('submit', validateGstDocumentOnSubmit);
+    // Add event listener for dropdown change
+    document.getElementById('gst_registered')?.addEventListener('change', toggleGstDocumentField);
 
+    // Add event listener for form submission
+    document.querySelector('form')?.addEventListener('submit', validateGstDocumentOnSubmit);
+
+    // Trigger the toggle function initially to set the correct state
+    toggleGstDocumentField();
+});
 
 
 // let originalEsicNumber = document.getElementById('esic_number')?.value;
@@ -753,7 +749,7 @@ function togglepfDocumentField() {
 }
 
 // Function to check for GST document after form submission
-function validateincorDocumentOnSubmit(event) {
+function validatepfDocumentOnSubmit(event) {
     const pfRegisteredDropdown = document.getElementById('pf_registered');
     const pfNumberInput = document.getElementById('pf_code_number');
     const pfDocumentInput = document.getElementById('pf_file');
