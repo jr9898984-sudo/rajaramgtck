@@ -94,7 +94,7 @@
                         <i class="las la-angle-right iq-arrow-right arrow-active"></i>
                         <i class="las la-angle-down iq-arrow-right arrow-hover"></i>
                     </a>
-                    <ul id="master-menu" class="iq-submenu collapse {{ Request::is('zones', 'states', 'cities','company-types','service-types','business-category','bloodgroup','user','user-role','company-holidays','master-holidays') ? 'show' : '' }}">
+                    <ul id="master-menu" class="iq-submenu collapse {{ Request::is('zones', 'states', 'cities','company-types','service-types','business-category','bloodgroup','user','user-role') ? 'show' : '' }}">
 
                         <!-- Zones Sidebar Navigation -->
                         <li class="{{ Request::is('zones') ? 'active' : '' }}">
@@ -161,7 +161,7 @@
                             <i class="las la-sitemap"></i> <span>Department</span>
                             </a>
                         </li>
-                        <li class="{{ Request::is('master-holidays') ? 'active' : '' }}">
+                        <!-- <li class="{{ Request::is('master-holidays') ? 'active' : '' }}">
                             <a href="{{ url('/master-holidays') }}">
                             <i class="las la-calendar"></i> <span>Holidays Master</span>
                             </a>
@@ -171,9 +171,36 @@
                             <a href="{{ url('/company-holidays') }}">
                             <i class="las la-calendar"></i> <span>Company Holidays</span>
                             </a>
+                        </li> -->
+                    </ul>
+                </li>
+                <li class="active">
+                    <a href="#holiday-menu" class="collapsed" data-toggle="collapse"
+                    aria-expanded="{{ Request::is('master_holidays', 'company_holidays_list', 'add_company_holidays') ? 'true' : 'false' }}">
+                        <!-- Updated icon -->
+                        <i class="las la-umbrella-beach"></i><span>Holiday Master</span>
+                        <i class="las la-angle-right iq-arrow-right arrow-active"></i>
+                        <i class="las la-angle-down iq-arrow-right arrow-hover"></i>
+                    </a>
+                    <ul id="holiday-menu" class="iq-submenu collapse {{ Request::is('master-holidays*', 'company-holidays*') ? 'show' : '' }}">
+                        <!-- Submenu: Master Holidays -->
+                        <li class="{{ Request::is('master-holidays') ? 'active' : '' }}">
+                            <a href="{{ url('/master-holidays') }}">
+                                <!-- Updated icon -->
+                                <i class="las la-sun"></i> <span> Master Holidays</span>
+                            </a>
+                        </li>
+                        <!-- Submenu: Company Holidays -->
+                        <li class="{{ Request::is('company-holidays') ? 'active' : '' }}">
+                            <a href="{{ url('/company-holidays') }}">
+                                <!-- Updated icon -->
+                                <i class="las la-tree"></i> <span>Company Holidays</span>
+                            </a>
                         </li>
                     </ul>
                 </li>
+
+
 
 
                 </ul>

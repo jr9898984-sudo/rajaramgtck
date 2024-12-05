@@ -77,48 +77,7 @@
                                            
 
                                         </form>
-
-
-                                        <div class="table-responsive" id="holiday-table"
-                                            style="{{ isset($edit) ? '' : 'display: none;' }}">
-                                            <div class="col-md-12 text-right">
-                                                <button type="submit"
-                                                    class="btn btn-primary">{{ isset($edit) ? 'Update' : 'Save' }}</button>
-                                            </div>
-                                            <table id="user-list-table" class="table table-striped table-bordered mt-4"
-                                                role="grid">
-                                                <thead>
-                                                    <tr>
-                                                        <th scope="col">S.No</th>
-                                                        <th scope="col" class="text-center">Holiday</th>
-                                                        <th scope="col" class="text-center">Holiday Date</th>
-                                                        <th scope="col" class="text-center">CheckBox</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    <?php $i = 1; ?>
-                                                    @foreach ($companyholiday as $holiday)
-                                                        <tr>
-                                                            <td>{{ $i++ }}</td>
-                                                            <td>{{ $holiday->holiday_name }}</td>
-
-                                                            <td>{{ \Carbon\Carbon::parse($holiday->date)->format('d M, Y') }}
-                                                            </td>
-                                                            <td>
-                                                                <input type="checkbox" name="select_row[]"
-                                                                    value="{{ $holiday->holiday_id }}" checked>
-                                                            </td>
-                                                        </tr>
-                                                    @endforeach
-                                                </tbody>
-
-                                            </table>
-                                        </div>
-
-
-
-
-                                        @if (!isset($edit) || !$edit)
+                         
                                             <div class="table-responsive" id="other-table">
                                                 <table id="user-list-table"
                                                     class="table table-striped table-bordered mt-4" role="grid">
@@ -164,7 +123,7 @@
                                                     </tbody>
                                                 </table>
                                             </div>
-                                        @endif
+                                       
                                     </div>
                                 </div>
 
@@ -204,22 +163,6 @@
 
 
     }
-
-    document.getElementById('company_branch_id').addEventListener('change', function() {
-        const holidayTable = document.getElementById('holiday-table');
-        const otherTable = document.getElementById('other-table');
-
-        if (this.value) {
-            // Show holiday table and hide other table
-            holidayTable.style.display = 'block';
-            otherTable.style.display = 'none';
-        } else {
-            // Hide holiday table and show other table if no branch is selected
-            holidayTable.style.display = 'none';
-            otherTable.style.display = 'block';
-        }
-    });
-
 
     function deleteHoliday(company_holidays_id, branch_name) {
         Swal.fire({

@@ -2,11 +2,12 @@
 
 <div class="form-group col-md-{{ $colSize }}">
     <label for="{{ $name }}">{{ $label }}:</label>
-    <select 
-        class="form-control @error($name) is-invalid @enderror" 
-        id="{{ $name }}" 
-        name="{{ $name }}" 
-        required 
+    <select
+        class="form-control @error($name) is-invalid @enderror"
+        id="{{ $name }}"
+        name="{{ $name }}"
+        required
+        onchange="showEntity({{ json_encode($options) }})"
         @if ($disabled) disabled @endif
     >
         <option value="">{{ $defaultOption }}</option>

@@ -44,12 +44,20 @@ use Illuminate\Database\QueryException;
 class EmployeeController extends Controller
 
 {
+    protected $CompanyHierarchyController;
+
+    public function __construct(CompanyHierarchyController $CompanyHierarchyController)
+    {
+        $this->CompanyHierarchyController = $CompanyHierarchyController;
+    }
+    
 
     public function index()
     {
         $data['userDetails'] = session('user_details');
         $data['page'] = "employees.employee_list";
         $data['employee'] = Employee::all()->where('status', 1)->where('is_active', 1);
+        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
 
 
         return view('admin-main-view')->with($data);
@@ -66,7 +74,8 @@ class EmployeeController extends Controller
         $data['states'] = State::orderBy('state_name', 'asc')->get();
         $data['cities'] = City::orderBy('city_name', 'asc')->get();
         $data['zones'] = Zone::orderBy('zone_name', 'asc')->get();
-        $data['companies'] = CompanyModel::where('is_active', 1)->orderBy('company_name', 'asc')->get();
+        // $data['companies'] = CompanyModel::where('is_active', 1)->orderBy('company_name', 'asc')->get();
+        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
 
 
         $data['designations'] = Designation::where('is_active', 1)->orderBy('designation_name', 'asc')->get();
@@ -230,8 +239,9 @@ class EmployeeController extends Controller
     // Create Employee View
     public function create()
     {
+
         $data['page'] = "employees.add_employee";
-        $data['companies'] = CompanyModel::where('status', 1)->get();
+        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
         return view('admin-main-view')->with($data);
     }
 

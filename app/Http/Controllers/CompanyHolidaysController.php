@@ -112,11 +112,11 @@ class CompanyHolidaysController extends Controller
 
     public function create()
     {
+        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+
         $data['userDetails'] = session('user_details');
         $data['page'] = "holidays.add_company_holidays";
-        $data['companies'] = CompanyModel::where('is_active', 1)->orderBy('company_name', 'asc')->get();
-        $entities = CompanyEntity::all();
-
+        
         return view('admin-main-view')->with($data);
     }
 
@@ -128,9 +128,9 @@ class CompanyHolidaysController extends Controller
     try {
         // Validate request
         $request->validate([
-            'company_id' => 'required|exists:company,company_id',
-            'company_entity_id' => 'required|exists:company_entity,company_entity_id',
-            'company_branch_id' => 'required|exists:company_branch,branch_entity_id',
+            'companySelect' => 'required|exists:company,company_id',
+            'entitySelect' => 'required|exists:company_entity,company_entity_id',
+            'branchSelect' => 'required|exists:company_branch,branch_entity_id',
             'select_row' => 'array', // Ensure it's an array of selected holiday IDs
         ]);
 
@@ -141,17 +141,17 @@ class CompanyHolidaysController extends Controller
             \Log::info('Selected Holidays: ', $selectedHolidays);
 
             // Retrieve the request data
-            $companyId = $request->company_id;
-            $entityId = $request->company_entity_id;
-            $branchId = $request->company_branch_id;
-
+            $companyId = $request->companySelect;
+            $entityId = $request->entitySelect;
+            $branchId = $request->branchSelect;
+            
             // Get all holiday IDs related to the current company, entity, and branch
             $existingHolidayIds = CompanyHolidaysModel::where('company_id', $companyId)
                 ->where('entity_id', $entityId)
                 ->where('branch_id', $branchId)
                 ->pluck('holiday_id')
                 ->toArray();
-
+                
             // Identify holidays that are not yet added (i.e., not present in existing holidays)
             $holidaysToAdd = array_diff($selectedHolidays, $existingHolidayIds);
 
