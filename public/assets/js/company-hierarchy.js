@@ -83,10 +83,10 @@
     const preselectedEntityId = urlParams.get('entitySelect');
     const preselectedBranchId = urlParams.get('branchSelect');
 
-    // Preselect values if available (for model data or old inputs)
-    const preselectCompany = preselectedCompanyId || companySelect?.value;
-    const preselectEntity = preselectedEntityId || entitySelect?.value;
-    const preselectBranch = preselectedBranchId || document.getElementById('branchSelect')?.value;
+    // Preselect values if available (from URL params or data-preselect)
+    const preselectCompany = companySelect?.value || preselectedCompanyId || companySelect?.getAttribute('data-preselect');
+    const preselectEntity = entitySelect?.value || preselectedEntityId || entitySelect?.getAttribute('data-preselect');
+    const preselectBranch = document.getElementById('branchSelect')?.value || preselectedBranchId || document.getElementById('branchSelect')?.getAttribute('data-preselect');
 
     // Trigger change events to populate cascading dropdowns
     if (preselectCompany) {
