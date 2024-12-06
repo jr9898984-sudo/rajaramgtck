@@ -75,6 +75,7 @@
                                             </div>
                                             <div class="form-group mb-0">
                                             <button class="btn btn-primary" type="submit">Search</button>
+                                            {!! request()->has('branchSelect') ? '<a href="'.route('company-holidays.index').'" class="btn btn-dark ms-2">List All</a>' : '' !!}
                                             </div>
 
                                         </form>
@@ -103,8 +104,7 @@
                                                             @endforeach
                                                         @else
                                                             <tr>
-                                                                <td colspan="6" class="text-center">No Data Available
-                                                                </td>
+                                                                <td colspan="6" class="text-center">No Data Available</td>
                                                             </tr>
                                                         @endif
                                                     </tbody>
