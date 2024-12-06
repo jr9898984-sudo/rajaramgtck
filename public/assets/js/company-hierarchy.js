@@ -1,16 +1,31 @@
 (function () {
-    // Helper function to populate dropdowns
-    function populateSelect(selectId, options, valueKey, displayKey) {
+    // Function to populate a select dropdown
+    function populateSelect(selectId, options, valueKey, displayKey, selectedValue) {
         const select = document.getElementById(selectId);
         if (!select) return; // Safeguard if the select element doesn't exist
 
-        select.innerHTML = `<option value="">Select ${selectId.replace('Select', '')}</option>`; // Set default option
+        // Clear previous options and add the default option
+        select.innerHTML = `<option value="">Select ${selectId.replace('Select', '')}</option>`; 
+
         options.forEach(option => {
             const opt = document.createElement('option');
             opt.value = option[valueKey];
             opt.textContent = option[displayKey];
+
+            // Pre-select if option matches selected value
+            if (option[valueKey] == selectedValue) {
+                opt.selected = true;
+            }
             select.appendChild(opt);
         });
+    }
+
+    // Function to trigger change event
+    function triggerChange(selectId) {
+        const select = document.getElementById(selectId);
+        if (select) {
+            select.dispatchEvent(new Event('change'));
+        }
     }
 
     // Handle company selection
@@ -21,20 +36,20 @@
             const entitySelect = document.getElementById('entitySelect');
             const branchSelect = document.getElementById('branchSelect');
 
+            // Enable/Disable entity select based on company selection
             if (entitySelect) entitySelect.disabled = !companyId;
 
-            // If company is selected, populate entity dropdown
             if (companyId) {
                 const selectedCompany = companyData.find(company => company.company_id == companyId);
                 if (selectedCompany && entitySelect) {
-                    populateSelect('entitySelect', selectedCompany.entities, 'company_entity_id', 'entity_name');
+                    populateSelect('entitySelect', selectedCompany.entities, 'company_entity_id', 'entity_name', selectedCompany.selected_entity_id);
                 }
             }
 
-            // Reset branchSelect
+            // Reset and disable branch select
             if (branchSelect) {
                 branchSelect.innerHTML = '<option value="">Select Branch</option>';
-                branchSelect.disabled = true; // Disable branch dropdown if no entity is selected
+                branchSelect.disabled = true;
             }
         });
     }
@@ -45,20 +60,48 @@
         entitySelect.addEventListener('change', function () {
             const entityId = this.value;
             const branchSelect = document.getElementById('branchSelect');
-            const companyId = document.getElementById('companySelect')?.value;
+            const companyId = document.getElementById('companySelect').value;
 
+            // Enable/Disable branch select based on entity selection
             if (branchSelect) branchSelect.disabled = !entityId;
 
-            // If entity is selected, populate branch dropdown
             if (entityId && companyId) {
                 const selectedCompany = companyData.find(company => company.company_id == companyId);
                 if (selectedCompany) {
                     const selectedEntity = selectedCompany.entities.find(entity => entity.company_entity_id == entityId);
                     if (selectedEntity && branchSelect) {
-                        populateSelect('branchSelect', selectedEntity.branches, 'company_branch_id', 'branch_name');
+                        populateSelect('branchSelect', selectedEntity.branches, 'company_branch_id', 'branch_name', selectedEntity.selected_branch_id);
                     }
                 }
             }
         });
     }
+
+    // Extract GET parameters from the URL (if they exist)
+    const urlParams = new URLSearchParams(window.location.search);
+    const preselectedCompanyId = urlParams.get('companySelect');
+    const preselectedEntityId = urlParams.get('entitySelect');
+    const preselectedBranchId = urlParams.get('branchSelect');
+
+    // Preselect values if available (from URL params or data-preselect)
+    const preselectCompany = companySelect?.value || preselectedCompanyId || companySelect?.getAttribute('data-preselect');
+    const preselectEntity = entitySelect?.value || preselectedEntityId || entitySelect?.getAttribute('data-preselect');
+    const preselectBranch = document.getElementById('branchSelect')?.value || preselectedBranchId || document.getElementById('branchSelect')?.getAttribute('data-preselect');
+
+    // Trigger change events to populate cascading dropdowns
+    if (preselectCompany) {
+        companySelect.value = preselectCompany;
+        triggerChange('companySelect');
+    }
+
+    if (preselectEntity) {
+        entitySelect.value = preselectEntity;
+        triggerChange('entitySelect');
+    }
+
+    if (preselectBranch) {
+        const branchSelect = document.getElementById('branchSelect');
+        branchSelect.value = preselectBranch;
+    }
+
 })();
