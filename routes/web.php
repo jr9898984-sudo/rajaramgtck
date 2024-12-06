@@ -33,10 +33,13 @@ use App\Http\Controllers\EntityDocController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\DirectorController;
 use App\Http\Controllers\HolidaysController;
+use App\Http\Controllers\LeaveTypesController;
 use App\Http\Middleware\LoginAuth;
 use App\Models\BranchEntity;
 use App\Models\BussinessCategory;
 use App\Models\CompanyType;
+use App\Models\LeaveType;
+use App\Models\LeaveTypes;
 use App\Models\ServiceType;
 use Illuminate\Support\Facades\Route;
 
@@ -186,7 +189,13 @@ Route::get('/delete-master-holiday/{holiday_id}', [MasterHolidaysController::cla
     Route::post('/leave-policies/store-or-update/{policy_id?}', [LeavePolicyController::class, 'storeOrUpdate'])->name('leave-policies.storeOrUpdate');
     Route::get('/leave-policies', [LeavePolicyController::class, 'index'])->name('leave-policies.index');
     Route::get('/delete-leave-policies/{leavePolicy}', [LeavePolicyController::class, 'destroy'])->name('leave-policies.destroy');
- 
+    
+    
+    Route::get('/leavetypes/create', [LeaveTypesController::class, 'create'])->name('leavetypes.create');
+    Route::post('/leavetypes/store-or-update/{leavetype_id?}', [LeaveTypesController::class, 'storeOrUpdate'])->name('leavetypes.storeOrUpdate');
+    Route::get('/leavetypes', [LeaveTypesController::class, 'index'])->name('leavetypes.index');
+    Route::get('/delete-leavetypes/{leavetypes}', [LeaveTypesController::class, 'destroy'])->name('leavetypes.destroy');
+    // Route::resource('leavetypes', LeaveTypesController::class);
 
     Route::resources([
         'branch-entity' => BranchController::class,
