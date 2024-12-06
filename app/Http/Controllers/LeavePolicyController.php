@@ -33,7 +33,7 @@ class LeavePolicyController extends Controller
 
         $policy_id = $request->query('policy_id');
         if ($policy_id) {
-            $data['leavePolicy'] = LeavePolicy::with('company')->find($policy_id);
+            $data['leavePolicy'] = LeavePolicy::with(['company', 'companyEntity', 'branchEntity'])->find($policy_id);
             $data['edit'] = true; 
         } else {
 
@@ -48,10 +48,15 @@ class LeavePolicyController extends Controller
 
     public function storeOrUpdate(Request $request, $policy_id = null)
     {
-        dd($request);
-
-        $validated = $request->validate([
+        
+        $validated = $request->merge([
+            'company_id' => $request->input('companySelect'),
+            'company_entity_id' => $request->input('entitySelect'),
+            'branch_entity_id' => $request->input('branchSelect'),
+        ])->validate([
             'company_id' => 'required',
+            'company_entity_id' => 'required',
+            'branch_entity_id' => 'required',
             'leave_type' => 'required|string|max:50',
             'allowed_days_per_year' => 'required|integer|min:0',
             'carry_over_days' => 'nullable|integer|min:0',
@@ -73,36 +78,35 @@ class LeavePolicyController extends Controller
     /**
      * Delete a leave policy.
      */
-
-     public function destroy($policy_id)
-{
-    try {
-        // Find the leave policy by ID
-        $leavePolicy = LeavePolicy::findOrFail($policy_id);
-
-        // Check if the policy is already inactive
-        if ($leavePolicy->is_active == 0) {
-            // If the policy is already inactive, redirect with a success message
-            return redirect()->route('leave-policies.index')->with('success', 'The leave policy is already inactive.');
+    public function destroy($leavePolicy)
+    {
+        try {
+            // Find the leave policy by ID
+            $leavePolicy = LeavePolicy::findOrFail($leavePolicy);
+    
+            // Check if the policy is already inactive
+            if ($leavePolicy->is_active == 0) {
+                // If the policy is already inactive, redirect with a success message
+                return redirect()->route('leave-policies.index')->with('success', 'The leave policy is already inactive.');
+            }
+    
+            // Mark the leave policy as inactive
+            $leavePolicy->is_active = 0;
+            $leavePolicy->save();
+    
+            // Redirect to the leave policies index with a success message
+            return redirect()->route('leave-policies.index')->with('success', 'The leave policy has been deactivated successfully.');
+    
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            // If the policy is not found, redirect with an error message
+            return redirect()->route('leave-policies.index')->with('error', 'Leave policy not found.');
+        } catch (\Illuminate\Database\QueryException $e) {
+            // If there is a database error, redirect with an error message
+            return redirect()->route('leave-policies.index')->with('error', 'Database error: ' . $e->getMessage());
+        } catch (\Exception $e) {
+            // Catch any other exceptions
+            return redirect()->route('leave-policies.index')->with('error', 'An unexpected error occurred: ' . $e->getMessage());
         }
-
-        // Mark the leave policy as inactive
-        $leavePolicy->is_active = 0;
-        $leavePolicy->save();
-
-        // Redirect to the leave policies index with a success message
-        return redirect()->route('leave-policies.index')->with('success', 'The leave policy has been deactivated successfully.');
-
-    } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
-        // If the policy is not found, redirect with an error message
-        return redirect()->route('leave-policies.index')->with('error', 'Leave policy not found.');
-    } catch (\Illuminate\Database\QueryException $e) {
-        // If there is a database error, redirect with an error message
-        return redirect()->route('leave-policies.index')->with('error', 'Database error: ' . $e->getMessage());
-    } catch (\Exception $e) {
-        // Catch any other exceptions
-        return redirect()->route('leave-policies.index')->with('error', 'An unexpected error occurred: ' . $e->getMessage());
     }
-}
-
+    
 }

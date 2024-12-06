@@ -29,141 +29,52 @@
 
                                 <div class="row">
                                     <!-- Group Names Dropdown -->
-                                                <x-company_hierarchy_dropdown
-                                                        label="Group Names"
-                                                        name="(function () {
-    // Helper function to populate dropdowns
-    function populateSelect(selectId, options, valueKey, displayKey) {
-        const select = document.getElementById(selectId);
-        if (!select) return; // Safeguard if the select element doesn't exist
+                                    <x-company_hierarchy_dropdown label="Group Names" name="companySelect" :options="$companies" valueKey="company_id" displayKey="company_name" defaultOption="Select Group Name" colSize="4" :oldName="old('company_id', $leavePolicy->company_id ?? '')" :preselect="old('company_id', $leavePolicy->company_id ?? '')" />
 
-        select.innerHTML = `<option value="">Select ${selectId.replace('Select', '')}</option>`; // Set default option
-        options.forEach(option => {
-            const opt = document.createElement('option');
-            opt.value = option[valueKey];
-            opt.textContent = option[displayKey];
-            select.appendChild(opt);
-        });
-    }
+                                    <x-company_hierarchy_dropdown label="Entity Names" name="entitySelect" :options="[]" valueKey="company_entity_id" displayKey="entity_name" defaultOption="Select Entity Name" :disabled="true" :oldName="old('company_entity_id', $leavePolicy->company_entity_id ?? '')" :preselect="old('company_entity_id', $leavePolicy->company_entity_id ?? '')" />
 
-    // Handle company selection
-    const companySelect = document.getElementById('companySelect');
-    if (companySelect) {
-        companySelect.addEventListener('change', function () {
-            const companyId = this.value;
-            const entitySelect = document.getElementById('entitySelect');
-            const branchSelect = document.getElementById('branchSelect');
+                                    <x-company_hierarchy_dropdown label="Branch Names" name="branchSelect" :options="[]" valueKey="company_branch_id" displayKey="branch_name" defaultOption="Select Branch Name" :disabled="true" :oldName="old('company_branch_id', $leavePolicy->branch_entity_id ?? '')" :preselect="old('company_branch_id', $leavePolicy->branch_entity_id ?? '')" />
 
-            if (entitySelect) entitySelect.disabled = !companyId;
-
-            // If company is selected, populate entity dropdown
-            if (companyId) {
-                const selectedCompany = companyData.find(company => company.company_id == companyId);
-                if (selectedCompany && entitySelect) {
-                    populateSelect('entitySelect', selectedCompany.entities, 'company_entity_id', 'entity_name');
-                }
-            }
-
-            // Reset branchSelect
-            if (branchSelect) {
-                branchSelect.innerHTML = '<option value="">Select Branch</option>';
-                branchSelect.disabled = true; // Disable branch dropdown if no entity is selected
-            }
-        });
-    }
-
-    // Handle entity selection
-    const entitySelect = document.getElementById('entitySelect');
-    if (entitySelect) {
-        entitySelect.addEventListener('change', function () {
-            const entityId = this.value;
-            const branchSelect = document.getElementById('branchSelect');
-            const companyId = document.getElementById('companySelect')?.value;
-
-            if (branchSelect) branchSelect.disabled = !entityId;
-
-            // If entity is selected, populate branch dropdown
-            if (entityId && companyId) {
-                const selectedCompany = companyData.find(company => company.company_id == companyId);
-                if (selectedCompany) {
-                    const selectedEntity = selectedCompany.entities.find(entity => entity.company_entity_id == entityId);
-                    if (selectedEntity && branchSelect) {
-                        populateSelect('branchSelect', selectedEntity.branches, 'company_branch_id', 'branch_name');
-                    }
-                }
-            }
-        });
-    }
-})();
-"
-                                                        :options="$companies"
-                                                        valueKey="company_id"
-                                                        displayKey="company_name"
-                                                        defaultOption="Select Group Name"
-                                                        colSize="4"
-                                                        :oldName="old('company_id', isset($companyData) ? $companyData->company_id : '')"  
-                                                    />
-
-                                                    <x-company_hierarchy_dropdown
-                                                        label="Entity Names"
-                                                        name="entitySelect"
-                                                        :options="[]" 
-                                                        valueKey="company_entity_id"
-                                                        displayKey="entity_name"
-                                                        defaultOption="Select Entity Name"
-                                                        :disabled="true"
-                                                        :oldName="old('company_entity_id', isset($companyData) ? $companyData->company_entity_id : '')"  
-                                                    />
-
-                                                    <x-company_hierarchy_dropdown
-                                                        label="Branch Names"
-                                                        name="branchSelect"
-                                                        :options="[]"  
-                                                        valueKey="company_branch_id"
-                                                        displayKey="branch_name"
-                                                        defaultOption="Select Branch Name"
-                                                        :disabled="true"
-                                                        :oldName="old('company_branch_id', isset($companyData) ? $companyData->company_branch_id : '')" 
-                                                    />
 
  
-                                                        <!-- Leave Type -->
-                                                        <div class="form-group col-md-4">
-                                                            <label class="required" for="leave_type">Leave Type<span class="requiredClass">*</span>:</label>
-                                                            <select class="form-control @error('leave_type') is-invalid @enderror" id="leave_type" name="leave_type" aria-required="true" required>
-                                                                <option value="">Select Leave Type</option>
-                                                                @foreach(['Annual', 'Sick', 'Casual', 'Maternity', 'Paternity', 'Bereavement', 'Privilege', 'Marriage', 'Compensatory'] as $type)
-                                                                    <option value="{{ $type }} Leave" {{ old('leave_type', $leavePolicy->leave_type ?? '') == $type ? 'selected' : '' }}>
-                                                                        {{ $type }} Leave
-                                                                    </option>
-                                                                @endforeach
-                                                            </select>
-                                                            @error('leave_type')
-                                                                <div class="invalid-feedback">{{ $message }}</div>
-                                                            @enderror
-                                                        </div>
-                                                        
+                                    <!-- Leave Type -->
+                                    <div class="form-group col-md-4">
+                                        <label class="required" for="leave_type">Leave Type<span class="requiredClass">*</span>:</label>
+                                        <select class="form-control @error('leave_type') is-invalid @enderror" id="leave_type" name="leave_type" aria-required="true" required>
+                                            <option value="">Select Leave Type</option>
+                                            @foreach(['Annual', 'Sick', 'Casual', 'Maternity', 'Paternity', 'Bereavement', 'Privilege', 'Marriage', 'Compensatory'] as $type)
+                                            <option value="{{ $type }} Leave" {{ old('leave_type', $leavePolicy->leave_type ?? '') == "$type Leave" ? 'selected' : '' }}>
+                                                    {{ $type }} Leave
+                                                </option>
+                                                
+                                            @endforeach
+                                        </select>
+                                        @error('leave_type')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                    
 
-                                                        <!-- Days Allowed -->
-                                                        <div class="form-group col-md-4">
-                                                            <label for="allowed_days_per_year">Days Allowed<span class="requiredClass">*</span>:</label>
-                                                            <input type="number" class="form-control @error('allowed_days_per_year') is-invalid @enderror" id="allowed_days_per_year" name="allowed_days_per_year" value="{{ old('allowed_days_per_year', $leavePolicy->allowed_days_per_year ?? '') }}" placeholder="Enter days allowed" min="0" aria-required="true" required>
-                                                            @error('allowed_days_per_year')
-                                                                <div class="invalid-feedback">{{ $message }}</div>
-                                                            @enderror
-                                                        </div>
+                                    <!-- Days Allowed -->
+                                    <div class="form-group col-md-4">
+                                        <label for="allowed_days_per_year">Days Allowed<span class="requiredClass">*</span>:</label>
+                                        <input type="number" class="form-control @error('allowed_days_per_year') is-invalid @enderror" id="allowed_days_per_year" name="allowed_days_per_year" value="{{ old('allowed_days_per_year', $leavePolicy->allowed_days_per_year ?? '') }}" placeholder="Enter days allowed" min="0" aria-required="true" required>
+                                        @error('allowed_days_per_year')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
 
-                                                        <!-- Carry Over Days -->
-                                                        <div class="form-group col-md-4">
-                                                            <label for="carry_over_days">Carry Over Days:</label>
-                                                            <input type="number" class="form-control @error('carry_over_days') is-invalid @enderror" id="carry_over_days" name="carry_over_days" value="{{ old('carry_over_days', $leavePolicy->carry_over_days ?? '') }}" placeholder="Enter carry over days" min="0">
-                                                            @error('carry_over_days')
-                                                                <div class="invalid-feedback">{{ $message }}</div>
-                                                            @enderror
-                                                        </div>
-                                                    </div>
+                                    <!-- Carry Over Days -->
+                                    <div class="form-group col-md-4">
+                                        <label for="carry_over_days">Carry Over Days:</label>
+                                        <input type="number" class="form-control @error('carry_over_days') is-invalid @enderror" id="carry_over_days" name="carry_over_days" value="{{ old('carry_over_days', $leavePolicy->carry_over_days ?? '') }}" placeholder="Enter carry over days" min="0">
+                                        @error('carry_over_days')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
 
-                                                    <br>
+                                <br>
 
                                 <!-- Submit and Cancel buttons -->
                                 <div class="d-flex justify-content-center">
