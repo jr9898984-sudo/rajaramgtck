@@ -125,7 +125,7 @@ public function store(Request $request)
              // Validate the document files, including ESIC validation
 
              $validatedData = $request->validate([
-                'company_id' => 'required',
+                'companySelect' => 'required',
                 'entity_name' => 'required',
                 'entity_reg_office_address' => 'required',
                 'entity_state_id' => 'required|exists:states,id',
@@ -216,7 +216,7 @@ public function store(Request $request)
 
         // Fill the entity fields with the validated request data
 
-        $entity->company_id = $request->company_id;
+        $entity->company_id = $request->companySelect;
         $entity->entity_name = $request->entity_name;
         $entity->entity_reg_office_address = $request->entity_reg_office_address;
         $entity->entity_state_id = $request->entity_state_id;

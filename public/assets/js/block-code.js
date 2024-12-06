@@ -720,6 +720,7 @@ $("#permanent_state").change(function () {
             });
 
 
+           
 
                 
 
