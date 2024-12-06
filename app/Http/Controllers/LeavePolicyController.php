@@ -21,11 +21,22 @@ class LeavePolicyController extends Controller
     public function index()
     {
         $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
-        $data['leavePolicies'] = LeavePolicy::with('company')->where('is_active', 1)->get();
+        
+        // Initialize the query with relations
+        $query = LeavePolicy::with(['company', 'companyEntity', 'branchEntity']);
+        
+        // If branchSelect is provided, filter by branch_entity_id (or your actual column name)
+        if (!empty($_GET['branchSelect'])) {
+            $query->where('branch_entity_id', $_GET['branchSelect']);
+        }
+    
+        // Get the results
+        $data['leavePolicies'] = $query->get();
         $data['page'] = "LeavePolicies.leave_policies_list";
+    
         return view('admin-main-view')->with($data);
     }
-
+    
  
     public function create(Request $request)
     {

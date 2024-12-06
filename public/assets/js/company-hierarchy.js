@@ -4,7 +4,8 @@
         const select = document.getElementById(selectId);
         if (!select) return; // Safeguard if the select element doesn't exist
 
-        select.innerHTML = `<option value="">Select ${selectId.replace('Select', '')}</option>`; // Default option
+        // Clear previous options and add the default option
+        select.innerHTML = `<option value="">Select ${selectId.replace('Select', '')}</option>`; 
 
         options.forEach(option => {
             const opt = document.createElement('option');
@@ -17,6 +18,14 @@
             }
             select.appendChild(opt);
         });
+    }
+
+    // Function to trigger change event
+    function triggerChange(selectId) {
+        const select = document.getElementById(selectId);
+        if (select) {
+            select.dispatchEvent(new Event('change'));
+        }
     }
 
     // Handle company selection
@@ -68,24 +77,31 @@
         });
     }
 
-    // Preselect values if available
-    const preselectedCompanyId = companySelect?.value || (companySelect && companySelect.getAttribute('data-preselect'));
-    const preselectedEntityId = entitySelect?.value || (entitySelect && entitySelect.getAttribute('data-preselect'));
-    const preselectedBranchId = document.getElementById('branchSelect')?.value || (document.getElementById('branchSelect') && document.getElementById('branchSelect').getAttribute('data-preselect'));
+    // Extract GET parameters from the URL (if they exist)
+    const urlParams = new URLSearchParams(window.location.search);
+    const preselectedCompanyId = urlParams.get('companySelect');
+    const preselectedEntityId = urlParams.get('entitySelect');
+    const preselectedBranchId = urlParams.get('branchSelect');
 
-    // Trigger change event to populate cascading dropdowns
-    if (preselectedCompanyId) {
-        companySelect.value = preselectedCompanyId;
-        companySelect.dispatchEvent(new Event('change'));
+    // Preselect values if available (for model data or old inputs)
+    const preselectCompany = preselectedCompanyId || companySelect?.value;
+    const preselectEntity = preselectedEntityId || entitySelect?.value;
+    const preselectBranch = preselectedBranchId || document.getElementById('branchSelect')?.value;
+
+    // Trigger change events to populate cascading dropdowns
+    if (preselectCompany) {
+        companySelect.value = preselectCompany;
+        triggerChange('companySelect');
     }
 
-    if (preselectedEntityId) {
-        entitySelect.value = preselectedEntityId;
-        entitySelect.dispatchEvent(new Event('change'));
+    if (preselectEntity) {
+        entitySelect.value = preselectEntity;
+        triggerChange('entitySelect');
     }
 
-    if (preselectedBranchId) {
+    if (preselectBranch) {
         const branchSelect = document.getElementById('branchSelect');
-        branchSelect.value = preselectedBranchId;
+        branchSelect.value = preselectBranch;
     }
+
 })();
