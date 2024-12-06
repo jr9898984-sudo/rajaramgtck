@@ -36,47 +36,54 @@
 
                                     <form action="{{ '/leave-policies' }}" method="GET">
                                         <div class="form-row">
-                                        <x-company_hierarchy_dropdown 
-    label="Group Names" 
-    name="companySelect" 
-    :options="$companies" 
-    valueKey="company_id" 
-    displayKey="company_name" 
-    defaultOption="Select Group Name" 
-    colSize="4" 
-    :oldName="old('company_id', $leavePolicy->company_id ?? '')" 
-    :preselect="old('company_id', $_GET['companySelect'] ?? $leavePolicy->company_id ?? '')" 
-/>
+                                            <x-company_hierarchy_dropdown 
+                                                    label="Group Names" 
+                                                    name="companySelect" 
+                                                    :options="$companies" 
+                                                    valueKey="company_id" 
+                                                    displayKey="company_name" 
+                                                    defaultOption="Select Group Name" 
+                                                    colSize="4" 
+                                                    :oldName="old('company_id', $leavePolicy->company_id ?? '')" 
+                                                    :preselect="old('company_id', $_GET['companySelect'] ?? $leavePolicy->company_id ?? '')" 
+                                                />
 
-<x-company_hierarchy_dropdown 
-    label="Entity Names" 
-    name="entitySelect" 
-    :options="[]" 
-    valueKey="company_entity_id" 
-    displayKey="entity_name" 
-    defaultOption="Select Entity Name" 
-    :disabled="true" 
-    :oldName="old('company_entity_id', $leavePolicy->company_entity_id ?? '')" 
-    :preselect="old('company_entity_id', $_GET['entitySelect'] ?? $leavePolicy->company_entity_id ?? '')" 
-/>
+                                                <x-company_hierarchy_dropdown 
+                                                    label="Entity Names" 
+                                                    name="entitySelect" 
+                                                    :options="[]" 
+                                                    valueKey="company_entity_id" 
+                                                    displayKey="entity_name" 
+                                                    defaultOption="Select Entity Name" 
+                                                    :disabled="true" 
+                                                    :oldName="old('company_entity_id', $leavePolicy->company_entity_id ?? '')" 
+                                                    :preselect="old('company_entity_id', $_GET['entitySelect'] ?? $leavePolicy->company_entity_id ?? '')" 
+                                                />
 
-<x-company_hierarchy_dropdown 
-    label="Branch Names" 
-    name="branchSelect" 
-    :options="[]" 
-    valueKey="company_branch_id" 
-    displayKey="branch_name" 
-    defaultOption="Select Branch Name" 
-    :disabled="true" 
-    :oldName="old('company_branch_id', $leavePolicy->branch_entity_id ?? '')" 
-    :preselect="old('company_branch_id', $_GET['branchSelect'] ?? $leavePolicy->branch_entity_id ?? '')" 
-/>
+                                                <x-company_hierarchy_dropdown 
+                                                    label="Branch Names" 
+                                                    name="branchSelect" 
+                                                    :options="[]" 
+                                                    valueKey="company_branch_id" 
+                                                    displayKey="branch_name" 
+                                                    defaultOption="Select Branch Name" 
+                                                    :disabled="true" 
+                                                    :oldName="old('company_branch_id', $leavePolicy->branch_entity_id ?? '')" 
+                                                    :preselect="old('company_branch_id', $_GET['branchSelect'] ?? $leavePolicy->branch_entity_id ?? '')" 
+                                                />
 
                                             <!-- Button container with flexbox to align buttons side by side -->
                                             <div class="d-flex justify-content-between w-100">
-                                                <button class="btn btn-primary" type="submit">Search</button>
-                                                <a href="{{ route('leave-policies.create') }}" class="btn btn-primary ml-2">Add New Policy</a>
+                                                <!-- Left-aligned buttons -->
+                                                <div>
+                                                    <button class="btn btn-primary" type="submit">Search</button>
+                                                    {!! request()->has('branchSelect') ? '<a href="'.route('leave-policies.index').'" class="btn btn-dark ms-2">List All</a>' : '' !!}
+                                                    </div>
+
+                                                <!-- Right-aligned button -->
+                                                <a href="{{ route('leave-policies.create') }}" class="btn btn-primary ms-auto">Add New Policy</a>
                                             </div>
+
                                         </div>
                                     </form>
                                     </div>
