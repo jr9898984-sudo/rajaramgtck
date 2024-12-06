@@ -109,7 +109,7 @@
                                             @foreach($leavePolicies as $policy)
                                                 <tr>
                                                     <td>
-                                                        {{ $policy->company ? $policy->branchEntity->branch_name : 'No Branch' }}
+                                                    {{ optional($policy->branchEntity)->branch_name ?? 'No Branch' }}
                                                     </td>
                                                     <td>{{ $policy->leave_type ?? 'N/A' }}</td>
                                                     <td>{{ $policy->allowed_days_per_year ?? 'N/A' }}</td>
