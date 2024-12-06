@@ -48,6 +48,8 @@ class LeavePolicyController extends Controller
 
     public function storeOrUpdate(Request $request, $policy_id = null)
     {
+        dd($request);
+
         $validated = $request->validate([
             'company_id' => 'required',
             'leave_type' => 'required|string|max:50',
