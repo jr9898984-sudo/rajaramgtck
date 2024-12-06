@@ -2,7 +2,7 @@
 <div class="wrapper">
     <div class="content-page">
         <div class="container-fluid">
-
+            
             <!-- Success and Error Messages -->
             @if (session('success'))
                 <div class="alert alert-success">
@@ -27,16 +27,38 @@
                             <div class="header-title">
                                 <h4 class="card-title">Leave Policy List</h4>
                             </div>
-                            <!-- Action Button -->
-                            <a href="{{ route('leave-policies.create') }}" class="btn btn-primary">Add New Policy</a>
                         </div>
+                        <div class="card-body">
+                            <div class="row justify-content-between">
+                                <div class="col-sm-8 col-md-12">
+                                    <div id="user_list_datatable_info" class="dataTables_filter">
+                                        
+
+                                    <form action="{{ '/leave-policies' }}" method="GET">
+                                        <div class="form-row">
+                                            <x-company_hierarchy_dropdown label="Group Names" name="companySelect" :options="$companies" valueKey="company_id" displayKey="company_name" defaultOption="Select Group Name" colSize="4" :oldName="old('company_id', $leavePolicy->company_id ?? '')" :preselect="old('company_id', $leavePolicy->company_id ?? '')" />
+                                            <x-company_hierarchy_dropdown label="Entity Names" name="entitySelect" :options="[]" valueKey="company_entity_id" displayKey="entity_name" defaultOption="Select Entity Name" :disabled="true" :oldName="old('company_entity_id', $leavePolicy->company_entity_id ?? '')" :preselect="old('company_entity_id', $leavePolicy->company_entity_id ?? '')" />
+                                            <x-company_hierarchy_dropdown label="Branch Names" name="branchSelect" :options="[]" valueKey="company_branch_id" displayKey="branch_name" defaultOption="Select Branch Name" :disabled="true" :oldName="old('company_branch_id', $leavePolicy->branch_entity_id ?? '')" :preselect="old('company_branch_id', $leavePolicy->branch_entity_id ?? '')" />
+                                            
+                                            <!-- Button container with flexbox to align buttons side by side -->
+                                            <div class="d-flex justify-content-between w-100">
+                                                <button class="btn btn-primary" type="submit">Search</button>
+                                                <a href="{{ route('leave-policies.create') }}" class="btn btn-primary ml-2">Add New Policy</a>
+                                            </div>
+                                        </div>
+                                    </form>
+                                    </div>
+                                </div>
+                            </div><br>
+                       
+
                         <div class="card-body">
                             <!-- DataTable -->
                             <div class="table-responsive">
                                 <table id="user-list-table" class="table table-striped table-bordered mt-4">
                                     <thead>
                                         <tr>
-                                            <th>Group Name</th>
+                                            <th>Branch Name</th>
                                             <th>Leave Type</th>
                                             <th>Days Allowed</th>
                                             <th>Carry Over Days</th>
@@ -48,7 +70,7 @@
                                             @foreach($leavePolicies as $policy)
                                                 <tr>
                                                     <td>
-                                                        {{ $policy->company ? $policy->company->company_name : 'No Company' }}
+                                                        {{ $policy->company ? $policy->branchEntity->branch_name : 'No Branch' }}
                                                     </td>
                                                     <td>{{ $policy->leave_type ?? 'N/A' }}</td>
                                                     <td>{{ $policy->allowed_days_per_year ?? 'N/A' }}</td>
@@ -96,4 +118,5 @@ $(document).ready(function() {
             "pageLength": 10,
         });
     });
+    var deletePolicyUrl = "{{ url('/delete-leave-policies') }}";
    </script>
