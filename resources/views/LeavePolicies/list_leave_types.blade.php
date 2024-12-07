@@ -30,12 +30,14 @@
                                 </div>
                                 <div class="col-sm-6 col-md-6">
                                     <div class="user-list-files d-flex">
+
                                         <a class="bg-primary" href="{{ route('leavetypes.create') }}">
                                             Add Leave Type
                                         </a>
                                     </div>
                                 </div>
                             </div>
+                            <br>
                             <div class="table-responsive">
                                 <table id="user-list-table" class="table table-striped table-bordered mt-4"
                                     role="grid" aria-describedby="user-list-page-info">

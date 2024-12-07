@@ -156,6 +156,11 @@
                             <i class="las la-sitemap"></i> <span>Department</span>
                             </a>
                         </li>
+                        <li class="{{ Request::is('leavetypes') ? 'active' : '' }}">
+                            <a href="{{ url('/leavetypes') }}">
+                            <i class="las la-sitemap"></i> <span>Leave type</span>
+                            </a>
+                        </li>
                         <!-- <li class="{{ Request::is('master-holidays') ? 'active' : '' }}">
                             <a href="{{ url('/master-holidays') }}">
                             <i class="las la-calendar"></i> <span>Holidays Master</span>
