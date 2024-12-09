@@ -33,6 +33,8 @@ use App\Http\Controllers\EntityDocController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\DirectorController;
 use App\Http\Controllers\HolidaysController;
+use App\Http\Controllers\PayrollController;
+use App\Http\Controllers\SalaryComponentController;
 use App\Http\Middleware\LoginAuth;
 use App\Models\BranchEntity;
 use App\Models\BussinessCategory;
@@ -187,6 +189,14 @@ Route::get('/delete-master-holiday/{holiday_id}', [MasterHolidaysController::cla
     Route::get('/leave-policies', [LeavePolicyController::class, 'index'])->name('leave-policies.index');
     Route::get('/delete-leave-policies/{leavePolicy}', [LeavePolicyController::class, 'destroy'])->name('leave-policies.destroy');
  
+    Route::get('/payroll', [PayrollController::class, 'index'])->name('payroll.index');
+    Route::get('/payroll/create', [PayrollController::class, 'create'])->name('payroll.create');
+    Route::post('/payroll/store-or-update/{payroll_id?}', [PayrollController::class, 'storeOrUpdate'])->name('payroll.storeOrUpdate');
+
+    Route::get('/salary-componenets', [SalaryComponentController::class, 'index'])->name('salary-componenets.index');
+    Route::get('/salary-componenets/create', [SalaryComponentController::class, 'create'])->name('salary-componenets.create');
+    Route::post('/salary-componenets/store-or-update/{payroll_id?}', [SalaryComponentController::class, 'storeOrUpdate'])->name('salary-componenets.storeOrUpdate');
+
 
     Route::resources([
         'branch-entity' => BranchController::class,
