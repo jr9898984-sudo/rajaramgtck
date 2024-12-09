@@ -170,6 +170,35 @@
                     </ul>
                 </li>
                 <li class="active">
+                        <!-- Attendance and Payroll Menu -->
+                        <a href="#attendance-payroll-menu" 
+                        class="collapsed" 
+                        data-toggle="collapse" 
+                        aria-expanded="{{ Request::is('attendance-record') ? 'true' : 'false' }}">
+                            <i class="las la-calendar"></i>
+                            <span>Attendance & Payroll</span>
+                            <i class="las la-angle-right iq-arrow-right arrow-active"></i>
+                            <i class="las la-angle-down iq-arrow-right arrow-hover"></i>
+                        </a>
+
+                        <!-- Submenu -->
+                        <ul id="attendance-payroll-menu" 
+                            class="iq-submenu collapse {{ Request::is('attendance-record') ? 'show' : '' }}">
+                            
+                            <!-- Attendance Record Navigation -->
+                            <li class="{{ Request::is('attendance-record') ? 'active' : '' }}">
+                                <a href="{{ url('/attendance-record') }}">
+                                    <i class="las la-map"></i>
+                                    <span>Attendance Record</span>
+                                </a>
+                            </li>
+
+                        </ul>
+                    </li>
+
+
+
+                <li class="active">
                     <a href="#holiday-menu" class="collapsed" data-toggle="collapse"
                     aria-expanded="{{ Request::is('master_holidays', 'company_holidays_list', 'add_company_holidays') ? 'true' : 'false' }}">
                         <!-- Updated icon -->
