@@ -746,10 +746,16 @@ public function storeIdentityInfo(Request $request, $idef_id = null)
 }
 
 public function storeJobInfo(Request $request, $emp_company_job_id = null)
-{
+{   
+    
     // Start by validating the request data
     try {
-        $validated = $request->validate([
+        $validated = $request->merge([
+            'company_id' => $request->input('companySelect'),
+            'company_entity_id' => $request->input('entitySelect'),
+            'company_branch_id' => $request->input('branchSelect'),
+           
+        ])->validate([
             // Employee Personal Details
             'employee_personal_id' => 'required|integer',
             'employee_id' => [

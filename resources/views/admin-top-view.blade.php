@@ -158,9 +158,10 @@
                         </li>
                         <li class="{{ Request::is('leavetypes') ? 'active' : '' }}">
                             <a href="{{ url('/leavetypes') }}">
-                            <i class="las la-sitemap"></i> <span>Leave type</span>
+                            <i class="las la-calendar"></i> <span>Leave type</span>
                             </a>
                         </li>
+
                         <!-- <li class="{{ Request::is('master-holidays') ? 'active' : '' }}">
                             <a href="{{ url('/master-holidays') }}">
                             <i class="las la-calendar"></i> <span>Holidays Master</span>
@@ -195,6 +196,12 @@
                                 <a href="{{ url('/attendance-record') }}">
                                     <i class="las la-map"></i>
                                     <span>Attendance Record</span>
+                                </a>
+                            </li>
+                            <li class="{{ Request::is('leavemanage') ? 'active' : '' }}">
+                                <a href="{{ url('/leavemanage') }}">
+                                <i class="las la-calendar"></i> 
+                                    <span>Leave Management</span>
                                 </a>
                             </li>
 

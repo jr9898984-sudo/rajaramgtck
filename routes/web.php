@@ -33,7 +33,10 @@ use App\Http\Controllers\EntityDocController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\DirectorController;
 use App\Http\Controllers\HolidaysController;
+use App\Http\Controllers\leave_management;
+use App\Http\Controllers\leavemanagementController;
 use App\Http\Controllers\LeaveTypesController;
+use App\Http\Controllers\taxbenefitsController;
 use App\Http\Middleware\LoginAuth;
 use App\Models\BranchEntity;
 use App\Models\BussinessCategory;
@@ -195,7 +198,17 @@ Route::get('/delete-master-holiday/{holiday_id}', [MasterHolidaysController::cla
     Route::post('/leavetypes/store-or-update/{leavetype_id?}', [LeaveTypesController::class, 'storeOrUpdate'])->name('leavetypes.storeOrUpdate');
     Route::get('/leavetypes', [LeaveTypesController::class, 'index'])->name('leavetypes.index');
     Route::get('/delete-leavetypes/{leavetypes}', [LeaveTypesController::class, 'destroy'])->name('leavetypes.destroy');
-    // Route::resource('leavetypes', LeaveTypesController::class);
+
+    Route::get('/leavemanage/create', [leavemanagementController::class, 'create'])->name('leavemanage.create');
+    Route::post('/leavemanage/store-or-update/{leave_id?}', [leavemanagementController::class, 'storeOrUpdate'])->name('leavemanage.storeOrUpdate');
+    Route::get('/leavemanage', [leavemanagementController::class, 'index'])->name('leavemanage.index');
+    Route::get('/delete-leavemanage/{leavemanage}', [leavemanagementController::class, 'destroy'])->name('leavemanage.destroy');
+
+    Route::get('/taxbenefits/create', [taxbenefitsController::class, 'create'])->name('taxbenefits.create');
+    Route::post('/taxbenefits/store-or-update/{leave_id?}', [taxbenefitsController::class, 'storeOrUpdate'])->name('taxbenefits.storeOrUpdate');
+    Route::get('/taxbenefits', [taxbenefitsController::class, 'index'])->name('taxbenefits.index');
+    Route::get('/delete-taxbenefits/{taxbenefits}', [taxbenefitsController::class, 'destroy'])->name('taxbenefits.destroy');
+   
 
     Route::resources([
         'branch-entity' => BranchController::class,
@@ -326,7 +339,7 @@ Route::resource('bloodgroup', BloodGroupController::class);
 Route::resource('user', UserController::class);
 Route::resource('user-role', UserRoleController::class);
 Route::resource('designations', DesignationController::class);
-Route::resource('forms', empyformdetailsController::class);
+// Route::resource('forms', empyformdetailsController::class);
 
 
 
