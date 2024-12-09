@@ -196,7 +196,8 @@ Route::get('/delete-master-holiday/{holiday_id}', [MasterHolidaysController::cla
 
     Route::get('/get-company-entities/{company_id}', [Entity_controller::class, 'getCompanyEntities']);
     // Route::get('/get-cities', [CommanController::class, 'getCities']);
-    Route::get('/get-zones', [CommanController::class, 'getZones']);
+    Route::get('/get-zones/{state_id}', [CommanController::class, 'getZones']);
+
     Route::get('/get-states', [CommanController::class, 'getStates']);
     Route::get('/states-and-cities', [CommanController::class, 'getStatesAndCities']);
     Route::get('/get-cities-details/{state_id}', [CommanController::class, 'getCitiesDetails']);
