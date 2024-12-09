@@ -28,7 +28,7 @@ return new class extends Migration
             $table->boolean('is_active')->default(true); // Changed from integer to boolean
             $table->timestamps();
         });
-    }
+    }  
 
     /**
      * Reverse the migrations.
