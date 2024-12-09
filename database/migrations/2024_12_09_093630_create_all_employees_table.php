@@ -15,7 +15,7 @@ return new class extends Migration
             $table->string('id')->primary(); // Corrected primary key
             $table->integer('company_id');
             $table->integer('company_entity_id');
-            $table->integer('branch_entity_id');
+            $table->integer('branch_entity_id'); 
             $table->string('employee_id');
             $table->string('common_id_emp_details'); // Column name corrected
             $table->string('phonenumber')->unique();
