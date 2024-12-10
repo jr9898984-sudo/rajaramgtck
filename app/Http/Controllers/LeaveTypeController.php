@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\LeaveType;
+use App\Models\LeaveTypes;
 use Illuminate\Http\Request;
 
 class LeaveTypeController extends Controller
@@ -10,11 +10,32 @@ class LeaveTypeController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    protected $CompanyHierarchyController;
+
+    public function __construct(CompanyHierarchyController $CompanyHierarchyController)
     {
-        // 
+        $this->CompanyHierarchyController = $CompanyHierarchyController;
     }
 
+    /**
+     * Display a listing of leave types.
+     */
+    public function index()
+    {
+        // $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+
+        // // Retrieve active leave types with filters if applied
+        // $query = LeaveTypes::with(['company', 'companyEntity', 'branchEntity'])
+        //     ->where('is_active', 1);
+
+        // if (request('branchSelect')) {
+        //     $query->where('branch_entity_id', request('branchSelect'));
+        // }
+
+        $data['page'] = 'LeavePolicies.add_leave_type';
+
+        return view('admin-main-view')->with($data);
+    }
     /**
      * Show the form for creating a new resource.
      */
@@ -31,35 +52,5 @@ class LeaveTypeController extends Controller
         //
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(LeaveType $leaveType)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(LeaveType $leaveType)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, LeaveType $leaveType)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(LeaveType $leaveType)
-    {
-        //
-    }
+    
 }

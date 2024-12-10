@@ -156,6 +156,12 @@
                             <i class="las la-sitemap"></i> <span>Department</span>
                             </a>
                         </li>
+                        <li class="{{ Request::is('leavetypes') ? 'active' : '' }}">
+                            <a href="{{ url('/leavetypes') }}">
+                            <i class="las la-calendar"></i> <span>Leave type</span>
+                            </a>
+                        </li>
+
                         <!-- <li class="{{ Request::is('master-holidays') ? 'active' : '' }}">
                             <a href="{{ url('/master-holidays') }}">
                             <i class="las la-calendar"></i> <span>Holidays Master</span>
@@ -171,9 +177,9 @@
                 </li>
                 <li class="active">
                         <!-- Attendance and Payroll Menu -->
-                        <a href="#attendance-payroll-menu" 
-                        class="collapsed" 
-                        data-toggle="collapse" 
+                        <a href="#attendance-payroll-menu"
+                        class="collapsed"
+                        data-toggle="collapse"
                         aria-expanded="{{ Request::is('attendance-record') ? 'true' : 'false' }}">
                             <i class="las la-calendar"></i>
                             <span>Attendance & Payroll</span>
@@ -182,9 +188,9 @@
                         </a>
 
                         <!-- Submenu -->
-                        <ul id="attendance-payroll-menu" 
+                        <ul id="attendance-payroll-menu"
                             class="iq-submenu collapse {{ Request::is('attendance-record') ? 'show' : '' }}">
-                            
+
                             <!-- Attendance Record Navigation -->
                             <li class="{{ Request::is('attendance-record') ? 'active' : '' }}">
                                 <a href="{{ url('/attendance-record') }}">
@@ -196,6 +202,12 @@
                                 <a href="{{ url('/payroll') }}">
                                 <i class="las la-wallet"></i>
                                     <span>Payroll</span>
+                                </a>
+                            </li>
+                            <li class="{{ Request::is('leavemanage') ? 'active' : '' }}">
+                                <a href="{{ url('/leavemanage') }}">
+                                <i class="las la-calendar"></i>
+                                    <span>Leave Management</span>
                                 </a>
                             </li>
 

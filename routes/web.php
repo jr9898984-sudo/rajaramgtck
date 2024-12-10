@@ -33,12 +33,18 @@ use App\Http\Controllers\EntityDocController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\DirectorController;
 use App\Http\Controllers\HolidaysController;
+use App\Http\Controllers\leave_management;
+use App\Http\Controllers\leavemanagementController;
+use App\Http\Controllers\LeaveTypesController;
+use App\Http\Controllers\taxbenefitsController;
 use App\Http\Controllers\PayrollController;
 use App\Http\Controllers\SalaryComponentController;
 use App\Http\Middleware\LoginAuth;
 use App\Models\BranchEntity;
 use App\Models\BussinessCategory;
 use App\Models\CompanyType;
+use App\Models\LeaveType;
+use App\Models\LeaveTypes;
 use App\Models\ServiceType;
 use Illuminate\Support\Facades\Route;
 
@@ -188,14 +194,6 @@ Route::get('/delete-master-holiday/{holiday_id}', [MasterHolidaysController::cla
     Route::post('/leave-policies/store-or-update/{policy_id?}', [LeavePolicyController::class, 'storeOrUpdate'])->name('leave-policies.storeOrUpdate');
     Route::get('/leave-policies', [LeavePolicyController::class, 'index'])->name('leave-policies.index');
     Route::get('/delete-leave-policies/{leavePolicy}', [LeavePolicyController::class, 'destroy'])->name('leave-policies.destroy');
- 
-    Route::get('/payroll', [PayrollController::class, 'index'])->name('payroll.index');
-    Route::get('/payroll/create', [PayrollController::class, 'create'])->name('payroll.create');
-    Route::post('/payroll/store-or-update/{payroll_id?}', [PayrollController::class, 'storeOrUpdate'])->name('payroll.storeOrUpdate');
-
-    Route::get('/salary-componenets', [SalaryComponentController::class, 'index'])->name('salary-componenets.index');
-    Route::get('/salary-componenets/create', [SalaryComponentController::class, 'create'])->name('salary-componenets.create');
-    Route::post('/salary-componenets/store-or-update/{payroll_id?}', [SalaryComponentController::class, 'storeOrUpdate'])->name('salary-componenets.storeOrUpdate');
 
 
     Route::resources([
@@ -328,7 +326,7 @@ Route::resource('bloodgroup', BloodGroupController::class);
 Route::resource('user', UserController::class);
 Route::resource('user-role', UserRoleController::class);
 Route::resource('designations', DesignationController::class);
-Route::resource('forms', empyformdetailsController::class);
+// Route::resource('forms', empyformdetailsController::class);
 
 
 

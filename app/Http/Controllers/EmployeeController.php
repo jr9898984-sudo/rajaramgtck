@@ -748,7 +748,8 @@ public function storeIdentityInfo(Request $request, $idef_id = null)
 }
 
 public function storeJobInfo(Request $request, $emp_company_job_id = null)
-{
+{   
+    
     // Start by validating the request data
     try {
         $validated = $request->merge([

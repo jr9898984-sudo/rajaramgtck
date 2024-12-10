@@ -120,7 +120,12 @@ class BranchController extends Controller
     public function store(Request $request)
     {
             // Validate the incoming request
-            $validated = $request->validate([
+           
+            $validated = $request->merge([
+                'company_id' => $request->input('companySelect'),
+                'company_entity_id' => $request->input('entitySelect'),
+               
+            ])->validate([
                 'company_id' => 'required|integer',
                 'company_entity_id' => 'required|integer',
                 'branch_name' => 'required|string',

@@ -34,7 +34,7 @@
                                 <div class="row">
                                     <!-- Company List -->
                                    
-                                    <x-company_hierarchy_dropdown
+                                              <x-company_hierarchy_dropdown
                                                         label="Group Names"
                                                         name="companySelect"
                                                         :options="$companies"

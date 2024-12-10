@@ -124,6 +124,47 @@
 </div>
 
 <script>
+   function setExperienceData(exp = {}) {
+    const experienceForm = $('#ExperienceForm');
+    const modalTitle = $('#editExperienceModalLabel');
+    const submitButton = $('#updateExperienceBtn');
+
+    // Populate form fields or reset
+    const fields = [
+        'employee_personal_id',
+        'company_name',
+        'job_title',
+        'date_of_joining',
+        'date_of_relieving',
+        'pincode',
+        'state_id',
+        'city_id'
+    ];
+    fields.forEach(field => $(`#${field}`).val(exp[field] || ''));
+
+    // Handle the document field
+    if (exp.exp_doc_path) {
+        $('#exp_doc_path').html(`<a href="${exp.exp_doc_path}" target="_blank">View Document</a>`);
+    } else {
+        $('#exp_doc_path').html('No document uploaded');
+    }
+
+    // Set modal title and action URL
+    if (Object.keys(exp).length > 0) {
+        experienceForm.attr('action', `/store-exp-info/${exp.exp_id}`);
+        modalTitle.text('Edit Experience Information');
+        submitButton.text('Update');
+        $('#exp_id').val(exp.exp_id);
+    } else {
+        experienceForm.attr('action', '/store-exp-info');
+        modalTitle.text('Add Experience Information');
+        submitButton.text('Submit');
+        $('#exp_id').val('');
+    }
+
+    // Optional: Add additional logic if necessary, e.g., toggling visibility based on fields
+}
+
     // Client-side form validation for Experience
    // Client-side form validation for Experience
 $('#EForm').on('submit', function(event) {
