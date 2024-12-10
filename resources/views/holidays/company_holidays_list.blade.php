@@ -34,9 +34,8 @@
                                             </div>
 
                                         </div>
-                                        <form action="{{ url('company-holidays-details') }}" method="POST">
-                                            <meta name="csrf-token" content="{{ csrf_token() }}">
-                                            @csrf
+                                        <form action="{{'/company-holidays'}}" method="GET">
+                                          
                                             <div class="form-row">
 
                                             <x-company_hierarchy_dropdown
@@ -47,7 +46,7 @@
                                                         displayKey="company_name"
                                                         defaultOption="Select Group Name"
                                                         colSize="4"
-                                                        :oldName="old('company_id', isset($companyData) ? $companyData->company_id : '')"  
+                                                        :oldName="old('companySelect', isset($holidayData) ? $holidayData->company_id : '')"  
                                                     />
 
                                                     <x-company_hierarchy_dropdown
@@ -58,7 +57,7 @@
                                                         displayKey="entity_name"
                                                         defaultOption="Select Entity Name"
                                                         :disabled="true"
-                                                        :oldName="old('company_entity_id', isset($companyData) ? $companyData->company_entity_id : '')"  
+                                                        :oldName="old('entitySelect', isset($holidayData) ? $holidayData->entity_id : '')"  
                                                     />
 
                                                     <x-company_hierarchy_dropdown
@@ -69,12 +68,15 @@
                                                         displayKey="branch_name"
                                                         defaultOption="Select Branch Name"
                                                         :disabled="true"
-                                                        :oldName="old('company_branch_id', isset($companyData) ? $companyData->company_branch_id : '')" 
+                                                        :oldName="old('branchSelect', isset($holidayData) ? $holidayData->branch_id : '')" 
                                                     />
 
 
                                             </div>
-                                           
+                                            <div class="form-group mb-0">
+                                            <button class="btn btn-primary" type="submit">Search</button>
+                                            {!! request()->has('branchSelect') ? '<a href="'.route('company-holidays.index').'" class="btn btn-dark ms-2">List All</a>' : '' !!}
+                                            </div>
 
                                         </form>
                          
@@ -86,7 +88,7 @@
                                                             <th scope="col">S.No</th>
                                                             <th scope="col">Branch Name</th>
                                                             <th scope="col">Holiday</th>
-                                                            <th scope="col" class="text-center">Action</th>
+                                                            <th scope="col" class="text-center">Date</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody>
@@ -97,27 +99,12 @@
                                                                     <td>{{ $i++ }}</td>
                                                                     <td>{{ $companyholidays->branch_name }}</td>
                                                                     <td>{{ $companyholidays->holiday_name }}</td>
-                                                                    <td>
-                                                                        <div class="d-flex justify-content-around">
-                                                                            <a class="btn btn-primary btn-sm"
-                                                                                href="{{ 'company-holidays/' . $companyholidays['company_holidays_id'] }}">
-                                                                                <i class="ri-pencil-line"></i> Edit
-                                                                                Holiday
-                                                                            </a>
-
-                                                                            <button class="btn btn-danger btn-sm"
-                                                                                onclick="deleteHoliday({{ $companyholidays->company_holidays_id }}, '{{ $companyholidays->branch_name }}')"
-                                                                                aria-label="Delete Holiday">Delete</button>
-
-
-                                                                        </div>
-                                                                    </td>
+                                                                    <td>{{\Carbon\Carbon::parse($companyholidays->date)->format('d M, Y') }}</td>
                                                                 </tr>
                                                             @endforeach
                                                         @else
                                                             <tr>
-                                                                <td colspan="6" class="text-center">No Data Available
-                                                                </td>
+                                                                <td colspan="6" class="text-center">No Data Available</td>
                                                             </tr>
                                                         @endif
                                                     </tbody>

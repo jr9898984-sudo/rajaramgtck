@@ -62,17 +62,17 @@ class CompanyHolidaysController extends Controller
         ->where('company_holidays_list.is_active', 1);
 
         // Apply search filters
-        if ($request->filled('branch_id')) {
-            $query->where('company_holidays_list.branch_id', $request->get('branch_id'));
+        if ($request->filled('branchSelect')) {
+            $query->where('company_holidays_list.branch_id', $request->get('branchSelect'));
         }
-        if ($request->filled('entity_id')) {
-            $query->where('company_holidays_list.entity_id', $request->get('entity_id'));
+        if ($request->filled('entitySelect')) {
+            $query->where('company_holidays_list.entity_id', $request->get('entitySelect'));
         }
-        if ($request->filled('company_id')) {
-            $query->where('company_holidays_list.company_id', $request->get('company_id'));
+        if ($request->filled('companySelect')) {
+            $query->where('company_holidays_list.company_id', $request->get('companySelect'));
         }
         $data['companyholiday'] = $query->get();
-
+        
         return view('admin-main-view')->with($data);
     }
 
@@ -234,7 +234,7 @@ public function show(string $id)
     // Fetch related dropdown data if needed
     $data['companies'] = CompanyModel::where('is_active', 1)->orderBy('company_name', 'asc')->get();
     $data['branches'] = BranchEntity::where('company_id', $data['holidayData']->company_id)->get(); // Branches for the company
-
+    
     // Return the view with the fetched data
     return view('admin-main-view')->with($data);
 }

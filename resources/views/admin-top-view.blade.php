@@ -192,6 +192,12 @@
                                     <span>Attendance Record</span>
                                 </a>
                             </li>
+                            <li class="{{ Request::is('payroll') ? 'active' : '' }}">
+                                <a href="{{ url('/payroll') }}">
+                                <i class="las la-wallet"></i>
+                                    <span>Payroll</span>
+                                </a>
+                            </li>
 
                         </ul>
                     </li>
