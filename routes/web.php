@@ -24,6 +24,8 @@ use App\Http\Controllers\DesignationController;
 use App\Http\Controllers\FileUploadController;
 use App\Http\Controllers\MasterHolidaysController;
 use  App\Http\Controllers\CompanyHierarchyController;
+use  App\Http\Controllers\GeographicEntityController;
+
 use App\Http\Controllers\LeavePolicyController;
 
 
@@ -204,6 +206,9 @@ Route::get('/delete-master-holiday/{holiday_id}', [MasterHolidaysController::cla
 
 
     Route::get('/company-hierarchy', [CompanyHierarchyController::class, 'getCompanyHierarchy'])->name('company.hierarchy');
+
+    Route::get('/geographic-entites', [GeographicEntityController::class, 'geographicEntites'])->name('geographic.entites');
+
 
 
 

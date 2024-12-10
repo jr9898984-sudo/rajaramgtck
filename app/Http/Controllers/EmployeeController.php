@@ -26,6 +26,7 @@ use App\Models\EducationDetail;
 use App\Models\Empexperienedetails;
 use App\Models\AllEmployeeDetails;
 
+
 use Illuminate\Support\Facades\DB;
 
 use Illuminate\Support\Facades\Storage;
@@ -46,18 +47,25 @@ use Illuminate\Database\QueryException;
 class EmployeeController extends Controller
 
 {
-    protected $CompanyHierarchyController;
+ // Assuming the correct namespace is imported for both controllers
 
-    public function __construct(CompanyHierarchyController $CompanyHierarchyController)
+
+    protected $CompanyHierarchyController;
+    protected $GeographicEntityController;
+
+    // Single constructor that injects both controllers
+    public function __construct(GeographicEntityController $GeographicEntityController, CompanyHierarchyController $CompanyHierarchyController)
     {
+        // Initialize both controllers
+        $this->GeographicEntityController = $GeographicEntityController;
         $this->CompanyHierarchyController = $CompanyHierarchyController;
     }
-    
+
+
 
     public function index()
     {
-
-      
+        
         $data['userDetails'] = session('user_details');
         $data['page'] = "employees.employee_list";
         $data['employee'] = Employee::all()->where('status', 1)->where('is_active', 1);
@@ -70,68 +78,20 @@ class EmployeeController extends Controller
 
     public function showEmpinfo()
     {
-
-        $geographicEntities = DB::table('states')
-        ->leftJoin('cityes', 'states.id', '=', 'cityes.state_id') // Ensure correct join for cityes
-        ->leftJoin('zones', 'states.zone_id', '=', 'zones.id')    // Ensure correct join for zones
-        ->select(
-            'states.id as state_id',
-            'states.state_name',
-            'states.is_active as state_isactive',
-            'cityes.id as city_id',
-            'cityes.city_name',
-            'cityes.is_active as city_isactive',
-            'zones.id as zone_id',
-            'zones.zone_name',
-            'zones.is_active as zone_isactive'
-        )
-        ->where('states.is_active', 1) // Filter active states
-        ->get()
-        ->groupBy('state_id') // Group by state ID to structure the hierarchy
-        ->map(function ($stateGroup) {
-            $firstState = $stateGroup->first();
-    
-            return [
-                'state_id' => $firstState->state_id,
-                'state_name' => $firstState->state_name,
-                'state_isactive' => $firstState->state_isactive,
-                'cities' => $stateGroup->groupBy('city_id')->map(function ($cityGroup) {
-                    $firstCity = $cityGroup->first();
-    
-                    return [
-                        'city_id' => $firstCity->city_id,
-                        'city_name' => $firstCity->city_name,
-                        'city_isactive' => $firstCity->city_isactive,
-                        'zones' => $cityGroup->map(function ($zone) {
-                            return [
-                                'zone_id' => $zone->zone_id,
-                                'zone_name' => $zone->zone_name,
-                                'zone_isactive' => $zone->zone_isactive,
-                            ];
-                        })->unique('zone_id')->values()->toArray(),
-                    ];
-                })->values()->toArray(),
-            ];
-        })
-        ->values()
-        ->toArray();
-    dd($geographicEntities);
-    // Return the data as JSON
-    
-
-
         // Fetch necessary data for the page
         $data['page'] = "employees.employee_details";
         $data['bloodgroup'] = BloodGroup::where('is_active', 1)->get(['blood_group_name', 'id']);
         $data['nationalities'] = Nationality::orderBy('nationality_name', 'asc')->get();
         $data['religions'] = Religion::orderBy('name', 'asc')->get();
         $data['states'] = State::orderBy('state_name', 'asc')->get();
-        $data['cityes'] = City::orderBy('city_name', 'asc')->get();
+        $data['cities'] = City::orderBy('city_name', 'asc')->get();
         $data['zones'] = Zone::orderBy('zone_name', 'asc')->get();
         // $data['companies'] = CompanyModel::where('is_active', 1)->orderBy('company_name', 'asc')->get();
         $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
 
+        $data['statesandcitiesandzones'] = $this->GeographicEntityController->geographicEntities();
 
+       
         $data['designations'] = Designation::where('is_active', 1)->orderBy('designation_name', 'asc')->get();
 
         // Fetch departments for dropdown or display
@@ -170,7 +130,7 @@ class EmployeeController extends Controller
             }
 
             $data['exp_data'] = Empexperienedetails::select('emp_experience_details.*', 'states.state_name', 'cityes.city_name')
-            ->leftJoin('states', 'emp_experience_details.cityes', '=', 'states.id')
+            ->leftJoin('states', 'emp_experience_details.state_id', '=', 'states.id')
             ->leftJoin('cityes', 'emp_experience_details.city_id', '=', 'cityes.id')
             ->where('emp_experience_details.employee_personal_id', $employeeId)
             ->get();
@@ -801,6 +761,7 @@ public function storeIdentityInfo(Request $request, $idef_id = null)
 
 public function storeJobInfo(Request $request, $emp_company_job_id = null)
 {
+    
     // Start by validating the request data
     try {
         $validated = $request->merge([
@@ -1391,7 +1352,7 @@ public function storeEducationInfo(Request $request, $education_id = null)
             'date_of_joining' => 'nullable|date|before_or_equal:today',
             'date_of_relieving' => 'nullable|date|after_or_equal:date_of_joining',
             'pincode' => 'nullable|string|max:6',
-            'cityes' => 'nullable|string|max:255',
+            'state_id' => 'nullable|string|max:255',
             'city_id' => 'nullable|string|max:255',
             'exp_doc_path' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
         ]);
