@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AttendanceRecordController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BloodGroupController;
 use App\Http\Controllers\CommanController;
@@ -195,6 +196,17 @@ Route::get('/delete-master-holiday/{holiday_id}', [MasterHolidaysController::cla
     Route::get('/leave-policies', [LeavePolicyController::class, 'index'])->name('leave-policies.index');
     Route::get('/delete-leave-policies/{leavePolicy}', [LeavePolicyController::class, 'destroy'])->name('leave-policies.destroy');
 
+    Route::get('/payroll/create', [PayrollController::class, 'create'])->name('payroll.create');
+    Route::post('/payroll/store-or-update/{payroll_id?}', [PayrollController::class, 'storeOrUpdate'])->name('payroll.storeOrUpdate');
+    Route::get('/payroll', [PayrollController::class, 'index'])->name('payroll.index');
+    Route::get('/delete-payroll/{payroll}', [PayrollController::class, 'destroy'])->name('payroll.destroy');
+    Route::post('/get-employees-by-branch', [PayrollController::class, 'getEmployeesByBranch'])->name('get.employees.by.branch');
+
+    Route::get('/attendence-record/create', [AttendanceRecordController::class, 'create'])->name('attendence-record.create');
+    Route::post('/attendence-record/store-or-update/{emp_attendance_record_id?}', [AttendanceRecordController::class, 'storeOrUpdate'])->name('attendence-record.storeOrUpdate');
+    Route::get('/attendence-record', [AttendanceRecordController::class, 'index'])->name('attendence-record.index');
+    Route::get('/delete-attendence-record/{attendence}', [AttendanceRecordController::class, 'destroy'])->name('attendence-record.destroy');
+    Route::post('/get-employees-by-branch', [AttendanceRecordController::class, 'getEmployeesByBranch'])->name('get.employees.by.branch');
 
     Route::resources([
         'branch-entity' => BranchController::class,

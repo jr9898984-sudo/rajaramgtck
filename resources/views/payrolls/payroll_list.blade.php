@@ -51,6 +51,8 @@
                                             <th>SI No</th>
                                             <th>Employee ID</th>
                                             <th>Payroll Month</th>
+                                            <th>Gross Salary</th>
+                                            <th>Deductions</th>
                                             <th>Net Salary</th>
                                             <th>Actions</th>
                                         </tr>
@@ -61,16 +63,18 @@
                                             @foreach($payroll as $payrolls)
                                                 <tr>
                                                     <td>{{$i++}}</td>
-                                                    <td>{{ $payrolls->employee_id ?? 'N/A' }}1</td>
-                                                    <td>{{ $payrolls->payroll_month ?? 'N/A' }}</td>
+                                                    <td>{{ $payrolls->employee_id ?? 'N/A' }}</td>
+                                                    <td>{{\Carbon\Carbon::parse($payrolls->payroll_month)->format('Y M') }}</td>
+                                                    <td>{{ $payrolls->gross_salary ?? 'N/A' }}</td>
+                                                    <td>{{ $payrolls->deductions ?? 'N/A' }}</td>
                                                     <td>{{ $payrolls->net_salary ?? 'N/A' }}</td>
                                                     <td>
                                                         <!-- Edit button -->
-                                                        <a href="{{ route('payroll', ['payroll_id' => $payrolls->payrolls_id]) }}" class="btn btn-warning btn-sm">Edit</a>
+                                                        <a href="{{ route('payroll.create', ['payroll_id' => $payrolls->payroll_id]) }}" class="btn btn-warning btn-sm">Edit</a>
 
                                                         <!-- Delete button -->
                                                          
-                                                        <button type="button" class="btn btn-danger btn-sm" onclick="deletePolicy({{ $payrolls->policy_id }}, '{{ $payrolls->leave_type }}', '{{ $payrolls->company ? $payrolls->company->company_name : '' }}')">
+                                                        <button type="button" class="btn btn-danger btn-sm" onclick="deletePayroll({{ $payrolls->payroll_id }}, '{{ $payrolls->employee_id }}')">
                                                         Delete
                                                          </button>
 
@@ -95,3 +99,6 @@
 </div>
 
 
+<script>
+   var deletePayrollUrl = "{{ url('/delete-payroll') }}";
+</script>

@@ -180,7 +180,7 @@
                         <a href="#attendance-payroll-menu"
                         class="collapsed"
                         data-toggle="collapse"
-                        aria-expanded="{{ Request::is('attendance-record') ? 'true' : 'false' }}">
+                        aria-expanded="{{ Request::is('attendence-record') ? 'true' : 'false' }}">
                             <i class="las la-calendar"></i>
                             <span>Attendance & Payroll</span>
                             <i class="las la-angle-right iq-arrow-right arrow-active"></i>
@@ -189,11 +189,11 @@
 
                         <!-- Submenu -->
                         <ul id="attendance-payroll-menu"
-                            class="iq-submenu collapse {{ Request::is('attendance-record') ? 'show' : '' }}">
+                            class="iq-submenu collapse {{ Request::is('attendence-record') ? 'show' : '' }}">
 
                             <!-- Attendance Record Navigation -->
-                            <li class="{{ Request::is('attendance-record') ? 'active' : '' }}">
-                                <a href="{{ url('/attendance-record') }}">
+                            <li class="{{ Request::is('attendence-record') ? 'active' : '' }}">
+                                <a href="{{ url('/attendence-record') }}">
                                     <i class="las la-map"></i>
                                     <span>Attendance Record</span>
                                 </a>
@@ -276,3 +276,5 @@
 
 <script src="{{ asset('assets/js/company-hierarchy.js') }}"></script>
 <script src="{{ asset('assets/js/leave-policies.min.js') }}"></script>
+<script src="{{ asset('assets/js/payroll.js') }}"></script>
+<script src="{{ asset('assets/js/attendence-record.js') }}"></script>
