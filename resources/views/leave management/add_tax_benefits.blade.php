@@ -15,13 +15,13 @@
                 <div class="card bg-secondary">
                     <div class="card-header d-flex justify-content-between">
                         <div class="header-title">
-                        <h4 class="card-title text-white">{{ isset($edit) && $edit ? "Edit  Tax Benefits" : "Add New Tax Benefits" }}</h4>
+                        <h4 class="card-title text-white">{{ isset($edit) && $edit ? "Edit Tax Benefits" : "Add New Tax Benefits" }}</h4>
                         </div>
                     </div>
 
                     <div class="card-body bg-primary">
                         <div class="new-user-info">
-                            <form id="leaveForm"  action="{{ isset($taxbenefits) ? route('taxbenefits.storeOrUpdate', $taxbenefits->leave_id) : route('taxbenefits.storeOrUpdate') }}" method="POST" novalidate>
+                            <form id="taxForm"  action="{{ isset($taxbenefits) ? route('taxbenefits.storeOrUpdate', $taxbenefits->tax_id) : route('taxbenefits.storeOrUpdate') }}" method="POST" novalidate>
 
                                 @csrf
                                 @if(isset($edit))
@@ -33,16 +33,43 @@
  
 
                                                 <!-- Employee ID -->
-                                       <x-company_hierarchy_dropdown
-                                                        label="Group Names"
-                                                        name="companySelect"
-                                                        :options="$companies"
-                                                        valueKey="company_id"
-                                                        displayKey="company_name"
-                                                        defaultOption="Select Group Name"
-                                                        colSize="4"
-                                                        :oldName="old('company_id', isset($companyData) ? $companyData->company_id : '')"  
-                                                    />
+                                                <x-company_hierarchy_dropdown 
+                                                    label="Group Names" 
+                                                    name="companySelect" 
+                                                    :options="$companies" 
+                                                    valueKey="company_id" 
+                                                    displayKey="company_name" 
+                                                    defaultOption="Select Group Name" 
+                                                    colSize="4" 
+                                                    :oldName="old('company_id', $taxbenefits->company_id ?? '')" 
+                                                    :preselect="old('company_id', $_GET['companySelect'] ?? $taxbenefits->company_id ?? '')" 
+                                                />
+
+                                                <x-company_hierarchy_dropdown 
+                                                    label="Entity Names" 
+                                                    name="entitySelect" 
+                                                    :options="[]" 
+                                                    valueKey="company_entity_id" 
+                                                    displayKey="entity_name" 
+                                                    defaultOption="Select Entity Name" 
+                                                    :disabled="true" 
+                                                    :oldName="old('company_entity_id', $taxbenefits->company_entity_id ?? '')" 
+                                                    :preselect="old('company_entity_id', $_GET['entitySelect'] ?? $taxbenefits->company_entity_id ?? '')" 
+                                                />
+
+                                                <x-company_hierarchy_dropdown 
+                                                    label="Branch Names" 
+                                                    name="branchSelect" 
+                                                    :options="[]" 
+                                                    valueKey="company_branch_id" 
+                                                    displayKey="branch_name" 
+                                                    defaultOption="Select Branch Name" 
+                                                    :disabled="true" 
+                                                    :oldName="old('company_branch_id', $taxbenefits->company_branch_id ?? '')" 
+                                                    :preselect="old('company_branch_id', $_GET['branchSelect'] ?? $taxbenefits->company_branch_id ?? '')" 
+                                                />
+
+                                                    
                                        
 
                                                                           <!-- Tax Name -->
@@ -60,16 +87,22 @@
 
                                             <!-- Rate -->
                                             <div class="col-md-4">
-                                            <div class="form-group">
-                                            <label for="rate">Rate</label>
-                                            <input type="number" class="form-control" id="rate" name="rate"
-                                             value="{{ old('rate', isset($taxbenefits) ? $taxbenefits->rate : '') }}"
-                                             placeholder="Enter rate (e.g., percentage or fixed amount)" required step="0.01">
-                                             @error('rate')
-                                            <small class="text-danger">{{ $message }}</small>
+                                                <div class="form-group">
+                                                    <label for="rate">Rate</label>
+                                                    <select class="form-control" id="rate" name="rate" required>
+                                                        <option value="" disabled selected>Select rate</option>
+                                                        <option value="5" {{ old('rate', isset($taxbenefits) && $taxbenefits->rate == '5' ? 'selected' : '') }}>5%</option>
+                                                        <option value="10" {{ old('rate', isset($taxbenefits) && $taxbenefits->rate == '10' ? 'selected' : '') }}>10%</option>
+                                                        <option value="15" {{ old('rate', isset($taxbenefits) && $taxbenefits->rate == '15' ? 'selected' : '') }}>15%</option>
+                                                        <option value="20" {{ old('rate', isset($taxbenefits) && $taxbenefits->rate == '20' ? 'selected' : '') }}>20%</option>
+                                                        <option value="25" {{ old('rate', isset($taxbenefits) && $taxbenefits->rate == '25' ? 'selected' : '') }}>25%</option>
+                                                    </select>
+                                                    @error('rate')
+                                                        <small class="text-danger">{{ $message }}</small>
                                                     @enderror
                                                 </div>
                                             </div>
+
 
 
 

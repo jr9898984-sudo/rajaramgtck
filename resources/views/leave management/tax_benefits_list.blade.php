@@ -63,9 +63,10 @@
                                         @if(isset($taxbenefits) && $taxbenefits->isNotEmpty())
                                             @foreach($taxbenefits as $tax)
                                                 <tr>
-                                                <td>{{ $tax->company_name ?? 'N/A' }}</td> 
+                                                    <td>{{ $tax->company_name ?? 'N/A' }}</td> 
                                                     <td>{{ $tax->tax_name ?? 'N/A' }}</td>
-                                                    <td>{{ $tax->rate ?? 'N/A' }}</td>
+                                                    <td>{{ $tax->rate ? $tax->rate . '%' : 'N/A' }}</td>
+
                                                     
                                                     <td>
                                                         <!-- Edit button -->
@@ -73,7 +74,9 @@
 
                                                         <!-- Delete button -->
                                                          
-                                                        <button type="button" class="btn btn-danger btn-sm" onclick="deletePolicy({{ $tax->tax_id }}, '{{ $tax->tax_name }}', '{{ $tax->company ? $tax->company->company_name : '' }}')">
+                                                        <!-- <button type="button" class="btn btn-danger btn-sm" onclick="deletetax({{ $tax->tax_id }})">                                                        Delete
+                                                         </button> -->
+                                                         <button type="button" class="btn btn-danger btn-sm" onclick="deletetax({{ $tax->tax_id }}, '{{ $tax->tax_name }}')">
                                                         Delete
                                                          </button>
 
@@ -111,5 +114,7 @@ $(document).ready(function() {
             "pageLength": 10,
         });
     });
-    var deletePolicyUrl = "{{ url('/delete-leave-policies') }}";
+    var deletetaxbenefitsUrl = "{{ url('/delete-taxbenefits') }}";
+
+   
    </script>

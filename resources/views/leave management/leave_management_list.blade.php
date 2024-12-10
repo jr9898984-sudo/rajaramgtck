@@ -32,68 +32,60 @@
                             <div class="row justify-content-between">
                                 <div class="col-sm-8 col-md-12">
                                     <div id="user_list_datatable_info" class="dataTables_filter">
-                                        
-
-                                   
-                                            <!-- Button container with flexbox to align buttons side by side -->
-                                            <div class="user-list-files d-flex">
-                                        <a class="bg-primary" href="{{ route('leavemanage.create') }}">Add leave management</a>
-                                    </div>
-
+                                        <!-- Button container with flexbox to align buttons side by side -->
+                                        <div class="user-list-files d-flex">
+                                            <a class="bg-primary" href="{{ route('leavemanage.create') }}">Add leave management</a>
                                         </div>
-                                    
                                     </div>
                                 </div>
                             </div><br>
-                       
 
-                        <div class="card-body">
-                            <!-- DataTable -->
-                            <div class="table-responsive">
-                                <table id="user-list-table" class="table table-striped table-bordered mt-4">
-                                    <thead>
-                                        <tr>
-                                            <th>Employee id</th>
-                                            <th>Leave Type</th>
-                                            <th>start date</th>
-                                            <th>End date</th>
-                                            <th>Approval Status</th>
-                                            <th>Actions</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @if(isset($leavemanagement) && $leavemanagement->isNotEmpty())
-                                            @foreach($leavemanagement as $leave)
-                                                <tr>
-                                                <td>{{ $leave->employee_id ?? 'N/A' }}</td> 
-                                                    <td>{{ $leave->leave_type ?? 'N/A' }}</td>
-                                                    <td>{{ $leave->start_date ?? 'N/A' }}</td>
-                                                    <td>{{ $leave->end_date ?? 'N/A' }}</td>
-                                                    <td>{{ $leave->approval_status ?? 'N/A' }}</td>
-                                                    <td>
-                                                        <!-- Edit button -->
-                                                        <a href="{{ route('leavemanage.create', ['leave_id' => $leave->leave_id]) }}" class="btn btn-warning btn-sm">Edit</a>
-
-                                                        <!-- Delete button -->
-                                                         
-                                                        <button type="button" class="btn btn-danger btn-sm" onclick="deletePolicy({{ $leave->leave_id }}, '{{ $leave->leave_type }}', '{{ $leave->company ? $leave->company->company_name : '' }}')">
-                                                        Delete
-                                                         </button>
-
-                                                    </td>
-                                                </tr>
-                                            @endforeach
-                                        @else
+                            <div class="card-body">
+                                <!-- DataTable -->
+                                <div class="table-responsive">
+                                    <table id="user-list-table" class="table table-striped table-bordered mt-4">
+                                        <thead>
                                             <tr>
-                                                <td colspan="5" class="text-center">No leave management available.</td>
+                                                <th>Employee ID</th>
+                                                <th>Leave Type</th>
+                                                <th>Start Date</th>
+                                                <th>End Date</th>
+                                                <th>Approval Status</th>
+                                                <th>Actions</th>
                                             </tr>
-                                        @endif
-                                    </tbody>
-                                </table>
+                                        </thead>
+                                        <tbody>
+                                            @if(isset($leavemanagement) && $leavemanagement->isNotEmpty())
+                                                @foreach($leavemanagement as $leave)
+                                                    <tr>
+                                                        <td>{{ $leave->employee_id ?? 'N/A' }}</td>
+                                                        <td>{{ $leave->leave_type ?? 'N/A' }}</td>
+                                                        <td>{{ \Carbon\Carbon::parse($leave->start_date)->format('d M, Y') ?? 'N/A' }}</td>
+                                                        <td>{{ \Carbon\Carbon::parse($leave->end_date)->format('d M, Y') ?? 'N/A' }}</td>
+                                                        <td>{{ $leave->approval_status ?? 'N/A' }}</td>
+                                                        <td>
+                                                            <!-- Edit button -->
+                                                            <a href="{{ route('leavemanage.create', ['leave_id' => $leave->leave_id]) }}" class="btn btn-warning btn-sm">Edit</a>
+
+                                                            <!-- Delete button -->
+                                                            <button type="button" class="btn btn-danger btn-sm" onclick="deleteleavemanage
+                                                            ({{ $leave->leave_id }}, '{{ $leave->leave_type }}', '{{ $leave->company ? $leave->company->company_name : '' }}')">
+                                                                Delete
+                                                            </button>
+                                                        </td>
+                                                    </tr>
+                                                @endforeach
+                                            @else
+                                                <tr>
+                                                    <td colspan="6" class="text-center">No leave management available.</td>
+                                                </tr>
+                                            @endif
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
 
                         </div>
-
                     </div>
                 </div>
             </div>
@@ -101,12 +93,9 @@
     </div>
 </div>
 
-
 <script>
-
-$(document).ready(function() {
+    $(document).ready(function() {
         $('#user-list-table').DataTable({
-            // Optional: You can customize the DataTable options here
             "paging": true,
             "ordering": true,
             "info": true,
@@ -114,5 +103,10 @@ $(document).ready(function() {
             "pageLength": 10,
         });
     });
-    var deletePolicyUrl = "{{ url('/delete-leave-policies') }}";
-   </script>
+
+    var deleteleavemanageUrl = "{{ url('/delete-leavemanage') }}";
+
+    
+   
+
+</script>

@@ -16,8 +16,8 @@ class LeaveTypes extends Model
     
     // Specify fillable attributes
     protected $fillable = [
-        'leave_type_names ',
-        'company_id	',
+        'leave_type_names',
+        'company_id',
         'company_entity_id',
         'branch_entity_id',
         'is_active',

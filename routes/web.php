@@ -189,12 +189,29 @@ Route::get('/delete-master-holiday/{holiday_id}', [MasterHolidaysController::cla
     Route::get('/get-branch-state-id/{branchId}', [CompanyHolidaysController::class, 'getBranchStateId']);
     Route::post('/get-holidays-by-state', [CompanyHolidaysController::class, 'getHolidaysByBranchState']);
 
+    
+    Route::get('/leavetypes/create', [LeaveTypesController::class, 'create'])->name('leavetypes.create');
+    Route::post('/leavetypes/store-or-update/{tax_id?}', [LeaveTypesController::class, 'storeOrUpdate'])->name('leavetypes.storeOrUpdate');
+    Route::get('/leavetypes', [LeaveTypesController::class, 'index'])->name('leavetypes.index');
+    Route::get('/delete-leavetypes/{leavetypes}', [LeaveTypesController::class, 'destroy'])->name('leavetypes.destroy');
+
 
     Route::get('/leave-policies/create', [LeavePolicyController::class, 'create'])->name('leave-policies.create');
     Route::post('/leave-policies/store-or-update/{policy_id?}', [LeavePolicyController::class, 'storeOrUpdate'])->name('leave-policies.storeOrUpdate');
     Route::get('/leave-policies', [LeavePolicyController::class, 'index'])->name('leave-policies.index');
     Route::get('/delete-leave-policies/{leavePolicy}', [LeavePolicyController::class, 'destroy'])->name('leave-policies.destroy');
+    
+    Route::get('/leavemanage/create', [leavemanagementController::class, 'create'])->name('leavemanage.create');
+    Route::post('/leavemanage/store-or-update/{leave_id?}', [leavemanagementController::class, 'storeOrUpdate'])->name('leavemanage.storeOrUpdate');
+    Route::get('/leavemanage', [leavemanagementController::class, 'index'])->name('leavemanage.index');
+    Route::get('/delete-leavemanage/{leavemanagement}', [leavemanagementController::class, 'destroy'])->name('leavemanage.destroy');
 
+    Route::post('/get-employees-by-branch', [leavemanagementController::class, 'getEmployeesByBranch'])->name('get.employees.by.branch');
+    
+    Route::get('/taxbenefits/create', [taxbenefitsController::class, 'create'])->name('taxbenefits.create');
+    Route::post('/taxbenefits/store-or-update/{tax_id?}', [taxbenefitsController::class, 'storeOrUpdate'])->name('taxbenefits.storeOrUpdate');
+    Route::get('/taxbenefits', [taxbenefitsController::class, 'index'])->name('taxbenefits.index');
+    Route::get('/delete-taxbenefits/{taxbenefits}', [taxbenefitsController::class, 'destroy'])->name('taxbenefits.destroy');
 
     Route::resources([
         'branch-entity' => BranchController::class,

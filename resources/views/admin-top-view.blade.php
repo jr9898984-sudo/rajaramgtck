@@ -210,6 +210,12 @@
                                     <span>Leave Management</span>
                                 </a>
                             </li>
+                            <li class="{{ Request::is('taxbenefits') ? 'active' : '' }}">
+                                <a href="{{ url('/taxbenefits') }}">
+                                <i class="las la-piggy-bank"></i>
+                                    <span>Tax Benefits</span>
+                                </a>
+                            </li>
 
                         </ul>
                     </li>
@@ -276,3 +282,7 @@
 
 <script src="{{ asset('assets/js/company-hierarchy.js') }}"></script>
 <script src="{{ asset('assets/js/leave-policies.min.js') }}"></script>
+<script src="{{ asset('assets/js/leave_manage.js') }}"></script>
+<script src="{{ asset('assets/js/tax_benefits.js') }}"></script>
+<script src="{{ asset('assets/js/leave_type.min.js') }}"></script>
+

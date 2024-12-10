@@ -11,7 +11,8 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::dropIfExists('all_employees');
+        //
+        Schema::dropIfExists('leave_management');
     }
 
     /**

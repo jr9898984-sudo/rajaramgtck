@@ -106,11 +106,11 @@ class LeavePolicyController extends Controller
                 // If the policy is already inactive, redirect with a success message
                 return redirect()->route('leave-policies.index')->with('success', 'The leave policy is already inactive.');
             }
-    
+
             // Mark the leave policy as inactive
             $leavePolicy->is_active = 0;
             $leavePolicy->save();
-    
+   
             // Redirect to the leave policies index with a success message
             return redirect()->route('leave-policies.index')->with('success', 'The leave policy has been deactivated successfully.');
     
