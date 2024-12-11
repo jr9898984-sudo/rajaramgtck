@@ -21,6 +21,7 @@
                         <div class="card-body">
                             <div class="new-user-info">
                                 <form action="{{ route('departments.store') }}" method="POST">
+                                <meta name="csrf-token" content="{{ csrf_token() }}">
                                     @csrf
                                     <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0'}}"> 
                                     <input type="hidden" name="department_id" value="{{ isset($department) ? $department->department_id : '0' }}">
@@ -34,7 +35,7 @@
                                                         displayKey="company_name"
                                                         defaultOption="Select Group Name"
                                                         colSize="4"
-                                                        :oldName="old('company_id', isset($companyData) ? $companyData->company_id : '')"  
+                                                        :oldName="old('company_id', isset($department) ? $department->company_id : '')"  
                                                     />
 
                                                     <x-company_hierarchy_dropdown
@@ -45,7 +46,7 @@
                                                         displayKey="entity_name"
                                                         defaultOption="Select Entity Name"
                                                         :disabled="true"
-                                                        :oldName="old('company_entity_id', isset($companyData) ? $companyData->company_entity_id : '')"  
+                                                        :oldName="old('company_entity_id', isset($department) ? $department->company_entity_id : '')"  
                                                     />
 
                                                     <x-company_hierarchy_dropdown
@@ -56,7 +57,7 @@
                                                         displayKey="branch_name"
                                                         defaultOption="Select Branch Name"
                                                         :disabled="true"
-                                                        :oldName="old('company_branch_id', isset($companyData) ? $companyData->company_branch_id : '')" 
+                                                        :oldName="old('company_branch_id', isset($department) ? $department->company_branch_id : '')" 
                                                     />
                                             <div class="form-group col-md-4">
                                                 <label for="department_name">Department Name:</label>

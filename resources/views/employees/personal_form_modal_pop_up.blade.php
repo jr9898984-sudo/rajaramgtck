@@ -11,9 +11,10 @@
                     </button>
                 </div>
                 <div class="modal-body" style="height: 550px; overflow-y: auto;">
-                    <form id="personalForm" method="POST" action=""  enctype="multipart/form-data" >
+                    <form id="personalForm" method="POST" action="{{ isset($personal_data['emp_per_id']) ? route('storePersonalInfo', $personal_data['emp_per_id']) : route('storePersonalInfo') }}"  enctype="multipart/form-data" >
                         @csrf
                         <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0'}}">
+                        <input type="hidden" name="emp_per_id" value="{{ isset($personal_data['emp_per_id']) ? $personal_data['emp_per_id'] : '' }}">
                         <div class="row">
                                     <!-- Title -->
                                     <div class="form-group col-md-3">

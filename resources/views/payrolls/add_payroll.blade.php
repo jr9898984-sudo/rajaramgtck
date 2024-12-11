@@ -133,3 +133,6 @@
     </div>
 </div>
 
+
+    <script src="{{ asset('assets/js/payroll.js') }}"></script>
+
