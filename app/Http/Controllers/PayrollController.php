@@ -3,35 +3,88 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\EmpJobDetail;
 use App\Models\PayrollModel;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class PayrollController extends Controller
 {
+    protected $CompanyHierarchyController;
+
+    public function __construct(CompanyHierarchyController $CompanyHierarchyController)
+    {
+        $this->CompanyHierarchyController = $CompanyHierarchyController;
+    }
     public function index()
     {
         // Set the page for the view
         $data['page'] = "payrolls.payroll_list";
+        $query = PayrollModel::select(
+            'payrolls.*',
+           'emp_company_table.employee_id',
+           )
+           ->leftJoin('emp_company_table', 'payrolls.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
+           ->where('payrolls.is_active', 1);
+           $data['payroll'] = $query->get();
         return view('admin-main-view')->with($data);
     }
 
     public function create(Request $request)
     {
+        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+        
+        $payroll_id = $request->query('payroll_id');
+        if ($payroll_id) {
+            $query = PayrollModel::select(
+                'payrolls.*',
+                'emp_company_table.*'
+            )
+            ->leftJoin('emp_company_table', 'payrolls.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
+            ->where('payrolls.payroll_id', $payroll_id);
+        
+            $data['payroll'] = $query->first(); // Fetch a single record
+            $data['edit'] = true; 
+        } else {
+            $data['edit'] = false; 
+        }
+        
         $data['page'] = "payrolls.add_payroll";
         return view('admin-main-view')->with($data);
     }
 
+    public function getEmployeesByBranch(Request $request)
+{
+    $branchId = $request->branch_id;
+
+    // Ensure you're getting the branchId
+    if (!$branchId) {
+        return response()->json(['error' => 'Branch ID is required'], 400);
+    }
+
+    // Fetch employees based on branch_id
+    $employees = DB::table('emp_company_table')
+        ->where('company_branch_id', $branchId)
+        ->get(['emp_comapny_job_id', 'employee_id']);
+
+    if ($employees->isEmpty()) {
+        return response()->json(['error' => 'No employees found for the given branch'], 404);
+    }
+
+    return response()->json($employees);
+}
+
+    
     public function storeOrUpdate(Request $request, $payroll_id = null)
-    {      
+    {     
         $validated = $request->validate([
             'employee_id' => 'required',
-            'payroll_month' => 'required',
+            'payroll_month' => 'required|date_format:Y-m',
             'gross_salary' => 'required',
             'deductions' => 'required|string|max:50',
             'net_salary' => 'required|integer',
-            'pay_date' => 'nullable|date_format:Y-m',
+            'pay_date' => 'nullable|date',
         ]);
-
         if ($payroll_id) {
             $payroll = PayrollModel::findOrFail($payroll_id);
             $payroll->update($validated);
