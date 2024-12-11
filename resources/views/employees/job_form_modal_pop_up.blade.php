@@ -208,129 +208,114 @@
                                                             @enderror
                                                         </div>
                                                         <x-company_hierarchy_dropdown
-    label="Working Zone"
-    name="workingZoneSelect"
-    :options="$statesandcitiesandzones"
-    valueKey="zone_id"
-    displayKey="zone_name"
-    defaultOption="Select Zone Name"
-    colSize="4"
-    :oldName="old('zone_id')"
-/>
+                                                            label="Working Zone"
+                                                            name="workingZoneSelect"
+                                                            :options="$statesandcitiesandzones"
+                                                            valueKey="zone_id"
+                                                            displayKey="zone_name"
+                                                            defaultOption="Select Zone Name"
+                                                            colSize="3"
+                                                            
+                                                            :oldName="old('zone_id')"
+                                                        />
 
-<x-company_hierarchy_dropdown
-    label="Working State"
-    name="workingStateSelect"
-    :options="[]"  
-    valueKey="state_id"
-    displayKey="state_name"
-    defaultOption="Select State Name"
-    colSize="4"
-    :oldName="old('state_id')"
-/>
+                                                        <x-company_hierarchy_dropdown
+                                                            label="Working State"
+                                                            name="workingStateSelect"
+                                                            :options="[]"  
+                                                            valueKey="state_id"
+                                                            displayKey="state_name"
+                                                            defaultOption="Select State Name"
+                                                            colSize="3"
+                                                            :disabled="true"
+                                                            :oldName="old('state_id')"
+                                                        />
 
-<x-company_hierarchy_dropdown
-    label="Working City"
-    name="workingCitySelect"
-    :options="[]"  
-    valueKey="city_id"
-    displayKey="city_name"
-    defaultOption="Select City Name"
-    colSize="4"
-    :oldName="old('city_id')"
-/>
-
-
-                                                <div class="form-group col-md-3">
-                                                    <label for="statutory_location_code">Statutory Location Code<span class="requiredClass">*</span>:</label>
-                                                    <input type="text"
-                                                        class="form-control @error('statutory_location_code') is-invalid @enderror"
-                                                        id="statutory_location_code"
-                                                        name="statutory_location_code"
-                                                        placeholder="Enter Statutory Location Code"
-
-                                                        value="{{ old('statutory_location_code', $job_data->statutory_location_code ?? '') }}" required>
-                                                    @error('statutory_location_code')
-                                                        <div class="invalid-feedback">{{ $message }}</div>
-                                                    @enderror
-                                                </div>
+                                                        <x-company_hierarchy_dropdown
+                                                            label="Working City"
+                                                            name="workingCitySelect"
+                                                            :options="[]"  
+                                                            valueKey="city_id"
+                                                            displayKey="city_name"
+                                                            defaultOption="Select City Name"
+                                                            colSize="3"
+                                                            :disabled="true"
+                                                            :oldName="old('city_id')"
+                                                        />
 
 
+                                                        <div class="form-group col-md-3">
+                                                            <label for="statutory_location_code">Statutory Location Code<span class="requiredClass">*</span>:</label>
+                                                            <input type="text"
+                                                                class="form-control @error('statutory_location_code') is-invalid @enderror"
+                                                                id="statutory_location_code"
+                                                                name="statutory_location_code"
+                                                                placeholder="Enter Statutory Location Code"
 
-                                                <!-- Statutory Location Name -->
-                                                <div class="form-group col-md-3">
-                                                    <label for="statutory_location_name">Statutory Location Name<span class="requiredClass">*</span>:</label>
-                                                    <input type="text" class="form-control @error('statutory_location_name') is-invalid @enderror" id="statutory_location_name" name="statutory_location_name" value="{{ old('statutory_location_name', $job_data->statutory_location_name ?? '') }}" placeholder="Statutory Location Name" required>
-                                                    @error('statutory_location_name')
-                                                        <span class="invalid-feedback">{{ $message }}</span>
-                                                    @enderror
-                                                </div>
-                                                  <!-- Statutory State Dropdown -->
-                                                    <div class="form-group col-md-3">
-                                                        <label for="statutory_state">Statutory State<span class="requiredClass">*</span>:</label>
-                                                        <select class="form-control @error('statutory_state') is-invalid @enderror"
-                                                                id="statutory_state"
-                                                                name="statutory_state"
-                                                                data-pre-selected="{{ old('statutory_state', $job_data->statutory_state ?? '') }}"
-                                                                required>
-                                                            <option value="">Select State</option>
-                                                            @foreach ($states as $state)
-                                                                <option value="{{ $state->id }}"
-                                                                        {{ old('statutory_state', $job_data->statutory_state ?? '') == $state->id ? 'selected' : '' }}>
-                                                                    {{ $state->state_name }}
-                                                                </option>
-                                                            @endforeach
-                                                        </select>
-                                                        @error('statutory_state')
-                                                            <span class="invalid-feedback">{{ $message }}</span>
-                                                        @enderror
+                                                                value="{{ old('statutory_location_code', $job_data->statutory_location_code ?? '') }}" required>
+                                                            @error('statutory_location_code')
+                                                                <div class="invalid-feedback">{{ $message }}</div>
+                                                            @enderror
+                                                        </div>
+
+
+
+                                                        <!-- Statutory Location Name -->
+                                                        <div class="form-group col-md-3">
+                                                            <label for="statutory_location_name">Statutory Location Name<span class="requiredClass">*</span>:</label>
+                                                            <input type="text" class="form-control @error('statutory_location_name') is-invalid @enderror" id="statutory_location_name" name="statutory_location_name" value="{{ old('statutory_location_name', $job_data->statutory_location_name ?? '') }}" placeholder="Statutory Location Name" required>
+                                                            @error('statutory_location_name')
+                                                                <span class="invalid-feedback">{{ $message }}</span>
+                                                            @enderror
+                                                        </div>
+                                                        
+                                                        <x-company_hierarchy_dropdown
+                                                                label="Statutory Zone"
+                                                                name="StatutoryZoneSelect"
+                                                                :options="$statesandcitiesandzones"
+                                                                valueKey="zone_id"
+                                                                displayKey="zone_name"
+                                                                defaultOption="Select Zone Name"
+                                                                colSize="3"
+                                                                :oldName="old('zone_id')"
+                                                            />
+
+                                                            <x-company_hierarchy_dropdown
+                                                                label="Statutory State"
+                                                                name="StatutoryStateSelect"
+                                                                :options="[]"  
+                                                                valueKey="state_id"
+                                                                displayKey="state_name"
+                                                                defaultOption="Select State Name"
+                                                                colSize="3"
+                                                                :disabled="true"
+                                                                :oldName="old('state_id')"
+                                                            />
+
+                                                            <x-company_hierarchy_dropdown
+                                                                label="Statutory City"
+                                                                name="StatutoryCitySelect"
+                                                                :options="[]"  
+                                                                valueKey="city_id"
+                                                                displayKey="city_name"
+                                                                defaultOption="Select City Name"
+                                                                colSize="3"
+                                                                :disabled="true"
+                                                                :oldName="old('city_id')"
+                                                            />
+
+                                                            </div>
+
+                                                            <!-- Submit Button -->
+                                                            <div class="modal-footer">
+                                                                <button type="submit" id = "submitformJoBBtn" class="btn btn-primary">{{ isset($job_data['job_id']) ? 'Update Job' : 'Add Job' }}</button>
+                                                                <button type="button" class="btn btn-danger" data-dismiss="modal">Cancel</button>
+                                                            </div>
+                                                        </form>
                                                     </div>
-
-                                                    <!-- Statutory City Dropdown -->
-                                                    <div class="form-group col-md-3">
-                                                        <label for="statutory_city">Statutory City<span class="requiredClass">*</span>:</label>
-                                                        <select class="form-control @error('statutory_city') is-invalid @enderror"
-                                                                id="statutory_city"
-                                                                name="statutory_city"
-                                                                data-pre-selected="{{ old('statutory_city', $job_data->statutory_city ?? '') }}"
-                                                                required
-                                                                disabled>
-                                                            <option value="">Select City</option>
-                                                        </select>
-                                                        @error('statutory_city')
-                                                            <span class="invalid-feedback">{{ $message }}</span>
-                                                        @enderror
-                                                    </div>
-
-                                                    <!-- Statutory Zone Dropdown -->
-                                                    <div class="form-group col-md-3">
-                                                        <label for="statutory_zone">Statutory Zone<span class="requiredClass">*</span>:</label>
-                                                        <select class="form-control @error('statutory_zone') is-invalid @enderror"
-                                                                id="statutory_zone"
-                                                                name="statutory_zone"
-                                                                data-pre-selected="{{ old('statutory_zone', $job_data->statutory_zone ?? '') }}"
-                                                                required
-                                                                disabled>
-                                                            <option value="">Select Zone</option>
-                                                        </select>
-                                                        @error('statutory_zone')
-                                                            <span class="invalid-feedback">{{ $message }}</span>
-                                                        @enderror
-                                                    </div>
-
-
                                                 </div>
-
-                                                <!-- Submit Button -->
-                                                <div class="modal-footer">
-                                                    <button type="submit" id = "submitformJoBBtn" class="btn btn-primary">{{ isset($job_data['job_id']) ? 'Update Job' : 'Add Job' }}</button>
-                                                    <button type="button" class="btn btn-danger" data-dismiss="modal">Cancel</button>
-                                                </div>
-                                            </form>
+                                            </div>
                                         </div>
-                                    </div>
-                                </div>
-                            </div>
 
 
 

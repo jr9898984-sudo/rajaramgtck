@@ -758,182 +758,93 @@ public function storeIdentityInfo(Request $request, $idef_id = null)
         return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
     }
 }
-
 public function storeJobInfo(Request $request, $emp_company_job_id = null)
 {
-    
-    // Start by validating the request data
     try {
+        // Validate the request data
         $validated = $request->merge([
             'company_id' => $request->input('companySelect'),
             'company_entity_id' => $request->input('entitySelect'),
             'company_branch_id' => $request->input('branchSelect'),
-           
+            'working_zone' => $request->input('workingZoneSelect'),
+            'working_state' => $request->input('workingStateSelect'),
+            'working_city' => $request->input('workingCitySelect'),
+            'statutory_zone' => $request->input('StatutoryZoneSelect'),
+            'statutory_state' => $request->input('StatutoryStateSelect'),
+            'statutory_city' => $request->input('StatutoryCitySelect'),
         ])->validate([
-            // Employee Personal Details
             'employee_personal_id' => 'required|integer',
             'employee_id' => [
-                'required',
-                'string',
-                Rule::unique('emp_company_table', 'employee_id')
-                    ->ignore($emp_company_job_id, 'emp_comapny_job_id'), // Ignore the current job ID during update
+                'required', 'string',
+                Rule::unique('emp_company_table', 'employee_id')->ignore($emp_company_job_id, 'emp_company_job_id'),
             ],
             'company_id' => 'required|integer',
             'company_entity_id' => 'required|integer',
             'company_branch_id' => 'required|integer',
-
-            // Department and Role Information
             'department' => 'required|string|max:255',
             'grade' => 'required|string|max:255',
             'band' => 'required|string|max:255',
             'designation' => 'required|string|max:255',
-            'reporting_manager_name' => 'nullable|string|max:255',
-            'work_location' => 'nullable|string|max:255',
             'employment_type' => 'required|string|in:full_time,part_time,contract,internship',
-
-            // Joining Dates
-            'group_date_of_joining' => 'nullable|date',
-            'entity_date_of_joining' => 'nullable|date',
-
-            // Work Location Information
-            'working_location_code' => 'nullable|string|max:255',
-            'working_location_name' => 'nullable|string|max:255',
-            'working_state' => 'nullable|string|max:255',
             'working_city' => 'required|string|max:255',
-            // 'working_zone' => 'required|string|max:255',
-
-            // Statutory Information (for locations)
+            'working_zone' => 'required|string|max:255',
             'statutory_state' => 'required|string|max:255',
             'statutory_city' => 'required|string|max:255',
             'statutory_location_code' => 'required|string|max:255',
             'statutory_location_name' => 'required|string|max:255',
-            // 'statutory_zone' => 'nullable|string|max:255',
-
-            // Contract Information (for part-time, contract, internship)
             'position_start_date' => 'nullable|date|required_if:employment_type,part_time,contract,internship',
-            'position_end_date' => 'nullable|date|',
-
+            'position_end_date' => 'nullable|date',
             'business_unit' => 'nullable|string|max:255',
         ]);
 
-        // Handle ESIC and PF membership conditions
+        // Handle conditional fields
         if ($request->select_esic_member != 'yes') {
             $validated['esic_number'] = null;
         }
-
         if ($request->pf_member != 'yes') {
-            $validated['pf_number'] = null;
-            $validated['uan_number'] = null;
-            $validated['pf_type'] = null;
+            $validated['pf_number'] = $validated['uan_number'] = $validated['pf_type'] = null;
         }
-
-        // Set null contract dates for full-time employees
         if ($request->employment_type == 'full_time') {
-            $validated['position_start_date'] = null;
-            $validated['position_end_date'] = null;
+            $validated['position_start_date'] = $validated['position_end_date'] = null;
         }
-   
 
-        // Begin a transaction to ensure data consistency
-                DB::beginTransaction();
-                try {
-                    // Begin database transaction
-                    DB::beginTransaction();
-                
-                    // Prepare the common data
-                    $emp_company_table = [
-                        'employee_id' => $request->input('employee_id'),
-                        'employee_personal_id' => $request->input('employee_personal_id'),
-                        'company_id' => $request->input('company_id'),
-                        'company_entity_id' => $request->input('company_entity_id'),
-                        'company_branch_id' => $request->input('company_branch_id'),
-                    ];
-                
-                    $all_employee_details = [
-                        'common_id_emp_details' => $request->input('employee_personal_id'),
-                        'company_id' => $request->input('company_id'),
-                        'company_entity_id' => $request->input('company_entity_id'),
-                        'company_branch_id' => $request->input('company_branch_id'),
-                    ];
-                
-                    // Update or insert into `emp_company_table`
-                    if ($emp_company_job_id) {
-                        DB::table('emp_company_table')
-                            ->where('emp_company_job_id', $emp_company_job_id)
-                            ->update($emp_company_table);
-                
-                        $SavedDataCompany = $emp_company_job_id;
-                    } else {
-                        $SavedDataCompany = DB::table('emp_company_table')->insertGetId($emp_company_table);
-                    }
-                
-                    // // Update or insert into `all_employee_details`
-                    // DB::table('all_employee_details')->updateOrInsert(
-                    //     ['id' => $request->input('employee_id')],
-                    //     $all_employee_details
-                    // );
-                
-                
-                
+        DB::beginTransaction();
 
-                    // Insert department and job-related data into emp_jobs_dept_detail
-                    $emp_jobs_dept_detail = [
-                        'emp_comapny_job_id' => $SavedDataCompany,
-                        'employee_personal_id' => $request->input('employee_personal_id'),
-                        'department' => $request->input('department'),
-                        'grade' => $request->input('grade'),
-                        'band' => $request->input('band'),
-                        'designation' => $request->input('designation'),
-                        'business_unit' => $request->input('business_unit'),
-                        'reporting_manager_name' => $request->input('reporting_manager_name'),
-                        'employment_type' => $request->input('employment_type'),
-                        'entity_date_of_joining' => $request->input('entity_date_of_joining'),
-                        'group_date_of_joining' => $request->input('group_date_of_joining'),
-                        'position_start_date' => $request->input('position_start_date'),
-                        'position_end_date' => $request->input('position_end_date'),
-                    ];
+        // Prepare and insert/update data
+        $emp_company_table = $request->only([
+            'employee_id', 'employee_personal_id', 'company_id', 'company_entity_id', 'company_branch_id'
+        ]);
+        $SavedDataCompany = $emp_company_job_id
+            ? DB::table('emp_company_table')->where('emp_company_job_id', $emp_company_job_id)->update($emp_company_table)
+            : DB::table('emp_company_table')->insertGetId($emp_company_table);
+
+        $emp_jobs_dept_detail = $request->only([
+            'department', 'grade', 'band', 'designation', 'business_unit', 'reporting_manager_name',
+            'employment_type', 'entity_date_of_joining', 'group_date_of_joining', 'position_start_date', 'position_end_date'
+        ]) + ['emp_company_job_id' => $SavedDataCompany, 'employee_personal_id' => $request->input('employee_personal_id')];
+        DB::table('emp_jobs_dept_detail')->updateOrInsert(['emp_company_job_id' => $SavedDataCompany], $emp_jobs_dept_detail);
+
+        $emp_work_location = $request->only([
+            'work_location', 'working_location_code', 'working_location_name', 'working_state',
+            'working_city', 'working_zone', 'statutory_location_code', 'statutory_location_name',
+            'statutory_state', 'statutory_city', 'statutory_zone'
+        ]) + ['emp_company_job_id' => $SavedDataCompany, 'employee_personal_id' => $request->input('employee_personal_id')];
+        DB::table('emp_work_location')->updateOrInsert(['emp_company_job_id' => $SavedDataCompany], $emp_work_location);
+
+        DB::commit();
+
+        return redirect()->route('employee-all-details', ['employee_id' => $request->employee_personal_id])
+            ->with('success', 'Job information ' . ($emp_company_job_id ? 'updated' : 'added') . ' successfully!');
+    } catch (ValidationException $e) {
+        return response()->json(['error' => $e->errors()], 422);
+    } catch (Exception $e) {
+        DB::rollBack();
+        return response()->json(['error' => 'An error occurred: ' . $e->getMessage()], 500);
+    }
+}
 
 
-                DB::table('emp_jobs_dept_detail')->updateOrInsert(['emp_comapny_job_id' => $SavedDataCompany], $emp_jobs_dept_detail);
 
-
-                    // Insert work location data into emp_work_location
-                    $emp_work_location = [
-                        'emp_comapny_job_id' => $SavedDataCompany,
-                        'employee_personal_id' => $request->input('employee_personal_id'),
-                        'work_location' => $request->input('work_location'),
-                        'working_location_code' => $request->input('working_location_code'),
-                        'working_location_name' => $request->input('working_location_name'),
-                        'working_state' => $request->input('working_state'),
-                        'working_city' => $request->input('working_city'),
-                        'working_zone' => $request->input('working_zone'),
-                        'statutory_location' => $request->input('statutory_location'),
-                        'statutory_location_code' => $request->input('statutory_location_code'),
-                        'statutory_location_name' => $request->input('statutory_location_name'),
-                        'statutory_state' => $request->input('statutory_state'),
-                        'statutory_city' => $request->input('statutory_city'),
-                        'statutory_zone' => $request->input('statutory_zone'),
-                    ];
-
-                    DB::table('emp_work_location')->updateOrInsert(['emp_comapny_job_id' => $SavedDataCompany], $emp_work_location);
-
-
-                    // Commit the transaction if everything is successful
-                    DB::commit();
-
-                    // Return success response
-                    return redirect()->route('employee-all-details', ['employee_id' => $request->employee_personal_id])
-                        ->with('success', 'Job information ' . ($emp_company_job_id ? 'updated' : 'added') . ' successfully!');
-                } catch (\Exception $e) {
-                    // Rollback the transaction in case of an exception
-                    DB::rollBack();
-                    return response()->json(['error' => 'An error occurred while saving data: ' . $e->getMessage()], 500);
-                }
-            } catch (ValidationException $e) {
-                // Handle validation errors
-                return response()->json(['error' => $e->errors()], 422);
-            }
-        }
 
             public function storeBankInfo(Request $request, $bank_id = null)
         {

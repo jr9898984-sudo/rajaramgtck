@@ -33,32 +33,43 @@
             select.dispatchEvent(new Event('change'));
         }
     }
-    
     // Handle working zone selection
 const workingZoneSelect = document.getElementById('workingZoneSelect');
 if (workingZoneSelect) {
     workingZoneSelect.addEventListener('change', function () {
         const workingZoneSelectId = this.value; // Get the selected zone ID
         const workingStateSelect = document.getElementById('workingStateSelect');
+        const workingCitySelect = document.getElementById('workingCitySelect');
+
+        // Enable or disable the state select based on zone selection
+        if (workingStateSelect) workingStateSelect.disabled = !workingZoneSelectId;
+
+        // Reset city dropdown
+        if (workingCitySelect) {
+            workingCitySelect.innerHTML = '<option value="">Select City</option>';
+            workingCitySelect.disabled = true;
+        }
 
         // Check if a zone is selected
         if (workingZoneSelectId) {
-            // Find the selected zone directly by ID
-            const selectedZone = statesandcitiesandzones[workingZoneSelectId];
+            const selectedZone = statesandcitiesandzones[workingZoneSelectId]; // Get selected zone data
 
-            // If a zone is found and workingStateSelect exists
+            // If zone is found, populate the state dropdown
             if (selectedZone && workingStateSelect) {
-                // Convert the states object to an array
                 const statesArray = Object.values(selectedZone.states);
-
-                // Populate the states dropdown based on the selected zone
                 populateSelect(
-                    'workingStateSelect', 
-                    statesArray, // List of states for the selected zone
-                    'state_id',  // Value key for the state
-                    'state_name',// Display name for the state
-                    selectedZone.selected_state_id // Pre-selected state ID
+                    'workingStateSelect',
+                    statesArray, // List of states
+                    'state_id',  // Value key
+                    'state_name',// Display key
+                    selectedZone.selected_state_id // Pre-selected value
                 );
+            }
+        } else {
+            // Clear and disable state select when no zone is selected
+            if (workingStateSelect) {
+                workingStateSelect.innerHTML = '<option value="">Select State</option>';
+                workingStateSelect.disabled = true;
             }
         }
     });
@@ -71,47 +82,112 @@ if (workingStateSelect) {
         const workingStateSelectId = this.value; // Get the selected state ID
         const workingCitySelect = document.getElementById('workingCitySelect');
 
+        // Enable or disable the city select based on state selection
+        if (workingCitySelect) workingCitySelect.disabled = !workingStateSelectId;
+
         // Check if a state is selected
         if (workingStateSelectId) {
             const zoneId = document.getElementById('workingZoneSelect').value;
             const selectedZone = statesandcitiesandzones[zoneId];
             const selectedState = selectedZone ? selectedZone.states[workingStateSelectId] : null;
 
-            // If a state is found and workingCitySelect exists
+            // Populate cities dropdown if state is found
             if (selectedState && workingCitySelect) {
-                // Populate the cities dropdown based on the selected state
                 populateSelect(
-                    'workingCitySelect', 
-                    selectedState.cities, // List of cities for the selected state
-                    'city_id',            // Value key for the city
-                    'city_name',          // Display name for the city
-                    selectedState.selected_city_id // Pre-selected city ID
+                    'workingCitySelect',
+                    selectedState.cities, // List of cities
+                    'city_id',            // Value key
+                    'city_name',          // Display key
+                    selectedState.selected_city_id // Pre-selected value
                 );
+            }
+        } else {
+            // Clear and disable city select when no state is selected
+            if (workingCitySelect) {
+                workingCitySelect.innerHTML = '<option value="">Select City</option>';
+                workingCitySelect.disabled = true;
+            }
+        }
+    });
+}
+// Handle statutory zone selection
+const StatutoryZoneSelect = document.getElementById('StatutoryZoneSelect');
+if (StatutoryZoneSelect) {
+    StatutoryZoneSelect.addEventListener('change', function () {
+        const StatutoryZoneSelectId = this.value; // Get the selected zone ID
+        const StatutoryStateSelect = document.getElementById('StatutoryStateSelect');
+        const StatutoryCitySelect = document.getElementById('StatutoryCitySelect');
+
+        // Enable or disable the state select based on zone selection
+        if (StatutoryStateSelect) StatutoryStateSelect.disabled = !StatutoryZoneSelectId;
+
+        // Reset city dropdown
+        if (StatutoryCitySelect) {
+            StatutoryCitySelect.innerHTML = '<option value="">Select City</option>';
+            StatutoryCitySelect.disabled = true;
+        }
+
+        // Check if a zone is selected
+        if (StatutoryZoneSelectId) {
+            const selectedZone = statesandcitiesandzones[StatutoryZoneSelectId]; // Get selected zone data
+
+            // If zone is found, populate the state dropdown
+            if (selectedZone && StatutoryStateSelect) {
+                const statesArray = Object.values(selectedZone.states);
+                populateSelect(
+                    'StatutoryStateSelect',
+                    statesArray, // List of states
+                    'state_id',  // Value key
+                    'state_name',// Display key
+                    selectedZone.selected_state_id // Pre-selected value
+                );
+            }
+        } else {
+            // Clear and disable state select when no zone is selected
+            if (StatutoryStateSelect) {
+                StatutoryStateSelect.innerHTML = '<option value="">Select State</option>';
+                StatutoryStateSelect.disabled = true;
             }
         }
     });
 }
 
-// Function to populate a select dropdown
-function populateSelect(selectId, options, valueKey, displayKey, selectedValue) {
-    const select = document.getElementById(selectId);
-    if (!select) return; // Safeguard if the select element doesn't exist
+// Handle statutory state selection
+const StatutoryStateSelect = document.getElementById('StatutoryStateSelect');
+if (StatutoryStateSelect) {
+    StatutoryStateSelect.addEventListener('change', function () {
+        const StatutoryStateSelectId = this.value; // Get the selected state ID
+        const StatutoryCitySelect = document.getElementById('StatutoryCitySelect');
 
-    // Clear previous options and add the default option
-    select.innerHTML = `<option value="">Select ${selectId.replace('Select', '')}</option>`; 
+        // Enable or disable the city select based on state selection
+        if (StatutoryCitySelect) StatutoryCitySelect.disabled = !StatutoryStateSelectId;
 
-    options.forEach(option => {
-        const opt = document.createElement('option');
-        opt.value = option[valueKey];
-        opt.textContent = option[displayKey];
+        // Check if a state is selected
+        if (StatutoryStateSelectId) {
+            const zoneId = document.getElementById('StatutoryZoneSelect').value;
+            const selectedZone = statesandcitiesandzones[zoneId];
+            const selectedState = selectedZone ? selectedZone.states[StatutoryStateSelectId] : null;
 
-        // Pre-select if option matches selected value
-        if (option[valueKey] == selectedValue) {
-            opt.selected = true;
+            // Populate cities dropdown if state is found
+            if (selectedState && StatutoryCitySelect) {
+                populateSelect(
+                    'StatutoryCitySelect',
+                    selectedState.cities, // List of cities
+                    'city_id',            // Value key
+                    'city_name',          // Display key
+                    selectedState.selected_city_id // Pre-selected value
+                );
+            }
+        } else {
+            // Clear and disable city select when no state is selected
+            if (StatutoryCitySelect) {
+                StatutoryCitySelect.innerHTML = '<option value="">Select City</option>';
+                StatutoryCitySelect.disabled = true;
+            }
         }
-        select.appendChild(opt);
     });
 }
+
 
 
 
