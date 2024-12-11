@@ -241,31 +241,91 @@ if (StatutoryStateSelect) {
         });
     }
 
-    // Extract GET parameters from the URL (if they exist)
-    const urlParams = new URLSearchParams(window.location.search);
-    const preselectedCompanyId = urlParams.get('companySelect');
-    const preselectedEntityId = urlParams.get('entitySelect');
-    const preselectedBranchId = urlParams.get('branchSelect');
+   // Extract GET parameters from the URL (if they exist)
+const urlParams = new URLSearchParams(window.location.search);
 
-    // Preselect values if available (from URL params or data-preselect)
-    const preselectCompany = companySelect?.value || preselectedCompanyId || companySelect?.getAttribute('data-preselect');
-    const preselectEntity = entitySelect?.value || preselectedEntityId || entitySelect?.getAttribute('data-preselect');
-    const preselectBranch = document.getElementById('branchSelect')?.value || preselectedBranchId || document.getElementById('branchSelect')?.getAttribute('data-preselect');
+// Extract individual parameters from the URL
+const preselectedCompanyId = urlParams.get('companySelect');
+const preselectedEntityId = urlParams.get('entitySelect');
+const preselectedBranchId = urlParams.get('branchSelect');
 
-    // Trigger change events to populate cascading dropdowns
-    if (preselectCompany) {
-        companySelect.value = preselectCompany;
-        triggerChange('companySelect');
-    }
+// Working Zone, State, and City parameters
+const preselectedWorkingZone = urlParams.get('workingZoneSelect');
+const preselectedWorkingState = urlParams.get('workingStateSelect');
+const preselectedWorkingCity = urlParams.get('workingCitySelect');
 
-    if (preselectEntity) {
-        entitySelect.value = preselectEntity;
-        triggerChange('entitySelect');
-    }
+// Statutory Zone, State, and City parameters
+const preselectedStatutoryZone = urlParams.get('StatutoryZoneSelect');
+const preselectedStatutoryState = urlParams.get('StatutoryStateSelect');
+const preselectedStatutoryCity = urlParams.get('StatutoryCitySelect');
 
-    if (preselectBranch) {
-        const branchSelect = document.getElementById('branchSelect');
-        branchSelect.value = preselectBranch;
-    }
+// Preselect values if available (from URL params or data-preselect)
+const preselectCompany = companySelect?.value || preselectedCompanyId || companySelect?.getAttribute('data-preselect');
+const preselectEntity = entitySelect?.value || preselectedEntityId || entitySelect?.getAttribute('data-preselect');
+const preselectBranch = document.getElementById('branchSelect')?.value || preselectedBranchId || document.getElementById('branchSelect')?.getAttribute('data-preselect');
+
+// Preselect Working Zone, State, City
+const preselectWorkingZoneValue = preselectedWorkingZone || document.getElementById('workingZoneSelect')?.getAttribute('data-preselect');
+const preselectWorkingStateValue = preselectedWorkingState || document.getElementById('workingStateSelect')?.getAttribute('data-preselect');
+const preselectWorkingCityValue = preselectedWorkingCity || document.getElementById('workingCitySelect')?.getAttribute('data-preselect');
+
+// Preselect Statutory Zone, State, City
+const preselectStatutoryZoneValue = preselectedStatutoryZone || document.getElementById('StatutoryZoneSelect')?.getAttribute('data-preselect');
+const preselectStatutoryStateValue = preselectedStatutoryState || document.getElementById('StatutoryStateSelect')?.getAttribute('data-preselect');
+const preselectStatutoryCityValue = preselectedStatutoryCity || document.getElementById('StatutoryCitySelect')?.getAttribute('data-preselect');
+
+// Trigger change events to populate cascading dropdowns
+if (preselectCompany) {
+    companySelect.value = preselectCompany;
+    triggerChange('companySelect');
+}
+
+if (preselectEntity) {
+    entitySelect.value = preselectEntity;
+    triggerChange('entitySelect');
+}
+
+if (preselectBranch) {
+    const branchSelect = document.getElementById('branchSelect');
+    branchSelect.value = preselectBranch;
+}
+
+// Preselect working zone, state, and city dropdowns
+if (preselectWorkingZoneValue) {
+    const workingZoneSelect = document.getElementById('workingZoneSelect');
+    workingZoneSelect.value = preselectWorkingZoneValue;
+    triggerChange('workingZoneSelect');
+}
+
+if (preselectWorkingStateValue) {
+    const workingStateSelect = document.getElementById('workingStateSelect');
+    workingStateSelect.value = preselectWorkingStateValue;
+    triggerChange('workingStateSelect');
+}
+
+if (preselectWorkingCityValue) {
+    const workingCitySelect = document.getElementById('workingCitySelect');
+    workingCitySelect.value = preselectWorkingCityValue;
+    triggerChange('workingCitySelect');
+}
+
+// Preselect statutory zone, state, and city dropdowns
+if (preselectStatutoryZoneValue) {
+    const statutoryZoneSelect = document.getElementById('StatutoryZoneSelect');
+    statutoryZoneSelect.value = preselectStatutoryZoneValue;
+    triggerChange('StatutoryZoneSelect');
+}
+
+if (preselectStatutoryStateValue) {
+    const statutoryStateSelect = document.getElementById('StatutoryStateSelect');
+    statutoryStateSelect.value = preselectStatutoryStateValue;
+    triggerChange('StatutoryStateSelect');
+}
+
+if (preselectStatutoryCityValue) {
+    const statutoryCitySelect = document.getElementById('StatutoryCitySelect');
+    statutoryCitySelect.value = preselectStatutoryCityValue;
+    triggerChange('StatutoryCitySelect');
+}
 
 })();

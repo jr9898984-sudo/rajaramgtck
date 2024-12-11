@@ -29,7 +29,7 @@
                                                 displayKey="company_name"
                                                 defaultOption="Select Group Name"
                                                 colSize="4"
-                                                :oldName="old('company_id', isset($companyData) ? $companyData->company_id : '')"
+                                                :oldName="old('company_id', isset($job_data) ? $job_data->company_id : '')"
                                             />
 
                                                 <x-company_hierarchy_dropdown
@@ -40,7 +40,7 @@
                                                     displayKey="entity_name"
                                                     defaultOption="Select Entity Name"
                                                     :disabled="true"
-                                                    :oldName="old('company_entity_id', isset($companyData) ? $companyData->company_entity_id : '')"
+                                                    :oldName="old('company_entity_id', isset($job_data) ? $job_data->company_entity_id : '')"
                                                 />
 
                                                 <x-company_hierarchy_dropdown
@@ -51,7 +51,7 @@
                                                     displayKey="branch_name"
                                                     defaultOption="Select Branch Name"
                                                     :disabled="true"
-                                                    :oldName="old('company_branch_id', isset($companyData) ? $companyData->company_branch_id : '')"
+                                                    :oldName="old('company_branch_id', isset($job_data) ? $job_data->company_branch_id : '')"
                                                 />
                                         <div class="form-group col-md-3">
                                                 <label for="employee_id">Employee ID<span class="requiredClass">*</span>:</label>
@@ -215,8 +215,7 @@
                                                             displayKey="zone_name"
                                                             defaultOption="Select Zone Name"
                                                             colSize="3"
-                                                            
-                                                            :oldName="old('zone_id')"
+                                                            :oldName="old('workingZoneSelect', isset($job_data) ? $job_data->working_zone : '')"
                                                         />
 
                                                         <x-company_hierarchy_dropdown
@@ -228,7 +227,7 @@
                                                             defaultOption="Select State Name"
                                                             colSize="3"
                                                             :disabled="true"
-                                                            :oldName="old('state_id')"
+                                                            :oldName="old('workingStateSelect', isset($job_data) ? $job_data->working_state : '')"
                                                         />
 
                                                         <x-company_hierarchy_dropdown
@@ -240,7 +239,7 @@
                                                             defaultOption="Select City Name"
                                                             colSize="3"
                                                             :disabled="true"
-                                                            :oldName="old('city_id')"
+                                                            :oldName="old('workingCitySelect', isset($job_data) ? $job_data->working_city : '')"
                                                         />
 
 
@@ -278,6 +277,8 @@
                                                                 defaultOption="Select Zone Name"
                                                                 colSize="3"
                                                                 :oldName="old('zone_id')"
+                                                                :oldName="old('StatutoryZoneSelect', isset($job_data) ? $job_data->statutory_zone : '')"
+
                                                             />
 
                                                             <x-company_hierarchy_dropdown
@@ -289,7 +290,7 @@
                                                                 defaultOption="Select State Name"
                                                                 colSize="3"
                                                                 :disabled="true"
-                                                                :oldName="old('state_id')"
+                                                                :oldName="old('StatutoryStateSelect', isset($job_data) ? $job_data->statutory_state : '')"
                                                             />
 
                                                             <x-company_hierarchy_dropdown
@@ -301,14 +302,14 @@
                                                                 defaultOption="Select City Name"
                                                                 colSize="3"
                                                                 :disabled="true"
-                                                                :oldName="old('city_id')"
+                                                                :oldName="old('StatutoryCitySelect', isset($job_data) ? $job_data->statutory_city : '')"
                                                             />
 
                                                             </div>
 
                                                             <!-- Submit Button -->
                                                             <div class="modal-footer">
-                                                                <button type="submit" id = "submitformJoBBtn" class="btn btn-primary">{{ isset($job_data['job_id']) ? 'Update Job' : 'Add Job' }}</button>
+                                                                <button type="submit" id = "submitformJoBBtn" class="btn btn-primary">{{ isset($job_data['emp_comapny_job_id']) ? 'Update Job' : 'Add Job' }}</button>
                                                                 <button type="button" class="btn btn-danger" data-dismiss="modal">Cancel</button>
                                                             </div>
                                                         </form>
