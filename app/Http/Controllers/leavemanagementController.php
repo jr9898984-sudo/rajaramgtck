@@ -67,13 +67,14 @@ class leavemanagementController extends Controller
         
         $leave_id = $request->query('leave_id');
         if ($leave_id) {
+            // Fetch existing leave management record
             $query = leave_management::select(
                 'leave_management.*',
                 'emp_company_table.*'
             )
             ->leftJoin('emp_company_table', 'leave_management.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
             ->where('leave_management.leave_id', $leave_id);
-        
+    
             $data['leavemanagement'] = $query->first(); // Fetch a single record
             $data['edit'] = true; 
         } else {
@@ -83,6 +84,7 @@ class leavemanagementController extends Controller
         $data['page'] = "leave management.add_leave_management";
         return view('admin-main-view')->with($data);
     }
+    
      // Make sure to import the DB facade
 
     public function storeOrUpdate(Request $request, $leave_id = null)
@@ -93,7 +95,7 @@ class leavemanagementController extends Controller
             'leave_type' => 'required|string|max:50',  // Assuming leave_type is a string with a max length of 50
             'start_date' => 'required|date',    // Ensure start_date is a valid date
             'end_date' => 'required|date|after_or_equal:start_date', // Ensure end_date is a valid date and not earlier than start_date
-            'approval_status' => 'required', // Assuming approval_status is an integer (0 or 1)
+            // 'approval_status' => 'required', // Assuming approval_status is an integer (0 or 1)
         ]);
     
         // Start a database transaction for safe operations
@@ -107,7 +109,7 @@ class leavemanagementController extends Controller
             if ($leave_id) {
                 // Update existing record using DB query builder
                 DB::table('leave_management')
-                    ->where('id', $leave_id)
+                    ->where('leave_id', $leave_id)
                     ->update($validated);  // Update record in the database
                 $message = 'Leave management updated successfully!';
             } else {

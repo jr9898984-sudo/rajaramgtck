@@ -134,6 +134,7 @@ class EmployeeController extends Controller
             ->leftJoin('cityes', 'emp_experience_details.city_id', '=', 'cityes.id')
             ->where('emp_experience_details.employee_personal_id', $employeeId)
             ->get();
+            // dd($data['exp_data']);
 
         // If there are any documents associated with experience
         if ($data['exp_data']) {
@@ -1252,9 +1253,9 @@ public function storeEducationInfo(Request $request, $education_id = null)
 
 
 
-    public function storeExperienceInfo(Request $request, $exp_id = null)
+ public function storeExperienceInfo(Request $request, $exp_id = null)
     {
-
+   dd($request);
         // Validate incoming request data
         $validatedData = $request->validate([
             'employee_personal_id' => 'required|integer|exists:employee_personal_details,emp_per_id',
@@ -1267,6 +1268,7 @@ public function storeEducationInfo(Request $request, $education_id = null)
             'city_id' => 'nullable|string|max:255',
             'exp_doc_path' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
         ]);
+
 
         $validatedData['exp_doc_path'] = null;
 
@@ -1281,27 +1283,27 @@ public function storeEducationInfo(Request $request, $education_id = null)
                 $expOriginalName = $request->file('exp_doc_path')->getClientOriginalName();
                 $validatedData['exp_doc_image_path'] = $expOriginalName;
             }
-
+              
             $user_id = $request->user()->id; // Get the user ID
-            $module = 'ExperienceDetail'; // Define the module
+            $module = 'Empexperienedetails'; // Define the module
             $action = $exp_id ? 'UPDATED' : 'ADDED'; // Determine the action
-
+         
             if ($exp_id) {
                 // Update existing experience info
                 $experienceDetail = Empexperienedetails::findOrFail($exp_id);
                 $oldData = $experienceDetail->getAttributes(); // Get old data for tracking
                 $experienceDetail->update($validatedData);
-
+              
                 // Prepare details for tracking
                 $details = [
                     'message' => 'Experience info updated',
-                    'experience_id' => $experienceDetail->exp_id,
+                    'exp_id' => $experienceDetail->exp_id,
                     'updated_by' => $user_id,
                     'old_data' => $oldData,
                     'new_data' => $validatedData,
                     'timestamp' => now()->toString(),
                 ];
-
+             
                 // Log the update action in the Tracker model
                 Tracker::create([
                     'action' => $action,

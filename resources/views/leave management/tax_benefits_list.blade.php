@@ -63,7 +63,7 @@
                                         @if(isset($taxbenefits) && $taxbenefits->isNotEmpty())
                                             @foreach($taxbenefits as $tax)
                                                 <tr>
-                                                    <td>{{ $tax->company_name ?? 'N/A' }}</td> 
+                                                <td> {{ optional($tax->company)->company_name ?? 'No company' }}</td>
                                                     <td>{{ $tax->tax_name ?? 'N/A' }}</td>
                                                     <td>{{ $tax->rate ? $tax->rate . '%' : 'N/A' }}</td>
 

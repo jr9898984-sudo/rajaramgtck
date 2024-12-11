@@ -86,7 +86,7 @@
                                             </div>
 
                                             <!-- Rate -->
-                                            <div class="col-md-4">
+                                            <!-- <div class="col-md-4">
                                                 <div class="form-group">
                                                     <label for="rate">Rate</label>
                                                     <select class="form-control" id="rate" name="rate" required>
@@ -101,7 +101,65 @@
                                                         <small class="text-danger">{{ $message }}</small>
                                                     @enderror
                                                 </div>
+                                            </div> -->
+                                            <div class="col-md-4">
+                                                <div class="form-group">
+                                                    <label for="rate_type">Rate Type</label>
+                                                    <select class="form-control" id="rate_type" name="rate_type" required>
+                                                        <option value="" disabled selected>Select type of rate</option>
+                                                        <option value="percentage" {{ old('rate_type', isset($taxbenefits) && $taxbenefits->rate_type == 'percentage' ? 'selected' : '') }}>Percentage</option>
+                                                        <option value="fixed_amount" {{ old('rate_type', isset($taxbenefits) && $taxbenefits->rate_type == 'fixed_amount' ? 'selected' : '') }}>Fixed Amount</option>
+                                                        <option value="flat_rate" {{ old('rate_type', isset($taxbenefits) && $taxbenefits->rate_type == 'flat_rate' ? 'selected' : '') }}>Flat Rate</option>
+                                                    </select>
+                                                    @error('rate_type')
+                                                        <small class="text-danger">{{ $message }}</small>
+                                                    @enderror
+                                                </div>
                                             </div>
+
+                                            <div class="col-md-4">
+                                                <div class="form-group">
+                                                    <label for="rate">Rate</label>
+                                                    <input type="number" class="form-control" id="rate" name="rate" required placeholder="Enter rate" step="0.01" min="0">
+                                                    @error('rate')
+                                                        <small class="text-danger">{{ $message }}</small>
+                                                    @enderror
+                                                </div>
+                                            </div>
+
+                                            <script>
+                                                document.addEventListener('DOMContentLoaded', function() {
+                                                    var rateTypeField = document.getElementById('rate_type');
+                                                    var rateField = document.getElementById('rate');
+                                                    
+                                                    // Function to update the rate field based on the rate_type selection
+                                                    function updateRateField() {
+                                                        var rateTypeValue = rateTypeField.value;
+                                                        
+                                                        // Reset the rate field placeholder and validation
+                                                        rateField.value = ''; // Clear the rate field value
+                                                        
+                                                        if (rateTypeValue === 'percentage') {
+                                                            rateField.setAttribute('placeholder', 'Enter percentage');
+                                                            rateField.setAttribute('min', '0');
+                                                            rateField.setAttribute('step', '0.01');
+                                                            rateField.setAttribute('max', '100'); // Limit percentage to 100%
+                                                        } else if (rateTypeValue === 'fixed_amount' || rateTypeValue === 'flat_rate') {
+                                                            rateField.setAttribute('placeholder', 'Enter amount');
+                                                            rateField.setAttribute('min', '0');
+                                                            rateField.setAttribute('step', '0.01');
+                                                            rateField.removeAttribute('max'); // Remove the max attribute for monetary input
+                                                        }
+                                                    }
+
+                                                    // Event listener to update the rate field when rate_type changes
+                                                    rateTypeField.addEventListener('change', updateRateField);
+
+                                                    // Initial call to update the rate field on page load
+                                                    updateRateField();
+                                                });
+</script>
+
 
 
 

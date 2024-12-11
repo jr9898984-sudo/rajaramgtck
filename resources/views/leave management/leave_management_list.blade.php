@@ -46,23 +46,26 @@
                                     <table id="user-list-table" class="table table-striped table-bordered mt-4">
                                         <thead>
                                             <tr>
+                                                <th>SI No</th>
                                                 <th>Employee ID</th>
                                                 <th>Leave Type</th>
                                                 <th>Start Date</th>
                                                 <th>End Date</th>
-                                                <th>Approval Status</th>
+                                                <!-- <th>Approval Status</th> -->
                                                 <th>Actions</th>
                                             </tr>
                                         </thead>
                                         <tbody>
+                                        <?php $i = 1; ?>
                                             @if(isset($leavemanagement) && $leavemanagement->isNotEmpty())
                                                 @foreach($leavemanagement as $leave)
                                                     <tr>
+                                                         <td>{{$i++}}</td>
                                                         <td>{{ $leave->employee_id ?? 'N/A' }}</td>
                                                         <td>{{ $leave->leave_type ?? 'N/A' }}</td>
                                                         <td>{{ \Carbon\Carbon::parse($leave->start_date)->format('d M, Y') ?? 'N/A' }}</td>
                                                         <td>{{ \Carbon\Carbon::parse($leave->end_date)->format('d M, Y') ?? 'N/A' }}</td>
-                                                        <td>{{ $leave->approval_status ?? 'N/A' }}</td>
+                                                        <!-- <td>{{ $leave->approval_status ?? 'N/A' }}</td> -->
                                                         <td>
                                                             <!-- Edit button -->
                                                             <a href="{{ route('leavemanage.create', ['leave_id' => $leave->leave_id]) }}" class="btn btn-warning btn-sm">Edit</a>
