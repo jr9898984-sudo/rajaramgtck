@@ -9,8 +9,8 @@ class TaxBenefits extends Model
     //
     public $timestamps = true;
     protected $table = 'tax_benefits';
-    protected $primaryKey = 'tax_id	';
-    protected $fillable = ['company_id ', 'tax_name', 'rate', 'is_active'];
+    protected $primaryKey = 'tax_id';
+    protected $fillable = ['company_id', 'tax_name', 'rate', 'is_active'];
    
     public function company()
     {
