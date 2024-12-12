@@ -82,9 +82,5 @@
     </div>
 </div>
 
-@if(isset($companies) && !empty($companies))
-<script>
-    const companyData = @json($companies);
-</script>
-@endif
+
 <script src="{{ asset('assets/js/company-hierarchy.js') }}"></script>

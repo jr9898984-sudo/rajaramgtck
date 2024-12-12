@@ -59,7 +59,6 @@
                                     </thead>
                                     <tbody>
                                     <?php $i = 1; ?>
-                                        @if(isset($attendance) && $attendance->isNotEmpty())
                                             @foreach($attendance as $attendences)
                                                 <tr>
                                                     <td>{{$i++}}</td>
@@ -82,11 +81,7 @@
                                                     </td>
                                                 </tr>
                                             @endforeach
-                                        @else
-                                            <tr>
-                                                <td colspan="5" class="text-center">No attendence available.</td>
-                                            </tr>
-                                        @endif
+                                        
                                     </tbody>
                                 </table>
                             </div>
@@ -100,3 +95,17 @@
 </div>
 
 
+<script src="{{ asset('assets/js/attendence-record.js') }}"></script>
+
+<script>
+    $(document).ready(function() {
+        $('#user-list-table').DataTable({
+            // Optional: You can customize the DataTable options here
+            "paging": true,
+            "ordering": true,
+            "info": true,
+            "lengthChange": true,
+            "pageLength": 10,
+        });
+    });
+</script>
