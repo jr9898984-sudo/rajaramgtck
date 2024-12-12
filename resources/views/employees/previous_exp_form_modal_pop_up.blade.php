@@ -1,12 +1,13 @@
 <!-- Modal for adding/editing contact information -->
 <div class="modal fade" id="editexperienceModal" tabindex="-1" role="dialog"
-    aria-labelledby="editContactModalLabel" aria-hidden="true">
+    aria-labelledby="editexperienceModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg" role="document"> <!-- Added 'modal-lg' here -->
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="editexpModalLabel">Add Previous Experience Information
-                   
-                </h5>
+            <h4 class="modal-title" id="editexperienceModalLabel">{{ isset($edit) ? "Edit previous Experience" : "Add previous Experience" }}</h4>
+            <!-- <h5 class="modal-title" id="editEducationModalLabel">
+                Add Education Information
+                </h5> -->
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
@@ -14,10 +15,13 @@
             <div class="modal-body">
                 <form
                     action="{{ isset($exp_data['exp_id']) ? route('storeExperienceInfo', $exp_data['exp_id']) : route('storeExperienceInfo') }}"
-                    method="post" id="EForm" enctype="multipart/form-data" novalidate>
+                    
+                    method="post" id="ExperienceForm" enctype="multipart/form-data" novalidate>
                     @csrf
                     <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0' }}">
-                    <input type="hidden" name="employee_personal_id" value="{{ $personal_data['emp_per_id'] ?? '' }}">
+                    <input type="hidden" name="emp_per_id" value="{{ $personal_data['emp_per_id'] ?? '' }}">
+                    <input type="hidden" name="exp_id" value="{{ $exp_data['exp_id'] ?? '' }}">
+
                     <div class="row">
 
                         <div class="form-group col-md-6">
@@ -28,6 +32,7 @@
                                 required>
                             <div class="invalid-feedback">Company Name is required.</div>
                         </div>
+
 
                         <div class="form-group col-md-6">
                             <label for="job_title">Job title<span class="requiredClass">*</span></label>
@@ -89,9 +94,9 @@
                         </div>
 
                         <div class="form-group col-md-12">
-    <label for="exp_doc_path">Upload Experience Document (PDF/DOC/Images, Max: 2MB)</label>
-    <input type="file" class="form-control-file" id="exp_doc_path" name="exp_doc_path" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
-</div>
+                            <label for="exp_doc_path">Upload Experience Document (PDF/DOC/Images, Max: 2MB)</label>
+                            <input type="file" class="form-control-file" id="exp_doc_path" name="exp_doc_path" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+                        </div>
 
                         <div class="form-group col-md-6">
                             <div class="card-body image-thumb">
@@ -113,7 +118,7 @@
 
                 <!-- Button Group for Contact Details -->
                 <div class="form-group text-center">
-                    <button type="submit" class="btn btn-dark mt-2 mx-4" id="updateContactBtn">
+                    <button type="submit" class="btn btn-dark mt-2 mx-4" id="updateExperienceBtn">
                         {{ isset($exp_data['exp_id']) ? 'Update' : 'Submit' }}
                     </button>
                     <button type="button" class="btn btn-danger mt-2" data-dismiss="modal">Cancel</button>
@@ -126,7 +131,7 @@
 <script>
    function setExperienceData(exp = {}) {
     const experienceForm = $('#ExperienceForm');
-    const modalTitle = $('#editExperienceModalLabel');
+    const modalTitle = $('#editexperienceModalLabel');
     const submitButton = $('#updateExperienceBtn');
 
     // Populate form fields or reset
@@ -167,7 +172,7 @@
 
     // Client-side form validation for Experience
    // Client-side form validation for Experience
-$('#EForm').on('submit', function(event) {
+$('#ExperienceForm').on('submit', function(event) {
     event.preventDefault(); // Prevent form submission
 
     let isValid = true;
@@ -196,13 +201,13 @@ function clearExperienceForm() {
     document.getElementById('job_title').value = '';
     document.getElementById('date_of_joining').value = '';
     document.getElementById('date_of_relieving').value = '';
-    document.getElementById('entity_pincode').value = '';
+    document.getElementById('pincode').value = '';
     document.getElementById('entity_state_id').value = '';
     document.getElementById('entity_city_id').value = '';
     document.getElementById('exp_doc_path').value = ''; // Clear file input
 
     // Reset validation styles
-    document.querySelectorAll('#EForm .is-invalid').forEach((element) => {
+    document.querySelectorAll('#ExperienceForm .is-invalid').forEach((element) => {
         element.classList.remove('is-invalid');
     });
 
@@ -213,10 +218,10 @@ function clearExperienceForm() {
     // }
 
     // Reset the form action to the default (for adding a new record)
-    document.getElementById('EForm').setAttribute('action', '{{ route("storeExperienceInfo") }}');
+    document.getElementById('ExperienceForm').setAttribute('action', '{{ route("storeExperienceInfo") }}');
 
     // Clear any dynamically added error messages
-    document.querySelectorAll('#EForm .invalid-feedback').forEach((element) => {
+    document.querySelectorAll('#ExperienceForm .invalid-feedback').forEach((element) => {
         element.textContent = '';
     });
 }
@@ -241,10 +246,9 @@ function populateExperienceForm(data) {
     // }
 
     // Update the form action to update the record
-    document.getElementById('ExperienceForm').setAttribute(
-        'action',
-        `{{ route("storeExperienceInfo", "") }}/${data.exp_id}`
-    );
+    document.getElementById('ExperienceForm').setAttribute('action', `/store-exp-info/${data.exp_id}`);
+
+
 }
 
 

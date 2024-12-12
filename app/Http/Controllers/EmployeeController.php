@@ -65,7 +65,7 @@ class EmployeeController extends Controller
 
     public function index()
     {
-        
+
         $data['userDetails'] = session('user_details');
         $data['page'] = "employees.employee_list";
         $data['employee'] = Employee::all()->where('status', 1)->where('is_active', 1);
@@ -91,7 +91,7 @@ class EmployeeController extends Controller
 
         $data['statesandcitiesandzones'] = $this->GeographicEntityController->geographicEntities();
 
-       
+
         $data['designations'] = Designation::where('is_active', 1)->orderBy('designation_name', 'asc')->get();
 
         // Fetch departments for dropdown or display
@@ -106,7 +106,7 @@ class EmployeeController extends Controller
             'employees.employee_education_layouts',
             'employees.employee_pervious_exp_layouts',
             'employees.employee_job_layouts',
-        ];      
+        ];
 
 
         $data['modalFiles'] = [
@@ -134,14 +134,14 @@ class EmployeeController extends Controller
             ->leftJoin('cityes', 'emp_experience_details.city_id', '=', 'cityes.id')
             ->where('emp_experience_details.employee_personal_id', $employeeId)
             ->get();
-        
+
         // If there are any documents associated with experience
         if ($data['exp_data']) {
             $data['exp_doc_path'] = $this->getImagePath($data['exp_data']->pluck('exp_doc_image_path'));
         }
-        
-        
-        
+
+
+
 
             // Fetch active designations
 
@@ -212,7 +212,7 @@ class EmployeeController extends Controller
             // Filter by employee ID
             ->where('emp_company_table.employee_personal_id', $employeeId)
             ->first();
-            
+
 
         } else {
             // Handle the case when employee_id is not provided
@@ -761,7 +761,7 @@ public function storeIdentityInfo(Request $request, $idef_id = null)
 
 public function storeJobInfo(Request $request, $emp_company_job_id = null)
 {
-    
+
     // Start by validating the request data
     try {
         $validated = $request->merge([
@@ -772,11 +772,11 @@ public function storeJobInfo(Request $request, $emp_company_job_id = null)
             'working_zone' => $request->input('workingZoneSelect'),
             'working_state' => $request->input('workingStateSelect'),
             'working_city' => $request->input('workingCitySelect'),
-        
+
             'statutory_zone' => $request->input('StatutoryZoneSelect'),
             'statutory_state' => $request->input('StatutoryStateSelect'),
             'statutory_city' => $request->input('StatutoryCitySelect'),
-           
+
         ])->validate([
             // Employee Personal Details
             'employee_personal_id' => 'required|integer',
@@ -839,7 +839,7 @@ public function storeJobInfo(Request $request, $emp_company_job_id = null)
             $validated['position_start_date'] = null;
             $validated['position_end_date'] = null;
         }
-   
+
 
       // Begin a transaction to ensure data consistency
                 DB::beginTransaction();
@@ -938,7 +938,7 @@ public function storeJobInfo(Request $request, $emp_company_job_id = null)
         }
 
 
-        
+
             public function storeBankInfo(Request $request, $bank_id = null)
         {
             // Validate incoming request data
@@ -1345,9 +1345,9 @@ public function storeEducationInfo(Request $request, $education_id = null)
 
 
 
-    public function storeExperienceInfo(Request $request, $exp_id = null)
+ public function storeExperienceInfo(Request $request, $exp_id = null)
     {
-
+   
         // Validate incoming request data
         $validatedData = $request->validate([
             'employee_personal_id' => 'required|integer|exists:employee_personal_details,emp_per_id',
@@ -1360,6 +1360,7 @@ public function storeEducationInfo(Request $request, $education_id = null)
             'city_id' => 'nullable|string|max:255',
             'exp_doc_path' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
         ]);
+
 
         $validatedData['exp_doc_path'] = null;
 
@@ -1376,7 +1377,7 @@ public function storeEducationInfo(Request $request, $education_id = null)
             }
 
             $user_id = $request->user()->id; // Get the user ID
-            $module = 'ExperienceDetail'; // Define the module
+            $module = 'Empexperienedetails'; // Define the module
             $action = $exp_id ? 'UPDATED' : 'ADDED'; // Determine the action
 
             if ($exp_id) {
@@ -1388,7 +1389,7 @@ public function storeEducationInfo(Request $request, $education_id = null)
                 // Prepare details for tracking
                 $details = [
                     'message' => 'Experience info updated',
-                    'experience_id' => $experienceDetail->exp_id,
+                    'exp_id' => $experienceDetail->exp_id,
                     'updated_by' => $user_id,
                     'old_data' => $oldData,
                     'new_data' => $validatedData,

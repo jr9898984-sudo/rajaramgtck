@@ -71,7 +71,7 @@
                                                 <!-- Employee ID -->
                                                 <div class="form-group col-md-4">
                                         <label for="employee_id">Employee ID:</label>
-                                        <select id="employee_id" class="form-control" name="employee_id" disabled>
+                                        <select id="employee_id" class="form-control" name="employee_id" >
                                         <option value="{{ old('employee_id', isset($_GET['employee_id']) ? $_GET['employee_id'] : (isset($leavemanagement->emp_comapny_job_id) ? $leavemanagement->emp_comapny_job_id : '')) }}"
                                             {{ (old('employee_id', isset($_GET['employee_id']) ? $_GET['employee_id'] : (isset($leavemanagement->emp_comapny_job_id) ? $leavemanagement->emp_comapny_job_id : '')) == (isset($leavemanagement->emp_comapny_job_id) ? $leavemanagement->emp_comapny_job_id : '')) ? 'selected' : '' }}>
                                             {{ isset($leavemanagement->employee_id) ? $leavemanagement->employee_id : 'Select Employee' }}
@@ -116,7 +116,7 @@
                                         </div>
 
                                         <!-- Approval Status -->
-                                        <div class="form-group col-md-4">
+                                        <!-- <div class="form-group col-md-4">
                                             <label for="approval_status">Approval Status<span class="requiredClass">*</span>:</label>
                                             <select class="form-control @error('approval_status') is-invalid @enderror" id="approval_status" name="approval_status" required>
                                                 <option value="">Select Approval Status</option>
@@ -128,7 +128,7 @@
                                             @error('approval_status')
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror
-                                        </div>
+                                        </div> -->
 
                                 </div>
 

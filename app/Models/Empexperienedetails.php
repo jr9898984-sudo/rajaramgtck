@@ -11,7 +11,6 @@ class Empexperienedetails extends Model
     protected $table = 'emp_experience_details';
     protected $primaryKey = 'exp_id';
     protected $fillable = [
-        'exp_id',
         'company_name',
         'employee_personal_id',
         'job_title',
