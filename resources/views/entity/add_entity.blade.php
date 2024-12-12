@@ -81,16 +81,16 @@
                                         </div>
                                             <!-- Pin Code Input -->
                                             <div class="form-group col-md-4">
-                                                    <label class="required" for="entity_pincode">Pin Code<span class="requiredClass">*</span>:</label>
+                                                    <label class="required" for="pincode">Pin Code<span class="requiredClass">*</span>:</label>
                                                     <input 
                                                         type="text" 
-                                                        class="form-control @error('entity_pincode') is-invalid @enderror" 
+                                                        class="form-control @error('pincode') is-invalid @enderror" 
                                                         id="entity_pincode" 
-                                                        name="entity_pincode" 
-                                                        value="{{ old('entity_pincode') ?? ($companyData->entity_pincode ?? '') }}" 
+                                                        name="pincode" 
+                                                        value="{{ old('pincode') ?? ($companyData->pincode ?? '') }}" 
                                                         maxlength="6" 
-                                                        placeholder="Enter 6-digit Pincode">
-                                                    @error('entity_pincode')
+                                                        placeholder="Enter 6-digit Pincode"  data-pre-selected="{{ old('pincode') }}">
+                                                    @error('pincode')
                                                         <div class="invalid-feedback">{{ $message }}</div>
                                                     @enderror
                                                 </div>
@@ -106,7 +106,7 @@
                                                                 defaultOption="Select State Name"
                                                                 colSize="4"
                                                                 :disabled="true"
-                                                                :oldName="old('StatutoryStateSelect', isset($job_data) ? $job_data->statutory_state : '')"
+                                                                :oldName="old('StatutoryStateSelect', isset($companyData) ? $companyData->entity_state_id : '')"
                                                             />
 
                                                             <x-company_hierarchy_dropdown
@@ -118,7 +118,7 @@
                                                                 defaultOption="Select City Name"
                                                                 colSize="4"
                                                                 :disabled="true"
-                                                                :oldName="old('StatutoryCitySelect', isset($job_data) ? $job_data->statutory_city : '')"
+                                                                :oldName="old('StatutoryCitySelect', isset($companyData) ? $companyData->entity_city_id : '')"
                                                             />
 
 
@@ -128,8 +128,8 @@
                                             <label for="tan_registered">TAN Registered<span class="requiredClass">*</span>:</label>
                                             <select class="form-control" id="tan_registered"  name="tan_registered" onchange="toggleTanDocumentField()">
                                                 <option value="{{old('tan_registered')}}" disabled {{ !isset($companyData) && old('tan_registered') === null ? 'selected' : '' }}>Select an option</option>
-                                                <option value="Yes" {{ isset($companyData ) && $companyData->tan ? 'selected' : '' }}>Yes</option>
-                                                <option value="No" {{ old('tan_registered') == 'No' ? 'selected' : '' }}>No</option>
+                                                <option value="Yes" {{ (isset($companyData) && $companyData->tan) || old('tan') ? 'selected' : '' }}>Yes</option>
+                                                    <option value="No" {{ old('tan_registered', isset($companyData) && !$companyData->tan ? 'No' : null) === 'No' ? 'selected' : '' }}>No</option>
                                             </select>
                                         </div>
 
@@ -147,9 +147,9 @@
                                         <div class="form-group col-md-4">
                                             <label for="lin_registered">LIN Registered<span class="requiredClass">*</span>:</label>
                                             <select class="form-control" id="lin_registered" name="lin_registered" onchange="toggleLinDocumentField()">
-                                                <option value="" disabled {{ old('lin_registered', isset($companyData) ? $companyData->lin_registered : null) === null ? 'selected' : '' }}>Select an option</option>
-                                                <option value="Yes" {{ old('lin_registered', isset($companyData ) && $companyData->lin_number ? 'selected' : '') }}>Yes</option>
-                                                <option value="No" {{ old('lin_registered', isset($companyData) &&  $companyData->lin_number == null) ? 'selected' : '' }}>No</option>
+                                            <option value="{{old('lin_registered')}}" disabled {{ !isset($companyData) && old('lin_registered') === null ? 'selected' : '' }}>Select an option</option>
+                                            <option value="Yes" {{ (isset($companyData) && $companyData->lin_number) || old('lin_number') ? 'selected' : '' }}>Yes</option>
+                                            <option value="No" {{ old('lin_registered', isset($companyData) && !$companyData->tan ? 'No' : null) === 'No' ? 'selected' : '' }}>No</option>
                                             </select>
                                         </div>
 
@@ -200,16 +200,11 @@
 
                                             <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}">
                                                 <label for="gst_registered">GST Registered<span class="requiredClass">*</span>:</label>
-                                                <select class="form-control" id="gst_registered" name="gst_registered" data-pre-selected="{{ old('gst_registered') }}" p>
+                                                <select class="form-control" id="gst_registered" name="gst_registered" data-pre-selected="{{ old('gst_registered') }}" >
                                                     <option value="">Select an option</option>
-                                                    <option value="Yes"
-                                                        {{ old('gst_registered') == 'Yes' || (isset($companyData) && $companyData->gst_registered === 'Yes') ? 'selected' : '' }}>
-                                                        Yes
-                                                    </option>
-                                                    <option value="No"
-                                                        {{ old('gst_registered') == 'No' || (isset($companyData) && $companyData->gst_registered === 'No') ? 'selected' : '' }}>
-                                                        No
-                                                    </option>
+                                                    <option value="Yes" {{ (isset($companyData) && $companyData->pf_code_number) || old('pf_code_number') ? 'selected' : '' }}>Yes</option>
+                                                    <option value="No" {{ old('pf_registered', isset($companyData) && !$companyData->pf_code_number ? 'No' : null) === 'No' ? 'selected' : '' }}>No</option>
+
                                                 </select>
                                             </div>
 
@@ -235,7 +230,7 @@
                                             </div>
 
                                             <!-- Existing GST Document (Edit View Only) -->
-                                            @if(isset($companyData) && $companyData->gst_registered === 'Yes' && !empty($companyData['gst_number']))
+                                            @if(isset($companyData) && !empty($companyData['gst_number']))
                                                 <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}" id="update_gst_document_field">
                                                     <a href="{{ route('downloadEntityGst', ['gst_number' => $companyData['gst_number']]) }}" target="_blank">
                                                         <img class="form-control-image" src="{{ $gst_img_path ?? asset('assets/images/layouts/page-7/nofiles.png') }}"

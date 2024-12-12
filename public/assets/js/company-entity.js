@@ -59,9 +59,11 @@ $(document).on('click', '#viewDirectorsBtn', function() {
 
 
 
+let entity_pincode = $(this).data('entity_pincode');
 
 $("#entity_pincode").on('blur', function () {
     var pincode = $(this).val().trim();
+    console.log(pincode);
 
     // Clear previous errors and reset dropdowns
     $('#errorContainer').html('');
@@ -347,17 +349,24 @@ function toggleTanDocumentField() {
     // Get the TAN Registered dropdown and TAN fields
     const tanRegisteredDropdown = document.getElementById('tan_registered');
     const tanNumberField = document.getElementById('tan_field');
-// TAN Document input field
 
     // Show or hide the TAN fields based on the selected value
     if (tanRegisteredDropdown.value === 'Yes') {
         tanNumberField.style.display = 'block';
-        tanNumberField.setAttribute('required', 'required'); // Set TAN number required // Set document required
+        tanNumberField.setAttribute('required', 'required'); // Set TAN number required
     } else {
         tanNumberField.style.display = 'none';
         tanNumberField.removeAttribute('required'); // Remove TAN number required
     }
 }
+
+// Call the function on page load
+document.addEventListener('DOMContentLoaded', function() {
+    toggleTanDocumentField(); // Check initial state
+});
+
+// Add event listener for changes in the TAN Registered dropdown
+document.getElementById('tan_registered').addEventListener('change', toggleTanDocumentField);
 function toggleLinDocumentField() {
     // Get the LIN Registered dropdown and LIN fields
     const linRegisteredDropdown = document.getElementById('lin_registered');
@@ -373,6 +382,13 @@ function toggleLinDocumentField() {
     }
 }
 
+// Call the function on page load
+document.addEventListener('DOMContentLoaded', function() {
+    toggleLinDocumentField(); // Check initial state
+});
+
+// Add event listener for changes in the LIN Registered dropdown
+document.getElementById('lin_registered').addEventListener('change', toggleLinDocumentField);
 
 
 function togglepanDocumentField() {
