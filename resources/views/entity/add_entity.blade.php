@@ -80,11 +80,46 @@
                                             @enderror
                                         </div>
                                             <!-- Pin Code Input -->
-                                            <div class="form-group col-md-4"><label class="required" for="entity_pincode">Pin Code<span class="requiredClass">*</span>:</label>
-                                            <input type="text" class="form-control @error('entity_pincode') is-invalid @enderror" id="entity_pincode" name="entity_pincode" value="{{ old('entity_pincode') ?? ($companyData->entity_pincode ?? '') }}" maxlength="6" placeholder="Enter 6-digit Pincode">@error('entity_pincode')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
-                                            <div class="form-group col-md-4"><label class="required" for="entity_state_id">State<span class="requiredClass">*</span>:</label><select class="form-control @error('entity_state_id') is-invalid @enderror" id="entity_state_id" name="entity_state_id"><option value=""  value="{{old('tan_registered')}}">Select State</option></select>@error('entity_state_id')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
-                                            <div class="form-group col-md-4"><label class="required" for="entity_city_id">City<span class="requiredClass">*</span>:</label><select class="form-control @error('entity_city_id') is-invalid @enderror" id="entity_city_id" name="entity_city_id" ><option value="">Select City</option></select>@error('entity_city_id')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+                                            <div class="form-group col-md-4">
+                                                    <label class="required" for="entity_pincode">Pin Code<span class="requiredClass">*</span>:</label>
+                                                    <input 
+                                                        type="text" 
+                                                        class="form-control @error('entity_pincode') is-invalid @enderror" 
+                                                        id="entity_pincode" 
+                                                        name="entity_pincode" 
+                                                        value="{{ old('entity_pincode') ?? ($companyData->entity_pincode ?? '') }}" 
+                                                        maxlength="6" 
+                                                        placeholder="Enter 6-digit Pincode">
+                                                    @error('entity_pincode')
+                                                        <div class="invalid-feedback">{{ $message }}</div>
+                                                    @enderror
+                                                </div>
 
+
+
+                                                            <x-company_hierarchy_dropdown
+                                                                label="Entity State"
+                                                                name="StatutoryStateSelect"
+                                                                :options="[]"  
+                                                                valueKey="state_id"
+                                                                displayKey="state_name"
+                                                                defaultOption="Select State Name"
+                                                                colSize="4"
+                                                                :disabled="true"
+                                                                :oldName="old('StatutoryStateSelect', isset($job_data) ? $job_data->statutory_state : '')"
+                                                            />
+
+                                                            <x-company_hierarchy_dropdown
+                                                                label="Entity City"
+                                                                name="StatutoryCitySelect"
+                                                                :options="[]"  
+                                                                valueKey="city_id"
+                                                                displayKey="city_name"
+                                                                defaultOption="Select City Name"
+                                                                colSize="4"
+                                                                :disabled="true"
+                                                                :oldName="old('StatutoryCitySelect', isset($job_data) ? $job_data->statutory_city : '')"
+                                                            />
 
 
 
@@ -424,381 +459,3 @@
             </div>
         </div>
     </div>
-
-
-    <script>
-    $(document).ready(function() {
-    // Apply input masks and convert input to uppercase
-    $('#pan').mask('AAAAA9999A', {
-        translation: { 'A': { pattern: /[A-Za-z]/ }, '9': { pattern: /[0-9]/ } },
-        placeholder: "AAAAA9999A"
-    }).on('input', function() { this.value = this.value.toUpperCase(); });
-
-    $('#esic_number').mask('AA999999999999999', {
-        translation: { '9': { pattern: /[0-9]/ }, 'A': { pattern: /[A-Za-z]/ } },
-        placeholder: "YY677676767676767"
-    }).on('input', function() { this.value = this.value.toUpperCase(); });
-
-    $('#gst_number').mask('99AAAA9999A9Z9', {
-        translation: { 'A': { pattern: /[A-Za-z]/ }, '9': { pattern: /[0-9]/ } },
-        placeholder: "XXAAAA9999A1Z9"
-    }).on('input', function() { this.value = this.value.toUpperCase(); });
-
-    $('#tan').mask('AAAA99999A', {
-        translation: { 'A': { pattern: /[A-Za-z]/ }, '9': { pattern: /[0-9]/ } },
-        placeholder: "AAAAXXXXXA"
-    }).on('input', function() { this.value = this.value.toUpperCase(); });
-
-    $('#lin_number').mask('A9999999', {
-        translation: { 'A': { pattern: /[A-Za-z]/ }, '9': { pattern: /[0-9]/ } },
-        placeholder: "AXXXXXXX"
-    }).on('input', function() { this.value = this.value.toUpperCase(); });
-
-    $('#pf_code_number').mask('AAAAA9999999A', {
-        translation: { 'A': { pattern: /[A-Za-z]/ }, '9': { pattern: /[0-9]/ } },
-        placeholder: "AAAAAXXXXXXXA"
-    }).on('input', function() { this.value = this.value.toUpperCase(); });
-
-    $('#entity_pincode').mask('000000', {
-    translation: {
-        '0': { pattern: /[0-9]/, optional: false }
-    },
-        placeholder: ""  // Placeholder with underscores
-    }).on('input', function() {
-        // You can add any custom logic here if needed, such as validation
-    });
-
-    // validateField('tan', 'tanError', /^[A-Z]{4}[0-9]{5}[A-Z]{1}$/);
-    // validateField('lin_number', 'linError', /^[A-Z]{1}[0-9]{7}$/);
-
-});
-
-
-document.addEventListener('DOMContentLoaded', function () {
-    let originalGstNumber = document.getElementById('original_gst_number')?.value || '';
-
-    function toggleGstDocumentField() {
-        // Get the GST Registered dropdown and GST fields
-        const gstRegisteredDropdown = document.getElementById('gst_registered');
-        const gstDocumentField = document.getElementById('gst_document_field');
-        const gstNumberField = document.getElementById('gst_number_field');
-        const gstDocumentInput = document.getElementById('gst_document'); // GST Document input field
-        const gstNumberInput = document.getElementById('gst_number');     // GST Number input field
-        const updateGstDocumentField = document.getElementById('update_gst_document_field');
-
-        if (!gstRegisteredDropdown) return; // Exit if gst_registered is not found
-
-        // Show or hide the GST fields based on the selected value
-        if (gstRegisteredDropdown.value === 'Yes') {
-            if (gstDocumentField) gstDocumentField.style.display = 'block';
-            if (gstNumberField) gstNumberField.style.display = 'block';
-            if (updateGstDocumentField) updateGstDocumentField.style.display = 'block';
-            if (gstNumberInput) gstNumberInput.setAttribute('required', 'required');
-        } else {
-            if (gstDocumentField) gstDocumentField.style.display = 'none';
-            if (gstNumberField) gstNumberField.style.display = 'none';
-            if (updateGstDocumentField) updateGstDocumentField.style.display = 'none';
-            if (gstDocumentInput) gstDocumentInput.removeAttribute('required');
-            if (gstNumberInput) gstNumberInput.removeAttribute('required');
-        }
-    }
-
-    function validateGstDocumentOnSubmit(event) {
-        const gstRegisteredDropdown = document.getElementById('gst_registered');
-        const gstNumberInput = document.getElementById('gst_number');
-        const gstDocumentInput = document.getElementById('gst_document');
-        const formNameValue = document.getElementById('form_name_value'); // Form type (Add/Edit)
-
-        if (!gstRegisteredDropdown || !gstNumberInput) return;
-
-        const gstNumberChanged = gstNumberInput.value !== originalGstNumber;
-
-        // Case 1: GST Registered is 'Yes', GST number changed, but GST document is not provided
-        if (gstRegisteredDropdown.value === 'Yes' && formNameValue?.value === '1' && gstNumberChanged && !gstDocumentInput?.value) {
-            event.preventDefault();
-            alert("Please upload the GST document due to the change in GST number.");
-            gstDocumentInput.setAttribute('required', 'required');
-        }
-
-        // Case 2: GST Registered is 'Yes', GST Number provided, but GST Document missing
-        if (gstRegisteredDropdown.value === 'Yes' && gstNumberInput.value && !gstDocumentInput?.value) {
-            event.preventDefault();
-            alert("Please upload the GST document.");
-        }
-    }
-
-    // Add event listener for dropdown change
-    document.getElementById('gst_registered')?.addEventListener('change', toggleGstDocumentField);
-
-    // Add event listener for form submission
-    document.querySelector('form')?.addEventListener('submit', validateGstDocumentOnSubmit);
-
-    // Trigger the toggle function initially to set the correct state
-    toggleGstDocumentField();
-});
-
-
-// let originalEsicNumber = document.getElementById('esic_number')?.value;
-
-// function toggleEsicDocumentField() {
-//     // Get the ESIC Registered dropdown and ESIC fields
-//     const esicRegisteredDropdown = document.getElementById('esic_registered');
-//     const esicDocumentField = document.getElementById('esic_document_field');
-//     const esicNumberField = document.getElementById('esic_number_field');
-//     const esicDocumentInput = document.getElementById('esic_document'); // ESIC Document input field
-//     const esicNumberInput = document.getElementById('esic_number');     // ESIC Number input field
-//     const updateEsicDocumentField = document.getElementById('update_esic_document_field'); // ESIC Document update field
-
-//     const form_name_value = document.getElementById('form_name_value'); // Form type (Add/Edit)
-
-
-
-//     // Check if the ESIC Registered dropdown value is 'Yes'
-//     if (esicRegisteredDropdown?.value === 'Yes' ) {
-//         esicDocumentField.style.display = 'block';
-//         esicNumberField.style.display = 'block';
-//         updateEsicDocumentField.style.display = 'block';
-
-//         // Set ESIC document and number as required
-//         esicNumberInput.setAttribute('required', 'required');
-//     } else {
-//         esicDocumentField.style.display = 'none';
-//         esicNumberField.style.display = 'none';
-//         updateEsicDocumentField.style.display = 'none';
-
-//         // Remove required attributes for ESIC fields
-//         esicDocumentInput.removeAttribute('required');
-//         esicNumberInput.removeAttribute('required');
-//     }
-// }
-
-// // Attach the toggle function to the ESIC Registered dropdown's change event
-// document.getElementById('esic_registered')?.addEventListener('change', toggleEsicDocumentField);
-
-// // Call the function once when the form loads to set the correct visibility (for editing)
-// toggleEsicDocumentField();
-
-// // Function to check for ESIC document after form submission
-// function validateEsicDocumentOnSubmit(event) {
-//     const esicRegisteredDropdown = document.getElementById('esic_registered');
-//     const esicNumberInput = document.getElementById('esic_number');
-//     const esicDocumentInput = document.getElementById('esic_document');
-
-//     const form_name_value = document.getElementById('form_name_value'); // Form type (Add/Edit)
-
-//     const esicNumberChanged = esicNumberInput.value !== originalEsicNumber;
-
-//     if (esicRegisteredDropdown.value === 'Yes' && form_name_value.value == '1' && esicNumberChanged && !esicDocumentInput.value) {
-//         event.preventDefault(); // Prevent form submission
-//         alert("Please upload the ESIC document due to the change in ESIC number.");
-//         esicDocumentInput.setAttribute('required', 'required'); // Set ESIC document as required
-//     }
-
-//     // Check if ESIC Registered is "Yes" and ESIC Number is entered but ESIC Document is missing
-//     if (esicRegisteredDropdown.value === 'Yes' && form_name_value.value == '0' && esicNumberInput.value && !esicDocumentInput.value) {
-//         event.preventDefault(); // Prevent form submission
-//         alert("Please upload the ESIC document.");
-//     }
-// }
-
-// // Attach the function to the form's submit event
-// document.querySelector('form')?.addEventListener('submit', validateEsicDocumentOnSubmit);
-
-
-
-
-
-function toggleTanDocumentField() {
-    // Get the TAN Registered dropdown and TAN fields
-    const tanRegisteredDropdown = document.getElementById('tan_registered');
-    const tanNumberField = document.getElementById('tan_field');
-// TAN Document input field
-
-    // Show or hide the TAN fields based on the selected value
-    if (tanRegisteredDropdown.value === 'Yes') {
-        tanNumberField.style.display = 'block';
-        tanNumberField.setAttribute('required', 'required'); // Set TAN number required // Set document required
-    } else {
-        tanNumberField.style.display = 'none';
-        tanNumberField.removeAttribute('required'); // Remove TAN number required
-    }
-}
-function toggleLinDocumentField() {
-    // Get the LIN Registered dropdown and LIN fields
-    const linRegisteredDropdown = document.getElementById('lin_registered');
-    const linNumberField = document.getElementById('lin_number_field'); // LIN number field
-
-    // Show or hide the LIN fields based on the selected value
-    if (linRegisteredDropdown.value === 'Yes') {
-        linNumberField.style.display = 'block';
-        linNumberField.setAttribute('required', 'required'); // Set LIN number required
-    } else {
-        linNumberField.style.display = 'none';
-        linNumberField.removeAttribute('required'); // Remove LIN number required
-    }
-}
-
-
-
-function togglepanDocumentField() {
-    // Get the GST Registered dropdown and GST fields
-    const panRegisteredDropdown = document.getElementById('pan_registered');
-    const panDocumentField = document.getElementById('pan_file_field');
-    const panNumberField = document.getElementById('pan_code_number_field');
-    const panDocumentInput = document.getElementById('pan_file'); // GST Document input field
-
-    // Show or hide the GST fields based on the selected value
-    if (panRegisteredDropdown.value === 'Yes') {
-        panDocumentField.style.display = 'block';
-        panNumberField.style.display = 'block';
-    // Set GST number required
-    } else {
-        panDocumentField.style.display = 'none';
-        panNumberField.style.display = 'none';
-        panDocumentField.removeAttribute('required'); // Remove document required
-        panNumberField.removeAttribute('required'); // Remove GST number required
-    }
-}
-
-// Function to check for GST document after form submission
-function validatepanDocumentOnSubmit(event) {
-    const panRegisteredDropdown = document.getElementById('pan_registered');
-    const panNumberInput = document.getElementById('pan');
-    const DocumentInput = document.getElementById('pan_file');
-
-    // Check if GST Registered is "Yes" and GST Number is entered but GST Document is missing
-    if (panRegisteredDropdown.value === 'Yes'  && panNumberInput.value && !panDocumentInput.value) {
-        event.preventDefault(); // Prevent form submission
-        alert("Please upload the pan document.");
-    }
-}
-
-// Add event listener to the form submit event
-document.querySelector('form').addEventListener('submit', validatepanDocumentOnSubmit);
-
-
-
-
-function toggleincorDocumentField() {
-    // Get the GST Registered dropdown and GST fields
-    const incorRegisteredDropdown = document.getElementById('incorp_registered');
-    const incorDocumentField = document.getElementById('incorp_file_field');
-    const incorNumberField = document.getElementById('incorp_date_field');
-    const DocumentInput = document.getElementById('incorp_file'); // GST Document input field
-
-    // Show or hide the GST fields based on the selected value
-    if (incorRegisteredDropdown.value === 'Yes') {
-        incorDocumentField.style.display = 'block';
-        incorNumberField.style.display = 'block';
-    // Set GST number required
-    } else {
-        incorDocumentField.style.display = 'none';
-        incorNumberField.style.display = 'none';
-        incorDocumentField.removeAttribute('required'); // Remove document required
-        incorNumberField.removeAttribute('required'); // Remove GST number required
-    }
-}
-
-// Function to check for GST document after form submission
-function validateincorDocumentOnSubmit(event) {
-    const incorRegisteredDropdown = document.getElementById('incorp_registered');
-    const incorNumberInput = document.getElementById('incorp_date_field');
-    const incorDocumentInput = document.getElementById('incorp_file');
-
-    // Check if GST Registered is "Yes" and GST Number is entered but GST Document is missing
-    if (incorRegisteredDropdown.value === 'Yes' && incorNumberInput.value && !incorDocumentInput.value) {
-        event.preventDefault(); // Prevent form submission
-        alert("Please upload the incorporation document.");
-    }
-}
-
-// Add event listener to the form submit event
-document.querySelector('form').addEventListener('submit', validateincorDocumentOnSubmit);
-
-
-
-
-function togglepfDocumentField() {
-    // Get the GST Registered dropdown and GST fields
-    const pfRegisteredDropdown = document.getElementById('pf_registered');
-    const pfDocumentField = document.getElementById('pf_file_field');
-    const pfNumberField = document.getElementById('pf_code_number_field');
-    const DocumentInput = document.getElementById('pf_file'); // GST Document input field
-
-    // Show or hide the GST fields based on the selected value
-    if (pfRegisteredDropdown.value === 'Yes') {
-        pfDocumentField.style.display = 'block';
-        pfNumberField.style.display = 'block';
-    // Set GST number required
-    } else {
-        pfDocumentField.style.display = 'none';
-        pfNumberField.style.display = 'none';
-        pfDocumentField.removeAttribute('required'); // Remove document required
-        pfNumberField.removeAttribute('required'); // Remove GST number required
-    }
-}
-
-// Function to check for GST document after form submission
-function validatepfDocumentOnSubmit(event) {
-    const pfRegisteredDropdown = document.getElementById('pf_registered');
-    const pfNumberInput = document.getElementById('pf_code_number');
-    const pfDocumentInput = document.getElementById('pf_file');
-
-    // Check if GST Registered is "Yes" and GST Number is entered but GST Document is missing
-    if (pfRegisteredDropdown.value === 'Yes' && pfNumberInput.value && !pfDocumentInput.value) {
-        event.preventDefault(); // Prevent form submission
-        alert("Please upload the PF document.");
-    }
-}
-
-// Add event listener to the form submit event
-document.querySelector('form').addEventListener('submit', validatepfDocumentOnSubmit);
-
-function toggleEsicDocumentField() {
-    // Get the ESIC Registered dropdown and related fields
-    const esicRegisteredDropdown = document.getElementById('esic_registered');
-    const esicDocumentField = document.getElementById('esic_document_field');
-    const esicNumberField = document.getElementById('esic_number_field');
-    const esicDocumentInput = document.getElementById('esic_document');
-    const esicNumberInput = document.getElementById('esic_number');
-
-    // Check the value of ESIC Registered dropdown
-    if (esicRegisteredDropdown.value === 'Yes') {
-        // Show the ESIC document and number fields
-        esicDocumentField.style.display = 'block';
-        esicNumberField.style.display = 'block';
-
-        // Make the fields required
-        esicDocumentInput.setAttribute('required', 'required');
-        esicNumberInput.setAttribute('required', 'required');
-    } else {
-        // Hide the ESIC document and number fields
-        esicDocumentField.style.display = 'none';
-        esicNumberField.style.display = 'none';
-
-        // Remove the required attribute
-        esicDocumentInput.removeAttribute('required');
-        esicNumberInput.removeAttribute('required');
-    }
-}
-
-// Alert when the ESIC number is entered or changed (only if 'Yes' is selected)
-function alertOnEsicNumberChange() {
-    const esicRegisteredDropdown = document.getElementById('esic_registered');
-    const esicNumberInput = document.getElementById('esic_number');
-
-    if (esicRegisteredDropdown.value === 'Yes' && esicNumberInput.value) {
-        alert('You have entered or changed the ESIC number. Please ensure you upload the corresponding ESIC document.');
-    }
-}
-
-// Event listener for dropdown change
-document.getElementById('esic_registered').addEventListener('change', toggleEsicDocumentField);
-
-// Event listener for ESIC number input change
-document.getElementById('esic_number').addEventListener('input', alertOnEsicNumberChange);
-
-// Initialize the toggle logic on page load
-window.onload = toggleEsicDocumentField;
-
-</script>
