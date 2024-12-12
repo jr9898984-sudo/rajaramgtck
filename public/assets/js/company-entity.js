@@ -113,11 +113,12 @@ function showError(message) {
 
 $(document).ready(function() {
     // Apply input masks and convert input to uppercase
-    $('#pan').mask('AAAAA9999A', {
-        translation: { 'A': { pattern: /[A-Za-z]/ }, '9': { pattern: /[0-9]/ } },
-        placeholder: "AAAAA9999A"
-    }).on('input', function() { this.value = this.value.toUpperCase(); });
-
+    if ($('#pan').length) {
+        $('#pan').mask('AAAAA9999A', {
+            translation: { 'A': { pattern: /[A-Za-z]/ }, '9': { pattern: /[0-9]/ } },
+            placeholder: "AAAAA9999A"
+        }).on('input', function() { this.value = this.value.toUpperCase(); });
+    }
     $('#esic_number').mask('AA999999999999999', {
         translation: { '9': { pattern: /[0-9]/ }, 'A': { pattern: /[A-Za-z]/ } },
         placeholder: "YY677676767676767"
@@ -173,9 +174,16 @@ document.addEventListener('DOMContentLoaded', function () {
         const isGstRegisteredYes = gstRegisteredDropdown.value === 'Yes';
 
         // Show or hide GST fields based on 'Yes' selection
-        gstDocumentField.style.display = isGstRegisteredYes ? 'block' : 'none';
-        gstNumberField.style.display = isGstRegisteredYes ? 'block' : 'none';
-        updateGstDocumentField.style.display = isGstRegisteredYes ? 'block' : 'none';
+  // Show or hide GST fields based on 'Yes' selection
+if (gstDocumentField) {
+    gstDocumentField.style.display = isGstRegisteredYes ? 'block' : 'none';
+}
+if (gstNumberField) {
+    gstNumberField.style.display = isGstRegisteredYes ? 'block' : 'none';
+}
+if (updateGstDocumentField) {
+    updateGstDocumentField.style.display = isGstRegisteredYes ? 'block' : 'none';
+}
 
         // Set 'required' attribute based on selection
         if (isGstRegisteredYes) {
@@ -264,11 +272,16 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!esicRegisteredDropdown) return;
 
         const isEsicRegisteredYes = esicRegisteredDropdown.value === 'Yes';
-
-        // Show or hide ESIC fields based on 'Yes' selection
-        esicDocumentField.style.display = isEsicRegisteredYes ? 'block' : 'none';
-        esicNumberField.style.display = isEsicRegisteredYes ? 'block' : 'none';
-        updateEsicDocumentField.style.display = isEsicRegisteredYes ? 'block' : 'none';
+// Show or hide ESIC fields based on 'Yes' selection
+if (esicDocumentField) {
+    esicDocumentField.style.display = isEsicRegisteredYes ? 'block' : 'none';
+}
+if (esicNumberField) {
+    esicNumberField.style.display = isEsicRegisteredYes ? 'block' : 'none';
+}
+if (updateEsicDocumentField) {
+    updateEsicDocumentField.style.display = isEsicRegisteredYes ? 'block' : 'none';
+}
 
         // Set 'required' attribute based on selection
         if (isEsicRegisteredYes) {
@@ -407,10 +420,6 @@ function validatepanDocumentOnSubmit(event) {
         alert("Please upload the pan document.");
     }
 }
-
-// Add event listener to the form submit event
-document.querySelector('form').addEventListener('submit', validatepanDocumentOnSubmit);
-
 document.addEventListener('DOMContentLoaded', function () {
     const originalPanNumber = document.getElementById('original_pan_number')?.value || '';
 
@@ -427,9 +436,10 @@ document.addEventListener('DOMContentLoaded', function () {
         const isPanRegisteredYes = panRegisteredDropdown.value === 'Yes';
 
         // Show or hide PAN fields based on 'Yes' selection
-        panDocumentField.style.display = isPanRegisteredYes ? 'block' : 'none';
-        panNumberField.style.display = isPanRegisteredYes ? 'block' : 'none';
-        updatePanDocumentField.style.display = isPanRegisteredYes ? 'block' : 'none';
+        const fields = [panDocumentField, panNumberField, updatePanDocumentField];
+        fields.forEach(field => {
+            if (field) field.style.display = isPanRegisteredYes ? 'block' : 'none';
+        });
 
         // Set 'required' attribute based on selection
         if (isPanRegisteredYes) {
@@ -449,14 +459,10 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!panRegisteredDropdown || !panNumberInput || !panDocumentInput) return;
 
         const panNumberChanged = panNumberInput.value !== originalPanNumber;
+        const isPanRegisteredYes = panRegisteredDropdown.value === 'Yes';
 
         // Case 1: PAN Registered is 'Yes', PAN number changed, but PAN document is not provided
-        if (
-            panRegisteredDropdown.value === 'Yes' &&
-            formNameValue?.value === '1' && // Add form
-            panNumberChanged &&
-            !panDocumentInput.value
-        ) {
+        if (isPanRegisteredYes && formNameValue?.value === '1' && panNumberChanged && !panDocumentInput.value) {
             event.preventDefault();
             alert("Please upload the PAN document due to the change in PAN number.");
             panDocumentInput.setAttribute('required', 'required');
@@ -464,32 +470,21 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         // Case 2: PAN Registered is 'Yes', PAN Number provided, but PAN Document missing
-        if (
-            panRegisteredDropdown.value === 'Yes' &&
-            panNumberInput.value &&
-            !panDocumentInput.value
-        ) {
+        if (isPanRegisteredYes && panNumberInput.value && !panDocumentInput.value) {
             event.preventDefault();
             alert("Please upload the PAN document.");
             return; // Stop further validation
         }
 
         // Case 3: If 'Yes' is selected and no PAN number entered in Add form
-        if (
-            panRegisteredDropdown.value === 'Yes' &&
-            !panNumberInput.value &&
-            formNameValue?.value === '1' // Add form
-        ) {
+        if (isPanRegisteredYes && !panNumberInput.value && formNameValue?.value === '1') {
             event.preventDefault();
             alert("Please enter the PAN number as PAN is registered.");
             panNumberInput.setAttribute('required', 'required');
         }
 
         // Case 4: If 'Yes' is selected and PAN number is not entered
-        if (
-            panRegisteredDropdown.value === 'Yes' &&
-            !panNumberInput.value
-        ) {
+        if (isPanRegisteredYes && !panNumberInput.value) {
             event.preventDefault();
             alert("Please enter the PAN number as PAN is registered.");
             panNumberInput.setAttribute('required', 'required');
@@ -503,7 +498,6 @@ document.addEventListener('DOMContentLoaded', function () {
     // Trigger the toggle function initially
     togglePanDocumentField();
 });
-
 
 
 document.addEventListener('DOMContentLoaded', function () {
@@ -521,10 +515,16 @@ document.addEventListener('DOMContentLoaded', function () {
 
         const isPfRegisteredYes = pfRegisteredDropdown.value === 'Yes';
 
-        // Show or hide PF fields based on 'Yes' selection
-        pfDocumentField.style.display = isPfRegisteredYes ? 'block' : 'none';
-        pfNumberField.style.display = isPfRegisteredYes ? 'block' : 'none';
-        updatePfDocumentField.style.display = isPfRegisteredYes ? 'block' : 'none';
+       // Show or hide PF fields based on 'Yes' selection
+if (pfDocumentField) {
+    pfDocumentField.style.display = isPfRegisteredYes ? 'block' : 'none';
+}
+if (pfNumberField) {
+    pfNumberField.style.display = isPfRegisteredYes ? 'block' : 'none';
+}
+if (updatePfDocumentField) {
+    updatePfDocumentField.style.display = isPfRegisteredYes ? 'block' : 'none';
+}
 
         // Set 'required' attribute based on selection
         if (isPfRegisteredYes) {
@@ -598,16 +598,16 @@ document.addEventListener('DOMContentLoaded', function () {
     // Trigger the toggle function initially
     togglePfDocumentField();
 });
-document.getElementById('companyEntityForm').addEventListener('submit', function(event) {
-    // Get the file input element
-    const fileInput = document.getElementById('incorp_file');
-    
-    // Check if a file has been selected
-    if (!fileInput.files.length) {
-        // Prevent the form submission
-        event.preventDefault();
-        
-        // Show an alert
-        alert('Please upload the incorporation file before submitting.');
+
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('companyEntityForm');
+    if (form) {
+        form.addEventListener('submit', function (event) {
+            const fileInput = document.getElementById('incorp_file');
+            if (!fileInput || !fileInput.files.length) {
+                event.preventDefault();
+                alert('Please upload the incorporation file before submitting.');
+            }
+        });
     }
 });
