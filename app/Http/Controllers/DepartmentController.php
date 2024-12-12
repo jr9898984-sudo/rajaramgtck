@@ -54,7 +54,11 @@ class DepartmentController extends Controller
     public function store(Request $request)
     {
         // Validate the incoming request data
-        $validated = $request->validate([
+        $validated = $request->merge([
+            'company_id' => $request->input('companySelect'),
+            'company_entity_id' => $request->input('entitySelect'),
+            'company_branch_id' => $request->input('branchSelect'),
+        ])->validate([
             'company_id' => 'required|integer',
             'company_entity_id' => 'required|integer',
             'company_branch_id' => 'required|integer',
@@ -79,8 +83,8 @@ class DepartmentController extends Controller
         $data['userDetails'] = session('user_details');
         $data['page'] = "department.add_department"; 
         $data['edit'] = $id;
-        $data['companies'] = CompanyModel::where('is_active', 1)->orderBy('company_name', 'asc')->get();
-        $entities = CompanyEntity::all();
+        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+
         // Retrieve the zone with active status
         $department = Department::where('department_id', $id)->first();
 

@@ -54,7 +54,6 @@
                                             <th>Gross Salary</th>
                                             <th>Deductions</th>
                                             <th>Net Salary</th>
-                                            <th>Actions</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -68,17 +67,6 @@
                                                     <td>{{ $payrolls->gross_salary ?? 'N/A' }}</td>
                                                     <td>{{ $payrolls->deductions ?? 'N/A' }}</td>
                                                     <td>{{ $payrolls->net_salary ?? 'N/A' }}</td>
-                                                    <td>
-                                                        <!-- Edit button -->
-                                                        <a href="{{ route('payroll.create', ['payroll_id' => $payrolls->payroll_id]) }}" class="btn btn-warning btn-sm">Edit</a>
-
-                                                        <!-- Delete button -->
-                                                         
-                                                        <button type="button" class="btn btn-danger btn-sm" onclick="deletePayroll({{ $payrolls->payroll_id }}, '{{ $payrolls->employee_id }}')">
-                                                        Delete
-                                                         </button>
-
-                                                    </td>
                                                 </tr>
                                             @endforeach
                                         @else

@@ -42,7 +42,7 @@
                                                         displayKey="company_name"
                                                         defaultOption="Select Group Name"
                                                         colSize="4"
-                                                        :oldName="old('company_id', isset($companyData) ? $companyData->company_id : '')"  
+                                                        :oldName="old('company_id', isset($branchData) ? $branchData->company_id : '')"  
                                                     />
 
                                                     <x-company_hierarchy_dropdown
@@ -53,7 +53,7 @@
                                                         displayKey="entity_name"
                                                         defaultOption="Select Entity Name"
                                                         :disabled="true"
-                                                        :oldName="old('company_entity_id', isset($companyData) ? $companyData->company_entity_id : '')"  
+                                                        :oldName="old('company_entity_id', isset($branchData) ? $branchData->company_entity_id : '')"  
                                                     />
 
 

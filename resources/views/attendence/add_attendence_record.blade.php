@@ -136,3 +136,4 @@
     </div>
 </div>
 
+<script src="{{ asset('assets/js/attendence-record.js') }}"></script>

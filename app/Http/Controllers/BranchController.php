@@ -219,7 +219,7 @@ class BranchController extends Controller
 
         // Get the list of companies for dropdown
 
-        $data['companies'] = CompanyModel::where('is_active', 1)->orderBy('company_name','asc')->get();
+        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
 
         // Fetch branch details with the necessary joins
 

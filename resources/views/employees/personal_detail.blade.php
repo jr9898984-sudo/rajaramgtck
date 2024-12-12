@@ -26,6 +26,7 @@
                         <div class="new-user-info">
                             <form action="{{ url('/store-personal-info') }}" method="post" id="detailsForm" enctype="multipart/form-data" novalidate>
                                 @csrf
+                                <input type="hidden" name="emp_per_id" value="{{ isset($personal_data) ? $personal_data->emp_per_id : '0'}}">
                                 <div class="row">
                                     <!-- Title -->
                                     <div class="form-group col-md-4">
