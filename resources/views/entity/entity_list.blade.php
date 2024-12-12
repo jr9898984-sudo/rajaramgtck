@@ -117,6 +117,7 @@
                                                     <button type="button" class="btn btn-danger btn-sm" onclick="deleteCompanyEntity({{ $entities['company_entity_id'] }}, '{{ $entities['entity_name'] }}', {{ $entities->branches_count }})">
                                                         <i class="ri-delete-bin-line"></i> Delete
                                                     </button>
+
                                                 </td>
                                             </tr>
                                         @endforeach
@@ -148,23 +149,24 @@ $(document).ready(function() {
 });
 </script>
 
-<!-- Function for Deleting Company Entity -->
 <script>
-
 function deleteCompanyEntity(company_entity_id, entity_name, branches_count) {
     if (branches_count !== 0) {
+        // Alert with only a Cancel button when there are entities
         Swal.fire({
             title: 'Deletion not allowed',
-            html: `The company entity "<span style="color: red;">${entity_name}</span>" contains <span style="color: red;">${branches_count}</span> branches, so it can't be deleted.`,
+            html: `The group "<span style="color: red;">${entity_name}</span>" contains <span style="color: red;">${branches_count}</span> branches so it can't be deleted.`,
             icon: 'warning',
             showCancelButton: true,
+            showConfirmButton: false, // Disable the confirm button
             cancelButtonColor: '#3085d6',
             cancelButtonText: 'Okay'
         });
     } else {
+        // Proceed with the normal deletion flow if no entities are present
         Swal.fire({
             title: 'Are you sure?',
-            html: `Do you really want to delete the company entity "<span style="color: red;">${entity_name}</span>"?`,
+            html: `Do you really want to delete the entity "<span style="color: red;">${entity_name}</span>"?`,
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#d33',
@@ -173,17 +175,42 @@ function deleteCompanyEntity(company_entity_id, entity_name, branches_count) {
             cancelButtonText: 'Cancel'
         }).then((result) => {
             if (result.isConfirmed) {
-                window.location.href = `{{ url('/delete-companyEntity') }}/${company_entity_id}`;
+                performDeletion(company_entity_id);
             }
         });
     }
 }
 
+function performDeletion(company_entity_id) {
+    // AJAX request to delete the company entity
+    $.ajax({
+        url: '/delete-companyEntity/' + company_entity_id, // Ensure this matches the correct route
+        type: 'GET',
+        dataType: 'json',
+        success: function (data) {
+            Swal.fire({
+                title: 'Success',
+                text: 'The entity has been deleted.',
+                icon: 'success'
+            }).then(() => {
+                // Redirect after success
+                window.location.reload();
+            });
+        },
+        error: function () {
+            Swal.fire({
+                title: 'Error',
+                text: 'An error occurred while deleting the entity.',
+                icon: 'error'
+            });
+        }
+    });
+}
 
 $(document).on('click', '#viewDirectorsBtn', function() {
     // Get the company_entity_id and entity_name from the data attributes
     var company_entity_id = $(this).data('company_entity_id');
-    var entity_name = $(this).data('entity_name'); // Get the entity name
+    var entity_name = $(this).data('entity_name');
 
     console.log("Company Entity ID:", company_entity_id);
     console.log("Entity Name:", entity_name);
@@ -236,15 +263,4 @@ $(document).on('click', '#viewDirectorsBtn', function() {
         }
     });
 });
-
-
-
-
 </script>
-
-
-
-
-
-
-

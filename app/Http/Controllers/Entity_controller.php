@@ -27,18 +27,26 @@ class Entity_controller extends Controller
 {
     protected $commanClass;
 
+    protected $CompanyHierarchyController;
+    protected $GeographicEntityController;
+
+    // Single constructor that injects both controllers
+    public function __construct(GeographicEntityController $GeographicEntityController, CompanyHierarchyController $CompanyHierarchyController)
+    {
+        // Initialize both controllers
+        $this->GeographicEntityController = $GeographicEntityController;
+        $this->CompanyHierarchyController = $CompanyHierarchyController;
+    }
+
+
     function index()
     {
-            
+        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+        $data['statesandcitiesandzones'] = $this->GeographicEntityController->geographicEntities();
 
         $data['userDetails'] = session('user_details');
         $data['page'] = "entity.entity_list";
-
         $data['directors'] = Directors::where('is_active', 1)->get(['director_id', 'company_entity_id']);
-
-
-
-
 
         $data['companies'] = CompanyModel::all()->where('status', 1)->where('is_active',1);
         if (isset($_GET['company_id']))
@@ -52,6 +60,10 @@ class Entity_controller extends Controller
 
     function create()
     {
+        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+
+        $data['statesandcitiesandzones'] = $this->GeographicEntityController->geographicEntities();
+
         $data['userDetails'] = session('user_details');
         $data['page'] = "entity.add_entity";
         $data['companies'] = CompanyModel::all()->where('is_active', 1);
@@ -520,42 +532,45 @@ public function store(Request $request)
 
 
 
-
     public function deleteCompanyEntity($company_entity_id)
     {
         try {
             // Query to check if the company exists
             $companyEntity = CompanyEntity::findOrFail($company_entity_id); // Assuming you have a Company model
-
+    
             // Check if the company is already inactive
             if ($companyEntity->is_active == 0) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'The company  Entity is already inactive.'
+                    'message' => 'The company is already inactive.'
                 ], 400);
             }
-
+    
             // Mark the company as inactive
             $companyEntity->is_active = 0;
             $companyEntity->save();
-
+    
             if (BranchEntity::where('company_entity_id', $company_entity_id)
             ->where('is_active', 1)
             ->exists()) {
-
+            
                 BranchEntity::where('company_entity_id', $company_entity_id)->update(['is_active' => 0]);
             }
+            
+        
+            session()->flash('success', 'The entity  has been deactivated successfully.');
 
+    
             // Respond with success message
             return response()->json([
                 'success' => true,
-                'message' => 'The company Entity has been marked as inactive successfully.'
+                'message' => 'The  entity has been marked as inactive successfully.'
             ]);
-
+            
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Company Entity not found.'
+                'message' => 'entity not found.'
             ], 404);
         } catch (\Illuminate\Database\QueryException $e) {
             return response()->json([
@@ -568,23 +583,6 @@ public function store(Request $request)
                 'message' => 'An unexpected error occurred: ' . $e->getMessage()
             ], 500);
         }
-    }
-    public function getDirectors($company_entity_id)
-    {
-      
-        $directors = Directors::where('company_entity_id', $company_entity_id)->get();
-    
-        // Check if directors were found
-        if ($directors->isEmpty()) {
-            return response()->json(['success' => false, 'message' => 'No directors found.']);
-        }
-    
-        // Return the directors data as JSON
-        return response()->json([
-            'success' => true,
-            'data' => $directors
-        ]);
-    }
-    
+    }    
 
 }
