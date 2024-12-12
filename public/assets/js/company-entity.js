@@ -58,17 +58,20 @@ $(document).on('click', '#viewDirectorsBtn', function() {
 });
 
 
-
 let entity_pincode = $(this).data('entity_pincode');
 
 $("#entity_pincode").on('blur', function () {
     var pincode = $(this).val().trim();
     console.log(pincode);
 
-    // Clear previous errors and reset dropdowns
+    // Clear previous errors and reset dropdowns if not already selected
     $('#errorContainer').html('');
-    $("select[name='StatutoryStateSelect']").empty().append('<option value="">Select State Name</option>').prop('disabled', true);
-    $("select[name='StatutoryCitySelect']").empty().append('<option value="">Select City Name</option>').prop('disabled', true);
+    if (!$("select[name='StatutoryStateSelect']").val()) {
+        $("select[name='StatutoryStateSelect']").empty().append('<option value="">Select State Name</option>').prop('disabled', true);
+    }
+    if (!$("select[name='StatutoryCitySelect']").val()) {
+        $("select[name='StatutoryCitySelect']").empty().append('<option value="">Select City Name</option>').prop('disabled', true);
+    }
 
     if (pincode.length === 6 && !isNaN(pincode)) {
         $.ajax({
@@ -82,15 +85,19 @@ $("#entity_pincode").on('blur', function () {
                         var state = postOffices[0].State;
                         var city = postOffices[0].District;
 
-                        // Populate state dropdown
-                        $("select[name='StatutoryStateSelect']")
-                            .append(`<option value="${state}">${state}</option>`)
-                            .prop('disabled', false);
+                        // Check and set state dropdown if not already selected
+                        if (!$("select[name='StatutoryStateSelect']").val()) {
+                            $("select[name='StatutoryStateSelect']")
+                                .append(`<option value="${state}" selected>${state}</option>`)
+                                .prop('disabled', false);
+                        }
 
-                        // Populate city dropdown
-                        $("select[name='StatutoryCitySelect']")
-                            .append(`<option value="${city}">${city}</option>`)
-                            .prop('disabled', false);
+                        // Check and set city dropdown if not already selected
+                        if (!$("select[name='StatutoryCitySelect']").val()) {
+                            $("select[name='StatutoryCitySelect']")
+                                .append(`<option value="${city}" selected>${city}</option>`)
+                                .prop('disabled', false);
+                        }
                     }
                 } else {
                     showError("Invalid Pincode. Please try again.");
@@ -105,10 +112,9 @@ $("#entity_pincode").on('blur', function () {
     }
 });
 
+// Function to display errors
 function showError(message) {
-    // Display error message
-    var errorMessage = `<div class="alert alert-danger">${message}</div>`;
-    $('#errorContainer').html(errorMessage); // Assuming an element with ID errorContainer exists to hold the error message
+    $('#errorContainer').html(`<div class="error-message">${message}</div>`);
 }
 
 
