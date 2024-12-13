@@ -32,10 +32,59 @@
                             <div class="row justify-content-between">
                                 <div class="col-sm-8 col-md-12">
                                     <div id="user_list_datatable_info" class="dataTables_filter">
-                                        <!-- Button container with flexbox to align buttons side by side -->
-                                        <div class="user-list-files d-flex">
+                                        
+                                        <!-- <div class="user-list-files d-flex">
                                             <a class="bg-primary" href="{{ route('leavemanage.create') }}">Add leave management</a>
+                                        </div> -->
+                                        <form action="{{ '/leavemanage' }}" method="GET">
+                                        <div class="form-row">
+                                            <x-company_hierarchy_dropdown 
+                                                    label="Group Names" 
+                                                    name="companySelect" 
+                                                    :options="$companies" 
+                                                    valueKey="company_id" 
+                                                    displayKey="company_name" 
+                                                    defaultOption="Select Group Name" 
+                                                    colSize="4" 
+                                                    :oldName="old('company_id')" 
+                                                />
+
+                                                <x-company_hierarchy_dropdown 
+                                                    label="Entity Names" 
+                                                    name="entitySelect" 
+                                                    :options="[]" 
+                                                    valueKey="company_entity_id" 
+                                                    displayKey="entity_name" 
+                                                    defaultOption="Select Entity Name" 
+                                                    :disabled="true" 
+                                                    :oldName="old('company_entity_id')" 
+                                                />
+
+                                                <x-company_hierarchy_dropdown 
+                                                    label="Branch Names" 
+                                                    name="branchSelect" 
+                                                    :options="[]" 
+                                                    valueKey="company_branch_id" 
+                                                    displayKey="branch_name" 
+                                                    defaultOption="Select Branch Name" 
+                                                    :disabled="true" 
+                                                    :oldName="old('company_branch_id')" 
+                                                />
+
+                                            <!-- Button container with flexbox to align buttons side by side -->
+                                            <div class="d-flex justify-content-between w-100">
+                                                <!-- Left-aligned buttons -->
+                                                <div>
+                                                    <button class="btn btn-primary" type="submit">Search</button>
+                                                    {!! request()->has('branchSelect') ? '<a href="'.route('leavemanage.index').'" class="btn btn-dark ms-2">List All</a>' : '' !!}
+                                                    </div>
+
+                                                <!-- Right-aligned button -->
+                                                <a href="{{ route('leavemanage.create') }}" class="btn btn-primary ms-auto">Add New leaveManage</a>
+                                            </div>
+
                                         </div>
+                                    </form>
                                     </div>
                                 </div>
                             </div><br>

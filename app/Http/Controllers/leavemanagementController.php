@@ -24,20 +24,33 @@ class leavemanagementController extends Controller
    
      
 
-     public function index()
-     {
-         // Fetching leave management data with employee details using JOIN and selecting all columns
-         $query = leave_management::select(
-            'leave_management.*',
-           'emp_company_table.employee_id',
-           )
-           ->leftJoin('emp_company_table', 'leave_management.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
-           ->where('leave_management.is_active', 1);
-           $data['leavemanagement'] = $query->get();
-           $data['page'] = "leave management.leave_management_list";
-           return view('admin-main-view')->with($data);
-     }
-     
+     public function index(Request $request)
+    {
+        // Initialize data
+        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+    
+        // Set the page for the view
+        $data['page'] = "leave management.leave_management_list";
+    
+        // Start building the query for payroll list
+        $query = leave_management::select(
+                'leave_management.*',
+                'emp_company_table.employee_id',
+                'emp_company_table.company_branch_id'  // Include company_branch_id from emp_company_table
+            )
+            ->leftJoin('emp_company_table', 'leave_management.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
+            ->where('leave_management.is_active', 1);
+    
+        // Apply branch filter if provided
+        if ($request->has('branchSelect') && !empty($request->branchSelect)) {
+            $query->where('emp_company_table.company_branch_id', $request->branchSelect); // Filter by company_branch_id
+        }
+    
+        // Execute the query and get payroll data
+        $data['leavemanagement'] = $query->get();
+    
+        return view('admin-main-view')->with($data);
+    }
 
 
     public function getEmployeesByBranch(Request $request)

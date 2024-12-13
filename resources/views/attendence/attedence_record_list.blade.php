@@ -81,7 +81,7 @@
                                                     </div>
 
                                                 <!-- Right-aligned button -->
-                                                <a href="{{ route('attendence-record.create') }}" class="btn btn-primary ms-auto">Add New Policy</a>
+                                                <a href="{{ route('attendence-record.create') }}" class="btn btn-primary ms-auto">Add New Attendence</a>
                                             </div>
 
                                         </div>

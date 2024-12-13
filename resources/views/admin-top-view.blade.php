@@ -156,11 +156,11 @@
                             <i class="las la-sitemap"></i> <span>Department</span>
                             </a>
                         </li>
-                        <li class="{{ Request::is('leavetypes') ? 'active' : '' }}">
+                        <!-- <li class="{{ Request::is('leavetypes') ? 'active' : '' }}">
                             <a href="{{ url('/leavetypes') }}">
                             <i class="las la-calendar"></i> <span>Leave type</span>
                             </a>
-                        </li>
+                        </li> -->
 
                         <!-- <li class="{{ Request::is('master-holidays') ? 'active' : '' }}">
                             <a href="{{ url('/master-holidays') }}">
@@ -204,12 +204,12 @@
                                     <span>Payroll</span>
                                 </a>
                             </li>
-                            <li class="{{ Request::is('leavemanage') ? 'active' : '' }}">
+                            <!-- <li class="{{ Request::is('leavemanage') ? 'active' : '' }}">
                                 <a href="{{ url('/leavemanage') }}">
                                 <i class="las la-calendar"></i>
                                     <span>Leave Management</span>
                                 </a>
-                            </li>
+                            </li> -->
                             <li class="{{ Request::is('taxbenefits') ? 'active' : '' }}">
                                 <a href="{{ url('/taxbenefits') }}">
                                 <i class="las la-piggy-bank"></i>
@@ -262,6 +262,17 @@
                                 <!-- Updated icon -->
                                 <i class="las la-sun"></i> <span>Leave Policy List</span>
                             </a>
+                        </li>
+                        <li class="{{ Request::is('leavetypes') ? 'active' : '' }}">
+                            <a href="{{ url('/leavetypes') }}">
+                            <i class="las la-calendar"></i> <span>Leave type</span>
+                            </a>
+                        </li>
+                        <li class="{{ Request::is('leavemanage') ? 'active' : '' }}">
+                                <a href="{{ url('/leavemanage') }}">
+                                <i class="las la-calendar"></i>
+                                    <span>Leave Management</span>
+                                </a>
                         </li>
                     </ul>
                 </li>

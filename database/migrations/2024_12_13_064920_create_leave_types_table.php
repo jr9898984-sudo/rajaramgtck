@@ -12,7 +12,6 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('leave_types', function (Blueprint $table) {
-           
             $table->id('leavetype_id'); // Primary key
             $table->integer('company_id'); // No foreign key constraint
             $table->integer('company_entity_id'); // No foreign key constraint
@@ -21,7 +20,6 @@ return new class extends Migration
             $table->integer('is_active')->default(1);
             $table->timestamps(); 
 
-           
         });
     }
 

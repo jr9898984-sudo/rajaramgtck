@@ -79,7 +79,7 @@
                                                     </div>
 
                                                 <!-- Right-aligned button -->
-                                                <a href="{{ route('payroll.create') }}" class="btn btn-primary ms-auto">Add New Policy</a>
+                                                <a href="{{ route('payroll.create') }}" class="btn btn-primary ms-auto">Add New Payroll</a>
                                             </div>
 
                                         </div>
