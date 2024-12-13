@@ -3,6 +3,12 @@
 <div class="wrapper">
     <div class="content-page">
         <div class="container-fluid">
+            @if (session('success'))
+    <div class="alert alert-success">
+        {{ session('success') }}
+    </div>
+@endif
+
         @if ($errors->any())
             <div class="alert alert-danger">
                 <ul>
@@ -25,7 +31,8 @@
                                 <div class="col-sm-6 col-md-6">
                                     <div id="user_list_datatable_info" class="dataTables_filter">
                                         <form action="{{'/branch'}}" method="get" class="mr-3 position-relative">
-                                            <div class="form-group mb-0">
+                        <!-- <div class="form-group mb-0"> -->
+                        <div class="form-row">
                                             <x-company_hierarchy_dropdown
                                     label="Group Names"
                                     name="companySelect"
@@ -47,11 +54,12 @@
                                     :disabled="true"
                                     :oldName="old('company_entity_id', isset($companyData) ? $companyData->company_entity_id : '')"  
                                 />
-                                                <br>
+                                               
+
+                             </div>
+                             
                                                 <div class="form-group mb-0">
                                             <button class="btn btn-primary" type="submit">Search</button>
-                                            </div>
-
                                             </div>
                                         </form>
                                     </div>

@@ -199,17 +199,17 @@ if (StatutoryStateSelect) {
             const companyId = this.value;
             const entitySelect = document.getElementById('entitySelect');
             const branchSelect = document.getElementById('branchSelect');
-
+    
             // Enable/Disable entity select based on company selection
             if (entitySelect) entitySelect.disabled = !companyId;
-
-            if (companyId) {
+    
+            if (companyId && Array.isArray(companyData)) {
                 const selectedCompany = companyData.find(company => company.company_id == companyId);
                 if (selectedCompany && entitySelect) {
                     populateSelect('entitySelect', selectedCompany.entities, 'company_entity_id', 'entity_name', selectedCompany.selected_entity_id);
                 }
             }
-
+    
             // Reset and disable branch select
             if (branchSelect) {
                 branchSelect.innerHTML = '<option value="">Select Branch</option>';
@@ -217,6 +217,7 @@ if (StatutoryStateSelect) {
             }
         });
     }
+    
 
     // Handle entity selection
     const entitySelect = document.getElementById('entitySelect');

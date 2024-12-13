@@ -14,20 +14,49 @@ class AttendanceRecordController extends Controller
     {
         $this->CompanyHierarchyController = $CompanyHierarchyController;
     }
-    public function index()
+    // public function index()
+    // {
+    //     $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+
+    //     // Set the page for the view
+    //     $data['page'] = "attendence.attedence_record_list";
+    //     $query = AttendanceRecord::select(
+    //         'emp_attendance_records.*',
+    //        'emp_company_table.employee_id',
+    //        )
+    //        ->leftJoin('emp_company_table', 'emp_attendance_records.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
+    //        ->where('emp_attendance_records.is_active', 1);
+    //        $data['attendance'] = $query->get();
+    //     return view('admin-main-view')->with($data);
+    // }
+
+    public function index(Request $request)
     {
+        // Initialize data
+        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+    
         // Set the page for the view
         $data['page'] = "attendence.attedence_record_list";
+    
+        // Start building the query for payroll list
         $query = AttendanceRecord::select(
-            'emp_attendance_records.*',
-           'emp_company_table.employee_id',
-           )
-           ->leftJoin('emp_company_table', 'emp_attendance_records.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
-           ->where('emp_attendance_records.is_active', 1);
-           $data['attendance'] = $query->get();
+                'emp_attendance_records.*',
+                'emp_company_table.employee_id',
+                'emp_company_table.company_branch_id'  // Include company_branch_id from emp_company_table
+            )
+            ->leftJoin('emp_company_table', 'emp_attendance_records.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
+            ->where('emp_attendance_records.is_active', 1);
+    
+        // Apply branch filter if provided
+        if ($request->has('branchSelect') && !empty($request->branchSelect)) {
+            $query->where('emp_company_table.company_branch_id', $request->branchSelect); // Filter by company_branch_id
+        }
+    
+        // Execute the query and get payroll data
+        $data['attendance'] = $query->get();
+    
         return view('admin-main-view')->with($data);
     }
-
     public function create(Request $request)
     {
         $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();

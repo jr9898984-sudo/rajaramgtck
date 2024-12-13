@@ -1,8 +1,11 @@
 <!-- Wrapper Start -->
+
+
+
 <div class="wrapper">
     <div class="content-page">
         <div class="container-fluid">
-            
+
             <!-- Success and Error Messages -->
             @if (session('success'))
                 <div class="alert alert-success">
@@ -32,21 +35,68 @@
                             <div class="row justify-content-between">
                                 <div class="col-sm-8 col-md-12">
                                     <div id="user_list_datatable_info" class="dataTables_filter">
-                                        
-                                    <div class="user-list-files d-flex">
-                                        <a class="bg-primary" href="{{ route('attendence-record.create') }}">Add Attendence</a>
-                                    </div>
 
+
+                                    <form action="{{ '/attendence-record' }}" method="GET">
+                                        <div class="form-row">
+                                            <x-company_hierarchy_dropdown
+                                                    label="Group Names"
+                                                    name="companySelect"
+                                                    :options="$companies"
+                                                    valueKey="company_id"
+                                                    displayKey="company_name"
+                                                    defaultOption="Select Group Name"
+                                                    colSize="4"
+                                                    :oldName="old('company_id')"
+                                                />
+
+                                                <x-company_hierarchy_dropdown
+                                                    label="Entity Names"
+                                                    name="entitySelect"
+                                                    :options="[]"
+                                                    valueKey="company_entity_id"
+                                                    displayKey="entity_name"
+                                                    defaultOption="Select Entity Name"
+                                                    :disabled="true"
+                                                    :oldName="old('company_entity_id')"
+                                                />
+
+                                                <x-company_hierarchy_dropdown
+                                                    label="Branch Names"
+                                                    name="branchSelect"
+                                                    :options="[]"
+                                                    valueKey="company_branch_id"
+                                                    displayKey="branch_name"
+                                                    defaultOption="Select Branch Name"
+                                                    :disabled="true"
+                                                    :oldName="old('company_branch_id')"
+                                                />
+
+                                            <!-- Button container with flexbox to align buttons side by side -->
+                                            <div class="d-flex justify-content-between w-100">
+                                                <!-- Left-aligned buttons -->
+                                                <div>
+                                                    <button class="btn btn-primary" type="submit">Search</button>
+                                                    {!! request()->has('branchSelect') ? '<a href="'.route('attendence-record.index').'" class="btn btn-dark ms-2">List All</a>' : '' !!}
+                                                    </div>
+
+                                                <!-- Right-aligned button -->
+                                                <a href="{{ route('attendence-record.create') }}" class="btn btn-primary ms-auto">Add New Policy</a>
+                                            </div>
+
+                                        </div>
+                                    </form>
                                     </div>
                                 </div>
-                            </div>
-                       
+                            </div><br>
+
 
                         <div class="card-body">
                             <!-- DataTable -->
                             <div class="table-responsive">
                                 <table id="user-list-table" class="table table-striped table-bordered mt-4">
                                     <thead>
+                                        <tr>
                                         <tr>
                                             <th>SI No</th>
                                             <th>Employee ID</th>
@@ -73,7 +123,7 @@
                                                         <a href="{{ route('attendence-record.create', ['emp_attendance_record_id' => $attendences->emp_attendance_record_id]) }}" class="btn btn-warning btn-sm">Edit</a>
 
                                                         <!-- Delete button -->
-                                                         
+
                                                         <button type="button" class="btn btn-danger btn-sm" onclick="deleteAttendence({{ $attendences->emp_attendance_record_id }}, '{{ $attendences->employee_id }}')">
                                                         Delete
                                                          </button>
@@ -81,8 +131,9 @@
                                                     </td>
                                                 </tr>
                                             @endforeach
-                                        
+
                                     </tbody>
+
                                 </table>
                             </div>
 
@@ -93,6 +144,10 @@
         </div>
     </div>
 </div>
+
+
+
+
 
 
 <script src="{{ asset('assets/js/attendence-record.js') }}"></script>

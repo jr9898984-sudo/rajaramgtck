@@ -16,19 +16,34 @@ class PayrollController extends Controller
     {
         $this->CompanyHierarchyController = $CompanyHierarchyController;
     }
-    public function index()
+    public function index(Request $request)
     {
+        // Initialize data
+        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+    
         // Set the page for the view
         $data['page'] = "payrolls.payroll_list";
+    
+        // Start building the query for payroll list
         $query = PayrollModel::select(
-            'payrolls.*',
-           'emp_company_table.employee_id',
-           )
-           ->leftJoin('emp_company_table', 'payrolls.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
-           ->where('payrolls.is_active', 1);
-           $data['payroll'] = $query->get();
+                'payrolls.*',
+                'emp_company_table.employee_id',
+                'emp_company_table.company_branch_id'  // Include company_branch_id from emp_company_table
+            )
+            ->leftJoin('emp_company_table', 'payrolls.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
+            ->where('payrolls.is_active', 1);
+    
+        // Apply branch filter if provided
+        if ($request->has('branchSelect') && !empty($request->branchSelect)) {
+            $query->where('emp_company_table.company_branch_id', $request->branchSelect); // Filter by company_branch_id
+        }
+    
+        // Execute the query and get payroll data
+        $data['payroll'] = $query->get();
+    
         return view('admin-main-view')->with($data);
     }
+    
 
     public function create(Request $request)
     {

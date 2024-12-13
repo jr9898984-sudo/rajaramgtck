@@ -28,60 +28,47 @@ class BranchController extends Controller
         $this->CompanyHierarchyController = $CompanyHierarchyController;
     }
     
-    
     public function index(Request $request)
     {
-
+        // Initialize data array and get company hierarchy
         $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
-
-        // Check if you got data
-
-        $userDetails = session('user_details');
         $data['page'] = "branch.branch_list";
-
-        // Fetch active companies
-
-        // Fetch all active entities
+        $userDetails = session('user_details');
+    
+        // Fetch all active entities for dropdown
         $data['entities'] = CompanyEntity::select('company_entity_id', 'entity_name')->where('is_active', 1)->get();
-
-        // Check if 'company_entity_id' is provided in the request
-        if (isset($_GET['company_entity_id'])) {
-            // Fetch branch entities based on the given company entity id
-
-            //for zero recors predeifnd selected
-            $data['companies_id_selected'] = CompanyEntity::where('company_entity_id', $_GET['company_entity_id'])->first();
-
-            $data['brachentity'] = BranchEntity::select(['company_branch.*', 'company_entity.company_id'])
-                ->join('company_entity', 'company_entity.company_entity_id', '=', 'company_branch.company_entity_id')
-                ->where('company_branch.company_entity_id', $_GET['company_entity_id'])
-                ->where('company_branch.is_active', 1)
-                ->where('company_entity.is_active', 1)
-                ->get();
-
-
-            // Check if branch entities were found and update entities based on company id
-            if ($data['brachentity']->isNotEmpty()) {
-                $data['entities'] = CompanyEntity::select(['company_entity_id', 'entity_name'])
-                    ->where('company_id', $data['brachentity'][0]->company_id)
-                    ->where('is_active', 1)
-                    ->get();
-
-            } else {
-
-
-            }
-        } else {
-            // Fetch all active branch entities when no company_entity_id is provided
-            $data['brachentity'] = BranchEntity::select(['company_branch.*', 'company_entity.company_id'])
-                ->join('company_entity', 'company_entity.company_entity_id', '=', 'company_branch.company_entity_id')
-                ->where('company_branch.is_active', 1)
-                ->where('company_entity.is_active', 1)
+    
+        // Initialize query for branch entities
+        $branchQuery = BranchEntity::select(['company_branch.*', 'company_entity.company_id'])
+            ->join('company_entity', 'company_entity.company_entity_id', '=', 'company_branch.company_entity_id')
+            ->where('company_branch.is_active', 1)
+            ->where('company_entity.is_active', 1);
+    
+        // Apply filters based on request parameters
+        if ($request->has('companySelect') && !empty($request->companySelect)) {
+            $branchQuery->where('company_entity.company_id', $request->companySelect);
+    
+            // Update entities dropdown based on selected company
+            $data['entities'] = CompanyEntity::select('company_entity_id', 'entity_name')
+                ->where('company_id', $request->companySelect)
+                ->where('is_active', 1)
                 ->get();
         }
-
+    
+        if ($request->has('entitySelect') && !empty($request->entitySelect)) {
+            $branchQuery->where('company_branch.company_entity_id', $request->entitySelect);
+        }
+    
+        // Execute the query and get branch entities
+        $data['brachentity'] = $branchQuery->get();
+    
+        // Preserve selected company and entity for dropdowns
+        $data['selectedCompany'] = $request->companySelect ?? null;
+        $data['selectedEntity'] = $request->entitySelect ?? null;
+    
         return view('admin-main-view')->with($data);
     }
-
+    
     public function create()
     {
 
@@ -337,11 +324,12 @@ class BranchController extends Controller
 
 
 
-   public function deleteBranch($branch_entity_id)
+public function deleteBranch($branch_entity_id)
 {
     try {
         // Find the branch by ID
         $branch = BranchEntity::findOrFail($branch_entity_id);
+        
         // Check if the branch is already inactive
         if ($branch->is_active == 0) {
             return response()->json([
@@ -353,6 +341,9 @@ class BranchController extends Controller
         // Mark the branch as inactive
         $branch->is_active = 0;
         $branch->save();
+       
+        // Set flash message
+        session()->flash('success', 'The Branch has been marked as inactive successfully.');
 
         // Respond with success message
         return response()->json([
@@ -376,6 +367,5 @@ class BranchController extends Controller
             'message' => 'An unexpected error occurred: ' . $e->getMessage()
         ], 500);
     }
-
 }
 }
