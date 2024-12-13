@@ -41,6 +41,7 @@ use App\Http\Controllers\leavemanagementController;
 use App\Http\Controllers\LeaveTypesController;
 use App\Http\Controllers\taxbenefitsController;
 use App\Http\Controllers\PayrollController;
+use App\Http\Controllers\PayrollUploadFileController;
 use App\Http\Controllers\SalaryComponentController;
 use App\Http\Middleware\LoginAuth;
 use App\Models\BranchEntity;
@@ -177,6 +178,15 @@ Route::get('/delete-master-holiday/{holiday_id}', [MasterHolidaysController::cla
 
     Route::get('/download-sample', [FileUploadController::class, 'downloadSample'])->name('download.sample');
 
+    Route::get('/payroll', [PayrollUploadFileController::class, 'showUploadForm'])->name('file-display_view');
+
+    Route::post('/payroll-store', [PayrollUploadFileController::class, 'storePayroll'])->name('storePayroll');
+    Route::get('/download-payroll-sample', [FileUploadController::class, 'downloadPayrollSample'])->name('download.sample');
+
+
+    // Handle the file upload
+    Route::post('/payroll', [PayrollUploadFileController::class, 'uploadPayrollFile'])->name('file.upload');
+// Route for deleting a master holiday
 
     Route::get('/add-branch', [BranchController::class, 'create'])->name('add-branch');
     Route::get('/view-branch', [BranchController::class, 'view'])->name('view-branch');
