@@ -35,6 +35,7 @@ use App\Http\Controllers\UserRoleController;
 use App\Http\Controllers\EntityDocController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\DirectorController;
+use App\Http\Controllers\FormateController;
 use App\Http\Controllers\HolidaysController;
 use App\Http\Controllers\leave_management;
 use App\Http\Controllers\leavemanagementController;
@@ -280,8 +281,13 @@ Route::get('/delete-master-holiday/{holiday_id}', [MasterHolidaysController::cla
  Route::get('/add-employee', [EmployeeController::class, 'create'])->name('add-employee');
  Route::get('/employee-all-details', [EmployeeController::class, 'showEmpinfo'])->name('employee-all-details');
 
-
-
+ Route::resource('form6', FormateController::class);
+ Route::resource('form7', FormateController::class);
+ Route::resource('form8', FormateController::class);
+ Route::resource('form9', FormateController::class);
+ Route::resource('form10', FormateController::class);
+ Route::resource('form11', FormateController::class);
+ Route::resource('form12', FormateController::class);
 
 Route::get('/get-all-company-entities', [EmployeeController::class, 'getAllEntities']);
 
