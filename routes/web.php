@@ -35,6 +35,11 @@ use App\Http\Controllers\UserRoleController;
 use App\Http\Controllers\EntityDocController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\DirectorController;
+use App\Http\Controllers\Format1Controller;
+use App\Http\Controllers\Format2Controller;
+use App\Http\Controllers\Format3Controller;
+use App\Http\Controllers\Format4Controller;
+use App\Http\Controllers\FormatController;
 use App\Http\Controllers\HolidaysController;
 use App\Http\Controllers\leave_management;
 use App\Http\Controllers\leavemanagementController;
@@ -198,7 +203,15 @@ Route::get('/delete-master-holiday/{holiday_id}', [MasterHolidaysController::cla
     Route::get('/leavetypes', [LeaveTypesController::class, 'index'])->name('leavetypes.index');
     Route::get('/delete-leavetypes/{leavetypes}', [LeaveTypesController::class, 'destroy'])->name('leavetypes.destroy');
 
-
+    Route::resource(
+    'formats1', Format1Controller::class);
+     Route::resource(
+        'formats2', Format2Controller::class);
+        Route::resource(
+            'formats3', Format3Controller::class);
+            Route::resource(
+                'formats4', Format4Controller::class);
+           
     Route::get('/leave-policies/create', [LeavePolicyController::class, 'create'])->name('leave-policies.create');
     Route::post('/leave-policies/store-or-update/{policy_id?}', [LeavePolicyController::class, 'storeOrUpdate'])->name('leave-policies.storeOrUpdate');
     Route::get('/leave-policies', [LeavePolicyController::class, 'index'])->name('leave-policies.index');
