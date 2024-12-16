@@ -35,6 +35,12 @@ use App\Http\Controllers\UserRoleController;
 use App\Http\Controllers\EntityDocController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\DirectorController;
+use App\Http\Controllers\Form10Controller;
+use App\Http\Controllers\Form11Controller;
+use App\Http\Controllers\Form6Controller;
+use App\Http\Controllers\Form7Controller;
+use App\Http\Controllers\Form8Controller;
+use App\Http\Controllers\Form9Controller;
 use App\Http\Controllers\FormateController;
 use App\Http\Controllers\HolidaysController;
 use App\Http\Controllers\leave_management;
@@ -281,13 +287,20 @@ Route::get('/delete-master-holiday/{holiday_id}', [MasterHolidaysController::cla
  Route::get('/add-employee', [EmployeeController::class, 'create'])->name('add-employee');
  Route::get('/employee-all-details', [EmployeeController::class, 'showEmpinfo'])->name('employee-all-details');
 
- Route::resource('form6', FormateController::class);
- Route::resource('form7', FormateController::class);
- Route::resource('form8', FormateController::class);
- Route::resource('form9', FormateController::class);
- Route::resource('form10', FormateController::class);
- Route::resource('form11', FormateController::class);
- Route::resource('form12', FormateController::class);
+ Route::resource('form6', Form6Controller::class);
+ Route::resource('form7', Form7Controller::class);
+ Route::resource('form8', Form8Controller::class);
+ Route::resource('form9', Form9Controller::class);
+ Route::resource('form10', Form10Controller::class);
+ Route::resource('form11', Form11Controller::class);
+ Route::resource('form5', FormateController::class);
+ Route::get('/table-pdf', [FormateController::class, 'generateTablePdf']);
+ Route::get('/table-pdf-6', [Form6Controller::class, 'generateTablePdf']);
+ Route::get('/table-pdf-7', [Form7Controller::class, 'generateTablePdf']);
+ Route::get('/table-pdf-8', [Form8Controller::class, 'generateTablePdf']);
+ Route::get('/table-pdf-9', [Form9Controller::class, 'generateTablePdf']);
+ Route::get('/table-pdf-10', [Form10Controller::class, 'generateTablePdf']);
+ Route::get('/table-pdf-11', [Form11Controller::class, 'generateTablePdf']);
 
 Route::get('/get-all-company-entities', [EmployeeController::class, 'getAllEntities']);
 
