@@ -205,12 +205,17 @@ Route::get('/delete-master-holiday/{holiday_id}', [MasterHolidaysController::cla
 
     Route::resource(
     'formats1', Format1Controller::class);
+    Route::get('/table1-pdf', [Format1Controller::class, 'generateTablePdf']);
+
      Route::resource(
         'formats2', Format2Controller::class);
+        Route::get('/table2-pdf', [Format2Controller::class, 'generateTablePdf']);
         Route::resource(
             'formats3', Format3Controller::class);
+            Route::get('/table3-pdf', [Format3Controller::class, 'generateTablePdf']);
             Route::resource(
                 'formats4', Format4Controller::class);
+                Route::get('/table4-pdf', [Format4Controller::class, 'generateTablePdf']);
            
     Route::get('/leave-policies/create', [LeavePolicyController::class, 'create'])->name('leave-policies.create');
     Route::post('/leave-policies/store-or-update/{policy_id?}', [LeavePolicyController::class, 'storeOrUpdate'])->name('leave-policies.storeOrUpdate');
