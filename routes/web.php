@@ -51,6 +51,7 @@ use App\Http\Controllers\HolidaysController;
 use App\Http\Controllers\leave_management;
 use App\Http\Controllers\leavemanagementController;
 use App\Http\Controllers\LeaveTypesController;
+use App\Http\Controllers\MonthlyAttendanceController;
 use App\Http\Controllers\taxbenefitsController;
 use App\Http\Controllers\PayrollController;
 use App\Http\Controllers\PayrollUploadFileController;
@@ -198,8 +199,18 @@ Route::get('/delete-master-holiday/{holiday_id}', [MasterHolidaysController::cla
 
     // Handle the file upload
     Route::post('/payroll', [PayrollUploadFileController::class, 'uploadPayrollFile'])->name('file.upload');
+    
 // Route for deleting a master holiday
     Route::get('/download-Attendance-record-sample', [FileUploadController::class, 'downloadSampleAttendanceRecord'])->name('download.Attendancesample');
+
+     // Display the file upload form
+     Route::get('/attendance', [MonthlyAttendanceController::class, 'showUploadForm'])->name('file-display_view');
+
+     Route::post('/attendance-store', [MonthlyAttendanceController::class, 'uploadAttendanceFile'])->name('uploadAttendanceFile');
+ 
+     // Handle the file upload
+     Route::post('/attendance', [MonthlyAttendanceController::class, 'uploadFile'])->name('file.upload');
+ 
 
     Route::get('/add-branch', [BranchController::class, 'create'])->name('add-branch');
     Route::get('/view-branch', [BranchController::class, 'view'])->name('view-branch');
@@ -256,7 +267,6 @@ Route::get('/delete-master-holiday/{holiday_id}', [MasterHolidaysController::cla
     Route::get('/payroll', [PayrollController::class, 'index'])->name('payroll.index');
     Route::get('/delete-payroll/{payroll}', [PayrollController::class, 'destroy'])->name('payroll.destroy');
     Route::post('/get-employees-by-branch', [PayrollController::class, 'getEmployeesByBranch'])->name('get.employees.by.branch');
-
 
 
 
