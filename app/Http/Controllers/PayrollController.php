@@ -141,5 +141,4 @@ class PayrollController extends Controller
             return redirect()->route('payroll.index')->with('error', 'An unexpected error occurred: ' . $e->getMessage());
         }
     }
-
 }

@@ -40,12 +40,20 @@ use App\Http\Controllers\Format2Controller;
 use App\Http\Controllers\Format3Controller;
 use App\Http\Controllers\Format4Controller;
 use App\Http\Controllers\FormatController;
+use App\Http\Controllers\Form10Controller;
+use App\Http\Controllers\Form11Controller;
+use App\Http\Controllers\Form6Controller;
+use App\Http\Controllers\Form7Controller;
+use App\Http\Controllers\Form8Controller;
+use App\Http\Controllers\Form9Controller;
+use App\Http\Controllers\FormateController;
 use App\Http\Controllers\HolidaysController;
 use App\Http\Controllers\leave_management;
 use App\Http\Controllers\leavemanagementController;
 use App\Http\Controllers\LeaveTypesController;
 use App\Http\Controllers\taxbenefitsController;
 use App\Http\Controllers\PayrollController;
+use App\Http\Controllers\PayrollUploadFileController;
 use App\Http\Controllers\SalaryComponentController;
 use App\Http\Middleware\LoginAuth;
 use App\Models\BranchEntity;
@@ -182,6 +190,15 @@ Route::get('/delete-master-holiday/{holiday_id}', [MasterHolidaysController::cla
 
     Route::get('/download-sample', [FileUploadController::class, 'downloadSample'])->name('download.sample');
 
+    Route::get('/payroll', [PayrollUploadFileController::class, 'showUploadForm'])->name('file-display_view');
+
+    Route::post('/payroll-store', [PayrollUploadFileController::class, 'storePayroll'])->name('storePayroll');
+    Route::get('/download-payroll-sample', [FileUploadController::class, 'downloadPayrollSample'])->name('download.sample');
+
+
+    // Handle the file upload
+    Route::post('/payroll', [PayrollUploadFileController::class, 'uploadPayrollFile'])->name('file.upload');
+// Route for deleting a master holiday
 
     Route::get('/add-branch', [BranchController::class, 'create'])->name('add-branch');
     Route::get('/view-branch', [BranchController::class, 'view'])->name('view-branch');
@@ -216,7 +233,7 @@ Route::get('/delete-master-holiday/{holiday_id}', [MasterHolidaysController::cla
             Route::resource(
                 'formats4', Format4Controller::class);
                 Route::get('/table4-pdf', [Format4Controller::class, 'generateTablePdf']);
-           
+
     Route::get('/leave-policies/create', [LeavePolicyController::class, 'create'])->name('leave-policies.create');
     Route::post('/leave-policies/store-or-update/{policy_id?}', [LeavePolicyController::class, 'storeOrUpdate'])->name('leave-policies.storeOrUpdate');
     Route::get('/leave-policies', [LeavePolicyController::class, 'index'])->name('leave-policies.index');
@@ -288,8 +305,20 @@ Route::get('/delete-master-holiday/{holiday_id}', [MasterHolidaysController::cla
  Route::get('/add-employee', [EmployeeController::class, 'create'])->name('add-employee');
  Route::get('/employee-all-details', [EmployeeController::class, 'showEmpinfo'])->name('employee-all-details');
 
-
-
+ Route::resource('form6', Form6Controller::class);
+ Route::resource('form7', Form7Controller::class);
+ Route::resource('form8', Form8Controller::class);
+ Route::resource('form9', Form9Controller::class);
+ Route::resource('form10', Form10Controller::class);
+ Route::resource('form11', Form11Controller::class);
+ Route::resource('form5', FormateController::class);
+ Route::get('/table-pdf', [FormateController::class, 'generateTablePdf']);
+ Route::get('/table-pdf-6', [Form6Controller::class, 'generateTablePdf']);
+ Route::get('/table-pdf-7', [Form7Controller::class, 'generateTablePdf']);
+ Route::get('/table-pdf-8', [Form8Controller::class, 'generateTablePdf']);
+ Route::get('/table-pdf-9', [Form9Controller::class, 'generateTablePdf']);
+ Route::get('/table-pdf-10', [Form10Controller::class, 'generateTablePdf']);
+ Route::get('/table-pdf-11', [Form11Controller::class, 'generateTablePdf']);
 
 Route::get('/get-all-company-entities', [EmployeeController::class, 'getAllEntities']);
 
