@@ -199,6 +199,7 @@ Route::get('/delete-master-holiday/{holiday_id}', [MasterHolidaysController::cla
     // Handle the file upload
     Route::post('/payroll', [PayrollUploadFileController::class, 'uploadPayrollFile'])->name('file.upload');
 // Route for deleting a master holiday
+    Route::get('/download-Attendance-record-sample', [FileUploadController::class, 'downloadSampleAttendanceRecord'])->name('download.Attendancesample');
 
     Route::get('/add-branch', [BranchController::class, 'create'])->name('add-branch');
     Route::get('/view-branch', [BranchController::class, 'view'])->name('view-branch');
@@ -255,6 +256,14 @@ Route::get('/delete-master-holiday/{holiday_id}', [MasterHolidaysController::cla
     Route::get('/payroll', [PayrollController::class, 'index'])->name('payroll.index');
     Route::get('/delete-payroll/{payroll}', [PayrollController::class, 'destroy'])->name('payroll.destroy');
     Route::post('/get-employees-by-branch', [PayrollController::class, 'getEmployeesByBranch'])->name('get.employees.by.branch');
+
+
+
+
+    Route::post('/attendence-record', [AttendanceRecordController::class, 'uploadAttendanceRecordFile'])->name('file.upload');
+
+
+
 
     Route::get('/attendence-record/create', [AttendanceRecordController::class, 'create'])->name('attendence-record.create');
     Route::post('/attendence-record/store-or-update/{emp_attendance_record_id?}', [AttendanceRecordController::class, 'storeOrUpdate'])->name('attendence-record.storeOrUpdate');
