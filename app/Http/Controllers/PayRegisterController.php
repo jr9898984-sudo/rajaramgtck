@@ -16,6 +16,18 @@ class PayRegisterController extends Controller
 {
     //
 
+    protected $CompanyHierarchyController;
+    protected $GeographicEntityController;
+
+    // Single constructor that injects both controllers
+    public function __construct(GeographicEntityController $GeographicEntityController, CompanyHierarchyController $CompanyHierarchyController)
+    {
+        // Initialize both controllers
+        $this->GeographicEntityController = $GeographicEntityController;
+        $this->CompanyHierarchyController = $CompanyHierarchyController;
+    }
+
+
     public function storeHolidays(Request $request)
     {
         // Validate the incoming data
@@ -48,7 +60,7 @@ class PayRegisterController extends Controller
                     'holiday_type' => $request->input('holiday_type'),
                     'date' => $request->input('date'),
                     'created_at' => now(),
-                    'updated_at' => now(),
+                    'updated_at' => now(), 
                 ]);
                 return redirect()->back()->with('success', 'Holiday information saved successfully.');
 
@@ -63,19 +75,21 @@ class PayRegisterController extends Controller
 
     public function showPayRegForm()
     {
-  
-    
     
         // Specify files for modal pop-ups
         $data['modelPopFiles'] = ['PayRegister.pay_register_UploadFile_pop_up', 'PayRegister.pay_register_AddNew_pop_up'];
     
-   
+       $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+
+        $data['statesandcitiesandzones'] = $this->GeographicEntityController->geographicEntities();
+ 
         // Pass the data to the view
         $data['page'] = "PayRegister.pay_register_list";
         return view('admin-main-view')->with($data);
     }
     public function uploadFile(Request $request)
 {
+
     // Check if file is uploaded
     if (!$request->hasFile('file')) {
         return back()->with('error', 'No file selected.');
@@ -114,6 +128,7 @@ class PayRegisterController extends Controller
             $formattedData[] = array_combine($headers, $row);
         }
 
+
         // Fetch employee data from the database
         $employees = DB::table('emp_company_table as ec')
             ->join('employee_personal_details as ep', 'ec.employee_personal_id', '=', 'ep.emp_per_id')
@@ -125,9 +140,9 @@ class PayRegisterController extends Controller
             ->join('department as ed', 'ed.department_id', '=', 'ej.department')
             ->join('designation as des', 'des.designation_id', '=', 'ej.designation')
             ->where([
-                ['ec.company_id', 2],
-                ['ec.company_entity_id', 4],
-                ['ec.company_branch_id', 5]
+                ['ec.company_id', $request->companySelect],
+                ['ec.company_entity_id',  $request->entitySelect],
+                ['ec.company_branch_id', $request->branchSelect]
             ])
             ->select(
                 'ec.employee_id',
@@ -139,15 +154,10 @@ class PayRegisterController extends Controller
             )
             ->get();
 
-        // Get employee details as arrays
         $employeeDetails = $employees->keyBy('employee_id')->map(function($employee) {
             return [
                 'employee_id' => $employee->employee_id,
-                'company_branch_id' => $employee->company_branch_id,
-                'department_name' => $employee->department_name,
-                'pan_card_number' => $employee->pan_card_number,
-                'state_name' => $employee->state_name,
-                'city_name' => $employee->city_name,
+               
             ];
         });
 
@@ -156,34 +166,15 @@ class PayRegisterController extends Controller
         foreach ($formattedData as $row) {
             // Extract employee details from the row (ensure the column names match exactly)
             $employeeId = $row['EMPLOYEE NO'] ?? null;
-            $departmentName = $row['Department'] ?? null;
-            $panCardNumber = $row['PAN NO'] ?? null;
-            $stateName = $row['STATE'] ?? null;
-            $cityName = $row['LOCATION/CITY'] ?? null;
+           
 
             // Check if employee details exist in the database
             if ($employeeId && isset($employeeDetails[$employeeId])) {
                 $employee = $employeeDetails[$employeeId];
 
-                // Compare all relevant details
-                if (
-                    $employee['department_name'] === $departmentName &&
-                    $employee['pan_card_number'] === $panCardNumber &&
-                    $employee['state_name'] === $stateName &&
-                    $employee['city_name'] === $cityName
-                ) {
-                    // If all fields match, add the row to comparisonResults with 'Match' status
-                    $comparisonResults[] = array_merge($row, ['status' => 'Match']);
-                } else {
-                    // If there's a mismatch, add the row with 'Mismatch' status and database values
-                    $comparisonResults[] = array_merge($row, [
-                        'status' => 'Mismatch',
-                        'db_department_name' => $employee['department_name'],
-                        'db_pan_card_number' => $employee['pan_card_number'],
-                        'db_state_name' => $employee['state_name'],
-                        'db_city_name' => $employee['city_name'],
-                    ]);
-                }
+         
+                $comparisonResults[] = array_merge($row, ['status' => 'Match']);
+                
             } else {
                 // If employee not found, mark as 'Employee not found'
                 $comparisonResults[] = array_merge($row, [
@@ -194,6 +185,7 @@ class PayRegisterController extends Controller
 
         // Export the comparison results to Excel (uncomment when needed)
 dd($comparisonResults);
+
     } catch (\Exception $e) {
         return back()->with('error', 'Error reading the file. Please check the file format.');
     }
