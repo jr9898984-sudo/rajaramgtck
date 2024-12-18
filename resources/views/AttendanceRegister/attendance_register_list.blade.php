@@ -1,4 +1,7 @@
-@include('AttendanceRegister.attendance_register_upload_pop_up')
+@foreach($modelPopFiles as $file)
+    @include($file)
+@endforeach
+
 <!-- Wrapper Start -->
 <div class="wrapper">
     <div class="content-page">
@@ -45,12 +48,6 @@
                                     <button class="btn bg-primary me-2" id="uploadFileButton">
                                         Upload File
                                     </button>
-                                            &nbsp    &nbsp    &nbsp    &nbsp
-                                    <!-- Button for Add New with spacing on the left -->
-                                    <button class="btn bg-success" id="AddNewButton">
-                                        Add New
-                                    </button>
-
                                 </div>
 
                                 </div>
@@ -61,17 +58,29 @@
                                 <table id="user-list-table" class="table table-striped table-bordered mt-4">
                                     <thead>
                                         <tr>
-                                            <th>Sno</th>
+                                            <th>SI No</th>
+                                            <th>Branch Name</th>
                                             <th>Employee ID</th>
-                                            <th>Employee Name</th>
-                                            <th>Designation</th>
-                                            <th>Department</th>
-                                            
-
+                                            <th>Payable Days</th> 
+                                            <th>Action</th>                                            
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        
+                                    <?php $i = 1; ?>
+                                    @foreach($attendance as $regAttendance)
+                                            <tr>
+                                                <td>{{ $i++ }}</td>
+                                                <td>{{ $regAttendance->branch_name }}</td>
+                                                <td>{{ $regAttendance->employee_id }}</td>
+                                                <td>{{ $regAttendance->payable_days }}</td>
+                                                <td>
+                                                <div class="d-flex justify-content-around"> 
+                                                    <a class="btn btn-primary btn-sm"  href="">
+                                                            <i class="ri-pencil-line"></i>View all
+                                                        </a>
+                                                </td>
+                                            </tr>
+                                        @endforeach
                                 </tbody>
                                  
                                 </table>

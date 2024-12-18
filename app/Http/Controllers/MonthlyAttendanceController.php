@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\AttendanceRegister;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
@@ -22,9 +23,38 @@ class MonthlyAttendanceController extends Controller
 
     public function showUploadForm()
     {
-        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
-
         $data['page'] = "AttendanceRegister.attendance_register_list";
+        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+       
+        $employees = DB::table('attendance_register as ag')
+            ->join('emp_company_table as ec', 'ag.employee_id', '=', 'ec.emp_comapny_job_id')
+            ->join('company_branch as eb', 'ec.company_branch_id', '=', 'eb.branch_entity_id')
+            ->where('ag.is_active', 1)
+            ->select(
+                'ag.attendance_reg_id',
+                'ag.emp_details',
+                'ag.monthly_start_date',
+                'ag.monthly_end_date',
+                'ec.employee_id',
+                'eb.branch_name'
+            )
+            ->get();
+            foreach ($employees as $employee) {
+                // Decode the 'emp_details' field
+                $empDetails = json_decode($employee->emp_details, true);
+            
+                // Check if 'emp_details' is a valid array and contains 'No. of payable days'
+                if (is_array($empDetails) && isset($empDetails['No. of payable days'])) {
+                    // Add payable days to the employee record
+                    $employee->payable_days = $empDetails['No. of payable days'];
+                } else {
+                    // If the 'No. of payable days' is not found, set a default value
+                    $employee->payable_days = 'N/A';
+                }
+            }
+        $data['attendance'] = $employees;
+        
+         $data['modelPopFiles'] = ['AttendanceRegister.attendance_register_upload_pop_up'];
         return view('admin-main-view')->with($data);
     }
    
@@ -49,28 +79,66 @@ class MonthlyAttendanceController extends Controller
     $entityId = $request->input('company_entity_id');
     $branchId = $request->input('company_branch_id');
 
-    // Get the uploaded file
+    // Check if file is uploaded
+    if (!$request->hasFile('file')) {
+        return back()->with('error', 'No file selected.');
+    }
+
+    // Get the uploaded file and its details
     $file = $request->file('file');
     $fileName = $file->getClientOriginalName();
     $extension = pathinfo($fileName, PATHINFO_EXTENSION);
 
     // Handle file storage
-    $filePath = $file->storeAs('uploads', $fileName, 'public');
-    $fullPath = storage_path('app/public/uploads/' . $fileName);
+    $filePath = $file->storeAs('uploads', $fileName, 'public');  // Save the file to public storage
+    $fullPath = storage_path('app/public/uploads/' . $fileName);  // Get the full path of the uploaded file
 
     // Check if file exists after upload
     if (!file_exists($fullPath)) {
         return back()->with('error', 'File not found.');
     }
 
-    // Load Excel or CSV file
+    // Read the uploaded file
     try {
         $data['excelList'] = Excel::toArray([], $fullPath);
     } catch (\Exception $e) {
         return back()->with('error', 'Error reading the file. Please check the file format.');
     }
-
-    // Format the Excel data (assuming $data['excelList'][0] contains the rows)
+    // Process Excel files (XLSX, XLS)
+    if (in_array($extension, ["xlsx", "xls"])) {
+        foreach ($data['excelList'][0] as $key => $row) {
+            // Skip header row
+            if ($key == 0) continue;
+        }
+    }
+     // Prepare the file path for the sample Excel file
+     $sampleFilePath = 'uploads/attendance master.xlsx';
+    
+     // Check if sample file exists and process it
+     if (Storage::disk('public')->exists($sampleFilePath)) {
+         $sampleFilePath = Storage::disk('public')->path($sampleFilePath);
+         $data['sampleexcelList'] = Excel::toArray([], $sampleFilePath);
+ 
+         // Format dates in the sample Excel data
+         foreach ($data['sampleexcelList'][0] as $key => $row) {
+             if ($key == 0) continue; // Skip header row
+         }
+     }
+ 
+     // Compare headers between uploaded file and sample file
+     $excelListHeaders = $data['excelList'][0][0] ?? null;
+     $sampleExcelListHeaders = $data['sampleexcelList'][0][0] ?? null;
+     
+     if ($excelListHeaders && $sampleExcelListHeaders) {
+         if ($excelListHeaders !== $sampleExcelListHeaders) {
+             $errorMessage = 'Invalid header format. Please make sure the headers match.';
+             return redirect()->back()->with('error', $errorMessage);
+         }
+     } else {
+         return redirect()->back()->with('error', 'Missing headers in one or both sheets.');
+     }
+ 
+    // Extract headers and prepare formatted data
     $excelHeaders = [];
     $formattedData = [];
     foreach ($data['excelList'][0] as $key => $row) {
@@ -89,143 +157,104 @@ class MonthlyAttendanceController extends Controller
         // Add formatted row to the data array
         $formattedData[] = $formattedRow;
     }
-    
-    // Query the employees for the selected company, entity, and branch
-    $employees = DB::table('emp_company_table as ec')
-        ->join('employee_personal_details as ep', 'ec.employee_personal_id', '=', 'ep.emp_per_id')
-        ->join('emp_jobs_dept_detail as ej', 'ec.employee_personal_id', '=', 'ej.employee_personal_id')
-        ->join('department as ed', 'ed.department_id', '=', 'ej.department')
-        ->join('designation as des', 'des.designation_id', '=', 'ej.designation')
-        ->where('ec.company_id', $companyId)
-        ->where('ec.company_entity_id', $entityId)
-        ->where('ec.company_branch_id', $branchId)
-        ->select(
-            'ec.employee_id',
-            'ep.first_name',  // This is the alias you need to use
-            'ep.place_of_birth',
-            'ed.department_name',
-            'des.designation_name',
-            'ej.entity_date_of_joining'
-        )
-        ->get();
-
-    // Count the number of employees in the database for the selected company, entity, and branch
-    $employeeCountInDB = $employees->count();
-    $employeeIdsInExcel = array_column($formattedData, 'Employee No');  // Extract employee IDs from the Excel file
-
-    // Count the number of unique employee IDs from the Excel file
-    $uniqueEmployeeIdsInExcel = count(array_unique($employeeIdsInExcel));
-
-    // Error check: if the number of employees in Excel exceeds the employees in the database, show an error
-    if ($uniqueEmployeeIdsInExcel > $employeeCountInDB) {
-        return back()->with('error', "Mismatch: Excel file has $uniqueEmployeeIdsInExcel employees, but only $employeeCountInDB employees exist for the selected branch.");
-    }
-
-    // Compare employee counts (ensure they match)
-    if ($uniqueEmployeeIdsInExcel != $employeeCountInDB) {
-        return back()->with('error', "Mismatch: Excel file has $uniqueEmployeeIdsInExcel employees, but expected $employeeCountInDB employees for the selected branch.");
-    }
-    
-    // Process each row in the Excel data and prepare for insertion
+    // Initialize arrays to hold insert and error data
     $insert_arrays = [];
     $error_lists = [];
-    foreach ($formattedData as $attendance) {
-        $employeeId = $attendance['Employee No'] ?? null;  // Assuming "Employee No" is the field in Excel
+    $headers = $data['excelList'][0][0]; // Extract headers from the Excel file (first row)
 
-        // Check if the Employee No is present
-        if (!$employeeId) {
-            $error_lists[] = "Missing Employee No in row.";
-            continue;
-        }
+    // Process each row in the data
+    $allData = $data['excelList'][0];  // Get the actual Excel data
+    
+    $employees = DB::table('emp_company_table')
+    ->where('company_id', $companyId)
+    ->where('company_entity_id', $entityId)
+    ->where('company_branch_id', $branchId)
+    ->select('employee_id', 'emp_comapny_job_id')
+    ->get()
+    ->toArray();   
+     
+    foreach ($allData as $key => $attendance) {
+        // Skip header row
+        if ($key == 0) continue;
 
-        // Check if the employee exists in the database based on employee_id
-        $employee = collect($employees)->firstWhere('employee_id', $employeeId);
+        $employee = collect($employees)->firstWhere('employee_id', $attendance[0]);
+
+
 
         if ($employee) {
-            $match = true;
-            $errors = [];
-
-        // Convert Excel DOJ to proper format
-        $excelDOJ = $attendance['DOJ'] ?? null;
-        
-        if ($excelDOJ) {
-            if (is_numeric($excelDOJ)) {
-                // Convert numeric Excel date to Y-m-d format
-                $excelDOJ = Date::excelToDateTimeObject($excelDOJ)->format('Y-m-d');
+                // Initialize dateStatusMapping with employee details first
+        $dateStatusMapping = [
+            'Employee ID' => $attendance[0] ?? null,          // Employee ID from the Excel row
+            'Employee Name' => $attendance[1] ?? null,         // Employee Name from the Excel row
+        ];
+        // Loop through the headers to map the dates and attendance status
+        foreach ($headers as $index => $header) {
+            // Skip non-date headers (like "Employee ID", "Employee Name", etc.)
+            if (is_numeric($header)) {
+                // Convert Excel serial number to a date (assuming it's in Excel serial format)
+                $date = Carbon::createFromFormat('Y-m-d', '1900-01-01')->addDays($header - 2)->format('d-m-Y');
                 
-            } else {
-                // If it's already a string, standardize the date format
-                $excelDOJ = date('Y-m-d', strtotime($excelDOJ));
+                // Add the date and corresponding attendance status to the mapping
+                $dateStatusMapping[$date] = $attendance[$index] ?? null; // Handle missing attendance status
             }
         }
        
+        // Add the remaining fields at the end
+        $dateStatusMapping['Date of suspension if any'] = $attendance[33] ?? null;  // Default to '-' if no value
+        $dateStatusMapping['No. of payable days'] = $attendance[34] ?? null;         // Default to 31 if no value
+        $dateStatusMapping['Total Of Hours Worked'] = $attendance[35] ?? null;  // Default to '=-AI10' if no value
 
-        // Compare Date of Joining
-        if (isset($employee->entity_date_of_joining) && $excelDOJ != $employee->entity_date_of_joining) {
-            $errors[] = "Date of Joining mismatch for Employee ID {$employeeId}: {$excelDOJ} != {$employee->entity_date_of_joining}";
-        }
+        // Encode the final structure to JSON
+        $attendanceData = json_encode($dateStatusMapping);
 
-        // Log errors if any mismatch
-        if (!empty($errors)) {
-            $error_lists = array_merge($error_lists, $errors);
-            continue; // Skip further processing for this employee
-        }
-            // Compare employee fields
-            if (strtolower(trim($employee->first_name)) != strtolower(trim($attendance['Employee Name']))) {
-                $error_lists[] = "Employee Name mismatch for Employee ID {$employeeId}: {$employee->first_name} != {$attendance['Employee Name']}";
-                $match = false;
-            }
-
-            if (strtolower(trim($employee->place_of_birth)) != strtolower(trim($attendance['Location']))) {
-                $error_lists[] = "Location mismatch for Employee ID {$employeeId}: {$employee->place_of_birth} != {$attendance['Location']}";
-                $match = false;
-            }
-
-            if (strtolower(trim($employee->designation_name)) != strtolower(trim($attendance['Designation']))) {
-                $error_lists[] = "Designation mismatch for Employee ID {$employeeId}: {$employee->designation_name} != {$attendance['Designation']}";
-                $match = false;
-            }
-
-            if (strtolower(trim($employee->department_name)) != strtolower(trim($attendance['Department']))) {
-                $error_lists[] = "Department mismatch for Employee ID {$employeeId}: {$employee->department_name} != {$attendance['Department']}";
-                $match = false;
-            }
-           
-
-            // If all comparisons are true, prepare for insertion
-            if ($match) {
-                $insert_array = [
-                    'employee_id' => $employee->employee_id,
-                    'employee_name' => $employee->first_name,
-                    'location' => $employee->place_of_birth,
-                    'designation_name' => $employee->designation_name,
-                    'department_name' => $employee->department_name,
-                ];
-                array_push($insert_arrays, $insert_array);
-            }
-           
+            // Insert valid data into insert_arrays
+            $insert_arrays[] = [
+                'employee_id' => $employee->emp_comapny_job_id,  // Employee's ID from the Excel row
+                'monthly_start_date' => $request->input('starting_date'),  // Starting date from the request
+                'monthly_end_date' => $request->input('ending_date'),      // Ending date from the request
+                'emp_details' => $attendanceData, // Date-status mapping as JSON
+            ];
+                
+            
         } else {
-            // Add row to error list if no match found for Employee ID
-            $error_lists[] = "Employee ID {$employeeId} not found for the selected company, entity, and branch.";
+            // If employee doesn't exist, add the row to the error list
+            $error_lists[] = $attendance;
         }
     }
-    
-    // Check if there were any errors
+     // If there are any errors, return them with a message
     if (!empty($error_lists)) {
-        // Output errors in a user-friendly format
-        $errorMessages = implode('<br>', $error_lists);
-        return back()->with('error', $errorMessages); // Return the errors to the form view
+        // Extract the employee IDs from the error list
+        $missingEmployeeIds = array_map(function($attendance) {
+            return $attendance[0];  // Assuming the employee ID is in the first column (index 0)
+        }, $error_lists);
+
+        // Return an error with the missing employee IDs
+        return back()->with('error', 'The following employee IDs do not exist in the specified branch: ' . implode(', ', $missingEmployeeIds));
     }
+
 
     // Insert valid data into the database
     if (!empty($insert_arrays)) {
-        // Here you would perform the database insert for attendance records
-        // AttendanceRecord::insert($insert_arrays);
-        return back()->with('success', 'Attendance records successfully inserted!');
+        foreach ($insert_arrays as $data) {
+            // Insert attendance record into the database
+            AttendanceRegister::create([
+                'employee_id' => $data['employee_id'],
+                'monthly_start_date' => $data['monthly_start_date'],
+                'monthly_end_date' => $data['monthly_end_date'],
+                'emp_details' => $data['emp_details'],  // Save the full data in JSON format
+            ]);
+        }
     }
 
-    return back()->with('error', 'No valid attendance records to insert.');
+    // Handle error lists: You can save them to a file or return them to the user
+    if (!empty($error_lists)) {
+        // Save error data to a file or handle as needed
+        Storage::disk('public')->put('error_list.json', json_encode($error_lists, JSON_PRETTY_PRINT));
+    }
+
+    // Return to the upload form with success message
+    return redirect('/attendance')->with('success', 'Attendance records successfully inserted!');
 }
-    
+
     
 }

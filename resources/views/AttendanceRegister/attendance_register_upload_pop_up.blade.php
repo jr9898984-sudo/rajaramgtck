@@ -22,8 +22,7 @@
                                         displayKey="company_name"
                                         defaultOption="Select Group Name"
                                         colSize="4"
-                                        :oldName="old('company_id', $attendance->company_id ?? '')" 
-                                        :preselect="old('company_id', $_GET['companySelect'] ?? $attendance->company_id ?? '')"   
+                                        :oldName="old('company_id')" 
                                     />
 
                                     <x-company_hierarchy_dropdown
@@ -34,8 +33,7 @@
                                         displayKey="entity_name"
                                         defaultOption="Select Entity Name"
                                         :disabled="true"
-                                        :oldName="old('company_entity_id', $attendance->company_entity_id ?? '')" 
-                                        :preselect="old('company_entity_id', $_GET['entitySelect'] ?? $attendance->company_entity_id ?? '')"  
+                                        :oldName="old('company_entity_id')" 
                                     />
 
                                     <x-company_hierarchy_dropdown
@@ -46,14 +44,13 @@
                                         displayKey="branch_name"
                                         defaultOption="Select Branch Name"
                                         :disabled="true"
-                                        :oldName="old('company_branch_id', $attendance->company_branch_id ?? '')" 
-                                        :preselect="old('company_branch_id', $_GET['branchSelect'] ?? $attendance->company_branch_id ?? '')" 
+                                        :oldName="old('company_branch_id')" 
                                     />
                                     
 
                                     <div class="form-group col-md-4">
                                     <label for="starting_date">Starting Date Cycle<span class="requiredClass">*</span>:</label>
-                                    <input type="date" class="form-control @error('starting_date') is-invalid @enderror" id="starting_date" name="starting_date" value="{{ old('starting_date', $attendance->starting_date ?? '') }}" required>
+                                    <input type="date" class="form-control @error('starting_date') is-invalid @enderror" id="starting_date" name="starting_date"required>
                                     @error('starting_date')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
@@ -61,7 +58,7 @@
 
                                 <div class="form-group col-md-4">
                                     <label for="ending_date">Ending Date Cycle<span class="requiredClass">*</span>:</label>
-                                    <input type="date" class="form-control @error('ending_date') is-invalid @enderror" id="ending_date" name="ending_date" value="{{ old('ending_date', $attendance->ending_date ?? '') }}" required>
+                                    <input type="date" class="form-control @error('ending_date') is-invalid @enderror" id="ending_date" name="ending_date"required>
                                     @error('ending_date')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
@@ -69,7 +66,8 @@
 
                                 
                                 <div class="form-group col-md-4">
-                                    <input type="file" name="file" class="form-control @error('file') is-invalid @enderror" id="file">
+                                <label for="file">Upload file:</label>
+                                    <input type="file" name="file" class="form-control-file @error('file') is-invalid @enderror" id="file">
                                     @error('file')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
