@@ -24,6 +24,8 @@ use App\Http\Controllers\CompanyHolidaysController;
 use App\Http\Controllers\DesignationController;
 use App\Http\Controllers\FileUploadController;
 use App\Http\Controllers\MasterHolidaysController;
+use App\Http\Controllers\PayRegisterController;
+
 use  App\Http\Controllers\CompanyHierarchyController;
 use  App\Http\Controllers\GeographicEntityController;
 
@@ -178,6 +180,22 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/download-incorporation/{entity_name}', [EntityDocController::class, 'downloadEntityIncorporationDocument'])->name('downloadEntityIncorporationDocument');
     Route::get('/download-education/{education_id}', [PaymentController::class, 'downloadEducationFile'])->name('downloadEducationFile');
 
+
+       // Display the file upload form
+       Route::get('/pay-register', [PayRegisterController::class, 'showPayRegForm'])->name('file-display_view');
+
+       Route::post('/pay-register-store', [PayRegisterController::class, 'storeHolidays'])->name('storePayRegister');
+   
+       // Handle the file upload
+       Route::post('/pay-register', [PayRegisterController::class, 'uploadFile'])->name('file.upload');
+   
+       // Route for deleting a master holiday
+       Route::get('/delete-pay-register/{pay_reg_id}', [PayRegisterController::class, 'deactivateHoliday'])->name('deletePayRegister');
+
+       
+
+
+
     // Display the file upload form
     Route::get('/master-holidays', [MasterHolidaysController::class, 'showUploadForm'])->name('file-display_view');
 
@@ -186,8 +204,8 @@ Route::middleware([LoginAuth::class])->group(function () {
     // Handle the file upload
     Route::post('/master-holidays', [MasterHolidaysController::class, 'uploadFile'])->name('file.upload');
 
-// Route for deleting a master holiday
-Route::get('/delete-master-holiday/{holiday_id}', [MasterHolidaysController::class, 'deactivateHoliday'])->name('deleteHoliday');
+    // Route for deleting a master holiday
+    Route::get('/delete-master-holiday/{holiday_id}', [MasterHolidaysController::class, 'deactivateHoliday'])->name('deleteHoliday');
 
     Route::get('/download-sample', [FileUploadController::class, 'downloadSample'])->name('download.sample');
 
