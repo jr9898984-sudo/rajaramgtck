@@ -77,5 +77,28 @@ class ContentRegister extends Seeder
             'created_at' => Carbon::now(),
             'updated_at' => Carbon::now(),
         ]);
+
+
+        // Insert Attendance Register
+        DB::table('content_register')->insert([
+            'page_name' => 'attendence-register',
+            'header_details' => json_encode([
+                'Employee Name', 
+                'Employee No', 
+                'Designation', 
+                'Location', 
+                'Department', 
+                'DOJ',               // Date of Joining
+                'Status', 
+                'LWDSL/PL/CL',       // Leave, Sick Leave, Casual Leave
+                'HD',                 // Half Day
+                'OFF',                // Off Days
+                'Payable Days', 
+                'Days in Month',
+            ]),
+            
+            'created_at' => Carbon::now(),
+            'updated_at' => Carbon::now(),
+        ]);
     }
 }
