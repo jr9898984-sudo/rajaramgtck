@@ -185,6 +185,8 @@ Route::middleware([LoginAuth::class])->group(function () {
 
        Route::post('/pay-register-store', [PayRegisterController::class, 'storeHolidays'])->name('storePayRegister');
    
+       Route::get('/download-payreg-sample', [FileUploadController::class, 'downloadPayregSample']);
+
        // Handle the file upload
        Route::post('/pay-register', [PayRegisterController::class, 'uploadFile'])->name('file.upload');
    

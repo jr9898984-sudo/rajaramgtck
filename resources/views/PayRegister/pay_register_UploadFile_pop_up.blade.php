@@ -76,9 +76,9 @@
 
 
                     <button type="submit" class="btn btn-primary mt-3">Upload</button>
-                    <!-- <a href="{{ url('download-sample')}}"  class="btn btn-danger mt-3" target="_blank">
+                    <a href="{{ url('download-payreg-sample')}}"  class="btn btn-danger mt-3" target="_blank">
                       Download Sample
-                    </a> -->
+                    </a> 
 
 
                 </form>

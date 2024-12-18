@@ -8,11 +8,31 @@ $(document).ready(function () {
         // Create the modal instance using Bootstrap 5's native JavaScript
         var myModal = new bootstrap.Modal(document.getElementById('uploadModal'));
 
-        // Show the modal
+        // Show the modal  
         myModal.show();
     });
 
+    $(document).on('click', '#ViewAllButton', function () {
+        // Get the pay_reg_id from the clicked button
+        var payRegId = $(this).data('pay_reg_id-id');
+    
+        // You can use this ID in the modal
+        console.log('Pay Register ID:', payRegId);  // For testing
+    
+        // Optionally, set the ID to a hidden input inside the modal to be sent with the form
+        $('#viewAllModal #payRegIdInput').val(payRegId);
+    
+        
+        // Create the modal instance using Bootstrap 5's native JavaScript
+        var myModal = new bootstrap.Modal(document.getElementById('viewAllModal'));
+    
+        // Show the modal
+        myModal.show();
 
+
+
+    });
+    
     $(document).on('click', '#AddNewButton, .EditButton', function () {
         // Create a new modal instance
         var myModal = new bootstrap.Modal(document.getElementById('addNewModal'));
