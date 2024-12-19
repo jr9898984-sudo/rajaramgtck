@@ -6,6 +6,9 @@ use Illuminate\Http\Request;
 use Carbon\Carbon;
 use App\Models\ContentRegister;
 use App\Models\State;
+use App\Models\PayRegister;
+
+
 
 use App\Models\City;
 use Maatwebsite\Excel\Facades\Excel;
@@ -113,130 +116,162 @@ class PayRegisterController extends Controller
         $data['page'] = "PayRegister.pay_register_list";
         return view('admin-main-view')->with($data);
     }
-    
+
+
+
     public function uploadFile(Request $request)
-    {
-        // Validate if the file is uploaded
-        $request->validate([
-            'file' => 'required|mimes:csv,xlsx,xls|max:2048',
-            'companySelect' => 'required',
-            'entitySelect' => 'required',
-            'branchSelect' => 'required',
-        ]);
-    
-        try {
-            $file = $request->file('file');
-            $fileName = $file->getClientOriginalName();
-            $filePath = $file->storeAs('uploads/PayRegister/', $fileName, 'public');
-            $fullPath = storage_path('app/public/uploads/PayRegister/' . $fileName);
-    
-            // Load Excel data
-            $rows = Excel::toArray([], $fullPath);
-            $sheet = $rows[0] ?? []; // Assuming single sheet
-            
-            // Validate sheet content
-            if (count($sheet) < 2) {
-                return back()->with('error', 'The file must contain a header row and at least one data row.');
-            }
-    
-            // Extract headers
-            $headers = array_map('trim', $sheet[0]);
-    
-            // Validate against sample file
-            $sampleFilePath = 'uploads/PayRegSample.xlsx';
-            if (Storage::disk('public')->exists($sampleFilePath)) {
-                $sampleData = Excel::toArray([], Storage::disk('public')->path($sampleFilePath));
-                $sampleHeaders = array_map('trim', $sampleData[0][0] ?? []);
-                if ($headers !== $sampleHeaders) {
-                    return back()->with('error', 'Invalid header format. Please ensure headers match the sample.');
-                }
-            } else {
-                return back()->with('error', 'Sample file not found.');
-            }
-    
-            // Format data rows
-            $formattedData = [];
-            foreach (array_slice($sheet, 1) as $row) {
-                $formattedData[] = array_combine($headers, $row);
-            }
-    
-            // Fetch employee details from the database
-            $employees = DB::table('emp_company_table as ec')
-                ->join('employee_personal_details as ep', 'ec.employee_personal_id', '=', 'ep.emp_per_id')
-                ->join('emp_jobs_dept_detail as ej', 'ec.employee_personal_id', '=', 'ej.employee_personal_id')
-                ->join('emp_work_location as ewk', 'ec.employee_personal_id', '=', 'ewk.employee_personal_id')
-                ->join('states as sta', 'ewk.working_state', '=', 'sta.id')
-                ->join('cityes as city', 'ewk.working_city', '=', 'city.id')
-                ->join('department as ed', 'ed.department_id', '=', 'ej.department')
-                ->join('designation as des', 'des.designation_id', '=', 'ej.designation')
-                ->where([
-                    ['ec.company_id', $request->companySelect],
-                    ['ec.company_entity_id', $request->entitySelect],
-                    ['ec.company_branch_id', $request->branchSelect],
-                ])
-                ->select(
-                    'ec.emp_comapny_job_id',
-                    'ec.employee_id',
-                    'ec.company_branch_id',
-                    'ed.department_name',
-                    'sta.state_name',
-                    'city.city_name'
-                )
-                ->get()
-                ->keyBy('employee_id');
-    
-            // Compare uploaded data with employee data
-            $comparisonResults = [];
-            $notFoundEmployees = [];
-            foreach ($formattedData as $row) {
-                $employeeId = $row['EMPLOYEE NO'] ?? null;
-    
-                if ($employeeId && isset($employees[$employeeId])) {
-                    $employee = $employees[$employeeId];
-    
-                    // Process JOIN DATE if it exists
-                    if (!empty($row['JOIN DATE'])) {
-                        try {
-                            $dateSerial = (int)$row['JOIN DATE'];
-                            $formattedDate = Carbon::createFromFormat('Y-m-d', '1900-01-01')
-                                ->addDays($dateSerial - 2)
-                                ->format('d-m-Y');
-                            $row['JOIN DATE'] = $formattedDate;
-                        } catch (\Exception $e) {
-                            $row['JOIN DATE'] = 'Invalid Date';
-                        }
-                    }
-    
-                    $comparisonResults[] = array_merge($row, ['status' => 'Match', 'emp_comapny_job_id' => $employee->emp_comapny_job_id]);
-                } else {
-                    $comparisonResults[] = array_merge($row, ['status' => 'Employee not found']);
-                    $notFoundEmployees[] = $employeeId ?? 'Unknown';
-                }
-            }
-    
-            // If employees not found, return the error
-            if (!empty($notFoundEmployees)) {
-                return back()->with('error', 'Employee(s) not found for Branch: ' . implode(', ', $notFoundEmployees));
-            }
-    
-            // Insert comparison results into database (example logic)
-            foreach ($comparisonResults as $result) {
-                DB::table('pay_register')->insert([
-                    'employee_id' => $result['emp_comapny_job_id'] ?? null,
-                    'emp_details' => json_encode($result),
-                    'monthly_start_date' => $request->starting_date ?? null,
-                    'monthly_end_date' =>  $request->ending_date  ?? null,
-                ]);
-            }
-    
-            
-            return back()->with('success', 'File uploaded and processed successfully.');
-        } catch (\Exception $e) {
-            Log::error('Error uploading file: ' . $e->getMessage());
-            return back()->with('error', 'Error processing the file. Please check the format and try again.');
+{
+    // Validate if the file is uploaded
+    $request->validate([
+        'file' => 'required|mimes:csv,xlsx,xls|max:2048',
+        'companySelect' => 'required',
+        'entitySelect' => 'required',
+        'branchSelect' => 'required',
+        'date_range' => 'required'
+    ]);
+
+    [$starting_date, $ending_date] = (count($date_parts = explode(" to ", $request->date_range)) === 2) ? $date_parts : [null, null];
+
+  
+        $file = $request->file('file');
+        $fileName = $file->getClientOriginalName();
+        $filePath = $file->storeAs('uploads/PayRegister/', $fileName, 'public');
+        $fullPath = storage_path('app/public/uploads/PayRegister/' . $fileName);
+
+        // Load Excel data
+        $rows = Excel::toArray([], $fullPath);
+        $sheet = $rows[0] ?? []; // Assuming single sheet
+        
+        // Validate sheet content
+        if (count($sheet) < 2) {
+            return back()->with('error', 'The file must contain a header row and at least one data row.');
         }
-    }
+
+        // Extract headers
+        $headers = array_map('trim', $sheet[0]);
+
+        // Validate against sample file
+        $sampleFilePath = 'uploads/PayRegSample.xlsx';
+        if (Storage::disk('public')->exists($sampleFilePath)) {
+            $sampleData = Excel::toArray([], Storage::disk('public')->path($sampleFilePath));
+            $sampleHeaders = array_map('trim', $sampleData[0][0] ?? []);
+            if ($headers !== $sampleHeaders) {
+                return back()->with('error', 'Invalid header format. Please ensure headers match the sample.');
+            }
+        } else {
+            return back()->with('error', 'Sample file not found.');
+        }
+
+        // Format data rows
+        $formattedData = [];
+        foreach (array_slice($sheet, 1) as $row) {
+            $formattedData[] = array_combine($headers, $row);
+        }
+
+        // Fetch employee details from the database
+        $employees = DB::table('emp_company_table as ec')
+        ->join('employee_personal_details as ep', 'ec.employee_personal_id', '=', 'ep.emp_per_id')
+        ->join('company_branch as cb', 'ec.company_branch_id', '=', 'cb.branch_entity_id')
+        ->join('emp_jobs_dept_detail as ej', 'ec.employee_personal_id', '=', 'ej.employee_personal_id')
+        ->join('emp_work_location as ewk', 'ec.employee_personal_id', '=', 'ewk.employee_personal_id')
+        ->join('states as sta', 'ewk.working_state', '=', 'sta.id')
+        ->join('cityes as city', 'ewk.working_city', '=', 'city.id')
+        ->join('department as ed', 'ed.department_id', '=', 'ej.department')
+        ->join('designation as des', 'des.designation_id', '=', 'ej.designation')
+        ->where([
+            ['ec.company_id', $request->companySelect],
+            ['ec.company_entity_id', $request->entitySelect],
+            ['ec.company_branch_id', $request->branchSelect],
+        ])
+        ->select(
+            'ec.emp_comapny_job_id',
+            'ec.employee_id',
+            'ec.company_branch_id',
+            'cb.branch_name',
+            'ed.department_name',
+            'sta.state_name',
+            'city.city_name'
+        )
+        ->get()
+        ->keyBy('employee_id');
+
+
+        // Compare uploaded data with employee data
+        $comparisonResults = [];
+        $notFoundEmployees = [];
+        foreach ($formattedData as $row) {
+            $employeeId = $row['EMPLOYEE NO'] ?? null;
+
+            if ($employeeId && isset($employees[$employeeId])) {
+                $employee = $employees[$employeeId];
+
+                // Process JOIN DATE if it exists
+                if (!empty($row['JOIN DATE'])) {
+                    try {
+                        $dateSerial = (int)$row['JOIN DATE'];
+                        $formattedDate = Carbon::createFromFormat('Y-m-d', '1900-01-01')
+                            ->addDays($dateSerial - 2)
+                            ->format('d-m-Y');
+                        $row['JOIN DATE'] = $formattedDate;
+                    } catch (\Exception $e) {
+                        $row['JOIN DATE'] = 'Invalid Date';
+                    }
+                }
+
+                $comparisonResults[] = array_merge($row, ['status' => 'Match', 'emp_comapny_job_id' => $employee->emp_comapny_job_id]);
+            } else {
+                $comparisonResults[] = array_merge($row, ['status' => 'Employee not found']);
+                $notFoundEmployees[] = $employeeId ?? 'Unknown';
+            }
+        }
+
+        if (count($comparisonResults) !== count($employees)) {
+            return back()->with('error', 'Employee(s) count is mismatching. We have ' . count($employees) . ' employees for the Branch, but you provided ' . count($comparisonResults) . '.');
+        }
+        
+   
     
+        
+        // If employees not found, return the error
+        if (!empty($notFoundEmployees)) {
+            return back()->with('error', 'Employee(s) not found for Branch: ' . implode(', ', $notFoundEmployees));
+        }
+
+        $branchEntityId = $employees->first()->company_branch_id ?? null;  // Assuming all employees in the branch have the same branch_entity_id
+
+        if ($starting_date && $ending_date && $branchEntityId) {
+            $existingData = PayRegister::where('monthly_start_date', $starting_date)
+                ->where('monthly_end_date', $ending_date)
+                ->where('branch_entity_id', $branchEntityId)  // Use the common branch_entity_id for validation
+                ->where('is_active', '1')
+                ->exists();
+        
+            if ($existingData) {
+                return back()->with('error', "Pay Register {$starting_date} TO {$ending_date} for these dates has already been uploaded.");
+            }  else {
+                // Loop through the comparison results and insert using the model
+                foreach ($comparisonResults as $result) {
+                    $branchEntityId = $employees->first()->company_branch_id ?? null;  // Assuming all employees in the branch have the same branch_entity_id
+
+                    PayRegister::create([
+                        'employee_id' => $result['emp_comapny_job_id'] ?? null,
+                        'emp_details' => json_encode($result),
+                        'monthly_start_date' => $starting_date ?? null,
+                        'monthly_end_date' => $ending_date ?? null,
+                        'branch_entity_id' => $branchEntityId ?? null,
+
+                    ]);
+                }
+
+                return back()->with('success', 'Data successfully uploaded.');
+            }
+        }else{
+            return back()->with('error', 'Data Not uploaded.');
+
+        }
+
+}
+
 
     public function deactivateHoliday($holiday_id)
     {
