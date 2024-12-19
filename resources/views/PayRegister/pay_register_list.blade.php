@@ -52,15 +52,15 @@
                                     </button>
                                             &nbsp    &nbsp    &nbsp    &nbsp
                                     <!-- Button for Add New with spacing on the left -->
-                                    <button class="btn bg-success" id="AddNewButton">
+                                    <!-- <button class="btn bg-success" id="AddNewButton">
                                         Add New
-                                    </button>
+                                    </button> -->
 
                                 </div>
 
                                 </div>
                             </div><br>
-
+                          <!-- <h3>Month : 1-Sep-2024 TO 1-OCT-2024</h3> -->
                             <!-- DataTable -->
                             <div class="table-responsive">
                                 <table id="user-list-table" class="table table-striped table-bordered mt-4">
