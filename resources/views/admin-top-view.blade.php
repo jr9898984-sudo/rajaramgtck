@@ -276,7 +276,40 @@
                         </li>
                     </ul>
                 </li>
+                <li class="active">
+                        <!-- Attendance and Payroll Menu -->
+                        <a href="#attendance-payroll-register-menu"
+                        class="collapsed"
+                        data-toggle="collapse"
+                        aria-expanded="{{ Request::is('attendence-register') ? 'true' : 'false' }}">
+                            <i class="las la-calendar"></i>
+                            <span>Register</span>
+                            <i class="las la-angle-right iq-arrow-right arrow-active"></i>
+                            <i class="las la-angle-down iq-arrow-right arrow-hover"></i>
+                        </a>
 
+                        <!-- Submenu -->
+                        <ul id="attendance-payroll-register-menu"
+                            class="iq-submenu collapse {{ Request::is('attendence-register') ? 'show' : '' }}">
+
+                            <!-- Attendance Record Navigation -->
+                            <li class="{{ Request::is('attendance') ? 'active' : '' }}">
+                                <a href="{{ url('/attendance') }}">
+                                    <i class="las la-map"></i>
+                                    <span>Attendance Register</span>
+                                </a>
+                            </li>
+                            <li class="{{ Request::is('pay-register') ? 'active' : '' }}">
+                                <a href="{{ url('/pay-register') }}">
+                                <i class="las la-wallet"></i>
+                                    <span>Pay Register</span>
+                                </a>
+                            </li>
+                            
+                            
+
+                        </ul>
+                    </li>
 
 
                 </ul>

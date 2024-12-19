@@ -163,7 +163,6 @@ class PayRegisterController extends Controller
             // Fetch employee details from the database
             $employees = DB::table('emp_company_table as ec')
                 ->join('employee_personal_details as ep', 'ec.employee_personal_id', '=', 'ep.emp_per_id')
-                ->join('identity_information as idn', 'idn.emp_personal_details_id', '=', 'ep.emp_per_id')
                 ->join('emp_jobs_dept_detail as ej', 'ec.employee_personal_id', '=', 'ej.employee_personal_id')
                 ->join('emp_work_location as ewk', 'ec.employee_personal_id', '=', 'ewk.employee_personal_id')
                 ->join('states as sta', 'ewk.working_state', '=', 'sta.id')
@@ -180,7 +179,6 @@ class PayRegisterController extends Controller
                     'ec.employee_id',
                     'ec.company_branch_id',
                     'ed.department_name',
-                    'idn.pan_card_number',
                     'sta.state_name',
                     'city.city_name'
                 )
