@@ -58,6 +58,7 @@ use App\Http\Controllers\taxbenefitsController;
 use App\Http\Controllers\PayrollController;
 use App\Http\Controllers\PayrollUploadFileController;
 use App\Http\Controllers\SalaryComponentController;
+use App\Http\Controllers\WebsiteController;
 use App\Http\Middleware\LoginAuth;
 use App\Models\BranchEntity;
 use App\Models\BussinessCategory;
@@ -69,6 +70,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('website_view/header');
+});
+Route::get('/website', function () {
+    return view('website.home_page');
 });
 
 Route::get('/about-us', function () {
@@ -358,6 +362,7 @@ Route::middleware([LoginAuth::class])->group(function () {
  Route::get('/table-pdf-9', [Form9Controller::class, 'generateTablePdf']);
  Route::get('/table-pdf-10', [Form10Controller::class, 'generateTablePdf']);
  Route::get('/table-pdf-11', [Form11Controller::class, 'generateTablePdf']);
+
 
 Route::get('/get-all-company-entities', [EmployeeController::class, 'getAllEntities']);
 

@@ -1,0 +1,326 @@
+body {
+    font-family: 'Roboto', sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #ffffff;
+}
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 60px;
+    background-color: #fff;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+header img {
+    height: 200px;
+    width: 200px;
+    padding-left: 100px;
+}
+nav a {
+    margin-left: 20px;
+    margin-right: 50px;
+    text-decoration: none;
+    color: #70798B;
+    font-weight: 500;
+}
+.hero-section {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-left: 50px;
+    background-color: #ffffff;
+}
+.hero-content {
+    max-width: 40%;
+}
+.contact-button {
+    background-color: #63A484;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 25px;
+    text-decoration: none;
+    font-size: 1rem;
+    font-weight: 500;
+    display: inline-block;
+}
+.contact-button:hover {
+    background-color: #3b913b;
+}
+.hero-content h1 {
+    font-size: 4.3rem;
+    color: #333;
+    padding-left: 100px;
+    margin-bottom: 30px;
+    font-family: sans-serif;
+}
+.hero-content p {
+    color: #70798B;
+    font-size: 1.1rem;
+    line-height: 1.5;
+    padding-left: 100px;
+    margin-bottom: 30px;
+}
+.hero-content button {
+    background-color: #63A484;
+    color: #fff;
+    margin-left: 100px;
+    padding: 10px 40px;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    font-size: 1rem;
+}
+.hero-image {
+    max-width: 100%;
+    position: relative;
+}
+.hero-image img {
+    width: 86%;
+    border-radius: 10px;
+}
+.about-section {
+    padding: 50px 100px;
+    background-color: #f9f9f9;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+}
+
+
+.about-content {
+    max-width: 30%;
+    padding-left: 60px;
+}
+.about-content h2 {
+    font-size: 3rem; /* Increased font size */
+    color: #333;
+    margin-bottom: 20px;
+    font-family: sans-serif;
+}
+.about-content p {
+    color: #70798B; /* Updated text color */
+    font-size: 1rem;
+    line-height: 1.6;
+    margin-bottom: 20px;
+    font-family: Arial, Helvetica, sans-serif;
+
+}
+.stats {
+    display: flex;
+    gap: 50px;
+}
+.stat {
+    text-align: center;
+}
+.stat h3 {
+    font-size: 2rem;
+    color: #3AA8DF;
+    margin: 0;
+}
+.stat1 h3 {
+    font-size: 2rem;
+    color: #FBAF42;
+    margin: 0;
+}
+.stat2 h3 {
+    font-size: 2rem;
+    color: #00A79C;
+    margin: 0;
+}
+.stat p {
+    color: #70798B;
+    margin: 0;
+}
+.stat1 p {
+    color: #70798B;
+    margin: 0;
+}
+.stat2 p {
+    color: #70798B;
+    margin: 0;
+}
+.about-image img {
+    width: 100%;
+    border-radius: 10px;
+}
+.about-content h1{
+    color: #63A484;
+    font-size: 1.5rem;
+}
+.about-content li {
+    color: #70798B;        /* Text color */
+    line-height: 1.8;      /* Adjust the line spacing (1.8 is an example, change it as needed) */
+}
+
+.stats {
+    display: flex;
+    gap: 50px;
+    align-items: center;
+}
+
+.stat,
+.stat2 {
+    text-align: center;
+    position: relative; /* Needed for pseudo-elements to position relative to this element */
+}
+.stat::after,
+.stat2::after {
+    content: "";
+    position: absolute;
+    right: -25px; /* Adjust spacing between items */
+    top: 0;
+    height: 100%;
+    width: 1px; /* Thickness of the line */
+    background-color: #70798B; /* Line color */
+}
+
+.stat:last-child::after,
+.stat2:last-child::after {
+    display: none; /* No line after the last stat */
+}
+.services-container {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);  /* Creates 4 equal-width columns */
+    gap: 20px;  /* Adjust the space between the columns */
+    padding: 20px;
+}
+.services-section{
+    background-color: #f9f9f9;
+    padding: 0px;
+}
+
+.service-item {
+    padding: 20px;
+    background-color: #f9f9f9;  /* Optional, for styling the items */
+    border-radius: 8px;  /* Optional, adds rounded corners */
+    padding-left: 100px;
+    
+}
+
+.service-item img {
+    width: 50px;  /* Adjust the size of the images */
+    margin-bottom: 10px;
+}
+
+.service-item h3 {
+    font-size: 1em;
+    margin-bottom: 10px;
+}
+.service-item p {
+    color: #70798B;
+    font-size: 16px;
+    text-align: left;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.services-header h1{
+    border-top: 0; /* Remove top padding */
+    margin-top: 0; /* Remove top margin */
+    color: #63A484;
+    padding-left: 100px;
+    font-weight: 500;
+    font-size: 1.2rem;
+}
+.services-header h2{
+    border-top: 0; /* Remove top padding */
+    margin-top: 0; /* Remove top margin */
+    padding-left: 100px;
+    font-family: sans-serif;
+    font-size: 2rem;
+}
+.image-wrapper {
+    position: relative; /* Enables absolute positioning for child elements */
+    display: inline-block; /* Keeps the wrapper's size constrained to the images */
+    width: 50px; /* Set the width of the image wrapper (adjust as needed) */
+    height: 50px; /* Set the height of the image wrapper (adjust as needed) */
+}
+
+.base-image {
+    width: 150%; /* Ensures the base image fills the wrapper */
+    height: auto; /* Maintains aspect ratio */
+}
+
+.overlay-image {
+    position: absolute; /* Positions the second image relative to the wrapper */
+    top: 50%; /* Center vertically */
+    left: 50%; /* Center horizontally */
+    transform: translate(-50%, -50%); /* Adjusts the position to align the center */
+    width: 1px; /* Set the size of the overlay image */
+    height: auto; /* Maintains aspect ratio */
+}
+.about-content{
+    margin-bottom: 100px;
+}
+.services-section{
+    padding-left: 50px;
+}
+.compliance-section {
+padding: 50px 100px;
+background-color: #f9f9f9;
+text-align: center;
+}
+.compliance-header h5 {
+text-align: left;
+color: #63A484;
+font-size: 1.2rem;
+margin-bottom: 10px;
+padding-left: 60px;
+}
+.compliance-header h2 {
+text-align: left;
+padding-left: 60px;
+font-size: 2rem;
+color: #333;
+margin-bottom: 20px;
+}
+.view-more-btn-wrapper {
+display: flex;
+justify-content: flex-end; /* Aligns content to the right */
+}
+
+.view-more-btn {
+background-color: #63A484;
+color: white;
+padding: 10px 20px;
+border-radius: 25px;
+text-decoration: none;
+font-size: 0.9rem;
+font-weight: 500;
+display: inline-block;
+margin-top: 10px;
+}
+
+.view-more-btn:hover {
+background-color: #3b913b;
+}
+.compliance-grid {
+padding-left: 60px;
+display: flex;
+justify-content: space-between;
+gap: 10px;
+margin-top: 30px;
+}
+.compliance-card {
+flex: 1;
+padding: 1px;
+max-width: 23%; /* Ensures 4 columns in one row */
+background-color: #f9f9f9;
+border-radius: 10px;
+overflow: hidden;
+box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.compliance-card img {
+width: 100%;
+height: 350px;
+}
+
+.compliance-title {
+padding: 15px;
+font-size: 1.1rem;
+color: #333;
+font-weight: 500;
+}
