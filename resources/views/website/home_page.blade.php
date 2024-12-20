@@ -4,508 +4,714 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HR Solutions</title>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
-
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
 
     <style>
         body {
             font-family: 'Roboto', sans-serif;
-            margin: 0;
-            padding: 0;
-            background-color: #ffffff;
         }
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 20px 60px;
-            background-color: #fff;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+
+        .hero-content h1 {
+            font-size: 3rem;
         }
-        header img {
-            height: 200px;
-            width: 200px;
-            padding-left: 100px;
+
+        .hero-content p {
+            font-size: 1rem;
+            padding-top: 20px;
+            padding-bottom: 20px;
         }
-        nav a {
-            margin-left: 20px;
-            margin-right: 50px;
-            text-decoration: none;
-            color: #70798B;
-            font-weight: 500;
-            font-family: Quicksand;
-        }
-        .hero-section {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding-left: 50px;
-            background-color: #ffffff;
-        }
-        .hero-content {
-            max-width: 40%;
-        }
-        .contact-button {
+    .text-custom {
+        color: #63A484 !important;
+    }
+
+    .btn-custom {
+        background-color: #63A484;
+        color: white !important;
+        border-radius: 25px;
+    }
+
+    .btn-custom:hover {
+        background-color: #3b913b !important;
+    }
+
+        .btn-custom {
             background-color: #63A484;
             color: white;
-            padding: 10px 20px;
             border-radius: 25px;
-            text-decoration: none;
-            font-size: 1rem;
-            font-weight: 500;
-            display: inline-block;
         }
-        .contact-button:hover {
+
+        .btn-custom:hover {
             background-color: #3b913b;
         }
-        .hero-content h1 {
-            font-size: 4.3rem;
-            color: #333;
-            padding-left: 100px;
-            margin-bottom: 30px;
-            font-family: Nunito;
-        }
-        .hero-content p {
-            color: #70798B;
-            font-size: 1.1rem;
-            line-height: 1.5;
-            padding-left: 100px;
-            margin-bottom: 30px;
-        }
-        .hero-content button {
-            background-color: #63A484;
-            color: #fff;
-            margin-left: 100px;
-            padding: 10px 40px;
-            border: none;
-            border-radius: 25px;
-            cursor: pointer;
+
+        .about-content h1 {
+            color: #63A484;
             font-size: 1rem;
         }
-        .hero-image {
-            max-width: 100%;
-            position: relative;
-        }
-        .hero-image img {
-            width: 86%;
-            border-radius: 10px;
-        }
-        .about-section {
-            padding: 50px 100px;
-            background-color: #f9f9f9;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            position: relative;
-            overflow: hidden;
-        }
-
-
-        .about-content {
-            max-width: 30%;
-            padding-left: 60px;
-        }
-        .about-content h2 {
-            font-size: 3rem; /* Increased font size */
-            color: #333;
-            margin-bottom: 20px;
-            font-family: Nunito;
-        }
-        .about-content p {
-            color: #70798B; /* Updated text color */
+        .text-custom {
+        color: #00A79C;
+    }
+    .text-orange {
+        color: orange !important;
+    }
+    .services-header h1 {
+            color: #63A484;
             font-size: 1rem;
-            line-height: 1.6;
-            margin-bottom: 20px;
-            font-family:Quicksand;
-
         }
-        .stats {
-            display: flex;
-            gap: 50px;
-        }
-        .stat {
-            text-align: center;
-        }
-        .stat h3 {
-            font-size: 2rem;
-            color: #3AA8DF;
-            margin: 0;
-        }
-        .stat1 h3 {
-            font-size: 2rem;
-            color: #FBAF42;
-            margin: 0;
-        }
-        .stat2 h3 {
-            font-size: 2rem;
-            color: #00A79C;
-            margin: 0;
-        }
-        .stat p {
-            color: #70798B;
-            margin: 0;
-        }
-        .stat1 p {
-            color: #70798B;
-            margin: 0;
-        }
-        .stat2 p {
-            color: #70798B;
-            margin: 0;
-        }
-        .about-image img {
-            width: 100%;
-            border-radius: 10px;
-        }
-        .about-content h1{
+    .service-card p{
+        font-size: 12px;
+    }
+    .services-header h1 {
             color: #63A484;
-            font-size: 1.5rem;
+            font-size: 1rem;
         }
-        .about-content li {
-            color: #70798B;        /* Text color */
-            line-height: 1.8;      /* Adjust the line spacing (1.8 is an example, change it as needed) */
-            font-family: Nunito;
+        .compliance-header h1{
+            color: #63A484;
+            font-size: 1rem;
         }
-
-        .stats {
-            display: flex;
-            gap: 50px;
-            align-items: center;
+        .amazing-container p{
+            font-size: 1rem;
         }
-
-        .stat,
-        .stat2 {
-            text-align: center;
-            position: relative; /* Needed for pseudo-elements to position relative to this element */
-        }
-        .stat::after,
-        .stat2::after {
-            content: "";
-            position: absolute;
-            right: -25px; /* Adjust spacing between items */
-            top: 0;
-            height: 100%;
-            width: 1px; /* Thickness of the line */
-            background-color: #70798B; /* Line color */
-        }
-
-        .stat:last-child::after,
-        .stat2:last-child::after {
-            display: none; /* No line after the last stat */
-        }
-        .services-container {
-            padding-left: 100px;
-            padding-right: 95px;
-        }
-        .compliance-container{
-            padding-left: 50px;
-            padding-right: 20px;
-        }
-        .services-container p{
+        .team-card p{
             color: #70798B;
         }
-        .services-section{
-            background-color: #f9f9f9;
-            padding: 0px;
-        }
-
-        .service-item {
-            padding: 20px;
-            background-color: #f9f9f9;  /* Optional, for styling the items */
-            border-radius: 8px;  /* Optional, adds rounded corners */
-            padding-left: 100px;
-            
-        }
-
-        .service-item img {
-            width: 50px;  /* Adjust the size of the images */
-            margin-bottom: 10px;
-        }
-
-        .service-item h3 {
-            font-size: 1em;
-            margin-bottom: 10px;
-        }
-        .service-item p {
-            color: #70798B;
-            font-size: 16px;
-            text-align: left;
-            font-family: Quicksand;
-        }
-
-        .services-header h1{
-            border-top: 0; /* Remove top padding */
-            margin-top: 0; /* Remove top margin */
+        .team-container h1{
             color: #63A484;
-            padding-left: 100px;
-            font-weight: 500;
-            font-size: 1.2rem;
-        }
-        .services-header h2{
-            border-top: 0; /* Remove top padding */
-            margin-top: 0; /* Remove top margin */
-            padding-left: 100px;
-            font-family: Quicksand;
-            font-size: 2rem;
-        }
-        .image-wrapper {
-            position: relative; /* Enables absolute positioning for child elements */
-            display: inline-block; /* Keeps the wrapper's size constrained to the images */
-            width: 50px; /* Set the width of the image wrapper (adjust as needed) */
-            height: 50px; /* Set the height of the image wrapper (adjust as needed) */
-        }
+            font-size: 1rem;
 
-        .base-image {
-            width: 150%; /* Ensures the base image fills the wrapper */
-            height: auto; /* Maintains aspect ratio */
         }
-
-        .overlay-image {
-            position: absolute; /* Positions the second image relative to the wrapper */
-            top: 50%; /* Center vertically */
-            left: 50%; /* Center horizontally */
-            transform: translate(-50%, -50%); /* Adjusts the position to align the center */
-            width: 1px; /* Set the size of the overlay image */
-            height: auto; /* Maintains aspect ratio */
-        }
-        .about-content{
-            margin-bottom: 100px;
-        }
-        .services-section{
-            padding-left: 50px;
-        }
-        .compliance-section {
+        .project-header h1{
             color: #63A484;
-        padding: 100px;
-        background-color: #f9f9f9;
-        text-align: center;
-    }
-    .compliance-section a,h5{
-        margin-left: 50px;
-        margin-right: 30px;
-    }
-    .compliance-section p{
-        margin-left: 50px;
-        color: black;
-        text-align: left;
-        font-size: 2.5rem;
-    }
-    .compliance-header h5 {
-        text-align: left;
-        color: #63A484;
-        font-size: 1.2rem;
-        margin-bottom: 10px;
-        padding-left: 60px;
-    }
-    .compliance-header h2 {
-        text-align: left;
-        padding-left: 60px;
-        font-size: 2rem;
-        color: #333;
-        margin-bottom: 20px;
-    }
-    .view-more-btn-wrapper {
-    display: flex;
-    justify-content: flex-end; /* Aligns content to the right */
-
-    
+            font-size: 1rem;
+        }
+        .hover-shadow:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2); /* Stronger shadow on hover */
 }
-.container {
-        padding: 10px;
-        width: 100%;
+    .contact-details{
+        color: #70798B;
+    }
+    .custom-link {
+            color: #70798B ;
+        }
+        .contact-container h1{
+            color:black;
+            font-size: 1rem;
+        }
+        .contact-container h3{
+            color:black;
+            font-size: 2rem;
+        }
+        /* Custom placeholder color */
+    .placeholder-custom::placeholder {
+        color: #70798B; /* Change to your desired color */
     }
 
-.view-more-btn {
-    background-color: #63A484;
-    color: white;
-    padding: 10px 20px;
-    border-radius: 25px;
-    text-decoration: none;
-    font-size: 0.9rem;
-    font-weight: 500;
-    display: inline-block;
-    margin-top: 10px;
-}
 
-    .view-more-btn:hover {
-        background-color: #3b913b;
-    }
-    .compliance-grid {
-        padding-left: 60px;
-        display: flex;
-        justify-content: space-between;
-        gap: 10px;
-        margin-top: 30px;
-    }
-    
-   
-   
-    .compliance-card {
-      position: relative;
-      margin-bottom: 20px; /* Add spacing between cards */
-    }
-    .compliance-card img {
-      width: 100%;
-      height: auto;
-      border-radius: 10px; /* Optional: Rounded corners for images */
-    }
-    .compliance-title {
-      position: absolute;
-      bottom: 10px;
-      left: 50%;
-      transform: translateX(-50%);
-      color: #fff;
-      padding: 5px 15px;
-      border-radius: 5px;
-      font-size: 22px;
-      font-weight: normal;
-    }
-    
     </style>
 </head>
 <body>
-    <header>
-        <img src="/assets/img/logo.svg" class="img-fluid rounded-normal light-logo" alt="logo">
-        <nav>
-            <a href="#">Home</a>
-            <a href="#">About Us</a>
-            <a href="#">Services</a>
-            <a href="#" class="contact-button">Contact Us</a>
+    <!-- Navbar -->
+    <header class="bg-white">
+        <nav class="navbar navbar-expand-lg navbar-light bg-white">
+            <div class="container">
+                <a class="navbar-brand" href="#">
+                    <img src="/assets/img/logo.svg" alt="Logo" class="img-fluid" style="height: 50px;">
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link text-custom" href="#">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-custom" href="#">About Us</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link text-custom" href="#">Services</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="btn btn-custom px-4" href="#">Contact Us</a>
+                    </li>
+
+                    </ul>
+                </div>
+            </div>
         </nav>
     </header>
-    <section class="hero-section">
-        <div class="hero-content">
-            <h1>Gets you ready for a brighter tomorrow</h1>
-            <p>Let's Explore World best Talents who make us grow together.</p>
-            <button>Let's Explore</button>
-        </div>
-        <div class="hero-image">
-            <img src="/assets/img/Group.png" alt="hero image">
+
+    <!-- Hero Section -->
+    <section class="hero-section py-5">
+        <div class="container d-flex flex-wrap align-items-center">
+            <div class="hero-content col-md-6 mb-4">
+                <h1 class="fw-bold text-dark">Gets you ready for a brighter tomorrow</h1>
+                <p class="text-muted">Let's Explore World best Talents who make us grow together.</p>
+                <button class="btn btn-custom px-5">Let's Explore</button>
+            </div>
+            <div class="hero-image col-md-6 text-center">
+                <img src="/assets/img/Group.png" alt="Hero Image" class="img-fluid rounded">
+            </div>
         </div>
     </section>
-    <section class="about-section">
-        <div class="about-content">
-            <h1>About Us</h1>
-            <h2>We Are The Leader In Event Management</h2>
-            <p>GreenTech HR Solutions was established in 2017, with a vision to help companies achieve operational excellence in HR. Our objective is to relieve the management from the concerns of Financial, Regulatory, and Operational exposures. One of our unique offerings is for Startups to manage their Operational HR at an optimized cost.</p>
-            <p>GreenTech HR Solutions manages all these for Startups and keeps them audit-ready, at an affordable cost compared to building internal capability for managing this. This includes:</p>
-            <ul>
-                <li>On-boarding to Exit processes</li>
-                <li>Payroll</li>
-                <li>HR Compliances</li>
-                <li>HR Advisory</li>
-            </ul>
-            <p>This relieves the management from the cost burden while maintaining the HR and Compliance foundation intact</p>
 
-            <div class="stats">
-                <div class="stat">
-                    <h3>53k</h3>
-                    <p>Visitors</p>
+    
+    <!-- About Us Section -->
+    <section class="about-section py-5 bg-light">
+        <div class="container">
+            <div class="row align-items-center">
+                <!-- About Content -->
+                <div class="about-content col-md-6 mb-4">
+                    <h1>About Us</h1>
+                    <h2 class="fw text-dark">We Are The Leader In Event Management</h2>
+                    <p class="text-muted">
+                        GreenTech HR Solutions was established in 2017, with a vision to help companies achieve operational excellence in HR. Our objective is to relieve the management from the concerns of Financial, Regulatory, and Operational exposures. 
+                    </p>
+                    <p class="text-muted">GreenTech HR Solutions manages all these for Startups and keeps them audit-ready, at an affordable cost compared to building internal capability for managing this. This includes:</p>
+                    <ul class="text-muted">
+                        <li>On-boarding to Exit processes</li>
+                        <li>Payroll</li>
+                        <li>HR Compliances</li>
+                        <li>HR Advisory</li>
+                     </ul>
+                     <p class="text-muted">This relieves the management from the cost burden while maintaining the HR and Compliance foundation intact</p>
+                     <div class="stats d-flex  align-items-center gap-5">
+                        <div class="stat text-center border-end pe-4">
+                            <h3 class="fw text-primary">53k</h3>
+                            <p class="text-muted">Visitors</p>
+                        </div>
+                        <div class="stat text-center border-end pe-4">
+                            <h3 class="fw text-custom">10k</h3>
+                            <p class="text-muted">Hirings Done</p>
+                        </div>
+                        <div class="stat text-center">
+                        <h3 class="fw text-orange">120</h3>
+                        <p class="text-muted">Excellence Awards</p>
+                        </div>
+                    </div>
+
                 </div>
-                <div class="stat2">
-                    <h3>10k</h3>
-                    <p>Hirings Done</p>
-                </div>
-                <div class="stat1">
-                    <h3>120</h3>
-                    <p>Excellence Awards</p>
+                
+                <!-- About Image -->
+                <div class="about-image col-md-6 text-center">
+                    <img src="/assets/img/MaskGroup.png" alt="About Us" class="img-fluid rounded">
                 </div>
             </div>
         </div>
-        <div class="about-image">
-            <img src="/assets/img/MaskGroup.png" alt="About us image">
-        </div>
     </section>
-    <section class="services-section">
+
+<!-- Compliance Section -->
+<section class="services-section py-5 bg-light">
+    <div class="container">
         <div class="services-header text-left mb-5">
             <h1>Our Main Services</h1>
             <h2>Get Best Solutions With Us</h2>
         </div>
         <div class="services-container">
-        <div class="row">
-            <!-- Service 1 -->
-            <div class="col-12 col-md-3">
-                <div class="service-card text-left">
-                    <div class="image-wrapper mb-3">
-                        <img src="/assets/img/service1.png" alt="Labour Compliance Services Icon" class="base-image img-fluid">
+            <div class="row">
+                <!-- Service 1 -->
+                <div class="col-12 col-md-3 mb-4">
+                    <div class="service-card text-left">
+                        <div class="image-wrapper mb-3 position-relative">
+                            <!-- Main image -->
+                            <img src="/assets/img/service1.png" alt="Labour Compliance Services Icon" class="base-image img-fluid rounded">
+                        </div>
+                        <h5 class="h5">Labour Compliance Services</h5>
+                        <p class="text-muted">End-to-end compliance services on all labour laws including Payroll and Establishment Compliances.</p>
                     </div>
-                    <h4>Labour Compliance Services</h4>
-                    <p>End-to-end compliance services on all labour laws including Payroll and Establishment Compliances.</p>
                 </div>
-            </div>
 
-            <!-- Service 2 -->
-            <div class="col-12 col-md-3">
-                <div class="service-card text-left">
-                    <div class="image-wrapper mb-3">
-                        <img src="/assets/img/service2.png" alt="Contract Staffing Operations" class="base-image img-fluid">
+                <!-- Service 2 -->
+                <div class="col-12 col-md-3 mb-4">
+                    <div class="service-card text-left">
+                        <div class="image-wrapper mb-3 position-relative">
+                            <!-- Main image -->
+                            <img src="/assets/img/service2.png" alt="Contract Staffing Operations" class="base-image img-fluid rounded">
+                        </div>
+                        <h5 class="h5">Contract Staffing Operations</h5>
+                        <p class="text-muted">We take care of all Contract Staffing Operations from Vendor Due Diligence to invoice processing. Potential savings of over 5% on contractor invoice.</p>
                     </div>
-                    <h4>Contract Staffing Operations</h4>
-                    <p>We take care of all Contract Staffing Operations from Vendor Due Diligence to invoice processing. Potential savings of over 5% on contractor invoice.</p>
                 </div>
-            </div>
 
-            <!-- Service 3 -->
-            <div class="col-12 col-md-3">
-                <div class="service-card text-left">
-                    <div class="image-wrapper mb-3">
-                        <img src="/assets/img/service3.png" alt="Risk Assessment & Mitigation" class="base-image img-fluid">
+                <!-- Service 3 -->
+                <div class="col-12 col-md-3 mb-4">
+                    <div class="service-card text-left">
+                        <div class="image-wrapper mb-3 position-relative">
+                            <!-- Main image -->
+                            <img src="/assets/img/service3.png" alt="Risk Assessment & Mitigation" class="base-image img-fluid rounded">
+                        </div>
+                        <h5 class="h5">Risk Assessment & Mitigation</h5>
+                        <p class="text-muted">We do a health assessment of your HR processes primarily focusing on financial and regulatory exposures.</p>
                     </div>
-                    <h4>Risk Assessment & Mitigation</h4>
-                    <p>We do a health assessment of your HR processes primarily focusing on financial and regulatory exposures.</p>
                 </div>
-            </div>
 
-            <!-- Service 4 -->
-            <div class="col-12 col-md-3">
-                <div class="service-card text-left">
-                    <div class="image-wrapper mb-3">
-                        <img src="/assets/img/service4.png" alt="Employment Advisory Services" class="base-image img-fluid">
+                <!-- Service 4 -->
+                <div class="col-12 col-md-3 mb-4">
+                    <div class="service-card text-left">
+                        <div class="image-wrapper mb-3 position-relative">
+                            <!-- Main image -->
+                            <img src="/assets/img/service4.png" alt="Employment Advisory Services" class="base-image img-fluid rounded">
+                        <h5 class="h5">Employment Advisory Services</h5>
+                        <p class="text-muted">Solution focused advisory service on Employee Relations, IR, PoSH, CoC, Policy Design, etc.</p>
                     </div>
-                    <h4>Employment Advisory Services</h4>
-                    <p>Solution focused advisory service on Employee Relations, IR, PoSH, CoC, Policy Design, etc.</p>
                 </div>
             </div>
         </div>
-        </div>
+    </div>
 </section>
 
+<!-- Compliance Section -->
 <section class="compliance-section py-5 bg-light">
-        <!-- Header with title and button -->
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h5>Our Compliance Services</h5>
-            <a href="#" class="view-more-btn">View More</a>
+    <div class="container">
+    <div class="services-header text-left mb-5 d-flex justify-content-between align-items-center">
+    <!-- Left side: Heading -->
+    <div>
+        <h1>Our Compliance Services</h1>
+        <h2>The Services Which We Deliver</h2>
+    </div>
+    <!-- Right side: Button -->
+    <div>
+    <button class="btn btn-custom px-5">View more</button>
+    </div>
+</div>
+
+        <div class="services-container">
+            <div class="row row-cols-1 row-cols-md-3 g-4">
+                <!-- Service 1 -->
+                <div class="col">
+                    <div class="service-card text-left position-relative">
+                        <div class="image-wrapper mb-3">
+                            <!-- Main image -->
+                            <img src="/assets/img/MaskGroup1.png" alt="Establishment Compliances" class="base-image img-fluid rounded w-100">
+                        </div>
+                        <h5 class="h5 position-absolute bottom-0 start-0 text-white p-3 z-index-20">
+                            Establishment Compliances
+                        </h5>
+                    </div>
+                </div>
+
+                <!-- Service 2 -->
+                <div class="col">
+                    <div class="service-card text-left position-relative">
+                        <div class="image-wrapper mb-3">
+                            <!-- Main image -->
+                            <img src="/assets/img/MaskGroup3.png" alt="Payroll Compliance" class="base-image img-fluid rounded w-100">
+                        </div>
+                        <h5 class="h5 position-absolute bottom-0 start-0 text-white p-3 z-index-20">
+                            Payroll Compliance
+                        </h5>
+                    </div>
+                </div>
+
+                <!-- Service 3 -->
+                <div class="col">
+                    <div class="service-card text-left position-relative">
+                        <div class="image-wrapper mb-3">
+                            <!-- Main image -->
+                            <img src="/assets/img/MaskGroup2.png" alt="Risk Assessment" class="base-image img-fluid rounded w-100">
+                        </div>
+                        <h5 class="h5 position-absolute bottom-0 start-0 text-white p-3 z-index-20">
+                            Risk Assessment
+                        </h5>
+                    </div>
+                </div>
+                <hr class="my-3">
+            </div>
         </div>
-        <div>
-            <p>The Services Which We Deliver</p>
-        </div>
-    <div class="compliance-container">
+    </div>
+</section>
+<section class="compliance-section py-5 bg-light">
+<div class="container">
     <div class="row">
-      <div class="col">
-        <div class="compliance-card">
-          <img src="/assets/img/MaskGroup1.png" alt="Establishment Compliances" class="img-fluid">
-          <div class="compliance-title">Establishment Compliances</div>
+    
+        <div class="col-md-6">
+    <div class="d-flex" style="width: 60%;">
+        <div class="compliance-header text-left mb-5">
+            <h1>Amazing Opportunities</h1>
+            <h2 class="fw mt-3">Why Us?</h2>
+            <p class="text-muted mt-6">We're a growing Family of 392,109 people and makers from around the world</p>
+            <button class="btn btn-custom px-5">Let's Explore</button>
+
+        </div>
+    </div>
+</div>
+
+
+        <div class="col-md-6">
+            <div class="row amazing-container">
+                <div class=" col-md-6 mb-4">
+                <div class="image-container mb-5">
+                <img src="/assets/img/Vector5.png" alt="Icon Image" class="img-fluid img-size-30">
+                </div>
+
+                <h4 class="fw">Our Vision</h4>
+                <p class="text-muted">Help emerging organizations to build Sustainable, Superior and Scalable HR Frameworks</p>
+            </div>
+
+
+
+
+                <!-- Service 2 -->
+                <div class="col-md-6 mb-4">
+                <div class="image-container mb-5">
+                    <img src="/assets/img/Vector7.png" alt="Icon Image" class="img-fluid" class="img-fluid img-size-30">
+                </div>
+                    <h4 class="fw">Our Mission</h4>
+                    <p class="text-muted">Support Start-ups in managing HR Processes cost efficiently and build a strong foundation to HR during growth phase.</p>
+                </div>
+            </div>
+
+            <!-- Row for the second set of service boxes (2 columns) -->
+            <div class="row">
+                <!-- Service 3 -->
+                <div class="col-md-6 mb-4">
+                <div class="image-container mb-5">
+                    <img src="/assets/img/Vector6.png" alt="Icon Image" class="img-fluid" class="img-fluid img-size-30">
+                </div>
+                    <h4 class="fw">Our Focus</h4>
+                    <p class="text-muted">Implement “Best in Class” mechanism to defuse all possible HR landmines and prevent Exposures..</p>
+                </div>
+
+                <!-- Service 4 -->
+                <div class="col-md-6 mb-4">
+                <div class="image-container mb-5">
+                    <img src="/assets/img/Vector8.png" alt="Icon Image" class="img-fluid" class="img-fluid img-size-30">
+                </div>
+                    <h4 class="fw">Our Start-up Focus</h4>
+                    <p class="text-muted">Complete package for HR Essentials at an affordable cost from a range of 10 employees to 200 employees strength.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</section>
+
+<section class="team-section py-5 bg-light">
+  <div class="container team-container">
+    <h1>Our Top Candidates</h1>
+    <h2 class="mb-4">Meet Our Powerful Brains</h2>
+    <div class="row justify-content-center">
+      <!-- Card 1 -->
+
+        <!-- Card 2 -->
+        <div class="col-md-4 col-sm-4 mb-2">
+      <div class="team-card border border-secondary p-3 bg-white d-flex flex-column align-items-center justify-content-center h-10 rounded">
+      <img src="/assets/img/sanjay1.jpg" alt="Sanjay Nambeesan" class="img-fluid img-custom w-50 rounded">
+      <h5 class="mt-2">Sanjay Nambeesan</h5>
+          <p>Founder & CEO</p>
+          <div class="stars text-warning">
+            <i class="bi bi-star-fill"></i>
+            <i class="bi bi-star-fill"></i>
+            <i class="bi bi-star-fill"></i>
+            <i class="bi bi-star-fill"></i>
+            <i class="bi bi-star-fill"></i>
+          </div>
         </div>
       </div>
-      <div class="col">
-        <div class="compliance-card">
-          <img src="/assets/img/MaskGroup2.png" alt="Payroll Compliance" class="img-fluid">
-          <div class="compliance-title">Payroll Compliance</div>
+
+
+      <!-- Card 2 -->
+      <div class="col-md-4 col-sm-4 mb-2">
+      <div class="team-card border border-secondary p-3 bg-white d-flex flex-column align-items-center justify-content-center h-10 rounded">
+      <img src="/assets/img/rudersh.jpg" alt="Rudresh" class="img-fluid img-custom w-50 rounded">
+          <h5 class="mt-2">Rudresha B</h5>
+          <p>Director - Compliance</p>
+          <div class="stars text-warning">
+            <i class="bi bi-star-fill"></i>
+            <i class="bi bi-star-fill"></i>
+            <i class="bi bi-star-fill"></i>
+            <i class="bi bi-star-fill"></i>
+            <i class="bi bi-star-fill"></i>
+          </div>
         </div>
       </div>
-      <div class="col">
-        <div class="compliance-card">
-          <img src="/assets/img/MaskGroup3.png" alt="Risk Assessment" class="img-fluid">
-          <div class="compliance-title">Risk Assessment</div>
+
+      <!-- Card 3 -->
+      <div class="col-md-4 col-sm-4 mb-2">
+      <div class="team-card border border-secondary p-3 bg-white d-flex flex-column align-items-center justify-content-center h-80 rounded">
+      <img src="/assets/img/murthy1.jpg" alt="Narayana Murthy" class="img-fluid img-custom w-50 rounded">
+      <h5 class="mt-2">Narayana Murthy</h5>
+          <p>Director Industrial Relations</p>
+          <div class="stars text-warning">
+            <i class="bi bi-star-fill"></i>
+            <i class="bi bi-star-fill"></i>
+            <i class="bi bi-star-fill"></i>
+            <i class="bi bi-star-fill"></i>
+            <i class="bi bi-star-fill"></i>
+          </div>
         </div>
       </div>
     </div>
   </div>
+</section>
+<section class="project-section py-5 bg-light">
+    <div class="container">
+        <!-- Header Section -->
+        <div class="project-header text-left mb-5 d-flex justify-content-between align-items-center">
+            <!-- Left side: Heading -->
+            <div>
+                <h1>Our  Work</h1>
+                <h2>Latest Projects</h2>
+            </div>
+            <!-- Right side: Button -->
+            <div>
+                <button class="btn btn-custom px-5">View more</button>
+            </div>
+        </div>
+
+        <!-- Services Container -->
+        <div class="project-container">
+            <div class="row row-cols-1 row-cols-md-2 g-4">
+                <!-- Service 1 -->
+                <div class="col">
+                    <div class="project-card text-left position-relative">
+                        <div class="image-wrapper mb-3">
+                            <!-- Main image -->
+                        
+                            <div class="position-relative">
+                                <img src="/assets/img/AdobeStock.png" alt="Payroll Compliance" class="base-image img-fluid rounded w-80">
+                                <div class="position-absolute top-0 start-0 w-100 h-100 bg-dark opacity-25 rounded"></div>
+                            </div>
+                            </div>
+                        <div class="position-absolute bottom-0 start-0 text-white p-3 z-index-20">
+                            <h5 class="h5">
+                                Recruitments Meet Up
+                            </h5>
+                            <p class="mb-0">
+                                Jeddah UAE
+                            </p>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Service 2 -->
+                <div class="col">
+                    <div class="project-card text-left position-relative">
+                        <div class="image-wrapper mb-3">
+                            <!-- Main image -->
+                            <div class="position-relative">
+                                <img src="/assets/img/MaskGroup4.png" alt="Payroll Compliance" class="base-image img-fluid rounded w-80">
+                                <div class="position-absolute top-0 start-0 w-100 h-100 bg-dark opacity-25 rounded"></div>
+                            </div>
+                        </div>
+                        <div class="position-absolute bottom-0 start-0 text-white p-3 z-index-20">
+                            <h5 class="h5">
+                            Technical Expo 2020
+                            </h5>
+                            <p class="mb-0">
+                            New York, USA
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="testimonial-section py-5 bg-light">
+  <div class="container">
+    <div class="mb-4">
+      <h6 class="text-success">Testimonial</h6>
+      <h2 class="fw">What The People Think About Us</h2>
+    </div>
+    <div class="row">
+    <div class="col-md-4 mb-4">
+    <div class="testimonial-card shadow-sm rounded p-4 text-center bg-white d-flex">
+        <!-- Image section on the left -->
+        <img src="/assets/img/people1.png" alt="Person" class="img-fluid rounded-circle mb-3 w-25 h-25 object-fit-cover me-3">
+        
+        <!-- Text section on the right, stacked vertically -->
+        <div class="d-flex flex-column text-start">
+            <h5 class="mb-1">Agueda Scoggins</h5>
+            <p class="text-muted mb-2">One Year With Us</p>
+            <div class="stars text-warning">
+                <i class="bi bi-star-fill"></i>
+                <i class="bi bi-star-fill"></i>
+                <i class="bi bi-star-fill"></i>
+                <i class="bi bi-star-fill"></i>
+                <i class="bi bi-star-fill"></i>
+            </div>
+            <!-- Paragraph below the stars -->
+            <p class="text-muted mt-3">
+                consectetur adipiscing elit, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua.
+            </p>
+        </div>
+    </div>
+</div>
+
+      <!-- Testimonial Card 2 -->
+      <div class="col-md-4 mb-4">
+      <div class="testimonial-card shadow-sm rounded p-4 text-center bg-white d-flex">
+      <img src="/assets/img/people2.png" alt="Person" class="img-fluid rounded-circle mb-3 w-25 h-25 object-fit-cover me-3">
+      <div class="d-flex flex-column text-start">
+        <h5 class="mb-1">Marilou Henley</h5>
+          <p class="text-muted mb-2">One Year With Us</p>
+          <div class="stars text-warning">
+            <i class="bi bi-star-fill"></i>
+            <i class="bi bi-star-fill"></i>
+            <i class="bi bi-star-fill"></i>
+            <i class="bi bi-star-fill"></i>
+            <i class="bi bi-star-fill"></i>
+          </div>
+          <p class="text-muted mt-3">
+            consectetur adipiscing elit, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua.
+          </p>
+        </div>
+      </div>
+      </div>
+      <!-- Testimonial Card 3 -->
+      <div class="col-md-4 mb-4">
+      <div class="testimonial-card shadow-sm rounded p-4 text-center bg-white d-flex">
+      <img src="/assets/img/people3.png" alt="Person" class="img-fluid rounded-circle mb-3 w-25 h-25 object-fit-cover me-3">
+        <div class="d-flex flex-column text-start">
+        <h5 class="mb-1">Pat Zook</h5>
+          <p class="text-muted mb-2">One Year With Us</p>
+          <div class="stars text-warning">
+            <i class="bi bi-star-fill"></i>
+            <i class="bi bi-star-fill"></i>
+            <i class="bi bi-star-fill"></i>
+            <i class="bi bi-star-fill"></i>
+            <i class="bi bi-star-fill"></i>
+          </div>
+          <p class="text-muted mt-3">
+            consectetur adipiscing elit, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua.
+          </p>
+        </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="contact-container py-5 bg-light">
+<div class="container">
+    <div class="row g-4">
+        <!-- Contact Details -->
+        <div class="col-lg-4 col-md-6 col-sm-12">
+            <div class="contact-details">
+                <h3>Get In Touch</h3>
+                <p>There are many variations of passages of Lorem Ipsum available, but the majority have suffered alteration in some formed humour.</p>
+                <div class="mb-3">
+                        <div class="d-flex align-items-center">
+                            <div>
+                                <h1>Address:</h1>
+                                GTick HR Solutions Private Limited<br>
+                                #259, Ground Floor, 5th Main, 16th Cross, Sector 6, HSR Layout, Bangalore - 560 102<br>
+                                <a href="https://www.genericgtickhr.com" target="_blank" class="custom-link">www.genericgtickhr.com</a>
+                                </div>
+                        </div>
+                        <hr class="my-3"> <!-- Horizontal line with spacing -->
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="d-flex align-items-center">
+                            <div>
+                                <h1>Phone:</h1><br>
+                                +91 - 9901433003<br>
+                                +91 - 9686825830
+                            </div>
+                        </div>
+                        <hr class="my-3"> <!-- Horizontal line with spacing -->
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="d-flex align-items-center">
+                            
+                            <div>
+                                <h1>Email:</h1><br>
+                                <a>sanjay@greentickhr.com</a><br>
+                                <a>rudresha.b@greentickhr.com</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+    
+
+        <!-- Map -->
+        <div class="col-lg-4 col-md-6 col-sm-12">
+            <div class="map-container mb-4">
+            <img src="/assets/img/map.png" alt="Map" class="img-fluid  mb-3 w-100 h-50 object-fit-cover me-3">
+            </div>
+        </div>
+
+        <!-- Form Section -->
+        <div class="col-lg-4 col-md-12 col-sm-12">
+    <div class="form-section">
+        <h4>Send A Request</h4>
+        <p class="text-muted">Required fields are marked *</p>
+        <form>
+            <div class="mb-3">
+                <input type="email" class="form-control border-0 rounded-3 placeholder-custom" id="email" placeholder="Email" required>
+            </div>
+            <div class="mb-3">
+                <input type="text" class="form-control border-0 rounded-3 placeholder-custom" id="name" placeholder="Your Name" required>
+            </div>
+            <div class="mb-3">
+                <textarea class="form-control border-0 rounded-3 placeholder-custom" id="comment" rows="10" placeholder="Comment" required></textarea>
+            </div>
+            <div class="mb-3 text-center">
+                <button class="btn btn-custom px-5">Submit</button>
+            </div>
+        </form>
+
+    </div>  
+</div>
+
+    </div>
+</div>
+</section>
+
+<section class="foooter-container py-5  bg-light">
+<div class="footer container">
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="footer-logo">
+                <img src="/assets/img/logo.svg" alt="Logo" class="img-fluid w-25">
+            </div>
+            <p class="mt-3 text-muted">There are many variations of passages of Lorem Ipsum available, but the majority have suffered alteration in some look even slightly believable.</p>
+            
+        </div>
+        <div class="col-md-4 mb-4 footer-links">
+            <h5>Quick Links</h5>
+            <div class="row">
+            <div class="col-6">
+    <ul class="list-unstyled text-muted">
+        <li><a>Home</a></li>
+        <li><a>About</a></li>
+        <li><a>Privacy & Policy</a></li>
+    </ul>
+</div>
+<div class="col-6">
+    <ul class="list-unstyled text-muted">
+        <li><a>Contact</a></li>
+        <li><a>Services</a></li>
+        <li><a>Terms & Conditions</a></li>
+    </ul>
+</div>
+
+            </div>
+        </div>
+        <div class="col-md-4 mb-4 footer-newsletter">
+            <h5>Newsletter</h5>
+            <p>Subscribe to our newsletter to get the latest updates.</p>
+            <form>
+                <input type="email" class="form-control mb-2" placeholder="Email Address" required>
+                <button type="submit" class="btn btn-custom w-100">Subscribe</button>
+            </form>
+        </div>
+    </div>
+    <div class="w-100 mt-3">
+    <hr class="my-3">
+    <p class="text-center text-muted mb-0">Copyright © 2024 GreenTick HR Solutions. All rights reserved.</p>
+</div>
+</div>
 
 </section>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
+
