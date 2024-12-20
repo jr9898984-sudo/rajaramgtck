@@ -137,82 +137,76 @@ $(document).ready(function() {
 });
 
 
-$(document).ready(function() {
-    // When the "View All" button is clicked
-    $('#user-list-table').on('click', '#ViewAllButton', function() {
-        var payRegId = $(this).data('pay_reg_id-id'); // Get the pay_reg_id
-        var modal = $('#viewAllModal'); // The modal
+$(document).ready(function () {
+    $('#user-list-table').on('click', '#ViewAllButton', function () {
+        const payRegId = $(this).data('pay_reg_id-id');
+        const modal = $('#viewAllModal');
 
-        // AJAX request to get the employee details
         $.ajax({
-            url: '/getEmployeeDetails/' + payRegId, // Replace with the correct route
+            url: `/getEmployeeDetails/${payRegId}`,
             method: 'GET',
-            success: function(response) {
-                // Check if response is valid
+            success: function (response) {
                 if (!response || !response[0]) {
                     alert('Invalid data received. Please check the server response.');
                     return;
                 }
 
-                var empDetails = response[0]; // Assume response[0] contains the required details
+                // Update modal title with dynamic data
+                $('#viewAllModalLabel').html(`${response.branch_name || 'Unknown'} - Employee Details for <strong>(${response.employee_id || 'Unknown'})</strong>`);
 
-                // Populate modal with employee data
-                modal.find('#emp_id').text(empDetails['EMPLOYEE_ID'] || 'N/A');
-                modal.find('#name').text(empDetails['NAME'] || 'N/A');
-                modal.find('#branch_name').text(empDetails['branch_name'] || 'N/A');
-                modal.find('#gross_salary').text(empDetails['GROSS_SALARY'] || 'N/A');
-                modal.find('#deductions').text(empDetails['DEDUCTIONS'] || 'N/A');
-                modal.find('#net_salary').text(empDetails['NET_SALARY'] || 'N/A');
-                modal.find('#department').text(empDetails['DEPARTMENT'] || 'N/A');
-                modal.find('#designation').text(empDetails['DESIGNATION'] || 'N/A');
-                modal.find('#grade').text(empDetails['GRADE'] || 'N/A');
-                modal.find('#gender').text(empDetails['GENDER'] || 'N/A');
-                modal.find('#grade_based_designation').text(empDetails['GRADE_BASED_DESIGNATION'] || 'N/A');
-                modal.find('#uan_no').text(response[0]['UAN_NO'] || 'N/A');
-                modal.find('#pan_no').text(empDetails['PAN_NO'] || 'N/A');
-                modal.find('#name_as_per_pan_no').text(empDetails['NAME_AS_PER_PAN_NO'] || 'N/A');
-                modal.find('#pan_status').text(empDetails['PAN_StATUS'] || 'N/A');
-                modal.find('#region').text(empDetails['REGION'] || 'N/A');
-                modal.find('#state').text(empDetails['STATE'] || 'N/A');
-                modal.find('#city').text(empDetails['LOCATION_OR_CITY'] || 'N/A');
-                modal.find('#join_date').text(empDetails['JOIN_DATE'] || 'N/A');
-                modal.find('#status').text(empDetails['STATUS'] || 'N/A');
-                modal.find('#last_working_day').text(response[0]['LAST_WORKING_DAY'] || 'N/A');
-                modal.find('#totak_worked_days').text(empDetails['TOTAL_WORKED_DAYS'] || 'N/A');
-                modal.find('#basic').text(empDetails['BASIC'] || 'N/A');
-                modal.find('#basic_arrears').text(empDetails['BASIC_ARREARS'] || 'N/A');
-                modal.find('#hra').text(empDetails['H_R_A'] || 'N/A');
-                modal.find('#hra_arrears').text(empDetails['H_R_A_ARREARS'] || 'N/A');
-                modal.find('#special_allowace').text(empDetails['SPECIAL_ALLOWANCE'] || 'N/A');
-                modal.find('#special_allowance_arrears').text(empDetails['SPECIAL_ALLOWANCE_ARREARS'] || 'N/A');
-                modal.find('#variable_pay').text(empDetails['VARIABLE_PAY'] || 'N/A');
-                modal.find('#lta').text(empDetails['L_T_A'] || 'N/A');
-                modal.find('#lta_arrears').text(empDetails['L_T_A_ARREARS'] || 'N/A');
-                modal.find('#other_earnings').text(empDetails['OTHER_EARNINGS'] || 'N/A');
-                modal.find('#ex_gratia').text(empDetails['EX_GRATIA'] || 'N/A');
-                modal.find('#leave_enchasement').text(empDetails['LEAVE_ENCASHMENT'] || 'N/A');
-                modal.find('#gratuity').text(empDetails['GRATUITY'] || 'N/A');
-                modal.find('#beamacs_saving_payable').text(empDetails['BEAMACS_SAVING_PAYABLE'] || 'N/A');
-                modal.find('#notice_period_days').text(empDetails['NOTICE_PERIOD_DAYS'] || 'N/A');
-                modal.find('#lop').text(empDetails['LOP'] || 'N/A');
-                modal.find('#notice_period_payable').text(empDetails['NOTICE_PERIOD_PAYABLE'] || 'N/A');
-                modal.find('#arrear_gross_pay').text(empDetails['ARREAR_GROSS_PAY'] || 'N/A');
-                modal.find('#total_gross').text(empDetails['TOTAL_GROSS'] || 'N/A');
-                modal.find('#epf').text(empDetails['EPF'] || 'N/A');
-                modal.find('#epf_arrears').text(empDetails['EPF_ARREARS'] || 'N/A');
-                modal.find('#esic').text(empDetails['ESIC'] || 'N/A');
-                modal.find('#esic_arrears').text(empDetails['ESIC_ARREARS'] || 'N/A');
-                modal.find('#prof_tax').text(empDetails['PROF_TAX'] || 'N/A');
-                modal.find('#income_tax').text(empDetails['INCOME_TAX'] || 'N/A');
-                modal.find('#ops_deduction').text(empDetails['OPS_DEDUCTION'] || 'N/A');
-                modal.find('#pf_wages').text(empDetails['PF_WAGES'] || 'N/A');
+                const empDetails = response[0];
+                const defaultText = 'N/A';
+
+                console.log(response)
+                // Define columns to exclude (with trimmed keys)
+                const excludedColumns = ['EMPLOYEE_ID', 'emp_comapny_job_id', 'status'];  // Columns you want to exclude
+
+                // Clear existing table rows
+                const tableBody = modal.find('table tbody');
+                tableBody.empty();
+
+                // Dynamically populate table rows in sets of three columns
+                let rowContent = '';
+                let colCount = 0;
+
+                for (const key in empDetails) {
+                    if (Object.hasOwnProperty.call(empDetails, key)) {
+                        // Trim the key to ensure no leading/trailing spaces when checking
+                        const trimmedKey = key.trim();
+
+                        // Skip the excluded columns
+                        if (excludedColumns.includes(trimmedKey)) {
+                            continue;
+                        }
+
+                        // Apply logic: Replace only null or undefined with 'N/A', keep 0 intact
+                        const value = (empDetails[key] === null || empDetails[key] === undefined) ? defaultText : empDetails[key];
+                        colCount++;
+
+                        rowContent += `
+                            <td class="font-weight-bold">${key.replace(/_/g, ' ')}</td>
+                            <td>${value}</td>
+                        `;
+
+                        // Check if the row should break after three columns
+                        if (colCount % 3 === 0) {
+                            tableBody.append(`<tr>${rowContent}</tr>`);
+                            rowContent = ''; // Reset row content
+                        }
+                    }
+                }
+
+                // Append the remaining columns, if any
+                if (rowContent) {
+                    tableBody.append(`<tr>${rowContent}</tr>`);
+                }
 
                 // Show the modal
                 modal.modal('show');
             },
-            error: function() {
+            error: function () {
                 alert('Error fetching employee details.');
-            }
+            },
         });
     });
 });

@@ -66,14 +66,14 @@ class FileUploadController extends Controller
     public function downloadPayregSample()
     {
         // Define the relative path to the file in the public disk
-        $filePath = 'uploads/PAYREGISTERSAMPLEFILE.xlsx';
+        $filePath = 'uploads/PAY_REG_SAMPLE.xlsx';
 
         // Check if the file exists in the public storage disk
         if (Storage::disk('public')->exists($filePath)) {
             // Return the file for download
             return response()->download(
                 Storage::disk('public')->path($filePath), // Full path to the file
-                'PAYREGISTERSAMPLEFILE.xlsx', // Name for the downloaded file
+                'PAY_REG_SAMPLE.xlsx', // Name for the downloaded file
                 ['Content-Type' => Storage::disk('public')->mimeType($filePath)] // MIME type
             );
         }

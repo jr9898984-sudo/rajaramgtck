@@ -141,6 +141,8 @@ class PayRegisterController extends Controller
         // Load Excel data
         $rows = Excel::toArray([], $fullPath);
         $sheet = $rows[0] ?? []; // Assuming single sheet
+   
+
         
         // Validate sheet content
         if (count($sheet) < 2) {
@@ -151,7 +153,7 @@ class PayRegisterController extends Controller
         $headers = array_map('trim', $sheet[0]);
 
         // Validate against sample file
-        $sampleFilePath = 'uploads/PAYREGISTERSAMPLEFILE.xlsx';
+        $sampleFilePath = 'uploads/PAY_REG_SAMPLE.xlsx';
         if (Storage::disk('public')->exists($sampleFilePath)) {
             $sampleData = Excel::toArray([], Storage::disk('public')->path($sampleFilePath));
             $sampleHeaders = array_map('trim', $sampleData[0][0] ?? []);
