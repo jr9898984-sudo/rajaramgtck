@@ -194,9 +194,11 @@ Route::middleware([LoginAuth::class])->group(function () {
        // Route for deleting a master holiday
        Route::get('/delete-pay-register/{pay_reg_id}', [PayRegisterController::class, 'deactivateHoliday'])->name('deletePayRegister');
 
-       
+    //  Route::get('/getEmployeeDetails/{payRegId}', [PayRegisterController::class, 'getEmployeeDetails']);
+    // Route::get('/get-employee-details-branch/{payRegId}', [PayRegisterController::class, 'getEmployeeDetailsWithBranch']);
 
 
+    Route::get('/getEmployeeDetails/{payRegId}', [PayRegisterController::class, 'getEmployeeDetails']);
 
     // Display the file upload form
     Route::get('/master-holidays', [MasterHolidaysController::class, 'showUploadForm'])->name('file-display_view');
