@@ -41,11 +41,14 @@
                                 <h4 class="card-title"> Pay Register List</h4>
                             </div>
                         </div>
+
+                        
                         <div class="card-body">
                             <div class="row justify-content-between">
                                 <!-- Action Buttons -->
                                 <div class="col-sm-12">
                                 <div class="user-list-files d-flex">
+                                    
                                     <!-- Button to Trigger Upload File Modal with spacing on the right -->
                                     <button class="btn bg-primary me-2" id="uploadFileButton">
                                         Upload File
