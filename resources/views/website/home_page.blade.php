@@ -6,10 +6,12 @@
     <title>HR Solutions</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700&family=Quicksand:wght@300;400;700&display=swap" rel="stylesheet">
+
 
     <style>
         body {
-            font-family: 'Roboto', sans-serif;
+            font-family: 'Nunito';
         }
 
         .hero-content h1 {
@@ -18,8 +20,6 @@
 
         .hero-content p {
             font-size: 1rem;
-            padding-top: 20px;
-            padding-bottom: 20px;
         }
     .text-custom {
         color: #63A484 !important;
@@ -38,7 +38,6 @@
         .btn-custom {
             background-color: #63A484;
             color: white;
-            border-radius: 25px;
         }
 
         .btn-custom:hover {
@@ -48,6 +47,10 @@
         .about-content h1 {
             color: #63A484;
             font-size: 1rem;
+        }
+        .about-content p,ul{
+            font-family: 'Quicksand';
+
         }
         .text-custom {
         color: #00A79C;
@@ -61,6 +64,8 @@
         }
     .service-card p{
         font-size: 12px;
+        font-family: 'Quicksand';
+
     }
     .services-header h1 {
             color: #63A484;
@@ -107,8 +112,15 @@
     .placeholder-custom::placeholder {
         color: #70798B; /* Change to your desired color */
     }
-
-
+    .compliance-section p{
+        font-family: 'Quicksand';
+    }
+    .contact-container p{
+        font-family: 'Quicksand';
+    }
+    .footer-container p{
+        font-family: 'Quicksand';
+    }
     </style>
 </head>
 <body>
@@ -117,7 +129,7 @@
         <nav class="navbar navbar-expand-lg navbar-light bg-white">
             <div class="container">
                 <a class="navbar-brand" href="#">
-                    <img src="/assets/img/logo.svg" alt="Logo" class="img-fluid" style="height: 50px;">
+                <img src="/assets/img/logo1.png" alt="Logo" class="img-fluid h-50">
                 </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
@@ -147,10 +159,10 @@
     <section class="hero-section py-5">
         <div class="container d-flex flex-wrap align-items-center">
             <div class="hero-content col-md-6 mb-4">
-                <h1 class="fw-bold text-dark">Gets you ready for a brighter tomorrow</h1>
-                <p class="text-muted">Let's Explore World best Talents who make us grow together.</p>
-                <button class="btn btn-custom px-5">Let's Explore</button>
-            </div>
+                <h1 class="fw-bold text-dark mb-3">Gets you ready for a brighter tomorrow</h1>
+                <p class="text-muted mb-4">Let's Explore World best Talents who make us grow together.</p>
+                <button class="btn btn-custom px-5 rounded-pill">Let's Explore</button>
+                </div>
             <div class="hero-image col-md-6 text-center">
                 <img src="/assets/img/Group.png" alt="Hero Image" class="img-fluid rounded">
             </div>
@@ -179,15 +191,15 @@
                      <p class="text-muted">This relieves the management from the cost burden while maintaining the HR and Compliance foundation intact</p>
                      <div class="stats d-flex  align-items-center gap-5">
                         <div class="stat text-center border-end pe-4">
-                            <h3 class="fw text-primary">53k</h3>
+                            <h3 class="fw-bold text-primary">53k</h3>
                             <p class="text-muted">Visitors</p>
                         </div>
                         <div class="stat text-center border-end pe-4">
-                            <h3 class="fw text-custom">10k</h3>
+                            <h3 class="fw-bold text-custom">10k</h3>
                             <p class="text-muted">Hirings Done</p>
                         </div>
                         <div class="stat text-center">
-                        <h3 class="fw text-orange">120</h3>
+                        <h3 class="fw-bold text-orange">120</h3>
                         <p class="text-muted">Excellence Awards</p>
                         </div>
                     </div>
@@ -216,7 +228,8 @@
                     <div class="service-card text-left">
                         <div class="image-wrapper mb-3 position-relative">
                             <!-- Main image -->
-                            <img src="/assets/img/service1.png" alt="Labour Compliance Services Icon" class="base-image img-fluid rounded">
+                            <img src="/assets/img/service1.png" alt="Labour Compliance Services Icon" class="base-image img-fluid rounded d-block">
+                            <img src="/assets/img/Vector.png" alt="Overlay" class="position-absolute top-50 start-40 translate-middle img-fluid rounded ms-5">
                         </div>
                         <h5 class="h5">Labour Compliance Services</h5>
                         <p class="text-muted">End-to-end compliance services on all labour laws including Payroll and Establishment Compliances.</p>
@@ -228,7 +241,9 @@
                     <div class="service-card text-left">
                         <div class="image-wrapper mb-3 position-relative">
                             <!-- Main image -->
-                            <img src="/assets/img/service2.png" alt="Contract Staffing Operations" class="base-image img-fluid rounded">
+                            <img src="/assets/img/service2.png" alt="Contract Staffing Operations" class="base-image img-fluid rounded d-block">
+                            <img src="/assets/img/Vector2.png" alt="Overlay" class="position-absolute top-50 start-40 translate-middle img-fluid rounded ms-5">
+
                         </div>
                         <h5 class="h5">Contract Staffing Operations</h5>
                         <p class="text-muted">We take care of all Contract Staffing Operations from Vendor Due Diligence to invoice processing. Potential savings of over 5% on contractor invoice.</p>
@@ -239,9 +254,12 @@
                 <div class="col-12 col-md-3 mb-4">
                     <div class="service-card text-left">
                         <div class="image-wrapper mb-3 position-relative">
-                            <!-- Main image -->
-                            <img src="/assets/img/service3.png" alt="Risk Assessment & Mitigation" class="base-image img-fluid rounded">
-                        </div>
+                        <!-- Main image -->
+                        <img src="/assets/img/service3.png" alt="Risk Assessment & Mitigation" class="base-image img-fluid rounded d-block">
+                        
+                        <!-- Overlapping image: centered -->
+                        <img src="/assets/img/Vector3.png" alt="Overlay" class="position-absolute top-50 start-40 translate-middle img-fluid rounded ms-5">
+                    </div>
                         <h5 class="h5">Risk Assessment & Mitigation</h5>
                         <p class="text-muted">We do a health assessment of your HR processes primarily focusing on financial and regulatory exposures.</p>
                     </div>
@@ -250,12 +268,18 @@
                 <!-- Service 4 -->
                 <div class="col-12 col-md-3 mb-4">
                     <div class="service-card text-left">
-                        <div class="image-wrapper mb-3 position-relative">
-                            <!-- Main image -->
-                            <img src="/assets/img/service4.png" alt="Employment Advisory Services" class="base-image img-fluid rounded">
+                    <div class="image-wrapper mb-3 position-relative">
+                        <!-- Main image -->
+                        <img src="/assets/img/service4.png" alt="Employment Advisory Services" class="base-image img-fluid rounded d-block">
+                        
+                        <!-- Overlapping image: centered -->
+                        <img src="/assets/img/Vector4.png" alt="Overlay" class="position-absolute top-50 start-40 translate-middle img-fluid rounded ms-5">
+                    </div>
+
+
                         <h5 class="h5">Employment Advisory Services</h5>
                         <p class="text-muted">Solution focused advisory service on Employee Relations, IR, PoSH, CoC, Policy Design, etc.</p>
-                    </div>
+
                 </div>
             </div>
         </div>
@@ -265,17 +289,17 @@
 <!-- Compliance Section -->
 <section class="compliance-section py-5 bg-light">
     <div class="container">
-    <div class="services-header text-left mb-5 d-flex justify-content-between align-items-center">
-    <!-- Left side: Heading -->
-    <div>
-        <h1>Our Compliance Services</h1>
-        <h2>The Services Which We Deliver</h2>
+        <div class="services-header text-left mb-5 d-flex justify-content-between align-items-center">
+        <!-- Left side: Heading -->
+        <div>
+            <h1>Our Compliance Services</h1>
+            <h2>The Services Which We Deliver</h2>
+        </div>
+        <!-- Right side: Button -->
+        <div>
+        <button class="btn btn-custom px-5">View more</button>
+        </div>
     </div>
-    <!-- Right side: Button -->
-    <div>
-    <button class="btn btn-custom px-5">View more</button>
-    </div>
-</div>
 
         <div class="services-container">
             <div class="row row-cols-1 row-cols-md-3 g-4">
@@ -317,26 +341,25 @@
                         </h5>
                     </div>
                 </div>
-                <hr class="my-3">
             </div>
         </div>
     </div>
 </section>
 <section class="compliance-section py-5 bg-light">
-<div class="container">
-    <div class="row">
-    
-        <div class="col-md-6">
-    <div class="d-flex" style="width: 60%;">
-        <div class="compliance-header text-left mb-5">
-            <h1>Amazing Opportunities</h1>
-            <h2 class="fw mt-3">Why Us?</h2>
-            <p class="text-muted mt-6">We're a growing Family of 392,109 people and makers from around the world</p>
-            <button class="btn btn-custom px-5">Let's Explore</button>
+        <div class="container">
+            <div class="row">
+            
+                <div class="col-md-6">
+            <div class="d-flex" style="width: 60%;">
+                <div class="compliance-header text-left mb-5">
+                    <h1>Amazing Opportunities</h1>
+                    <h2 class="fw mt-3">Why Us?</h2>
+                    <p class="text-muted mt-6">We're a growing Family of 392,109 people and makers from around the world</p>
+                    <button class="btn btn-custom px-5">Let's Explore</button>
 
+                </div>
+            </div>
         </div>
-    </div>
-</div>
 
 
         <div class="col-md-6">
@@ -354,14 +377,14 @@
 
 
                 <!-- Service 2 -->
-                <div class="col-md-6 mb-4">
-                <div class="image-container mb-5">
-                    <img src="/assets/img/Vector7.png" alt="Icon Image" class="img-fluid" class="img-fluid img-size-30">
-                </div>
-                    <h4 class="fw">Our Mission</h4>
-                    <p class="text-muted">Support Start-ups in managing HR Processes cost efficiently and build a strong foundation to HR during growth phase.</p>
-                </div>
+            <div class="col-md-6 mb-4">
+            <div class="image-container mb-5">
+                <img src="/assets/img/Vector7.png" alt="Icon Image" class="img-fluid" class="img-fluid img-size-30">
             </div>
+                <h4 class="fw">Our Mission</h4>
+                <p class="text-muted">Support Start-ups in managing HR Processes cost efficiently and build a strong foundation to HR during growth phase.</p>
+            </div>
+        </div>
 
             <!-- Row for the second set of service boxes (2 columns) -->
             <div class="row">
@@ -446,6 +469,8 @@
     </div>
   </div>
 </section>
+
+
 <section class="project-section py-5 bg-light">
     <div class="container">
         <!-- Header Section -->
@@ -513,76 +538,89 @@
 </section>
 
 <section class="testimonial-section py-5 bg-light">
-  <div class="container">
-    <div class="mb-4">
-      <h6 class="text-success">Testimonial</h6>
-      <h2 class="fw">What The People Think About Us</h2>
-    </div>
-    <div class="row">
-    <div class="col-md-4 mb-4">
-    <div class="testimonial-card shadow-sm rounded p-4 text-center bg-white d-flex">
+    <div class="container">
+        <div class="mb-4">
+        <h6 class="text-success">Testimonial</h6>
+        <h2 class="fw">What The People Think About Us</h2>
+        </div>
+        <div class="row">
+        <div class="col-md-4 mb-4">
+    <div class="testimonial-card shadow-sm rounded p-4 text-center bg-white d-flex flex-column align-items-start">
         <!-- Image section on the left -->
+        <div class="d-flex">
         <img src="/assets/img/people1.png" alt="Person" class="img-fluid rounded-circle mb-3 w-25 h-25 object-fit-cover me-3">
-        
         <!-- Text section on the right, stacked vertically -->
         <div class="d-flex flex-column text-start">
             <h5 class="mb-1">Agueda Scoggins</h5>
             <p class="text-muted mb-2">One Year With Us</p>
             <div class="stars text-warning">
-                <i class="bi bi-star-fill"></i>
-                <i class="bi bi-star-fill"></i>
-                <i class="bi bi-star-fill"></i>
-                <i class="bi bi-star-fill"></i>
-                <i class="bi bi-star-fill"></i>
+            <i class="bi bi-star-fill"></i>
+            <i class="bi bi-star-fill"></i>
+            <i class="bi bi-star-fill"></i>
+            <i class="bi bi-star-fill"></i>
+            <i class="bi bi-star-fill"></i>
             </div>
-            <!-- Paragraph below the stars -->
-            <p class="text-muted mt-3">
-                consectetur adipiscing elit, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua.
-            </p>
         </div>
+        </div>
+        <!-- Paragraph below the stars -->
+        <p class="text-muted mt-3 text-start">
+        consectetur adipiscing elit, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua.
+        </p>
     </div>
-</div>
+    </div>
 
       <!-- Testimonial Card 2 -->
       <div class="col-md-4 mb-4">
-      <div class="testimonial-card shadow-sm rounded p-4 text-center bg-white d-flex">
-      <img src="/assets/img/people2.png" alt="Person" class="img-fluid rounded-circle mb-3 w-25 h-25 object-fit-cover me-3">
-      <div class="d-flex flex-column text-start">
-        <h5 class="mb-1">Marilou Henley</h5>
-          <p class="text-muted mb-2">One Year With Us</p>
-          <div class="stars text-warning">
+    <div class="testimonial-card shadow-sm rounded p-4 text-center bg-white d-flex flex-column align-items-start">
+        <!-- Image on the left -->
+        <div class="d-flex">
+        <img src="/assets/img/people2.png" alt="Person" class="img-fluid rounded-circle mb-3 w-25 h-25 object-fit-cover me-3">
+        <!-- Content on the right -->
+        <div class="d-flex flex-column text-start">
+            <h5 class="mb-1">Marilou Henley</h5>
+            <p class="text-muted mb-2">One Year With Us</p>
+            <div class="stars text-warning">
             <i class="bi bi-star-fill"></i>
             <i class="bi bi-star-fill"></i>
             <i class="bi bi-star-fill"></i>
             <i class="bi bi-star-fill"></i>
             <i class="bi bi-star-fill"></i>
-          </div>
-          <p class="text-muted mt-3">
-            consectetur adipiscing elit, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua.
-          </p>
+            </div>
         </div>
-      </div>
-      </div>
+        </div>
+        <!-- Description below the other elements -->
+        <p class="text-muted mt-3 text-start">
+        consectetur adipiscing elit, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua.
+        </p>
+    </div>
+    </div>
+
       <!-- Testimonial Card 3 -->
       <div class="col-md-4 mb-4">
-      <div class="testimonial-card shadow-sm rounded p-4 text-center bg-white d-flex">
-      <img src="/assets/img/people3.png" alt="Person" class="img-fluid rounded-circle mb-3 w-25 h-25 object-fit-cover me-3">
-        <div class="d-flex flex-column text-start">
-        <h5 class="mb-1">Pat Zook</h5>
-          <p class="text-muted mb-2">One Year With Us</p>
-          <div class="stars text-warning">
-            <i class="bi bi-star-fill"></i>
-            <i class="bi bi-star-fill"></i>
-            <i class="bi bi-star-fill"></i>
-            <i class="bi bi-star-fill"></i>
-            <i class="bi bi-star-fill"></i>
-          </div>
-          <p class="text-muted mt-3">
+        <div class="testimonial-card shadow-sm rounded p-4 text-center bg-white d-flex flex-column align-items-start">
+            <!-- Image on the left -->
+            <div class="d-flex">
+            <img src="/assets/img/people3.png" alt="Person" class="img-fluid rounded-circle mb-3 w-25 h-25 object-fit-cover me-3">
+            <!-- Content on the right -->
+            <div class="d-flex flex-column text-start">
+                <h5 class="mb-1">Pat Zook</h5>
+                <p class="text-muted mb-2">One Year With Us</p>
+                <div class="stars text-warning">
+                <i class="bi bi-star-fill"></i>
+                <i class="bi bi-star-fill"></i>
+                <i class="bi bi-star-fill"></i>
+                <i class="bi bi-star-fill"></i>
+                <i class="bi bi-star-fill"></i>
+                </div>
+            </div>
+            </div>
+            <!-- Description below the other elements -->
+            <p class="text-muted mt-3 text-start">
             consectetur adipiscing elit, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua.
-          </p>
+            </p>
         </div>
         </div>
-      </div>
+
     </div>
   </div>
 </section>
@@ -595,32 +633,58 @@
                 <h3>Get In Touch</h3>
                 <p>There are many variations of passages of Lorem Ipsum available, but the majority have suffered alteration in some formed humour.</p>
                 <div class="mb-3">
-                        <div class="d-flex align-items-center">
-                            <div>
-                                <h1>Address:</h1>
-                                GTick HR Solutions Private Limited<br>
-                                #259, Ground Floor, 5th Main, 16th Cross, Sector 6, HSR Layout, Bangalore - 560 102<br>
-                                <a href="https://www.genericgtickhr.com" target="_blank" class="custom-link">www.genericgtickhr.com</a>
-                                </div>
-                        </div>
-                        <hr class="my-3"> <!-- Horizontal line with spacing -->
-                    </div>
-
-                    <div class="mb-3">
-                        <div class="d-flex align-items-center">
-                            <div>
-                                <h1>Phone:</h1><br>
-                                +91 - 9901433003<br>
-                                +91 - 9686825830
-                            </div>
-                        </div>
-                        <hr class="my-3"> <!-- Horizontal line with spacing -->
-                    </div>
-
-                    <div class="mb-3">
-                        <div class="d-flex align-items-center">
+                    <div class="d-flex align-items-center">
+                        <div class="image-wrapper mb-2 position-relative w-50">
+                            <!-- Main image -->
+                            <img src="/assets/img/Rectangle.png" alt="Contract Staffing Operations" class="base-image img-fluid rounded d-block">
                             
-                            <div>
+                            <!-- Overlay image with Bootstrap classes -->
+                            <img src="/assets/img/placeholder.png" alt="Overlay" class="position-absolute top-50 start-50 translate-middle img-fluid rounded">
+                        </div>
+
+                        <div class="ms-3"> <!-- Added ms-3 (margin-start) to create a gap -->
+                            <h1>Address:</h1>
+                            <p>GTick HR Solutions Private Limited<br>
+                            #259, Ground Floor, 5th Main, 16th Cross, Sector 6, HSR Layout, Bangalore - 560 102<br></p>
+                            <a href="https://www.genericgtickhr.com" target="_blank" class="custom-link">www.genericgtickhr.com</a>
+                        </div>
+                    </div>
+                    <hr class="my-3"> <!-- Horizontal line with spacing -->
+                </div>
+
+
+                <div class="mb-3">
+                    <div class="d-flex align-items-center">
+                        <!-- Image container with 50% width -->
+                        <div class="image-wrapper mb-2 position-relative">
+                            <!-- Main image -->
+                            <img src="/assets/img/Rectangle.png" alt="Contract Staffing Operations" class="base-image img-fluid rounded d-block">
+                            
+                            <!-- Overlay image with Bootstrap classes -->
+                            <img src="/assets/img/telephone.png" alt="Overlay" class="position-absolute top-50 start-50 translate-middle img-fluid rounded">
+                        </div>
+
+                        <!-- Phone information with margin on the left (ms-3) -->
+                        <div class="ms-3">
+                            <h1>Phone:</h1>
+                            <p>+91 - 9901433003</p>
+                            <p>+91 - 9686825830</p>
+                        </div>
+                    </div>
+                    <hr class="my-3"> <!-- Horizontal line with spacing -->
+                </div>
+
+
+                    <div class="mb-3">
+                        <div class="d-flex align-items-center">
+                        <div class="image-wrapper mb-2 position-relative">
+                            <!-- Main image -->
+                            <img src="/assets/img/Rectangle.png" alt="Contract Staffing Operations" class="base-image img-fluid rounded d-block">
+                            
+                            <!-- Overlay image with Bootstrap classes -->
+                            <img src="/assets/img/mail.png" alt="Overlay" class="position-absolute top-50 start-50 translate-middle img-fluid rounded">
+                        </div>
+                            <div class="ms-3">
                                 <h1>Email:</h1><br>
                                 <a>sanjay@greentickhr.com</a><br>
                                 <a>rudresha.b@greentickhr.com</a>
@@ -632,9 +696,9 @@
     
 
         <!-- Map -->
-        <div class="col-lg-4 col-md-6 col-sm-12">
-            <div class="map-container mb-4">
-            <img src="/assets/img/map.png" alt="Map" class="img-fluid  mb-3 w-100 h-50 object-fit-cover me-3">
+        <div class="col-lg-4 col-md-12 col-sm-12">
+            <div class="map-container mb-1">
+            <img src="/assets/img/map.png" alt="Map" class="img-fluid  mb-3 w-100 h-80 object-fit-cover me-3" style="height: 550px;">
             </div>
         </div>
 
@@ -645,21 +709,21 @@
         <p class="text-muted">Required fields are marked *</p>
         <form>
             <div class="mb-3">
-                <input type="email" class="form-control border-0 rounded-3 placeholder-custom" id="email" placeholder="Email" required>
+                <input type="email" class="form-control border-0 rounded-5 placeholder-custom" id="email" placeholder="Email" required>
             </div>
             <div class="mb-3">
-                <input type="text" class="form-control border-0 rounded-3 placeholder-custom" id="name" placeholder="Your Name" required>
+                <input type="text" class="form-control border-0 rounded-5 placeholder-custom" id="name" placeholder="Your Name" required>
             </div>
             <div class="mb-3">
-                <textarea class="form-control border-0 rounded-3 placeholder-custom" id="comment" rows="10" placeholder="Comment" required></textarea>
+                <textarea class="form-control border-0 placeholder-custom" id="comment" rows="10" placeholder="Comment" required></textarea>
             </div>
             <div class="mb-3 text-center">
                 <button class="btn btn-custom px-5">Submit</button>
             </div>
         </form>
 
-    </div>  
-</div>
+        </div>  
+    </div>
 
     </div>
 </div>
@@ -670,36 +734,61 @@
     <div class="row">
         <div class="col-md-4 mb-4">
             <div class="footer-logo">
-                <img src="/assets/img/logo.svg" alt="Logo" class="img-fluid w-25">
+                <img src="/assets/img/logo1.png" alt="Logo" class="img-fluid w-25">
             </div>
             <p class="mt-3 text-muted">There are many variations of passages of Lorem Ipsum available, but the majority have suffered alteration in some look even slightly believable.</p>
             
+            <div class="footer-logos d-flex flex-wrap gap-3">
+                <div class="footer-logo">
+                    <img src="/assets/img/Google.png" alt="Logo 2" class="img-fluid">
+                </div>
+                <div class="image-wrapper mb-2 position-relative">
+                        <!-- Main image -->
+                        <img src="/assets/img/background.png" alt="Contract Staffing Operations" class="base-image img-fluid rounded d-block">
+                        
+                        <!-- Overlay image with Bootstrap classes -->
+                        <img src="/assets/img/youtube.png" alt="Overlay" class="position-absolute top-50 start-50 translate-middle img-fluid rounded">
+                    </div>
+                    <div class="image-wrapper mb-2 position-relative">
+                        <!-- Main image -->
+                        <img src="/assets/img/background.png" alt="Contract Staffing Operations" class="base-image img-fluid rounded d-block">
+                        
+                        <!-- Overlay image with Bootstrap classes -->
+                        <img src="/assets/img/Twitter.png" alt="Overlay" class="position-absolute top-50 start-50 translate-middle img-fluid rounded">
+                    </div>
+                    <div class="image-wrapper mb-2 position-relative">
+                        <!-- Main image -->
+                        <img src="/assets/img/background.png" alt="Contract Staffing Operations" class="base-image img-fluid rounded d-block">
+                        
+                        <!-- Overlay image with Bootstrap classes -->
+                        <img src="/assets/img/facebook.png" alt="Overlay" class="position-absolute top-50 start-50 translate-middle img-fluid rounded">
+                    </div>
+            </div>
         </div>
         <div class="col-md-4 mb-4 footer-links">
             <h5>Quick Links</h5>
             <div class="row">
             <div class="col-6">
-    <ul class="list-unstyled text-muted">
-        <li><a>Home</a></li>
-        <li><a>About</a></li>
-        <li><a>Privacy & Policy</a></li>
-    </ul>
-</div>
-<div class="col-6">
-    <ul class="list-unstyled text-muted">
-        <li><a>Contact</a></li>
-        <li><a>Services</a></li>
-        <li><a>Terms & Conditions</a></li>
-    </ul>
-</div>
+            <ul class="list-unstyled text-muted">
+                <li><a>Home</a></li>
+                <li><a>About</a></li>
+                <li><a>Privacy & Policy</a></li>
+            </ul>
+        </div>
+        <div class="col-6">
+            <ul class="list-unstyled text-muted">
+                <li><a>Contact</a></li>
+                <li><a>Services</a></li>
+                <li><a>Terms & Conditions</a></li>
+            </ul>
+        </div>
 
             </div>
         </div>
         <div class="col-md-4 mb-4 footer-newsletter">
-            <h5>Newsletter</h5>
-            <p>Subscribe to our newsletter to get the latest updates.</p>
+            <h5 class="mb-3">Newsletter</h5>
             <form>
-                <input type="email" class="form-control mb-2" placeholder="Email Address" required>
+                <input type="email" class="form-control border-0 rounded-5 mb-2" placeholder="Email Address" required>
                 <button type="submit" class="btn btn-custom w-100">Subscribe</button>
             </form>
         </div>
