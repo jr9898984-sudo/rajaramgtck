@@ -81,4 +81,22 @@ class FileUploadController extends Controller
         // Return error if the file does not exist
         return response()->json(['error' => 'Sample file not found'], 404);
     }
+    public function downloadAttendanceregSample()
+    {
+        // Define the relative path to the file in the public disk
+        $filePath = 'uploads/AttendanceRegister.xlsx';
+
+        // Check if the file exists in the public storage disk
+        if (Storage::disk('public')->exists($filePath)) {
+            // Return the file for download
+            return response()->download(
+                Storage::disk('public')->path($filePath), // Full path to the file
+                'AttendanceRegister.xlsx', // Name for the downloaded file
+                ['Content-Type' => Storage::disk('public')->mimeType($filePath)] // MIME type
+            );
+        }
+
+        // Return error if the file does not exist
+        return response()->json(['error' => 'Sample file not found'], 404);
+    }
 }

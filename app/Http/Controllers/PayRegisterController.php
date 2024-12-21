@@ -33,46 +33,52 @@ class PayRegisterController extends Controller
     }
 
 
-
-    public function showPayRegForm(Request $request)
-    {
-        // Specify files for modal pop-ups 
-        $data['modelPopFiles'] = [
-            'PayRegister.pay_register_UploadFile_pop_up',
-            'PayRegister.pay_register_AddNew_pop_up',
-            'PayRegister.pay_register_View_All_pop_up',
-
-        ];
-    
-     
-        // Fetch employee details related to the pay register
-        $employees = DB::table('pay_register as pg')
-            ->join('emp_company_table as ec', 'pg.employee_id', '=', 'ec.emp_comapny_job_id')
-            ->join('company_branch as eb', 'ec.company_branch_id', '=', 'eb.branch_entity_id')
-            ->where('pg.is_active', 1)
-            ->select(
-                'pg.pay_reg_id',
-                'pg.emp_details',
-                'pg.monthly_start_date',
-                'pg.monthly_end_date',
-                'ec.employee_id',
-                'eb.branch_name'
-            )
-            ->get();
-    
-        $data['employees'] = $employees;
-    
-          // $data['companies'] = CompanyModel::where('is_active', 1)->orderBy('company_name', 'asc')->get();
-          $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
-
-          $data['statesandcitiesandzones'] = $this->GeographicEntityController->geographicEntities();
+public function showPayRegForm(Request $request)
+{
+    // Specify files for modal pop-ups 
+    $data['modelPopFiles'] = [
+        // 'PayRegister.pay_register_UploadFile_pop_up',
+        'PayRegister.pay_register_AddNew_pop_up',
+        'PayRegister.pay_register_View_All_pop_up',
+    ];
   
-        // Pass the data to the view
-        $data['page'] = "PayRegister.pay_register_list";
-        return view('admin-main-view')->with($data);
+    // Start the query to fetch employee details related to the pay register
+    $query = DB::table('pay_register as pg')
+        ->join('emp_company_table as ec', 'pg.employee_id', '=', 'ec.emp_comapny_job_id')
+        ->join('company_branch as eb', 'ec.company_branch_id', '=', 'eb.branch_entity_id')
+        ->where('pg.is_active', 1)
+        ->select(
+            'pg.pay_reg_id',
+            'pg.emp_details',
+            'pg.monthly_start_date',
+            'pg.monthly_end_date',
+            'ec.employee_id',
+            'eb.branch_name'
+        );
+    
+    // Apply branch filter if 'branchSelect' is provided in the request
+    if ($request->has('branchSelect') && !empty($request->branchSelect)) {
+        // Filter by company_branch_id
+        $query->where('ec.company_branch_id', $request->branchSelect);
     }
 
+    // Execute the query to get the employee data
+    $employees = $query->get();
+    
+    // Pass the employee data to the view
+    $data['employees'] = $employees;
 
+    // Get the companies and other data for the view
+    $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+    $data['statesandcitiesandzones'] = $this->GeographicEntityController->geographicEntities();
+    
+    // Pass the data to the view
+    $data['page'] = "PayRegister.pay_register_list";
+    return view('admin-main-view')->with($data);
+}
+
+    
+    
     
     public function storeHolidays(Request $request)
     {
