@@ -44,20 +44,19 @@
 
                         
                         <div class="card-body">
+
                             <div class="row justify-content-between">
                                 <!-- Action Buttons -->
                                 <div class="col-sm-12">
+                                @include('PayRegister.common_ceb_files')
+
                                 <div class="user-list-files d-flex">
                                     
                                     <!-- Button to Trigger Upload File Modal with spacing on the right -->
                                     <button class="btn bg-primary me-2" id="uploadFileButton">
                                         Upload File
                                     </button>
-                                            &nbsp    &nbsp    &nbsp    &nbsp
-                                    <!-- Button for Add New with spacing on the left -->
-                                    <!-- <button class="btn bg-success" id="AddNewButton">
-                                        Add New
-                                    </button> -->
+
 
                                 </div>
 
@@ -160,7 +159,7 @@ $(document).ready(function () {
                 const empDetails = response[0];
                 const defaultText = 'N/A';
 
-                console.log(response)
+                // console.log(response)
                 // Define columns to exclude (with trimmed keys)
                 const excludedColumns = ['EMPLOYEE_ID', 'emp_comapny_job_id', 'status'];  // Columns you want to exclude
 

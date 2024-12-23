@@ -39,7 +39,6 @@ class PayRegisterController extends Controller
         // Specify files for modal pop-ups 
         $data['modelPopFiles'] = [
             'PayRegister.pay_register_UploadFile_pop_up',
-            'PayRegister.pay_register_AddNew_pop_up',
             'PayRegister.pay_register_View_All_pop_up',
 
         ];
