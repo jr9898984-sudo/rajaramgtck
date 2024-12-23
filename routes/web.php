@@ -72,9 +72,11 @@ Route::get('/', function () {
     return view('website_view/header');
 });
 Route::get('/website', function () {
-    return view('website.home_page');
+    return view('website.content_page');
 });
-
+Route::get('/aboutUs', function () {
+    return view('website.about_us_page');
+});
 Route::get('/about-us', function () {
     return view('website_view/header');
 });

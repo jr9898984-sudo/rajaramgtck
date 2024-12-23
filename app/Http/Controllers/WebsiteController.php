@@ -9,7 +9,7 @@ class WebsiteController extends Controller
 {
     public function index()
     {
-        $data['page'] = "website.home_page";
+        $data['page'] = "website.content_page";
         return view('admin-main-view')->with($data);
     }
 }
