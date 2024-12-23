@@ -75,9 +75,9 @@
                                                 <td>{{ $regAttendance->payable_days }}</td>
                                                 <td>
                                                 <div class="d-flex justify-content-around"> 
-                                                    <a class="btn btn-primary btn-sm"  href="">
-                                                            <i class="ri-pencil-line"></i>View all
-                                                        </a>
+                                                <a class="btn btn-primary btn-sm" href="{{ route('atten-reg-view-all', $regAttendance->attendance_reg_id) }}">
+            <i class="ri-pencil-line"></i> View all
+        </a>
                                                 </td>
                                             </tr>
                                         @endforeach
@@ -112,54 +112,6 @@ $(document).ready(function() {
         "pageLength": 10 // Default number of rows per page
     });
 });
-// SweetAlert2 Delete Confirmation
-function deleteMasterHolidays(holiday_id, holiday_name) {
-    console.log('Triggered delete for:', holiday_id, holiday_name); // Debugging
-
-    if (typeof Swal === 'undefined') {
-        console.error('SweetAlert2 is not loaded.');
-        return;
-    }
-
-    Swal.fire({
-        title: 'Are you sure?',
-        html: `Do you really want to deactivate the holiday <br>"<span style="color: red;">${holiday_name}</span>"?`,
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#d33',
-        cancelButtonColor: '#3085d6',
-        confirmButtonText: 'Yes, deactivate it!',
-        cancelButtonText: 'Cancel',
-    }).then((result) => {
-        if (result.isConfirmed) {
-            console.log('Confirmed deactivation for:', holiday_id); // Debugging
-
-            // Send an AJAX DELETE request to deactivate the holiday
-            $.ajax({
-                url: `/delete-master-holiday/${holiday_id}`,  // Ensure this matches your delete route
-                method: 'GET', // Use DELETE for deactivating
-                success: function(response) {
-                    Swal.fire({
-                        title: 'Success',
-                        text: 'The holiday has been marked as inactive.',
-                        icon: 'success'
-                    }).then(() => {
-                        // Redirect to the holiday list page after success
-                        window.location.href = '/master-holidays'; // Change this to the relevant route
-                    });
-                },
-                error: function(xhr, status, error) {
-                    Swal.fire({
-                        title: 'Error',
-                        text: 'An error occurred while marking the holiday as inactive.',
-                        icon: 'error'
-                    });
-                }
-            });
-        }
-    });
-}
-
 
 </script>
 

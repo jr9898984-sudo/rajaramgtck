@@ -187,5 +187,62 @@ class MonthlyAttendanceController extends Controller
         }
     
         return redirect('/attendance')->with('success', 'Attendance records successfully inserted!');
-    }    
+    }  
+
+   
+//     public function attendanceregisterdetails($attendanceRegId)
+// {
+//     // Retrieve the attendance record by ID
+//     $attendanceDetails = AttendanceRegister::findOrFail($attendanceRegId);
+   
+//     // Add additional data if needed (e.g., user details from session)
+//     $data['userDetails'] = session('user_details');
+//     $data['attendanceDetails'] = $attendanceDetails;
+    
+    
+//     // Set the view page (this will be used to render the details view)
+//     $data['page'] = "AttendanceRegister.attendance_register_view_all";
+    
+//     // Return the view with the attendance details
+//     return view('admin-main-view')->with($data);
+// }
+
+
+public function attendanceregisterdetails($attendanceRegId)
+{
+    // Retrieve the attendance record by ID, along with the branch name using the joins
+    $attendanceDetails = DB::table('attendance_register')
+    ->join('emp_company_table', 'attendance_register.employee_id', '=', 'emp_company_table.emp_comapny_job_id') // Join with emp_company_table to get the company branch id
+    ->join('company_branch', 'emp_company_table.company_branch_id', '=', 'company_branch.branch_entity_id') // Join with company_branch to get the branch name
+    ->where('attendance_register.attendance_reg_id', $attendanceRegId)  // Filter by attendance register ID
+    ->where('attendance_register.is_active', 1)  // Ensure the record is active
+    ->select(
+        'attendance_register.attendance_reg_id',  // Select attendance register ID
+        'attendance_register.emp_details',  // Select employee details (in JSON format)
+        'attendance_register.employee_id',  // Select employee ID
+        'company_branch.branch_name',  // Select branch name
+        // Combine first, middle, and last name into one field
+    )
+    ->first();  // Get the first matching record
+
+    // Check if attendance details are found
+    if ($attendanceDetails) {
+        // Decode the emp_details JSON into an array (assuming emp_details is a JSON field)
+       
+        // Prepare data for the view
+        $data['userDetails'] = session('user_details');
+        $data['attendanceDetails'] = $attendanceDetails;
+        $data['empDetails'] = json_decode($attendanceDetails->emp_details); // Add decoded employee details to the data array
+        
+        // Set the view page (this will be used to render the details view)
+        $data['page'] = "AttendanceRegister.attendance_register_view_all";
+        
+        // Return the view with the attendance details
+        return view('admin-main-view')->with($data);
+    } else {
+        // If no attendance details found, return an error message
+        return redirect()->route('attendance.index')->with('error', 'Attendance record not found.');
+    }
+}
+
 }
