@@ -187,6 +187,7 @@ Route::middleware([LoginAuth::class])->group(function () {
        Route::post('/pay-register-store', [PayRegisterController::class, 'storeHolidays'])->name('storePayRegister');
    
        Route::get('/download-payreg-sample', [FileUploadController::class, 'downloadPayregSample']);
+       Route::get('/download-attendancereg-sample', [FileUploadController::class, 'downloadAttendanceregSample']);
 
        // Handle the file upload
        Route::post('/pay-register', [PayRegisterController::class, 'uploadFile'])->name('file.upload');
@@ -450,6 +451,7 @@ Route::resource('user-role', UserRoleController::class);
 Route::resource('designations', DesignationController::class);
 // Route::resource('forms', empyformdetailsController::class);
 
+Route::get('/get-entities/{companyId}', [CompanyHierarchyController::class, 'getEntities']);
 
 
 

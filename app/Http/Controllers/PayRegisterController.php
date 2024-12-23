@@ -33,7 +33,6 @@ class PayRegisterController extends Controller
     }
 
 
-
     public function showPayRegForm(Request $request)
     {
         // Specify files for modal pop-ups 
