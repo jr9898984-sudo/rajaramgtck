@@ -155,7 +155,7 @@ class PayRegisterController extends Controller
         $headers = array_map('trim', $sheet[0]);
 
         // Validate against sample file
-        $sampleFilePath = 'uploads/PAY_REG_SAMPLE.xlsx';
+        $sampleFilePath = 'uploads/PAY_REG_SAMPLE_3.xlsx';
         if (Storage::disk('public')->exists($sampleFilePath)) {
             $sampleData = Excel::toArray([], Storage::disk('public')->path($sampleFilePath));
             $sampleHeaders = array_map('trim', $sampleData[0][0] ?? []);
@@ -171,6 +171,7 @@ class PayRegisterController extends Controller
         foreach (array_slice($sheet, 1) as $row) {
             $formattedData[] = array_combine($headers, $row);
         }
+
 
         // Fetch employee details from the database
         $employees = DB::table('emp_company_table as ec')
@@ -206,8 +207,12 @@ class PayRegisterController extends Controller
         foreach ($formattedData as $row) {
             $employeeId = $row['EMPLOYEE_ID'] ?? null;
 
+            $status = 'EmployeeNotFound';
+
             if ($employeeId && isset($employees[$employeeId])) {
                 $employee = $employees[$employeeId];
+
+                $status = 'EmployeeFound'; // Mark as 'EmployeeFound' if found
 
                 // Process JOIN_DATE if it exists
                 if (!empty($row['JOIN_DATE'])) {
@@ -222,24 +227,43 @@ class PayRegisterController extends Controller
                     }
                 }
 
-                $comparisonResults[] = array_merge($row, ['status' => 'Match', 'emp_comapny_job_id' => $employee->emp_comapny_job_id]);
+                $comparisonResults[] = array_merge($row, [
+                    'emp_company_job_id' => $employee->emp_comapny_job_id,
+
+                    'status' => $status // Always add status here
+                ]);
             } else {
-                $comparisonResults[] = array_merge($row, ['status' => 'Employee not found']);
+                $comparisonResults[] = array_merge($row, [
+                    'status' => $status // Add status even if employee is not found
+                ]);
                 $notFoundEmployees[] = $employeeId ?? 'Unknown';
             }
         }
 
-        if (count($comparisonResults) !== count($employees)) {
-            return back()->with('error', 'Employee(s) count is mismatching. We have ' . count($employees) . ' employees for the Branch, but you provided ' . count($comparisonResults) . '.');
-        }
-        
-   
-    
-        
-        // If employees not found, return the error
-        if (!empty($notFoundEmployees)) {
-            return back()->with('error', 'Employee(s) not found for Branch: ' . implode(', ', $notFoundEmployees));
-        }
+            // Filter matched results
+            $matchedResults = array_filter($comparisonResults, fn($result) => $result['status'] !== 'EmployeeNotFound');
+
+            // Handle employee count mismatch
+            if (count($matchedResults) !== $employees->count()) {
+                return back()->with(
+                    'error',
+                    'Employee(s) count mismatch. Found ' . $employees->count() .
+                    ' employees for the Branch, but matched ' . count($matchedResults) . '.'
+                );
+            }
+
+            // Handle mismatched employee details
+            $mismatchedResults = array_filter($comparisonResults, fn($result) => $result['status'] === 'EmployeeNotFound');
+
+            if (!empty($mismatchedResults)) {
+                $notFoundIds = array_map(fn($result) => $result['EMPLOYEE_ID'] ?? 'Unknown', $mismatchedResults);
+                return back()->with(
+                    'error',
+                    count($mismatchedResults) . ' employee(s) details do not match: ' . implode(', ', $notFoundIds)
+                );
+            }
+
+
 
         $branchEntityId = $employees->first()->company_branch_id ?? null;  // Assuming all employees in the branch have the same branch_entity_id
 
@@ -276,19 +300,67 @@ class PayRegisterController extends Controller
             if ($existingData) {
                 return back()->with('error', "Pay Register {$starting_date} TO {$ending_date} for these dates has already been uploaded.");
             }  else {
-                // Loop through the comparison results and insert using the model
-                foreach ($comparisonResults as $result) {
-                    $branchEntityId = $employees->first()->company_branch_id ?? null;  // Assuming all employees in the branch have the same branch_entity_id
 
-                    PayRegister::create([
-                        'employee_id' => $result['emp_comapny_job_id'] ?? null,
-                        'emp_details' => json_encode($result),
-                        'monthly_start_date' => $starting_date ?? null,
-                        'monthly_end_date' => $ending_date ?? null,
-                        'branch_entity_id' => $branchEntityId ?? null,
 
-                    ]);
-                }
+                $filteredResults = array_map(function ($employee) {
+                    return [
+                       
+                        'LAST_WORKING_DAY' => $employee['LAST_WORKING_DAY'],
+                        'L_O_P' => $employee['L_O_P'],
+                        'TOTAL_WORKED_DAYS' => $employee['TOTAL_WORKED_DAYS'],
+                        'BASIC' => $employee['BASIC'],
+                        'BASIC_ARREARS' => $employee['BASIC_ARREARS'],
+                        'H_R_A' => $employee['H_R_A'],
+                        'H_R_A_ARREARS' => $employee['H_R_A_ARREARS'],
+                        'SPECIAL_ALLOWANCE' => $employee['SPECIAL_ALLOWANCE'],
+                        'SPECIAL_ALLOWANCE_ARREARS' => $employee['SPECIAL_ALLOWANCE_ARREARS'],
+                        'VARIABLE_PAY' => $employee['VARIABLE_PAY'],
+                        'L_T_A' => $employee['L_T_A'],
+                        'L_T_A_ARREARS' => $employee['L_T_A_ARREARS'],
+                        'OTHER_EARNINGS' => $employee['OTHER_EARNINGS'],
+                        'EX_GRATIA' => $employee['EX_GRATIA'],
+                        'GROSS_SALARY' => $employee['GROSS_SALARY'],
+                        'LEAVE_ENCASHMENT' => $employee['LEAVE_ENCASHMENT'],
+                        'GRATUITY' => $employee['GRATUITY'],
+                        'BEAMACS_SAVING_PAYABLE' => $employee['BEAMACS_SAVING_PAYABLE'],
+                        'NOTICE_PERIOD_DAYS' => $employee['NOTICE_PERIOD_DAYS'],
+                        'NOTICE_PERIOD_PAYABLE' => $employee['NOTICE_PERIOD_PAYABLE'],
+                        'ARREAR_GROSS_PAY' => $employee['ARREAR_GROSS_PAY'],
+                        'TOTAL_GROSS' => $employee['TOTAL_GROSS'],
+                        'EPF' => $employee['EPF'],
+                        'EPF_ARREARS' => $employee['EPF_ARREARS'],
+                        'ESIC' => $employee['ESIC'],
+                        'ESIC_ARREARS' => $employee['ESIC_ARREARS'],
+                        'PROF_TAX' => $employee['PROF_TAX'],
+                        'INCOME_TAX' => $employee['INCOME_TAX'],
+                        'OPS_DEDUCTION' => $employee['OPS_DEDUCTION'],
+                        'DEDUCTIONS' => $employee['DEDUCTIONS'],
+                        'NET_SALARY' => $employee['NET_SALARY'],
+                        'PF_WAGES' => $employee['PF_WAGES']
+                    ];
+                }, $comparisonResults);
+
+                $employeeId = array_map(function ($employees) {
+                    return [
+                       
+                        'emp_company_job_id' => $employees['emp_company_job_id'],
+                       
+                    ];
+                }, $comparisonResults);
+                
+                // Output the filtered results
+                
+
+                    // Output the filtered results
+                    foreach ($filteredResults as $key => $result) {
+                        PayRegister::create([
+                            'employee_id' => $employeeId[$key]['emp_company_job_id'] ?? null,
+                            'emp_details' => json_encode($result),
+                            'monthly_start_date' => $starting_date ?? null,
+                            'monthly_end_date' => $ending_date ?? null,
+                            'branch_entity_id' => $branchEntityId ?? null,
+                        ]);
+                    }
 
                 return back()->with('success', 'Data successfully uploaded.');
             }

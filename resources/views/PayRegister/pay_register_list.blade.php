@@ -48,7 +48,6 @@
                             <div class="row justify-content-between">
                                 <!-- Action Buttons -->
                                 <div class="col-sm-12">
-                                @include('PayRegister.common_ceb_files')
 
                                 <div class="user-list-files d-flex">
                                     

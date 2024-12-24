@@ -76,8 +76,8 @@
                                                 <td>
                                                 <div class="d-flex justify-content-around"> 
                                                 <a class="btn btn-primary btn-sm" href="{{ route('atten-reg-view-all', $regAttendance->attendance_reg_id) }}">
-            <i class="ri-pencil-line"></i> View all
-        </a>
+                                                    <i class="ri-pencil-line"></i> View all
+                                                </a>
                                                 </td>
                                             </tr>
                                         @endforeach

@@ -110,10 +110,11 @@
     const currentMonth = currentDate.getMonth(); // Current month (0-based)
     const currentYear = currentDate.getFullYear();
 
-    // Set the previous month and current month limits
-    const currentMonthStart = new Date(currentYear, currentMonth, 1); // Start of current month
-    const previousMonthEnd = new Date(currentYear, currentMonth, 0); // End of previous month (last day of the previous month)
-    const currentMonthEnd = new Date(currentYear, currentMonth + 1, 0); // End of current month (last day of the current month)
+    // Set the start and end dates for November and December
+    const novemberStart = new Date(currentYear, 10, 1); // Start of November
+    const novemberEnd = new Date(currentYear, 10, 30); // End of November
+    const decemberStart = new Date(currentYear, 11, 1); // Start of December
+    const decemberEnd = new Date(currentYear, 11, 31); // End of December
 
     // Initialize Flatpickr with constraints
     const flatpickrInstance = flatpickr("#date_range", {
@@ -125,12 +126,12 @@
         },
         allowInput: true, // Allow manual input
         disableMobile: true, // Disable mobile-specific view
-        minDate: previousMonthEnd, // Start from the previous month
-        maxDate: currentMonthEnd, // End at the current month
+        minDate: novemberStart, // Start from November 1st
+        maxDate: decemberEnd, // End at December 31st
         disable: [
             function(date) {
-                // Disable dates after the current month
-                return date > currentMonthEnd;
+                // Disable dates outside of November and December
+                return date < novemberStart || date > decemberEnd;
             }
         ],
         onChange: function(selectedDates) {

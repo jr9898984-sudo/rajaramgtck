@@ -62,6 +62,8 @@ class MonthlyAttendanceController extends Controller
     }
    
 
+    
+
     public function uploadAttendanceFile(Request $request)
 {
     // Validate the form inputs
@@ -245,78 +247,144 @@ class MonthlyAttendanceController extends Controller
         return back()->with('error', 'No employees found for Branch.');
         }
 
-        $totalHeaders = array_merge($nonDateColumnsExcel, $dateColumnsExcel);
-
         // Format data rows
         $formattedData = [];
-        foreach (array_slice($sheet, 1) as $row) {
-            // Use $totalHeaders instead of $headers
-            $combinedRow = array_combine($totalHeaders, $row);
-            
-            // Only add the row to formattedData if it contains non-null values
-            if (array_filter($combinedRow, fn($value) => !is_null($value))) {
-                $formattedData[] = $combinedRow;
-            }
+        foreach (array_slice($sheet, 1) as $index => $row) {
+            // Combine the headers with the row data
+            $formattedRow = array_combine($headers, $row);
+
+            // Unset the specified keys from each row
+            unset($formattedRow['EMPLOYEE_ID']);
+            unset($formattedRow['EMPLOYEE_NAME']);
+            unset($formattedRow['DESIGNATION']);
+            unset($formattedRow['LOCATION']);
+            unset($formattedRow['DEPARTMENT']);
+            unset($formattedRow['D_O_J']);
+            unset($formattedRow['STATUS']);
+            unset($formattedRow['L_W_D']);
+            unset($formattedRow['ABSENT']);
+            unset($formattedRow['SL/PL/CL']);
+            unset($formattedRow['PRESENT']);
+            unset($formattedRow['HD']);
+            unset($formattedRow['PAYABLE_DAYS']);
+            unset($formattedRow['DAYS_IN_MONTH']);
+
+            // Add the formatted row to the final formatted data array
+            $formattedData[] = $formattedRow;
         }
 
-        dd($totalHeaders,$formattedData);
+        // Assuming $attendance is an array of attendance codes for multiple employees
+        // and $dates is an array of corresponding dates
+        // Initialize an empty array to accumulate the merged data
+        $combinedArrayValues = []; 
+        $combinedArrayValues1 = []; 
+
+        foreach ($formattedData as $key => $values) {
+            // Format the date from the serial number
+            $formattedDataValues = []; // Initialize for each date iteration
+            
+            // Loop through the values array to format dates and associate data
+            foreach ($values as $keys => $value) {
+                // Convert the serial number to a date
+                $dateSerial = (int) $keys;
+                $formattedDate = Carbon::createFromFormat('Y-m-d', '1900-01-01')
+                    ->addDays($dateSerial - 2)
+                    ->format('d-m-Y');
+                
+                // Create a new associative array with the formatted date as the key
+                $formattedDataValues[] = [$formattedDate => $value];
+            }
+            
+            // Merge the arrays from this iteration into the combined array
+            $combinedArrayValues = array_merge($combinedArrayValues, ...$formattedDataValues);
+            array_push($combinedArrayValues1, $combinedArrayValues);
+        }
+
+        // Filter out null values from the first element of $combinedArrayValues1
 
 
+        $filteredData = array_map(function ($array) {
+            return array_filter($array, function ($value) {
+                return $value !== null; // Remove entries with null values
+            });
+        }, $combinedArrayValues1);
 
-        // Compare and format results
+        // Remove any empty arrays from the filtered data
+        $filteredData = array_filter($filteredData, function ($array) {
+            return !empty($array); // Keep only non-empty arrays
+        });
+
+
+           // Format data rows
+           $formattedData = [];
+           foreach (array_slice($sheet, 1) as $row) {
+               $formattedData[] = array_combine($headers, $row);
+           }
+
+           $filteredDataformattedData = array_map(function ($array) {
+            return array_filter($array, function ($value) {
+                return $value !== null; // Remove entries with null values
+            });
+        }, $formattedData);
+
+        // Remove any empty arrays from the filtered data
+        $filteredDataformattedData = array_filter($filteredDataformattedData, function ($array) {
+            return !empty($array); // Keep only non-empty arrays
+        });
+        
+
         $comparisonResults = [];
         $notFoundEmployees = [];
 
-        foreach ($formattedData as $row) {
-        $employeeId = $row['EMPLOYEE_ID'] ?? null;
+        foreach ($filteredDataformattedData as $row) {
+            $employeeId = $row['EMPLOYEE_ID'] ?? null;
+            $PAYABLE_DAYS = $row['PAYABLE_DAYS'] ?? null;
+            $DAYS_IN_MONTH = $row['DAYS_IN_MONTH'] ?? null;
 
-        if ($employeeId && isset($employees[$employeeId])) {
-            $employee = $employees[$employeeId];
+            // Initialize status as 'EmployeeNotFound' by default
+            $status = 'EmployeeNotFound';
 
-            // Format dates
-            foreach (['D_O_J', 'L_W_D'] as $field) {
-                if (!empty($row[$field])) {
-                    try {
-                        $dateSerial = (int) $row[$field];
-                        $formattedDate = Carbon::createFromFormat('Y-m-d', '1900-01-01')
-                            ->addDays($dateSerial - 2)
-                            ->format('d-m-Y');
-                        $row[$field] = $formattedDate;
-                    } catch (\Exception $e) {
-                        $row[$field] = 'Invalid Date';
-                    }
-                }
+            if ($employeeId && isset($employees[$employeeId])) {
+                $employee = $employees[$employeeId];
+
+                $status = 'EmployeeFound'; // Mark as 'EmployeeFound' if found
+
+                
+                $comparisonResults[] = array_merge($row, [
+                    'emp_company_job_id' => $employee->emp_comapny_job_id,
+
+                    'status' => $status // Always add status here
+                ]);
+            } else {
+                $comparisonResults[] = array_merge($row, [
+                    'status' => $status // Add status even if employee is not found
+                ]);
+                $notFoundEmployees[] = $employeeId ?? 'Unknown';
             }
+        }
 
-            $comparisonResults[] = array_merge($row, [
-                'status' => 'Match',
-                'emp_company_job_id' => $employee->emp_comapny_job_id,
-            ]);
-        } else {
-            $comparisonResults[] = array_merge($row, ['status' => 'Employee not found']);
-            $notFoundEmployees[] = $employeeId ?? 'Unknown';
-        }
-        }
+        // Filter matched results
+        $matchedResults = array_filter($comparisonResults, fn($result) => $result['status'] !== 'EmployeeNotFound');
 
         // Handle employee count mismatch
-        if (count($comparisonResults) !== $employees->count()) {
-        return back()->with(
-            'error',
-            'Employee(s) count mismatch. Found ' . $employees->count() .
-            ' employees for the Branch, but received ' . count($comparisonResults) . '.'
-        );
-        }
-
-
-        $mismatchedResults = array_filter($comparisonResults, fn($result) => $result['status'] !== 'Match');
-
-        if (!empty($mismatchedResults)) {
+        if (count($matchedResults) !== $employees->count()) {
             return back()->with(
                 'error',
-                count($mismatchedResults) . ' employee(s) details do not match. Please review the data provided.'
+                'Employee(s) count mismatch. Found ' . $employees->count() .
+                ' employees for the Branch, but matched ' . count($matchedResults) . '.'
             );
         }
 
+        // Handle mismatched employee details
+        $mismatchedResults = array_filter($comparisonResults, fn($result) => $result['status'] === 'EmployeeNotFound');
+
+        if (!empty($mismatchedResults)) {
+            $notFoundIds = array_map(fn($result) => $result['EMPLOYEE_ID'] ?? 'Unknown', $mismatchedResults);
+            return back()->with(
+                'error',
+                count($mismatchedResults) . ' employee(s) details do not match: ' . implode(', ', $notFoundIds)
+            );
+        }
 
 
         
@@ -352,12 +420,26 @@ class MonthlyAttendanceController extends Controller
             if ($existingData) {
                 return back()->with('error', "Attendance Register from {$starting_date} to {$ending_date} for this branch has already been uploaded.");
             } else {
-                // Insert attendance data
-                foreach ($comparisonResults as $result) {
 
+       
+     
+                $mergedResults = [];
+                foreach ($filteredData as $key => $value) {
+                    // Ensuring that both values are arrays before merging
+                    $payableDays = is_array($comparisonResults[$key]['PAYABLE_DAYS']) ? $comparisonResults[$key]['PAYABLE_DAYS'] : [$comparisonResults[$key]['PAYABLE_DAYS'] ?? []];
+                    $daysInMonth = is_array($comparisonResults[$key]['DAYS_IN_MONTH']) ? $comparisonResults[$key]['DAYS_IN_MONTH'] : [$comparisonResults[$key]['DAYS_IN_MONTH'] ?? []];
+                    
+                    // Merging the arrays
+                    $mergedResults[] = array_merge($value, ['PAYABLE_DAYS' => $payableDays, 'DAYS_IN_MONTH' => $daysInMonth]);
+                }
+                
+                
+                 
+                foreach ($mergedResults as $key => $result) {
+                    // Ensure $key is being correctly used for reference in $comparisonResults
                     AttendanceRegister::create([
-                        'employee_id' => $result['emp_company_job_id'] ?? null,
-                        'emp_details' => json_encode($result),
+                        'employee_id' => $comparisonResults[$key]['emp_company_job_id'] ?? null,
+                        'emp_details' => json_encode($result),  // Storing the entire result as JSON
                         'monthly_start_date' => $starting_date ?? null,
                         'monthly_end_date' => $ending_date ?? null,
                         'branch_entity_id' => $branchEntityId ?? null,

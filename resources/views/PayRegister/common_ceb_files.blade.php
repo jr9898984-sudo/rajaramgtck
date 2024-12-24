@@ -1,7 +1,7 @@
   <!-- Group Names Dropdown -->
-  <x-company_hierarchy_dropdown
+                    <x-company_hierarchy_dropdown
                             label="Group Names"
-                            name="companySelect1"
+                            name="companySelect"
                             :options="$companies"
                             valueKey="company_id"
                             displayKey="company_name"
@@ -14,7 +14,7 @@
                         <!-- Entity Names Dropdown -->
                         <x-company_hierarchy_dropdown
                             label="Entity Names"
-                            name="entitySelect1"
+                            name="entitySelect"
                             :options="[]" 
                             valueKey="company_entity_id"
                             displayKey="entity_name"
@@ -27,7 +27,7 @@
                         <!-- Branch Names Dropdown -->
                         <x-company_hierarchy_dropdown
                             label="Branch Names"
-                            name="branchSelect1"
+                            name="branchSelect"
                             :options="[]"  
                             valueKey="company_branch_id"
                             displayKey="branch_name"
