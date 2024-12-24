@@ -100,16 +100,20 @@
         </div>
     </div>
 </div>
-
 <!-- Include Flatpickr and Font Awesome -->
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 <script>
-    // Get the current date and determine the limits
+    // Get the current date
     const currentDate = new Date();
-    const currentMonthStart = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
-    const nextMonthEnd = new Date(currentDate.getFullYear(), currentDate.getMonth() + 2, 0); // End of the next month
+    const currentMonth = currentDate.getMonth(); // Current month (0-based)
+    const currentYear = currentDate.getFullYear();
+
+    // Set the previous month and current month limits
+    const currentMonthStart = new Date(currentYear, currentMonth, 1); // Start of current month
+    const previousMonthEnd = new Date(currentYear, currentMonth, 0); // End of previous month (last day of the previous month)
+    const currentMonthEnd = new Date(currentYear, currentMonth + 1, 0); // End of current month (last day of the current month)
 
     // Initialize Flatpickr with constraints
     const flatpickrInstance = flatpickr("#date_range", {
@@ -121,15 +125,12 @@
         },
         allowInput: true, // Allow manual input
         disableMobile: true, // Disable mobile-specific view
-        minDate: currentMonthStart, // Start of the current month
-        maxDate: nextMonthEnd, // End of the next month
+        minDate: previousMonthEnd, // Start from the previous month
+        maxDate: currentMonthEnd, // End at the current month
         disable: [
             function(date) {
-                // Disable dates before the current month and after the next month
-                return (
-                    date < currentMonthStart || 
-                    date > nextMonthEnd
-                );
+                // Disable dates after the current month
+                return date > currentMonthEnd;
             }
         ],
         onChange: function(selectedDates) {
