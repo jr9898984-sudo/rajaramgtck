@@ -2,11 +2,11 @@
 <section class="foooter-container py-5">
 <div class="footer container">
     <div class="row">
-        <div class="col-md-4 mb-4">
+        <div class="col-md-6 mb-4">
             <div class="footer-logo">
                 <img src="/assets/img/logo1.png" alt="Logo" class="img-fluid w-25">
             </div>
-            <p class="mt-3 text-muted">There are many variations of passages of Lorem Ipsum available, but the majority have suffered alteration in some look even slightly believable.</p>
+            <p class="mt-3 text-muted w-75">There are many variations of passages of Lorem Ipsum available, but the majority have suffered alteration in some look even slightly believable.</p>
             
             <div class="footer-logos d-flex flex-wrap gap-3">
                 <div class="footer-logo">
@@ -35,23 +35,26 @@
                     </div>
             </div>
         </div>
-        <div class="col-md-4 mb-4 footer-links">
+        <div class="col-md-6 mb-4 footer-links">
             <h5 class="fw-bold">Quick Links</h5>
             <div class="row mt-4">
                 <div class="col-6 mb-4">
                 <ul class="list-unstyled text-muted">
-                    <li class="mb-2"><a>Home</a></li>
-                    <li class="mb-2"><a>About</a></li>
-                    <li class="mb-2"><a>Privacy & Policy</a></li>
+                    <li class="mb-2"><a href="website" class="text-decoration-none text-muted"><i class="bi bi-arrow-right"></i>Home</a></li>
+                    <li class="mb-2"><a href="aboutUs" class="text-decoration-none text-muted"><i class="bi bi-arrow-right"></i>About</a></li>
+                    <li class="mb-2"><a class="text-decoration-none text-muted"><i class="bi bi-arrow-right"></i>Privacy & Policy</a></li>
                 </ul>
+
+                </div>
+                <div class="col-6 mb-3">
+                    <ul class="list-unstyled text-muted">
+                        <li class="mb-2"><a href="#contact-us" class="text-decoration-none text-muted"><i class="bi bi-arrow-right"></i>Contact</a></li>
+                        <li class="mb-2"><a class="text-decoration-none text-muted"><i class="bi bi-arrow-right"></i>Services</a></li>
+                        <li class="mb-2"><a class="text-decoration-none text-muted"><i class="bi bi-arrow-right"></i>Terms & Conditions</a></li>
+                    </ul>
+                </div>
             </div>
-            <div class="col-6 mb-3">
-                <ul class="list-unstyled text-muted">
-                    <li class="mb-2"><a>Contact</a></li>
-                    <li class="mb-2"><a>Services</a></li>
-                    <li class="mb-2"><a>Terms & Conditions</a></li>
-                </ul>
-            </div>
+
 
             </div>
         </div>

@@ -74,9 +74,13 @@ Route::get('/', function () {
 Route::get('/website', function () {
     return view('website.content_page');
 });
+Route::get('/send-email', function () {
+    return view('website.mail');
+});
 Route::get('/aboutUs', function () {
     return view('website.about_us_page');
 });
+
 Route::get('/about-us', function () {
     return view('website_view/header');
 });
@@ -186,6 +190,10 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/download-incorporation/{entity_name}', [EntityDocController::class, 'downloadEntityIncorporationDocument'])->name('downloadEntityIncorporationDocument');
     Route::get('/download-education/{education_id}', [PaymentController::class, 'downloadEducationFile'])->name('downloadEducationFile');
 
+    Route::get('/mail', function () {
+        return view('website.mail');
+    })->name('mail');
+    Route::post('/mail', [WebsiteController::class, 'submit'])->name('mail.submit');
 
        // Display the file upload form
        Route::get('/pay-register', [PayRegisterController::class, 'showPayRegForm'])->name('file-display_view');
