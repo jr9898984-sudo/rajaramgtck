@@ -17,8 +17,8 @@
                         <div class="header-title">
                             <h4 class="card-title">
                                
-                                {{ $empDetails->{'Employee ID'} ?? 'N/A' }} - Attendance Register Details 
-                                {{ $attendanceDetails->branch_name }}
+                                Employee  Attendance Register Details 
+                                <!-- {{ $attendanceDetails->branch_name }} -->
                                 
                             </h4>
                         </div>
@@ -27,146 +27,123 @@
                     <div class="card-body">
                         <div class="new-user-info">
                             <!-- Check if attendance details exist -->
-                            @if($attendanceDetails)
+                           
                                 <!-- Section 1: Employee Name -->
-                                <section>
-                                    <h5>Employee Name</h5>
-                                    <table class="table table-bordered">
-                                        <thead>
+                               <!-- Section 1: Employee Name and First Three Details -->
+                            <section>
+                          
+                                <table class="table table-bordered">
+                                
+                                    <tbody>
+                                      
                                         <tr>
-                                        <td>Branch Name</strong><br><strong>{{ $attendanceDetails->branch_name }}</strong></td>
+                                        <td>Branch Name: <br><strong>{{ $attendanceDetails->branch_name }}</strong></td>
+                                        <td>Employee Id: <br><strong>{{ $attendanceDetails->employee_id}}</strong></td>
+                                        <td>Employee Name:<br><strong>{{ $attendanceDetails->full_name }}</strong></td>
+                                        <td>Designation Name:<br><strong>{{ $attendanceDetails->designation_name }}</strong></td>
 
-                                            </tr>
-                                        </thead>
-                                    </table>
-                                </section>
 
-                                <!-- Section 2: Branch Name -->
+
+                                           
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </section>
+
+
+                         
                                
 
                                 <!-- Section 3: Display Key-Value Pairs (Split into Two Tables) -->
                                 <section>
-                               <div class="row">
-    <!-- Table 1 -->
-    <div class="col-md-2">
-        <table class="table table-bordered">
-            <thead>
-                <!-- You can add headings if needed -->
-            </thead>
-            <tbody>
-                @php
-                    // Convert the object to an array
-                    $empDetailsArray = (array) $empDetails;
-                    // Split the array into five parts
-                    $firstFifth = array_slice($empDetailsArray, 0, ceil(count($empDetailsArray) / 5), true);
-                @endphp
-                @foreach($firstFifth as $key => $value)
-                    <tr>
-                        <td>
-                            {{ $key }}<br>
-                         <strong>   <span>{{ is_array($value) || is_object($value) ? json_encode($value) : $value }}</span></strong>
-                        </td>
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
-    </div>
+                            <div class="row">
+                                @php
+                                    // Convert the object to an array
+                                    $empDetailsArray = (array) $empDetails;
 
-    <!-- Table 2 -->
-    <div class="col-md-2">
-        <table class="table table-bordered">
-            <thead>
-                <!-- Add table headings if needed -->
-            </thead>
-            <tbody>
-                @php
-                    // Get the second fifth of the array
-                    $secondFifth = array_slice($empDetailsArray, ceil(count($empDetailsArray) / 5), ceil(count($empDetailsArray) / 5), true);
-                @endphp
-                @foreach($secondFifth as $key => $value)
-                    <tr>
-                        <td>
-                            {{ $key }}<br>
-                            <strong>  <span>{{ is_array($value) || is_object($value) ? json_encode($value) : $value }}</span></strong>
-                        </td>
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
-    </div>
+                                    // Remove the first 14 elements
+                                    $filteredDetails = array_slice($empDetailsArray, 0, null, true);
 
-    <!-- Table 3 -->
-    <div class="col-md-2">
-        <table class="table table-bordered">
-            <thead>
-                <!-- Add table headings if needed -->
-            </thead>
-            <tbody>
-                @php
-                    // Get the third fifth of the array
-                    $thirdFifth = array_slice($empDetailsArray, ceil(count($empDetailsArray) * 2 / 5), ceil(count($empDetailsArray) / 5), true);
-                @endphp
-                @foreach($thirdFifth as $key => $value)
-                    <tr>
-                        <td>
-                            {{ $key }}<br>
-                            <strong>      <span>{{ is_array($value) || is_object($value) ? json_encode($value) : $value }}</span></strong>
-                        </td>
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
-    </div>
+                                    // Calculate the number of items per table for 4 tables
+                                    $itemsPerTable = floor(count($filteredDetails) / 4); // Use floor to ensure equal distribution
 
-    <!-- Table 4 -->
-    <div class="col-md-2">
-        <table class="table table-bordered">
-            <thead>
-                <!-- Add table headings if needed -->
-            </thead>
-            <tbody>
-                @php
-                    // Get the fourth fifth of the array
-                    $fourthFifth = array_slice($empDetailsArray, ceil(count($empDetailsArray) * 3 / 5), ceil(count($empDetailsArray) / 5), true);
-                @endphp
-                @foreach($fourthFifth as $key => $value)
-                    <tr>
-                        <td>
-                            {{ $key }}<br>
-                            <strong> <span>{{ is_array($value) || is_object($value) ? json_encode($value) : $value }}</span></strong>
-                        </td>
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
-    </div>
+                                    // Calculate how many extra items there are after dividing equally
+                                    $extraItems = count($filteredDetails) % 4;
 
-    <!-- Table 5 -->
-    <div class="col-md-2">
-        <table class="table table-bordered">
-            <thead>
-                <!-- Add table headings if needed -->
-            </thead>
-            <tbody>
-                @php
-                    // Get the last fifth of the array
-                    $lastFifth = array_slice($empDetailsArray, ceil(count($empDetailsArray) * 4 / 5), null, true);
-                @endphp
-                @foreach($lastFifth as $key => $value)
-                    <tr>
-                        <td>
-                            {{ $key }}<br>
-                            <strong>  <span>{{ is_array($value) || is_object($value) ? json_encode($value) : $value }}</span></strong>
-                        </td>
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
-    </div>
-</div>
+                                    // Split the array into 4 parts, accounting for extra items
+                                    $table1 = array_slice($filteredDetails, 0, $itemsPerTable + ($extraItems > 0 ? 1 : 0), true);
+                                    $table2 = array_slice($filteredDetails, count($table1), $itemsPerTable + ($extraItems > 1 ? 1 : 0), true);
+                                    $table3 = array_slice($filteredDetails, count($table1) + count($table2), $itemsPerTable + ($extraItems > 2 ? 1 : 0), true);
+                                    $table4 = array_slice($filteredDetails, count($table1) + count($table2) + count($table3), $itemsPerTable, true);
+                                @endphp
 
+                                <!-- Table 1 -->
+                                <div class="col-md-3">
+                                    <table class="table table-bordered">
+                                       
+                                        <tbody>
+                                            @foreach($table1 as $key => $value)
+                                                <tr>
+                                                    <td>
+                                                        {{ ucfirst(str_replace('_', ' ', $key)) }}: <br><strong>{{ is_array($value) || is_object($value) ? json_encode($value) : $value }}</strong>
+                                                    </td>
+                                                </tr>
+                                            @endforeach
+                                        </tbody>
+                                    </table>
+                                </div>
 
-                            @endif
+                                <!-- Table 2 -->
+                                <div class="col-md-3">
+                                    <table class="table table-bordered">
+                                        
+                                        <tbody>
+                                            @foreach($table2 as $key => $value)
+                                                <tr>
+                                                    <td>
+                                                        {{ ucfirst(str_replace('_', ' ', $key)) }}: <br> <strong>{{ is_array($value) || is_object($value) ? json_encode($value) : $value }}</strong>
+                                                    </td>
+                                                </tr>
+                                            @endforeach
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <!-- Table 3 -->
+                                <div class="col-md-3">
+                                    <table class="table table-bordered">
+                                        
+                                        <tbody>
+                                            @foreach($table3 as $key => $value)
+                                                <tr>
+                                                    <td>
+                                                        {{ ucfirst(str_replace('_', ' ', $key)) }}:<br> <strong>{{ is_array($value) || is_object($value) ? json_encode($value) : $value }}</strong>
+                                                    </td>
+                                                </tr>
+                                            @endforeach
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <!-- Table 4 -->
+                                <div class="col-md-3">
+                                    <table class="table table-bordered">
+                                        
+                                        <tbody>
+                                            @foreach($table4 as $key => $value)
+                                                <tr>
+                                                    <td>
+                                                        {{ ucfirst(str_replace('_', ' ', $key)) }}:<br> <strong>{{ is_array($value) || is_object($value) ? json_encode($value) : $value }}</strong>
+                                                    </td>
+                                                </tr>
+                                            @endforeach
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </section>
+
+                           
                         </div>
 
                         <!-- Back Button -->
