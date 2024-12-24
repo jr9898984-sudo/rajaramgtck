@@ -58,6 +58,7 @@ use App\Http\Controllers\taxbenefitsController;
 use App\Http\Controllers\PayrollController;
 use App\Http\Controllers\PayrollUploadFileController;
 use App\Http\Controllers\SalaryComponentController;
+use App\Http\Controllers\WebsiteController;
 use App\Http\Middleware\LoginAuth;
 use App\Models\BranchEntity;
 use App\Models\BussinessCategory;
@@ -70,7 +71,12 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return view('website_view/header');
 });
-
+Route::get('/website', function () {
+    return view('website.content_page');
+});
+Route::get('/aboutUs', function () {
+    return view('website.about_us_page');
+});
 Route::get('/about-us', function () {
     return view('website_view/header');
 });
@@ -200,6 +206,10 @@ Route::middleware([LoginAuth::class])->group(function () {
 
 
     Route::get('/getEmployeeDetails/{payRegId}', [PayRegisterController::class, 'getEmployeeDetails']);
+
+    // Route::get('/atten-reg-view-all/{attendanceRegId}', [MonthlyAttendanceController::class, 'attendanceregisterdetails']);
+    Route::get('/atten-reg-view-all/{attendanceRegId}', [MonthlyAttendanceController::class, 'attendanceregisterdetails'])->name('atten-reg-view-all');
+
 
     // Display the file upload form
     Route::get('/master-holidays', [MasterHolidaysController::class, 'showUploadForm'])->name('file-display_view');
@@ -361,6 +371,7 @@ Route::middleware([LoginAuth::class])->group(function () {
  Route::get('/table-pdf-9', [Form9Controller::class, 'generateTablePdf']);
  Route::get('/table-pdf-10', [Form10Controller::class, 'generateTablePdf']);
  Route::get('/table-pdf-11', [Form11Controller::class, 'generateTablePdf']);
+
 
 Route::get('/get-all-company-entities', [EmployeeController::class, 'getAllEntities']);
 
