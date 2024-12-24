@@ -33,6 +33,53 @@ class PayRegisterController extends Controller
     }
 
 
+public function showPayRegForm(Request $request)
+{
+    // Specify files for modal pop-ups 
+    $data['modelPopFiles'] = [
+        // 'PayRegister.pay_register_UploadFile_pop_up',
+        'PayRegister.pay_register_AddNew_pop_up',
+        'PayRegister.pay_register_View_All_pop_up',
+    ];
+  
+    // Start the query to fetch employee details related to the pay register
+    $query = DB::table('pay_register as pg')
+        ->join('emp_company_table as ec', 'pg.employee_id', '=', 'ec.emp_comapny_job_id')
+        ->join('company_branch as eb', 'ec.company_branch_id', '=', 'eb.branch_entity_id')
+        ->where('pg.is_active', 1)
+        ->select(
+            'pg.pay_reg_id',
+            'pg.emp_details',
+            'pg.monthly_start_date',
+            'pg.monthly_end_date',
+            'ec.employee_id',
+            'eb.branch_name'
+        );
+    
+    // Apply branch filter if 'branchSelect' is provided in the request
+    if ($request->has('branchSelect') && !empty($request->branchSelect)) {
+        // Filter by company_branch_id
+        $query->where('ec.company_branch_id', $request->branchSelect);
+    }
+
+    // Execute the query to get the employee data
+    $employees = $query->get();
+    
+    // Pass the employee data to the view
+    $data['employees'] = $employees;
+
+    // Get the companies and other data for the view
+    $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+    $data['statesandcitiesandzones'] = $this->GeographicEntityController->geographicEntities();
+    
+    // Pass the data to the view
+    $data['page'] = "PayRegister.pay_register_list";
+    return view('admin-main-view')->with($data);
+}
+
+    
+    
+    
     public function storeHolidays(Request $request)
     {
         // Validate the incoming data
@@ -78,44 +125,7 @@ class PayRegisterController extends Controller
         }
     }
 
-    public function showPayRegForm(Request $request)
-    {
-        // Specify files for modal pop-ups 
-        $data['modelPopFiles'] = [
-            'PayRegister.pay_register_UploadFile_pop_up',
-            'PayRegister.pay_register_AddNew_pop_up',
-            'PayRegister.pay_register_View_All_pop_up',
-
-        ];
-    
-     
-        // Fetch employee details related to the pay register
-        $employees = DB::table('pay_register as pg')
-            ->join('emp_company_table as ec', 'pg.employee_id', '=', 'ec.emp_comapny_job_id')
-            ->join('company_branch as eb', 'ec.company_branch_id', '=', 'eb.branch_entity_id')
-            ->where('pg.is_active', 1)
-            ->select(
-                'pg.pay_reg_id',
-                'pg.emp_details',
-                'pg.monthly_start_date',
-                'pg.monthly_end_date',
-                'ec.employee_id',
-                'eb.branch_name'
-            )
-            ->get();
-    
-        $data['employees'] = $employees;
-    
-        // Fetch company hierarchy
-        $data['companies'] = app(CompanyHierarchyController::class)->getCompanyHierarchy();
-    
-        // Fetch geographic entities
-        $data['statesandcitiesandzones'] = app(GeographicEntityController::class)->geographicEntities();
-    
-        // Pass the data to the view
-        $data['page'] = "PayRegister.pay_register_list";
-        return view('admin-main-view')->with($data);
-    }
+ 
 
 
 
@@ -141,6 +151,8 @@ class PayRegisterController extends Controller
         // Load Excel data
         $rows = Excel::toArray([], $fullPath);
         $sheet = $rows[0] ?? []; // Assuming single sheet
+   
+
         
         // Validate sheet content
         if (count($sheet) < 2) {
@@ -151,7 +163,7 @@ class PayRegisterController extends Controller
         $headers = array_map('trim', $sheet[0]);
 
         // Validate against sample file
-        $sampleFilePath = 'uploads/PayRegSample.xlsx';
+        $sampleFilePath = 'uploads/PAY_REG_SAMPLE.xlsx';
         if (Storage::disk('public')->exists($sampleFilePath)) {
             $sampleData = Excel::toArray([], Storage::disk('public')->path($sampleFilePath));
             $sampleHeaders = array_map('trim', $sampleData[0][0] ?? []);
@@ -200,21 +212,21 @@ class PayRegisterController extends Controller
         $comparisonResults = [];
         $notFoundEmployees = [];
         foreach ($formattedData as $row) {
-            $employeeId = $row['EMPLOYEE NO'] ?? null;
+            $employeeId = $row['EMPLOYEE_ID'] ?? null;
 
             if ($employeeId && isset($employees[$employeeId])) {
                 $employee = $employees[$employeeId];
 
-                // Process JOIN DATE if it exists
-                if (!empty($row['JOIN DATE'])) {
+                // Process JOIN_DATE if it exists
+                if (!empty($row['JOIN_DATE'])) {
                     try {
-                        $dateSerial = (int)$row['JOIN DATE'];
+                        $dateSerial = (int)$row['JOIN_DATE'];
                         $formattedDate = Carbon::createFromFormat('Y-m-d', '1900-01-01')
                             ->addDays($dateSerial - 2)
                             ->format('d-m-Y');
-                        $row['JOIN DATE'] = $formattedDate;
+                        $row['JOIN_DATE'] = $formattedDate;
                     } catch (\Exception $e) {
-                        $row['JOIN DATE'] = 'Invalid Date';
+                        $row['JOIN_DATE'] = 'Invalid Date';
                     }
                 }
 
@@ -239,10 +251,33 @@ class PayRegisterController extends Controller
 
         $branchEntityId = $employees->first()->company_branch_id ?? null;  // Assuming all employees in the branch have the same branch_entity_id
 
+        $branch_name_value = $employees->first()->branch_name ?? null;  // Assuming all employees in the branch have the same branch_entity_id
+
+
         if ($starting_date && $ending_date && $branchEntityId) {
+
+            $checkingOnOneTimeUpload = PayRegister::where('branch_entity_id', $branchEntityId)
+            ->where('is_active', '1')
+            ->select('monthly_start_date', 'monthly_end_date')
+            ->first();
+        
+                if($checkingOnOneTimeUpload ){
+                  $monthly_start_date =  $checkingOnOneTimeUpload->monthly_start_date;
+                  $monthly_end_date =  $checkingOnOneTimeUpload->monthly_end_date;
+                  if (
+                    ($starting_date >= $monthly_start_date && $starting_date <= $monthly_end_date) || 
+                    ($ending_date >= $monthly_start_date && $ending_date <= $monthly_end_date)
+                ) {
+                    // Redirect back with an error message
+                    return back()->with('error', "The dates fall within an already uploaded month. You cannot proceed for this month for this Branch:{$branch_name_value}.");
+                }
+
+
+                }
+         
             $existingData = PayRegister::where('monthly_start_date', $starting_date)
                 ->where('monthly_end_date', $ending_date)
-                ->where('branch_entity_id', $branchEntityId)  // Use the common branch_entity_id for validation
+                ->where('branch_entity_id', $branchEntityId)  
                 ->where('is_active', '1')
                 ->exists();
         
@@ -320,6 +355,39 @@ class PayRegisterController extends Controller
     
 
 
+    public function getEmployeeDetails($payRegId)
+    {
+        // Fetch the pay register details
+        $payRegister = DB::table('pay_register as pg')
+            ->join('emp_company_table as ec', 'pg.employee_id', '=', 'ec.emp_comapny_job_id')
+            ->join('company_branch as eb', 'ec.company_branch_id', '=', 'eb.branch_entity_id')
+            ->where('pg.pay_reg_id', $payRegId)
+            ->where('pg.is_active', 1)
+            ->select(
+                'pg.pay_reg_id',
+                'pg.emp_details',
+                'ec.employee_id',
+                'eb.branch_name'
+            )
+            ->first();
+
+        if ($payRegister) {
+            // Extract the required details from the JSON in emp_details
+            $empDetails = json_decode($payRegister->emp_details, true);
+
+            return response()->json([
+                'employee_id' => $payRegister->employee_id,
+                'branch_name' => $payRegister->branch_name,
+                $empDetails
+            
+                
+
+
+            ]);   
+        }
+
+        return response()->json(['error' => 'Employee details not found.'], 404);
+    }
 
     
 

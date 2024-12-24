@@ -193,6 +193,7 @@ Route::middleware([LoginAuth::class])->group(function () {
        Route::post('/pay-register-store', [PayRegisterController::class, 'storeHolidays'])->name('storePayRegister');
    
        Route::get('/download-payreg-sample', [FileUploadController::class, 'downloadPayregSample']);
+       Route::get('/download-attendancereg-sample', [FileUploadController::class, 'downloadAttendanceregSample']);
 
        // Handle the file upload
        Route::post('/pay-register', [PayRegisterController::class, 'uploadFile'])->name('file.upload');
@@ -200,8 +201,14 @@ Route::middleware([LoginAuth::class])->group(function () {
        // Route for deleting a master holiday
        Route::get('/delete-pay-register/{pay_reg_id}', [PayRegisterController::class, 'deactivateHoliday'])->name('deletePayRegister');
 
-       
+    //  Route::get('/getEmployeeDetails/{payRegId}', [PayRegisterController::class, 'getEmployeeDetails']);
+    // Route::get('/get-employee-details-branch/{payRegId}', [PayRegisterController::class, 'getEmployeeDetailsWithBranch']);
 
+
+    Route::get('/getEmployeeDetails/{payRegId}', [PayRegisterController::class, 'getEmployeeDetails']);
+
+    // Route::get('/atten-reg-view-all/{attendanceRegId}', [MonthlyAttendanceController::class, 'attendanceregisterdetails']);
+    Route::get('/atten-reg-view-all/{attendanceRegId}', [MonthlyAttendanceController::class, 'attendanceregisterdetails'])->name('atten-reg-view-all');
 
 
     // Display the file upload form
@@ -455,6 +462,7 @@ Route::resource('user-role', UserRoleController::class);
 Route::resource('designations', DesignationController::class);
 // Route::resource('forms', empyformdetailsController::class);
 
+Route::get('/get-entities/{companyId}', [CompanyHierarchyController::class, 'getEntities']);
 
 
 

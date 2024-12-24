@@ -56,17 +56,20 @@
                         <div class="form-group col-md-6">
                             <label for="date_range">Select Date Range <span class="requiredClass">*</span>:</label>
                             <div class="input-group">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text bg-white border-right-0" id="date-icon">
+                                    <i class="fas fa-calendar-alt" ></i>
+                                    </span>
+                                </div>
                                 <input type="text" 
-                                       class="form-control flatpickr-input @error('date_range') is-invalid @enderror" 
-                                       id="date_range" 
-                                       name="date_range" 
-                                       placeholder="Select Date Range" 
-                                       value="{{ old('date_range', $attendance->date_range ?? '') }}" 
-                                       required>
-                                <button class="input-group-text bg-white border-left-0" id="date-icon" type="button">
-                                    <i class="fas fa-calendar-alt fa-2x"></i>
-                                </button>
+                                    class="form-control flatpickr-input @error('date_range') is-invalid @enderror" 
+                                    id="date_range" 
+                                    name="date_range" 
+                                    placeholder="Select Date Range" 
+                                    value="{{ old('date_range', $attendance->date_range ?? '') }}" 
+                                    required>
                             </div>
+
                             @error('date_range')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
@@ -77,7 +80,7 @@
                             <label for="fileInput">Upload File:</label>
                             <input type="file" 
                                    name="file" 
-                                   class="form-control @error('file') is-invalid @enderror" 
+                                   class="form-control-file @error('file') is-invalid @enderror" 
                                    id="fileInput" 
                                    required>
                             @error('file')
@@ -105,7 +108,12 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 <script>
-    // Initialize Flatpickr
+    // Get the current date and determine the limits
+    const currentDate = new Date();
+    const currentMonthStart = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
+    const nextMonthEnd = new Date(currentDate.getFullYear(), currentDate.getMonth() + 2, 0); // End of the next month
+
+    // Initialize Flatpickr with constraints
     const flatpickrInstance = flatpickr("#date_range", {
         mode: "range", // Enable range selection
         dateFormat: "Y-m-d", // Set date format
@@ -115,21 +123,28 @@
         },
         allowInput: true, // Allow manual input
         disableMobile: true, // Disable mobile-specific view
+        minDate: currentMonthStart, // Start of the current month
+        maxDate: nextMonthEnd, // End of the next month
+        disable: [
+            function(date) {
+                // Disable dates before the current month and after the next month
+                return (
+                    date < currentMonthStart || 
+                    date > nextMonthEnd
+                );
+            }
+        ],
         onChange: function(selectedDates) {
-            // Check if two dates are selected
             if (selectedDates.length === 2) {
                 const startDate = selectedDates[0];
                 const endDate = selectedDates[1];
                 const dayDifference = (endDate - startDate) / (1000 * 60 * 60 * 24);
 
-                // If the range is less than 30 days
+                // Validate date range length
                 if (dayDifference < 30) {
                     alert("The date range is too short. Please select a range of at least 30 days.");
                     flatpickrInstance.clear(); // Clear the invalid selection
-                }
-
-                // If the range exceeds 31 days
-                else if (dayDifference > 31) {
+                } else if (dayDifference > 31) {
                     alert("The date range cannot exceed 31 days. Please select a valid range.");
                     flatpickrInstance.clear(); // Clear the invalid selection
                 }
