@@ -107,14 +107,14 @@
 <script>
     // Get the current date
     const currentDate = new Date();
+    const currentDay = currentDate.getDate();
     const currentMonth = currentDate.getMonth(); // Current month (0-based)
     const currentYear = currentDate.getFullYear();
 
     // Set the start and end dates for November and December
     const novemberStart = new Date(currentYear, 10, 1); // Start of November
-    const novemberEnd = new Date(currentYear, 10, 30); // End of November
     const decemberStart = new Date(currentYear, 11, 1); // Start of December
-    const decemberEnd = new Date(currentYear, 11, 31); // End of December
+    const currentDateLimit = new Date(currentYear, currentMonth, currentDay); // Limit to today
 
     // Initialize Flatpickr with constraints
     const flatpickrInstance = flatpickr("#date_range", {
@@ -127,11 +127,11 @@
         allowInput: true, // Allow manual input
         disableMobile: true, // Disable mobile-specific view
         minDate: novemberStart, // Start from November 1st
-        maxDate: decemberEnd, // End at December 31st
+        maxDate: currentDateLimit, // Restrict to today's date
         disable: [
             function(date) {
-                // Disable dates outside of November and December
-                return date < novemberStart || date > decemberEnd;
+                // Disable dates outside of November and December or after today's date
+                return date < novemberStart || date > currentDateLimit;
             }
         ],
         onChange: function(selectedDates) {

@@ -6,16 +6,15 @@ use Illuminate\Http\Request;
 use Carbon\Carbon;
 use App\Models\ContentRegister;
 use App\Models\State;
+use App\Models\AttendanceRegister;
 use App\Models\PayRegister;
-
-
-
 use App\Models\City;
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB; // Add this import
 use Illuminate\Support\Facades\Storage;
-
+use App\Exports\MismatchedEmployeeExport;
+use PhpOffice\PhpSpreadsheet\Shared\Date;
 
 class PayRegisterController extends Controller
 {
@@ -132,7 +131,70 @@ class PayRegisterController extends Controller
         'date_range' => 'required'
     ]);
 
-    [$starting_date, $ending_date] = (count($date_parts = explode(" to ", $request->date_range)) === 2) ? $date_parts : [null, null];
+    // Extract company, entity, and branch from the form
+    $companyId = $request->input('companySelect');
+    $entityId = $request->input('entitySelect');
+    $branchId = $request->input('branchSelect');
+    // Extract the date range input
+    $dateRange = $request->input('date_range');
+    if (!$dateRange) {
+        return back()->with('error', 'Date range is required.');
+    }
+
+// Replace 'to' with ' - ' if 'to' is used as the separator
+$dateRange = str_replace(' to ', ' - ', $dateRange);
+
+// Split the date range into start and end dates
+$dateParts = explode(' - ', $dateRange);
+
+// Check if we have both start and end date
+if (count($dateParts) !== 2) {
+    return back()->with('error', 'Invalid date range format. Please use the format "dd-mm-yyyy - dd-mm-yyyy".');
+}
+
+// Assign start and end dates
+[$starting_date, $ending_date] = $dateParts;
+
+// Clean the dates (remove extra spaces)
+$starting_date = trim($starting_date);
+$ending_date = trim($ending_date);
+
+try {
+    $startDateCycle = Carbon::createFromFormat('Y-m-d', $starting_date)->format('d-m-Y');
+    $endDateCycle = Carbon::createFromFormat('Y-m-d', $ending_date)->format('d-m-Y');
+} catch (\Exception $e) {
+    return back()->with('error', 'Invalid date format. Please ensure the dates are in "dd-mm-yyyy" format.');
+}
+
+if ($startDateCycle && $endDateCycle) {
+    $existingData = AttendanceRegister::where('monthly_start_date', $startDateCycle)
+        ->where('monthly_end_date', $endDateCycle)
+        ->where('branch_entity_id', $branchId)
+        ->where('is_active', 1)
+        ->exists();
+
+    if (!$existingData) {
+        return back()->with('error', "Pay Register for the period {$startDateCycle} to {$endDateCycle} has already been uploaded in the Attendance Register.");
+    }
+}
+
+
+
+    
+
+
+
+
+
+// Extract company, entity, and branch from the form
+$companyId = $request->input('companySelect');
+$entityId = $request->input('entitySelect');
+$branchId = $request->input('branchSelect');
+
+// Check if file is uploaded
+if (!$request->hasFile('file')) {
+    return back()->with('error', 'No file selected.');
+}
 
   
         $file = $request->file('file');
@@ -200,70 +262,70 @@ class PayRegisterController extends Controller
         ->get()
         ->keyBy('employee_id');
 
-
-        // Compare uploaded data with employee data
         $comparisonResults = [];
         $notFoundEmployees = [];
+        $duplicateEmployeeIds = [];
+        $processedEmployeeIds = [];
+        
         foreach ($formattedData as $row) {
             $employeeId = $row['EMPLOYEE_ID'] ?? null;
-
             $status = 'EmployeeNotFound';
-
+        
+            // Handle duplicates
+            if ($employeeId) {
+                if (in_array($employeeId, $processedEmployeeIds)) {
+                    $duplicateEmployeeIds[] = $employeeId;  // Track duplicate IDs
+                    continue;  // Skip further processing for this row
+                }
+                $processedEmployeeIds[] = $employeeId;
+            }
+        
+            // Check if employee exists
             if ($employeeId && isset($employees[$employeeId])) {
                 $employee = $employees[$employeeId];
-
-                $status = 'EmployeeFound'; // Mark as 'EmployeeFound' if found
-
-                // Process JOIN_DATE if it exists
-                if (!empty($row['JOIN_DATE'])) {
-                    try {
-                        $dateSerial = (int)$row['JOIN_DATE'];
-                        $formattedDate = Carbon::createFromFormat('Y-m-d', '1900-01-01')
-                            ->addDays($dateSerial - 2)
-                            ->format('d-m-Y');
-                        $row['JOIN_DATE'] = $formattedDate;
-                    } catch (\Exception $e) {
-                        $row['JOIN_DATE'] = 'Invalid Date';
-                    }
-                }
-
-                $comparisonResults[] = array_merge($row, [
-                    'emp_company_job_id' => $employee->emp_comapny_job_id,
-
-                    'status' => $status // Always add status here
-                ]);
+                $status = 'EmployeeFound';
+                $comparisonResults[] = array_merge($row, ['emp_company_job_id' => $employee->emp_comapny_job_id, 'status' => $status]);
             } else {
-                $comparisonResults[] = array_merge($row, [
-                    'status' => $status // Add status even if employee is not found
-                ]);
+                $comparisonResults[] = array_merge($row, ['status' => $status]);
                 $notFoundEmployees[] = $employeeId ?? 'Unknown';
             }
         }
+        
+        $matchedResults = array_filter($comparisonResults, fn($result) => $result['status'] !== 'EmployeeNotFound');
 
-            // Filter matched results
-            $matchedResults = array_filter($comparisonResults, fn($result) => $result['status'] !== 'EmployeeNotFound');
-
-            // Handle employee count mismatch
-            if (count($matchedResults) !== $employees->count()) {
-                return back()->with(
-                    'error',
-                    'Employee(s) count mismatch. Found ' . $employees->count() .
-                    ' employees for the Branch, but matched ' . count($matchedResults) . '.'
-                );
+ 
+        
+        // Step 2: Handle duplicates and mismatches
+        if (!empty($duplicateEmployeeIds) || !empty($notFoundEmployees)) {
+            // Prepare the combined result for export (duplicates + mismatched)
+            $combinedResults = array_merge(
+                $mismatchedResults ?? [],
+                array_map(fn($employeeId) => ['EMPLOYEE_ID' => $employeeId, 'status' => 'Duplicate'], $duplicateEmployeeIds),
+                array_map(fn($employeeId) => ['EMPLOYEE_ID' => $employeeId, 'status' => 'EmployeeNotFound'], $notFoundEmployees)
+            );
+        
+            // Flash error message if duplicates exist
+            if (!empty($duplicateEmployeeIds)) {
+                $duplicateIds = implode(', ', array_unique($duplicateEmployeeIds));
+                session()->flash('error', 'Duplicate employee IDs found ');
             }
+        
+            // Generate Excel file and download
+            $export = new MismatchedEmployeeExport($combinedResults);
+            return Excel::download($export, 'mismatched_and_duplicates_employees.xlsx');
+        }
+                
+        // Handle employee count mismatch
+        if (count($matchedResults) !== $employees->count()) {
+            return back()->with(
+                'error',
+                'Employee(s) count mismatch. Found ' . $employees->count() .
+                ' employees for the Branch, but matched ' . count($matchedResults) . '.'
+            );
+        }
 
-            // Handle mismatched employee details
-            $mismatchedResults = array_filter($comparisonResults, fn($result) => $result['status'] === 'EmployeeNotFound');
 
-            if (!empty($mismatchedResults)) {
-                $notFoundIds = array_map(fn($result) => $result['EMPLOYEE_ID'] ?? 'Unknown', $mismatchedResults);
-                return back()->with(
-                    'error',
-                    count($mismatchedResults) . ' employee(s) details do not match: ' . implode(', ', $notFoundIds)
-                );
-            }
-
-
+        dd($matchedResults);
 
         $branchEntityId = $employees->first()->company_branch_id ?? null;  // Assuming all employees in the branch have the same branch_entity_id
 

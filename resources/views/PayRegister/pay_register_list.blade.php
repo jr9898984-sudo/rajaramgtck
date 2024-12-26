@@ -61,12 +61,8 @@
 
                                 </div>
                             </div><br>
-                            <?php
-                                $currentDate = \Carbon\Carbon::parse(\Carbon\Carbon::now()->startOfMonth()->format('M d Y'));
-                                $nextMonthDate = \Carbon\Carbon::parse(\Carbon\Carbon::now()->addMonth()->startOfMonth()->format('M d Y'));
-                                ?>
+                          
 
-                                <h3>Month : {{ $currentDate->format('M Y') }} AND {{ $nextMonthDate->format('M  Y') }}</h3>
                             <!-- DataTable -->
                             <div class="table-responsive">
                                 <table id="user-list-table" class="table table-striped table-bordered mt-4">
