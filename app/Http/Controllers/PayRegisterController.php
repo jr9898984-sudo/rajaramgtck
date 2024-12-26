@@ -303,9 +303,7 @@ class PayRegisterController extends Controller
 
 
                 $filteredResults = array_map(function ($employee) {
-                    return [
-                       
-                        'LAST_WORKING_DAY' => $employee['LAST_WORKING_DAY'],
+                    $result = [
                         'L_O_P' => $employee['L_O_P'],
                         'TOTAL_WORKED_DAYS' => $employee['TOTAL_WORKED_DAYS'],
                         'BASIC' => $employee['BASIC'],
@@ -336,10 +334,17 @@ class PayRegisterController extends Controller
                         'OPS_DEDUCTION' => $employee['OPS_DEDUCTION'],
                         'DEDUCTIONS' => $employee['DEDUCTIONS'],
                         'NET_SALARY' => $employee['NET_SALARY'],
-                        'PF_WAGES' => $employee['PF_WAGES']
+                        'PF_WAGES' => $employee['PF_WAGES'],
                     ];
+                
+                    // Conditionally add 'LAST_WORKING_DAY' only if it's not null or empty
+                    if (!empty($employee['LAST_WORKING_DAY'])) {
+                        $result['LAST_WORKING_DAY'] = $employee['LAST_WORKING_DAY'];
+                    }
+                
+                    return $result;
                 }, $comparisonResults);
-
+                
                 $employeeId = array_map(function ($employees) {
                     return [
                        
