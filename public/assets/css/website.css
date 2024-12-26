@@ -98,6 +98,9 @@ font-family: 'Quicksand';
 .foooter-container p{
 font-family: 'Quicksand';
 }
+.foooter-container li{
+    font-family: 'Quicksand';
+}
 .team-section p{
     font-size: 12px;
 }
@@ -117,4 +120,7 @@ font-family: 'Quicksand';
     background-repeat: no-repeat;
     margin: 0; 
     padding: 0;
+}
+html {
+    scroll-behavior: smooth;
 }

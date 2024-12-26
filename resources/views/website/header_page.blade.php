@@ -15,17 +15,21 @@
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav ms-auto">
                     <li class="nav-item">
-                        <a class="nav-link text-custom" href="#">Home</a>
+                        <a class="nav-link text-custom" href="website">Home</a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link text-custom" href="aboutUs">About Us</a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link text-custom" href="#">Services</a>
+                        <a class="nav-link text-custom" href="#compliance-services">Services</a>
                     </li>
                     <li class="nav-item">
-                        <a class="btn btn-custom px-4 rounded-pill" href="#">Contact Us</a>
+                        <a class="nav-link text-custom" href="#our_team">Our Team</a>
                     </li>
+                    <li class="nav-item">
+                        <a class="btn btn-custom px-4 rounded-pill" href="#contact-us">Contact Us</a>
+                    </li>
+                    
                 </ul>
             </div>
         </div>
