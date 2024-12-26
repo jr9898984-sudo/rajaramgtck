@@ -100,16 +100,21 @@
         </div>
     </div>
 </div>
-
 <!-- Include Flatpickr and Font Awesome -->
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 <script>
-    // Get the current date and determine the limits
+    // Get the current date
     const currentDate = new Date();
-    const currentMonthStart = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
-    const nextMonthEnd = new Date(currentDate.getFullYear(), currentDate.getMonth() + 2, 0); // End of the next month
+    const currentMonth = currentDate.getMonth(); // Current month (0-based)
+    const currentYear = currentDate.getFullYear();
+
+    // Set the start and end dates for November and December
+    const novemberStart = new Date(currentYear, 10, 1); // Start of November
+    const novemberEnd = new Date(currentYear, 10, 30); // End of November
+    const decemberStart = new Date(currentYear, 11, 1); // Start of December
+    const decemberEnd = new Date(currentYear, 11, 31); // End of December
 
     // Initialize Flatpickr with constraints
     const flatpickrInstance = flatpickr("#date_range", {
@@ -121,15 +126,12 @@
         },
         allowInput: true, // Allow manual input
         disableMobile: true, // Disable mobile-specific view
-        minDate: currentMonthStart, // Start of the current month
-        maxDate: nextMonthEnd, // End of the next month
+        minDate: novemberStart, // Start from November 1st
+        maxDate: decemberEnd, // End at December 31st
         disable: [
             function(date) {
-                // Disable dates before the current month and after the next month
-                return (
-                    date < currentMonthStart || 
-                    date > nextMonthEnd
-                );
+                // Disable dates outside of November and December
+                return date < novemberStart || date > decemberEnd;
             }
         ],
         onChange: function(selectedDates) {

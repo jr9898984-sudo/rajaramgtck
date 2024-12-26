@@ -11,5 +11,5 @@ class AttendanceRecord extends Model
     protected $primaryKey = 'emp_attendance_record_id';
 
     // Specify which attributes can be mass-assigned
-    protected $fillable = ['employee_id','date', 'check_in', 'check_out', 'status'];
+    protected $fillable = ['employee_id','date', 'branch_entity_id', 'check_in', 'check_out', 'status'];
 }
