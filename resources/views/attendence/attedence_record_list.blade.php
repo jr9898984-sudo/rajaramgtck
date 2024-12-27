@@ -116,17 +116,17 @@
 
                             <!-- Buttons for Print, Excel, and PDF -->
 
-<div class="user-list-files d-flex">
-    <a class="bg-primary" href="javascript:void();" id="printBtn">
-        Print
-    </a>
-    <a class="bg-primary" href="javascript:void();" id="excelBtn">
-        Excel
-    </a>
-    <a class="bg-primary" href="javascript:void();" id="pdfBtn">
-        Pdf
-    </a>
-</div>
+                            <div class="user-list-files d-flex">
+                                <a class="bg-primary" href="javascript:void();" id="printBtn">
+                                    Print
+                                </a>
+                                <a class="bg-primary" href="javascript:void();" id="excelBtn">
+                                    Excel
+                                </a>
+                                <a class="bg-primary" href="javascript:void();" id="pdfBtn">
+                                    Pdf
+                                </a>
+                            </div>
                             <div class="card-body">
                                 <!-- DataTable -->
                                 <div class="table-responsive">

@@ -81,6 +81,7 @@ class FileUploadController extends Controller
         // Return error if the file does not exist
         return response()->json(['error' => 'Sample file not found'], 404);
     }
+   
     public function downloadAttendanceregSample()
     {
         // Define the relative path to the file in the public disk

@@ -203,6 +203,8 @@ Route::middleware([LoginAuth::class])->group(function () {
        Route::get('/download-payreg-sample', [FileUploadController::class, 'downloadPayregSample']);
        Route::get('/download-attendancereg-sample', [FileUploadController::class, 'downloadAttendanceregSample']);
 
+
+
        // Handle the file upload
        Route::post('/pay-register', [PayRegisterController::class, 'uploadFile'])->name('file.upload');
    
