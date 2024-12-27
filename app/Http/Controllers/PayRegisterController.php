@@ -135,6 +135,9 @@ class PayRegisterController extends Controller
     $companyId = $request->input('companySelect');
     $entityId = $request->input('entitySelect');
     $branchId = $request->input('branchSelect');
+
+    
+
     // Extract the date range input
     $dateRange = $request->input('date_range');
     if (!$dateRange) {
@@ -160,8 +163,8 @@ $starting_date = trim($starting_date);
 $ending_date = trim($ending_date);
 
 try {
-    $startDateCycle = Carbon::createFromFormat('Y-m-d', $starting_date)->format('d-m-Y');
-    $endDateCycle = Carbon::createFromFormat('Y-m-d', $ending_date)->format('d-m-Y');
+    $startDateCycle = Carbon::createFromFormat('Y-m-d', $starting_date)->format('Y-m-d');
+    $endDateCycle = Carbon::createFromFormat('Y-m-d', $ending_date)->format('Y-m-d');
 } catch (\Exception $e) {
     return back()->with('error', 'Invalid date format. Please ensure the dates are in "dd-mm-yyyy" format.');
 }
@@ -174,27 +177,15 @@ if ($startDateCycle && $endDateCycle) {
         ->exists();
 
     if (!$existingData) {
-        return back()->with('error', "Pay Register for the period {$startDateCycle} to {$endDateCycle} has already been uploaded in the Attendance Register.");
+        return back()->with('error', "Pay Register for the period {$startDateCycle} to {$endDateCycle} could not be uploaded in the Attendance Register.");
     }
 }
 
 
-
-    
-
-
-
-
-
-// Extract company, entity, and branch from the form
-$companyId = $request->input('companySelect');
-$entityId = $request->input('entitySelect');
-$branchId = $request->input('branchSelect');
-
-// Check if file is uploaded
-if (!$request->hasFile('file')) {
-    return back()->with('error', 'No file selected.');
-}
+        // Check if file is uploaded
+        if (!$request->hasFile('file')) {
+            return back()->with('error', 'No file selected.');
+        }
 
   
         $file = $request->file('file');
@@ -206,8 +197,6 @@ if (!$request->hasFile('file')) {
         $rows = Excel::toArray([], $fullPath);
         $sheet = $rows[0] ?? []; // Assuming single sheet
    
-
-        
         // Validate sheet content
         if (count($sheet) < 2) {
             return back()->with('error', 'The file must contain a header row and at least one data row.');
@@ -325,7 +314,6 @@ if (!$request->hasFile('file')) {
         }
 
 
-        dd($matchedResults);
 
         $branchEntityId = $employees->first()->company_branch_id ?? null;  // Assuming all employees in the branch have the same branch_entity_id
 
@@ -333,6 +321,7 @@ if (!$request->hasFile('file')) {
 
 
         if ($starting_date && $ending_date && $branchEntityId) {
+    // Step 1: Check for overlapping date ranges
 
             $checkingOnOneTimeUpload = PayRegister::where('branch_entity_id', $branchEntityId)
             ->where('is_active', '1')
@@ -347,12 +336,13 @@ if (!$request->hasFile('file')) {
                     ($ending_date >= $monthly_start_date && $ending_date <= $monthly_end_date)
                 ) {
                     // Redirect back with an error message
-                    return back()->with('error', "The dates fall within an already uploaded month. You cannot proceed for this month for this Branch:{$branch_name_value}.");
+                    return back()->with('error', "The Pay Register dates fall within {$starting_date} to {$ending_date}, which is an already uploaded month. You cannot proceed for this month for the Branch: {$branch_name_value}.");
                 }
 
 
                 }
-         
+             // Step 2: Check for exact match of start and end dates
+
             $existingData = PayRegister::where('monthly_start_date', $starting_date)
                 ->where('monthly_end_date', $ending_date)
                 ->where('branch_entity_id', $branchEntityId)  
