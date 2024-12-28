@@ -61,7 +61,6 @@ class DatabaseSeeder extends Seeder
             AlterCityNamesSeeder::class,
             AddStateNamesSeeder::class,
             AddCityNamesSeeder::class,
-            emp_form_details::class
         ]);
 
     }
