@@ -30,7 +30,7 @@
     </section>
 
 
-    
+
     <!-- About Us Section -->
     <section class="about-section py-5">
         <div class="container">
@@ -40,7 +40,7 @@
                     <h1 class="fw-bold">About Us</h1>
                     <h2 class="fw-bold">We Are The Leader In Event Management</h2>
                     <p class="text-muted">
-                        GreenTech HR Solutions was established in 2017, with a vision to help companies achieve operational excellence in HR. Our objective is to relieve the management from the concerns of Financial, Regulatory, and Operational exposures. 
+                        GreenTech HR Solutions was established in 2017, with a vision to help companies achieve operational excellence in HR. Our objective is to relieve the management from the concerns of Financial, Regulatory, and Operational exposures.
                     </p>
                     <p class="text-muted">GreenTech HR Solutions manages all these for Startups and keeps them audit-ready, at an affordable cost compared to building internal capability for managing this. This includes:</p>
                     <ul class="text-muted">
@@ -66,7 +66,7 @@
                     </div>
 
                 </div>
-                
+
                 <!-- About Image -->
                 <div class="about-image col-md-6 text-center">
                     <img src="/assets/img/MaskGroup.png" alt="About Us" class="img-fluid rounded">
@@ -79,7 +79,7 @@
     @include('website.vission_mission')
     @include('website.our_team')
     @include('website.projects')
-    @include('website.Contact')
+    @include('website.contact')
 
 
 @include('website.footer_page')
