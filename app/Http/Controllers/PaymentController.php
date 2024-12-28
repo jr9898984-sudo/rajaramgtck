@@ -6,7 +6,10 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\Request;
 use App\Models\IdentityInformation;
 use App\Models\BankDetail;
+use App\Models\EducationDetail;
 use App\Models\EmployeePersonalDetail;
+use App\Models\Empexperienedetails;
+
 
 class PaymentController extends Controller
 {
@@ -134,7 +137,63 @@ class PaymentController extends Controller
     // Return error if no file found
     return response()->json(['error' => 'Handicapped document not found'], 404);
 }
- 
 
+public function downloadEducationFile($education_id)
+{
+    // Fetch the education record using the ID
+    $educationData = EducationDetail::where('education_id', $education_id)->first();
+
+    if (!$educationData) {
+        return response()->json(['error' => 'Education record not found'], 404);
+    }
+
+    // Access the education document file path property
+    $educationFilePath = $educationData->education_doc_path;
+
+    // Use preg_match to extract the file extension
+    preg_match('/\.([a-zA-Z0-9]+)$/', $educationFilePath, $matches);
+    $extension = isset($matches[1]) ? strtolower($matches[1]) : '';
+
+    // Build the full file path
+    $filePath = "Education_Document/education_{$educationData->degree_name}.{$extension}";
+
+    // Check if the file exists
+    if (Storage::exists($filePath)) {
+        $mimeType = Storage::mimeType($filePath);
+        return response()->file(Storage::path($filePath), ['Content-Type' => $mimeType]);
+    }
+
+    // Return error if no file found
+    return response()->json(['error' => 'Education document not found'], 404);
+}
+
+public function downloadExpFile($companyName)
+        {
+            // Fetch experience details using the company name
+            $expData = Empexperienedetails::where('company_name', $companyName)->first();
+
+            if (!$expData) {
+                return response()->json(['error' => 'Experience document not found'], 404);
+            }
+
+            // Access the file path from the database
+            $pdfImagePath = $expData->exp_doc_path;
+
+            if (!$pdfImagePath) {
+                return response()->json(['error' => 'No document available for this company'], 404);
+            }
+
+            // Build the full file path
+            $filePath = "experience_documents/{$pdfImagePath}";
+
+            // Check if the file exists
+            if (Storage::exists($filePath)) {
+                $mimeType = Storage::mimeType($filePath);
+                return response()->file(Storage::path($filePath), ['Content-Type' => $mimeType]);
+            }
+
+            // Return error if no file is found
+            return response()->json(['error' => 'Experience file not found'], 404);
+        }
     
 }

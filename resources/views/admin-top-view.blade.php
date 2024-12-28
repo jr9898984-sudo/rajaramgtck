@@ -1,3 +1,6 @@
+
+
+
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
 <div class="iq-sidebar sidebar-default">
     <div class="iq-sidebar-logo d-flex align-items-center justify-content-between">
@@ -153,8 +156,160 @@
                             <i class="las la-sitemap"></i> <span>Department</span>
                             </a>
                         </li>
+                        <!-- <li class="{{ Request::is('leavetypes') ? 'active' : '' }}">
+                            <a href="{{ url('/leavetypes') }}">
+                            <i class="las la-calendar"></i> <span>Leave type</span>
+                            </a>
+                        </li> -->
+
+                        <!-- <li class="{{ Request::is('master-holidays') ? 'active' : '' }}">
+                            <a href="{{ url('/master-holidays') }}">
+                            <i class="las la-calendar"></i> <span>Holidays Master</span>
+                            </a>
+                        </li>
+
+                        <li class="{{ Request::is('company-holidays') ? 'active' : '' }}">
+                            <a href="{{ url('/company-holidays') }}">
+                            <i class="las la-calendar"></i> <span>Company Holidays</span>
+                            </a>
+                        </li> -->
                     </ul>
                 </li>
+                <li class="active">
+                        <!-- Attendance and Payroll Menu -->
+                        <a href="#attendance-payroll-menu"
+                        class="collapsed"
+                        data-toggle="collapse"
+                        aria-expanded="{{ Request::is('attendence-record') ? 'true' : 'false' }}">
+                            <i class="las la-calendar"></i>
+                            <span>Attendance & Payroll</span>
+                            <i class="las la-angle-right iq-arrow-right arrow-active"></i>
+                            <i class="las la-angle-down iq-arrow-right arrow-hover"></i>
+                        </a>
+
+                        <!-- Submenu -->
+                        <ul id="attendance-payroll-menu"
+                            class="iq-submenu collapse {{ Request::is('attendence-record') ? 'show' : '' }}">
+
+                            <!-- Attendance Record Navigation -->
+                            <li class="{{ Request::is('attendence-record') ? 'active' : '' }}">
+                                <a href="{{ url('/attendence-record') }}">
+                                    <i class="las la-map"></i>
+                                    <span>Attendance Record</span>
+                                </a>
+                            </li>
+                            <li class="{{ Request::is('payroll') ? 'active' : '' }}">
+                                <a href="{{ url('/payroll') }}">
+                                <i class="las la-wallet"></i>
+                                    <span>Payroll</span>
+                                </a>
+                            </li>
+                            <!-- <li class="{{ Request::is('leavemanage') ? 'active' : '' }}">
+                                <a href="{{ url('/leavemanage') }}">
+                                <i class="las la-calendar"></i>
+                                    <span>Leave Management</span>
+                                </a>
+                            </li> -->
+                            <li class="{{ Request::is('taxbenefits') ? 'active' : '' }}">
+                                <a href="{{ url('/taxbenefits') }}">
+                                <i class="las la-piggy-bank"></i>
+                                    <span>Tax Benefits</span>
+                                </a>
+                            </li>
+
+                        </ul>
+                    </li>
+
+
+
+                <li class="active">
+                    <a href="#holiday-menu" class="collapsed" data-toggle="collapse"
+                    aria-expanded="{{ Request::is('master_holidays', 'company_holidays_list', 'add_company_holidays') ? 'true' : 'false' }}">
+                        <!-- Updated icon -->
+                        <i class="las la-umbrella-beach"></i><span>Holiday Master</span>
+                        <i class="las la-angle-right iq-arrow-right arrow-active"></i>
+                        <i class="las la-angle-down iq-arrow-right arrow-hover"></i>
+                    </a>
+                    <ul id="holiday-menu" class="iq-submenu collapse {{ Request::is('master-holidays*', 'company-holidays*') ? 'show' : '' }}">
+                        <!-- Submenu: Master Holidays -->
+                        <li class="{{ Request::is('master-holidays') ? 'active' : '' }}">
+                            <a href="{{ url('/master-holidays') }}">
+                                <!-- Updated icon -->
+                                <i class="las la-sun"></i> <span> Master Holidays</span>
+                            </a>
+                        </li>
+                        <!-- Submenu: Company Holidays -->
+                        <li class="{{ Request::is('company-holidays') ? 'active' : '' }}">
+                            <a href="{{ url('/company-holidays') }}">
+                                <!-- Updated icon -->
+                                <i class="las la-tree"></i> <span>Company Holidays</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+                <li class="active">
+                    <a href="#leave-menu" class="collapsed" data-toggle="collapse"
+                    aria-expanded="{{ Request::is('add_leave_policies', 'leave_policies_list') ? 'true' : 'false' }}">
+                        <!-- Updated icon -->
+                        <i class="las la-paper-plane"></i><span>Leave Policy</span>
+                        <i class="las la-angle-right iq-arrow-right arrow-active"></i>
+                        <i class="las la-angle-down iq-arrow-right arrow-hover"></i>
+                    </a>
+                    <ul id="leave-menu" class="iq-submenu collapse {{ Request::is('leave-policies*') ? 'show' : '' }}">
+                        <!-- Submenu: Master Holidays -->
+                        <li class="{{ Request::is('leave-policies') ? 'active' : '' }}">
+                            <a href="{{ url('/leave-policies') }}">
+                                <!-- Updated icon -->
+                                <i class="las la-sun"></i> <span>Leave Policy List</span>
+                            </a>
+                        </li>
+                        <li class="{{ Request::is('leavetypes') ? 'active' : '' }}">
+                            <a href="{{ url('/leavetypes') }}">
+                            <i class="las la-calendar"></i> <span>Leave type</span>
+                            </a>
+                        </li>
+                        <li class="{{ Request::is('leavemanage') ? 'active' : '' }}">
+                                <a href="{{ url('/leavemanage') }}">
+                                <i class="las la-calendar"></i>
+                                    <span>Leave Management</span>
+                                </a>
+                        </li>
+                    </ul>
+                </li>
+                <li class="active">
+                        <!-- Attendance and Payroll Menu -->
+                        <a href="#attendance-payroll-register-menu"
+                        class="collapsed"
+                        data-toggle="collapse"
+                        aria-expanded="{{ Request::is('attendence-register') ? 'true' : 'false' }}">
+                            <i class="las la-calendar"></i>
+                            <span>Register</span>
+                            <i class="las la-angle-right iq-arrow-right arrow-active"></i>
+                            <i class="las la-angle-down iq-arrow-right arrow-hover"></i>
+                        </a>
+
+                        <!-- Submenu -->
+                        <ul id="attendance-payroll-register-menu"
+                            class="iq-submenu collapse {{ Request::is('attendence-register') ? 'show' : '' }}">
+
+                            <!-- Attendance Record Navigation -->
+                            <li class="{{ Request::is('attendance') ? 'active' : '' }}">
+                                <a href="{{ url('/attendance') }}">
+                                    <i class="las la-map"></i>
+                                    <span>Attendance Register</span>
+                                </a>
+                            </li>
+                            <li class="{{ Request::is('pay-register') ? 'active' : '' }}">
+                                <a href="{{ url('/pay-register') }}">
+                                <i class="las la-wallet"></i>
+                                    <span>Pay Register</span>
+                                </a>
+                            </li>
+                            
+                            
+
+                        </ul>
+                    </li>
 
 
                 </ul>
@@ -162,3 +317,19 @@
         </div>
     </div>
 </div>
+
+<link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css">
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.mask/1.14.16/jquery.mask.min.js"></script>
+
+<script src="{{ asset('assets/js/company-entity.js') }}"></script>
+
+<script src="{{ asset('assets/js/company-hierarchy.js') }}"></script>
+<script src="{{ asset('assets/js/leave-policies.min.js') }}"></script>
+<script src="{{ asset('assets/js/leave_manage.js') }}"></script>
+<script src="{{ asset('assets/js/tax_benefits.js') }}"></script>
+<script src="{{ asset('assets/js/leave_type.min.js') }}"></script>
+

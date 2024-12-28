@@ -48,14 +48,6 @@
                         readonly>
                 </div>
 
-                <!-- Director Name -->
-                <div class="form-group col-md-4 position-relative">
-                    <label for="director_name">Director Name:</label>
-                    <input type="text"
-                        class="form-control"
-                        id="director_name" value="{{ isset($companyData) ? $companyData->director_name : 'N/A' }}"
-                        readonly>
-                </div>
 
                 <!-- Entity Type -->
                 <div class="form-group col-md-4 position-relative">
@@ -108,15 +100,7 @@
                         id="commencement_date" value="{{ isset($companyData) ? $companyData->commencement_date : 'N/A' }}"
                         readonly>
                 </div>
-                <div class="form-group col-md-4">
-                    <label for="no_of_directors">Number of Directors:</label>
-                    <input type="number"
-                        class="form-control"
-                        id="no_of_directors"
-                        name="no_of_directors"
-                        value="{{ $companyData->no_of_directors ?? 'N/A' }}"
-                        readonly>
-                </div>
+        
                 <div class="form-group col-md-4">
                     <label for="nature_of_work">Nature of Work:</label>
                     <input type="text"

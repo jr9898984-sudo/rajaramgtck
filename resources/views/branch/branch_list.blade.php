@@ -3,6 +3,12 @@
 <div class="wrapper">
     <div class="content-page">
         <div class="container-fluid">
+            @if (session('success'))
+    <div class="alert alert-success">
+        {{ session('success') }}
+    </div>
+@endif
+
         @if ($errors->any())
             <div class="alert alert-danger">
                 <ul>
@@ -25,51 +31,35 @@
                                 <div class="col-sm-6 col-md-6">
                                     <div id="user_list_datatable_info" class="dataTables_filter">
                                         <form action="{{'/branch'}}" method="get" class="mr-3 position-relative">
-                                            <div class="form-group mb-0">
-                                            <label class="required" for="company_id">Group Name:</label>
-                                            <select class="form-control @error('company_id') is-invalid @enderror" 
-                                                            id="company_id" 
-                                                            name="company_id" 
-                                                            required 
-                                                            @if(isset($branchentity) && sizeof($branchentity) > 0)
-                                                                data-pre-selected="{{ $branchentity[0]->company_id }}"
-                                                            @elseif(isset($company->company_id))
-                                                                data-pre-selected="{{ $company->company_id }}"
-                                                            @endif>
+                        <!-- <div class="form-group mb-0"> -->
+                        <div class="form-row">
+                                            <x-company_hierarchy_dropdown
+                                    label="Group Names"
+                                    name="companySelect"
+                                    :options="$companies"
+                                    valueKey="company_id"
+                                    displayKey="company_name"
+                                    defaultOption="Select Group Name"
+                                    colSize="4"
+                                    :oldName="old('company_id', isset($companyData) ? $companyData->company_id : '')"  
+                                />
 
-                                                        <option value=""> Select Group Name</option>
+                                <x-company_hierarchy_dropdown
+                                    label="Entity Names"
+                                    name="entitySelect"
+                                    :options="[]" 
+                                    valueKey="company_entity_id"
+                                    displayKey="entity_name"
+                                    defaultOption="Select Entity Name"
+                                    :disabled="true"
+                                    :oldName="old('company_entity_id', isset($companyData) ? $companyData->company_entity_id : '')"  
+                                />
+                                               
 
-                                                        @foreach ($companies as $company)
-                                                            <option value="{{ $company->company_id }}" 
-                                                                    @if(isset($_GET['company_entity_id']) && isset($branchentity) && sizeof($branchentity) > 0 && $branchentity[0]->company_id == $company->company_id)
-                                                                        selected
-                                                                    @elseif(isset($companies_id_selected) && $companies_id_selected->company_id == $company->company_id)
-                                                                        selected
-                                                                    @endif >
-                                                                {{ $company->company_name }}
-                                                            </option>
-                                                        @endforeach
-                                                    </select>
-
-                                                <label class="required" for="company_entity_id">Entity List:</label>
-                                                <select class="form-control @error('company_entity_id') is-invalid @enderror" 
-                                                        id="company_entity_id" 
-                                                        name="company_entity_id" 
-                                                        required 
-
-                                                        @if(isset($brachentity) && sizeof($brachentity) > 0)
-                                                            data-pre-selected="{{ $brachentity[0]->company_entity_id }}"
-                                                        @elseif(isset($companies_id_selected) )
-                                                            data-pre-selected="{{ $companies_id_selected->company_entity_id }}"
-                                                        @endif>
-                                                    <option value="">Select Entity</option>
-                                                </select>
-
-                                                <br>
+                             </div>
+                             
                                                 <div class="form-group mb-0">
                                             <button class="btn btn-primary" type="submit">Search</button>
-                                            </div>
-
                                             </div>
                                         </form>
                                     </div>
@@ -102,7 +92,7 @@
 
                                                 </tr>
                                             </thead>
-                                            <tr>
+                                            
                                                 <?php $i=1; ?>
 
                                                         @forelse($brachentity as $branch)
@@ -134,7 +124,7 @@
                                                                 </tr>
                                                             @endforelse
 
-                                                        </tr>
+                                                        
 
 
 
@@ -152,24 +142,11 @@
             </div>
         </div>
     </div>
+ 
 
-    <script>
-$(document).ready(function () {
-    $.ajax({
-        url: '/get-all-company-entity',
-        type: 'GET',
-        dataType: 'json',
-        success: function (data) {
-            if (data.length > 0) {
-                $.each(data, function (key, value) {
-                    $('#company_entity_id').append('<option value="' + value.company_entity_id + '">' + value.entity_name + '</option>');
-                });
-            } else {
-                alert('We don\'t have any company names available.');
-            }
-        },
-    });
-});
+<script src="{{ asset('assets/js/company-hierarchy.js') }}"></script>
+
+        <script>
 
 $(document).ready(function() {
         $('#user-list-table').DataTable({
@@ -227,4 +204,3 @@ $(document).ready(function() {
 
 
 </script>
-</div>

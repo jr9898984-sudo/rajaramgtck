@@ -74,4 +74,20 @@ class CommanController extends Controller
 
         return response()->json($cities);
     }
+
+
+      public function getCitiesDetails($state_id)
+    {
+        $cities = $this->city
+            ->where('state_id', $state_id)
+            ->get(['id as city_id', 'city_name']);
+
+        // Return an error if no cities are found for the given state
+        if ($cities->isEmpty()) {
+            return response()->json(['error' => 'No cities found for this state.'], 404);
+        }
+
+        return response()->json($cities);
+    }
+    
 }

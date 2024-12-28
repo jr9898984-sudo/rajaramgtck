@@ -1,0 +1,126 @@
+body {
+    font-family: 'Nunito';
+    background-color: #F3F4F6;
+}
+
+.hero-content h1 {
+    font-size: 3rem;
+}
+
+.hero-content p {
+    font-size: 1rem;
+}
+.text-custom {
+color: #70798B;
+}
+.project-section p{
+    font-size: 10px;
+}
+.btn-custom {
+background-color: #63A484;
+color: white;
+}
+.btn-custom:hover {
+    background-color: #63A484; /* Set hover background color */
+    color: white;
+
+}
+.about-content h1 {
+    color: #63A484;
+    font-size: 1rem;
+}
+.about-content p,ul{
+    font-family: 'Quicksand';
+
+}
+.text-custom {
+color: #00A79C;
+}
+.text-orange {
+color: orange !important;
+}
+.services-header h1 {
+    color: #63A484;
+    font-size: 1rem;
+}
+.service-card p{
+font-size: 12px;
+font-family: 'Quicksand';
+
+}
+.services-header h1 {
+    color: #63A484;
+    font-size: 1rem;
+}
+.compliance-header h1{
+    color: #63A484;
+    font-size: 1rem;
+}
+.amazing-container p{
+    font-size: 1rem;
+}
+.team-card p{
+    color: #70798B;
+}
+.team-container h1{
+    color: #63A484;
+    font-size: 1rem;
+
+}
+.project-header h1{
+    color: #63A484;
+    font-size: 1rem;
+}
+.contact-details{
+color: #70798B;
+}
+.custom-link {
+    color: #70798B ;
+}
+.contact-container h1{
+    color:black;
+    font-size: 1rem;
+}
+.contact-container h3{
+    color:black;
+    font-size: 2rem;
+}
+/* Custom placeholder color */
+.placeholder-custom::placeholder {
+color: #70798B; /* Change to your desired color */
+}
+.compliance-section p{
+font-family: 'Quicksand';
+}
+.contact-container p{
+font-family: 'Quicksand';
+}
+.foooter-container p{
+font-family: 'Quicksand';
+}
+.foooter-container li{
+    font-family: 'Quicksand';
+}
+.team-section p{
+    font-size: 12px;
+}
+.hero-section {
+    background-image: url('/assets/img/Union.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    margin: 0; 
+    padding: 0;
+}
+
+.aboutus-section{
+    background-image: url('/assets/img/Union.png');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    margin: 0; 
+    padding: 0;
+}
+html {
+    scroll-behavior: smooth;
+}

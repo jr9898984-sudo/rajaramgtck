@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Http\Controllers;
-use Illuminate\Support\Facades\Log;  
+use Illuminate\Support\Facades\Log;
 use App\Models\CompanyModel;
 use App\Models\CompanyEntity;
 use App\Models\BranchEntity;
@@ -18,6 +18,16 @@ use App\Models\BankDetail;
 use App\Models\EmpJobDetail;
 use App\Models\Designation;
 use App\Models\Department;
+use App\Models\EmpCompanyTable;
+use App\Models\EmpJobsDeptDetail;
+use App\Models\EmpWorkLocation;
+use App\Models\EmployeeContributionDetail;
+use App\Models\EducationDetail;
+use App\Models\Empexperienedetails;
+use App\Models\AllEmployeeDetails;
+
+
+use Illuminate\Support\Facades\DB;
 
 use Illuminate\Support\Facades\Storage;
 use App\Models\State;
@@ -28,7 +38,7 @@ use Carbon\Carbon;
 use App\Models\Zone;
 
 use Illuminate\Validation\Rule;
-    
+
 
 
 use Illuminate\Http\Request;
@@ -37,12 +47,29 @@ use Illuminate\Database\QueryException;
 class EmployeeController extends Controller
 
 {
+ // Assuming the correct namespace is imported for both controllers
+
+
+    protected $CompanyHierarchyController;
+    protected $GeographicEntityController;
+
+    // Single constructor that injects both controllers
+    public function __construct(GeographicEntityController $GeographicEntityController, CompanyHierarchyController $CompanyHierarchyController)
+    {
+        // Initialize both controllers
+        $this->GeographicEntityController = $GeographicEntityController;
+        $this->CompanyHierarchyController = $CompanyHierarchyController;
+    }
+
+
 
     public function index()
     {
+
         $data['userDetails'] = session('user_details');
         $data['page'] = "employees.employee_list";
         $data['employee'] = Employee::all()->where('status', 1)->where('is_active', 1);
+        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
 
 
         return view('admin-main-view')->with($data);
@@ -59,17 +86,65 @@ class EmployeeController extends Controller
         $data['states'] = State::orderBy('state_name', 'asc')->get();
         $data['cities'] = City::orderBy('city_name', 'asc')->get();
         $data['zones'] = Zone::orderBy('zone_name', 'asc')->get();
-        $data['companies'] = CompanyModel::where('is_active', 1)->orderBy('company_name', 'asc')->get();
-        
-        // Fetch active designations
+        // $data['companies'] = CompanyModel::where('is_active', 1)->orderBy('company_name', 'asc')->get();
+        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+
+        $data['statesandcitiesandzones'] = $this->GeographicEntityController->geographicEntities();
+
+
         $data['designations'] = Designation::where('is_active', 1)->orderBy('designation_name', 'asc')->get();
-    
+
         // Fetch departments for dropdown or display
         $data['department'] = Department::where('is_active', 1)->orderBy('department_name', 'asc')->get();
-    
+
+        $data['layouts']  = [
+            'employees.employee_personal_layouts',
+            'employees.employee_contact_layouts',
+            'employees.employee_address_layouts ',
+            'employees.employee_bank_layouts',
+            'employees.employee_identity_layouts',
+            'employees.employee_education_layouts',
+            'employees.employee_pervious_exp_layouts',
+            'employees.employee_job_layouts',
+        ];
+
+
+        $data['modalFiles'] = [
+            'employees.job_form_modal_pop_up',
+            'employees.identity_form_modal_pop_up',
+            'employees.bank_form_modal_pop_up',
+            'employees.address_form_modal_pop_up',
+            'employees.contact_form_modal_pop_up',
+            'employees.personal_form_modal_pop_up',
+            'employees.education_form_modal_pop_up',
+            'employees.previous_exp_form_modal_pop_up',
+                        // Add more modal file paths as needed
+        ];
+
         if (isset($_GET['employee_id'])) {
             $employeeId = $_GET['employee_id'];
-    
+
+            $data['education_data'] = EducationDetail::where('employee_personal_id', $employeeId)->get();
+            if ($data['education_data']) {
+                $data['education_img_path'] = $this->getImagePath($data['education_data']['education_doc_image_path'] ?? null);
+            }
+
+            $data['exp_data'] = Empexperienedetails::select('emp_experience_details.*', 'states.state_name', 'cityes.city_name')
+            ->leftJoin('states', 'emp_experience_details.state_id', '=', 'states.id')
+            ->leftJoin('cityes', 'emp_experience_details.city_id', '=', 'cityes.id')
+            ->where('emp_experience_details.employee_personal_id', $employeeId)
+            ->get();
+
+        // If there are any documents associated with experience
+        if ($data['exp_data']) {
+            $data['exp_doc_path'] = $this->getImagePath($data['exp_data']->pluck('exp_doc_image_path'));
+        }
+
+
+
+
+            // Fetch active designations
+
             // Fetch employee details
             $data['personal_data'] = EmployeePersonalDetail::where('emp_per_id', $employeeId)->first();
             if ($data['personal_data']) {
@@ -77,11 +152,11 @@ class EmployeeController extends Controller
             }
             $data['contact_data'] = EmpContactInfo::where('emp_personal_details_id', $employeeId)->first();
             $data['payment_data'] = BankDetail::where('emp_personal_details_id', $employeeId)->first();
-    
+
             if ($data['payment_data']) {
                 $data['bank_img_path'] = $this->getImagePath($data['payment_data']['bank_doc_image_path'] ?? null);
             }
-    
+
             // Fetch address details
             $data['address_data'] = AddressDetail::select('address_details.*', 'cityes.city_name', 'states.state_name', 'permanent_states.state_name as permanent_state', 'permanent_city.city_name as permanent_city')
                 ->leftJoin('states', 'address_details.current_state', '=', 'states.id')
@@ -90,63 +165,65 @@ class EmployeeController extends Controller
                 ->leftJoin('cityes as permanent_city', 'address_details.permanent_city', '=', 'permanent_city.id')
                 ->where('address_details.emp_personal_details_id', $employeeId)
                 ->first();
-    
+
             // Fetch identity and job details
             $identityData = IdentityInformation::where('emp_personal_details_id', $employeeId)->first();
             $data['identity_data'] = $identityData;
-    
+
             if ($identityData) {
                 $data['aadhaar_image_path'] = $this->getImagePath($identityData['adhar_image_path'] ?? null);
                 $data['pan_image_path'] = $this->getImagePath($identityData['pdf_image_path'] ?? null);
             }
-    
-            $data['job_data'] = EmpJobDetail::select(
-                'emp_job_detail.*',
-                'company.company_name',
-                'company.company_id as company_id',
-                'company_entity.entity_name',
-                'company_entity.company_entity_id as company_entity_id',
-                'company_branch.branch_name',
-                'company_branch.branch_entity_id as company_branch_id',
-                
-                // Statutory location names
-                'cityes.city_name as statutory_city_name',
-                'states.state_name as statutory_state_name',
-                'zones.zone_name as statutory_zone_name',
-                
-                // Working location names
-                'working_city.city_name as working_city_name',
-                'working_state.state_name as working_state_name',
-                'working_zone.zone_name as working_zone_name'
+            $data['job_data'] = EmpCompanyTable::select(
+                'emp_company_table.*',
+                'emp_jobs_dept_detail.*',
+                'emp_work_location.*',
+                'company_entity.entity_name as entity_name', // Company entity name
+                'company_branch.branch_name as branch_name', // Branch name
+                'company.company_name as company_name', // Company name
+                'statutory_zone.zone_name as statutory_zone_name', // Statutory zone
+                'working_zone.zone_name as working_zone_name', // Working zone
+                'working_states.state_name as working_state_name', // Working state
+                'working_cityes.city_name as working_city_name', // Working city
+                'statutory_states.state_name as statutory_state_name', // Statutory state
+                'statutory_cityes.city_name as statutory_city_name', // Statutory city
+                'department.department_name as department_name', // Department name
+                'designation.designation_name as designation_name', // Designation name
+                'employee_personal_details.title', // Title
+                'employee_personal_details.first_name', // First Name
+                'employee_personal_details.middle_name', // Middle Name
+                'employee_personal_details.last_name' // Last Name
             )
-            ->join('company', 'emp_job_detail.company_id', '=', 'company.company_id')
-            ->join('company_entity', 'emp_job_detail.company_entity_id', '=', 'company_entity.company_entity_id')
-            ->join('company_branch', 'emp_job_detail.company_branch_id', '=', 'company_branch.branch_entity_id')
-            
-            // Statutory joins
-            ->leftJoin('states', 'emp_job_detail.statutory_state', '=', 'states.id')
-            ->leftJoin('cityes', 'emp_job_detail.statutory_city', '=', 'cityes.id')
-            ->leftJoin('zones', 'emp_job_detail.statutory_zone', '=', 'zones.id')
-            
-            // Working joins
-            ->leftJoin('states as working_state', 'emp_job_detail.working_state', '=', 'working_state.id')
-            ->leftJoin('cityes as working_city', 'emp_job_detail.working_city', '=', 'working_city.id')
-            ->leftJoin('zones as working_zone', 'emp_job_detail.working_zone', '=', 'working_zone.id')
-            
+            ->join('emp_jobs_dept_detail', 'emp_jobs_dept_detail.employee_personal_id', '=', 'emp_company_table.employee_personal_id')
+            ->join('emp_work_location', 'emp_work_location.employee_personal_id', '=', 'emp_company_table.employee_personal_id')
+            ->join('company', 'emp_company_table.company_id', '=', 'company.company_id')
+            ->join('company_entity', 'emp_company_table.company_entity_id', '=', 'company_entity.company_entity_id')
+            ->join('company_branch', 'emp_company_table.company_branch_id', '=', 'company_branch.branch_entity_id')
+            ->leftJoin('zones as statutory_zone', 'emp_work_location.statutory_zone', '=', 'statutory_zone.id') // Statutory zone
+            ->leftJoin('zones as working_zone', 'emp_work_location.working_zone', '=', 'working_zone.id') // Working zone
+            ->leftJoin('states as working_states', 'emp_work_location.working_state', '=', 'working_states.id') // Working state
+            ->leftJoin('cityes as working_cityes', 'emp_work_location.working_city', '=', 'working_cityes.id') // Working city
+            ->leftJoin('states as statutory_states', 'emp_work_location.statutory_state', '=', 'statutory_states.id') // Statutory state
+            ->leftJoin('cityes as statutory_cityes', 'emp_work_location.statutory_city', '=', 'statutory_cityes.id') // Statutory city
+            ->leftJoin('department', 'emp_jobs_dept_detail.department', '=', 'department.department_id') // Department
+            ->leftJoin('designation', 'emp_jobs_dept_detail.designation', '=', 'designation.designation_id') // Designation
+            // Join for personal details
+            ->join('employee_personal_details', 'emp_company_table.employee_personal_id', '=', 'employee_personal_details.emp_per_id') // Personal details join
             // Filter by employee ID
-            ->where('emp_job_detail.emp_personal_details_id', $employeeId)
+            ->where('emp_company_table.employee_personal_id', $employeeId)
             ->first();
-    
+
+
         } else {
             // Handle the case when employee_id is not provided
             $data['error'] = "No employee ID provided.";
             return view('admin-main-view')->with($data); // Optionally, redirect or render an error view
         }
-    
+
         // Return the main admin view with the necessary data
         return view('admin-main-view')->with($data);
     }
-    
+
         private function getImagePath($imagePath)
     {
         if (!$imagePath) return null;
@@ -176,8 +253,9 @@ class EmployeeController extends Controller
     // Create Employee View
     public function create()
     {
+
         $data['page'] = "employees.add_employee";
-        $data['companies'] = CompanyModel::where('status', 1)->get();
+        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
         return view('admin-main-view')->with($data);
     }
 
@@ -233,7 +311,7 @@ class EmployeeController extends Controller
         $data['page'] = "employees.job_detail";
         $data['department'] = Department::orderBy('department_name', 'asc')->get();
         $data['designations'] = Designation::orderBy('designation_name', 'asc')->get();
-        
+
         return view('admin-main-view')->with($data);
     }
 
@@ -280,7 +358,7 @@ class EmployeeController extends Controller
             'physical_handicapped' => 'required|in:yes,no',
             'handicapped_file' => '|nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
         ]);
-        
+
         $age = Carbon::parse($validatedData['date_of_birth'])->age;
         $validatedData['age'] = $age;
 
@@ -297,7 +375,7 @@ class EmployeeController extends Controller
                 $handicappedFileName = 'handicapped_' . $handicapped . '.' . $request->file('handicapped_file')->getClientOriginalExtension();
                 $filePath = $request->file('handicapped_file')->storeAs('Handicapped document', $handicappedFileName);
                 $validatedData['handicapped_file_path'] = $filePath;
-                
+
                 $handicappedName = $request->file('handicapped_file')->getClientOriginalName();
                 $validatedData['handicapped_doc_image_path'] = $handicappedName;
 
@@ -462,7 +540,7 @@ class EmployeeController extends Controller
 
 
 
-   
+
 
 
 
@@ -663,7 +741,7 @@ public function storeIdentityInfo(Request $request, $idef_id = null)
                     'message' => 'Identity information added',
                     'employee_id' => $identityInfo->emp_personal_details_id,
                     'created_by' => $request->user()->id,
-                    'timestamp' => now()->toString(),  
+                    'timestamp' => now()->toString(),
                 ]),
                 'created_at' => now(),
                 'updated_at' => now(),
@@ -681,213 +759,282 @@ public function storeIdentityInfo(Request $request, $idef_id = null)
     }
 }
 
-            public function storeJobInfo(Request $request, $job_id = null)
-            {
-                // Validation rules
-                $validated = $request->validate([
-                    'emp_personal_details_id'=>'required',
-                    'employee_id' => [
-                        'required',
-                        'string',
-                        Rule::unique('emp_job_detail', 'employee_id')->ignore($job_id, 'job_id'),
-                    ],              
-                        'company_id' => 'required|integer',
-                    'company_entity_id' => 'required|integer',
-                    'company_branch_id' => 'required|integer',
-                    'department' => 'required|string|max:255',
-                    'grade' => 'required|string|max:255',
-                    'band' => 'required|string|max:255',
-                    'designation' => 'required|string|max:255',
-                    'reporting_manager_name' => 'nullable|string|max:255',
-                    'work_location' => 'nullable|string|max:255',
-                    'employment_type' => 'required|string|max:255',
-                    'employee_status' => 'required|string|max:255',
-                    'years_of_experience' => 'nullable|integer|required_if:experience,yes',
-                    'group_date_of_joining' => 'nullable|date',
-                    'international_worker' => 'nullable|string|max:255',
-                    'education_qualification' => 'nullable|string|max:255',
-                    'entity_date_of_joining' => 'nullable|date',
-                    'working_location_code' => 'nullable|string|max:255',
-                    'working_location_name' => 'nullable|string|max:255',
-                    'working_state' => 'nullable|string|max:255',
-                    'working_city' => 'required|string|max:255',
-                    'working_zone' => 'required|string|max:255',
-                    'statutory_state' => 'required|string|max:255',
-                    'statutory_city' => 'required|string|max:255',
-                    'statutory_location_code' => 'required|string|max:255',
-                    'statutory_location_name' => 'required|string|max:255',
-                    'statutory_zone' => 'nullable|string|max:255',
-                    'start_date' => 'nullable|date|required_if:employment_type,part_time,contract,internship',
-                    'end_date' => 'nullable|date|after_or_equal:start_date|required_if:employment_type,part_time,contract,internship',
-                    'pf_type' => 'nullable|string|max:255|required_if:pf_member,yes',
-                    'uan_linked' => 'nullable|string|max:255',
-                    'esic_number' => 'nullable|string|max:255|required_if:select_esic_member,yes',
-                    'date_of_resignation' => 'nullable|date|required_if:employee_status,0',
-                    'date_of_last_working_day' => 'nullable|date|required_if:employee_status,0',
-                    'reason_for_resignation' => 'nullable|string|in:Resignation,Absconding,Immediate Termination,Personal,Death',
-                    'business_unit' => 'nullable|string|max:255',
-                    'pf_number' => 'nullable|string|max:255|regex:/^[A-Z]{2}[0-9]{7}[A-Z]{1}$/|required_if:pf_member,yes',
-                    'uan_number' => 'nullable|string|max:255|required_if:pf_member,yes',
-                    'pension_fund' => 'nullable|string|max:255',
-                    'designation'=>'nullable|string|max:255',
-                ]);
-
-
-                
-            
-                try {
-                    // Handling the employee status logic
-                    if ($request->employee_status != '0') {
-                        // Set resignation fields to null if employee_status is not '0'
-                        $validated['date_of_resignation'] = null;
-                        $validated['date_of_last_working_day'] = null;
-                        $validated['reason_for_resignation'] = null;
-                    }
-                    if ($request->experience != 'yes') {
-                        // Set resignation fields to null if employee_status is not '0'
-                        $validated['years_of_experience'] = null;
-                    }
-
-                    if ($request->select_esic_member != 'yes') {
-                        // Set resignation fields to null if employee_status is not '0'
-                        $validated['esic_number'] = null;
-                    }
-
-                    if ($request->pf_member != 'yes') {
-                        // Set resignation fields to null if employee_status is not '0'
-                        $validated['pf_number'] = null;
-                        $validated['uan_number'] = null;
-                        $validated['pf_type'] = null;
-                    }
-                    if ($request->employment_type == 'full_time') {
-                        // Set resignation fields to null if employee_status is not '0'
-                        $validated['start_date'] = null;
-                        $validated['end_date'] = null;
-                    }
-
-
-            
-                    if ($job_id) {
-                        // Update existing job detail
-                        $jobDetail = EmpJobDetail::findOrFail($job_id);
-                        $jobDetail->update($validated);
-                        return redirect()->route('employee-all-details', ['employee_id' => $jobDetail->emp_personal_details_id])
-                                        ->with('success', 'Job information updated successfully!');
-                    } else {
-
-                        // Create new job detail
-                        $jobDetail = EmpJobDetail::create($validated);
-                        return redirect()->route('employee-all-details', ['employee_id' => $jobDetail->emp_personal_details_id])
-                                        ->with('success', 'Job information added successfully!');
-                    }
-                } catch (QueryException $e) {
-                    Log::error('Database Query Error: ' . $e->getMessage());
-                    return redirect()->back()->withErrors(['error' => 'An unexpected database error occurred.']);
-                } catch (\Exception $e) {
-                    Log::error('General Error: ' . $e->getMessage());
-                    return redirect()->back()->withErrors(['error' => 'An unexpected error occurred.']);
-                }
-            }
-            
-
-
-
-    public function storeBankInfo(Request $request, $bank_id = null)
+public function storeJobInfo(Request $request, $emp_company_job_id = null)
 {
-    // Validate incoming request data
-    $validatedData = $request->validate([
-        'bank_name' => 'required|string|max:100',
-        'account_holder_name' => 'required|string|max:100',
-        'bank_account_number' => 'required|string|max:18|min:9|unique:bank_detail,bank_account_number' . ($bank_id ? ',' . $bank_id . ',bank_id' : ''),
-        'ifsc_code' => 'required|string|max:11|regex:/^[A-Z]{4}0[A-Z0-9]{6}$/',
-        'bank_file' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
-        'emp_personal_details_id' => 'required|integer',
-    ]);
 
-    $validatedData['bank_file_path'] = null;
-
+    // Start by validating the request data
     try {
-        $fileExtension = null;
-        if ($request->hasFile('bank_file')) {
-            // Generate a custom filename using the account number
-            $accountNumber = $validatedData['bank_account_number'] ?: 'default';
-            $bankFileName = 'bank_' . $accountNumber . '.' . $request->file('bank_file')->getClientOriginalExtension();
-            $bankFilePath = $request->file('bank_file')->storeAs('BankInfo', $bankFileName);
-            $validatedData['bank_file_path'] = $bankFilePath;
+        $validated = $request->merge([
+            'company_id' => $request->input('companySelect'),
+            'company_entity_id' => $request->input('entitySelect'),
+            'company_branch_id' => $request->input('branchSelect'),
 
-            $bankOriginalName = $request->file('bank_file')->getClientOriginalName();
-            $validatedData['bank_doc_image_path'] = $bankOriginalName;
+            'working_zone' => $request->input('workingZoneSelect'),
+            'working_state' => $request->input('workingStateSelect'),
+            'working_city' => $request->input('workingCitySelect'),
+
+            'statutory_zone' => $request->input('StatutoryZoneSelect'),
+            'statutory_state' => $request->input('StatutoryStateSelect'),
+            'statutory_city' => $request->input('StatutoryCitySelect'),
+
+        ])->validate([
+            // Employee Personal Details
+            'employee_personal_id' => 'required|integer',
+            'employee_id' => [
+                'required',
+                'string',
+                Rule::unique('emp_company_table', 'employee_id')
+                    ->ignore($emp_company_job_id, 'emp_comapny_job_id'), // Ignore the current job ID during update
+            ],
+            'company_id' => 'required|integer',
+            'company_entity_id' => 'required|integer',
+            'company_branch_id' => 'required|integer',
+
+            // Department and Role Information
+            'department' => 'required|string|max:255',
+            'grade' => 'required|string|max:255',
+            'band' => 'required|string|max:255',
+            'designation' => 'required|string|max:255',
+            'reporting_manager_name' => 'nullable|string|max:255',
+            'employment_type' => 'required|string|in:full_time,part_time,contract,internship',
+
+            // Joining Dates
+            'group_date_of_joining' => 'nullable|date',
+            'entity_date_of_joining' => 'nullable|date',
+
+            // Work Location Information
+            'working_location_code' => 'nullable|string|max:255',
+            'working_location_name' => 'nullable|string|max:255',
+            'working_state' => 'nullable|string|max:255',
+            'working_city' => 'required|string|max:255',
+            'working_zone' => 'required|string|max:255',
+
+            // Statutory Information (for locations)
+            'statutory_state' => 'required|string|max:255',
+            'statutory_city' => 'required|string|max:255',
+            'statutory_location_code' => 'required|string|max:255',
+            'statutory_location_name' => 'required|string|max:255',
+            'statutory_zone' => 'nullable|string|max:255',
+
+            // Contract Information (for part-time, contract, internship)
+            'position_start_date' => 'nullable|date|required_if:employment_type,part_time,contract,internship',
+            'position_end_date' => 'nullable|date|',
+
+            'business_unit' => 'nullable|string|max:255',
+        ]);
+
+        // Handle ESIC and PF membership conditions
+        if ($request->select_esic_member != 'yes') {
+            $validated['esic_number'] = null;
         }
 
-        $user_id = $request->user()->id; // Get the user ID from the request
-        $module = 'BankDetail'; // Define the module
-        $action = $bank_id ? 'UPDATED' : 'ADDED'; // Determine the action
+        if ($request->pf_member != 'yes') {
+            $validated['pf_number'] = null;
+            $validated['uan_number'] = null;
+            $validated['pf_type'] = null;
+        }
 
-        if ($bank_id) {
-            // Update existing bank info
-            $bankDetail = BankDetail::findOrFail($bank_id);
-            $oldData = $bankDetail->getAttributes(); // Get old data for tracking
-            $bankDetail->update($validatedData);
+        // Set null contract dates for full-time employees
+        if ($request->employment_type == 'full_time') {
+            $validated['position_start_date'] = null;
+            $validated['position_end_date'] = null;
+        }
 
-            // Prepare details for tracking
-            $details = [
-                'message' => 'Bank info updated',
-                'bank_id' => $bankDetail->bank_id,
-                'updated_by' => $user_id,
-                'old_data' => $oldData,
-                'new_data' => $validatedData,
-                'timestamp' => now()->toString(),
-            ];
 
-            // Log the update action in the Tracker model
-            Tracker::create([
-                'action' => $action,
-                'model' => $module,
-                'record_id' => $bankDetail->bank_id,
-                'user_id' => $user_id,
-                'details' => json_encode($details),
-                // 'created_at' => now(), // Optional if using timestamps
-                // 'updated_at' => now(), // Optional if using timestamps
+      // Begin a transaction to ensure data consistency
+                DB::beginTransaction();
+                try {
+                    // Prepare the common data
+                    $emp_company_table = [
+                        'employee_id' => $request->input('employee_id'),
+                        'employee_personal_id' => $request->input('employee_personal_id'),
+                        'company_id' => $request->input('company_id'),
+                        'company_entity_id' => $request->input('company_entity_id'),
+                        'company_branch_id' => $request->input('company_branch_id'),
+                    ];
+
+                    // Check if the record exists and update or insert
+                    $emp_company_tableID = DB::table('emp_company_table')
+                        ->where('employee_personal_id', $emp_company_table['employee_personal_id'])
+                        ->where('employee_id', $emp_company_table['employee_id'])
+                        ->first();
+
+                    if ($emp_company_tableID) {
+                        // Update existing record
+                        DB::table('emp_company_table')
+                            ->where('emp_comapny_job_id', $emp_company_tableID->emp_comapny_job_id)
+                            ->update($emp_company_table);
+
+                        $SavedDataCompany = $emp_company_tableID->emp_comapny_job_id;
+                    } else {
+                        // Insert new record
+                        $SavedDataCompany = DB::table('emp_company_table')->insertGetId($emp_company_table);
+                    }
+
+                    // Insert or update department/job-related data
+                    $emp_jobs_dept_detail = [
+                        'emp_comapny_job_id' => $SavedDataCompany,
+                        'employee_personal_id' => $request->input('employee_personal_id'),
+                        'department' => $request->input('department'),
+                        'grade' => $request->input('grade'),
+                        'band' => $request->input('band'),
+                        'designation' => $request->input('designation'),
+                        'business_unit' => $request->input('business_unit'),
+                        'reporting_manager_name' => $request->input('reporting_manager_name'),
+                        'employment_type' => $request->input('employment_type'),
+                        'entity_date_of_joining' => $request->input('entity_date_of_joining'),
+                        'group_date_of_joining' => $request->input('group_date_of_joining'),
+                        'position_start_date' => $request->input('position_start_date'),
+                        'position_end_date' => $request->input('position_end_date'),
+                    ];
+
+                    // Update or insert job and department data
+                    DB::table('emp_jobs_dept_detail')->updateOrInsert(
+                        ['emp_comapny_job_id' => $SavedDataCompany],
+                        $emp_jobs_dept_detail
+                    );
+
+                    // Insert or update work location data
+                    $emp_work_location = [
+                        'emp_comapny_job_id' => $SavedDataCompany,
+                        'employee_personal_id' => $request->input('employee_personal_id'),
+                        'working_location_code' => $request->input('working_location_code'),
+                        'working_location_name' => $request->input('working_location_name'),
+                        'working_state' => $request->input('working_state'),
+                        'working_city' => $request->input('working_city'),
+                        'working_zone' => $request->input('working_zone'),
+                        'statutory_location_code' => $request->input('statutory_location_code'),
+                        'statutory_location_name' => $request->input('statutory_location_name'),
+                        'statutory_state' => $request->input('statutory_state'),
+                        'statutory_city' => $request->input('statutory_city'),
+                        'statutory_zone' => $request->input('statutory_zone'),
+                    ];
+
+                    // Update or insert work location data
+                    DB::table('emp_work_location')->updateOrInsert(
+                        ['emp_comapny_job_id' => $SavedDataCompany],
+                        $emp_work_location
+                    );
+
+                    // Commit the transaction if everything is successful
+                    DB::commit();
+
+
+
+
+
+                    // Return success response
+                    return redirect()->route('employee-all-details', ['employee_id' => $request->employee_personal_id])
+                        ->with('success', 'Job information ' . ($emp_company_job_id ? 'updated' : 'added') . ' successfully!');
+                } catch (\Exception $e) {
+                    // Rollback the transaction in case of an exception
+                    DB::rollBack();
+                    return response()->json(['error' => 'An error occurred while saving data: ' . $e->getMessage()], 500);
+                }
+            } catch (ValidationException $e) {
+                // Handle validation errors
+                return response()->json(['error' => $e->errors()], 422);
+            }
+        }
+
+
+
+            public function storeBankInfo(Request $request, $bank_id = null)
+        {
+            // Validate incoming request data
+            $validatedData = $request->validate([
+                'bank_name' => 'required|string|max:100',
+                'account_holder_name' => 'required|string|max:100',
+                'bank_account_number' => 'required|string|max:18|min:10|unique:bank_detail,bank_account_number' . ($bank_id ? ',' . $bank_id . ',bank_id' : ''),
+                'ifsc_code' => 'required|string|max:11|regex:/^[A-Z]{4}0[A-Z0-9]{6}$/',
+                'bank_file' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
+                'emp_personal_details_id' => 'required|integer',
             ]);
 
-            return redirect()->route('employee-all-details', ['employee_id' => $bankDetail->emp_personal_details_id])
-                             ->with('success', 'Bank information updated successfully!');
-        } else {
-            // Create new bank info
-            $bankDetail = BankDetail::create($validatedData);
+            $validatedData['bank_file_path'] = null;
 
-            // Prepare details for tracking
-            $details = [
-                'message' => 'Bank info created',
-                'bank_id' => $bankDetail->bank_id,
-                'created_by' => $user_id,
-                'new_data' => $validatedData,
-                'timestamp' => now()->toString(),
-            ];
+            try {
+                $fileExtension = null;
+                if ($request->hasFile('bank_file')) {
+                    // Generate a custom filename using the account number
+                    $accountNumber = $validatedData['bank_account_number'] ?: 'default';
+                    $bankFileName = 'bank_' . $accountNumber . '.' . $request->file('bank_file')->getClientOriginalExtension();
+                    $bankFilePath = $request->file('bank_file')->storeAs('BankInfo', $bankFileName);
+                    $validatedData['bank_file_path'] = $bankFilePath;
 
-            // Log the create action in the Tracker model
-            Tracker::create([
-                'action' => $action,
-                'model' => $module,
-                'record_id' => $bankDetail->bank_id,
-                'user_id' => $user_id,
-                'details' => json_encode($details),
-                // 'created_at' => now(), // Optional if using timestamps
-                // 'updated_at' => now(), // Optional if using timestamps
-            ]);
+                    $bankOriginalName = $request->file('bank_file')->getClientOriginalName();
+                    $validatedData['bank_doc_image_path'] = $bankOriginalName;
+                }
 
-            return redirect()->route('employee-all-details', ['employee_id' => $bankDetail->emp_personal_details_id])
-                             ->with('success', 'Bank information added successfully!');
+                $user_id = $request->user()->id; // Get the user ID from the request
+                $module = 'BankDetail'; // Define the module
+                $action = $bank_id ? 'UPDATED' : 'ADDED'; // Determine the action
+
+                if ($bank_id) {
+                    // Update existing bank info
+                    $bankDetail = BankDetail::findOrFail($bank_id);
+                    $oldData = $bankDetail->getAttributes(); // Get old data for tracking
+                    $bankDetail->update($validatedData);
+
+                    // Prepare details for tracking
+                    $details = [
+                        'message' => 'Bank info updated',
+                        'bank_id' => $bankDetail->bank_id,
+                        'updated_by' => $user_id,
+                        'old_data' => $oldData,
+                        'new_data' => $validatedData,
+                        'timestamp' => now()->toString(),
+                    ];
+
+                    // Log the update action in the Tracker model
+                    Tracker::create([
+                        'action' => $action,
+                        'model' => $module,
+                        'record_id' => $bankDetail->bank_id,
+                        'user_id' => $user_id,
+                        'details' => json_encode($details),
+                        // 'created_at' => now(), // Optional if using timestamps
+                        // 'updated_at' => now(), // Optional if using timestamps
+                    ]);
+
+                    return redirect()->route('employee-all-details', ['employee_id' => $bankDetail->emp_personal_details_id])
+                                    ->with('success', 'Bank information updated successfully!');
+                } else {
+                    // Create new bank info
+                    $bankDetail = BankDetail::create($validatedData);
+
+                    // Prepare details for tracking
+                    $details = [
+                        'message' => 'Bank info created',
+                        'bank_id' => $bankDetail->bank_id,
+                        'created_by' => $user_id,
+                        'new_data' => $validatedData,
+                        'timestamp' => now()->toString(),
+                    ];
+
+                    // Log the create action in the Tracker model
+                    Tracker::create([
+                        'action' => $action,
+                        'model' => $module,
+                        'record_id' => $bankDetail->bank_id,
+                        'user_id' => $user_id,
+                        'details' => json_encode($details),
+                        // 'created_at' => now(), // Optional if using timestamps
+                        // 'updated_at' => now(), // Optional if using timestamps
+                    ]);
+
+                    return redirect()->route('employee-all-details', ['employee_id' => $bankDetail->emp_personal_details_id])
+                                    ->with('success', 'Bank information added successfully!');
+                }
+            } catch (QueryException $e) {
+                if ($e->errorInfo[1] == 1062) {
+                    return redirect()->back()->withErrors(['bank_account_number' => 'This bank account number is already associated with another entry.']);
+                }
+                return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
+            } catch (\Exception $e) {
+                return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
+            }
         }
-    } catch (QueryException $e) {
-        if ($e->errorInfo[1] == 1062) {
-            return redirect()->back()->withErrors(['bank_account_number' => 'This bank account number is already associated with another entry.']);
-        }
-        return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
-    } catch (\Exception $e) {
-        return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
-    }
-}
 
             public function view()
             {
@@ -1062,7 +1209,7 @@ public function deleteEmployee($emp_per_id)
     try {
         // Find employee by ID
         $employee = EmployeePersonalDetail::findOrFail($emp_per_id); // Assuming the model is EmployeePersonalDetail
-    
+
         // Check if employee is already inactive
         if ($employee->is_active == 0) {
             return response()->json([
@@ -1098,8 +1245,200 @@ public function deleteEmployee($emp_per_id)
     }
 }
 
-    
-        
-    
+
+
+public function storeEducationInfo(Request $request, $education_id = null)
+            {
+                // Validate incoming request data
+                $validatedData = $request->validate([
+                    'employee_personal_id' => 'required|integer|exists:employee_personal_details,emp_per_id',
+                    'degree_name' => 'required|string|max:100',
+                    'college_name' => 'required|string|max:100',
+                    'branch_name' => 'required|string|max:100',
+                    'degree_joining_date' => 'required|date',
+                    'degree_ending_date' => 'nullable|date|after_or_equal:degree_joining_date',
+                    'degree_status' => 'required|string|max:50|in:completed,pursuing',
+                    'cgpa' => 'nullable|numeric|between:0,10',
+                    'education_file' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
+                ]);
+
+                $validatedData['education_doc_path'] = null;
+
+                try {
+                    if ($request->degree_status != 'completed') {
+                        $validatedData['degree_ending_date'] = null;
+                    }
+
+                    // Handle file upload
+                    if ($request->hasFile('education_file')) {
+                        $degreeName = $validatedData['degree_name'] ?: 'default';
+                        $educationFileName = 'education_' . $degreeName . '.' . $request->file('education_file')->getClientOriginalExtension();
+                        $educationFilePath = $request->file('education_file')->storeAs('Education_Document', $educationFileName);
+                        $validatedData['education_doc_path'] = $educationFilePath;
+
+                        $educationOriginalName = $request->file('education_file')->getClientOriginalName();
+                        $validatedData['education_doc_image_path'] = $educationOriginalName;
+                    }
+
+                    $user_id = $request->user()->id; // Get the user ID
+                    $module = 'EducationDetail'; // Define the module
+                    $action = $education_id ? 'UPDATED' : 'ADDED'; // Determine the action
+
+                    if ($education_id) {
+                        // Update existing education info
+                        $educationDetail = EducationDetail::findOrFail($education_id);
+                        $oldData = $educationDetail->getAttributes(); // Get old data for tracking
+                        $educationDetail->update($validatedData);
+
+                        // Prepare details for tracking
+                        $details = [
+                            'message' => 'Education info updated',
+                            'education_id' => $educationDetail->education_id,
+                            'updated_by' => $user_id,
+                            'old_data' => $oldData,
+                            'new_data' => $validatedData,
+                            'timestamp' => now()->toString(),
+                        ];
+
+                        // Log the update action in the Tracker model
+                        Tracker::create([
+                            'action' => $action,
+                            'model' => $module,
+                            'record_id' => $educationDetail->education_id,
+                            'user_id' => $user_id,
+                            'details' => json_encode($details),
+                        ]);
+
+                        return redirect()->route('employee-all-details', ['employee_id' => $educationDetail->employee_personal_id])
+                                        ->with('success', 'Education information updated successfully!');
+                    } else {
+                        // Create new education info
+                        $educationDetail = EducationDetail::create($validatedData);
+
+                        // Prepare details for tracking
+                        $details = [
+                            'message' => 'Education info created',
+                            'education_id' => $educationDetail->education_id,
+                            'created_by' => $user_id,
+                            'new_data' => $validatedData,
+                            'timestamp' => now()->toString(),
+                        ];
+
+                        // Log the create action in the Tracker model
+                        Tracker::create([
+                            'action' => $action,
+                            'model' => $module,
+                            'record_id' => $educationDetail->education_id,
+                            'user_id' => $user_id,
+                            'details' => json_encode($details),
+                        ]);
+
+                        return redirect()->route('employee-all-details', ['employee_id' => $educationDetail->employee_personal_id])
+                                        ->with('success', 'Education information added successfully!');
+                    }
+                } catch (QueryException $e) {
+                    return redirect()->back()->withErrors(['error' => 'An unexpected database error occurred: ' . $e->getMessage()]);
+                } catch (\Exception $e) {
+                    return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
+                }
+            }
+
+
+
+ public function storeExperienceInfo(Request $request, $exp_id = null)
+    {
+   
+        // Validate incoming request data
+        $validatedData = $request->validate([
+            'employee_personal_id' => 'required|integer|exists:employee_personal_details,emp_per_id',
+            'company_name' => 'nullable|string|max:255',
+            'job_title' => 'nullable|string|max:255',
+            'date_of_joining' => 'nullable|date|before_or_equal:today',
+            'date_of_relieving' => 'nullable|date|after_or_equal:date_of_joining',
+            'pincode' => 'nullable|string|max:6',
+            'state_id' => 'nullable|string|max:255',
+            'city_id' => 'nullable|string|max:255',
+            'exp_doc_path' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
+        ]);
+
+
+        $validatedData['exp_doc_path'] = null;
+
+        try {
+            // Handle file upload if present
+            if ($request->hasFile('exp_doc_path')) {
+                // Generate a custom filename using the employee personal ID and company name
+                $companyName = $validatedData['company_name'] ?: 'default';
+                $experienceFileName = 'experience_' . $companyName . '.' . $request->file('exp_doc_path')->getClientOriginalExtension();
+                $experienceFilePath = $request->file('exp_doc_path')->storeAs('ExperienceDocs', $experienceFileName);
+                $validatedData['exp_doc_path'] = $experienceFilePath;
+                $expOriginalName = $request->file('exp_doc_path')->getClientOriginalName();
+                $validatedData['exp_doc_image_path'] = $expOriginalName;
+            }
+
+            $user_id = $request->user()->id; // Get the user ID
+            $module = 'Empexperienedetails'; // Define the module
+            $action = $exp_id ? 'UPDATED' : 'ADDED'; // Determine the action
+
+            if ($exp_id) {
+                // Update existing experience info
+                $experienceDetail = Empexperienedetails::findOrFail($exp_id);
+                $oldData = $experienceDetail->getAttributes(); // Get old data for tracking
+                $experienceDetail->update($validatedData);
+
+                // Prepare details for tracking
+                $details = [
+                    'message' => 'Experience info updated',
+                    'exp_id' => $experienceDetail->exp_id,
+                    'updated_by' => $user_id,
+                    'old_data' => $oldData,
+                    'new_data' => $validatedData,
+                    'timestamp' => now()->toString(),
+                ];
+
+                // Log the update action in the Tracker model
+                Tracker::create([
+                    'action' => $action,
+                    'model' => $module,
+                    'record_id' => $experienceDetail->exp_id,
+                    'user_id' => $user_id,
+                    'details' => json_encode($details),
+                ]);
+
+                return redirect()->route('employee-all-details', ['employee_id' => $experienceDetail->employee_personal_id])
+                                ->with('success', 'Experience information updated successfully!');
+            } else {
+                // Create new experience info
+                $experienceDetail = Empexperienedetails::create($validatedData);
+
+                // Prepare details for tracking
+                $details = [
+                    'message' => 'Experience info created',
+                    'experience_id' => $experienceDetail->exp_id,
+                    'created_by' => $user_id,
+                    'new_data' => $validatedData,
+                    'timestamp' => now()->toString(),
+                ];
+
+                // Log the create action in the Tracker model
+                Tracker::create([
+                    'action' => $action,
+                    'model' => $module,
+                    'record_id' => $experienceDetail->exp_id,
+                    'user_id' => $user_id,
+                    'details' => json_encode($details),
+                ]);
+
+                return redirect()->route('employee-all-details', ['employee_id' => $experienceDetail->employee_personal_id])
+                                ->with('success', 'Experience information added successfully!');
+            }
+        } catch (QueryException $e) {
+            return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
+        } catch (\Exception $e) {
+            return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
+        }
+    }
+
+
 
 }

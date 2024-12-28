@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AttendanceRecordController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BloodGroupController;
 use App\Http\Controllers\CommanController;
@@ -19,22 +20,65 @@ use App\Http\Controllers\ZoneController;
 use App\Http\Controllers\CompanyTypeController;
 use App\Http\Controllers\ServiceTypeController;
 use App\Http\Controllers\BusinessCategoryController;
+use App\Http\Controllers\CompanyHolidaysController;
 use App\Http\Controllers\DesignationController;
+use App\Http\Controllers\FileUploadController;
+use App\Http\Controllers\MasterHolidaysController;
+use App\Http\Controllers\PayRegisterController;
+
+use  App\Http\Controllers\CompanyHierarchyController;
+use  App\Http\Controllers\GeographicEntityController;
+
+use App\Http\Controllers\LeavePolicyController;
 
 
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserRoleController;
 use App\Http\Controllers\EntityDocController;
 use App\Http\Controllers\DepartmentController;
+use App\Http\Controllers\DirectorController;
+use App\Http\Controllers\Format1Controller;
+use App\Http\Controllers\Format2Controller;
+use App\Http\Controllers\Format3Controller;
+use App\Http\Controllers\Format4Controller;
+use App\Http\Controllers\FormatController;
+use App\Http\Controllers\Form10Controller;
+use App\Http\Controllers\Form11Controller;
+use App\Http\Controllers\Form6Controller;
+use App\Http\Controllers\Form7Controller;
+use App\Http\Controllers\Form8Controller;
+use App\Http\Controllers\Form9Controller;
+use App\Http\Controllers\FormateController;
+use App\Http\Controllers\HolidaysController;
+use App\Http\Controllers\leave_management;
+use App\Http\Controllers\leavemanagementController;
+use App\Http\Controllers\LeaveTypesController;
+use App\Http\Controllers\MonthlyAttendanceController;
+use App\Http\Controllers\taxbenefitsController;
+use App\Http\Controllers\PayrollController;
+use App\Http\Controllers\PayrollUploadFileController;
+use App\Http\Controllers\SalaryComponentController;
+use App\Http\Controllers\WebsiteController;
 use App\Http\Middleware\LoginAuth;
 use App\Models\BranchEntity;
 use App\Models\BussinessCategory;
 use App\Models\CompanyType;
+use App\Models\LeaveType;
+use App\Models\LeaveTypes;
 use App\Models\ServiceType;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('website_view/header');
+});
+Route::get('/website', function () {
+    return view('website.content_page');
+});
+Route::get('/send-email', function () {
+    return view('website.mail');
+});
+Route::get('/aboutUs', function () {
+    return view('website.about_us_page');
 });
 
 Route::get('/about-us', function () {
@@ -144,8 +188,72 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/download-esic/{esic_number}', [EntityDocController::class, 'downloadEntityEsicDocument'])->name('downloadEntityEsic');
     Route::get('/download-gst-document/{gst_number}', [EntityDocController::class, 'downloadEntityGstDocument'])->name('downloadEntityGst');
     Route::get('/download-incorporation/{entity_name}', [EntityDocController::class, 'downloadEntityIncorporationDocument'])->name('downloadEntityIncorporationDocument');
+    Route::get('/download-education/{education_id}', [PaymentController::class, 'downloadEducationFile'])->name('downloadEducationFile');
+
+    Route::get('/mail', function () {
+        return view('website.mail');
+    })->name('mail');
+    Route::post('/mail', [WebsiteController::class, 'submit'])->name('mail.submit');
+
+       // Display the file upload form
+       Route::get('/pay-register', [PayRegisterController::class, 'showPayRegForm'])->name('file-display_view');
+
+       Route::post('/pay-register-store', [PayRegisterController::class, 'storeHolidays'])->name('storePayRegister');
+   
+       Route::get('/download-payreg-sample', [FileUploadController::class, 'downloadPayregSample']);
+       Route::get('/download-attendancereg-sample', [FileUploadController::class, 'downloadAttendanceregSample']);
 
 
+
+       // Handle the file upload
+       Route::post('/pay-register', [PayRegisterController::class, 'uploadFile'])->name('file.upload');
+   
+       // Route for deleting a master holiday
+       Route::get('/delete-pay-register/{pay_reg_id}', [PayRegisterController::class, 'deactivateHoliday'])->name('deletePayRegister');
+
+    //  Route::get('/getEmployeeDetails/{payRegId}', [PayRegisterController::class, 'getEmployeeDetails']);
+    // Route::get('/get-employee-details-branch/{payRegId}', [PayRegisterController::class, 'getEmployeeDetailsWithBranch']);
+
+
+    Route::get('/getEmployeeDetails/{payRegId}', [PayRegisterController::class, 'getEmployeeDetails']);
+
+    // Route::get('/atten-reg-view-all/{attendanceRegId}', [MonthlyAttendanceController::class, 'attendanceregisterdetails']);
+    Route::get('/atten-reg-view-all/{attendanceRegId}', [MonthlyAttendanceController::class, 'attendanceregisterdetails'])->name('atten-reg-view-all');
+
+
+    // Display the file upload form
+    Route::get('/master-holidays', [MasterHolidaysController::class, 'showUploadForm'])->name('file-display_view');
+
+    Route::post('/master-store-holidays', [MasterHolidaysController::class, 'storeHolidays'])->name('storeHolidays');
+
+    // Handle the file upload
+    Route::post('/master-holidays', [MasterHolidaysController::class, 'uploadFile'])->name('file.upload');
+
+    // Route for deleting a master holiday
+    Route::get('/delete-master-holiday/{holiday_id}', [MasterHolidaysController::class, 'deactivateHoliday'])->name('deleteHoliday');
+
+    Route::get('/download-sample', [FileUploadController::class, 'downloadSample'])->name('download.sample');
+
+    Route::get('/payroll', [PayrollUploadFileController::class, 'showUploadForm'])->name('file-display_view');
+
+    Route::post('/payroll-store', [PayrollUploadFileController::class, 'storePayroll'])->name('storePayroll');
+    Route::get('/download-payroll-sample', [FileUploadController::class, 'downloadPayrollSample'])->name('download.sample');
+
+
+    // Handle the file upload
+    Route::post('/payroll', [PayrollUploadFileController::class, 'uploadPayrollFile'])->name('file.upload');
+    
+// Route for deleting a master holiday
+    Route::get('/download-Attendance-record-sample', [FileUploadController::class, 'downloadSampleAttendanceRecord'])->name('download.Attendancesample');
+
+     // Display the file upload form
+     Route::get('/attendance', [MonthlyAttendanceController::class, 'showUploadForm'])->name('file-display_view');
+
+     Route::post('/attendance-store', [MonthlyAttendanceController::class, 'uploadAttendanceFile'])->name('uploadAttendanceFile');
+ 
+     // Handle the file upload
+     Route::post('/attendance', [MonthlyAttendanceController::class, 'uploadFile'])->name('file.upload');
+ 
 
     Route::get('/add-branch', [BranchController::class, 'create'])->name('add-branch');
     Route::get('/view-branch', [BranchController::class, 'view'])->name('view-branch');
@@ -155,9 +263,66 @@ Route::middleware([LoginAuth::class])->group(function () {
 
     Route::resource('departments', DepartmentController::class);
 
+    Route::resource('holidays', HolidaysController::class);
+    Route::resource('company-holidays', CompanyHolidaysController::class);
+    Route::get('/delete-company-holiday/{company_holidays_id}', [CompanyHolidaysController::class, 'deleteHoliday']);
+    Route::get('/get-branch-state-id/{branchId}', [CompanyHolidaysController::class, 'getBranchStateId']);
+    Route::post('/get-holidays-by-state', [CompanyHolidaysController::class, 'getHolidaysByBranchState']);
+
+
+    Route::get('/leavetypes/create', [LeaveTypesController::class, 'create'])->name('leavetypes.create');
+    Route::post('/leavetypes/store-or-update/{tax_id?}', [LeaveTypesController::class, 'storeOrUpdate'])->name('leavetypes.storeOrUpdate');
+    Route::get('/leavetypes', [LeaveTypesController::class, 'index'])->name('leavetypes.index');
+    Route::get('/delete-leavetypes/{leavetypes}', [LeaveTypesController::class, 'destroy'])->name('leavetypes.destroy');
+
+    Route::resource(
+    'formats1', Format1Controller::class);
+    Route::get('/table1-pdf', [Format1Controller::class, 'generateTablePdf']);
+
+     Route::resource(
+        'formats2', Format2Controller::class);
+        Route::get('/table2-pdf', [Format2Controller::class, 'generateTablePdf']);
+        Route::resource(
+            'formats3', Format3Controller::class);
+            Route::get('/table3-pdf', [Format3Controller::class, 'generateTablePdf']);
+            Route::resource(
+                'formats4', Format4Controller::class);
+                Route::get('/table4-pdf', [Format4Controller::class, 'generateTablePdf']);
+
+    Route::get('/leave-policies/create', [LeavePolicyController::class, 'create'])->name('leave-policies.create');
+    Route::post('/leave-policies/store-or-update/{policy_id?}', [LeavePolicyController::class, 'storeOrUpdate'])->name('leave-policies.storeOrUpdate');
+    Route::get('/leave-policies', [LeavePolicyController::class, 'index'])->name('leave-policies.index');
+    Route::get('/delete-leave-policies/{leavePolicy}', [LeavePolicyController::class, 'destroy'])->name('leave-policies.destroy');
+
+    Route::get('/leavemanage/create', [leavemanagementController::class, 'create'])->name('leavemanage.create');
+    Route::post('/leavemanage/store-or-update/{leave_id?}', [leavemanagementController::class, 'storeOrUpdate'])->name('leavemanage.storeOrUpdate');
+    Route::get('/leavemanage', [leavemanagementController::class, 'index'])->name('leavemanage.index');
+    Route::get('/delete-leavemanage/{leavemanagement}', [leavemanagementController::class, 'destroy'])->name('leavemanage.destroy');
+
+    Route::post('/get-employees-by-branch', [leavemanagementController::class, 'getEmployeesByBranch'])->name('get.employees.by.branch');
+
+    Route::get('/taxbenefits/create', [taxbenefitsController::class, 'create'])->name('taxbenefits.create');
+    Route::post('/taxbenefits/store-or-update/{tax_id?}', [taxbenefitsController::class, 'storeOrUpdate'])->name('taxbenefits.storeOrUpdate');
+    Route::get('/taxbenefits', [taxbenefitsController::class, 'index'])->name('taxbenefits.index');
+    Route::get('/delete-taxbenefits/{taxbenefits}', [taxbenefitsController::class, 'destroy'])->name('taxbenefits.destroy');
+    Route::get('/payroll/create', [PayrollController::class, 'create'])->name('payroll.create');
+    Route::post('/payroll/store-or-update/{payroll_id?}', [PayrollController::class, 'storeOrUpdate'])->name('payroll.storeOrUpdate');
+    Route::get('/payroll', [PayrollController::class, 'index'])->name('payroll.index');
+    Route::get('/delete-payroll/{payroll}', [PayrollController::class, 'destroy'])->name('payroll.destroy');
+    Route::post('/get-employees-by-branch', [PayrollController::class, 'getEmployeesByBranch'])->name('get.employees.by.branch');
 
 
 
+    Route::post('/attendence-record', [AttendanceRecordController::class, 'uploadAttendanceRecordFile'])->name('file.upload');
+
+
+
+
+    Route::get('/attendence-record/create', [AttendanceRecordController::class, 'create'])->name('attendence-record.create');
+    Route::post('/attendence-record/store-or-update/{emp_attendance_record_id?}', [AttendanceRecordController::class, 'storeOrUpdate'])->name('attendence-record.storeOrUpdate');
+    Route::get('/attendence-record', [AttendanceRecordController::class, 'index'])->name('attendence-record.index');
+    Route::get('/delete-attendence-record/{attendence}', [AttendanceRecordController::class, 'destroy'])->name('attendence-record.destroy');
+    Route::post('/get-employees-by-branch', [AttendanceRecordController::class, 'getEmployeesByBranch'])->name('get.employees.by.branch');
 
     Route::resources([
         'branch-entity' => BranchController::class,
@@ -166,13 +331,30 @@ Route::middleware([LoginAuth::class])->group(function () {
 
 
     Route::get('/get-company-entities/{company_id}', [Entity_controller::class, 'getCompanyEntities']);
-    Route::get('/get-cities', [CommanController::class, 'getCities']);
-    Route::get('/get-zones', [CommanController::class, 'getZones']);
+    // Route::get('/get-cities', [CommanController::class, 'getCities']);
+    Route::get('/get-zones/{state_id}', [CommanController::class, 'getZones']);
+
     Route::get('/get-states', [CommanController::class, 'getStates']);
     Route::get('/states-and-cities', [CommanController::class, 'getStatesAndCities']);
-    Route::get('/get-cities/{state_id}', [CommanController::class, 'getCities']);
+    Route::get('/get-cities-details/{state_id}', [CommanController::class, 'getCitiesDetails']);
 
 
+    Route::get('/company-hierarchy', [CompanyHierarchyController::class, 'getCompanyHierarchy'])->name('company.hierarchy');
+
+    Route::get('/geographic-entites', [GeographicEntityController::class, 'geographicEntites'])->name('geographic.entites');
+
+
+
+
+    Route::get('/get-storedirectors-details/{company_entity_id}', [DirectorController::class, 'getstoredirectors']);
+
+
+    Route::get('/get-directors/{company_entity_id}', [DirectorController::class, 'getDirectors']);
+
+
+    Route::get('/destroydirectors/{director_id}', [DirectorController::class, 'destroyDirectors']);
+
+    Route::get('/update-director/{director_id}', [DirectorController::class, 'updateDirector'])->name('update.director');
 
     // Route::post('/company/store',[CompanyController::class, 'store'])->name ('createCompany');
 
@@ -185,7 +367,20 @@ Route::middleware([LoginAuth::class])->group(function () {
  Route::get('/add-employee', [EmployeeController::class, 'create'])->name('add-employee');
  Route::get('/employee-all-details', [EmployeeController::class, 'showEmpinfo'])->name('employee-all-details');
 
-
+ Route::resource('form6', Form6Controller::class);
+ Route::resource('form7', Form7Controller::class);
+ Route::resource('form8', Form8Controller::class);
+ Route::resource('form9', Form9Controller::class);
+ Route::resource('form10', Form10Controller::class);
+ Route::resource('form11', Form11Controller::class);
+ Route::resource('form5', FormateController::class);
+ Route::get('/table-pdf', [FormateController::class, 'generateTablePdf']);
+ Route::get('/table-pdf-6', [Form6Controller::class, 'generateTablePdf']);
+ Route::get('/table-pdf-7', [Form7Controller::class, 'generateTablePdf']);
+ Route::get('/table-pdf-8', [Form8Controller::class, 'generateTablePdf']);
+ Route::get('/table-pdf-9', [Form9Controller::class, 'generateTablePdf']);
+ Route::get('/table-pdf-10', [Form10Controller::class, 'generateTablePdf']);
+ Route::get('/table-pdf-11', [Form11Controller::class, 'generateTablePdf']);
 
 
 Route::get('/get-all-company-entities', [EmployeeController::class, 'getAllEntities']);
@@ -216,6 +411,7 @@ Route::get('/job-info', [EmployeeController::class, 'job'])->name('job-info');
 Route::get('/bank-info', [EmployeeController::class, 'bank'])->name('bank-info');
 
 
+
 Route::post('/store-personal-info/{emp_per_id?}', [EmployeeController::class, 'storePersonalInfo'])->name('storePersonalInfo');
 // Contact Details
 Route::post('/store-contact-info/{con_id?}', [EmployeeController::class, 'storeContactInfo'])->name('storeContactInfo');
@@ -226,12 +422,16 @@ Route::post('store-address-info/{address_id?}', [EmployeeController::class, 'sto
 
 // Identification Information
 Route::post('/store-identity-info/{idef_id?}', [EmployeeController::class, 'storeIdentityInfo'])->name('storeIdentityInfo');
-
+Route::post('/store-exp-info/{exp_id?}', [EmployeeController::class, 'storeExperienceInfo'])->name('storeExperienceInfo');
 // Job Details
 Route::post('/store-job-info/{job_id?}', [EmployeeController::class, 'storeJobInfo'])->name('storeJobInfo');
 
 // Bank Information
 Route::post('/store-bank-info/{bank_id?}', [EmployeeController::class, 'storeBankInfo'])->name('storeBankInfo');
+
+// Education Details
+Route::post('/store-education-info/{education_id?}', [EmployeeController::class, 'storeEducationInfo'])->name('storeEducationInfo');
+
 
 Route::get('/download-bank-file/{bank_account_number}', [PaymentController::class, 'downloadBankFile'])->name('downloadBankFile');
 Route::get('/download-aadhaar-file/{aadhaar_card_number}', [PaymentController::class, 'downloadAadhaarFile'])->name('downloadAadhaarFile');
@@ -239,9 +439,10 @@ Route::get('/download-pancard-file/{pan_card_number}', [PaymentController::class
 Route::get('/download-handicapped-file/{emp_per_id}', [PaymentController::class, 'downloadHandicappedFile'])->name('downloadHandicappedFile');
  Route::get('/delete-viewEmployee/{emp_per_id}', [EmployeeController::class, 'deleteEmployee']);
 
+ Route::get('/download-exp-file/{companyName}', [PaymentController::class, 'downloadExpFile'])->name('downloadExpFile');
 
-
-
+ Route::get('/directors/{company_entity_id}', [DirectorController::class, 'setDirectors']);
+ Route::post('/storedirectors/{company_entity_id}', [DirectorController::class, 'storeDirectors']);
 
 // Route::get('/get-all-companies', [Entity_controller::class, 'getAllCompany']);
 
@@ -269,5 +470,11 @@ Route::resource('bloodgroup', BloodGroupController::class);
 Route::resource('user', UserController::class);
 Route::resource('user-role', UserRoleController::class);
 Route::resource('designations', DesignationController::class);
+// Route::resource('forms', empyformdetailsController::class);
+
+Route::get('/get-entities/{companyId}', [CompanyHierarchyController::class, 'getEntities']);
 
 
+
+
+Route::resource('directors', DirectorController::class);

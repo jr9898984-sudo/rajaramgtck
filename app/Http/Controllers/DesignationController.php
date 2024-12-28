@@ -7,15 +7,23 @@ use App\Models\CompanyModel;
 use App\Models\CompanyEntity;
 
 use Illuminate\Http\Request;
-
+use App\Http\Controllers\CompanyHierarchyController;
 class DesignationController extends Controller
 {
+    protected $CompanyHierarchyController;
+
+    public function __construct(CompanyHierarchyController $CompanyHierarchyController)
+    {
+        $this->CompanyHierarchyController = $CompanyHierarchyController;
+    }
     public function index()
     {
+        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+
         // Retrieve all active cities with their associated states using a join
         $data['userDetails'] = session('user_details');
         $data['page'] = "designation.designation_list";
-        $data['companies'] = CompanyModel::where('is_active', 1)->orderBy('company_name', 'asc')->get();
+        // $data['companies'] = CompanyModel::where('is_active', 1)->orderBy('company_name', 'asc')->get();
         $entities = CompanyEntity::all();
         $data['designations']= Designation::select(
             'designation.designation_name',
@@ -35,8 +43,10 @@ class DesignationController extends Controller
     }
     public function create()
 {
+    $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+
     $data['page'] = "designation.add_designation";
-    $data['companies'] = CompanyModel::where('is_active', 1)->orderBy('company_name', 'asc')->get();
+    // $data['companies'] = CompanyModel::where('is_active', 1)->orderBy('company_name', 'asc')->get();
     
     return view('admin-main-view')->with($data);
 }
@@ -45,7 +55,11 @@ class DesignationController extends Controller
     public function store(Request $request)
 {
     // Validate the incoming request data
-    $validated = $request->validate([
+    $validated = $request->merge([
+        'company_id' => $request->input('companySelect'),
+        'company_entity_id' => $request->input('entitySelect'),
+        'company_branch_id' => $request->input('branchSelect'),
+    ])->validate([
         'company_id' => 'required|integer',
         'company_entity_id' => 'required|integer',
         'company_branch_id' => 'required|integer',
@@ -70,8 +84,7 @@ public function show(string $id)
         $data['userDetails'] = session('user_details');
         $data['page'] = "designation.add_designation"; 
         $data['edit'] = $id;
-        $data['companies'] = CompanyModel::where('is_active', 1)->orderBy('company_name', 'asc')->get();
-        $entities = CompanyEntity::all();
+        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
         // Retrieve the zone with active status
         $designation = Designation::where('designation_id', $id)->first();
 

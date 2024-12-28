@@ -1,0 +1,283 @@
+<!-- Wrapper Start -->
+<div class="wrapper">
+
+    <div class="content-page">
+        @if (session('success'))
+            <div class="alert alert-success">
+                {{ session('success') }}
+            </div>
+        @endif
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-sm-12">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between">
+                            <div class="header-title">
+                                <h4 class="card-title">Add Company Holidays</h4>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="row justify-content-between">
+                                <div class="col-sm-8 col-md-12">
+                                    <div id="user_list_datatable_info" class="dataTables_filter">
+                                    <form action="{{ route('company-holidays.store') }}" method="POST">
+                                    <meta name="csrf-token" content="{{ csrf_token() }}">
+                                    @csrf
+                                        <div class="form-row">
+                                            <div class="col-md-12 text-right">
+                                                <button type="submit" class="btn btn-primary">Add Holidays</button>
+                                            </div>
+                                            <x-company_hierarchy_dropdown
+                                                        label="Group Names"
+                                                        name="companySelect"
+                                                        :options="$companies"
+                                                        valueKey="company_id"
+                                                        displayKey="company_name"
+                                                        defaultOption="Select Group Name"
+                                                        colSize="4"
+                                                        :oldName="old('company_id', isset($companyData) ? $companyData->company_id : '')"  
+                                                    />
+
+                                                    <x-company_hierarchy_dropdown
+                                                        label="Entity Names"
+                                                        name="entitySelect"
+                                                        :options="[]" 
+                                                        valueKey="company_entity_id"
+                                                        displayKey="entity_name"
+                                                        defaultOption="Select Entity Name"
+                                                        :disabled="true"
+                                                        :oldName="old('company_entity_id', isset($companyData) ? $companyData->company_entity_id : '')"  
+                                                    />
+
+                                                    <x-company_hierarchy_dropdown
+                                                        label="Branch Names"
+                                                        name="branchSelect"
+                                                        :options="[]"  
+                                                        valueKey="company_branch_id"
+                                                        displayKey="branch_name"
+                                                        defaultOption="Select Branch Name"
+                                                        :disabled="true"
+                                                        :oldName="old('company_branch_id', isset($companyData) ? $companyData->company_branch_id : '')" 
+                                                    />
+
+                                    
+                                    
+
+                                                <div class="table-responsive" id="holiday-table" style="display: none;">
+                                                
+                                                    <table id="user-list-table" class="table table-striped table-bordered mt-4" role="grid">
+                                                        <thead>
+                                                            <tr>
+                                                                <th scope="col">S.No</th>
+                                                                <th scope="col" class="text-center">Holiday</th>
+                                                                <th scope="col" class="text-center">Holiday Date</th>
+                                                                <th scope="col" class="text-center">CheckBox</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            <tr>
+                                                                <td colspan="4" class="text-center">No holidays available for the selected branch.</td>
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+
+
+                               
+                                                                    
+                                </form>
+                                
+                            </div>
+                                </div>
+                               
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+
+
+document.addEventListener('DOMContentLoaded', function () {
+    const companyBranchSelect = document.getElementById('branchSelect');
+    if (companyBranchSelect) {
+        companyBranchSelect.addEventListener('change', function () {
+            const holidayTable = document.getElementById('holiday-table');
+
+            if (this.value) {
+                // Show holiday table and hide other table
+                holidayTable.style.display = 'block';
+            } else {
+                // Hide holiday table and show other table if no branch is selected
+                holidayTable.style.display = 'none';
+            }
+        });
+    }
+});
+
+function showEntity(companies) {
+        var selectCompany=$("#company_id").val();
+        console.log(selectCompany);
+        var index = companies.findIndex(function(company) {
+            return company.company_id == selectCompany
+        });
+
+        console.log(companies[index]['entities']);
+        $("#company_entity_id")
+                        .empty()
+                        .append('<option value="">Select a Company Entity</option>')
+                        .prop('disabled', false);
+        $.each(companies[index]['entities'], function (key, value) {
+
+            console.log( value.entity_name);
+                    // Set the selected attribute based on preSelectedCompanyEntityId
+                    var selected ="";
+                    $("#company_entity_id").append(
+                        '<option value="' + value.company_entity_id + '" ' + selected + '>' + value.entity_name + '</option>'
+                    );
+                });
+
+    }
+
+
+    function deleteHoliday(company_holidays_id, branch_name) {
+    Swal.fire({
+        title: 'Are you sure?',
+        html: `Do you really want to delete the Holiday under this branch "<span style="color: red;">${branch_name}</span>"?`, // Insert the branch_name dynamically
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#3085d6',
+        confirmButtonText: 'Yes, delete it!',
+        cancelButtonText: 'Cancel'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            // AJAX call to delete the company holiday
+            $.ajax({
+                url: '/delete-company-holiday/' + company_holidays_id, // Ensure this matches your route
+                type: 'GET',
+                dataType: 'json',
+                headers: {
+                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') // Include CSRF token
+                },
+                success: function(response) {
+                    if (response.success) {
+                        Swal.fire({
+                            title: 'Deleted!',
+                            text: 'The holiday has been successfully marked as inactive.',
+                            icon: 'success'
+                        }).then(() => {
+                            // Uncheck the checkbox for the deleted holiday
+                            $('input[type="checkbox"][data-holiday-id="' + company_holidays_id + '"]').prop('checked', false);
+
+                            // Optionally, you can update the row to reflect the holiday is now inactive
+                            $('tr[data-holiday-id="' + company_holidays_id + '"]')
+                                .find('.holiday-status')  // Assuming you have a status column or similar
+                                .text('Inactive')
+                                .css('color', 'gray');
+                        });
+                    } else {
+                        Swal.fire({
+                            title: 'Error',
+                            text: response.message,  // Show error message from the backend
+                            icon: 'error'
+                        });
+                    }
+                },
+                error: function(xhr, status, error) {
+                    // Handle any unexpected errors from the AJAX request itself
+                    Swal.fire({
+                        title: 'Error',
+                        text: 'An unexpected error occurred: ' + error,
+                        icon: 'error'
+                    });
+                }
+            });
+        }
+    });
+}
+document.addEventListener('DOMContentLoaded', function () {
+    const branchDropdown = document.getElementById('branchSelect');
+    if (branchDropdown) {
+        branchDropdown.addEventListener('change', function () {
+            const branchId = this.value;
+
+            const holidayTableBody = document.querySelector('#holiday-table tbody');
+            holidayTableBody.innerHTML = '';
+
+            if (branchId) {
+                fetch(`/get-branch-state-id/${branchId}`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                    },
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.state_id) {
+                            const branchStateId = data.state_id;
+
+                            fetch('/get-holidays-by-state', {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                                },
+                                body: JSON.stringify({ branch_state_id: branchStateId }),
+                            })
+                                .then(response => response.json())
+                                .then(data => {
+                                    if (data.holidays.length) {
+                                        let rows = '';
+                                        data.holidays.forEach((holiday, index) => {
+                                            let formattedDate = holiday.date;
+
+                                            try {
+                                                const date = new Date(holiday.date);
+                                                if (!isNaN(date.getTime())) {
+                                                    formattedDate = date.toLocaleDateString('en-GB', {
+                                                        day: '2-digit',
+                                                        month: 'short',
+                                                        year: 'numeric',
+                                                    });
+                                                }
+                                            } catch (error) {
+                                                console.error('Invalid date format:', holiday.date);
+                                            }
+
+                                            rows += `
+                                                <tr>
+                                                    <td>${index + 1}</td>
+                                                    <td>${holiday.holiday_name}</td>
+                                                    <td>${formattedDate}</td>
+                                                    <td>
+                                                        <input type="checkbox" name="select_row[]" value="${holiday.holiday_id}" checked>
+                                                    </td>
+                                                </tr>
+                                            `;
+                                        });
+                                        holidayTableBody.innerHTML = rows;
+                                    } else {
+                                        holidayTableBody.innerHTML = '<tr><td colspan="4" class="text-center">No holidays available for the selected branch.</td></tr>';
+                                    }
+                                })
+                                .catch(error => console.error('Error fetching holidays:', error));
+                        }
+                    })
+                    .catch(error => console.error('Error fetching branch state ID:', error));
+            }
+        });
+    } else {
+        console.error('Element with ID "company_branch_id" not found in the DOM.');
+    }
+});
+
+
+
+
+</script>

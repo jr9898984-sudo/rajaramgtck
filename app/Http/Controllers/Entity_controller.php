@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 use App\Models\CompanyType;
 use App\Services\DocumentValidator;
+use App\Models\Directors;
 
 use Illuminate\Validation\Rule;
 
@@ -19,17 +20,39 @@ use Illuminate\Support\Facades\Storage;
 
 use Illuminate\Contracts\Support\ValidatedData;
 
+use Illuminate\Support\Facades\DB;
+
+
 class Entity_controller extends Controller
 {
     protected $commanClass;
 
+    protected $CompanyHierarchyController;
+    protected $GeographicEntityController;
+
+    // Single constructor that injects both controllers
+    public function __construct(GeographicEntityController $GeographicEntityController, CompanyHierarchyController $CompanyHierarchyController)
+    {
+        // Initialize both controllers
+        $this->GeographicEntityController = $GeographicEntityController;
+        $this->CompanyHierarchyController = $CompanyHierarchyController;
+    }
+
+
     function index()
     {
+        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+        $data['statesandcitiesandzones'] = $this->GeographicEntityController->geographicEntities();
+
         $data['userDetails'] = session('user_details');
         $data['page'] = "entity.entity_list";
+        $data['directors'] = Directors::where('is_active', 1)->get(['director_id', 'company_entity_id']);
+
         $data['companies'] = CompanyModel::all()->where('status', 1)->where('is_active',1);
         if (isset($_GET['company_id']))
             $data['entity'] = CompanyEntity::select(['company_entity.*', 'company.prefix'])->withCount(['branches' => function ($query) { $query->where('is_active', 1);}])->join('company', 'company.company_id', '=', 'company_entity.company_id')->where('company_entity.company_id', $_GET['company_id'])->where('company_entity.is_active',1)->get();
+
+
         else
             $data['entity'] = CompanyEntity::select(['company_entity.*', 'company.prefix'])->withCount(['branches' => function ($query) { $query->where('is_active', 1);}])->join('company', 'company.company_id', '=', 'company_entity.company_id')->where('company_entity.is_active',1)->get();
         return view('admin-main-view')->with($data);
@@ -37,6 +60,10 @@ class Entity_controller extends Controller
 
     function create()
     {
+        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+
+        $data['statesandcitiesandzones'] = $this->GeographicEntityController->geographicEntities();
+
         $data['userDetails'] = session('user_details');
         $data['page'] = "entity.add_entity";
         $data['companies'] = CompanyModel::all()->where('is_active', 1);
@@ -62,7 +89,7 @@ public function show(string $id)
 
     // Fetch specific company entity based on $id
     $data['companyData'] = CompanyEntity::where('company_entity_id', $id)->first(); // Fetch a single entity
-
+    
     $data['gst_img_path'] = $this->getImagePath(  $data['companyData']['gst_doc_path'] ?? null);
     $data['pan_img_path'] = $this->getImagePath(  $data['companyData']['pan_doc_path'] ?? null);
     $data['esic_img_path'] = $this->getImagePath(  $data['companyData']['esic_doc_path'] ?? null);
@@ -100,6 +127,8 @@ public function show(string $id)
 
 public function store(Request $request)
     {
+        
+        
         $data['userDetails'] = session('user_details');
         // Validate the input data
         $entityCount=CompanyEntity::all()->where('company_id',$request->company_id)->count();
@@ -108,8 +137,16 @@ public function store(Request $request)
         $entitycomapringdata = CompanyEntity::where('company_entity_id', $request->entity_id)->first();
           // Validate ESIC document if ESIC number has changed and both are set
              // Validate the document files, including ESIC validation
+             $state = State::where('state_name', $request->StatutoryStateSelect)->first();
+             $city = City::where('city_name', $request->StatutoryCitySelect)->first();
+             
 
-             $validatedData = $request->validate([
+
+             $validatedData = $request->merge([
+                'company_id' => $request->input('companySelect'),
+                'entity_state_id' => $state ? $state->id : null, // Assign the state ID
+                'entity_city_id' => $city ? $city->id : null,    // Assign the city ID
+            ])->validate([
                 'company_id' => 'required',
                 'entity_name' => 'required',
                 'entity_reg_office_address' => 'required',
@@ -123,14 +160,16 @@ public function store(Request $request)
                 'incorporation_date' => 'required_if:incorp_registered,Yes|nullable|date',
                 'commencement_date' => 'required|date',
                 'entity_type_id' => 'required|integer',
-                'director_name' => 'required',
-                'no_of_directors' => 'required|integer',
                 'esic_number' => 'required_if:esic_registered,Yes|nullable|regex:/^[A-Z]{2}\d{15}$/',
                 'nature_of_work' => 'required|string',
                 'pan_file' => 'required_if:pan_registered,Yes|file',
+                'pincode' => 'required|integer',
             ]);
-
-
+        
+            $directorNames = [];
+            for ($i = 1; $i <= 5; $i++) {
+                $directorNames[] = $request->input("director_names_$i");
+            }
 
         $validatedData['pan_file_path'] = null;
         if ($request->hasFile('pan_file')) {
@@ -204,23 +243,20 @@ public function store(Request $request)
         $entity->company_id = $request->company_id;
         $entity->entity_name = $request->entity_name;
         $entity->entity_reg_office_address = $request->entity_reg_office_address;
-        $entity->entity_state_id = $request->entity_state_id;
-        $entity->entity_city_id = $request->entity_city_id;
+        $entity->entity_state_id = $validatedData['entity_state_id'];;
+        $entity->entity_city_id = $validatedData['entity_city_id'];
 
         $entity->gst_number = $request->gst_number;
         $entity->pf_code_number = $request->pf_code_number;
         $entity->pan = $request->pan;
-
+        $entity->pincode = $request->pincode;
         $entity->lin_number = $request->lin_number;
         $entity->tan = $request->tan;
         $entity->incorporation_date = $request->incorporation_date;
         $entity->commencement_date = $request->commencement_date;
         $entity->entity_type_id = $request->entity_type_id;
         $entity->esic_number = $request->esic_number;
-
-        $entity->director_name = $request->director_name;
-
-        $entity->no_of_directors = $request->no_of_directors;
+      
         if (isset($esicOriginalName) && !empty($esicOriginalName)) {
             $entity->esic_doc_path = $esicOriginalName;
         }
@@ -508,42 +544,45 @@ public function store(Request $request)
 
 
 
-
     public function deleteCompanyEntity($company_entity_id)
     {
         try {
             // Query to check if the company exists
             $companyEntity = CompanyEntity::findOrFail($company_entity_id); // Assuming you have a Company model
-
+    
             // Check if the company is already inactive
             if ($companyEntity->is_active == 0) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'The company  Entity is already inactive.'
+                    'message' => 'The company is already inactive.'
                 ], 400);
             }
-
+    
             // Mark the company as inactive
             $companyEntity->is_active = 0;
             $companyEntity->save();
-
+    
             if (BranchEntity::where('company_entity_id', $company_entity_id)
             ->where('is_active', 1)
             ->exists()) {
-
+            
                 BranchEntity::where('company_entity_id', $company_entity_id)->update(['is_active' => 0]);
             }
+            
+        
+            session()->flash('success', 'The entity  has been deactivated successfully.');
 
+    
             // Respond with success message
             return response()->json([
                 'success' => true,
-                'message' => 'The company Entity has been marked as inactive successfully.'
+                'message' => 'The  entity has been marked as inactive successfully.'
             ]);
-
+            
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Company Entity not found.'
+                'message' => 'entity not found.'
             ], 404);
         } catch (\Illuminate\Database\QueryException $e) {
             return response()->json([
@@ -556,10 +595,6 @@ public function store(Request $request)
                 'message' => 'An unexpected error occurred: ' . $e->getMessage()
             ], 500);
         }
-    }
+    }    
 
-
-
-
-
-    }
+}
