@@ -25,7 +25,7 @@ class ContentRegister extends Seeder
                     'NAME' => 'Dilip Dhara',
                     'DESIGNATION' => 'Hub-Incharge',
                     'DEPARTMENT' => 'LMD',
-                    'GRADE' => '1B',
+                    'GRADE' => '1B', 
                     'GENDER' => 'Male',
                     'GRADE_BASED_DESIGNATION' => 'Senior Executive',
                     'PAN_NO' => 'ASSPD1742J',
