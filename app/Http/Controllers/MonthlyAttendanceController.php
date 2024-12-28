@@ -12,6 +12,9 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use App\Exports\MismatchedEmployeeExport;
+use App\Exports\SampleEmployeeExport;
+
+
 use PhpOffice\PhpSpreadsheet\Shared\Date;
 
 class MonthlyAttendanceController extends Controller
@@ -551,6 +554,10 @@ class MonthlyAttendanceController extends Controller
 
 
 
-
+    public function downloadSampleEmployee()
+    {
+        return Excel::download(new SampleEmployeeExport, 'sample_employees_format.xlsx');
+    }
+    
 
 }
