@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\AttendanceRegister;
+use App\Models\ContentRegister;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
@@ -222,28 +223,60 @@ class MonthlyAttendanceController extends Controller
 
     $totalHeaders = array_merge($nonDateColumnsExcel,$dateColumnsExcel);
 
+  
+    $conetentregistevalues = [];
 
-    // Check sample file
-    $sampleFilePath = 'uploads/ARS4.xlsx';
-    if (Storage::disk('public')->exists($sampleFilePath)) {
-        // Load the sample Excel file into an array
-        $sampleData = Excel::toArray([], Storage::disk('public')->path($sampleFilePath));
-        $sampleHeaders = array_map('trim', $sampleData[0][0] ?? []);
-
-        // Convert and categorize sample headers
-        $convertedSampleHeaders = $convertAndCategorizeHeaders($sampleHeaders);
-        $dateColumnsSampleExcel = array_filter($convertedSampleHeaders, fn($header) => preg_match('/^\d{2}-\d{2}-\d{4}$/', $header));
-        $nonDateColumnsSampleExcel = array_diff($convertedSampleHeaders, $dateColumnsSampleExcel);
-
-        // Check if the non-date columns match
-        $mismatchedColumns = array_diff($nonDateColumnsExcel, $nonDateColumnsSampleExcel);
-
-        if ($mismatchedColumns) {
-            return back()->with('error', 'Invalid header format. Mismatched columns: ' . implode(', ', $mismatchedColumns));
+    $ContentRegister = ContentRegister::where('page_name', 'attendance-register')
+        ->where('is_active', '1')
+        ->first();
+    
+    if ($ContentRegister) {
+        // Convert the model to an array and store the values
+        foreach ($ContentRegister->toArray() as $key => $value) {
+            $conetentregistevalues[] = $value; // Store the value
         }
-    } else {
-        return back()->with('error', 'Sample file not found.');
     }
+    
+    $decodedContents = []; // Initialize an array to store decoded content
+
+    // Loop through the values and process them with json_decode
+    foreach ($conetentregistevalues as $content) {
+        $decodedContent = json_decode($content, true); // Decode as an associative array
+    
+            $decodedContents[] = $decodedContent; // Append decoded content to the array
+        
+    }
+    
+    $decodedContentsValues = [];
+    $decodedHeaders = [];
+    
+    foreach ($decodedContents[2][0] as $index => $value) {
+        $decodedContentsValues[] = $value;
+        $decodedHeaders[] = $index;
+    }
+    
+    // Ensure that the decoded headers are not empty
+    if (empty($decodedHeaders)) {
+        return back()->with('error', 'No headers found in the sample file.');
+    }
+    
+    // Process the headers using the convertAndCategorizeHeaders function
+    $convertedSampleHeaders = $convertAndCategorizeHeaders($decodedHeaders);
+    
+    // Filter date columns by regex (assuming the date format is dd-mm-yyyy)
+    $dateColumnsSampleExcel = array_filter($convertedSampleHeaders, fn($header) => preg_match('/^\d{2}-[A-Za-z]{3}-\d{2}$/', $header));
+    
+    // Get non-date columns by removing date columns from the headers
+    $nonDateColumnsSampleExcel = array_diff($convertedSampleHeaders, $dateColumnsSampleExcel);
+    // Check if the non-date columns match
+    $mismatchedColumns = array_diff($nonDateColumnsExcel, $nonDateColumnsSampleExcel);
+    
+    if ($mismatchedColumns) {
+        return back()->with('error', 'Invalid header format. Mismatched columns: ' . implode(', ', $mismatchedColumns));
+    }
+    
+    
+    
 
     $startDateExcel = reset($dateColumnsExcel);
     $endDateExcel = end($dateColumnsExcel);
