@@ -332,6 +332,14 @@ if ($startDateCycle && $endDateCycle) {
         $notFoundEmployees = [];
         $duplicateEmployeeIds = [];
         $processedEmployeeIds = [];
+
+
+        // Format data rows
+        $formattedData = [];
+        foreach (array_slice($sheet, 1) as $row) {
+            $formattedData[] = array_combine($headers, $row);
+        }
+        
         
         foreach ($formattedData as $row) {
             $employeeId = $row['EMPLOYEE_ID'] ?? null;
@@ -360,7 +368,7 @@ if ($startDateCycle && $endDateCycle) {
         $matchedResults = array_filter($comparisonResults, fn($result) => $result['status'] !== 'EmployeeNotFound');
 
  
-        
+    
         // Step 2: Handle duplicates and mismatches
         if (!empty($duplicateEmployeeIds) || !empty($notFoundEmployees)) {
             // Prepare the combined result for export (duplicates + mismatched)
