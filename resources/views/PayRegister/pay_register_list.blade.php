@@ -133,7 +133,6 @@ $(document).ready(function() {
     });
 });
 
-
 $(document).ready(function () {
     $('#user-list-table').on('click', '#ViewAllButton', function () {
         const payRegId = $(this).data('pay_reg_id-id');
@@ -149,12 +148,11 @@ $(document).ready(function () {
                 }
 
                 // Update modal title with dynamic data
-                $('#viewAllModalLabel').html(`${response.branch_name || 'Unknown'} - Employee Details for <strong>(${response.employee_id || 'Unknown'})</strong>`);
+                $('#viewAllModalLabel').html(`<strong>${response.branch_name || 'Unknown'}</strong> - Employee Details for <strong>(${response.employee_id || 'Unknown'})</strong>`);
 
                 const empDetails = response[0];
                 const defaultText = 'N/A';
 
-                // console.log(response)
                 // Define columns to exclude (with trimmed keys)
                 const excludedColumns = ['EMPLOYEE_ID', 'emp_comapny_job_id', 'status'];  // Columns you want to exclude
 
@@ -162,10 +160,11 @@ $(document).ready(function () {
                 const tableBody = modal.find('table tbody');
                 tableBody.empty();
 
-                // Dynamically populate table rows in sets of three columns
+                // Variables to track rows and columns
                 let rowContent = '';
                 let colCount = 0;
 
+                // Loop through the employee details and create rows with 3 columns per row
                 for (const key in empDetails) {
                     if (Object.hasOwnProperty.call(empDetails, key)) {
                         // Trim the key to ensure no leading/trailing spaces when checking
@@ -178,22 +177,26 @@ $(document).ready(function () {
 
                         // Apply logic: Replace only null or undefined with 'N/A', keep 0 intact
                         const value = (empDetails[key] === null || empDetails[key] === undefined) ? defaultText : empDetails[key];
+
                         colCount++;
 
+                        // Add the key-value pair as a table cell
                         rowContent += `
-                            <td class="font-weight-bold">${key.replace(/_/g, ' ')}</td>
-                            <td>${value}</td>
+                            <td>
+                                ${key.replace(/_/g, ' ')}: 
+                                <br><strong>${(Array.isArray(value) || typeof value === 'object') ? JSON.stringify(value) : value}</strong>
+                            </td>
                         `;
 
-                        // Check if the row should break after three columns
-                        if (colCount % 3 === 0) {
+                        // If 3 columns are added, create a new row
+                        if (colCount % 5 === 0) {
                             tableBody.append(`<tr>${rowContent}</tr>`);
                             rowContent = ''; // Reset row content
                         }
                     }
                 }
 
-                // Append the remaining columns, if any
+                // If there are remaining columns (less than 3), append them as well
                 if (rowContent) {
                     tableBody.append(`<tr>${rowContent}</tr>`);
                 }

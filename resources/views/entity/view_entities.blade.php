@@ -32,7 +32,7 @@
                                     <div class="row">
                 <!-- Company List -->
                 <div class="form-group col-md-4 position-relative">
-                    <label class="required" for="company_id">Company List:</label>
+                    <label class="required" for="company_id">Group Name:</label>
                     <input type="text"
                         class="form-control" id="company_id"
                         value="{{ isset($companyData) ? $companyData->company_name : 'N/A' }}"

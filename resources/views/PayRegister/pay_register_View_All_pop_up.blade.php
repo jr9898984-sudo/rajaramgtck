@@ -16,7 +16,8 @@
             </div>
 
             <div class="modal-footer">
-                <button type="button" class="btn btn-dark btn-sm" data-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger mt-2" data-dismiss="modal">Cancel</button>
+
             </div>
         </div>
     </div>

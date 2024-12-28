@@ -87,7 +87,7 @@ class MonthlyAttendanceController extends Controller
             'attendance_register.emp_details',       // Employee details
             'emp_company_table.employee_id',         // Employee ID
             'company_branch.branch_name',            // Branch name
-            DB::raw('COALESCE(designation.designation_name, "No Designation") as designation_name'), // Designation name with fallback
+            'designation.designation_name',
             DB::raw('CONCAT(COALESCE(ep.first_name, ""), " ", COALESCE(ep.middle_name, ""), " ", COALESCE(ep.last_name, "")) as full_name')
             )
         ->first(); // Retrieve the first matching record
@@ -97,7 +97,6 @@ class MonthlyAttendanceController extends Controller
     
         // Check if attendance details are found
         if ($attendanceDetails) {
-            // Decode the emp_details JSON into an array (assuming emp_details is a JSON field)
            
             // Prepare data for the view
             $data['userDetails'] = session('user_details');
@@ -106,7 +105,7 @@ class MonthlyAttendanceController extends Controller
             
             // Set the view page (this will be used to render the details view)
             $data['page'] = "AttendanceRegister.attendance_register_view_all";
-            
+           
             // Return the view with the attendance details
             return view('admin-main-view')->with($data);
         } else {
