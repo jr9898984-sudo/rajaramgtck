@@ -216,9 +216,12 @@ Route::middleware([LoginAuth::class])->group(function () {
 
 
     Route::get('/getEmployeeDetails/{payRegId}', [PayRegisterController::class, 'getEmployeeDetails']);
+    
+    Route::get('/download-payReg-sample', [PayRegisterController::class, 'downloadSamplePayreg'])->name('downloadSamplePayreg');
 
     // Route::get('/atten-reg-view-all/{attendanceRegId}', [MonthlyAttendanceController::class, 'attendanceregisterdetails']);
     Route::get('/atten-reg-view-all/{attendanceRegId}', [MonthlyAttendanceController::class, 'attendanceregisterdetails'])->name('atten-reg-view-all');
+    Route::get('/download-sample-employee', [MonthlyAttendanceController::class, 'downloadSampleEmployee'])->name('downloadSampleEmployee');
 
 
     // Display the file upload form

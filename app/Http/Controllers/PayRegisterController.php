@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\DB; // Add this import
 use Illuminate\Support\Facades\Storage;
 use App\Exports\MismatchedEmployeeExport;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
+use App\Exports\SamplePayRegEmployeeExport;
 
 class PayRegisterController extends Controller
 {
@@ -368,7 +369,7 @@ if ($startDateCycle && $endDateCycle) {
         $matchedResults = array_filter($comparisonResults, fn($result) => $result['status'] !== 'EmployeeNotFound');
 
  
-    
+        
         // Step 2: Handle duplicates and mismatches
         if (!empty($duplicateEmployeeIds) || !empty($notFoundEmployees)) {
             // Prepare the combined result for export (duplicates + mismatched)
@@ -594,7 +595,10 @@ if ($startDateCycle && $endDateCycle) {
 
         return response()->json(['error' => 'Employee details not found.'], 404);
     }
-
+    public function downloadSamplePayreg()
+    {
+        return Excel::download(new SamplePayRegEmployeeExport, 'sample_payReg_format.xlsx');
+    }
     
 
 }

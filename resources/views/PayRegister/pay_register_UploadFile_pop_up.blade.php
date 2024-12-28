@@ -54,7 +54,7 @@
 
                     <!-- Submit and Download Buttons -->
                     <button type="submit" class="btn btn-primary mt-3">Upload</button>
-                    <a href="{{ url('download-payreg-sample') }}" class="btn btn-danger mt-3" target="_blank">
+                    <a href="{{ url('download-payReg-sample') }}" class="btn btn-danger mt-3" target="_blank">
                         Download Sample
                     </a>
                 </form>
