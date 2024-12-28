@@ -205,24 +205,101 @@ if ($startDateCycle && $endDateCycle) {
         // Extract headers
         $headers = array_map('trim', $sheet[0]);
 
-        // Validate against sample file
-        $sampleFilePath = 'uploads/PAY_REG_SAMPLE_3.xlsx';
-        if (Storage::disk('public')->exists($sampleFilePath)) {
-            $sampleData = Excel::toArray([], Storage::disk('public')->path($sampleFilePath));
-            $sampleHeaders = array_map('trim', $sampleData[0][0] ?? []);
-            if ($headers !== $sampleHeaders) {
-                return back()->with('error', 'Invalid header format. Please ensure headers match the sample.');
+
+        // Function to convert and categorize headers
+        $convertAndCategorizeHeaders = function ($headers) {
+            $dateColumns = [];
+            $nonDateColumns = [];
+        
+            // Process each header
+            return array_map(function ($header) use (&$dateColumns, &$nonDateColumns) {
+                // If the header is numeric, it may represent an Excel date
+                if (is_numeric($header)) {
+                    $header = Carbon::createFromFormat('Y-m-d', '1900-01-01')
+                        ->addDays($header - 2) // Adjusting Excel's 1900 date offset
+                        ->format('d-m-Y');
+                }
+        
+                // Categorize as date or non-date column
+                if (preg_match('/^\d{2}-\d{2}-\d{4}$/', $header)) {
+                    $dateColumns[] = $header;
+                } else {
+                    $nonDateColumns[] = $header;
+                }
+        
+                return $header;
+            }, $headers);
+        };
+        
+        // Convert and categorize the uploaded file headers
+        $convertedHeaders = $convertAndCategorizeHeaders($headers);
+        
+        // Filter date and non-date columns
+        $dateColumnsExcel = array_filter($convertedHeaders, fn($header) => preg_match('/^\d{2}-\d{2}-\d{4}$/', $header));
+        $nonDateColumnsExcel = array_diff($convertedHeaders, $dateColumnsExcel);
+        
+        // Merge headers: non-date first, followed by date columns
+        $totalHeaders = array_merge($nonDateColumnsExcel, $dateColumnsExcel);
+        
+        // Fetch the ContentRegister model for 'pay-register'
+        $contentRegisterValues = [];
+        $contentRegister = ContentRegister::where('page_name', 'pay-register')
+            ->where('is_active', '1')
+            ->first();
+        
+        if ($contentRegister) {
+            // Convert model to array and store values
+            foreach ($contentRegister->toArray() as $key => $value) {
+                $contentRegisterValues[] = $value;
             }
-        } else {
-            return back()->with('error', 'Sample file not found.');
         }
-
-        // Format data rows
-        $formattedData = [];
-        foreach (array_slice($sheet, 1) as $row) {
-            $formattedData[] = array_combine($headers, $row);
+        
+        $decodedContents = [];
+        
+        // Decode JSON content and store in the array
+        foreach ($contentRegisterValues as $content) {
+            $decodedContent = json_decode($content, true);
+            $decodedContents[] = $decodedContent;
         }
-
+        
+        $decodedOneContents = [];
+        
+        // Process the third entry from decoded contents (assuming it's a multidimensional array)
+        foreach ($decodedContents[2] as $contentOne) {
+            $decodedOneContents[] = $contentOne;
+        }
+        
+        $decodedContentsValues = [];
+        $decodedHeaders = [];
+        
+        // Loop through the decoded content and extract headers and values
+        foreach ($decodedOneContents as $index => $value) {
+            if ($index === 0) {
+                $decodedHeaders = array_keys($value); // Get the headers (keys)
+            }
+            $decodedContentsValues[] = $value; // Store the entire row of values
+        }
+        
+        // Separate keys and values for better handling
+        $separatedKeys = [];
+        $separatedValues = [];
+        
+        foreach ($decodedContentsValues as $entry) {
+            $separatedKeys[] = array_keys($entry);   // Get the keys (headers)
+            $separatedValues[] = array_values($entry); // Get the values for that entry
+        }
+        
+        // Ensure decoded headers are not empty
+        if (empty($decodedHeaders)) {
+            return back()->with('error', 'No headers found in the sample file.');
+        }
+        
+        // Check for mismatched columns between the Excel data and the decoded content
+        $mismatchedColumns = array_diff($nonDateColumnsExcel, $decodedHeaders);
+        if ($mismatchedColumns) {
+            return back()->with('error', 'Invalid header format. Mismatched columns: ' . implode(', ', $mismatchedColumns));
+        }
+        
 
         // Fetch employee details from the database
         $employees = DB::table('emp_company_table as ec')
