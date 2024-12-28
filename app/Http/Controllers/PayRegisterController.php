@@ -177,7 +177,7 @@ if ($startDateCycle && $endDateCycle) {
         ->exists();
 
     if (!$existingData) {
-        return back()->with('error', "Pay Register for the period {$startDateCycle} to {$endDateCycle} could not be uploaded in the Attendance Register.");
+        return back()->with('error', "Pay Register could not be uploaded for this {$startDateCycle} to {$endDateCycle} date as Attendance Register not available.");
     }
 }
 
