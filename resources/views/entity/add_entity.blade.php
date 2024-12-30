@@ -80,7 +80,7 @@
                                             @enderror
                                         </div>
                                             <!-- Pin Code Input -->
-                                            <div class="form-group col-md-4">
+                                            <!-- <div class="form-group col-md-4">
                                                     <label class="required" for="pincode">Pin Code<span class="requiredClass">*</span>:</label>
                                                     <input 
                                                         type="text" 
@@ -119,7 +119,7 @@
                                                                 colSize="4"
                                                                 :disabled="true"
                                                                 :oldName="old('StatutoryCitySelect', isset($companyData) ? $companyData->entity_city_id : '')"
-                                                            />
+                                                            /> -->
 
 
 
