@@ -27,6 +27,7 @@ class CompanyController extends Controller
         ])
         ->where('is_active', 1) // Only get active companies
         ->get();
+        // dd($data['companies']);
 
         return view('admin-main-view')->with($data);
     }

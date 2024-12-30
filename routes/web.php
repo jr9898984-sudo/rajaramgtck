@@ -25,6 +25,8 @@ use App\Http\Controllers\DesignationController;
 use App\Http\Controllers\FileUploadController;
 use App\Http\Controllers\MasterHolidaysController;
 use App\Http\Controllers\PayRegisterController;
+use App\Http\Controllers\FormTpayrollController;
+
 
 use  App\Http\Controllers\CompanyHierarchyController;
 use  App\Http\Controllers\GeographicEntityController;
@@ -282,14 +284,17 @@ Route::middleware([LoginAuth::class])->group(function () {
     'formats1', Format1Controller::class);
     Route::get('/table1-pdf', [Format1Controller::class, 'generateTablePdf']);
 
-     Route::resource(
-        'formats2', Format2Controller::class);
+
+
+    Route::resource('formTpayRoll', FormTpayrollController::class);
+    Route::get('/formT-pay-roll', [FormTpayrollController::class, 'generateFormTPayRollPdf']);
+
+
+     Route::resource('formats2', Format2Controller::class);
         Route::get('/table2-pdf', [Format2Controller::class, 'generateTablePdf']);
-        Route::resource(
-            'formats3', Format3Controller::class);
+        Route::resource( 'formats3', Format3Controller::class);
             Route::get('/table3-pdf', [Format3Controller::class, 'generateTablePdf']);
-            Route::resource(
-                'formats4', Format4Controller::class);
+            Route::resource( 'formats4', Format4Controller::class);
                 Route::get('/table4-pdf', [Format4Controller::class, 'generateTablePdf']);
 
     Route::get('/leave-policies/create', [LeavePolicyController::class, 'create'])->name('leave-policies.create');
