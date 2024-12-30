@@ -5,6 +5,10 @@
                 <div class="col-sm-12">
                     <div class="card">
                         <div class="card-body">
+                        <form action="{{ route('generate.report') }}" method="get">
+                            <button type="submit" class="btn btn-primary float-right">Generate PDF</button>
+                        </form>
+                        <br>
                             <!-- Wage Register Table -->
                             <div class="table-responsive">
                             <table border="1" style="border-collapse: collapse; width: 100%;text-align: center; ">
@@ -22,15 +26,26 @@
                                             </tr>
                                             <tr>
                                                 <th colspan="5">Name and address of the Establishment</th>
-                                                <th colspan="10">Granary Wholesale Private Limited,Khatha No. 458/660/ 641/3/1A, Harlur Main Road, Marathahalli, Sub Zone, Mahadevapura Zone, Ward No. 150, Bengaluru - 560103,Khatha No. 458/660/ 641/3/1A, Harlur Main Road, Marathahalli, Sub Zone, Mahadevapura Zone, Ward No. 150, Bengaluru - 560103,
-                                                Karnataka.</th>
+                                                <th colspan="10">
+                                                @if (isset($attendanceDetails) && count($attendanceDetails))
+                                                    {{ $attendanceDetails[0]['company_name'] }},
+                                                    {{ $attendanceDetails[0]['branch_address'] }}
+
+                                                @endif
+                                                        
+                                                </th>
                                                 <th colspan="10">Name and address of the employer</th>
-                                                <th colspan="18">Mr. Tarun Mangal, Director <br> Khatha No. 458/660/ 641/3/1A, Harlur Main Road, Marathahalli, Sub Zone, Mahadevapura Zone, Ward No. 150, Bengaluru, Karnataka, 560103</th>
+                                                <th colspan="18">@if (isset($attendanceDetails) && count($attendanceDetails))
+                                                    {{ $attendanceDetails[0]['branch_address'] }}
+
+                                                @endif</th>
                                                                 
                                             </tr>
                                             <tr>
-                                                <th colspan="5">month and year</th>
-                                                <th colspan="38">june 2023</th>
+                                                <th colspan="5">Month and Year</th>
+                                                <th colspan="38"> @if (isset($attendanceDetails) && count($attendanceDetails))
+                                                {{ \Carbon\Carbon::parse($attendanceDetails[0]->monthly_start_date)->format('F-Y') }}
+                                                @endif</th>
                                                 
                                             </tr>
                                             <tr>
@@ -73,58 +88,78 @@
                                                     <th rowspan="3">Total OT Hours Worked</th>
                                                 </tr>
 
-                                                <tr>
-                                                    <!-- Weekdays -->
-                                                    <th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th>
-                                                    <th>8</th><th>9</th><th>10</th><th>11</th><th>12</th><th>13</th><th>14</th>
-                                                    <th>15</th><th>16</th><th>17</th><th>18</th><th>19</th><th>20</th><th>21</th>
-                                                    <th>22</th><th>23</th><th>24</th><th>25</th><th>26</th><th>27</th><th>28</th>
-                                                    <th>29</th><th>30</th><th>31</th>
-                                                </tr>
 
                                                 <tr>
-                                                    <!-- Weekdays -->
-                                                    <th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th>
-                                                    <th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th>
-                                                    <th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th>
-                                                    <th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th>
-                                                    <th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th></th>
-                                                </tr>
-                                                <tr>
-                                                    <!-- Weekdays -->
-                                                    <th>[1]</th><th>[1a]</th><th>[2]</th><th>[2a]</th>
-                                                    <th>[3]</th><th>[4]</th><th>[5]</th><th>[6]</th><th>[7]</th><th>[8]</th><th colspan="31">[9]</th>
-                                                    <th>[10]</th><th>[11]</th>
-                                                </tr>
+                                                @foreach($dates as $date)
+                                                    <th>{{ \Carbon\Carbon::parse($date)->format('d') }}</th> <!-- Show the day for each date -->
+                                                @endforeach
+                                                    </tr>
+
 
                                                 <tr>
-                                                    <td>1</td>
-                                                    <td>13</td>
-                                                    <td>Tarun Mangal</td>
-                                                    <td>Yash Pal Mangal</td>
-                                                    <td>M</td>
-                                                    <td>Product Engineer</td>
-                                                    <td>21-Jul-2016</td>
-                                                    <td>BGBN0207345</td>
-                                                    <td>300010035</td>
-                                                    <td>166267.00</td>
-                                                    <!-- Attendance -->
-                                                    <td>P</td><td>P</td><td>P</td><td>P</td><td>P</td><td>P</td><td>P</td>
-                                                    <td>P</td><td>P</td><td>P</td><td>P</td><td>P</td><td>P</td><td>P</td>
-                                                    <td>P</td><td>P</td><td>P</td><td>P</td><td>P</td><td>P</td>
-                                                    <td>P</td><td>P</td><td>P</td><td>P</td><td>P</td><td>P</td><td>P</td>
-                                                    <td>P</td><td>P</td><td>P</td>
-                                                    <td>30</td>
-                                                    <td>10</td><td></td>
-                                                </tr>
-                                                <tr><th colspan="10">Total</th> <th></th> <th></th> <th></th> <th></th> <th></th> <th></th> <th></th> 
-                                                <th></th> <th></th> <th></th> <th></th> <th></th> <th></th> <th></th> <th></th> <th></th> <th></th>
-                                                <th></th> <th></th> <th></th> <th></th> <th></th> <th></th> <th></th> <th></th> <th></th> <th></th> 
-                                                <th></th> <th></th><th></th><th></th><th></th><th></th></tr>
+                                                @foreach($dates as $date)
+                                                    <th>{{ \Carbon\Carbon::parse($date)->format('D') }}</th> <!-- Show the short form of the weekday -->
+                                                @endforeach
 
-                                                <tr>
-                                                    <th colspan="43" style="text-align: left;" >Holiday List 353.0 15/06/2023 - Yma Day /Raja Sankranti, 29/06/2023 - Bakrid, 30/06/2023 - Hui Diwas/Id-Ul-Zuha/Remna Ni</th>
                                                 </tr>
+                                                
+                                                <?php $i=1; ?>
+                                                @php
+                                            $overallTotals = []; // To store total count of P for all employees per date
+                                        @endphp
+
+                                        @foreach($attendanceDetails as $details)
+                                            <tr>
+                                                <td>{{ $i++ }}</td>
+                                                <td>{{ $details->employee_id }}</td>
+                                                <td>{{ $details->fullname }}</td>
+                                                <td>{{ $details->father_name }}</td>
+                                                <td>{{ $details->gender }}</td>
+                                                <td>{{ $details->designation_name }}</td>
+                                                <td>{{ \Carbon\Carbon::parse($details->group_date_of_joining)->format('d M, Y') }}</td>
+                                                <td>-</td>
+                                                <td>-</td>
+                                                <td>-</td>
+                                                @php
+                                                    $attendance = json_decode($details->emp_details, true); // Decode attendance JSON as an array
+                                                @endphp
+
+                                                @if (is_array($attendance))
+                                                    @foreach($attendance as $date => $statuses)
+                                                        <td>
+                                                            @if (is_array($statuses))
+                                                                {{ implode(', ', $statuses) }} <!-- Display attendance types as a comma-separated string -->
+                                                            @else
+                                                                {{ $statuses }} <!-- Display the single attendance type -->
+                                                            @endif
+                                                        </td>
+
+                                                        @php
+                                                            // Count P for the date in the overall totals
+                                                            if (!isset($overallTotals[$date])) {
+                                                                $overallTotals[$date] = 0;
+                                                            }
+                                                            if (is_array($statuses)) {
+                                                                $overallTotals[$date] += count(array_filter($statuses, fn($status) => $status === 'P'));
+                                                            } elseif ($statuses === 'P') {
+                                                                $overallTotals[$date]++;
+                                                            }
+                                                        @endphp
+                                                    @endforeach
+                                                @endif
+                                            </tr>
+                                        @endforeach
+
+                                        <!-- Display Totals Row -->
+                                        <tr>
+                                            <th colspan="10">Total</th>
+                                            @foreach ($overallTotals as $date => $count)
+                                                <th>{{ $count }}</th>
+                                            @endforeach
+                                        </tr>
+                                        
+                                                
+                                                
                                         </tbody>
                                     </table>
 

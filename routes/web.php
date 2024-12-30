@@ -49,6 +49,7 @@ use App\Http\Controllers\Form7Controller;
 use App\Http\Controllers\Form8Controller;
 use App\Http\Controllers\Form9Controller;
 use App\Http\Controllers\FormateController;
+use App\Http\Controllers\FormTAttendanceController;
 use App\Http\Controllers\HolidaysController;
 use App\Http\Controllers\leave_management;
 use App\Http\Controllers\leavemanagementController;
@@ -277,10 +278,16 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::post('/leavetypes/store-or-update/{tax_id?}', [LeaveTypesController::class, 'storeOrUpdate'])->name('leavetypes.storeOrUpdate');
     Route::get('/leavetypes', [LeaveTypesController::class, 'index'])->name('leavetypes.index');
     Route::get('/delete-leavetypes/{leavetypes}', [LeaveTypesController::class, 'destroy'])->name('leavetypes.destroy');
+    
+    Route::get('/formT-pdf', [FormTAttendanceController::class, 'generateTablePdf']);
+    Route::resource('formT-attendance', FormTAttendanceController::class);
+    Route::get('generate-report', [FormTAttendanceController::class, 'generateTablePdf'])->name('generate.report');
+
 
     Route::resource(
     'formats1', Format1Controller::class);
     Route::get('/table1-pdf', [Format1Controller::class, 'generateTablePdf']);
+        // In routes/web.php
 
      Route::resource(
         'formats2', Format2Controller::class);
