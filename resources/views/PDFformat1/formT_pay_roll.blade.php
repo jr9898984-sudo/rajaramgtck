@@ -26,7 +26,7 @@
                                             </th>
                                         </tr>
                                         <tr>
-                                            <td colspan="7" style="text-align: left;">Name and address of the Establishment</td>
+                                            <td colspan="5" style="text-align: left;">Name and address of the Establishment</td>
                                             <th colspan="10" style="text-align: left;">
                                                 @if (isset($payregDetails) && count($payregDetails))
                                                     {{ $payregDetails[0]['company_name'] }},
@@ -42,7 +42,7 @@
                                         </tr>
 
                                         <tr>
-                                            <td colspan="7" style="text-align: left;">Month and year</td>
+                                            <td colspan="5" style="text-align: left;">Month and year</td>
                                             <td colspan="25" style="text-align: left;">June 2023</td>
                                         </tr>
                                         <tr>
@@ -125,33 +125,33 @@
                                         @endif
                                         <tr style="height: 80px;">
                                             <th colspan="3">Total</th>
-                                            <th style="transform: rotate(-90deg);">{{ $payregDetails->sum('total_basic') }}</th>
-                                            <th style="transform: rotate(-90deg);">0.00</th>
-                                            <th style="transform: rotate(-90deg);">{{ $payregDetails->sum('hra') }}</th>
-                                            <th style="transform: rotate(-90deg);">0.00</th>
-                                            <th style="transform: rotate(-90deg);">0.00</th>
-                                            <th style="transform: rotate(-90deg);">0.00</th>
-                                            <th style="transform: rotate(-90deg);">{{ $payregDetails->sum('totalSpecialAllowance') }}</th>
-                                            <th style="transform: rotate(-90deg);">0.00</th>
-                                            <th style="transform: rotate(-90deg);">0.00</th>
-                                            <th style="transform: rotate(-90deg);">0.00</th>
-                                            <th style="transform: rotate(-90deg);">0.00</th>
-                                            <th style="transform: rotate(-90deg);">0.00</th>
-                                            <th style="transform: rotate(-90deg);">{{ $payregDetails->sum('total_gross') }}</th>
-                                            <th style="transform: rotate(-90deg);">{{ $payregDetails->sum('esic') }}</th>
-                                            <th style="transform: rotate(-90deg);">{{ $payregDetails->sum('pf_wages') }}</th>
-                                            <th style="transform: rotate(-90deg);">{{ $payregDetails->sum('prof_tax') }}</th>
-                                            <th style="transform: rotate(-90deg);">0.00</th>
-                                            <th style="transform: rotate(-90deg);">0.00</th>
-                                            <th style="transform: rotate(-90deg);">0.00</th>
-                                            <th style="transform: rotate(-90deg);">0.00</th>
-                                            <th style="transform: rotate(-90deg);">0.00</th>
-                                            <th style="transform: rotate(-90deg);">0.00</th>
-                                            <th style="transform: rotate(-90deg);">{{ $payregDetails->sum('other_earnings') }}</th>
-                                            <th style="transform: rotate(-90deg);">{{ $payregDetails->sum('net_salary') }}</th>
-                                            <th style="transform: rotate(-90deg);"></th> <!-- Empty cell for any additional column if needed -->
-                                            <th style="transform: rotate(-90deg);"></th> <!-- Empty cell for any additional column if needed -->
-                                            <th style="transform: rotate(-90deg);"></th> <!-- Empty cell for any additional column if needed -->
+                                            <th>{{ $payregDetails->sum('total_basic') }}</th>
+                                            <th>0.00</th>
+                                            <th>{{ $payregDetails->sum('hra') }}</th>
+                                            <th>0.00</th>
+                                            <th>0.00</th>
+                                            <th>0.00</th>
+                                            <th>{{ $payregDetails->sum('totalSpecialAllowance') }}</th>
+                                            <th>0.00</th>
+                                            <th>0.00</th>
+                                            <th>0.00</th>
+                                            <th>0.00</th>
+                                            <th>0.00</th>
+                                            <th>{{ $payregDetails->sum('total_gross') }}</th>
+                                            <th>{{ $payregDetails->sum('esic') }}</th>
+                                            <th>0.0</th>
+                                            <th>{{ $payregDetails->sum('prof_tax') }}</th>
+                                            <th>0.00</th>
+                                            <th>0.00</th>
+                                            <th>0.00</th>
+                                            <th>0.00</th>
+                                            <th>0.00</th>
+                                            <th>0.00</th>
+                                            <th>{{ $payregDetails->sum('other_earnings') }}</th>
+                                            <th>{{ $payregDetails->sum('net_salary') }}</th>
+                                            <th></th> <!-- Empty cell for any additional column if needed -->
+                                            <th></th> <!-- Empty cell for any additional column if needed -->
+                                            <th></th> <!-- Empty cell for any additional column if needed -->
                                         </tr>
 
                                         <tr>

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AllPdfGenerateController;
 use App\Http\Controllers\AttendanceRecordController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BloodGroupController;
@@ -208,6 +209,7 @@ Route::middleware([LoginAuth::class])->group(function () {
 
 
 
+
        // Handle the file upload
        Route::post('/pay-register', [PayRegisterController::class, 'uploadFile'])->name('file.upload');
    
@@ -375,6 +377,8 @@ Route::middleware([LoginAuth::class])->group(function () {
 
 });
 
+ Route::resource('all-pdf-Generate', AllPdfGenerateController::class);
+ Route::post('/set-all-pdf-generate', [AllPdfGenerateController::class, 'setAllPdfGenerate']);
 
 
  // Route::get('/add-Employees', [EmployeeController::class, 'create'])->name('add_Employees');
