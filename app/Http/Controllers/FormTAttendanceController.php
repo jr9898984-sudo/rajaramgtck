@@ -2,31 +2,57 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Http\Controllers\AllPdfGenrationForms;
 use App\Models\AttendanceRegister;
 use Barryvdh\DomPDF\Facade\Pdf; // Ensure DomPDF is imported
+use Illuminate\Http\Request;
 use Carbon\Carbon;
-
 use Illuminate\Support\Facades\DB;
+
 class FormTAttendanceController extends Controller
 {
-    public function index()
+    // Single constructor that injects AllPdfGenrationForms controller
+    public function __construct(AllPdfGenrationForms $AllPdfGenrationForms)
+    {
+        // Initialize the AllPdfGenrationForms controller
+        $this->AllPdfGenrationForms = $AllPdfGenrationForms;
+    }
+
+    public function index($branchSelect, $dateRange, $startDateCycle, $endDateCycle)
     { 
-        $attendanceRegister = DB::table('attendance_register')
-        ->select('monthly_start_date', 'monthly_end_date') // Select start_date and end_date
-        ->first();
-        if ($attendanceRegister) {
-            $startDate = Carbon::parse($attendanceRegister->monthly_start_date);
-            $endDate = Carbon::parse($attendanceRegister->monthly_end_date);
-        }
-        $dates = [];
-        while ($startDate <= $endDate) {
-            $dates[] = $startDate->format('d-m-Y'); // Add date to the array in desired format
-            $startDate->addDay(); // Increment by one day
-        }
-        // Data to pass to the view (if any)
-        
+        // Retrieve the attendance register for the selected branch
+        $attendanceRegister = AttendanceRegister::where('branch_entity_id', $branchSelect)->first();
+
+        // Debugging output (optional)
+        // dd($attendanceRegister); 
+
+        // Check if attendance register exists and if the dates match
+        if ($attendanceRegister && 
+            ($attendanceRegister->monthly_start_date !== $startDateCycle || 
+             $attendanceRegister->monthly_end_date !== $endDateCycle)) {
+
+            // Call generatePdforms method to create a PDF if the dates don't match
+            $this->AllPdfGenrationForms->generatePdforms($datenotmatch);
+
+        } else {
+           
+
+        $attendanceRecords = AttendanceRegister::active()
+        ->with([
+            'empCompanyTable',
+            'company',
+            'companyEntity',
+            'branchEntity',
+        ])
+        ->get();
+
+    
+    // Check the entire structure of the data
+    dd($attendanceRecords->toArray());
+    
+
+
+
         $attendanceDetails = AttendanceRegister::
         join('emp_company_table', 'attendance_register.employee_id', '=', 'emp_company_table.emp_comapny_job_id') // Join with employee-company table
         ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
@@ -56,11 +82,12 @@ class FormTAttendanceController extends Controller
             )
             ->groupBy('emp_company_table.employee_id')
             ->get();
-            $data['page'] = "PDFformat1.pdfform1";
+            // $data['page'] = "PDFformat1.pdfform1";
             $data['attendanceDetails'] =$attendanceDetails;    
-            $data['dates'] =$dates; 
+            // $data['dates'] =$dates; 
             // Return the view with the attendance details
-            return view('admin-main-view')->with($data);
+            return with($data);
+    }
         
     }
 
