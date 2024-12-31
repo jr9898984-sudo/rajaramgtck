@@ -73,14 +73,22 @@
                                         <!-- Registered Address -->
                                         <div class="form-group col-md-4">
                                             <label class="required" for="entity_reg_office_address">Entity Registered Address<span class="requiredClass">*</span>:</label>
-                                            <textarea class="form-control @error('entity_reg_office_address') is-invalid @enderror" id="entity_reg_office_address" name="entity_reg_office_address"
-                                                placeholder="Entity Registered Office Address" rows="1">{{ isset($companyData) ? $companyData->entity_reg_office_address : old('entity_reg_office_address') }}</textarea>
+                                            <input 
+                                                type="text" 
+                                                class="form-control @error('entity_reg_office_address') is-invalid @enderror" 
+                                                id="entity_reg_office_address" 
+                                                name="entity_reg_office_address" 
+                                                placeholder="Entity Registered Office Address" 
+                                                value="{{ isset($companyData) ? $companyData->entity_reg_office_address : old('entity_reg_office_address') }}" 
+                                                required 
+                                            />
                                             @error('entity_reg_office_address')
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror
                                         </div>
-                                            <!-- Pin Code Input -->
-                                            <!-- <div class="form-group col-md-4">
+
+                                            <!-- Pin Code Input --> 
+                                             <div class="form-group col-md-4">
                                                     <label class="required" for="pincode">Pin Code<span class="requiredClass">*</span>:</label>
                                                     <input 
                                                         type="text" 
@@ -119,7 +127,7 @@
                                                                 colSize="4"
                                                                 :disabled="true"
                                                                 :oldName="old('StatutoryCitySelect', isset($companyData) ? $companyData->entity_city_id : '')"
-                                                            /> -->
+                                                            />
 
 
 
