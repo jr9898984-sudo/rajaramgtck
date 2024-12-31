@@ -91,17 +91,7 @@
                                                 </div>
 
 
-                                                <x-company_hierarchy_dropdown
-                                                                label="City"
-                                                                name="StatutoryCitySelect"
-                                                                :options="[]"
-                                                                valueKey="city_id"
-                                                                displayKey="city_name"
-                                                                defaultOption="Select City Name"
-                                                                colSize="4"
-                                                                :disabled="true"
-                                                                :oldName="old('StatutoryCitySelect', isset($companyData) ? $companyData->entity_city_id : '')"
-                                                            />
+                                               
                                                             <x-company_hierarchy_dropdown
                                                                 label="State"
                                                                 name="StatutoryStateSelect"
@@ -112,6 +102,17 @@
                                                                 colSize="4"
                                                                 :disabled="true"
                                                                 :oldName="old('StatutoryStateSelect', isset($companyData) ? $companyData->entity_state_id : '')"
+                                                            />
+                                                            <x-company_hierarchy_dropdown
+                                                                label="City"
+                                                                name="StatutoryCitySelect"
+                                                                :options="[]"
+                                                                valueKey="city_id"
+                                                                displayKey="city_name"
+                                                                defaultOption="Select City Name"
+                                                                colSize="4"
+                                                                :disabled="true"
+                                                                :oldName="old('StatutoryCitySelect', isset($companyData) ? $companyData->entity_city_id : '')"
                                                             />
 
 
