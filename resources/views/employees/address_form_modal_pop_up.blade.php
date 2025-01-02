@@ -340,30 +340,6 @@ $("#copyAddress").change(function () {
         $("select[name='StatutoryCitySelectPermanent']").val('').change();
     }
 });
-$(document).ready(function () {
-    // Prefill current state and city
-    if ("{{ isset($address_data->current_state) }}") {
-        $("select[name='StatutoryStateSelectCurrent']")
-            .append(`<option value="{{ $address_data->current_state }}" selected>{{ $address_data->current_state }}</option>`)
-            .prop('disabled', false);
-    }
-    if ("{{ isset($address_data->current_city) }}") {
-        $("select[name='StatutoryCitySelectCurrent']")
-            .append(`<option value="{{ $address_data->current_city }}" selected>{{ $address_data->current_city }}</option>`)
-            .prop('disabled', false);
-    }
-
-    // Prefill permanent state and city
-    if ("{{ isset($address_data->permanent_state) }}") {
-        $("select[name='StatutoryStateSelectPermanent']")
-            .append(`<option value="{{ $address_data->permanent_state }}" selected>{{ $address_data->permanent_state }}</option>`)
-            .prop('disabled', false);
-    }
-    if ("{{ isset($address_data->permanent_city) }}") {
-        $("select[name='StatutoryCitySelectPermanent']")
-            .append(`<option value="{{ $address_data->permanent_city }}" selected>{{ $address_data->permanent_city }}</option>`)
-            .prop('disabled', false);
-    }
-});
+wh
 
 </script>
