@@ -4,10 +4,13 @@
             <div class="row">
                 <div class="col-sm-12">
                     <div class="card">
-                        <div class="card-body">
-                            <form action="{{ route('generate.report') }}" method="get">
-                                <button type="submit" class="btn btn-primary float-right">Generate PDF</button>
-                            </form>
+                    <div class="card-body">
+                        <form action="{{ route('generate.report') }}" method="get" target="_blank">
+                            @if(!session('pdf_generated') && !isset($is_pdf))  <!-- Hide button when generating PDF -->
+                                <button type="submit" class="btn btn-primary float-right" >Generate PDF</button>
+                            @endif
+                        </form>
+
                             <br>
                             <!-- Wage Register Table -->
                             <div class="table-responsive">
@@ -77,61 +80,94 @@
                                             <th rowspan="3">Total OT Hours Worked</th>
                                         </tr>
 
-                                        @php
-                                            $i = 1;
-                                            $overallTotals = []; // To store total count of 'P' for all employees per date
-                                        @endphp
+                                        <tr>
+                                            @foreach($dates as $date)
+                                                    <th>{{ \Carbon\Carbon::parse($date)->format('d') }}</th> <!-- Show the day for each date -->
+                                                @endforeach
+                                                    </tr>
 
-                                        @foreach($details as $details)
-                                            <tr>
-                                                <td>{{ $i++ }}</td>
-                                                <td>{{ $details->employee_id }}</td>
-                                                <td>{{ $details->fullname }}</td>
-                                                <td>{{ $details->father_name }}</td>
-                                                <td>{{ $details->gender }}</td>
-                                                <td>{{ $details->designation_name }}</td>
-                                                <td>{{ \Carbon\Carbon::parse($details->group_date_of_joining)->format('d M, Y') }}</td>
-                                                <td>-</td>
-                                                <td>-</td>
-                                                <td>-</td>
 
+                                                <tr>
+                                                @foreach($dates as $date)
+                                                    <th>{{ \Carbon\Carbon::parse($date)->format('D') }}</th> <!-- Show the short form of the weekday -->
+                                                @endforeach
+                                                </tr>
+
+                                                <?php $i=1; ?>
                                                 @php
-                                                    $attendance = json_decode($details->emp_details, true); // Decode attendance JSON as an array
+                                                // Initialize an array for storing overall totals
+                                                $overallTotals = [];
+                                                $payableDaysTotal = 0; // To store the total of PAYABLE_DAYS
+                                                $daysInMonthTotal = 0; // To store the total of DAYS_IN_MONTH
+                                            @endphp
+
+                                            @foreach($details as $details)
+                                                @php
+                                                    // Decode the attendance JSON data into an associative array
+                                                    $attendance = json_decode($details->emp_details, true);
+
+                                                    // Extract PAYABLE_DAYS and DAYS_IN_MONTH and calculate their sum for this employee
+                                                    $payableDaysSum = isset($attendance['PAYABLE_DAYS']) ? array_sum($attendance['PAYABLE_DAYS']) : 0;
+                                                    $daysInMonthSum = isset($attendance['DAYS_IN_MONTH']) ? array_sum($attendance['DAYS_IN_MONTH']) : 0;
+
+                                                    // Add the employee's payable days and days in month to the totals
+                                                    $payableDaysTotal += $payableDaysSum;
+                                                    $daysInMonthTotal += $daysInMonthSum;
                                                 @endphp
 
-                                                @if (is_array($attendance))
-                                                    @foreach($attendance as $date => $statuses)
-                                                        <td>
-                                                            @if (is_array($statuses))
-                                                                {{ implode(', ', $statuses) }} <!-- Display attendance types as a comma-separated string -->
-                                                            @else
-                                                                {{ $statuses }} <!-- Display the single attendance type -->
+                                                <tr>
+                                                    <td>{{ $i++ }}</td>
+                                                    <td>{{ $details->employee_id }}</td>
+                                                    <td>{{ $details->fullname }}</td>
+                                                    <td>{{ $details->father_name }}</td>
+                                                    <td>{{ $details->gender }}</td>
+                                                    <td>{{ $details->designation_name }}</td>
+                                                    <td>{{ \Carbon\Carbon::parse($details->group_date_of_joining)->format('d M, Y') }}</td>
+                                                    <td>-</td>
+                                                    <td>-</td>
+                                                    <td>-</td>
+                                                    
+                                                    @if (is_array($attendance))
+                                                        @foreach($attendance as $date => $statuses)
+                                                            @if (!in_array($date, ['PAYABLE_DAYS', 'DAYS_IN_MONTH'])) <!-- Skip the non-attendance fields -->
+                                                                <td>
+                                                                    @if (is_array($statuses))
+                                                                        {{ implode(', ', $statuses) }} <!-- Display attendance types as a comma-separated string -->
+                                                                    @else
+                                                                        {{ $statuses }} <!-- Display the single attendance type -->
+                                                                    @endif
+                                                                </td>
+                                                                
+                                                                @php
+                                                                    // Count the 'P' for the date in the overall totals
+                                                                    if (!isset($overallTotals[$date])) {
+                                                                        $overallTotals[$date] = 0;
+                                                                    }
+                                                                    if (is_array($statuses)) {
+                                                                        $overallTotals[$date] += count(array_filter($statuses, fn($status) => $status === 'P'));
+                                                                    } elseif ($statuses === 'P') {
+                                                                        $overallTotals[$date]++;
+                                                                    }
+                                                                @endphp
                                                             @endif
-                                                        </td>
-
-                                                        @php
-                                                            // Count 'P' for the date in the overall totals
-                                                            if (!isset($overallTotals[$date])) {
-                                                                $overallTotals[$date] = 0;
-                                                            }
-                                                            if (is_array($statuses)) {
-                                                                $overallTotals[$date] += count(array_filter($statuses, fn($status) => $status === 'P'));
-                                                            } elseif ($statuses === 'P') {
-                                                                $overallTotals[$date]++;
-                                                            }
-                                                        @endphp
-                                                    @endforeach
-                                                @endif
-                                            </tr>
-                                        @endforeach
-
-                                        <!-- Display Totals Row -->
-                                        <tr>
-                                            <th colspan="10">Total</th>
-                                            @foreach ($overallTotals as $date => $count)
-                                                <th>{{ $count }}</th>
+                                                        @endforeach
+                                                    @endif
+                                                    <td>{{$payableDaysSum}}</td>
+                                                    <td>{{$daysInMonthSum}}</td>
+                                                </tr>
                                             @endforeach
-                                        </tr>
+
+                                            <!-- Display Totals Row -->
+                                            <tr>
+                                                <th colspan="10">Total</th>
+                                                @foreach ($overallTotals as $date => $count)
+                                                    <th>{{ $count }}</th>
+                                                @endforeach
+                                                <!-- Add the totals for PAYABLE_DAYS and DAYS_IN_MONTH in the last two columns -->
+                                                <th>{{ $payableDaysTotal }}</th>
+                                                <th>{{ $daysInMonthTotal }}</th>
+                                            </tr>
+                                            
                                     </tbody>
                                 </table>
                             </div> <!-- Table Responsive -->

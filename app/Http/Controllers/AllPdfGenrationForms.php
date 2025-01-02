@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\PayRegister;
 use App\Models\AttendanceRegister;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 
@@ -23,6 +24,7 @@ class AllPdfGenrationForms extends Controller
     public function generatePdforms()
     {
         $data['page'] = "ALLPdfGenForm.all_pdf_generation_form";
+        
         $data['payRegisters'] = PayRegister::active()
             ->with(['empCompanyTable', 'company', 'branchEntity'])
             ->get();
@@ -41,18 +43,30 @@ class AllPdfGenrationForms extends Controller
         $dateRange = str_replace(' to ', ' - ', $request->input('date_range'));
 
         $dateParts = explode(' - ', $dateRange);
-
+        
+        
         // Validate date range
         if (count($dateParts) !== 2) {
             return back()->with('error', 'Invalid date range format. Please use the format "dd-mm-yyyy - dd-mm-yyyy".');
         }
 
         [$startDateCycle, $endDateCycle] = array_map('trim', $dateParts);
+        // Parse the start and end dates using Carbon
+            $startDate = Carbon::parse($startDateCycle);
+            $endDate = Carbon::parse($endDateCycle);
 
+            // Initialize an array to store all dates in the range
+            $dates = [];
+
+            // Loop through each date in the range and add to the dates array
+            while ($startDate <= $endDate) {
+                $dates[] = $startDate->format('d-m-Y');  // Store the date in 'dd-mm-yyyy' format
+                $startDate->addDay();  // Increment the date
+            }
         // Validate form type and check data existence
         if ($generateFormName === "attendance-register" || $generateFormName === "pay-register") {
             $exists = $this->checkDataExists($generateFormName, $startDateCycle, $endDateCycle, $branchSelect);
-
+            
             if (!$exists) {
                 return redirect()->route('pdf-generation-forms')
                     ->with('error', ucfirst(str_replace('-', ' ', $generateFormName)) . " for the selected branch and cycle (from {$startDateCycle} to {$endDateCycle}) does not exist.");
@@ -60,11 +74,13 @@ class AllPdfGenrationForms extends Controller
 
             // Fetch data for the specified form
             $detailsData = $this->fetchJoinData($generateFormName, $branchSelect, $startDateCycle, $endDateCycle);
-
+            
+            
             if ($detailsData) {
                 
                 $data = [
                     'details' => $detailsData,
+                    'dates' => $dates,
                     'page' => $generateFormName === "attendance-register" 
                         ? "PDFformat1.pdfform1" 
                         : "PDFformat1.formT_pay_roll",
@@ -98,6 +114,7 @@ class AllPdfGenrationForms extends Controller
 
     private function fetchJoinData($generateFormName, $branchSelect, $startDateCycle, $endDateCycle)
 {
+    
     if ($generateFormName === "attendance-register") {
         return AttendanceRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
             ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
@@ -179,4 +196,5 @@ class AllPdfGenrationForms extends Controller
     return null;
 }
 
+        
 }

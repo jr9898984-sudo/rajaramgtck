@@ -7,9 +7,11 @@
                         <div class="card-body">
                             <!-- Wage Register Table -->
                             <div>
+                            @if(!session('pdf_generated') && !isset($is_pdf))  <!-- Hide button when generating PDF -->
                                 <a href="{{ url('formT-pay-roll') }}" class="btn btn-danger mt-3" target="_blank">
                                     Generate PDF
                                 </a>
+                                @endif
                             </div><br>
                     
                             <div class="table-responsive">
@@ -125,33 +127,33 @@
                                         @endif
                                         <tr style="height: 80px;">
                                             <th colspan="3">Total</th>
-                                            <th style="transform: rotate(-90deg);">{{ $details->sum('total_basic') }}</th>
-                                            <th style="transform: rotate(-90deg);">0.00</th>
-                                            <th style="transform: rotate(-90deg);">{{ $details->sum('hra') }}</th>
-                                            <th style="transform: rotate(-90deg);">0.00</th>
-                                            <th style="transform: rotate(-90deg);">0.00</th>
-                                            <th style="transform: rotate(-90deg);">0.00</th>
-                                            <th style="transform: rotate(-90deg);">{{ $details->sum('totalSpecialAllowance') }}</th>
-                                            <th style="transform: rotate(-90deg);">0.00</th>
-                                            <th style="transform: rotate(-90deg);">0.00</th>
-                                            <th style="transform: rotate(-90deg);">0.00</th>
-                                            <th style="transform: rotate(-90deg);">0.00</th>
-                                            <th style="transform: rotate(-90deg);">0.00</th>
-                                            <th style="transform: rotate(-90deg);">{{ $details->sum('total_gross') }}</th>
-                                            <th style="transform: rotate(-90deg);">{{ $details->sum('esic') }}</th>
-                                            <th style="transform: rotate(-90deg);">{{ $details->sum('pf_wages') }}</th>
-                                            <th style="transform: rotate(-90deg);">{{ $details->sum('prof_tax') }}</th>
-                                            <th style="transform: rotate(-90deg);">0.00</th>
-                                            <th style="transform: rotate(-90deg);">0.00</th>
-                                            <th style="transform: rotate(-90deg);">0.00</th>
-                                            <th style="transform: rotate(-90deg);">0.00</th>
-                                            <th style="transform: rotate(-90deg);">0.00</th>
-                                            <th style="transform: rotate(-90deg);">0.00</th>
-                                            <th style="transform: rotate(-90deg);">{{ $details->sum('other_earnings') }}</th>
-                                            <th style="transform: rotate(-90deg);">{{ $details->sum('net_salary') }}</th>
-                                            <th style="transform: rotate(-90deg);"></th> <!-- Empty cell for any additional column if needed -->
-                                            <th style="transform: rotate(-90deg);"></th> <!-- Empty cell for any additional column if needed -->
-                                            <th style="transform: rotate(-90deg);"></th> <!-- Empty cell for any additional column if needed -->
+                                            <th>{{ $details->sum('total_basic') }}</th>
+                                            <th>0.00</th>
+                                            <th>{{ $details->sum('hra') }}</th>
+                                            <th >0.00</th>
+                                            <th>0.00</th>
+                                            <th>0.00</th>
+                                            <th>{{ $details->sum('totalSpecialAllowance') }}</th>
+                                            <th>0.00</th>
+                                            <th>0.00</th>
+                                            <th>0.00</th>
+                                            <th>0.00</th>
+                                            <th>0.00</th>
+                                            <th>{{ $details->sum('total_gross') }}</th>
+                                            <th>{{ $details->sum('esic') }}</th>
+                                            <th>0.0</th>
+                                            <th>0.0</th>
+                                            <th>0.00</th>
+                                            <th>0.00</th>
+                                            <th>0.00</th>
+                                            <th>0.00</th>
+                                            <th>0.00</th>
+                                            <th>0.00</th>
+                                            <th>{{ $details->sum('other_earnings') }}</th>
+                                            <th>{{ $details->sum('total_gross') }}</th>
+                                            <th>{{ $details->sum('net_salary') }}</th> <!-- Empty cell for any additional column if needed -->
+                                            <th></th> <!-- Empty cell for any additional column if needed -->
+                                            <th></th> <!-- Empty cell for any additional column if needed -->
                                         </tr>
 
                                         <tr>
