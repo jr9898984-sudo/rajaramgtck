@@ -541,170 +541,6 @@ class EmployeeController extends Controller
 
 
 
-//    public function storeAddress(Request $request, $addr_id = null)
-// {
-//     // Validate the incoming request data
-//     $validatedData = $request->validate([
-//         'current_city' => 'nullable|string|max:100',
-//         'current_state' => 'nullable|string|max:100',
-//         'current_zip_code' => 'nullable|string|max:6|min:6',
-//         'current_country' => 'required|string|max:100',
-//         'current_address_line1' => 'required|string|max:255',
-//         'permanent_city' => 'nullable|string|max:100',
-//         'permanent_state' => 'nullable|string|max:100',
-//         'permanent_zip_code' => 'nullable|string|max:6|min:6',
-//         'permanent_country' => 'required|string|max:100',
-//         'permanent_address_line1' => 'required|string|max:255',
-//         'emp_personal_details_id' => 'required|integer',
-//     ]);
-
-//     // Merge the Statutory state and city
-//     $validatedData['current_state'] = $request->input('StatutoryStateSelect');
-//     $validatedData['current_city'] = $request->input('StatutoryCitySelect');
-//     $validatedData['permanent_state'] = $request->input('StatutoryStateSelect');
-//     $validatedData['permanent_city'] = $request->input('StatutoryCitySelect');
-
-//     // Log the merged data to ensure the correct values
-//     \Log::info('Data to be saved:', $validatedData);
-
-//     // Get the user ID for logging
-//     $user_id = $request->user()->id;
-//     $module = 'AddressDetail'; 
-//     $action = $addr_id ? 'UPDATED' : 'ADDED'; 
-
-//     try {
-//         if ($addr_id) {
-//             // Update existing address
-//             $address_data = AddressDetail::findOrFail($addr_id);
-//             $address_data->update($validatedData); // Update the address data
-
-//             // Log the update action
-//             Tracker::create([
-//                 'action' => $action,
-//                 'model' => $module,
-//                 'record_id' => $address_data->address_id,
-//                 'user_id' => $user_id,
-//                 'details' => json_encode(['message' => 'Address details updated']),
-//                 'created_at' => now(),
-//                 'updated_at' => now(),
-//             ]);
-
-//             return redirect()->route('employee-all-details', ['employee_id' => $address_data->emp_personal_details_id])
-//                              ->with('success', 'Address details updated successfully!');
-//         } else {
-//             // Create a new address record
-//             $address_data = AddressDetail::create($validatedData);
-
-//             // Log the creation action
-//             Tracker::create([
-//                 'action' => 'ADDED',
-//                 'model' => $module,
-//                 'record_id' => $address_data->address_id,
-//                 'user_id' => $user_id,
-//                 'details' => json_encode(['message' => 'Address details added']),
-//                 'created_at' => now(),
-//                 'updated_at' => now(),
-//             ]);
-
-//             return redirect()->route('employee-all-details', ['employee_id' => $address_data->emp_personal_details_id])
-//                              ->with('success', 'Address details added successfully!');
-//         }
-//     } catch (\Exception $e) {
-//         // Log the exception for debugging
-//         \Log::error('Error saving address details:', ['exception' => $e]);
-
-//         return redirect()->route('employee-all-details', ['employee_id' => $request->emp_personal_details_id])
-//                          ->with('error', 'Error saving address details!');
-//     }
-// }
-
-
-
-// public function storeAddress(Request $request, $addr_id = null)
-// {
-//     // Validate the incoming request data
-//     $validatedData = $request->merge([
-//         'state_id' => $states ? $state->id : null, // Assign the state ID
-//         'city_id' => $cityes ? $city->id : null,    // Assign the city ID
-//     ])->validate([
-//         // Validate statutory address fields (current address)
-//         'current_state' => 'nullable|exists:states,id',  // State ID for statutory address
-//         'current_city' => 'nullable|exists:cityes,id',   // City ID for statutory address
-//         'current_zip_code' => 'nullable|string|max:6|min:6',
-//         'current_country' => 'required|string|max:100',
-//         'current_address_line1' => 'required|string|max:255',
-    
-//         // Validate permanent address fields
-//         'permanent_state' => 'nullable|exists:states,id', // State ID for permanent address (nullable)
-//         'permanent_city' => 'nullable|exists:cityes,id',  // City ID for permanent address (nullable)
-//         'permanent_zip_code' => 'nullable|string|max:6|min:6',
-//         'permanent_country' => 'required|string|max:100',
-//         'permanent_address_line1' => 'required|string|max:255',
-    
-//         // Employee ID must be passed
-//         'emp_personal_details_id' => 'required|integer',
-//     ]);
-    
-//   dd( $validatedData);
-//     // Log the validated data
-//     \Log::info('Validated data:', $validatedData);
-
-//     // Ensure that state and city IDs are used directly
-//     $validatedData['current_state'] = $request->input('current_state'); // State ID from dropdown
-//     $validatedData['current_city'] = $request->input('current_city');   // City ID from dropdown
-//     $validatedData['permanent_state'] = $request->input('permanent_state'); // State ID from dropdown
-//     $validatedData['permanent_city'] = $request->input('permanent_city');   // City ID from dropdown
-
-//     // Get the user ID for logging
-//     $user_id = $request->user()->id;
-//     $module = 'AddressDetail'; 
-//     $action = $addr_id ? 'UPDATED' : 'ADDED'; 
-
-//     try {
-//         if ($addr_id) {
-//             // Update existing address
-//             $address_data = AddressDetail::findOrFail($addr_id);
-//             $address_data->update($validatedData); // Update with IDs
-
-//             // Log the update action
-//             Tracker::create([
-//                 'action' => $action,
-//                 'model' => $module,
-//                 'record_id' => $address_data->address_id,
-//                 'user_id' => $user_id,
-//                 'details' => json_encode(['message' => 'Address details updated']),
-//                 'created_at' => now(),
-//                 'updated_at' => now(),
-//             ]);
-
-//             return redirect()->route('employee-all-details', ['employee_id' => $address_data->emp_personal_details_id])
-//                              ->with('success', 'Address details updated successfully!');
-//         } else {
-//             // Create a new address record
-//             $address_data = AddressDetail::create($validatedData);
-
-//             // Log the creation action
-//             Tracker::create([
-//                 'action' => 'ADDED',
-//                 'model' => $module,
-//                 'record_id' => $address_data->address_id,
-//                 'user_id' => $user_id,
-//                 'details' => json_encode(['message' => 'Address details added']),
-//                 'created_at' => now(),
-//                 'updated_at' => now(),
-//             ]);
-
-//             return redirect()->route('employee-all-details', ['employee_id' => $address_data->emp_personal_details_id])
-//                              ->with('success', 'Address details added successfully!');
-//         }
-//     } catch (\Exception $e) {
-//         // Log the exception for debugging
-//         \Log::error('Error saving address details:', ['exception' => $e]);
-
-//         return redirect()->route('employee-all-details', ['employee_id' => $request->emp_personal_details_id])
-//                          ->with('error', 'Error saving address details!');
-//     }
-// }
 public function storeAddress(Request $request, $addr_id = null)
 {
     // Validate incoming data
@@ -724,27 +560,23 @@ public function storeAddress(Request $request, $addr_id = null)
 
     // Retrieve the state and city for current address
     $currentState = State::where('state_name', $request->StatutoryStateSelectCurrent)->first();
-    // $currentCity = City::where('city_name', $request->StatutoryCitySelectCurrent)
-    //             ->orWhere('alternate_city_name', $request->StatutoryCitySelectCurrent)
-    //             ->first();
     $currentCity = City::where('city_name', $request->StatutoryCitySelectCurrent)
                          ->orWhere('alternate_city_name', $request->StatutoryCitySelectCurrent)
                          ->first();
 
-
-    // Assign state and city IDs for the current address, even if pincode is different
-    $validatedData['current_state'] = $currentState ? $currentState->id : null;
-    $validatedData['current_city'] = $currentCity ? $currentCity->id : null;
 
     // Log the current state and city values for debugging
     Log::info('Current Address:', [
         'state' => $currentState ? $currentState->state_name : null,
         'city' => $currentCity ? $currentCity->city_name : null
     ]);
+    // Assign state and city IDs for the current address
+    $validatedData['current_state'] = $currentState ? $currentState->id : null;
+    $validatedData['current_city'] = $currentCity ? $currentCity->id : null;
+
 
     // Retrieve the state and city for permanent address
     $permanentState = State::where('state_name', $request->StatutoryStateSelectPermanent)->first();
-    // Retrieve the permanent city by checking both city_name and alternate_city_name
     $permanentCity = City::where('city_name', $request->StatutoryCitySelectPermanent)
                          ->orWhere('alternate_city_name', $request->StatutoryCitySelectPermanent)
                          ->first();
@@ -761,7 +593,7 @@ public function storeAddress(Request $request, $addr_id = null)
 
     // Log the final validated data
     Log::info('Validated Data:', $validatedData);
-
+  
     // Get the user ID for logging
     $user_id = $request->user()->id;
     $module = 'AddressDetail';

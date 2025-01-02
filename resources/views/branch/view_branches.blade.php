@@ -117,6 +117,44 @@
                         id="commencement_date" value="{{ isset($branchData) ? $branchData->commencement_date : 'N/A' }}"
                         readonly>
                 </div>
+                <div class="form-group col-md-4 position-relative">
+                    <label for="emp_name">Name of the Employer:</label>
+                    <input type="text"
+                        class="form-control"
+                        id="emp_name" value="{{ isset($branchData) ? $branchData->emp_name : 'N/A' }}"
+                        readonly>
+                </div>
+                <div class="form-group col-md-4 position-relative">
+                    <label for="reg_no">Registration No:</label>
+                    <input type="text"
+                        class="form-control"
+                        id="reg_no" value="{{ isset($branchData) ? $branchData->reg_no : 'N/A' }}"
+                        readonly>
+                </div>
+
+                                   
+
+                <!-- Mobile Number (mobile_number) -->
+                <div class="form-group col-md-4 position-relative">
+                    <label for="mobile_number">Mobile Number:</label>
+                    <input type="text"
+                        class="form-control"
+                        id="mobile_number" value="{{ isset($branchData) ? $branchData->mobile_number : 'N/A' }}"
+                        readonly>
+                </div>
+
+                <!-- Employee Email (emp_mail) -->
+                <div class="form-group col-md-4 position-relative">
+                    <label for="	Emp_mail">Employer Email:</label>
+                 <input type="email"
+                class="form-control"
+                id="	Emp_mail" 
+                value="{{ $branchData->	Emp_mail ?? 'N/A' }}"
+                readonly>
+                </div>
+
+            </div>
+
 
                 
 
@@ -129,8 +167,8 @@
                                 </div>
                               
 
-</form>
-</div>
+  </form>
+  </div>
 </div>
 </div>
 </div>

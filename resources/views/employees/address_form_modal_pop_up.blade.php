@@ -53,7 +53,7 @@
 
                         <!-- Pincode -->
                         <div class="form-group col-md-4">
-                            <label class="required" for="current_zip_code">Pin Code<span class="requiredClass">*</span>:</label>
+                            <label class="required" for="current_zip_code">Postal Code<span class="requiredClass">*</span>:</label>
                             <input
                                 type="text"
                                 class="form-control @error('current_zip_code') is-invalid @enderror"
@@ -140,7 +140,7 @@
 
                         <!-- Pincode -->
                         <div class="form-group col-md-4">
-                            <label class="required" for="permanent_zip_code">Pin Code<span class="requiredClass">*</span>:</label>
+                            <label class="required" for="permanent_zip_code">Postal Code<span class="requiredClass">*</span>:</label>
                             <input
                                 type="text"
                                 class="form-control @error('permanent_zip_code') is-invalid @enderror"
@@ -181,7 +181,7 @@
                         />
 
                     </div>
-                </div>
+                 </div>
 
                 <div class="form-group text-center">
                     <button type="submit" class="btn btn-dark mt-2 mx-4" id="submitBtn">{{ isset($address_data['address_id']) ? 'Update Address' : 'Add Address' }}</button>
@@ -191,11 +191,9 @@
         </div>
     </div>
 </div>
-
-<div id="errorContainer"></div>
 <script>
 // For Current Address
-$("#current_zip_code").on('blur', function () {
+$("#current_zip_code").on('input', function () {
     var pincode = $(this).val().trim();
     console.log(pincode);
 
@@ -241,8 +239,9 @@ $("#current_zip_code").on('blur', function () {
         showError("Please enter a valid 6-digit Pincode.");
     }
 });
+
 // For Permanent Address
-$("#permanent_zip_code").on('blur', function () {
+$("#permanent_zip_code").on('input', function () {
     var pincode = $(this).val().trim();
     console.log(pincode);
 
@@ -264,16 +263,19 @@ $("#permanent_zip_code").on('blur', function () {
 
                         // Set the state dropdown for permanent address if not already selected
                         var stateSelect = $("select[name='StatutoryStateSelectPermanent']");
-                        if (!stateSelect.val()) { // If no state is selected yet
-                            stateSelect.append(`<option value="${state}" selected>${state}</option>`)
-                                       .prop('disabled', false);
+                                               // Set state dropdown for permanent address if not already selected
+                                               if (!stateSelect.val()) {
+                            stateSelect
+                                .append(`<option value="${state}" selected>${state}</option>`)
+                                .prop('disabled', false);
                         }
 
-                        // Set the city dropdown for permanent address if not already selected
+                        // Set city dropdown for permanent address if not already selected
                         var citySelect = $("select[name='StatutoryCitySelectPermanent']");
-                        if (!citySelect.val()) { // If no city is selected yet
-                            citySelect.append(`<option value="${city}" selected>${city}</option>`)
-                                       .prop('disabled', false);
+                        if (!citySelect.val()) {
+                            citySelect
+                                .append(`<option value="${city}" selected>${city}</option>`)
+                                .prop('disabled', false);
                         }
                     }
                 } else {
@@ -289,31 +291,18 @@ $("#permanent_zip_code").on('blur', function () {
     }
 });
 
-function resetDropdowns(addressType) {
-    // Reset the state and city dropdowns for the given address type
-    $(`select[name='${addressType}StateSelect']`).empty().append('<option>Select State</option>').prop('disabled', true);
-    $(`select[name='${addressType}CitySelect']`).empty().append('<option>Select City</option>').prop('disabled', true);
+// Function to reset dropdowns
+function resetDropdowns(prefix) {
+    $(`select[name='StatutoryStateSelect${prefix.charAt(0).toUpperCase() + prefix.slice(1)}']`).empty().prop('disabled', true);
+    $(`select[name='StatutoryCitySelect${prefix.charAt(0).toUpperCase() + prefix.slice(1)}']`).empty().prop('disabled', true);
 }
 
+// Function to show errors
 function showError(message) {
-    $('#errorContainer').html(`<div class="error">${message}</div>`);
+    $('#errorContainer').html(`<div class="alert alert-danger">${message}</div>`);
 }
 
-
-// Function to reset state and city dropdowns based on address type
-function resetDropdowns(addressType) {
-    $("select[name='StatutoryStateSelect" + addressType.charAt(0).toUpperCase() + addressType.slice(1) + "']").empty()
-        .append('<option value="">Select State Name</option>').prop('disabled', true);
-    $("select[name='StatutoryCitySelect" + addressType.charAt(0).toUpperCase() + addressType.slice(1) + "']").empty()
-        .append('<option value="">Select City Name</option>').prop('disabled', true);
-}
-
-// Function to display errors
-function showError(message) {
-    $('#errorContainer').html(`<div class="error-message">${message}</div>`);
-}
-
-// Copy address functionality
+// Function to copy address from current to permanent when checkbox is checked
 $("#copyAddress").change(function () {
     const isChecked = $(this).is(":checked");
 
@@ -336,5 +325,45 @@ $("#copyAddress").change(function () {
             permanentField.val('').change(); // Clear and trigger change
         }
     });
+
+    // Specifically handle state and city for the permanent address
+    if (isChecked) {
+        // Copy state and city from current to permanent address
+        const currentState = $("select[name='StatutoryStateSelectCurrent']").val();
+        const currentCity = $("select[name='StatutoryCitySelectCurrent']").val();
+
+        $("select[name='StatutoryStateSelectPermanent']").val(currentState).change();
+        $("select[name='StatutoryCitySelectPermanent']").val(currentCity).change();
+    } else {
+        // Reset state and city for permanent address when unchecking
+        $("select[name='StatutoryStateSelectPermanent']").val('').change();
+        $("select[name='StatutoryCitySelectPermanent']").val('').change();
+    }
 });
+$(document).ready(function () {
+    // Prefill current state and city
+    if ("{{ isset($address_data->current_state) }}") {
+        $("select[name='StatutoryStateSelectCurrent']")
+            .append(`<option value="{{ $address_data->current_state }}" selected>{{ $address_data->current_state }}</option>`)
+            .prop('disabled', false);
+    }
+    if ("{{ isset($address_data->current_city) }}") {
+        $("select[name='StatutoryCitySelectCurrent']")
+            .append(`<option value="{{ $address_data->current_city }}" selected>{{ $address_data->current_city }}</option>`)
+            .prop('disabled', false);
+    }
+
+    // Prefill permanent state and city
+    if ("{{ isset($address_data->permanent_state) }}") {
+        $("select[name='StatutoryStateSelectPermanent']")
+            .append(`<option value="{{ $address_data->permanent_state }}" selected>{{ $address_data->permanent_state }}</option>`)
+            .prop('disabled', false);
+    }
+    if ("{{ isset($address_data->permanent_city) }}") {
+        $("select[name='StatutoryCitySelectPermanent']")
+            .append(`<option value="{{ $address_data->permanent_city }}" selected>{{ $address_data->permanent_city }}</option>`)
+            .prop('disabled', false);
+    }
+});
+
 </script>

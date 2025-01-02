@@ -122,7 +122,13 @@ class BranchController extends Controller
                 'commencement_date' => 'required|date',
                 'branch_category_id' => 'required|integer',
                 'location_code' => 'required|string',
+                'reg_no'=> 'required|string',
+                'emp_name'=>'required|string',
+                'mobile_number'=>'required|string',
+                'Emp_mail'=>'required|string',
             ]);
+
+          
             try {
 
             // Check if a branch entity id is provided for updating an existing branch
@@ -182,7 +188,9 @@ class BranchController extends Controller
         $data['page'] = "branch.view_branch";
         $data['companies'] = CompanyModel::where('status', 1)->get();
         $data['brachentity'] = BranchEntity::all();
+       
         return view('admin-main-view')->with($data);
+       
     }
     public function getCompanyEntities($company_id)
     {
@@ -223,7 +231,7 @@ class BranchController extends Controller
         if (!$data['branchData']) {
             return redirect()->back()->withErrors(['Branch not found.']);
         }
-        // dd($data['branchData']);
+      
         // Fetch the list of entities for the selected company
        $data['entities'] = CompanyEntity::select('company_entity_id', 'entity_name')->get();
 
