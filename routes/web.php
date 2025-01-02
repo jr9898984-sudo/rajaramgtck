@@ -53,6 +53,7 @@ use App\Http\Controllers\Form8Controller;
 use App\Http\Controllers\Form9Controller;
 use App\Http\Controllers\FormateController;
 use App\Http\Controllers\FormTAttendanceController;
+use App\Http\Controllers\GreetingMailsController;
 use App\Http\Controllers\HolidaysController;
 use App\Http\Controllers\leave_management;
 use App\Http\Controllers\leavemanagementController;
@@ -283,6 +284,11 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/leavetypes', [LeaveTypesController::class, 'index'])->name('leavetypes.index');
     Route::get('/delete-leavetypes/{leavetypes}', [LeaveTypesController::class, 'destroy'])->name('leavetypes.destroy');
     
+    Route::get('/send-greeting-mails', [GreetingMailsController::class, 'index'])->name('emails.index');
+    Route::post('/send-greeting-mails/store-or-update/{id?}', [GreetingMailsController::class, 'storeOrUpdate'])->name('emails.storeOrUpdate');
+    Route::post('/send-emails', [GreetingMailsController::class, 'sendMails'])->name('emails.shootmails');
+
+
     Route::get('/formT-pdf', [FormTAttendanceController::class, 'generateTablePdf']);
     Route::resource('formT-attendance', FormTAttendanceController::class);
     Route::get('generate-report', [FormTAttendanceController::class, 'generateTablePdf'])->name('generate.report');
@@ -377,8 +383,6 @@ Route::middleware([LoginAuth::class])->group(function () {
 
 });
 
- Route::resource('all-pdf-Generate', AllPdfGenerateController::class);
- Route::post('/set-all-pdf-generate', [AllPdfGenerateController::class, 'setAllPdfGenerate']);
 
 
  // Route::get('/add-Employees', [EmployeeController::class, 'create'])->name('add_Employees');
