@@ -26,7 +26,7 @@
                                             </th>
                                         </tr>
                                         <tr>
-                                            <td colspan="7" style="text-align: left;">Name and address of the Establishment</td>
+                                            <td colspan="5" style="text-align: left;">Name and address of the Establishment</td>
                                             <th colspan="10" style="text-align: left;">
                                                 @if (isset($details) && count($details))
                                                     {{ $details[0]['company_name'] }},
@@ -42,7 +42,7 @@
                                         </tr>
 
                                         <tr>
-                                            <td colspan="7" style="text-align: left;">Month and year</td>
+                                            <td colspan="5" style="text-align: left;">Month and year</td>
                                             <td colspan="25" style="text-align: left;">June 2023</td>
                                         </tr>
                                         <tr>
