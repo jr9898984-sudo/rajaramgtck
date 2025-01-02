@@ -45,15 +45,15 @@
                                         <div class="form-row">
 
                                             <div class="form-group col-md-3">
-                                                <label class="required" for="genarate_form_name"> Generate Form  Name <span class="requiredClass">*</span>:</label>
-                                                <select class="form-control @error('genarate_form_name') is-invalid @enderror" id="genarate_form_name" name="genarate_form_name">
+                                                <label class="required" for="generate_form_name"> Generate Form  Name <span class="requiredClass">*</span>:</label>
+                                                <select class="form-control @error('generate_form_name') is-invalid @enderror" id="generate_form_name" name="generate_form_name">
                                                     <option value="">Select Name</option>
                                                     <option value="attendance-register">Attendance Register</option>
                                                     <option value="pay-register">Pay Register</option>
 
 
                                                 </select>
-                                                @error('genarate_form_name')
+                                                @error('generate_form_name')
                                                     <div class="invalid-feedback">{{ $message }}</div>
                                                 @enderror
                                             </div>
@@ -113,6 +113,7 @@
                                             </div>
 
                                         </div>
+                                  
                                         <div class="form-row">
                                         <!-- Other form fields -->
 
@@ -120,9 +121,12 @@
                                             <button type="submit" class="btn btn-primary mt-6">Generate Form</button>
                                         </div>
                                     </div>
-
+                                    @php
+                                    print_r(isset($attendanceattendanceDetailsData));
+                                    @endphp
                                     </form>
                                     </div>
+
                                 </div>
                             </div>
                         </div>

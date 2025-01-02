@@ -28,9 +28,9 @@
                                         <tr>
                                             <td colspan="7" style="text-align: left;">Name and address of the Establishment</td>
                                             <th colspan="10" style="text-align: left;">
-                                                @if (isset($payregDetails) && count($payregDetails))
-                                                    {{ $payregDetails[0]['company_name'] }},
-                                                    {{ $payregDetails[0]['branch_address'] }}
+                                                @if (isset($details) && count($details))
+                                                    {{ $details[0]['company_name'] }},
+                                                    {{ $details[0]['branch_address'] }}
                                                 @endif
                                             </th>
                                             <td colspan="5">Name and address of the employer</td>
@@ -85,8 +85,8 @@
                                             <td>Damages/Loss</td><td>Others</td><td>Total</td>
                                         </tr>
 
-                                        @if (isset($payregDetails) && count($payregDetails))
-                                            @foreach ($payregDetails as $index => $item)
+                                        @if (isset($details) && count($details))
+                                            @foreach ($details as $index => $item)
                                             <tr>
                                                 <td>{{ $loop->iteration }}</td>
                                                 <td>{{ $item['employee_id'] }}</td>
@@ -125,30 +125,30 @@
                                         @endif
                                         <tr style="height: 80px;">
                                             <th colspan="3">Total</th>
-                                            <th style="transform: rotate(-90deg);">{{ $payregDetails->sum('total_basic') }}</th>
+                                            <th style="transform: rotate(-90deg);">{{ $details->sum('total_basic') }}</th>
                                             <th style="transform: rotate(-90deg);">0.00</th>
-                                            <th style="transform: rotate(-90deg);">{{ $payregDetails->sum('hra') }}</th>
-                                            <th style="transform: rotate(-90deg);">0.00</th>
-                                            <th style="transform: rotate(-90deg);">0.00</th>
-                                            <th style="transform: rotate(-90deg);">0.00</th>
-                                            <th style="transform: rotate(-90deg);">{{ $payregDetails->sum('totalSpecialAllowance') }}</th>
+                                            <th style="transform: rotate(-90deg);">{{ $details->sum('hra') }}</th>
                                             <th style="transform: rotate(-90deg);">0.00</th>
                                             <th style="transform: rotate(-90deg);">0.00</th>
                                             <th style="transform: rotate(-90deg);">0.00</th>
-                                            <th style="transform: rotate(-90deg);">0.00</th>
-                                            <th style="transform: rotate(-90deg);">0.00</th>
-                                            <th style="transform: rotate(-90deg);">{{ $payregDetails->sum('total_gross') }}</th>
-                                            <th style="transform: rotate(-90deg);">{{ $payregDetails->sum('esic') }}</th>
-                                            <th style="transform: rotate(-90deg);">{{ $payregDetails->sum('pf_wages') }}</th>
-                                            <th style="transform: rotate(-90deg);">{{ $payregDetails->sum('prof_tax') }}</th>
+                                            <th style="transform: rotate(-90deg);">{{ $details->sum('totalSpecialAllowance') }}</th>
                                             <th style="transform: rotate(-90deg);">0.00</th>
                                             <th style="transform: rotate(-90deg);">0.00</th>
                                             <th style="transform: rotate(-90deg);">0.00</th>
                                             <th style="transform: rotate(-90deg);">0.00</th>
                                             <th style="transform: rotate(-90deg);">0.00</th>
+                                            <th style="transform: rotate(-90deg);">{{ $details->sum('total_gross') }}</th>
+                                            <th style="transform: rotate(-90deg);">{{ $details->sum('esic') }}</th>
+                                            <th style="transform: rotate(-90deg);">{{ $details->sum('pf_wages') }}</th>
+                                            <th style="transform: rotate(-90deg);">{{ $details->sum('prof_tax') }}</th>
                                             <th style="transform: rotate(-90deg);">0.00</th>
-                                            <th style="transform: rotate(-90deg);">{{ $payregDetails->sum('other_earnings') }}</th>
-                                            <th style="transform: rotate(-90deg);">{{ $payregDetails->sum('net_salary') }}</th>
+                                            <th style="transform: rotate(-90deg);">0.00</th>
+                                            <th style="transform: rotate(-90deg);">0.00</th>
+                                            <th style="transform: rotate(-90deg);">0.00</th>
+                                            <th style="transform: rotate(-90deg);">0.00</th>
+                                            <th style="transform: rotate(-90deg);">0.00</th>
+                                            <th style="transform: rotate(-90deg);">{{ $details->sum('other_earnings') }}</th>
+                                            <th style="transform: rotate(-90deg);">{{ $details->sum('net_salary') }}</th>
                                             <th style="transform: rotate(-90deg);"></th> <!-- Empty cell for any additional column if needed -->
                                             <th style="transform: rotate(-90deg);"></th> <!-- Empty cell for any additional column if needed -->
                                             <th style="transform: rotate(-90deg);"></th> <!-- Empty cell for any additional column if needed -->

@@ -17,42 +17,33 @@ class FormTAttendanceController extends Controller
         // Initialize the AllPdfGenrationForms controller
         $this->AllPdfGenrationForms = $AllPdfGenrationForms;
     }
-
-    public function index($branchSelect, $dateRange, $startDateCycle, $endDateCycle)
+    public function index()
     { 
-        // Retrieve the attendance register for the selected branch
-        $attendanceRegister = AttendanceRegister::where('branch_entity_id', $branchSelect)->first();
+        $attendanceRegister = DB::table('attendance_register')
+        ->select('monthly_start_date', 'monthly_end_date') // Select start_date and end_date
+        ->first();
+        $dates = []; // Initialize the dates array to avoid undefined variable errors
 
-        // Debugging output (optional)
-        // dd($attendanceRegister); 
-
-        // Check if attendance register exists and if the dates match
-        if ($attendanceRegister && 
-            ($attendanceRegister->monthly_start_date !== $startDateCycle || 
-             $attendanceRegister->monthly_end_date !== $endDateCycle)) {
-
-            // Call generatePdforms method to create a PDF if the dates don't match
-            $this->AllPdfGenrationForms->generatePdforms($datenotmatch);
-
+        if ($attendanceRegister && $attendanceRegister->monthly_start_date && $attendanceRegister->monthly_end_date) {
+            $startDate = Carbon::parse($attendanceRegister->monthly_start_date);
+            $endDate = Carbon::parse($attendanceRegister->monthly_end_date);
+        
+            // Generate dates between start and end dates
+            while ($startDate <= $endDate) {
+                $dates[] = $startDate->format('d-m-Y'); // Add date to the array in desired format
+                $startDate->addDay(); // Increment by one day
+            }
         } else {
-           
-
-        $attendanceRecords = AttendanceRegister::active()
-        ->with([
-            'empCompanyTable',
-            'company',
-            'companyEntity',
-            'branchEntity',
-        ])
-        ->get();
-
-    
-    // Check the entire structure of the data
-    dd($attendanceRecords->toArray());
-    
-
-
-
+            // Optional: Log or handle missing attendanceRegister or dates
+            // Example: echo 'Start date or end date is missing.';
+        }
+        
+        // Assign the generated dates to the $data array
+        $data['dates'] = $dates;
+        
+        // Now you can use $data['dates'] as needed
+            // Data to pass to the view (if any)
+        
         $attendanceDetails = AttendanceRegister::
         join('emp_company_table', 'attendance_register.employee_id', '=', 'emp_company_table.emp_comapny_job_id') // Join with employee-company table
         ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
@@ -70,6 +61,7 @@ class FormTAttendanceController extends Controller
                           ) as fullname"),
                 'emp_company_table.employee_id',
                 'attendance_register.attendance_reg_id',
+                'attendance_register.monthly_start_date',
                 'attendance_register.emp_details',
                 'company.company_name',
                 'company_branch.branch_address',
@@ -82,12 +74,11 @@ class FormTAttendanceController extends Controller
             )
             ->groupBy('emp_company_table.employee_id')
             ->get();
-            // $data['page'] = "PDFformat1.pdfform1";
+            $data['page'] = "PDFformat1.pdfform1";
             $data['attendanceDetails'] =$attendanceDetails;    
-            // $data['dates'] =$dates; 
+            $data['dates'] =$dates; 
             // Return the view with the attendance details
-            return with($data);
-    }
+            return view('admin-main-view')->with($data);
         
     }
 
