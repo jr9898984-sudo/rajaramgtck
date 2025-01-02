@@ -25,12 +25,15 @@ use App\Http\Controllers\DesignationController;
 use App\Http\Controllers\FileUploadController;
 use App\Http\Controllers\MasterHolidaysController;
 use App\Http\Controllers\PayRegisterController;
+use App\Http\Controllers\FormTpayrollController;
+
 
 use  App\Http\Controllers\CompanyHierarchyController;
 use  App\Http\Controllers\GeographicEntityController;
 
 use App\Http\Controllers\LeavePolicyController;
 
+use App\Http\Controllers\AllPdfGenrationForms;
 
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserRoleController;
@@ -49,6 +52,7 @@ use App\Http\Controllers\Form7Controller;
 use App\Http\Controllers\Form8Controller;
 use App\Http\Controllers\Form9Controller;
 use App\Http\Controllers\FormateController;
+use App\Http\Controllers\FormTAttendanceController;
 use App\Http\Controllers\HolidaysController;
 use App\Http\Controllers\leave_management;
 use App\Http\Controllers\leavemanagementController;
@@ -277,19 +281,34 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::post('/leavetypes/store-or-update/{tax_id?}', [LeaveTypesController::class, 'storeOrUpdate'])->name('leavetypes.storeOrUpdate');
     Route::get('/leavetypes', [LeaveTypesController::class, 'index'])->name('leavetypes.index');
     Route::get('/delete-leavetypes/{leavetypes}', [LeaveTypesController::class, 'destroy'])->name('leavetypes.destroy');
+    
+    Route::get('/formT-pdf', [FormTAttendanceController::class, 'generateTablePdf']);
+    Route::resource('formT-attendance', FormTAttendanceController::class);
+    Route::get('generate-report', [FormTAttendanceController::class, 'generateTablePdf'])->name('generate.report');
+
+
+    Route::get('/All-pdf-generation-forms', [AllPdfGenrationForms::class, 'generatePdforms'])->name('pdf-generation-forms');
+
+    Route::post('/set-pdf-generation-forms', [AllPdfGenrationForms::class, 'setgeneratePdforms']);
+
+
 
     Route::resource(
     'formats1', Format1Controller::class);
     Route::get('/table1-pdf', [Format1Controller::class, 'generateTablePdf']);
+        // In routes/web.php
 
-     Route::resource(
-        'formats2', Format2Controller::class);
+
+
+    Route::resource('formTpayRoll', FormTpayrollController::class);
+    Route::get('/formT-pay-roll', [FormTpayrollController::class, 'generateFormTPayRollPdf']);
+
+
+     Route::resource('formats2', Format2Controller::class);
         Route::get('/table2-pdf', [Format2Controller::class, 'generateTablePdf']);
-        Route::resource(
-            'formats3', Format3Controller::class);
+        Route::resource( 'formats3', Format3Controller::class);
             Route::get('/table3-pdf', [Format3Controller::class, 'generateTablePdf']);
-            Route::resource(
-                'formats4', Format4Controller::class);
+            Route::resource( 'formats4', Format4Controller::class);
                 Route::get('/table4-pdf', [Format4Controller::class, 'generateTablePdf']);
 
     Route::get('/leave-policies/create', [LeavePolicyController::class, 'create'])->name('leave-policies.create');

@@ -7,16 +7,16 @@
                         <div class="card-body">
                             <!-- Wage Register Table -->
                             <div class="table-responsive">
-                                                            <table border="1" style="border-collapse: collapse; width: 100%; text-align: center;">
+                                    <table border="1" style="border-collapse: collapse; width: 100%; text-align: center;">
                                     <thead>
                                         <tr>
                                         <th colspan="30" style="text-align: center; font-weight: bold; font-size: 18px; line-height: 1.5;">
                                                 <div style="display: inline-block;">
-                                                    FORM T &nbsp; [See Rule 3] <br>
+                                                    FORM 'T' <br>
                                                     Combined Muster Roll-cum-Register of Wages <br>
                                                     [See Rule 24(9-B) of the Karnataka Shops and Commercial Establishments Rules, 1963]
-                                                    
-                                                    <br>part I</br>
+                                                    <br>in lieu of</br>
+                                                    [part II]
                                                 </div>
                                         </th>
                                         </tr>
@@ -89,6 +89,7 @@
                                                 <th>[22]</th><th>[23]</th><th>[24]</th><th>[25]</th><th>[26]</th><th>[27]</th><th>[28]</th>
                                                 <th>[29]</th>
                                             </tr>
+                                            
                                             <tr><th colspan="3">Total</th>
                                         <th></th> <th></th> <th></th> <th></th> <th></th> <th></th> <th></th> <th></th> <th></th> <th></th> <th></th> <th></th> <th></th> <th></th> <th></th> <th></th> <th></th> <th></th> <th></th> <th></th> <th></th> <th></th> <th></th> <th></th> <th></th> <th></th> <th></th>
                                             </tr>
