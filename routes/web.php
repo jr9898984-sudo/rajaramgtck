@@ -34,6 +34,7 @@ use  App\Http\Controllers\GeographicEntityController;
 
 use App\Http\Controllers\LeavePolicyController;
 
+use App\Http\Controllers\AllPdfGenrationForms;
 
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserRoleController;
@@ -292,6 +293,12 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/formT-pdf', [FormTAttendanceController::class, 'generateTablePdf']);
     Route::resource('formT-attendance', FormTAttendanceController::class);
     Route::get('generate-report', [FormTAttendanceController::class, 'generateTablePdf'])->name('generate.report');
+
+
+    Route::get('/All-pdf-generation-forms', [AllPdfGenrationForms::class, 'generatePdforms'])->name('pdf-generation-forms');
+
+    Route::post('/set-pdf-generation-forms', [AllPdfGenrationForms::class, 'setgeneratePdforms']);
+
 
 
     Route::resource(

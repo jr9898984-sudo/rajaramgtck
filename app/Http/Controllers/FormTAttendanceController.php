@@ -2,15 +2,21 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Http\Controllers\AllPdfGenrationForms;
 use App\Models\AttendanceRegister;
 use Barryvdh\DomPDF\Facade\Pdf; // Ensure DomPDF is imported
+use Illuminate\Http\Request;
 use Carbon\Carbon;
-
 use Illuminate\Support\Facades\DB;
+
 class FormTAttendanceController extends Controller
 {
+    // Single constructor that injects AllPdfGenrationForms controller
+    public function __construct(AllPdfGenrationForms $AllPdfGenrationForms)
+    {
+        // Initialize the AllPdfGenrationForms controller
+        $this->AllPdfGenrationForms = $AllPdfGenrationForms;
+    }
     public function index()
     { 
         $attendanceRegister = DB::table('attendance_register')
