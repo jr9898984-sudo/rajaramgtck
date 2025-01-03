@@ -30,6 +30,9 @@ class BranchController extends Controller
     
     public function index(Request $request)
     {
+        $companyEntityId = $_GET['company_entity_id'] ?? null;
+
+        // Dump the value and stop the script
         // Initialize data array and get company hierarchy
         $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
         $data['page'] = "branch.branch_list";
@@ -40,10 +43,12 @@ class BranchController extends Controller
     
         // Initialize query for branch entities
         $branchQuery = BranchEntity::select(['company_branch.*', 'company_entity.company_id'])
-            ->join('company_entity', 'company_entity.company_entity_id', '=', 'company_branch.company_entity_id')
-            ->where('company_branch.is_active', 1)
-            ->where('company_entity.is_active', 1);
-    
+        ->join('company_entity', 'company_entity.company_entity_id', '=', 'company_branch.company_entity_id')
+        ->where('company_branch.is_active', 1)
+        ->where('company_entity.is_active', 1)
+        ->when(isset($companyEntityId), function ($query) use ($companyEntityId) {
+            return $query->where('company_branch.company_entity_id', $companyEntityId);
+        });
         // Apply filters based on request parameters
         if ($request->has('companySelect') && !empty($request->companySelect)) {
             $branchQuery->where('company_entity.company_id', $request->companySelect);

@@ -125,10 +125,6 @@
                                                             @endforelse
 
                                                         
-
-
-
-
                                             </tbody>
                                         </table>
                                     </div>
