@@ -59,22 +59,22 @@
                 </div>
 
                 <!-- State -->
-                <!-- <div class="form-group col-md-4 position-relative">
+                <div class="form-group col-md-4 position-relative">
                     <label class="required" for="entity_state_id">State:</label>
                     <input type="text"
                         class="form-control"
                         id="entity_state_id" value="{{ isset($companyData) ? $companyData->state_name : 'N/A' }}"
                         readonly>
-                </div> -->
+                </div>
 
                 <!-- City -->
-                <!-- <div class="form-group col-md-4 position-relative">
+                <div class="form-group col-md-4 position-relative">
                     <label class="required" for="entity_city_id">City:</label>
                     <input type="text"
                         class="form-control"
                         id="entity_city_id" value="{{ isset($companyData) ? $companyData->city_name : 'N/A' }}"
                         readonly>
-                </div> -->
+                </div>
                 <div class="form-group col-md-4 position-relative">
                     <label for="lin_number">LIN #:</label>
                     <input type="text"

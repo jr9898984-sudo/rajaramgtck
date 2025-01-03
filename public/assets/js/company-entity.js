@@ -58,64 +58,64 @@ $(document).on('click', '#viewDirectorsBtn', function() {
 });
 
 
-// let entity_pincode = $(this).data('entity_pincode');
+let entity_pincode = $(this).data('entity_pincode');
 
-// $("#entity_pincode").on('blur', function () {
-//     var pincode = $(this).val().trim();
-//     console.log(pincode);
+$("#entity_pincode").on('blur', function () {
+    var pincode = $(this).val().trim();
+    console.log(pincode);
 
-//     // Clear previous errors and reset dropdowns if not already selected
-//     $('#errorContainer').html('');
-//     if (!$("select[name='StatutoryStateSelect']").val()) {
-//         $("select[name='StatutoryStateSelect']").empty().append('<option value="">Select State Name</option>').prop('disabled', true);
-//     }
-//     if (!$("select[name='StatutoryCitySelect']").val()) {
-//         $("select[name='StatutoryCitySelect']").empty().append('<option value="">Select City Name</option>').prop('disabled', true);
-//     }
+    // Clear previous errors and reset dropdowns if not already selected
+    $('#errorContainer').html('');
+    if (!$("select[name='StatutoryStateSelect']").val()) {
+        $("select[name='StatutoryStateSelect']").empty().append('<option value="">Select State Name</option>').prop('disabled', true);
+    }
+    if (!$("select[name='StatutoryCitySelect']").val()) {
+        $("select[name='StatutoryCitySelect']").empty().append('<option value="">Select City Name</option>').prop('disabled', true);
+    }
 
-//     if (pincode.length === 6 && !isNaN(pincode)) {
-//         $.ajax({
-//             url: `https://api.postalpincode.in/pincode/${pincode}`,
-//             type: "GET",
-//             success: function (data) {
-//                 if (data[0].Status === "Success") {
-//                     var postOffices = data[0].PostOffice;
+    if (pincode.length === 6 && !isNaN(pincode)) {
+        $.ajax({
+            url: `https://api.postalpincode.in/pincode/${pincode}`,
+            type: "GET",
+            success: function (data) {
+                if (data[0].Status === "Success") {
+                    var postOffices = data[0].PostOffice;
 
-//                     if (postOffices.length > 0) {
-//                         var state = postOffices[0].State;
-//                         var city = postOffices[0].District;
+                    if (postOffices.length > 0) {
+                        var state = postOffices[0].State;
+                        var city = postOffices[0].District;
 
-//                         // Check and set state dropdown if not already selected
-//                         if (!$("select[name='StatutoryStateSelect']").val()) {
-//                             $("select[name='StatutoryStateSelect']")
-//                                 .append(`<option value="${state}" selected>${state}</option>`)
-//                                 .prop('disabled', false);
-//                         }
+                        // Check and set state dropdown if not already selected
+                        if (!$("select[name='StatutoryStateSelect']").val()) {
+                            $("select[name='StatutoryStateSelect']")
+                                .append(`<option value="${state}" selected>${state}</option>`)
+                                .prop('disabled', false);
+                        }
 
-//                         // Check and set city dropdown if not already selected
-//                         if (!$("select[name='StatutoryCitySelect']").val()) {
-//                             $("select[name='StatutoryCitySelect']")
-//                                 .append(`<option value="${city}" selected>${city}</option>`)
-//                                 .prop('disabled', false);
-//                         }
-//                     }
-//                 } else {
-//                     showError("Invalid Pincode. Please try again.");
-//                 }
-//             },
-//             error: function () {
-//                 showError("Error retrieving data. Please try again.");
-//             }
-//         });
-//     } else {
-//         showError("Please enter a valid 6-digit Pincode.");
-//     }
-// });
+                        // Check and set city dropdown if not already selected
+                        if (!$("select[name='StatutoryCitySelect']").val()) {
+                            $("select[name='StatutoryCitySelect']")
+                                .append(`<option value="${city}" selected>${city}</option>`)
+                                .prop('disabled', false);
+                        }
+                    }
+                } else {
+                    showError("Invalid Pincode. Please try again.");
+                }
+            },
+            error: function () {
+                showError("Error retrieving data. Please try again.");
+            }
+        });
+    } else {
+        showError("Please enter a valid 6-digit Pincode.");
+    }
+});
 
-// // Function to display errors
-// function showError(message) {
-//     $('#errorContainer').html(`<div class="error-message">${message}</div>`);
-// }
+// Function to display errors
+function showError(message) {
+    $('#errorContainer').html(`<div class="error-message">${message}</div>`);
+}
 
 
 
