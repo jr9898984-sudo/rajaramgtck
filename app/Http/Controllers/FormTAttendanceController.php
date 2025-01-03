@@ -148,9 +148,10 @@ class FormTAttendanceController extends Controller
 
     // Prepare data for the PDF
     $data = [
-        'attendanceDetails' => $attendanceDetails,
+        'details' => $attendanceDetails,
         'dates' => $dates // Ensure $dates is passed correctly
     ];
+    $data['is_pdf'] = true;  // Pass this variable to indicate the PDF view
 
     // Generate the PDF
     $pdf = Pdf::loadView('PDFformat1.pdfform1', $data)->setPaper('a2', 'landscape');
