@@ -38,7 +38,7 @@
 
                                             
                                             <div class="form-group col-md-6"><br>
-                                                <button type="button" class="btn btn-primary mt-3">Add mails</button> 
+                                                <button type="submit" class="btn btn-primary mt-3">Add mails</button> 
                                             </div>
                                     </div>
                                 </form>
