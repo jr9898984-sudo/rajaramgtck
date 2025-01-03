@@ -5,13 +5,15 @@
         class="form-control @error('pincode') is-invalid @enderror"
         id="pincode"
         name="pincode"
-        value="{{ old('pincode') ?? ($companyData->pincode ?? '') }}"
+        value="{{ old('pincode') ?? ($companyData->pincode ?? $address_data->current_zip_code ?? '') }}"
         maxlength="6"
-        placeholder="Enter 6-digit Pincode"  data-pre-selected="{{ old('pincode') ?? ($companyData->pincode ?? '') }}">
+        placeholder="Enter 6-digit Pincode"
+        data-pre-selected="{{ old('pincode') ?? ($companyData->pincode ?? $address_data->current_zip_code ?? '') }}">
     @error('pincode')
         <div class="invalid-feedback">{{ $message }}</div>
     @enderror
 </div>
+
 
 
 

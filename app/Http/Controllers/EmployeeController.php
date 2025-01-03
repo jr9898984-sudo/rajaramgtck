@@ -540,124 +540,123 @@ class EmployeeController extends Controller
 
 
 
+    public function storeAddress(Request $request, $addr_id = null)
+    {
+        // Validate incoming data
+        $validatedData = $request->validate([
+            'current_city' => 'nullable|exists:cities,id',
+            'current_state' => 'nullable|exists:states,id',
+            'current_zip_code' => 'nullable|string|max:6|min:6|sometimes',
+            'current_country' => 'required|string|max:100',
+            'current_address_line1' => 'required|string|max:255',
+            'permanent_city' => 'nullable|exists:cities,id',
+            'permanent_state' => 'nullable|exists:states,id',
+            'permanent_zip_code' => 'nullable|string|max:6|min:6|sometimes',
+            'permanent_country' => 'required|string|max:100',
+            'permanent_address_line1' => 'required|string|max:255',
+            'emp_personal_details_id' => 'required|integer',
+        ]);
+        
+        // Ensure `current_zip_code` is set
+        $validatedData['current_zip_code'] = $request->pincode ?? $validatedData['current_zip_code'] ?? null;
+        
+        $validatedData['permanent_zip_code'] = $request->Secondpincode ?? $validatedData['permanent_zip_code'] ?? null;
 
-public function storeAddress(Request $request, $addr_id = null)
-{
-    // Validate incoming data
-    $validatedData = $request->validate([
-        'current_city' => 'nullable|exists:cities,id',
-        'current_state' => 'nullable|exists:states,id',
-        'current_zip_code' => 'nullable|string|max:6|min:6',
-        'current_country' => 'required|string|max:100',
-        'current_address_line1' => 'required|string|max:255',
-        'permanent_city' => 'nullable|exists:cities,id',
-        'permanent_state' => 'nullable|exists:states,id',
-        'permanent_zip_code' => 'nullable|string|max:6|min:6',
-        'permanent_country' => 'required|string|max:100',
-        'permanent_address_line1' => 'required|string|max:255',
-        'emp_personal_details_id' => 'required|integer',
-    ]);
-
-    // Retrieve the state and city for current address
-    $currentState = State::where('state_name', $request->StatutoryStateSelectCurrent)->first();
-    $currentCity = City::where('city_name', $request->StatutoryCitySelectCurrent)
-                         ->orWhere('alternate_city_name', $request->StatutoryCitySelectCurrent)
-                         ->first();
-
-
-    // Log the current state and city values for debugging
-    Log::info('Current Address:', [
-        'state' => $currentState ? $currentState->state_name : null,
-        'city' => $currentCity ? $currentCity->city_name : null
-    ]);
-    // Assign state and city IDs for the current address
-    $validatedData['current_state'] = $currentState ? $currentState->id : null;
-    $validatedData['current_city'] = $currentCity ? $currentCity->id : null;
-
-
-    // Retrieve the state and city for permanent address
-    $permanentState = State::where('state_name', $request->StatutoryStateSelectPermanent)->first();
-    $permanentCity = City::where('city_name', $request->StatutoryCitySelectPermanent)
-                         ->orWhere('alternate_city_name', $request->StatutoryCitySelectPermanent)
-                         ->first();
-
-    // Log the permanent state and city for debugging
-    Log::info('Permanent Address:', [
-        'state' => $permanentState ? $permanentState->state_name : null,
-        'city' => $permanentCity ? $permanentCity->city_name : null
-    ]);
-
-    // Assign state and city IDs for the permanent address
-    $validatedData['permanent_state'] = $permanentState ? $permanentState->id : null;
-    $validatedData['permanent_city'] = $permanentCity ? $permanentCity->id : null;
-
-    // Log the final validated data
-    Log::info('Validated Data:', $validatedData);
-  
-    // Get the user ID for logging
-    $user_id = $request->user()->id;
-    $module = 'AddressDetail';
-    $action = $addr_id ? 'UPDATED' : 'ADDED';
-
-    try {
-        // If updating an address
-        if ($addr_id) {
-            // Update current address
-            $currentAddress = AddressDetail::findOrFail($addr_id);
-            $currentAddress->update($validatedData);
-
-            // Update permanent address if available
-            if ($request->has('permanent_address_id')) {
-                $permanentAddress = AddressDetail::findOrFail($request->permanent_address_id);
-                $permanentAddress->update($validatedData); // Update permanent address
+   
+        // Retrieve the state and city for the current address
+        $currentState = State::where('state_name', $request->StateSelect)->first();
+        $currentCity = City::where('city_name', $request->CitySelect)
+                           ->orWhere('alternate_city_name', $request->CitySelect)
+                           ->first();
+    
+        // Log current address details for debugging
+        Log::info('Current Address:', [
+            'state' => $currentState ? $currentState->state_name : null,
+            'city' => $currentCity ? $currentCity->city_name : null,
+        ]);
+    
+        $validatedData['current_state'] = $currentState ? $currentState->id : null;
+        $validatedData['current_city'] = $currentCity ? $currentCity->id : null;
+    
+        // Retrieve the state and city for the permanent address
+        $permanentState = State::where('state_name', $request->SecondStateSelect)->first();
+        $permanentCity = City::where('city_name', $request->SecondCitySelect)
+                             ->orWhere('alternate_city_name', $request->SecondCitySelect)
+                             ->first();
+    
+        // Log permanent address details for debugging
+        Log::info('Permanent Address:', [
+            'state' => $permanentState ? $permanentState->state_name : null,
+            'city' => $permanentCity ? $permanentCity->city_name : null,
+        ]);
+    
+        $validatedData['permanent_state'] = $permanentState ? $permanentState->id : null;
+        $validatedData['permanent_city'] = $permanentCity ? $permanentCity->id : null;
+   
+        // Log the final validated data
+        Log::info('Validated Data:', $validatedData);
+    
+        $user_id = $request->user()->id;
+        $module = 'AddressDetail';
+        $action = $addr_id ? 'UPDATED' : 'ADDED';
+    
+        try {
+            if ($addr_id) {
+                // Update current address
+                $currentAddress = AddressDetail::findOrFail($addr_id);
+                $currentAddress->update($validatedData);
+    
+                // Update permanent address if available
+                if ($request->has('permanent_address_id')) {
+                    $permanentAddress = AddressDetail::findOrFail($request->permanent_address_id);
+                    $permanentAddress->update($validatedData);
+                }
+    
+                // Log the update action
+                Tracker::create([
+                    'action' => $action,
+                    'model' => $module,
+                    'record_id' => $currentAddress->address_id,
+                    'user_id' => $user_id,
+                    'details' => json_encode(['message' => 'Address details updated']),
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+    
+                return redirect()->route('employee-all-details', ['employee_id' => $currentAddress->emp_personal_details_id])
+                                 ->with('success', 'Address details updated successfully!');
+            } else {
+                // Create current address
+                $currentAddress = AddressDetail::create($validatedData);
+    
+                // Create permanent address if available
+                if ($request->has('permanent_address_id')) {
+                    $permanentAddressData = $validatedData;
+                    $permanentAddress = AddressDetail::create($permanentAddressData);
+                }
+    
+                // Log the creation action
+                Tracker::create([
+                    'action' => 'ADDED',
+                    'model' => $module,
+                    'record_id' => $currentAddress->address_id,
+                    'user_id' => $user_id,
+                    'details' => json_encode(['message' => 'Address details added']),
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+    
+                return redirect()->route('employee-all-details', ['employee_id' => $currentAddress->emp_personal_details_id])
+                                 ->with('success', 'Address details added successfully!');
             }
-
-            // Log the update action
-            Tracker::create([
-                'action' => $action,
-                'model' => $module,
-                'record_id' => $currentAddress->address_id,
-                'user_id' => $user_id,
-                'details' => json_encode(['message' => 'Address details updated']),
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-
-            return redirect()->route('employee-all-details', ['employee_id' => $currentAddress->emp_personal_details_id])
-                             ->with('success', 'Address details updated successfully!');
-        } else {
-            // Create new current address
-            $currentAddress = AddressDetail::create($validatedData);
-
-            // Create new permanent address if available
-            if ($request->has('permanent_address_id')) {
-                $permanentAddressData = $validatedData; // Use the same validated data for permanent address
-                $permanentAddress = AddressDetail::create($permanentAddressData);
-            }
-
-            // Log the creation action for both addresses
-            Tracker::create([
-                'action' => 'ADDED',
-                'model' => $module,
-                'record_id' => $currentAddress->address_id,
-                'user_id' => $user_id,
-                'details' => json_encode(['message' => 'Address details added']),
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-
-            return redirect()->route('employee-all-details', ['employee_id' => $currentAddress->emp_personal_details_id])
-                             ->with('success', 'Address details added successfully!');
+        } catch (\Exception $e) {
+            Log::error('Error saving address details:', ['exception' => $e]);
+    
+            return redirect()->route('employee-all-details', ['employee_id' => $request->emp_personal_details_id])
+                             ->with('error', 'Error saving address details!');
         }
-    } catch (\Exception $e) {
-        // Log the exception for debugging
-        \Log::error('Error saving address details:', ['exception' => $e]);
-
-        return redirect()->route('employee-all-details', ['employee_id' => $request->emp_personal_details_id])
-                         ->with('error', 'Error saving address details!');
     }
-}
-
+    
 public function storeIdentityInfo(Request $request, $idef_id = null)
 {
     $updateData = [
@@ -1051,26 +1050,25 @@ public function storeJobInfo(Request $request, $emp_company_job_id = null)
 
             public function view()
             {
-                $emp_personal_details = EmployeePersonalDetail::select(
-                    'emp_job_detail.employee_id',
-                    'employee_personal_details.emp_per_id',
-                    'employee_personal_details.title',
-                    'employee_personal_details.first_name',
-                    'employee_personal_details.middle_name',
-                    'employee_personal_details.last_name',
-                    'emp_contact_info.mobile_number',
-                    'emp_contact_info.personal_email',
-                    'employee_personal_details.date_of_birth',
-                    'company.company_name' // Select the company_name from the company table
-                )
-                ->leftJoin('emp_contact_info', 'employee_personal_details.emp_per_id', '=', 'emp_contact_info.emp_personal_details_id')
-                ->leftJoin('emp_job_detail', 'employee_personal_details.emp_per_id', '=', 'emp_job_detail.emp_personal_details_id') // Join with emp_job_detail
-                ->leftJoin('company', 'emp_job_detail.company_id', '=', 'company.company_id') // Join with company table to fetch company name
-                ->where('employee_personal_details.is_active', 1)
-                ->get();
-
+            $emp_personal_details = EmployeePersonalDetail::select(
+                'emp_company_table.employee_id', 
+                'employee_personal_details.emp_per_id', 
+                'employee_personal_details.title', 
+                'employee_personal_details.first_name', 
+                'employee_personal_details.middle_name',
+                'employee_personal_details.last_name',
+                'emp_contact_info.mobile_number', 
+                'emp_contact_info.personal_email', 
+                'employee_personal_details.date_of_birth', 
+                'company.company_name' 
+            )
+            ->leftJoin('emp_contact_info', 'employee_personal_details.emp_per_id', '=', 'emp_contact_info.emp_personal_details_id')
+            ->leftJoin('emp_job_detail', 'employee_personal_details.emp_per_id', '=', 'emp_job_detail.emp_personal_details_id') // Join with emp_job_detail
+            ->leftJoin('emp_company_table', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id') // Correct Join with emp_company_table
+            ->leftJoin('company', 'emp_company_table.company_id', '=', 'company.company_id') 
+            ->where('employee_personal_details.is_active', 1)
+            ->get();
                 $userDetails = session('user_details');
-
                 $data = [
                     'page' => 'employees.view_employee',
                     'emp_personal_details' => $emp_personal_details,

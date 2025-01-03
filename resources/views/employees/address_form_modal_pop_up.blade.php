@@ -51,47 +51,7 @@
                             @enderror
                         </div>
 
-                        <!-- Pincode -->
-                        <div class="form-group col-md-4">
-                            <label class="required" for="current_zip_code">Postal Code<span class="requiredClass">*</span>:</label>
-                            <input
-                                type="text"
-                                class="form-control @error('current_zip_code') is-invalid @enderror"
-                                id="current_zip_code"
-                                name="current_zip_code"
-                                value="{{ old('current_zip_code', $address_data->current_zip_code ?? '') }}"
-                                maxlength="6"
-                                placeholder="Enter 6-digit Pincode">
-                            @error('current_zip_code')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-
-                      
-                        <x-company_hierarchy_dropdown
-                            label="State"
-                            name="StatutoryStateSelectCurrent"
-                            :options="[]"
-                            valueKey="current_state"
-                            displayKey="state_name"
-                            defaultOption="Select State Name"
-                            colSize="4"
-                            :disabled="true"
-                            :oldName="old('current_state', isset($address_data) ? $address_data->current_state : '')"
-                        />
-
-                      
-                        <x-company_hierarchy_dropdown
-                            label="City"
-                            name="StatutoryCitySelectCurrent"
-                            :options="[]"
-                            valueKey="current_city"
-                            displayKey="city_name"
-                            defaultOption="Select City Name"
-                            colSize="4"
-                            :disabled="true"
-                            :oldName="old('current_city', isset($address_data) ? $address_data->current_city : '')"
-                        />
+                        @include('pincode.pincode')
 
                     </div>
 
@@ -139,47 +99,8 @@
                         </div>
 
                         <!-- Pincode -->
-                        <div class="form-group col-md-4">
-                            <label class="required" for="permanent_zip_code">Postal Code<span class="requiredClass">*</span>:</label>
-                            <input
-                                type="text"
-                                class="form-control @error('permanent_zip_code') is-invalid @enderror"
-                                id="permanent_zip_code"
-                                name="permanent_zip_code"
-                                value="{{ old('permanent_zip_code', $address_data->permanent_zip_code ?? '') }}"
-                                maxlength="6"
-                                placeholder="Enter 6-digit Pincode">
-                            @error('permanent_zip_code')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-
-                        <!-- State -->
-                        <x-company_hierarchy_dropdown
-                            label="State"
-                            name="StatutoryStateSelectPermanent"
-                            :options="[]"
-                            valueKey="permanent_state"
-                            displayKey="permanent_state"
-                            defaultOption="Select State Name"
-                            colSize="4"
-                            :disabled="true"
-                            :oldName="old('permanent_state', isset($address_data) ? $address_data->permanent_state : '')"
-                        />
-
-                        <!-- City -->
-                        <x-company_hierarchy_dropdown
-                            label="City"
-                            name="StatutoryCitySelectPermanent"
-                            :options="[]"
-                            valueKey="permanent_city"
-                            displayKey="permanent_city"
-                            defaultOption="Select City Name"
-                            colSize="4"
-                            :disabled="true"
-                            :oldName="old('permanent_city', isset($address_data) ? $address_data->permanent_city : '')"
-                        />
-
+                      
+                        @include('pincode.second_pincode')
                     </div>
                  </div>
 
@@ -191,19 +112,25 @@
         </div>
     </div>
 </div>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
 <script>
-// For Current Address
-$("#current_zip_code").on('input', function () {
-    var pincode = $(this).val().trim();
-    console.log(pincode);
+document.addEventListener('DOMContentLoaded', function () {
+    const copyAddressCheckbox = document.getElementById('copyAddress');
+    const currentPincode = document.getElementById('pincode');
+    const permanentPincode = document.getElementById('Secondpincode');
+    const currentStateSelect = document.getElementById('StateSelect');
+    const permanentStateSelect = document.getElementById('SecondStateSelect');
+    const currentCitySelect = document.getElementById('CitySelect');
+    const permanentCitySelect = document.getElementById('SecondCitySelect');
 
-    // Clear previous errors and reset dropdowns for current address
-    $('#errorContainer').html('');
-    resetDropdowns('current');
-
-    if (pincode.length === 6 && !isNaN(pincode)) {
+    // Function to copy address details from current to permanent address
+    function copyAddressDetails() {
+        permanentPincode.value = currentPincode.value;
+        
+        // Call AJAX to get state and city based on pincode
         $.ajax({
-            url: `https://api.postalpincode.in/pincode/${pincode}`,
+            url: `https://api.postalpincode.in/pincode/${currentPincode.value}`,
             type: "GET",
             success: function (data) {
                 if (data[0].Status === "Success") {
@@ -213,133 +140,49 @@ $("#current_zip_code").on('input', function () {
                         var state = postOffices[0].State;
                         var city = postOffices[0].District;
 
-                        // Set state dropdown for current address if not already selected
-                        if (!$("select[name='StatutoryStateSelectCurrent']").val()) {
-                            $("select[name='StatutoryStateSelectCurrent']")
-                                .append(`<option value="${state}" selected>${state}</option>`)
-                                .prop('disabled', false);
-                        }
-
-                        // Set city dropdown for current address if not already selected
-                        if (!$("select[name='StatutoryCitySelectCurrent']").val()) {
-                            $("select[name='StatutoryCitySelectCurrent']")
-                                .append(`<option value="${city}" selected>${city}</option>`)
-                                .prop('disabled', false);
-                        }
+                        // Set state and city values for the permanent address
+                        permanentStateSelect.value = state;
+                        permanentCitySelect.value = city;
                     }
                 } else {
-                    showError("Invalid Pincode. Please try again.");
+                    // If pincode is invalid or no data, clear the fields
+                    permanentStateSelect.value = '';
+                    permanentCitySelect.value = '';
                 }
             },
             error: function () {
-                showError("Error retrieving data. Please try again.");
+                alert("Error fetching data. Please try again later.");
             }
         });
-    } else {
-        showError("Please enter a valid 6-digit Pincode.");
     }
-});
 
-// For Permanent Address
-$("#permanent_zip_code").on('input', function () {
-    var pincode = $(this).val().trim();
-    console.log(pincode);
-
-    // Clear previous errors and reset dropdowns for permanent address
-    $('#errorContainer').html('');
-    resetDropdowns('permanent');
-
-    if (pincode.length === 6 && !isNaN(pincode)) {
-        $.ajax({
-            url: `https://api.postalpincode.in/pincode/${pincode}`,
-            type: "GET",
-            success: function (data) {
-                if (data[0].Status === "Success") {
-                    var postOffices = data[0].PostOffice;
-
-                    if (postOffices.length > 0) {
-                        var state = postOffices[0].State;
-                        var city = postOffices[0].District;
-
-                        // Set the state dropdown for permanent address if not already selected
-                        var stateSelect = $("select[name='StatutoryStateSelectPermanent']");
-                                               // Set state dropdown for permanent address if not already selected
-                                               if (!stateSelect.val()) {
-                            stateSelect
-                                .append(`<option value="${state}" selected>${state}</option>`)
-                                .prop('disabled', false);
-                        }
-
-                        // Set city dropdown for permanent address if not already selected
-                        var citySelect = $("select[name='StatutoryCitySelectPermanent']");
-                        if (!citySelect.val()) {
-                            citySelect
-                                .append(`<option value="${city}" selected>${city}</option>`)
-                                .prop('disabled', false);
-                        }
-                    }
-                } else {
-                    showError("Invalid Pincode. Please try again.");
-                }
-            },
-            error: function () {
-                showError("Error retrieving data. Please try again.");
-            }
-        });
-    } else {
-        showError("Please enter a valid 6-digit Pincode.");
+    // Function to enable or disable the permanent address fields
+    function togglePermanentAddressFields(enable) {
+        permanentStateSelect.disabled = !enable;
+        permanentCitySelect.disabled = !enable;
+        permanentPincode.disabled = !enable;
     }
-});
 
-// Function to reset dropdowns
-function resetDropdowns(prefix) {
-    $(`select[name='StatutoryStateSelect${prefix.charAt(0).toUpperCase() + prefix.slice(1)}']`).empty().prop('disabled', true);
-    $(`select[name='StatutoryCitySelect${prefix.charAt(0).toUpperCase() + prefix.slice(1)}']`).empty().prop('disabled', true);
-}
-
-// Function to show errors
-function showError(message) {
-    $('#errorContainer').html(`<div class="alert alert-danger">${message}</div>`);
-}
-
-// Function to copy address from current to permanent when checkbox is checked
-$("#copyAddress").change(function () {
-    const isChecked = $(this).is(":checked");
-
-    // Set or clear permanent address fields based on checkbox state
-    const fields = [
-        "country",
-        "state",
-        "city",
-        "zip_code",
-        "address_line1"
-    ];
-
-    fields.forEach(field => {
-        const currentField = $("#current_" + field);
-        const permanentField = $("#permanent_" + field);
-
-        if (isChecked) {
-            permanentField.val(currentField.val()).change(); // Trigger change to load dependent data if necessary
+    // Event listener for checkbox to copy or reset permanent address fields
+    copyAddressCheckbox.addEventListener('change', function () {
+        if (this.checked) {
+            copyAddressDetails(); // Copy current address details to permanent
+            togglePermanentAddressFields(true); // Enable the fields
         } else {
-            permanentField.val('').change(); // Clear and trigger change
+            // Clear permanent address fields and disable them
+            permanentPincode.value = '';
+            permanentStateSelect.value = '';
+            permanentCitySelect.value = '';
+            togglePermanentAddressFields(false); // Disable the fields
         }
     });
 
-    // Specifically handle state and city for the permanent address
-    if (isChecked) {
-        // Copy state and city from current to permanent address
-        const currentState = $("select[name='StatutoryStateSelectCurrent']").val();
-        const currentCity = $("select[name='StatutoryCitySelectCurrent']").val();
-
-        $("select[name='StatutoryStateSelectPermanent']").val(currentState).change();
-        $("select[name='StatutoryCitySelectPermanent']").val(currentCity).change();
-    } else {
-        // Reset state and city for permanent address when unchecking
-        $("select[name='StatutoryStateSelectPermanent']").val('').change();
-        $("select[name='StatutoryCitySelectPermanent']").val('').change();
-    }
+    currentPincode.addEventListener('input', function () {
+        if (copyAddressCheckbox.checked) {
+            permanentPincode.value = this.value;
+            copyAddressDetails(); // Call the function to update state and city based on pincode
+        }
+    });
 });
-wh
 
 </script>

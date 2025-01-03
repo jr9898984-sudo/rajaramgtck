@@ -63,7 +63,7 @@
                             <div class="invalid-feedback">Date of Relieving is required.</div>
                         </div>
 
-                        <div class="form-group col-md-6">
+                        <!-- <div class="form-group col-md-6">
                             <label class="required" for="entity_pincode">Pin Code<span
                                     class="requiredClass">*</span>:</label>
                             <input type="text" class="form-control @error('pincode') is-invalid @enderror"
@@ -91,7 +91,8 @@
                               
                             </select>
                             <div class="invalid-feedback">City is required.</div>
-                        </div>
+                        </div> -->
+                        @include('pincode.pincode')
 
                         <div class="form-group col-md-12">
                             <label for="exp_doc_path">Upload Experience Document (PDF/DOC/Images, Max: 2MB)</label>
@@ -127,7 +128,7 @@
         </div>
     </div>
 </div>
-
+<script src="../assets/js/pincode-apicall.js"></script>
 <script>
    function setExperienceData(exp = {}) {
     const experienceForm = $('#ExperienceForm');

@@ -108,9 +108,9 @@ $(document).ready(function() {
         }
 
         // Account number validation
-        var accountNumberRegex = /^\d{10,16}$/; // Regex for valid account number (10-16 digits)
+        var accountNumberRegex = /^\d{10,18}$/; // Regex for valid account number (10-16 digits)
         if (!accountNumberRegex.test(bankNumber.val())) {
-            alert('Please provide a valid account number (10-16 digits).');
+            alert('Please provide a valid account number (10-18 digits).');
             e.preventDefault(); // Prevent form submission
             return;
         }
