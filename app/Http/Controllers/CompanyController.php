@@ -150,111 +150,86 @@ class CompanyController extends Controller
     // }
 
     public function store(Request $request)
-{
-    // Validate the incoming request data
-    $state = State::where('state_name', $request->StatutoryStateSelect)->first();
-    $city = City::where('city_name', $request->StatutoryCitySelect)->orWhere('alternate_city_name', $request->StatutoryCitySelect)->first();
-
-    $validate = $request->merge([
-        'state_id' => $state ? $state->id : null, // Assign the state ID
-        'city_id' => $city ? $city->id : null,    // Assign the city ID
-    ])->validate([
-        'company' => 'required|string|max:255',
-        'company_address' => 'required|string|max:255',
-        'prefix' => 'required|string|min:4|max:4|' . Rule::unique('company')->whereNot('company_id', $request->post('company_id')),
-        'pincode' => 'required|min:6|max:6',
-        'state_id' => 'required|exists:states,id',
-        'city_id' => 'required|exists:cityes,id',
-    ]);
-
-    // Initialize the message variable
-    $message = '';
-
-    // Check if we're creating a new company or updating an existing one
-    if ($request->post('company_id') == 0) {
-        // Creating a new company
-        $company = CompanyModel::create([
-            'company_name' => $request->post('company'),
-            'company_registered_date' => $request->post('company_registered_date'),
-            'company_address' => $request->post('company_address'),
-            'pincode' => $request->post('pincode'),
-            'city_id' => $validate['city_id'],
-            'state_id' => $validate['state_id'],
-            'prefix' => $request->post('prefix'),
+    {
+        // Find the state and city based on the provided names
+        $state = State::where('state_name', $request->StateSelect)->first();
+        $city = City::where('city_name', $request->CitySelect)
+                    ->orWhere('alternate_city_name', $request->CitySelect)
+                    ->first();
+    
+        // Merge the state_id and city_id into the request data
+        $request->merge([
+            'state_id' => $state ? $state->id : null,
+            'city_id' => $city ? $city->id : null,
+        ]);
+    
+        // Validate the incoming request data
+        $validate = $request->validate([
+            'company' => 'required|string|max:255',
+            'company_address' => 'required|string|max:255',
+            'prefix' => [
+                'required', 'string', 'min:4', 'max:4',
+                Rule::unique('company')->whereNot('company_id', $request->post('company_id')),
+            ],
+            'pincode' => 'required|digits:6',
+            'state_id' => 'required|exists:states,id',
+            'city_id' => 'required|exists:cityes,id',
+        ]);
+    
+        // Proceed with create or update logic
+        $message = '';
+        if ($request->post('company_id') == 0) {
+            // Create a new company
+            $company = CompanyModel::create([
+                'company_name' => $request->post('company'),
+                'company_registered_date' => $request->post('company_registered_date'),
+                'company_address' => $request->post('company_address'),
+                'pincode' => $request->post('pincode'),
+                'city_id' => $validate['city_id'],
+                'state_id' => $validate['state_id'],
+                'prefix' => $request->post('prefix'),
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+            $message = 'Company successfully created';
+            $insertedId = $company->company_id;
+        } else {
+            // Update an existing company
+            $companyId = $request->post('company_id');
+            $company = CompanyModel::find($companyId);
+            $company->update([
+                'company_name' => $request->post('company'),
+                'company_registered_date' => $request->post('company_registered_date'),
+                'company_address' => $request->post('company_address'),
+                'pincode' => $request->post('pincode'),
+                'city_id' => $validate['city_id'],
+                'state_id' => $validate['state_id'],
+                'updated_at' => now(),
+            ]);
+            $message = 'Company successfully updated';
+            $insertedId = $companyId;
+        }
+    
+        // Tracker logging
+        Tracker::create([
+            'action' => $request->post('company_id') == 0 ? 'ADDED' : 'UPDATED',
+            'model' => 'Company',
+            'record_id' => $insertedId,
+            'user_id' => $request->user_id,
+            'details' => json_encode([
+                'message' => $message,
+                'company_id' => $insertedId,
+                'company_name' => $request->post('company'),
+                'timestamp' => now()->toString(),
+            ]),
             'created_at' => now(),
             'updated_at' => now(),
         ]);
-
-        // Set message for creation
-        $message = 'Company successfully created';
-
-        // Set insertedId for tracker (created record's ID)
-        $insertedId = $company->company_id;
-
-        // Action logging for creation
-        $user_id = $request->user_id;
-        $action = 'ADDED';
-        $module = 'Company';
-        $details = [
-            'message' => 'Company added',
-            'company_name' => $company->company_name,
-            'company_id' => $insertedId,
-            'added_by' => $user_id,
-            'timestamp' => now()->toString(),
-        ];
-
-    } else {
-        // Updating an existing company
-        $companyId = $request->post('company_id');
-        $company = CompanyModel::find($companyId);
-
-        // Update the company
-        CompanyModel::where('company_id', $companyId)->update([
-            'company_name' => $request->post('company'),
-            'company_registered_date' => $request->post('company_registered_date'),
-            'company_address' => $request->post('company_address'),
-            'pincode' => $request->post('pincode'),
-            'city_id' => $request->post('city_id'),
-            'state_id' => $request->post('state_id'),
-            'updated_at' => now(),
-        ]);
-
-        // Set message for update
-        $message = 'Company successfully updated';
-
-        // Set insertedId for tracker (updated record's ID)
-        $insertedId = $companyId;
-
-        // Action logging for update
-        $user_id = $request->user_id;
-        $action = 'UPDATED';
-        $module = 'Company';
-        $details = [
-            'message' => 'Company updated',
-            'company_name' => $company->company_name,
-            'company_id' => $companyId,
-            'updated_name' => $request->post('company'),
-            'updated_by' => $user_id,
-            'timestamp' => now()->toString(),
-        ];
+    
+        // Redirect with success message
+        return redirect('/companies')->with('success', $message);
     }
-
-    // Tracker logging
-    Tracker::create([
-        'action' => $action,
-        'model' => $module,
-        'record_id' => $insertedId,  // Now this will always be set, either from create or update
-        'user_id' => $user_id,
-        'details' => json_encode($details),
-        'created_at' => now(),
-        'updated_at' => now(),
-    ]);
-
-    // Redirect with success message
-    return redirect('/companies')->with('success', $message);
-}
-
-
+    
     /**
      * Display the specified resource.
      */

@@ -98,7 +98,12 @@
                                         <label class="required" for="branch_city_id">Branch City<span class="requiredClass">*</span>:</label>
                                         <select class="form-control @error('branch_city_id') is-invalid @enderror" id="branch_city_id" name="branch_city_id">
                                             <option value="">Select City</option>
-                                            <!-- Cities will be populated dynamically based on the state selection -->
+                                            @foreach ($cities as $city)
+                                            <option value="{{ $city->id }}" 
+                                                    {{ $city->id == $branchData->branch_city_id ? 'selected' : '' }}>
+                                                {{ $city->city_name }}
+                                            </option>
+                                            @endforeach
                                         </select>
                                         @error('branch_city_id')
                                             <div class="invalid-feedback">{{ $message }}</div>
