@@ -292,13 +292,14 @@ Route::middleware([LoginAuth::class])->group(function () {
 
     Route::get('/formT-pdf', [FormTAttendanceController::class, 'generateTablePdf']);
     Route::resource('formT-attendance', FormTAttendanceController::class);
-    Route::get('generate-report', [FormTAttendanceController::class, 'generateTablePdf'])->name('generate.report');
+    Route::get('/generate-report', [FormTAttendanceController::class, 'generateTablePdf']);
 
 
     Route::get('/All-pdf-generation-forms', [AllPdfGenrationForms::class, 'generatePdforms'])->name('pdf-generation-forms');
 
     Route::post('/set-pdf-generation-forms', [AllPdfGenrationForms::class, 'setgeneratePdforms']);
 
+    Route::get('/pay-register-pdf-generate', [AllPdfGenrationForms::class, 'payregisterpdfgenerate']);
 
 
     Route::resource(
@@ -309,7 +310,7 @@ Route::middleware([LoginAuth::class])->group(function () {
 
 
     Route::resource('formTpayRoll', FormTpayrollController::class);
-    Route::get('/formT-pay-roll', [FormTpayrollController::class, 'generateFormTPayRollPdf']);
+    Route::get('/formT-pay-roll', [AllPdfGenrationForms::class, 'generateFormTPayRollPdf']);
 
 
      Route::resource('formats2', Format2Controller::class);

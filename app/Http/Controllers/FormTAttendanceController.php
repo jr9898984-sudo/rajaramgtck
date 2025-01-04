@@ -50,7 +50,7 @@ class FormTAttendanceController extends Controller
             ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
             ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
             ->join('emp_jobs_dept_detail as ej', 'emp_company_table.employee_personal_id', '=', 'ej.employee_personal_id')
-            ->leftJoin('designation', 'designation.company_branch_id', '=', 'company_branch.branch_entity_id')
+            ->leftJoin('designation', 'designation.designation_id', '=', 'ej.designation')
             ->where('attendance_register.branch_entity_id', 1)
             ->where('attendance_register.is_active', 1)
             ->select(
@@ -65,6 +65,7 @@ class FormTAttendanceController extends Controller
                 'attendance_register.emp_details',
                 'company.company_name',
                 'company_branch.branch_address',
+                'company_branch.emp_name',
                 'employee_personal_details.father_name',
                 'employee_personal_details.gender',
                 'ej.group_date_of_joining',
@@ -116,7 +117,8 @@ class FormTAttendanceController extends Controller
             ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
             ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
             ->join('emp_jobs_dept_detail as ej', 'emp_company_table.employee_personal_id', '=', 'ej.employee_personal_id')
-            ->leftJoin('designation', 'designation.company_branch_id', '=', 'company_branch.branch_entity_id')
+            ->leftJoin('designation', 'designation.designation_id', '=', 'ej.designation')
+            ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
             ->where('attendance_register.branch_entity_id', 1)
             ->where('attendance_register.is_active', 1)
             ->select(
@@ -131,12 +133,13 @@ class FormTAttendanceController extends Controller
                 'attendance_register.emp_details',
                 'company.company_name',
                 'company_branch.branch_address',
+                'company_branch.emp_name',
+                'company_branch.location_code',
+                'states.state_name',
                 'employee_personal_details.father_name',
                 'employee_personal_details.gender',
                 'ej.group_date_of_joining',
                 'designation.designation_name',
-                
-
             )
             ->groupBy('emp_company_table.employee_id')
             ->get();

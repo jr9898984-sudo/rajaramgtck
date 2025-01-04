@@ -440,42 +440,76 @@ if ($startDateCycle && $endDateCycle) {
             }  else {
 
 
-                $filteredResults = array_map(function ($employee) {
-                    $result = [
-                        'L_O_P' => $employee['L_O_P'],
-                        'TOTAL_WORKED_DAYS' => $employee['TOTAL_WORKED_DAYS'],
-                        'BASIC' => $employee['BASIC'],
-                        'BASIC_ARREARS' => $employee['BASIC_ARREARS'],
-                        'H_R_A' => $employee['H_R_A'],
-                        'H_R_A_ARREARS' => $employee['H_R_A_ARREARS'],
-                        'SPECIAL_ALLOWANCE' => $employee['SPECIAL_ALLOWANCE'],
-                        'SPECIAL_ALLOWANCE_ARREARS' => $employee['SPECIAL_ALLOWANCE_ARREARS'],
-                        'VARIABLE_PAY' => $employee['VARIABLE_PAY'],
-                        'L_T_A' => $employee['L_T_A'],
-                        'L_T_A_ARREARS' => $employee['L_T_A_ARREARS'],
-                        'OTHER_EARNINGS' => $employee['OTHER_EARNINGS'],
-                        'EX_GRATIA' => $employee['EX_GRATIA'],
-                        'GROSS_SALARY' => $employee['GROSS_SALARY'],
-                        'LEAVE_ENCASHMENT' => $employee['LEAVE_ENCASHMENT'],
-                        'GRATUITY' => $employee['GRATUITY'],
-                        'BEAMACS_SAVING_PAYABLE' => $employee['BEAMACS_SAVING_PAYABLE'],
-                        'NOTICE_PERIOD_DAYS' => $employee['NOTICE_PERIOD_DAYS'],
-                        'NOTICE_PERIOD_PAYABLE' => $employee['NOTICE_PERIOD_PAYABLE'],
-                        'ARREAR_GROSS_PAY' => $employee['ARREAR_GROSS_PAY'],
-                        'TOTAL_GROSS' => $employee['TOTAL_GROSS'],
-                        'EPF' => $employee['EPF'],
-                        'EPF_ARREARS' => $employee['EPF_ARREARS'],
-                        'ESIC' => $employee['ESIC'],
-                        'ESIC_ARREARS' => $employee['ESIC_ARREARS'],
-                        'PROF_TAX' => $employee['PROF_TAX'],
-                        'INCOME_TAX' => $employee['INCOME_TAX'],
-                        'OPS_DEDUCTION' => $employee['OPS_DEDUCTION'],
-                        'DEDUCTIONS' => $employee['DEDUCTIONS'],
-                        'NET_SALARY' => $employee['NET_SALARY'],
-                        'PF_WAGES' => $employee['PF_WAGES'],
+                // $filteredResults = array_map(function ($employee) {
+                //     $result = [
+                //         'L_O_P' => $employee['L_O_P'],
+                //         'TOTAL_WORKED_DAYS' => $employee['TOTAL_WORKED_DAYS'],
+                //         'BASIC' => $employee['BASIC'],
+                //         'BASIC_ARREARS' => $employee['BASIC_ARREARS'],
+                //         'H_R_A' => $employee['H_R_A'],
+                //         'H_R_A_ARREARS' => $employee['H_R_A_ARREARS'],
+                //         'SPECIAL_ALLOWANCE' => $employee['SPECIAL_ALLOWANCE'],
+                //         'SPECIAL_ALLOWANCE_ARREARS' => $employee['SPECIAL_ALLOWANCE_ARREARS'],
+                //         'VARIABLE_PAY' => $employee['VARIABLE_PAY'],
+                //         'L_T_A' => $employee['L_T_A'],
+                //         'L_T_A_ARREARS' => $employee['L_T_A_ARREARS'],
+                //         'OTHER_EARNINGS' => $employee['OTHER_EARNINGS'],
+                //         'EX_GRATIA' => $employee['EX_GRATIA'],
+                //         'GROSS_SALARY' => $employee['GROSS_SALARY'],
+                //         'LEAVE_ENCASHMENT' => $employee['LEAVE_ENCASHMENT'],
+                //         'GRATUITY' => $employee['GRATUITY'],
+                //         'BEAMACS_SAVING_PAYABLE' => $employee['BEAMACS_SAVING_PAYABLE'],
+                //         'NOTICE_PERIOD_DAYS' => $employee['NOTICE_PERIOD_DAYS'],
+                //         'NOTICE_PERIOD_PAYABLE' => $employee['NOTICE_PERIOD_PAYABLE'],
+                //         'ARREAR_GROSS_PAY' => $employee['ARREAR_GROSS_PAY'],
+                //         'TOTAL_GROSS' => $employee['TOTAL_GROSS'],
+                //         'EPF' => $employee['EPF'],
+                //         'EPF_ARREARS' => $employee['EPF_ARREARS'],
+                //         'ESIC' => $employee['ESIC'],
+                //         'ESIC_ARREARS' => $employee['ESIC_ARREARS'],
+                //         'PROF_TAX' => $employee['PROF_TAX'],
+                //         'INCOME_TAX' => $employee['INCOME_TAX'],
+                //         'OPS_DEDUCTION' => $employee['OPS_DEDUCTION'],
+                //         'DEDUCTIONS' => $employee['DEDUCTIONS'],
+                //         'NET_SALARY' => $employee['NET_SALARY'],
+                //         'PF_WAGES' => $employee['PF_WAGES'],
+                //     ];
+                
+                //     // Conditionally add 'LAST_WORKING_DAY' only if it's not null or empty
+                //     if (!empty($employee['LAST_WORKING_DAY'])) {
+                //         $result['LAST_WORKING_DAY'] = $employee['LAST_WORKING_DAY'];
+                //     }
+                
+                //     return $result;
+                // }, $comparisonResults);
+                $errors = []; // To store validation error messages
+
+                $filteredResults = array_map(function ($employee) use (&$errors) {
+                    $result = [];
+                    $requiredFields = [
+                        'L_O_P', 'TOTAL_WORKED_DAYS', 'BASIC', 'BASIC_ARREARS', 'H_R_A', 'H_R_A_ARREARS',
+                        'SPECIAL_ALLOWANCE', 'SPECIAL_ALLOWANCE_ARREARS', 'VARIABLE_PAY', 'L_T_A',
+                        'L_T_A_ARREARS', 'OTHER_EARNINGS', 'EX_GRATIA', 'GROSS_SALARY', 'LEAVE_ENCASHMENT',
+                        'GRATUITY', 'BEAMACS_SAVING_PAYABLE', 'NOTICE_PERIOD_DAYS', 'NOTICE_PERIOD_PAYABLE',
+                        'ARREAR_GROSS_PAY', 'TOTAL_GROSS', 'EPF', 'EPF_ARREARS', 'ESIC', 'ESIC_ARREARS',
+                        'PROF_TAX', 'INCOME_TAX', 'OPS_DEDUCTION', 'DEDUCTIONS', 'NET_SALARY', 'PF_WAGES'
                     ];
                 
-                    // Conditionally add 'LAST_WORKING_DAY' only if it's not null or empty
+                    foreach ($requiredFields as $field) {
+                        // Check if the field exists in the data
+                        if (isset($employee[$field])) {
+                            // Validate if the field is an integer or numeric string
+                            if (is_int($employee[$field]) || (ctype_digit($employee[$field]) && !is_float($employee[$field] + 0))) {
+                                $result[$field] = (int)$employee[$field]; // Convert numeric string to integer
+                            } else {
+                                $errors[] = "Field '$field' must be an integer. Invalid value: " . var_export($employee[$field], true);
+                            }
+                        } else {
+                            $errors[] = "Field '$field' is missing in employee data.";
+                        }
+                    }
+                
+                    // Conditionally add 'LAST_WORKING_DAY' if it is not null or empty
                     if (!empty($employee['LAST_WORKING_DAY'])) {
                         $result['LAST_WORKING_DAY'] = $employee['LAST_WORKING_DAY'];
                     }
@@ -483,6 +517,10 @@ if ($startDateCycle && $endDateCycle) {
                     return $result;
                 }, $comparisonResults);
                 
+                // Pass errors to the view if any validation fails
+                if (!empty($errors)) {
+                    return redirect()->back()->withErrors($errors);
+                }
                 $employeeId = array_map(function ($employees) {
                     return [
                        

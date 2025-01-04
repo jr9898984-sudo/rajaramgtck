@@ -7,6 +7,7 @@ use App\Models\AttendanceRegister;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class AllPdfGenrationForms extends Controller
 {
@@ -66,7 +67,7 @@ class AllPdfGenrationForms extends Controller
         // Validate form type and check data existence
         if ($generateFormName === "attendance-register" || $generateFormName === "pay-register") {
             $exists = $this->checkDataExists($generateFormName, $startDateCycle, $endDateCycle, $branchSelect);
-            
+
             if (!$exists) {
                 return redirect()->route('pdf-generation-forms')
                     ->with('error', ucfirst(str_replace('-', ' ', $generateFormName)) . " for the selected branch and cycle (from {$startDateCycle} to {$endDateCycle}) does not exist.");
@@ -75,9 +76,8 @@ class AllPdfGenrationForms extends Controller
             // Fetch data for the specified form
             $detailsData = $this->fetchJoinData($generateFormName, $branchSelect, $startDateCycle, $endDateCycle);
             
-            
             if ($detailsData) {
-                
+
                 $data = [
                     'details' => $detailsData,
                     'dates' => $dates,
@@ -85,7 +85,6 @@ class AllPdfGenrationForms extends Controller
                         ? "PDFformat1.pdfform1" 
                         : "PDFformat1.formT_pay_roll",
                 ];
-
                 return view('admin-main-view')->with($data);
             }
         }
@@ -121,7 +120,8 @@ class AllPdfGenrationForms extends Controller
             ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
             ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
             ->join('emp_jobs_dept_detail as ej', 'emp_company_table.employee_personal_id', '=', 'ej.employee_personal_id')
-            ->leftJoin('designation', 'designation.company_branch_id', '=', 'company_branch.branch_entity_id')
+            ->leftJoin('designation', 'designation.designation_id', '=', 'ej.designation')
+            ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
             ->where('attendance_register.branch_entity_id', $branchSelect)
             ->where('attendance_register.is_active', 1)
             ->where('attendance_register.monthly_start_date', $startDateCycle)
@@ -138,10 +138,13 @@ class AllPdfGenrationForms extends Controller
                 'attendance_register.emp_details',
                 'company.company_name',
                 'company_branch.branch_address',
+                'company_branch.emp_name',
+                'company_branch.location_code',
+                'states.state_name',
                 'employee_personal_details.father_name',
                 'employee_personal_details.gender',
                 'ej.group_date_of_joining',
-                'designation.designation_name'
+                'designation.designation_name',             
             )
             ->groupBy('emp_company_table.employee_id')
             ->get();
@@ -150,6 +153,7 @@ class AllPdfGenrationForms extends Controller
             ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
             ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
             ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
+            ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
             ->where('pay_register.branch_entity_id', $branchSelect)
             ->where('emp_company_table.is_active', 1)
             ->where('pay_register.monthly_start_date', $startDateCycle)
@@ -164,37 +168,62 @@ class AllPdfGenrationForms extends Controller
                 'pay_register.pay_reg_id',
                 'pay_register.emp_details',
                 'company.company_name',
-                'company_branch.branch_address'
+                'company_branch.location_code',
+                'states.state_name',
+                'company_branch.branch_address',
+                'company_branch.emp_name',
+                'pay_register.monthly_start_date'
             )
             ->groupBy('emp_company_table.employee_id')
             ->get();
-
-            
-        return $payRegisterDetails->map(function ($item) {
-            $empDetails = json_decode($item->emp_details, true);
-            return [
-                'employee_id' => $item->employee_id,
-                'fullname' => $item->fullname,
-                'pay_reg_id' => $item->pay_reg_id,
-                'emp_details' => $empDetails,
-                'total_basic' => $empDetails['BASIC'] ?? 0,
-                'total_special_allowance' => $empDetails['SPECIAL_ALLOWANCE'] ?? 0,
-                'hra' => $empDetails['H_R_A'] ?? 0,
-                'total_gross' => $empDetails['TOTAL_GROSS'] ?? 0,
-                'esic' => $empDetails['ESIC'] ?? 0,
-                'pf_wages' => $empDetails['PF_WAGES'] ?? 0,
-                'prof_tax' => $empDetails['PROF_TAX'] ?? 0,
-                'other_earnings' => $empDetails['OTHER_EARNINGS'] ?? 0,
-                'net_salary' => $empDetails['NET_SALARY'] ?? 0,
-                'company_name' => $item->company_name,
-                'branch_address' => $item->branch_address,
-            ];
-        });
-    }
-
+            return $payRegisterDetails->map(function ($item) use ($generateFormName, $branchSelect, $startDateCycle, $endDateCycle) {
+                $empDetails = json_decode($item->emp_details, true);
+                return [
+                    'generate_form_name' => $generateFormName,
+                    'branch_select' => $branchSelect,
+                    'start_date_cycle' => $startDateCycle,
+                    'end_date_cycle' => $endDateCycle,
+                    'employee_id' => $item->employee_id,
+                    'fullname' => $item->fullname,
+                    'pay_reg_id' => $item->pay_reg_id,
+                    'emp_details' => $empDetails,
+                    'total_basic' => $empDetails['BASIC'] ?? 0,
+                    'total_special_allowance' => $empDetails['SPECIAL_ALLOWANCE'] ?? 0,
+                    'hra' => $empDetails['H_R_A'] ?? 0,
+                    'total_gross' => $empDetails['TOTAL_GROSS'] ?? 0,
+                    'esic' => $empDetails['ESIC'] ?? 0,
+                    'pf_wages' => $empDetails['PF_WAGES'] ?? 0,
+                    'prof_tax' => $empDetails['PROF_TAX'] ?? 0,
+                    'other_earnings' => $empDetails['OTHER_EARNINGS'] ?? 0,
+                    'net_salary' => $empDetails['NET_SALARY'] ?? 0,
+                    'company_name' => $item->company_name,
+                    'branch_address' => $item->branch_address,
+                    'emp_name' => $item->emp_name,
+                    'monthly_start_date' => $item->monthly_start_date,
+                    'location_code' => $item->location_code,
+                    'state_name' => $item->state_name,
+                ];
+            });
+        }            
     
     return null;
 }
 
-        
+
+
+public function payregisterpdfgenerate(Request $request)  {
+     dd($request);
+    // Fetch pay register details
+    $data['details'] = $this->fetchJoinData();
+    $data['page'] = "PDFformat1.formT_pay_roll";
+    $data['is_pdf'] = true;  // Pass this variable to indicate the PDF view
+
+    // Generate PDF using DomPDF
+    $pdf = PDF::loadView('PDFformat1.formT_pay_roll', $data)->setPaper('a2', 'landscape'); // Set paper size to A2 in landscape orientation
+
+    // Return the PDF as a stream
+    return $pdf->stream('formT_Pay_Roll.pdf');
+
+}
+
 }
