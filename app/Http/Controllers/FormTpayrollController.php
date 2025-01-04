@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 
 class FormTpayrollController extends Controller
 {
+    
     // Fetch pay register details
     private function getPayRegisterDetails()
     {
@@ -16,6 +17,7 @@ class FormTpayrollController extends Controller
             ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
             ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
             ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
+            ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
             ->where('pay_register.branch_entity_id', 1)
             ->where('emp_company_table.is_active', 1)
             ->select(
@@ -28,7 +30,11 @@ class FormTpayrollController extends Controller
                 'pay_register.pay_reg_id',
                 'pay_register.emp_details',
                 'company.company_name',
-                'company_branch.branch_address'
+                'company_branch.location_code',
+                'states.state_name',
+                'company_branch.branch_address',
+                'company_branch.emp_name',
+                'pay_register.monthly_start_date'
             )
             ->groupBy('emp_company_table.employee_id')
             ->get();
@@ -65,6 +71,11 @@ class FormTpayrollController extends Controller
                 'net_salary' => $netSalary,
                 'company_name' => $item->company_name,
                 'branch_address' => $item->branch_address,
+                'emp_name' => $item->emp_name,
+                'monthly_start_date' => $item->monthly_start_date,
+                'location_code' => $item->location_code,
+                'state_name' => $item->state_name,
+
             ];
         });
     }

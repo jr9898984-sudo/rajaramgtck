@@ -5,11 +5,16 @@
                 <div class="col-sm-12">
                     <div class="card">
                     <div class="card-body">
-                        <form action="{{ route('generate.report') }}" method="get" target="_blank">
-                            @if(!session('pdf_generated') && !isset($is_pdf))  <!-- Hide button when generating PDF -->
-                                <button type="submit" class="btn btn-primary float-right" >Generate PDF</button>
+                        
+                        <div style="text-align: right; margin-top: 10px;">
+                            @if(!isset($is_pdf)) <!-- Hide button when generating PDF -->
+                            <button type="button" class="btn btn-danger" onclick="window.location='{{ url('/All-pdf-generation-forms') }}'">Back</button>
+                                <a href="{{ url('generate-report') }}" class="btn btn-primary" target="_blank">
+                                    Generate PDF
+                                </a>            
                             @endif
-                        </form>
+                        </div>
+                        
 
                             <br>
                             <!-- Wage Register Table -->
@@ -19,77 +24,78 @@
                                         <tr>
                                             <th colspan="43" style="text-align: center; font-weight: bold; font-size: 18px; line-height: 1.5;">
                                                 <div style="display: inline-block;">
-                                                    FORM T &nbsp; [See Rule 3] <br>
+                                                    FORM 'T' <br>
                                                     Combined Muster Roll-cum-Register of Wages <br>
                                                     [See Rule 24(9-B) of the Karnataka Shops and Commercial Establishments Rules, 1963]
                                                     <br>in lieu of
-                                                    <br>part I</br>
+                                                    <br>[part I]</br>
                                                 </div>
                                             </th>
                                         </tr>
-                                        <tr>
-                                            <th colspan="5">Name and address of the Establishment</th>
-                                            <th colspan="10">
+                                        <tr style="text-align: left;">
+                                            <td colspan="5">Name and Address of the Establishment</td>
+                                            <td colspan="10" style="font-weight: bold;">
                                                 @if (isset($details) && count($details))
-                                                    {{ $details[0]['company_name'] }},
-                                                    {{ $details[0]['branch_address'] }}
+                                                    {{ $details[0]['company_name'] }},<br>
+                                                    {{ $details[0]['branch_address'] }} - {{ $details[0]['location_code'] }}, {{ $details[0]['state_name'] }}
                                                 @endif
-                                            </th>
-                                            <th colspan="10">Name and address of the employer</th>
-                                            <th colspan="18">@if (isset($details) && count($details))
-                                                {{ $details[0]['branch_address'] }}
-                                            @endif</th>
+                                            </td>
+                                            <td colspan="10">Name and Address of the Employer</td>
+                                            <td colspan="18">@if (isset($details) && count($details))
+                                                {{ $details[0]['emp_name'] }}, Director <br>
+                                                {{ $details[0]['branch_address'] }} - {{ $details[0]['location_code'] }}, {{ $details[0]['state_name'] }}
+                                            @endif</td>
                                         </tr>
-                                        <tr>
-                                            <th colspan="5">Month and Year</th>
-                                            <th colspan="38"> @if (isset($details) && count($details))
+                                        <tr style="text-align: left;">
+                                            <td colspan="5">Month and Year</td>
+                                            <td colspan="38"> @if (isset($details) && count($details))
                                                 {{ \Carbon\Carbon::parse($details[0]->monthly_start_date)->format('F-Y') }}
-                                            @endif</th>
+                                            @endif</td>
                                         </tr>
                                         <tr>
-                                            <th>1</th>
-                                            <th colspan="42">Forms I and II of Rule 22(4); Form IV of Rule 28(2); Forms V & VII of Rule 29(1) and (5) of the Karnataka Minimum Wages Rules, 1958</th>
+                                            <td>1</td>
+                                            <td colspan="42" style="text-align: left;">Forms I and II of Rule 22(4); Form IV of Rule 28(2); Forms V & VII of Rule 29(1) and (5) of the Karnataka Minimum Wages Rules, 1958</td>
                                         </tr>
                                         <tr>
-                                            <th>2</th>
-                                            <th colspan="42">Form I of Rule 3(1) of the Karnataka Payment of Wages Rules, 1963</th>
+                                            <td>2</td>
+                                            <td colspan="42" style="text-align: left;">Form I of Rule 3(1) of the Karnataka Payment of Wages Rules, 1963</th>
                                         </tr>
                                         <tr>
-                                            <th>3</th>
-                                            <th colspan="42">Form XIII of Rule 75; Forms XV, XVII, XX, XXI, XXII and XXIII of Rule 78(1)(a)(i), (ii) and (iii) of the Contract Labour (Regulation & Abolition) (Karnataka) Rules, 1974</th>
+                                            <td>3</td>
+                                            <td colspan="42" style="text-align: left;">Form XIII of Rule 75; Forms XV, XVII, XX, XXI, XXII and XXIII of Rule 78(1)(a)(i), (ii) and (iii) of the Contract Labour (Regulation & Abolition) (Karnataka) Rules, 1974</td>
                                         </tr>
                                         <tr>
-                                            <th>4</th>
-                                            <th colspan="42">Form XIII of Rule 43; Forms XVII, XVIII, XIX, XX, XXI, XXII of Rule 46(2)(a), (c) and (d) of the Inter-State Migrant Workmen (Regulation of Employment and Conditions of Service) Karnataka Rules, 1981</th>
+                                            <td>4</td>
+                                            <td colspan="42" style="text-align: left;">Form XIII of Rule 43; Forms XVII, XVIII, XIX, XX, XXI, XXII of Rule 46(2)(a), (c) and (d) of the Inter-State Migrant Workmen (Regulation of Employment and Conditions of Service) Karnataka Rules, 1981</td>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <tr>
-                                            <th rowspan="3">S.No</th>
-                                            <th rowspan="3">E. Code</th>
-                                            <th rowspan="3">Name of the Employee</th>
-                                            <th rowspan="3">Father/Husband Name</th>
-                                            <th rowspan="3">Male/Female</th>
-                                            <th rowspan="3">Designation/Department</th>
-                                            <th rowspan="3">Date of Joining</th>
-                                            <th rowspan="3">ESI No.</th>
-                                            <th rowspan="3">PF No.</th>
-                                            <th rowspan="3">Wages Fixed Including VDA</th>
-                                            <th colspan="31">Attendance <br>(please mention the date of suspension of employees, if any)</th>
-                                            <th rowspan="3">No. of Payable Days</th>
-                                            <th rowspan="3">Total OT Hours Worked</th>
+                                            <td rowspan="3">S.No</td>
+                                            <td rowspan="3">E. Code</td>
+                                            <td rowspan="3">Name of the Employee</td>
+                                            <td rowspan="3">Father/Husband Name</td>
+                                            <td rowspan="3">Male/Female</td>
+                                            <td rowspan="3">Designation/Department</td>
+                                            <td rowspan="3">Date of Joining</td>
+                                            <td rowspan="3">ESI No.</td>
+                                            <td rowspan="3">PF No.</td>
+                                            <td rowspan="3">Wages Fixed Including VDA</td>
+                                            <td colspan="31">Attendance <br>(please mention the date of suspension of employees, if any)</td>
+                                            <td rowspan="3">No. of Payable Days</td>
+                                            <td rowspan="3">Total OT Hours Worked</td>
                                         </tr>
 
                                         <tr>
                                             @foreach($dates as $date)
-                                                    <th>{{ \Carbon\Carbon::parse($date)->format('d') }}</th> <!-- Show the day for each date -->
+                                                    <td>{{ \Carbon\Carbon::parse($date)->format('d') }}</td> <!-- Show the day for each date -->
                                                 @endforeach
                                                     </tr>
 
 
                                                 <tr>
                                                 @foreach($dates as $date)
-                                                    <th>{{ \Carbon\Carbon::parse($date)->format('D') }}</th> <!-- Show the short form of the weekday -->
+                                                    <td>{{ \Carbon\Carbon::parse($date)->format('D') }}</td> <!-- Show the short form of the weekday -->
                                                 @endforeach
                                                 </tr>
 
@@ -153,19 +159,20 @@
                                                         @endforeach
                                                     @endif
                                                     <td>{{$payableDaysSum}}</td>
-                                                    <td>{{$daysInMonthSum}}</td>
+                                                    <td>-</td>
                                                 </tr>
                                             @endforeach
 
                                             <!-- Display Totals Row -->
-                                            <tr>
-                                                <th colspan="10">Total</th>
+                                            <tr style="height: 80px;">
+                                                <th colspan="9">Total</th>
+                                                <th>-</th>
                                                 @foreach ($overallTotals as $date => $count)
                                                     <th>{{ $count }}</th>
                                                 @endforeach
                                                 <!-- Add the totals for PAYABLE_DAYS and DAYS_IN_MONTH in the last two columns -->
                                                 <th>{{ $payableDaysTotal }}</th>
-                                                <th>{{ $daysInMonthTotal }}</th>
+                                                <th>-</th>
                                             </tr>
                                             
                                     </tbody>

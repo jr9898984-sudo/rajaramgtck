@@ -305,6 +305,12 @@
                                     <span>Pay Register</span>
                                 </a>
                             </li>
+                            <li class="{{ Request::is('All-pdf-generation-forms') ? 'active' : '' }}">
+                                <a href="{{ url('/All-pdf-generation-forms') }}">
+                                <i class="las la-file-pdf"></i>
+                                    <span>PDF Generation</span>
+                                </a>
+                            </li>
                             
                             
 

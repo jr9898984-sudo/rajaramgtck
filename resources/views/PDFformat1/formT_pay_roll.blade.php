@@ -6,13 +6,15 @@
                     <div class="card">
                         <div class="card-body">
                             <!-- Wage Register Table -->
-                            <div>
-                            @if(!session('pdf_generated') && !isset($is_pdf))  <!-- Hide button when generating PDF -->
-                                <a href="{{ url('formT-pay-roll') }}" class="btn btn-danger mt-3" target="_blank">
-                                    Generate PDF
-                                </a>
+                            <div style="text-align: right;">
+                                @if(!isset($is_pdf))  <!-- Hide button when generating PDF -->
+                                    <button type="button" class="btn btn-danger" onclick="window.location='{{ url('/All-pdf-generation-forms') }}'">Back</button>
+                                    <a href="{{ url('pay-register-pdf-generate') }}" class="btn btn-primary" target="_blank">
+                                        Generate PDF
+                                    </a>
                                 @endif
-                            </div><br>
+                            </div>
+                                <br>
                     
                             <div class="table-responsive">
                                 <table border="1" style="border-collapse: collapse; width: 100%; text-align: center;">
@@ -23,44 +25,49 @@
                                                     FORM 'T' <br>
                                                     Combined Muster Roll-cum-Register of Wages <br>
                                                     [See Rule 24(9-B) of the Karnataka Shops and Commercial Establishments Rules, 1963] <br>
-                                                    in lieu of [part II]
+                                                    in lieu of <br> [part II]
                                                 </div>
                                             </th>
                                         </tr>
-                                        <tr>
-                                            <td colspan="5" style="text-align: left;">Name and address of the Establishment</td>
-                                            <th colspan="10" style="text-align: left;">
+                                        <tr style="text-align: left;">
+                                            <td colspan="5" >Name and Address of the Establishment</td>
+                                            <td colspan="10" style="font-weight: bold;">
                                                 @if (isset($details) && count($details))
-                                                    {{ $details[0]['company_name'] }},
-                                                    {{ $details[0]['branch_address'] }}
+                                                    {{ $details[0]['company_name'] }}, <br>
+                                                    {{ $details[0]['branch_address'] }} - {{ $details[0]['location_code'] }}, {{ $details[0]['state_name'] }}
                                                 @endif
-                                            </th>
-                                            <td colspan="5">Name and address of the employer</td>
-                                            <td colspan="10" style="text-align: left;">
-                                                Mr. Tarun Mangal, Director <br> 
-                                                Khatha No. 458/660/ 641/3/1A, Harlur Main Road, Marathahalli, Sub Zone, 
-                                                Mahadevapura Zone, Ward No. 150, Bengaluru, Karnataka, 560103
+                                            </td>
+                                            <td colspan="5">Name and Address of the Employer</td>
+                                            <td colspan="10">
+                                            @if (isset($details) && count($details))
+                                                    {{ $details[0]['emp_name'] }}, Director <br>
+                                                    {{ $details[0]['branch_address'] }} - {{ $details[0]['location_code'] }}, {{ $details[0]['state_name'] }}
+                                                @endif
                                             </td>
                                         </tr>
 
                                         <tr>
                                             <td colspan="5" style="text-align: left;">Month and year</td>
-                                            <td colspan="25" style="text-align: left;">June 2023</td>
+                                            <td colspan="25" style="text-align: left;">@if (isset($details) && count($details))
+                                                    {{ \Carbon\Carbon::parse($details[0]['monthly_start_date'])->format('F-Y') }}
+
+                                                @endif
+                                            </td>
                                         </tr>
                                         <tr>
-                                            <td style="text-align: left;">1</td>
+                                            <td>1</td>
                                             <td colspan="29" style="text-align: left;">Forms I and II of Rule 22(4); Form IV of Rule 28(2); Forms V & VII of Rule 29(1) and (5) of the Karnataka Minimum Wages Rules, 1958</td>
                                         </tr>
                                         <tr>
-                                            <td style="text-align: left;">2</td>
+                                            <td>2</td>
                                             <td colspan="29" style="text-align: left;">Form I of Rule 3(1) of the Karnataka Payment of Wages Rules, 1963</td>
                                         </tr>
                                         <tr>
-                                            <td style="text-align: left;">3</td>
+                                            <td>3</td>
                                             <td colspan="29" style="text-align: left;">Form XIII of Rule 75; Forms XV, XVII, XX, XXI, XXII and XXIII of Rule 78(1)(a)(i), (ii) and (iii) of the Contract Labour (Regulation & Abolition) (Karnataka) Rules, 1974</td>
                                         </tr>
                                         <tr>
-                                            <td style="text-align: left;">4</td>
+                                            <td>4</td>
                                             <td colspan="29" style="text-align: left;">Form XIII of Rule 43; Forms XVII, XVIII, XIX, XX, XXI, XXII of Rule 46(2)(a), (c) and (d) of the Inter-State Migrant Workmen (Regulation of Employment and Conditions of Service) Karnataka Rules, 1981</td>
                                         </tr>
 
@@ -133,7 +140,7 @@
                                             <th >0.00</th>
                                             <th>0.00</th>
                                             <th>0.00</th>
-                                            <th>{{ $details->sum('totalSpecialAllowance') }}</th>
+                                            <th>{{ $details->sum('total_special_allowance') }}</th>
                                             <th>0.00</th>
                                             <th>0.00</th>
                                             <th>0.00</th>
@@ -141,8 +148,8 @@
                                             <th>0.00</th>
                                             <th>{{ $details->sum('total_gross') }}</th>
                                             <th>{{ $details->sum('esic') }}</th>
-                                            <th>0.0</th>
-                                            <th>0.0</th>
+                                            <th>{{ $details->sum('pf_wages') }}</th>
+                                            <th>{{ $details->sum('prof_tax') }}</th>
                                             <th>0.00</th>
                                             <th>0.00</th>
                                             <th>0.00</th>

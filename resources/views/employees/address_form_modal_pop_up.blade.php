@@ -340,6 +340,6 @@ $("#copyAddress").change(function () {
         $("select[name='StatutoryCitySelectPermanent']").val('').change();
     }
 });
-wh
+
 
 </script>
