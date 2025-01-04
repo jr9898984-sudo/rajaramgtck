@@ -84,7 +84,7 @@ class BranchController extends Controller
         $data['states'] = State::select('id as state_id', 'state_name')->get();
         $data['servicetype'] = ServiceType::all()->where('is_active',1);
 
-
+        $data['cities'] = City::select('id', 'city_name')->get();
 
         if (isset($_GET['company_entity_id'])) {
             $companyEntityId = $_GET['company_entity_id'];
@@ -107,6 +107,8 @@ class BranchController extends Controller
         // Initialize cities as an empty array
         return view('admin-main-view')->with($data);
     }
+  
+
 
 
     public function store(Request $request)

@@ -74,24 +74,27 @@ class MonthlyAttendanceController extends Controller
 
     public function attendanceregisterdetails($attendanceRegId)
     {
-        // Retrieve the attendance record by ID, along with the branch name using the joins
+       
+    
         $attendanceDetails = DB::table('attendance_register')
-        ->join('emp_company_table', 'attendance_register.employee_id', '=', 'emp_company_table.emp_comapny_job_id') // Join with emp_company_table
-        ->join('company_branch', 'emp_company_table.company_branch_id', '=', 'company_branch.branch_entity_id') // Join with company_branch
-        ->join('employee_personal_details as ep', 'emp_company_table.employee_personal_id', '=', 'ep.emp_per_id') // Join with employee personal details to get the name fields
-        ->leftJoin('designation', 'designation.company_branch_id', '=', 'company_branch.branch_entity_id') // Join with designation
+        ->join('emp_company_table as ect', 'attendance_register.employee_id', '=', 'ect.emp_comapny_job_id') // Join with emp_company_table using alias 'ect'
+        ->join('company_branch', 'ect.company_branch_id', '=', 'company_branch.branch_entity_id') // Join with company_branch
+        ->join('employee_personal_details as ep', 'ect.employee_personal_id', '=', 'ep.emp_per_id') // Join with employee personal details to get the name fields
+        ->leftJoin('emp_jobs_dept_detail as ejd', 'ejd.emp_comapny_job_id', '=', 'ect.emp_comapny_job_id') // Join with emp_jobs_dept_detail using alias 'ejd'
+        ->leftJoin('designation', 'designation.designation_id', '=', 'ejd.designation') // Join with designation table based on emp_jobs_dept_detail
         ->where('attendance_register.attendance_reg_id', $attendanceRegId)  // Filter by attendance register ID
         ->where('attendance_register.is_active', 1)  // Ensure the record is active
         ->select(
-            'attendance_register.attendance_reg_id',  // Attendance register ID
-            'attendance_register.emp_details',       // Employee details
-            'emp_company_table.employee_id',         // Employee ID
-            'company_branch.branch_name',            // Branch name
-            'designation.designation_name',
-            DB::raw('CONCAT(COALESCE(ep.first_name, ""), " ", COALESCE(ep.middle_name, ""), " ", COALESCE(ep.last_name, "")) as full_name')
-            )
+            'attendance_register.attendance_reg_id',  
+            'attendance_register.emp_details',        
+            'ect.employee_id',                    
+            'company_branch.branch_name',             // Branch name
+            'designation.designation_name',           // Display the designation name
+            DB::raw('CONCAT(COALESCE(ep.first_name, ""), " ", COALESCE(ep.middle_name, ""), " ", COALESCE(ep.last_name, "")) as full_name')  // Full name of employee
+        )
         ->first(); // Retrieve the first matching record
     
+ // Retrieve the first matching record
     
     
     

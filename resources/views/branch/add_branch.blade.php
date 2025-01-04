@@ -100,10 +100,10 @@
                                             <option value="">Select City</option>
                                             @foreach ($cities as $city)
                                             <option value="{{ $city->id }}" 
-                                                    {{ $city->id == $branchData->branch_city_id ? 'selected' : '' }}>
+                                                    {{ isset($branchData) && $city->id == $branchData->branch_city_id ? 'selected' : '' }}>
                                                 {{ $city->city_name }}
                                             </option>
-                                            @endforeach
+                                        @endforeach
                                         </select>
                                         @error('branch_city_id')
                                             <div class="invalid-feedback">{{ $message }}</div>
