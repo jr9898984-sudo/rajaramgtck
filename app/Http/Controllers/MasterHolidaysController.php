@@ -192,7 +192,7 @@ class MasterHolidaysController extends Controller
                             $insert_array = [
                                 'state_id' => $states[$stateId_index]['id'],
                                 'holiday_name' => $holiday[1], // Assuming column 1 is the holiday name
-                                'date' => date('d-m-Y', strtotime($holiday[2])), // Assuming column 2 is the holiday date
+                                'date' => date('Y-m-d', strtotime($holiday[2])), // Assuming column 2 is the holiday date
                                 'holiday_type' => $holiday[3], // Assuming column 4 is the holiday type
                             ];
             

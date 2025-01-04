@@ -145,20 +145,3 @@
     </div>
 </div>
 
-<script>
-    $(document).ready(function() {
-        $('#user-list-table').DataTable({
-            "paging": true,
-            "ordering": true,
-            "info": true,
-            "lengthChange": true,
-            "pageLength": 10,
-        });
-    });
-
-    var deleteleavemanageUrl = "{{ url('/delete-leavemanage') }}";
-
-    
-   
-
-</script>
