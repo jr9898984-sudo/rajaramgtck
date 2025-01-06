@@ -49,19 +49,18 @@
                                                         </tr>
                                                     @endforeach
                                                     @foreach($payRegExists as $pay)
-                                                        <tr>
-                                                            <td>{{ $i++ }}</td>
-                                                            <td>Form 'T' Pay Register</td>
-                                                            <td>{{ \Carbon\Carbon::parse($attendance->monthly_start_date)->format('d M, Y') }} TO {{ \Carbon\Carbon::parse($attendance->monthly_end_date)->format('d M, Y') }}
-                                                            </td>
-                                                            <td>
-                                                            <a class="btn btn-primary btn-sm" href="{{ url('pdf-generate/pay/' . $pay->branch_entity_id . '/' . $pay->monthly_start_date . ' to ' . $pay->monthly_end_date) }}">
-                                                            Download
-                                                                </a>
-                                                            </td>
+                                                            <tr>
+                                                                <td>{{ $i++ }}</td>
+                                                                <td>Form 'T' Pay Register</td>
+                                                                <td>{{ \Carbon\Carbon::parse($pay->monthly_start_date)->format('d M, Y') }} TO {{ \Carbon\Carbon::parse($pay->monthly_end_date)->format('d M, Y') }}</td>
+                                                                <td>
+                                                                    <a class="btn btn-primary btn-sm" href="{{ url('pdf-generate/pay/' . $pay->branch_entity_id . '/' . $pay->monthly_start_date . ' to ' . $pay->monthly_end_date) }}">
+                                                                        Download
+                                                                    </a>
+                                                                </td>
+                                                            </tr>
+                                                        @endforeach
 
-                                                        </tr>
-                                                    @endforeach
                                                     </tbody>
                                                 </table>
                                             </div>
