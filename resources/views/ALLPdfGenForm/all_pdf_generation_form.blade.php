@@ -40,91 +40,16 @@
                                 <div class="col-sm-8 col-md-12">
                                     <div id="user_list_datatable_info" class="dataTables_filter">
 
-                                    <form action="{{ url('/set-pdf-generation-forms') }}" method="POST">
+                                    <form action="{{ url('/All-pdf-generation-forms-list') }}" method="POST">
                                     @csrf <!-- CSRF token for protection -->
                                         <div class="form-row">
-
-                                            <div class="form-group col-md-3">
-                                                <label class="required" for="generate_form_name"> Generate Form  Name <span class="requiredClass">*</span>:</label>
-                                                <select class="form-control @error('generate_form_name') is-invalid @enderror" id="generate_form_name" name="generate_form_name">
-                                                    <option value="">Select Name</option>
-                                                    <option value="attendance-register">Attendance Register</option>
-                                                    <option value="pay-register">Pay Register</option>
-
-
-                                                </select>
-                                                @error('generate_form_name')
-                                                    <div class="invalid-feedback">{{ $message }}</div>
-                                                @enderror
-                                            </div>
-
-                                            <x-company_hierarchy_dropdown
-                                                    label="Group Names"
-                                                    name="companySelect"
-                                                    :options="$companies"
-                                                    valueKey="company_id"
-                                                    displayKey="company_name"
-                                                    defaultOption="Select Group Name"
-                                                    colSize="3"
-                                                    :oldName="old('company_id')"
-                                                />
-
-                                            <x-company_hierarchy_dropdown
-                                                    label="Entity Names"
-                                                    name="entitySelect"
-                                                    :options="[]"
-                                                    valueKey="company_entity_id"
-                                                    displayKey="entity_name"
-                                                    defaultOption="Select Entity Name"
-                                                    :disabled="true"
-                                                    colSize="3"
-                                                    :oldName="old('company_entity_id')"
-                                                />
-
-                                            <x-company_hierarchy_dropdown
-                                                    label="Branch Names"
-                                                    name="branchSelect"
-                                                    :options="[]"
-                                                    valueKey="company_branch_id"
-                                                    displayKey="branch_name"
-                                                    defaultOption="Select Branch Name"
-                                                    :disabled="true"
-                                                    colSize="3"
-                                                    :oldName="old('company_branch_id')"
-                                                />
-
-                                            <!-- Date Range Input -->
-                                            <div class="form-group col-md-3">
-                                                <label for="date_range">Select Date Range <span class="requiredClass">*</span>:</label>
-                                                <div class="input-group">
-                                                    <div class="input-group-prepend">
-                                                        <span class="input-group-text bg-white border-right-0" id="date-icon">
-                                                            <i class="fas fa-calendar-alt"></i>
-                                                        </span>
-                                                    </div>
-                                                    <input type="text" 
-                                                           class="form-control flatpickr-input @error('date_range') is-invalid @enderror" 
-                                                           id="date_range" 
-                                                           name="date_range" 
-                                                           placeholder="Select Date Range" 
-                                                           value="{{ old('date_range', $attendance->date_range ?? '') }}" 
-                                                           required>
-                                                </div>
-                                            </div>
-
+                                         @include('CompanyEntityBranch.company_entity_branch')
+                                           
                                             <div class="form-group col-md-3"><br>
-                                            <button type="submit" class="btn btn-primary mt-2">Generate Form</button>
+                                            <button type="submit" class="btn btn-primary mt-2">Search</button>
                                             </div>
                                             
                                         </div>
-                                  
-                                        <!-- Other form fields -->
-
-                                        
-
-                                    @php
-                                    print_r(isset($attendanceattendanceDetailsData));
-                                    @endphp
                                     </form>
                                     </div>
 
