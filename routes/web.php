@@ -299,7 +299,7 @@ Route::middleware([LoginAuth::class])->group(function () {
 
     Route::post('/All-pdf-generation-forms-list', [AllPdfGenrationForms::class, 'setgeneratePdforms']);
 
-    Route::get('/pdf-generate', [AllPdfGenrationForms::class, 'payregisterpdfgenerate']);
+    Route::get('/pdf-generate/{name}/{branchId}/{date}', [AllPdfGenrationForms::class, 'allPdfGenerate']);
 
 
     Route::resource(
