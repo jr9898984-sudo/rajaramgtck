@@ -7,7 +7,7 @@
                         <div class="card-body">
                             <!-- Wage Register Table -->
                             <div class="table-responsive">
-                            <table border="1" style="border-collapse: collapse; width: 100%;text-align: center;">
+                            <table border="1" style="border-collapse: collapse; width: 100%;">
                                         <thead>
                                             <tr>
                                             <th colspan="7" style="text-align: center; font-weight: bold; font-size: 18px; line-height: 1.5;">
@@ -19,7 +19,7 @@
                                                 </th>
                                             </tr>
                                             <tr>
-                                                <th colspan="4">Name and address of the Establishment</th>
+                                                <td colspan="4" >Name and address of the Establishment</td>
                                                 <th colspan="3">Granary Wholesale Private Limited,Khatha No. <br>458/660/ 641/3/1A, Harlur Main Road, Marathahalli, Sub Zone, Mahadevapura Zone,<br> Ward No. 150, Bengaluru - 560103,Khatha No. 458/660/ 641/3/1A, Harlur Main Road, Marathahalli,<br> Sub Zone, Mahadevapura Zone, Ward No. 150, Bengaluru - 560103,
                                                 Karnataka.</th>
                                                 
@@ -29,44 +29,73 @@
                                         <tbody>
                                         
                                                 
-                                            <tr>
-                                                    <th colspan="1">S.No</th>
-                                                    <th colspan="2">Details of fine and unpaid
-                                                    accumulations</th>
-                                                    <th colspan="1">Quarter ending 31st
-                                                    March</th>
-                                                    <th colspan="1">Quarter ending 30th
-                                                    June</th>
-                                                    <th colspan="1">Quarter ending 30th
-                                                    September</th>
-                                                    <th colspan="1">Quarter ending 31st
-                                                    December</th>               
-                                                </tr>
-                                                <tr>   
-                                                    <th>01</th><th colspan="2">2</th><th colspan="1">3</th><th colspan="1">4</th><th colspan="1">5</th><th>6</th>
-                                                </tr>
+                                        <tr>
+                                            <td colspan="1" class="center-align">S.No</td>
+                                            <td colspan="2" class="center-align">Details of fine and unpaid accumulations</td>
+                                            <td colspan="1" class="center-align">Quarter ending 31st March</td>
+                                            <td colspan="1" class="center-align">Quarter ending 30th June</td>
+                                            <td colspan="1" class="center-align">Quarter ending 30th September</td>
+                                            <td colspan="1" class="center-align">Quarter ending 31st December</td>
+                                        </tr>
+                                        <tr class="center-align">
+                                            <td>1</td>
+                                            <td colspan="2">2</td>
+                                            <td colspan="1">3</td>
+                                            <td colspan="1">4</td>
+                                            <td colspan="1">5</td>
+                                            <td>6</td>
+                                        </tr>
 
-                                                <tr>
-                                                    <th>1</th> <th colspan="2">Total realisations under fines</th> <th>NIL</th> <th>NIL</th> <th></th> <th></th>
-                                                </tr>
-                                                
-                                                <tr >
-                                                    <th rowspan="4">2</th> <th colspan="2">Total amount becoming "Unpaid
-                                                    accumulations" of</th> <th colspan="1">NIL</th> <th colspan="1">NIL</th> <th colspan="1"></th> <th colspan="1"></th>
-                                                </tr>
-                                                <tr>
-                                                    <th>(i)</th> <th>Basic Wages</th> <th>NIL</th> <th>NIL</th> <th></th> <th></th>
-                                                </tr>
-                                                <tr>
-                                                    <th>(ii)</th> <th>Overtime</th> <th>NIL</th> <th>NIL</th> <th></th> <th></th>
-                                                </tr>
-                                                <tr>
-                                                    <th>(iii)</th> <th>Dearness allowance and
-                                                    other allowances</th> <th>NIL</th> <th>NIL</th> <th></th> <th></th>
-                                                </tr>
-                                                <tr>
-                                                    <th colspan="3">Total of (1) and (2)</th> <th>NIL</th> <th>NIL</th> <th></th> <th></th> 
-                                                </tr>
+                                                      
+                                        <tr class="center-align">
+                                            <td>1</td>
+                                            <td colspan="2" class="text-left">Total realisations under fines</td>
+                                            <td>NIL</td>
+                                            <td>NIL</td>
+                                            <td></td>
+                                            <td></td>
+                                        </tr>
+                                        <tr class="center-align">
+                                            <td rowspan="4">2</td>
+                                            <td colspan="2" class="text-left">Total amount becoming "Unpaid accumulations" of</td>
+                                            <td colspan="1">NIL</td>
+                                            <td colspan="1">NIL</td>
+                                            <td colspan="1"></td>
+                                            <td colspan="1"></td>
+                                        </tr>
+                                        <tr class="center-align">
+                                            <td>(i)</td>
+                                            <td class="text-left">Basic Wages</td>
+                                            <td>NIL</td>
+                                            <td>NIL</td>
+                                            <td></td>
+                                            <td></td>
+                                        </tr>
+                                        <tr class="center-align">
+                                            <td>(ii)</td>
+                                            <td class="text-left">Overtime</td>
+                                            <td>NIL</td>
+                                            <td>NIL</td>
+                                            <td></td>
+                                            <td></td>
+                                        </tr>
+                                        <tr class="center-align">
+                                            <td>(iii)</td>
+                                            <td class="text-left">Dearness allowance and other allowances</td>
+                                            <td>NIL</td>
+                                            <td>NIL</td>
+                                            <td></td>
+                                            <td></td>
+                                        </tr>
+                                        <tr class="center-align">
+                                            <td colspan="3">Total of (1) and (2)</td>
+                                            <td>NIL</td>
+                                            <td>NIL</td>
+                                            <td></td>
+                                            <td></td>
+                                        </tr>
+                                    
+
                                         </tbody>
                                     </table>
 
@@ -81,6 +110,13 @@
 </div> <!-- Wrapper -->
 
 <style>
+  
+    .center-align {
+        text-align: center;
+        vertical-align: middle;
+    }
 
-
+    .text-left {
+        text-align: left;
+    }
 </style>

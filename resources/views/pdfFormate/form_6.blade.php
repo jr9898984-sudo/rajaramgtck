@@ -21,7 +21,7 @@
                                     <tr>
                                         <th rowspan="1" colspan="2"></th>
                                         <th colspan="6"></th>
-                                        <th colspan="20" style="text-align: center;">Rate of Minimum Wages and since the date of WEP, 2023</th>
+                                        <th colspan="14" style="text-align: center;">Rate of Minimum Wages and since the date of WEP, 2023</th>
                                     </tr>
                                     <tr>
                                         <th colspan="2"></th>
@@ -31,14 +31,14 @@
                                         <th colspan="6">Unskilled</th>
                                     </tr>
                                     <tr>
-                                        <td colspan="2">Minimum Basic</td>
+                                        <th colspan="2">Minimum Basic</th>
                                         <td colspan="6">18260</td>
                                         <td colspan="7">16858</td>
                                         <td colspan="7">15583</td>
                                         <td colspan="6">14425</td>
                                     </tr>
                                     <tr>
-                                        <td colspan="2">DA</td>
+                                        <th colspan="2">DA</th>
                                         <td colspan="6"></td>
                                         <td colspan="7"></td>
                                         <td colspan="7"></td>
@@ -74,27 +74,28 @@
                                     </tr>
                                     
                                     <tr style="text-align: center;">
-                                        <th colspan="1" rowspan="2">SL No. in Employee Register</th>
-                                        <th rowspan="2" colspan="1">Name</th>
-                                        <th rowspan="2">Rate of Wages</th>
-                                        <th rowspan="2">No. of days Worked</th>
-                                        <th rowspan="2">Overtime hrs worked</th>
-                                        <th rowspan="2">Basic</th>
-                                        <th rowspan="2">Special Basic</th>
-                                        <th rowspan="2">DA</th>
-                                        <th rowspan="2">Payments Overtime</th>
-                                        <th rowspan="2">HRA</th>
-                                        <th rowspan="2">Conveyance</th>
-                                        <th rowspan="2">Special Allowance</th>
-                                        <th rowspan="2">Others</th>
-                                        <th rowspan="2">Total</th>
-                                        <th colspan="9">Deductions</th>
-                                        <th rowspan="2">Net Payment</th>
-                                        <th rowspan="2" >Employer<br>Share PF<br>Welfare Fund</th>
-                                        <th rowspan="2">Receipt by Employee/Bank Transaction ID</th>
-                                        <th rowspan="2">Date of Payments</th>
-                                        <th rowspan="2">Remarks</th>
+                                        <td colspan="1" rowspan="2">SL No. in Employee Register</td>
+                                        <td rowspan="2" colspan="1">Name</td>
+                                        <td rowspan="2">Rate of Wages</td>
+                                        <td rowspan="2">No. of days Worked</td>
+                                        <td rowspan="2">Overtime hrs worked</td>
+                                        <td rowspan="2">Basic</td>
+                                        <td rowspan="2">Special Basic</td>
+                                        <td rowspan="2">DA</td>
+                                        <td rowspan="2">Payments Overtime</td>
+                                        <td rowspan="2">HRA</td>
+                                        <td rowspan="2">Conveyance</td>
+                                        <td rowspan="2">Special Allowance</td>
+                                        <td rowspan="2">Others</td>
+                                        <td rowspan="2">Total</td>
+                                        <td colspan="9">Deductions</td>
+                                        <td rowspan="2">Net Payment</td>
+                                        <td rowspan="2">Employer<br>Share PF<br>Welfare Fund</td>
+                                        <td rowspan="2">Receipt by Employee/Bank Transaction ID</td>
+                                        <td rowspan="2">Date of Payments</td>
+                                        <td rowspan="2">Remarks</td>
                                     </tr>
+
                                     
                                     <!-- Deductions Columns -->
                                     <tr style="text-align: center;">

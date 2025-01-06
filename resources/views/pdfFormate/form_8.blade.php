@@ -21,7 +21,7 @@
                                     </tr>
                                     <tr>
                                         <td colspan="3">Name of Factory/Industrial Establishment</td>
-                                        <td colspan="9" style="font-weight: bold;">Grammy Wholesale Private Limited, 
+                                        <td colspan="9" >Grammy Wholesale Private Limited, 
                                             <br>Katha No. 456654 6473/A4, Barhama Main Road, Marathahalli, Sub Zone, Mahadevapura Zone, Ward No. 158, Bangalore - 560068, Karnataka</td>
 
                                     </tr>
@@ -32,20 +32,20 @@
                                     
                                     
                                     <tr style="text-align: center;">
-                                        <th>SL No</th>
-                                        <th>Employee Code</th>
-                                        <th>Name</th>
-                                        <th>Father's or husband's nmae</th>
-                                        <th>Department</th>
-                                        <th>Amount of, and date on which, advance made</th>
-
-                                        <th>Purpose(s) for which advance made</th>
-                                        <th>No. of instalments which advance to be repaid</th>
-                                        <th>Postponements by which advance to be repaid</th>
-                                        <th>Postponements grannted</th>
-                                        <th>Date on which total amount repaid</th>
-                                        <th>Remarks</th>
+                                        <td>SL No</td>
+                                        <td>Employee Code</td>
+                                        <td>Name</td>
+                                        <td>Father's or husband's name</td>
+                                        <td>Department</td>
+                                        <td>Amount of, and date on which, advance made</td>
+                                        <td>Purpose(s) for which advance made</td>
+                                        <td>No. of instalments which advance to be repaid</td>
+                                        <td>Postponements by which advance to be repaid</td>
+                                        <td>Postponements granted</td>
+                                        <td>Date on which total amount repaid</td>
+                                        <td>Remarks</td>
                                     </tr>
+
 
 
                                 </thead>

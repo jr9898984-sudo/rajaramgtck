@@ -411,9 +411,9 @@ if (['full_time','contract', 'part_time', 'internship'].includes(selectedType)) 
     });
 });
 </script>
-<script>
+<!-- <script>
     // Assuming $statesandcitiesandzones is an array in PHP
     const statesandcitiesandzones = @json($statesandcitiesandzones);
     console.log(statesandcitiesandzones); // Verify the structure
-</script>
+</script> -->
 <script src="{{ asset('assets/js/company-hierarchy.js') }}"></script>

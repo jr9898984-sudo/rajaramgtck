@@ -11,69 +11,82 @@
                                 <thead>
                                     <tr>
                                         <th colspan="11" style="text-align: center; font-weight: bold; font-size: 18px; line-height: 1.5;">
-                                            FORM 1 <br>&nbsp; [See Rule 3(1)] <br>
+                                            FORM A <br>&nbsp; [See Rule 3(1)] <br>
                                             <span style="font-weight: normal; font-size: 14px; font-weight: bold;">
                                             The Karnataka Child Labour (Prohibition and Regulation) Rules, 1998
                                             </span>
                                         </th>
                                     </tr>
                                     <tr>
-                                        <td colspan="5">Name and Address of Establishment</td>
-                                        <td colspan="6" style="font-weight: bold;">Grammy Wholesale Private Limited, 
+                                        <th colspan="3">Name and Address of Establishment</th>
+                                        <td colspan="8" style="font-weight: bold;">Grammy Wholesale Private Limited, 
                                             <br>Katha No. 456654 6473/A4, Barhama Main Road, Marathahalli, Sub Zone, Mahadevapura Zone, Ward No. 158, Bangalore - 560068, Karnataka</td>
 
                                     </tr>
                                     <tr>
-                                        <td colspan="5" style="font-weight: bold;">Name and address of the Employer</td>
-                                        <td colspan="6"></td>
+                                        <td colspan="3" style="font-weight: bold;">Name and address of the Employer</td>
+                                        <td colspan="8"></td>
 
                                     </tr>
                                     <tr>
-                                        <td colspan="5" style="font-weight: bold;">Nature of work done by the
+                                        <td colspan="3" style="font-weight: bold;">Nature of work done by the
                                         Establishment</td>
-                                        <td colspan="6"></td>
+                                        <td colspan="8"></td>
 
                                     </tr>
                                     <tr>
-                                        <td colspan="3">Month & Year</td>
+                                        <th colspan="2">Month & Year</th>
                                         <td colspan="1">June-2023</td>
-                                        <td colspan="2">Place of Work</td>
+                                        <th colspan="3">Place of Work</th>
                                         <td colspan="5">Bengalure</td>
                                     </tr>
                                     
                                     <tr>
-                                        <th>SL No</th>
-                                        <th>Name of the child</th>
-                                        <th>Father's Name</th>
-                                        <th>Date of Birth</th>
-                                        <th>Permanent Address</th>
-                                        <th >Date of Joining in the establishment</th>
-
-                                        <th>Nature of worke mployed</th>
-                                        <th>Daily hoursof work</th>
-                                        <th>Intervals of rest</th>
-                                        <th>Wages Paid</th>                                 
-                                        <th>Remarks</th>
-                                    </tr>
+                                    <td class="center-align">SL No</td>
+                                    <td class="center-align">Name of the child</td>
+                                    <td class="center-align">Father's Name</td>
+                                    <td class="center-align">Date of Birth</td>
+                                    <td class="center-align">Permanent Address</td>
+                                    <td class="center-align">Date of Joining in the establishment</td>
+                                    <td class="center-align">Nature of work employed</td>
+                                    <td class="center-align">Daily hours of work</td>
+                                    <td class="center-align">Intervals of rest</td>
+                                    <td class="center-align">Wages Paid</td>
+                                    <td class="center-align">Remarks</td>
+                                </tr>
 
 
                                 </thead>
                                 <tbody>
                                     
-                                    <tr style="text-align: center;">
-                                        <td>1</td>
-                                        <td>2</td>
-                                        <td>3</td>
-                                        <td>4</td>
-                                        <td>5</td>
-                                        <td>6</td>
-                                        <td>7</td>
-                                        <td>8</td>
-                                        <td>9</td>
-                                        <td>10</td>
-                                        <td>11</td>
-                                    </tr>
-                                    
+                                <tr style="text-align: center;">
+                                    <th>1</th>
+                                    <th>2</th>
+                                    <th>3</th>
+                                    <th>4</th>
+                                    <th>5</th>
+                                    <th>6</th>
+                                    <th>7</th>
+                                    <th>8</th>
+                                    <th>9</th>
+                                    <th>10</th>
+                                    <th>11</th>
+                                </tr>
+                                <tr style="text-align: center;">
+                                    <td>NIL</td>
+                                    <td>NIL</td>
+                                    <td>NIL</td>
+                                    <td>NIL</td>
+                                    <td>NIL</td>
+                                    <td>NIL</td>
+                                    <td>NIL</td>
+                                    <td>NIL</td>
+                                    <td>NIL</td>
+                                    <td>NIL</td>
+                                    <td>NIL</td>
+                                </tr>
+
+
                                     
                                 </tbody>
                             </table>
@@ -89,3 +102,14 @@
     </div> <!-- Content Page -->
 </div> <!-- Wrapper -->
 
+<style>
+  
+    .center-align {
+        text-align: center;
+        vertical-align: middle;
+    }
+
+    .text-left {
+        text-align: left;
+    }
+</style>

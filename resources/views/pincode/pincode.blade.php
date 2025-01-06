@@ -16,32 +16,6 @@
 
 
 
-<!-- 
-    <x-company_hierarchy_dropdown
-        label="State"
-        name="StateSelect"
-        :options="[]"
-        valueKey="state_id"
-        displayKey="state_name"
-        defaultOption="Select State Name"
-        colSize="4"
-        :disabled="true"
-        :oldName="old('StateSelect', isset($companyData) ? $companyData->entity_state_id : '')"
-         <x-slot:label>
-        State <span class='requiredClass'>*</span>
-    </x-slot:label>
-    />
-    <x-company_hierarchy_dropdown
-        label="City"
-        name="CitySelect"
-        :options="[]"
-        valueKey="city_id"
-        displayKey="city_name"
-        defaultOption="Select City Name"
-        colSize="4"
-        :disabled="true"
-        :oldName="old('CitySelect', isset($companyData) ? $companyData->entity_city_id : '')"
-    /> -->
             <x-company_hierarchy_dropdown
             name="StateSelect"
             :options="[]"
@@ -72,4 +46,4 @@
 
 
 
-    <script src="../assets/js/pincode-apicall.js"></script>
+        <script src="../assets/js/pincode-apicall.js"></script>
