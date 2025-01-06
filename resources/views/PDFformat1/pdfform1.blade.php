@@ -9,7 +9,7 @@
                         <div style="text-align: right; margin-top: 10px;">
                             @if(!isset($is_pdf)) <!-- Hide button when generating PDF -->
                             <button type="button" class="btn btn-danger" onclick="window.location='{{ url('/All-pdf-generation-forms') }}'">Back</button>
-                                <a href="{{ url('generate-report') }}" class="btn btn-primary" target="_blank">
+                                <a href="{{ url('pdf-generate') }}" class="btn btn-primary" target="_blank">
                                     Generate PDF
                                 </a>            
                             @endif

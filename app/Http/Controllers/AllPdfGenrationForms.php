@@ -77,7 +77,15 @@ class AllPdfGenrationForms extends Controller
             $detailsData = $this->fetchJoinData($generateFormName, $branchSelect, $startDateCycle, $endDateCycle);
             
             if ($detailsData) {
-
+                 // Store parameters in the session for later use in the PDF generation
+            session([
+                'generateFormName' => $generateFormName,
+                'branchSelect' => $branchSelect,
+                'startDateCycle' => $startDateCycle,
+                'endDateCycle' => $endDateCycle,
+                'dates' => $dates,
+                'details' => $detailsData,
+            ]);
                 $data = [
                     'details' => $detailsData,
                     'dates' => $dates,
@@ -180,9 +188,9 @@ class AllPdfGenrationForms extends Controller
                 $empDetails = json_decode($item->emp_details, true);
                 return [
                     'generate_form_name' => $generateFormName,
-                    'branch_select' => $branchSelect,
-                    'start_date_cycle' => $startDateCycle,
-                    'end_date_cycle' => $endDateCycle,
+                    'branchSelect' => $branchSelect,
+                    'startDateCycle' => $startDateCycle,
+                    'endDateCycle' => $endDateCycle,
                     'employee_id' => $item->employee_id,
                     'fullname' => $item->fullname,
                     'pay_reg_id' => $item->pay_reg_id,
@@ -208,22 +216,40 @@ class AllPdfGenrationForms extends Controller
     
     return null;
 }
+public function payregisterpdfgenerate()
+{
+    // Retrieve stored data from the session
+    $generateFormName = session('generateFormName');
+    $branchSelect = session('branchSelect');
+    $startDateCycle = session('startDateCycle');
+    $endDateCycle = session('endDateCycle');
+    $dates = session('dates');
+    $detailsData = session('details');
 
+    // Ensure all required data is available
+    if (!$generateFormName || !$branchSelect || !$startDateCycle || !$endDateCycle || !$dates || !$detailsData) {
+        return response()->json(['error' => 'Missing required data for PDF generation'], 400);
+    }
 
-
-public function payregisterpdfgenerate(Request $request)  {
-     dd($request);
-    // Fetch pay register details
-    $data['details'] = $this->fetchJoinData();
-    $data['page'] = "PDFformat1.formT_pay_roll";
-    $data['is_pdf'] = true;  // Pass this variable to indicate the PDF view
-
-    // Generate PDF using DomPDF
-    $pdf = PDF::loadView('PDFformat1.formT_pay_roll', $data)->setPaper('a2', 'landscape'); // Set paper size to A2 in landscape orientation
+    // Prepare the data for the PDF view
+    $data = [
+        'details' => $detailsData,
+        'dates' => $dates,
+        'page' => $generateFormName === "attendance-register" 
+            ? "PDFformat1.pdfform1" 
+            : "PDFformat1.formT_pay_roll",
+        'is_pdf' => true,
+    ];
+    // Generate the PDF using DomPDF
+    $pdf = PDF::loadView($data['page'], $data)->setPaper('a2', 'landscape');
 
     // Return the PDF as a stream
-    return $pdf->stream('formT_Pay_Roll.pdf');
-
+    return $pdf->stream('pdf-generation.pdf');
 }
+
+
+
+
+
 
 }

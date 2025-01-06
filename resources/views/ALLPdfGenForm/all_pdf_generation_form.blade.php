@@ -112,15 +112,16 @@
                                                 </div>
                                             </div>
 
+                                            <div class="form-group col-md-3"><br>
+                                            <button type="submit" class="btn btn-primary mt-2">Generate Form</button>
+                                            </div>
+                                            
                                         </div>
                                   
-                                        <div class="form-row">
                                         <!-- Other form fields -->
 
-                                        <div class="col-sm-12 d-flex justify-content-end">
-                                            <button type="submit" class="btn btn-primary mt-6">Generate table</button>
-                                        </div>
-                                    </div>
+                                        
+
                                     @php
                                     print_r(isset($attendanceattendanceDetailsData));
                                     @endphp
