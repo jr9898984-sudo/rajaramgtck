@@ -300,8 +300,8 @@
 
                         </ul>
                     </li>
-                   <!-- <li class="active">
-                          
+            <li class="active">
+                         
                             <a href="#Form-menu"
                                 class="collapsed"
                                 data-toggle="collapse"
@@ -317,18 +317,6 @@
                                 class="iq-submenu collapse {{ Request::is('pdfform1','pdfform2','pdfform3','pdfform4','form5','form6','form7','form8','form9','form10','form11') ? 'show' : '' }}">
 
                               
-                                <li class="{{ Request::is('formats1') ? 'active' : '' }}">
-                                    <a href="{{ url('/formats1') }}">
-                                        <i class="las la-map"></i>
-                                        <span>Format1</span>
-                                    </a>
-                                </li>
-                                <li class="{{ Request::is('formats2') ? 'active' : '' }}">
-                                    <a href="{{ url('/formats2') }}">
-                                        <i class="las la-wallet"></i>
-                                        <span>Format2</span>
-                                    </a>
-                                </li>
 
                                 <li class="{{ Request::is('formats3') ? 'active' : '' }}">
                                     <a href="{{ url('/formats3') }}">
@@ -385,7 +373,7 @@
                                     </a>
                                 </li>
                             </ul>
-                        </li> -->
+                        </li> 
 
 
 

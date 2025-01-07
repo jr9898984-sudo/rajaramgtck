@@ -19,13 +19,18 @@
                                     </tr>
                                     <tr>
                                         <th colspan="3">Name and Address of Establishment</th>
-                                        <td colspan="8" style="font-weight: bold;">Grammy Wholesale Private Limited, 
-                                            <br>Katha No. 456654 6473/A4, Barhama Main Road, Marathahalli, Sub Zone, Mahadevapura Zone, Ward No. 158, Bangalore - 560068, Karnataka</td>
+                                        <td colspan="8" style="font-weight: bold;">@if (isset($details) && count($details))
+                                                    {{ $details[0]['company_name'] }}, <br>
+                                                    {{ $details[0]['branch_address'] }} - {{ $details[0]['location_code'] }}, {{ $details[0]['state_name'] }}
+                                                @endif</td>
 
                                     </tr>
                                     <tr>
                                         <td colspan="3" style="font-weight: bold;">Name and address of the Employer</td>
-                                        <td colspan="8"></td>
+                                        <td colspan="8"> @if (isset($details) && count($details))
+                                                    {{ $details[0]['emp_name'] }}, Director <br>
+                                                    {{ $details[0]['branch_address'] }} - {{ $details[0]['location_code'] }}, {{ $details[0]['state_name'] }}
+                                                @endif</td>
 
                                     </tr>
                                     <tr>

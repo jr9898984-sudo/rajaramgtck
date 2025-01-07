@@ -62,6 +62,48 @@
 
                                                         </tr>
                                                     @endforeach
+                                                    @foreach($formB as $formb)
+                                                        <tr>
+                                                            <td>{{ $i++ }}</td>
+                                                            <td>Form 'B' LWF Quaterly </td>
+                                                            <td>
+                                                            </td>
+                                                            <td>
+                                                            <a class="btn btn-primary btn-sm" href="{{ url('form-b-quaterly-generate/formB/' . $formb->branch_entity_id) }}">
+                                                            Download
+                                                                </a>
+                                                            </td>
+
+                                                        </tr>
+                                                    @endforeach
+                                                    @foreach($leaveRegister as $leave)
+                                                        <tr>
+                                                            <td>{{ $i++ }}</td>
+                                                            <td>Form 'F' Leave Register </td>
+                                                            <td>
+                                                            </td>
+                                                            <td>
+                                                            <a class="btn btn-primary btn-sm" href="{{ url('leave-register-generate/leaveFormF/' . $leave->branch_entity_id) }}">
+                                                            Download
+                                                                </a>
+                                                            </td>
+
+                                                        </tr>
+                                                    @endforeach
+                                                    @foreach($childLabour as $child)
+                                                        <tr>
+                                                            <td>{{ $i++ }}</td>
+                                                            <td>Child Labour Register Form</td>
+                                                            <td>
+                                                            </td>
+                                                            <td>
+                                                            <a class="btn btn-primary btn-sm" href="{{ url('child-labour-form-generate/childLabour/' . $child->branch_entity_id) }}">
+                                                            Download
+                                                                </a>
+                                                            </td>
+
+                                                        </tr>
+                                                    @endforeach
                                                     </tbody>
                                                 </table>
                                             </div>
