@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\PayRegister;
 use App\Models\AttendanceRegister;
+use App\Models\BranchEntity;
+use App\Models\CompanyModel;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
@@ -44,10 +46,8 @@ class AllPdfGenrationForms extends Controller
         // Check if attendance and pay registers exist
         [$attendanceRegExists, $payRegExists] = $this->checkDataExists($branchSelect);
     
-        if ($attendanceRegExists->isEmpty() || $payRegExists->isEmpty()) {
-            return response()->json([
-                'error' => 'Required data does not exist for the selected branch.',
-            ]);
+        if ($attendanceRegExists->isEmpty() && $payRegExists->isEmpty()) {
+            return back()->withErrors(['error' => 'Required data does not exist for the selected branch']);
         }
     
         // Define the data collections
@@ -55,7 +55,10 @@ class AllPdfGenrationForms extends Controller
             'attendance' => $attendanceRegExists,
             'pay' => $payRegExists
         ];
-    
+        $formB=$this->fetchFormBData($branchSelect);
+        $leaveregister=$this->leaveRegister($branchSelect);
+        $childlabour=$this->childLabour($branchSelect);
+
         // Filter unique data based on the dates (monthly_start_date and monthly_end_date)
         $uniqueData = [];
         foreach ($dataCollections as $key => $data) {
@@ -72,92 +75,15 @@ class AllPdfGenrationForms extends Controller
         $data = [
             'attendanceRegExists' => $uniqueAttendance,
             'payRegExists' => $uniquePayRecords,
+            'formB' =>  $formB,
+            'leaveRegister' =>  $leaveregister,
+            'childLabour' =>  $childlabour,
             'page' => "ALLPdfGenForm.all_pdf_generation_form_list",
         ];
-    
         // Return the view with the data
         return view('admin-main-view')->with($data);
     }
 
-    public function CombinedgeneratePdforms()
-    {
-        $data['page'] = "ALLPdfGenForm.combined_all_pdf_generation";
-        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
-
-        return view('admin-main-view')->with($data);
-    }
-    public function SetCombinedgeneratePdforms(Request $request)
-    {
-        // Extract inputs
-        $companySelect = $request->input('companySelect');
-        $entitySelect = $request->input('entitySelect');
-        $branchSelect = $request->input('branchSelect');
-        $companies = $this->CompanyHierarchyController->getCompanyHierarchy();
-    
-        // Check if attendance and pay registers exist
-        [$attendanceRegExists, $payRegExists] = $this->checkDataExists($branchSelect);
-    
-        if ($attendanceRegExists->isEmpty() || $payRegExists->isEmpty()) {
-            return response()->json([
-                'error' => 'Required data does not exist for the selected branch.',
-            ]);
-        }
-    
-        // Define the data collections
-        $dataCollections = [
-            'attendance' => $attendanceRegExists,
-            'pay' => $payRegExists
-        ];
-    
-        // Filter unique data based on the dates (monthly_start_date and monthly_end_date)
-        $uniqueData = [];
-        foreach ($dataCollections as $key => $data) {
-            $uniqueData[$key] = $data->unique(function ($item) {
-                return $item->monthly_start_date . '-' . $item->monthly_end_date;
-            });
-        }
-    
-        // Access the unique records
-        $uniqueAttendance = $uniqueData['attendance'];
-        $uniquePayRecords = $uniqueData['pay'];
-        
-        if (isset($uniqueAttendance) && isset($uniquePayRecords)) {
-            // Merge both attendance and pay records (assuming they are collections)
-            $mergedData = $uniqueAttendance->merge($uniquePayRecords);
-    
-            // Initialize an empty array to hold the unique records
-            $uniqueMergedData = [];
-    
-            // Loop through the merged data to get unique records based on the date range
-            foreach ($mergedData as $data_values) {
-                $key = $data_values->monthly_start_date . '-' . $data_values->monthly_end_date;
-    
-                // If this key doesn't already exist in uniqueMergedData, add it
-                if (!isset($uniqueMergedData[$key])) {
-                    $uniqueMergedData[$key] = $data_values;
-                }
-            }
-    
-            // Now $uniqueMergedData contains the unique records based on the date range
-            // You can further process this data as needed
-    
-        } else {
-            // Handle the case where either attendance or pay records are not set
-            return response()->json([
-                'error' => 'Attendance or Pay data not available.',
-            ]);
-        }
-    
-        // Prepare data to pass to the view
-        $data = [
-            'combinedRegExists' => $uniqueMergedData,  // Use the corrected variable name
-            'companies' => $companies,
-            'page' => "ALLPdfGenForm.combined_all_pdf_generation",
-        ];
-    
-        // Return the view with the data
-        return view('admin-main-view')->with($data);
-    }
     
     
     private function checkDataExists($branchSelect)
@@ -187,6 +113,7 @@ class AllPdfGenrationForms extends Controller
             $one = ($generateFormName === "attendance");
             $two = ($generateFormName === "pay");
             $three = ($generateFormName === "combinedAttendancePay");
+            $four = ($generateFormName === "formBQuaterly");
         }
         
         // Fetch attendance data if the form name matches
@@ -199,7 +126,11 @@ class AllPdfGenrationForms extends Controller
         if ($two || $three) {
             $payData = $this->fetchPayData($generateFormName, $branchSelect, $startDateCycle, $endDateCycle);
         }
-    
+
+        // Fetch pay data if the form name matches
+        if ($four) {
+           return $this->fetchFormBData($branchSelect);
+        }
 
         // Combine attendance and pay data if both exist
         if (isset($attendanceData) && isset($payData)) {
@@ -212,118 +143,73 @@ class AllPdfGenrationForms extends Controller
     }
     
 
-public function allPdfGenerate($name, $branchId, $date)
-{
-    // Replace 'to' with ' - ' to make it more readable
-    $dateRange = str_replace('to', ' - ', $date);
-    $dateParts = explode(' - ', $dateRange);
+    public function allPdfGenerate($name=null, $branchId=null, $date=null)
+    {
+        // Replace 'to' with ' - ' to make it more readable
+        $dateRange = str_replace('to', ' - ', $date);
+        $dateParts = explode(' - ', $dateRange);
+    
+        // Ensure the dateParts array has exactly two elements (start and end date)
+        if (count($dateParts) !== 2) {
+            return back()->withErrors(['error' => 'Invalid date range format.']);
+        }
+    
+        // Trim whitespace from the start and end dates
+        [$startDateCycle, $endDateCycle] = array_map('trim', $dateParts);
+    
+        // Convert the string dates into Carbon objects
+        try {
+            $startDateCycle = Carbon::parse($startDateCycle);
+            $endDateCycle = Carbon::parse($endDateCycle);
+        } catch (\Exception $e) {
+            return response()->json(['error' => 'Invalid date format.']);
+        }
+    
+        // Fetching data based on the form name (attendance, pay, or combined data)
+        $detailsData = null;
+    
+        switch ($name) {
+            case 'attendance':
+                $detailsData = $this->fetchAttendanceData($name, $branchId, $startDateCycle, $endDateCycle);
+                $name = "PDFformat1.pdfform1";
+                break;
+    
+            case 'pay':
+                $detailsData = $this->fetchPayData($name, $branchId, $startDateCycle, $endDateCycle);
+                $name = "PDFformat1.formT_pay_roll";
+                break;
 
-    // Ensure the dateParts array has exactly two elements (start and end date)
-    if (count($dateParts) !== 2) {
-        return back()->withErrors(['error' => 'Invalid date range format.']);
-
+            default:
+                return back()->withErrors(['error' => 'Invalid form name provided.']);
+        }
+    
+        
+        // Check if $detailsData is null or empty
+        if (is_null($detailsData) || $detailsData->isEmpty()) {
+            return back()->withErrors(['error' => 'No records found for the given date range.']);
+        }
+    
+        // Generate the array of dates for the PDF
+        $dates = [];
+        while ($startDateCycle <= $endDateCycle) {
+            $dates[] = $startDateCycle->format('d-m-Y'); // Store the date in 'dd-mm-yyyy' format
+            $startDateCycle->addDay(); // Increment the date by 1 day
+        }
+    
+        // Prepare the data for the PDF view
+        $data = [
+            'details' => $detailsData,
+            'dates' => $dates,
+            'page' => $name,
+            'is_pdf' => true,
+        ];
+    
+        // Generate the PDF using DomPDF
+        $pdf = PDF::loadView($data['page'], $data)->setPaper('a2', 'landscape');
+    
+        // Return the PDF as a stream
+        return $pdf->stream('pdf-generation.pdf');
     }
-
-    // Trim whitespace from the start and end date
-    [$startDateCycle, $endDateCycle] = array_map('trim', $dateParts);
-
-    // Convert the string dates into Carbon objects
-    try {
-        $startDateCycle = Carbon::parse($startDateCycle);
-        $endDateCycle = Carbon::parse($endDateCycle);
-    } catch (\Exception $e) {
-        return response()->json(['error' => 'Invalid date format.']);
-    }
-
-    // Fetching data based on form name (attendance or pay)
-    if ($name === 'attendance') {
-        $detailsData = $this->fetchAttendanceData($name, $branchId, $startDateCycle, $endDateCycle);
-    } elseif ($name === 'pay') {
-        $detailsData = $this->fetchPayData($name, $branchId, $startDateCycle, $endDateCycle);
-    } else {
-        return back()->withErrors(['error' => 'Invalid form name specified.']);
-    }
-
-    // Check if the data exists
-    // Check if $detailsData is null before calling isEmpty()
-if (is_null($detailsData) || $detailsData->isEmpty()) {
-    return back()->withErrors(['error' => 'No records found for the given date range.']);
-}
-
-
-    // Prepare the dates array to generate the date range
-    $dates = [];
-    while ($startDateCycle <= $endDateCycle) {
-        $dates[] = $startDateCycle->format('d-m-Y');  // Store the date in 'dd-mm-yyyy' format
-        $startDateCycle->addDay();  // Increment the date by 1 day
-    }
-
-    // Prepare the data for the PDF view
-    $data = [
-        'details' => $detailsData,
-        'dates' => $dates, // Use the array of dates for the PDF
-        'page' => $name === "attendance" ? "PDFformat1.pdfform1" : "PDFformat1.formT_pay_roll",
-        'is_pdf' => true,
-    ];
-
-    // Generate the PDF using DomPDF
-    $pdf = PDF::loadView($data['page'], $data)->setPaper('a2', 'landscape');
-
-    // Return the PDF as a stream
-    return $pdf->stream('pdf-generation.pdf');
-}
-public function allCombinedPdfGenerate($name, $branchId, $date) {
-    // Replace 'to' with ' - ' to make it more readable
-    $dateRange = str_replace('to', ' - ', $date);
-    $dateParts = explode(' - ', $dateRange);
-
-    // Ensure the dateParts array has exactly two elements (start and end date)
-    if (count($dateParts) !== 2) {
-        return back()->withErrors(['error' => 'Invalid date range format.']);
-    }
-
-    // Trim whitespace from the start and end date
-    [$startDateCycle, $endDateCycle] = array_map('trim', $dateParts);
-
-    // Convert the string dates into Carbon objects
-    try {
-        $startDateCycle = Carbon::parse($startDateCycle);
-        $endDateCycle = Carbon::parse($endDateCycle);
-    } catch (\Exception $e) {
-        return response()->json(['error' => 'Invalid date format.']);
-    }
-
-
-
-
-    // Fetch both attendance and pay data
-    $combinedDataAttPay = $this->fetchJoinData($name, $branchId, $startDateCycle, $endDateCycle);
-
-    // Check if either dataset is empty
-  
-
-
-    // Prepare the dates array to generate the date range
-    $dates = [];
-    while ($startDateCycle <= $endDateCycle) {
-        $dates[] = $startDateCycle->format('d-m-Y');  // Store the date in 'dd-mm-yyyy' format
-        $startDateCycle->addDay();  // Increment the date by 1 day
-    }
-
-    // Prepare the details array with combined data
-
-    // Prepare the data for the PDF view
-    $data = [
-        'details' => $combinedDataAttPay,
-        'dates' => $dates, // Use the array of dates for the PDF
-        'is_pdf' => true,
-    ];
-    // Generate the PDF using DomPDF
-    $pdf = PDF::loadView('ALLPdfGenForm.combined_all_form_list', $data)->setPaper('a2', 'landscape');
-
-    // Return the PDF as a stream
-    return $pdf->stream('combined-attendance-pay.pdf');
-}
 
 
 
@@ -421,9 +307,164 @@ public function allCombinedPdfGenerate($name, $branchId, $date) {
                     'state_name' => $item->state_name,
                 ];
             });
-        }   
+        }  
+
+
+        public function fetchFormBData($branchSelect){
+           return CompanyModel::join('company_branch', 'company_branch.company_id', '=', 'company.company_id')
+           ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
+           ->where('company_branch.branch_entity_id', $branchSelect)
+           ->select(
+               'company.company_name', // This is inferred from CompanyModel
+               'company_branch.branch_address',
+               'company_branch.emp_name',
+               'company_branch.location_code',
+               'states.state_name',
+               'company_branch.branch_entity_id'
+           )
+           ->groupBy(
+               'company.company_name',
+               'company_branch.branch_address',
+               'company_branch.emp_name',
+               'company_branch.location_code',
+               'states.state_name',
+               'company_branch.branch_entity_id'
+
+           )
+           ->get();
+    }
+        
+    public function generateFormB($name,$branchId)
+{    
+    // Fetching data based on form name (attendance or pay)
+    if ($name === 'formB') {
+        $detailsData = $this->fetchFormBData($branchId);
+    } else {
+        return back()->withErrors(['error' => 'Invalid form name specified.']);
+    }
+
+    // Check if $detailsData is null before calling isEmpty()
+    if (is_null($detailsData) || $detailsData->isEmpty()) {
+        return back()->withErrors(['error' => 'No records found for the given date range.']);
+    }
+    // Prepare the data for the PDF view
+    $data = [
+        'details' => $detailsData,
+        'page' => "PDFformat1.pdfform3",
+        'is_pdf' => true,
+    ];
+
+    // Generate the PDF using DomPDF
+    $pdf = PDF::loadView($data['page'], $data)->setPaper('a2', 'landscape');
+
+    // Return the PDF as a stream
+    return $pdf->stream('pdf-generation.pdf');
+}
+
+    public function leaveRegister($branchSelect){
+        return CompanyModel::join('company_branch', 'company_branch.company_id', '=', 'company.company_id')
+        ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
+        ->where('company_branch.branch_entity_id', $branchSelect)
+        ->select(
+            'company.company_name', // This is inferred from CompanyModel
+            'company_branch.branch_address',
+            'company_branch.emp_name',
+            'company_branch.location_code',
+            'states.state_name',
+            'company_branch.branch_entity_id'
+        )
+        ->groupBy(
+            'company.company_name',
+            'company_branch.branch_address',
+            'company_branch.emp_name',
+            'company_branch.location_code',
+            'states.state_name',
+            'company_branch.branch_entity_id'
+
+        )
+        ->get();
+    }
+ 
+    public function generateleaveRegister($name,$branchId)
+    {    
+        // Fetching data based on form name (attendance or pay)
+        if ($name === 'leaveFormF') {
+        $detailsData = $this->leaveRegister($branchId);
+        } else {
+        return back()->withErrors(['error' => 'Invalid form name specified.']);
+    }
+
+    // Check if $detailsData is null before calling isEmpty()
+    if (is_null($detailsData) || $detailsData->isEmpty()) {
+        return back()->withErrors(['error' => 'No records found for the given date range.']);
+    }
+    // Prepare the data for the PDF view
+    $data = [
+        'details' => $detailsData,
+        'page' => "PDFformat1.pdfform4",
+        'is_pdf' => true,
+        ];
+
+    // Generate the PDF using DomPDF
+    $pdf = PDF::loadView($data['page'], $data)->setPaper('a2', 'landscape');
+
+    // Return the PDF as a stream
+    return $pdf->stream('pdf-generation.pdf');
+    }
+   
+
+    public function childLabour($branchSelect){
+        return CompanyModel::join('company_branch', 'company_branch.company_id', '=', 'company.company_id')
+        ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
+        ->where('company_branch.branch_entity_id', $branchSelect)
+        ->select(
+            'company.company_name', // This is inferred from CompanyModel
+            'company_branch.branch_address',
+            'company_branch.emp_name',
+            'company_branch.location_code',
+            'states.state_name',
+            'company_branch.branch_entity_id'
+        )
+        ->groupBy(
+            'company.company_name',
+            'company_branch.branch_address',
+            'company_branch.emp_name',
+            'company_branch.location_code',
+            'states.state_name',
+            'company_branch.branch_entity_id'
+
+        )
+        ->get();
+    }
+ 
+    public function generateChildLabour($name,$branchId)
+    {   
+        // Fetching data based on form name (attendance or pay)
+        if ($name === 'childLabour') {
+        $detailsData = $this->childLabour($branchId);
+        } else {
+        return back()->withErrors(['error' => 'Invalid form name specified.']);
+    }
+
+    // Check if $detailsData is null before calling isEmpty()
+    if (is_null($detailsData) || $detailsData->isEmpty()) {
+        return back()->withErrors(['error' => 'No records found for the given date range.']);
+    }
+    // Prepare the data for the PDF view
+    $data = [
+        'details' => $detailsData,
+        'page' => "pdfFormate.form_5",
+        'is_pdf' => true,
+        ];
+
+    // Generate the PDF using DomPDF
+    $pdf = PDF::loadView($data['page'], $data)->setPaper('a2', 'landscape');
+
+    // Return the PDF as a stream
+    return $pdf->stream('pdf-generation.pdf');
+    }
+
     
     
 }
-
 

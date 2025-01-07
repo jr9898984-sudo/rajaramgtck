@@ -18,10 +18,12 @@
                                                 </div>
                                                 </th>
                                             </tr>
-                                            <tr>
+                                            <tr >
                                                 <td colspan="4" >Name and address of the Establishment</td>
-                                                <th colspan="3">Granary Wholesale Private Limited,Khatha No. <br>458/660/ 641/3/1A, Harlur Main Road, Marathahalli, Sub Zone, Mahadevapura Zone,<br> Ward No. 150, Bengaluru - 560103,Khatha No. 458/660/ 641/3/1A, Harlur Main Road, Marathahalli,<br> Sub Zone, Mahadevapura Zone, Ward No. 150, Bengaluru - 560103,
-                                                Karnataka.</th>
+                                                <th colspan="3" style="text-align: left;">@if (isset($details) && count($details))
+                                                    {{ $details[0]['company_name'] }}, <br>
+                                                    {{ $details[0]['branch_address'] }} - {{ $details[0]['location_code'] }}, {{ $details[0]['state_name'] }}
+                                                @endif</th>
                                                 
                                             </tr>
                                             

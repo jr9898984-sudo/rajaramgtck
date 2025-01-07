@@ -301,7 +301,14 @@ Route::middleware([LoginAuth::class])->group(function () {
 
     Route::get('/pdf-generate/{name}/{branchId}/{date}', [AllPdfGenrationForms::class, 'allPdfGenerate']);
 
+    Route::get('/form-b-quaterly', [AllPdfGenrationForms::class, 'generateFormBQuaterly']);
+    Route::get('/form-b-quaterly-generate/{name}/{branchId}', [AllPdfGenrationForms::class, 'generateFormB']);
 
+    Route::get('/leave-register', [AllPdfGenrationForms::class, 'leaveRegister']);
+    Route::get('/leave-register-generate/{name}/{branchId}', [AllPdfGenrationForms::class, 'generateleaveRegister']);
+    
+    Route::get('/child-labour-form', [AllPdfGenrationForms::class, 'childLabour']);
+    Route::get('/child-labour-form-generate/{name}/{branchId}', [AllPdfGenrationForms::class, 'generateChildLabour']);
 
     Route::resource(
     'formats1', Format1Controller::class);
