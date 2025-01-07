@@ -300,9 +300,6 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::post('/All-pdf-generation-forms-list', [AllPdfGenrationForms::class, 'setgeneratePdforms']);
 
     Route::get('/pdf-generate/{name}/{branchId}/{date}', [AllPdfGenrationForms::class, 'allPdfGenerate']);
-    Route::get('/combined-pdf-generation-forms', [AllPdfGenrationForms::class, 'combinedgeneratePdforms'])->name('pdf-generation-forms');
-    Route::get('/combined-pdf-generation-forms/search', [AllPdfGenrationForms::class, 'SetCombinedgeneratePdforms'])->name('pdf-generation-forms.search');
-    Route::get('/combined-pdf-generate/{name}/{branchId}/{date}', [AllPdfGenrationForms::class, 'allCombinedPdfGenerate']);
 
 
 
