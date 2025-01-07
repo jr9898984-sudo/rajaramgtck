@@ -309,30 +309,40 @@ class AllPdfGenrationForms extends Controller
             });
         }  
 
+        public function fetchFormBData($branchSelect)
+        {
+            $payRegisterDetails = PayRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
+                ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
+                ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
+                ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
+                ->where('pay_register.branch_entity_id', $branchSelect)
+                ->where('emp_company_table.is_active', 1)
+                ->select(
+                    'pay_register.emp_details',
+                    'company.company_name',
+                    'company_branch.location_code',
+                    'states.state_name',
+                    'company_branch.branch_address'
+                )
+                ->groupBy('pay_register.employee_id', 'company.company_name', 'company_branch.location_code', 'states.state_name', 'company_branch.branch_address', 'pay_register.emp_details')
+                ->get();
+        
+            return $payRegisterDetails->map(function ($item) {
+                $empDetails = json_decode($item->emp_details, true) ?? [];
+        
+                return [
+                    'count_employee_id' => array_sum(array_column($item->employee_id, 'BASIC')) ?? 0,
 
-        public function fetchFormBData($branchSelect){
-           return CompanyModel::join('company_branch', 'company_branch.company_id', '=', 'company.company_id')
-           ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
-           ->where('company_branch.branch_entity_id', $branchSelect)
-           ->select(
-               'company.company_name', // This is inferred from CompanyModel
-               'company_branch.branch_address',
-               'company_branch.emp_name',
-               'company_branch.location_code',
-               'states.state_name',
-               'company_branch.branch_entity_id'
-           )
-           ->groupBy(
-               'company.company_name',
-               'company_branch.branch_address',
-               'company_branch.emp_name',
-               'company_branch.location_code',
-               'states.state_name',
-               'company_branch.branch_entity_id'
-
-           )
-           ->get();
-    }
+                    'total_basic' => array_sum(array_column($empDetails, 'BASIC')) ?? 0,
+                    'total_OT' => array_sum(array_column($empDetails, 'OT')) ?? 0,
+                    'total_DA_VDA' => array_sum(array_column($empDetails, 'DA_VDA')) ?? 0,
+                    'company_name' => $item->company_name,
+                    'branch_address' => $item->branch_address,
+                    'state_name' => $item->state_name,
+                ];
+            });
+        }
+        
         
     public function generateFormB($name,$branchId)
 {    
