@@ -41,29 +41,29 @@
                                         <td colspan="5">PART-II Sick / Accident Leave (with pay)</td>
                                     </tr>
                                     
-                                   
                                     <tr style="text-align: center;">
-                                        <th rowspan="2">SL No</th>
-                                        <th colspan="3">No. of days worked for the year </th>
-                                        <th rowspan="2">Leave earned</th>
-                                        <th rowspan="2">Leave at credit (including balance, if any, on return from leave on last occasion)</th>
-                                        <th rowspan="2">Date of leave availed</th>
-                                        <th rowspan="2">No. of days</th>
-                                        <th rowspan="2">Earned leave</th>
-                                        <th rowspan="2">Balance on return from leave</th>
-                                        <th rowspan="2">Date on which wages for leave paid and amound paid</th>
-                                        <th rowspan="2">Year</th>
-                                        <th rowspan="2">of credit</th>
-                                        <th rowspan="2">Date of leave availed</th>
-                                        <th rowspan="2">balance at the end of the year</th>
-                                        <th rowspan="2">Remark</th>
+                                        <td rowspan="2">SL No</td>
+                                        <td colspan="3">No. of days worked for the year</td>
+                                        <td rowspan="2">Leave earned</td>
+                                        <td rowspan="2">Leave at credit (including balance, if any, on return from leave on last occasion)</td>
+                                        <td rowspan="2">Date of leave availed</td>
+                                        <td rowspan="2">No. of days</td>
+                                        <td rowspan="2">Earned leave</td>
+                                        <td rowspan="2">Balance on return from leave</td>
+                                        <td rowspan="2">Date on which wages for leave paid and amount paid</td>
+                                        <td rowspan="2">Year</td>
+                                        <td rowspan="2">of credit</td>
+                                        <td rowspan="2">Date of leave availed</td>
+                                        <td rowspan="2">Balance at the end of the year</td>
+                                        <td rowspan="2">Remark</td>
                                     </tr>
+
                                     
                                     <!-- Deductions Columns -->
                                     <tr style="text-align: center;">
-                                        <th>From</th>
-                                        <th>To</th>
-                                        <th>Total Days Worked</th>  
+                                        <td>From</td>
+                                        <td>To</td>
+                                        <td>Total Days Worked</td>  
                                     </tr>
 
                                     
@@ -123,16 +123,16 @@
                                         <td></td>                                       
                                     </tr>
                                     <tr style="text-align: center;">
-                                        <td colspan="4">Total</td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>                             
+                                        <th colspan="4">Total</th>
+                                        <th></th>
+                                        <th></th>
+                                        <th></th>
+                                        <th></th>
+                                        <th></th>
+                                        <th></th>
+                                        <th></th>
+                                        <th></th>
+                                        <th></th>                            
                                     </tr>
                                 </tbody>
                             </table>

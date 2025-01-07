@@ -19,7 +19,7 @@
                                     </tr>
                                     <tr>
                                         <td colspan="8">Name and Address of Establishment</td>
-                                        <td colspan="5" style="font-weight: bold;">Grammy Wholesale Private Limited, 
+                                        <td colspan="5">Grammy Wholesale Private Limited, 
                                             <br>Katha No. 456654 6473/A4, Barhama Main Road, Marathahalli, Sub Zone, Mahadevapura Zone, Ward No. 158, Bangalore - 560068, Karnataka</td>
 
                                     </tr>
@@ -30,25 +30,24 @@
                                     
                                     
                                     <tr style="text-align: center;">
-                                        <th rowspan="2">SL No</th>
-                                        <th rowspan="2" >Employee Code</th>
-                                        <th rowspan="2">Emp. Name</th>
-                                        <th rowspan="2">Emp. Designation</th>
-                                        <th rowspan="2">Monthly wages paid to the employee</th>
-                                        <th rowspan="2">Nature of misconduct and date of suspension</th>
+                                    <td rowspan="2">SL No</td>
+                                    <td rowspan="2">Employee Code</td>
+                                    <td rowspan="2">Emp. Name</td>
+                                    <td rowspan="2">Emp. Designation</td>
+                                    <td rowspan="2">Monthly wages paid to the employee</td>
+                                    <td rowspan="2">Nature of misconduct and date of suspension</td>
+                                    <td colspan="2">Date of enquiry</td>
+                                    <td rowspan="2">Result of enquiry</td>
+                                    <td rowspan="2">Percentage of subsistence allowance</td>
+                                    <td rowspan="2">Amount of subsistence allowance paid</td>
+                                    <td rowspan="2">Signature of the employee with date</td>
+                                    <td rowspan="2">Remarks</td>
+                                </tr>
 
-                                        <th colspan="2">Date of enquiry</th>
-                                        <th rowspan="2">Result of enquiry</th>
-                                        <th rowspan="2" >Percentage of subsistence allowance</th>
-                                        <th rowspan="2">Amount of subsistence allowance paid</th>
-                                        <th rowspan="2">Signature of the employee with date</th>
-                                        <th rowspan="2">Remarks</th>
-                                    </tr>
-                                    
                                     <!-- Deductions Columns -->
                                     <tr style="text-align: center;">
-                                        <th>Commencement</th>
-                                        <th>Commencement</th>
+                                        <td>Commencement</td>
+                                        <td>Commencement</td>
                                         
                                     </tr>
 
@@ -70,7 +69,22 @@
                                         <td>10</td>
                                         <td>11</td>
                                         <td>12</td>         
-                                    </tr>                                   
+                                    </tr>   
+                                    <tr style="text-align: center;">
+                                        <td>NIL</td>
+                                        <td>NIL</td>
+                                        <td>NIL</td>
+                                        <td>NIL</td>
+                                        <td>NIL</td>
+                                        <td>NIL</td>
+                                        <td>NIL</td>
+                                        <td>NIL</td>
+                                        <td>NIL</td>
+                                        <td>NIL</td>
+                                        <td>NIL</td>
+                                        <td>NIL</td>
+                                        <td>NIL</td>       
+                                    </tr>                                 
                                 </tbody>
                             </table>
 

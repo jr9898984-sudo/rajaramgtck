@@ -1,30 +1,30 @@
 $(document).ready(function () {
     // Fetch the pre-selected pincode value
     var preSelectedPincode = $("#pincode").data('pre-selected')?.toString().trim();
-    console.log("Pre-selected Pincode:", preSelectedPincode);
+    // console.log("Pre-selected Pincode:", preSelectedPincode);
 
     // Trigger API call if pre-selected pincode is valid
     if (preSelectedPincode && preSelectedPincode.length === 6 && /^\d+$/.test(preSelectedPincode)) {
-        console.log("Fetching details for pre-selected Pincode:", preSelectedPincode);
+        // console.log("Fetching details for pre-selected Pincode:", preSelectedPincode);
         fetchPincodeDetails(preSelectedPincode);
     }
 
     // Handle blur event for user-entered pincode
     $("#pincode").on('blur', function () {
         var pincode = $(this).val().trim();
-        console.log("Entered Pincode:", pincode);
+        // console.log("Entered Pincode:", pincode);
         fetchPincodeDetails(pincode);
     });
 
     function fetchPincodeDetails(pincode) {
         // Validate the pincode
         if (pincode.length === 6 && /^\d+$/.test(pincode)) {
-            console.log("Fetching data for Pincode:", pincode);
+            // console.log("Fetching data for Pincode:", pincode);
             $.ajax({
                 url: `https://api.postalpincode.in/pincode/${pincode}`,
                 type: "GET",
                 success: function (data) {
-                    console.log("API Response:", data);
+                    // console.log("API Response:", data);
 
                     if (data[0].Status === "Success") {
                         var postOffices = data[0].PostOffice;
@@ -41,7 +41,7 @@ $(document).ready(function () {
                                 .html(`<option value="${city}" selected>${city}</option>`)
                                 .prop('disabled', false);
 
-                            console.log("State:", state, "City:", city);
+                            // console.log("State:", state, "City:", city);
                         } else {
                             showError("No data found for the given Pincode.");
                         }
@@ -69,30 +69,30 @@ $(document).ready(function () {
 $(document).ready(function () {
     // Fetch the pre-selected pincode value
     var preSelectedPincode = $("#Secondpincode").data('pre-selected')?.toString().trim();
-    console.log("Pre-selected Pincode:", preSelectedPincode);
+    // console.log("Pre-selected Pincode:", preSelectedPincode);
 
     // Trigger API call if pre-selected pincode is valid
     if (preSelectedPincode && preSelectedPincode.length === 6 && /^\d+$/.test(preSelectedPincode)) {
-        console.log("Fetching details for pre-selected Pincode:", preSelectedPincode);
+        // console.log("Fetching details for pre-selected Pincode:", preSelectedPincode);
         fetchPincodeDetails(preSelectedPincode);
     }
 
     // Handle blur event for user-entered pincode
     $("#Secondpincode").on('blur', function () {
         var pincode = $(this).val().trim();
-        console.log("Entered Pincode:", pincode);
+        // console.log("Entered Pincode:", pincode);
         fetchPincodeDetails(pincode);
     });
 
     function fetchPincodeDetails(pincode) {
         // Validate the pincode
         if (pincode.length === 6 && /^\d+$/.test(pincode)) {
-            console.log("Fetching data for Pincode:", pincode);
+            // console.log("Fetching data for Pincode:", pincode);
             $.ajax({
                 url: `https://api.postalpincode.in/pincode/${pincode}`,
                 type: "GET",
                 success: function (data) {
-                    console.log("API Response:", data);
+                    // console.log("API Response:", data);
 
                     if (data[0].Status === "Success") {
                         var postOffices = data[0].PostOffice;
@@ -109,7 +109,7 @@ $(document).ready(function () {
                                 .html(`<option value="${city}" selected>${city}</option>`)
                                 .prop('disabled', false);
 
-                            console.log("State:", state, "City:", city);
+                            // console.log("State:", state, "City:", city);
                         } else {
                             showError("No data found for the given Pincode.");
                         }

@@ -21,71 +21,73 @@
                                                 </th>
                                             </tr>
                                             <tr>
-                                                <th colspan="4">Name and address of the Establishment</th>
-                                                <th colspan="12">Granary Wholesale Private Limited,Khatha No. 458/660/ 641/3/1A, Harlur Main Road, Marathahalli, Sub Zone, Mahadevapura Zone, Ward No. 150, Bengaluru - 560103,Khatha No. 458/660/ 641/3/1A, Harlur Main Road, Marathahalli, Sub Zone, Mahadevapura Zone, Ward No. 150, Bengaluru - 560103,
-                                                Karnataka.</th>
-                                                    
+                                                <td colspan="4" class="text-left">Name and address of the Establishment</td>
+                                                <th colspan="12" class="text-left">Granary Wholesale Private Limited, Khatha No. 458/660/641/3/1A, Harlur Main Road, Marathahalli, Sub Zone, Mahadevapura Zone, Ward No. 150, Bengaluru - 560103, Karnataka.</th>
                                             </tr>
                                             <tr>
-                                                <th colspan="4">1. Sl. No. in the register of adult / young person</th>
-                                                <th colspan="4">HL1254</th>
-                                                <th colspan="3">3. Name of the person</th>
-                                                <th colspan="5">Krishna A</th>
-                                                                
+                                                <td colspan="4" class="text-left">1. Sl. No. in the register of adult / young person</td>
+                                                <td colspan="4" class="text-left">HL1254</td>
+                                                <td colspan="3" class="text-left">3. Name of the person</td>
+                                                <td colspan="5" class="text-left">Krishna A</td>
                                             </tr>
                                             <tr>
-                                                <th colspan="4">2. Date of entry into service</th>
-                                                <th colspan="4">12-NOV-19</th>
-                                                <th colspan="3">4. Father's / Husband's name</th>
-                                                <th colspan="5">Krishna A</th>
-                                                                
+                                                <td colspan="4" class="text-left">2. Date of entry into service</td>
+                                                <td colspan="4" class="text-left">12-NOV-19</td>
+                                                <td colspan="3" class="text-left">4. Father's / Husband's name</td>
+                                                <td colspan="5" class="text-left">Krishna A</td>
                                             </tr>
                                             <tr>
-                                                <th colspan="13">PART-I Earned Leave</th>
-                                                <th colspan="3">PART-II Sick / Accident Leave (with pay)</th>
-                                                
+                                                <td colspan="13" class="center-align">PART-I Earned Leave</td>
+                                                <td colspan="3" class="center-align">PART-II Sick / Accident Leave (with pay)</td>
                                             </tr>
-                                        
+
+                                           
                                         </thead>
                                         <tbody>
                                         
                                                 
-                                            <tr>
-                                                    <th rowspan="2">S.No</th>
-                                                    <th colspan="3">No. of days worked for the year</th>
-                                                    <th rowspan="2">Leave
-                                                    earned</th>
-                                                    <th rowspan="2">Leave at credit (including balance, if any, on  return fro  leave on  last  occasion)</th>
-                                                    <th rowspan="2">Date of leave availed</th>
-                                                                        <th rowspan="2">No. of days</th>
-                                                    <th rowspan="2">Earned
-                                                    Leave</th>
-                                                    <th rowspan="2">Balance
-                                                            on return
-                                                            from leave</th>
-                                                    <th rowspan="2" >Date on  which  wages fo  leave pai  and amount  paid</th>
-                                                    <th rowspan="2">Year</th>
-                                                    <th rowspan="2">of Credit</th>
-                                                    <th rowspan="2">Date of leave availed</th>
-                                                    <th   rowspan="2">Balance at the end of the year</th>
-                                                    <th  rowspan="2" >Remarks</th>
-                                                </tr>
-                                            
-
-                                                <tr>
-                                                <th >From</th>
-                                                <th >To</th>
-                                                <th>total days worked</th>
-                                                
-                                                                
+                                           <tr>
+                                                <td rowspan="2">S.No</td>
+                                                <td colspan="3">No. of days worked for the year</td>
+                                                <td rowspan="2">Leave earned</td>
+                                                <td rowspan="2">Leave at credit (including balance, if any, on return from leave on last occasion)</td>
+                                                <td rowspan="2">Date of leave availed</td>
+                                                <td rowspan="2">No. of days</td>
+                                                <td rowspan="2">Earned Leave</td>
+                                                <td rowspan="2">Balance on return from leave</td>
+                                                <td rowspan="2">Date on which wages for leave paid and amount paid</td>
+                                                <td rowspan="2">Year</td>
+                                                <td rowspan="2">of Credit</td>
+                                                <td rowspan="2">Date of leave availed</td>
+                                                <td rowspan="2">Balance at the end of the year</td>
+                                                <td rowspan="2">Remarks</td>
                                             </tr>
-                                            
-                                                <tr>
-                                                
-                                                    <th>[1]</th><th>[2]</th>
-                                                    <th>[3]</th><th>[4]</th><th>[5]</th><th>[6]</th><th>[7]</th><th>[8]</th><th>[9]</th>
-                                                    <th>[10]</th><th >[11]</th><th>[12]</th><th>[13]</th><th>[14]</th><th>[15]</th><th>[16]</th>
-                                                </tr>
+
+                                            <tr>
+                                                <td>From</td>
+                                                <td>To</td>
+                                                <td>Total days worked</td>
+                                            </tr>
+
+                                            <tr>
+                                                <td>[1]</td>
+                                                <td>[2]</td>
+                                                <td>[3]</td>
+                                                <td>[4]</td>
+                                                <td>[5]</td>
+                                                <td>[6]</td>
+                                                <td>[7]</td>
+                                                <td>[8]</td>
+                                                <td>[9]</td>
+                                                <td>[10]</td>
+                                                <td>[11]</td>
+                                                <td>[12]</td>
+                                                <td>[13]</td>
+                                                <td>[14]</td>
+                                                <td>[15]</td>
+                                                <td>[16]</td>
+                                            </tr>
+
                                             
 
                                             <tr>
@@ -118,6 +120,13 @@
 </div> <!-- Wrapper -->
 
 <style>
+  
+    .center-align {
+        text-align: center;
+        vertical-align: middle;
+    }
 
-
+    .text-left {
+        text-align: left;
+    }
 </style>

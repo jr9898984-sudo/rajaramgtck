@@ -54,12 +54,12 @@
                                     
                                    
                                     <tr style="text-align: center;">
-                                        <th></th>
-                                        <th>Month</th>
-                                        <th>No. of days employed</th>
-                                        <th>No. of days laid off</th>
-                                        <th>No. of days not employed</th>
-                                        <th>Remarks</th>
+                                        <td></td>
+                                        <td>Month</td>
+                                        <td>No. of days employed</td>
+                                        <td>No. of days laid off</td>
+                                        <td>No. of days not employed</td>
+                                        <td>Remarks</td>
                                     </tr>
                                     
                                     <!-- Deductions Columns -->

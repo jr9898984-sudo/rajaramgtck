@@ -156,23 +156,7 @@
                             <i class="las la-sitemap"></i> <span>Department</span>
                             </a>
                         </li>
-                        <!-- <li class="{{ Request::is('leavetypes') ? 'active' : '' }}">
-                            <a href="{{ url('/leavetypes') }}">
-                            <i class="las la-calendar"></i> <span>Leave type</span>
-                            </a>
-                        </li> -->
-
-                        <!-- <li class="{{ Request::is('master-holidays') ? 'active' : '' }}">
-                            <a href="{{ url('/master-holidays') }}">
-                            <i class="las la-calendar"></i> <span>Holidays Master</span>
-                            </a>
-                        </li>
-
-                        <li class="{{ Request::is('company-holidays') ? 'active' : '' }}">
-                            <a href="{{ url('/company-holidays') }}">
-                            <i class="las la-calendar"></i> <span>Company Holidays</span>
-                            </a>
-                        </li> -->
+                       
                     </ul>
                 </li>
                 <li class="active">
@@ -263,11 +247,11 @@
                                 <i class="las la-sun"></i> <span>Leave Policy List</span>
                             </a>
                         </li>
-                        <li class="{{ Request::is('leavetypes') ? 'active' : '' }}">
+                        <!-- <li class="{{ Request::is('leavetypes') ? 'active' : '' }}">
                             <a href="{{ url('/leavetypes') }}">
                             <i class="las la-calendar"></i> <span>Leave type</span>
                             </a>
-                        </li>
+                        </li> -->
                         <li class="{{ Request::is('leavemanage') ? 'active' : '' }}">
                                 <a href="{{ url('/leavemanage') }}">
                                 <i class="las la-calendar"></i>
@@ -316,6 +300,93 @@
 
                         </ul>
                     </li>
+                   <!-- <li class="active">
+                          
+                            <a href="#Form-menu"
+                                class="collapsed"
+                                data-toggle="collapse"
+                                aria-expanded="{{ Request::is('pdfform1','pdfform2','pdfform3','pdfform4','form_5','form_6','form_7','form_8','form_9','form_10','form_11') ? 'true' : 'false' }}">
+                                <i class="las la-calendar"></i>
+                                <span>Forms</span>
+                                <i class="las la-angle-right iq-arrow-right arrow-active"></i>
+                                <i class="las la-angle-down iq-arrow-right arrow-hover"></i>
+                            </a>
+
+                        
+                            <ul id="Form-menu"
+                                class="iq-submenu collapse {{ Request::is('pdfform1','pdfform2','pdfform3','pdfform4','form5','form6','form7','form8','form9','form10','form11') ? 'show' : '' }}">
+
+                              
+                                <li class="{{ Request::is('formats1') ? 'active' : '' }}">
+                                    <a href="{{ url('/formats1') }}">
+                                        <i class="las la-map"></i>
+                                        <span>Format1</span>
+                                    </a>
+                                </li>
+                                <li class="{{ Request::is('formats2') ? 'active' : '' }}">
+                                    <a href="{{ url('/formats2') }}">
+                                        <i class="las la-wallet"></i>
+                                        <span>Format2</span>
+                                    </a>
+                                </li>
+
+                                <li class="{{ Request::is('formats3') ? 'active' : '' }}">
+                                    <a href="{{ url('/formats3') }}">
+                                        <i class="las la-file-pdf"></i>
+                                        <span>Format3</span>
+                                    </a>
+                                </li>
+                                <li class="{{ Request::is('formats4') ? 'active' : '' }}">
+                                    <a href="{{ url('/formats4') }}">
+                                        <i class="las la-file-pdf"></i>
+                                        <span>Format4</span>
+                                    </a>
+                                </li>
+                                <li class="{{ Request::is('form5') ? 'active' : '' }}">
+                                    <a href="{{ url('/form5') }}">
+                                        <i class="las la-file-pdf"></i>
+                                        <span>Format5</span>
+                                    </a>
+                                </li>
+                                <li class="{{ Request::is('form6') ? 'active' : '' }}">
+                                    <a href="{{ url('/form6') }}">
+                                        <i class="las la-file-pdf"></i>
+                                        <span>Format6</span>
+                                    </a>
+                                </li>
+                                <li class="{{ Request::is('form7') ? 'active' : '' }}">
+                                    <a href="{{ url('/form7') }}">
+                                        <i class="las la-file-pdf"></i>
+                                        <span>Format7</span>
+                                    </a>
+                                </li>
+                                <li class="{{ Request::is('form8') ? 'active' : '' }}">
+                                    <a href="{{ url('/form8') }}">
+                                        <i class="las la-file-pdf"></i>
+                                        <span>Format8</span>
+                                    </a>
+                                </li>
+                                <li class="{{ Request::is('form9') ? 'active' : '' }}">
+                                    <a href="{{ url('/form9') }}">
+                                        <i class="las la-file-pdf"></i>
+                                        <span>Format9</span>
+                                    </a>
+                                </li>
+                                <li class="{{ Request::is('form10') ? 'active' : '' }}">
+                                    <a href="{{ url('/form10') }}">
+                                        <i class="las la-file-pdf"></i>
+                                        <span>Format10</span>
+                                    </a>
+                                </li>
+                                <li class="{{ Request::is('form11') ? 'active' : '' }}">
+                                    <a href="{{ url('/form11') }}">
+                                        <i class="las la-file-pdf"></i>
+                                        <span>Format11</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li> -->
+
 
 
                 </ul>

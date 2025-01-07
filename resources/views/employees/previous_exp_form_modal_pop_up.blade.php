@@ -100,7 +100,6 @@
         </div>
     </div>
 </div>
-<script src="../assets/js/pincode-apicall.js"></script>
 <script>
    function setExperienceData(exp = {}) {
     const experienceForm = $('#ExperienceForm');
