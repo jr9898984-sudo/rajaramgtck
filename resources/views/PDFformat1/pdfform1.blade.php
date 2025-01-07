@@ -36,20 +36,24 @@
                                             <td colspan="5">Name and Address of the Establishment</td>
                                             <td colspan="10" style="font-weight: bold;">
                                                 @if (isset($details) && count($details))
-                                                    {{ $details[0]['company_name'] }},<br>
-                                                    {{ $details[0]['branch_address'] }} - {{ $details[0]['location_code'] }}, {{ $details[0]['state_name'] }}
+                                                {{ $details[0]['company_name'] ?? ($details[0][0]['company_name'] ?? 'No company name available') }},<br>
+                                                {{ $details[0]['branch_address'] ?? ($details[0][0]['branch_address'] ?? 'No branch name available') }} - {{ $details[0]['location_code'] ?? ($details[0][0]['location_code'] ?? 'No location code available') }}, {{ $details[0]['state_name'] ?? ($details[0][0]['state_name'] ?? 'No State available')}}
                                                 @endif
                                             </td>
                                             <td colspan="10">Name and Address of the Employer</td>
                                             <td colspan="18">@if (isset($details) && count($details))
-                                                {{ $details[0]['emp_name'] }}, Director <br>
-                                                {{ $details[0]['branch_address'] }} - {{ $details[0]['location_code'] }}, {{ $details[0]['state_name'] }}
+                                                {{ $details[0]['emp_name'] ?? ($details[0][0]['emp_name'] ?? 'No Employer name available') }}, Director <br>
+                                                {{ $details[0]['branch_address'] ?? ($details[0][0]['branch_address'] ?? 'No branch name available') }} - {{ $details[0]['location_code'] ?? ($details[0][0]['location_code'] ?? 'No location code available') }}, {{ $details[0]['state_name'] ?? ($details[0][0]['state_name'] ?? 'No State available')}}
                                             @endif</td>
                                         </tr>
                                         <tr style="text-align: left;">
                                             <td colspan="5">Month and Year</td>
                                             <td colspan="38"> @if (isset($details) && count($details))
-                                                {{ \Carbon\Carbon::parse($details[0]->monthly_start_date)->format('F-Y') }}
+                                            {{ \Carbon\Carbon::parse(
+    optional($details[0]->first())->monthly_start_date ?? 
+    optional($details[0][0])->monthly_start_date ?? 
+    'No Date available'
+)->format('F-Y') }}
                                             @endif</td>
                                         </tr>
                                         <tr>
