@@ -331,15 +331,18 @@ class AllPdfGenrationForms extends Controller
                 $empDetails = json_decode($item->emp_details, true) ?? [];
         
                 return [
-                    'count_employee_id' => array_sum(array_column($item->employee_id, 'BASIC')) ?? 0,
-
-                    'total_basic' => array_sum(array_column($empDetails, 'BASIC')) ?? 0,
-                    'total_OT' => array_sum(array_column($empDetails, 'OT')) ?? 0,
-                    'total_DA_VDA' => array_sum(array_column($empDetails, 'DA_VDA')) ?? 0,
+                    'count_employee_id' => is_array($item->employee_id) ? array_sum(array_column($item->employee_id, 'BASIC')) : 0,
+                    
+                    'total_basic' => is_array($empDetails) ? array_sum(array_column($empDetails, 'BASIC')) : 0,
+                    'total_OT' => is_array($empDetails) ? array_sum(array_column($empDetails, 'OT')) : 0,
+                    'total_DA_VDA' => is_array($empDetails) ? array_sum(array_column($empDetails, 'DA_VDA')) : 0,
+                    
                     'company_name' => $item->company_name,
+
                     'branch_address' => $item->branch_address,
                     'state_name' => $item->state_name,
                 ];
+                
             });
         }
         
