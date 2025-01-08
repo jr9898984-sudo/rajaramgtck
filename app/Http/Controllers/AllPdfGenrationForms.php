@@ -56,6 +56,7 @@ class AllPdfGenrationForms extends Controller
             'pay' => $payRegExists
         ];
         $formB=$this->fetchFormBData($branchSelect);
+        dd($formB);
         $leaveregister=$this->leaveRegister($branchSelect);
         $childlabour=$this->childLabour($branchSelect);
 
@@ -318,6 +319,8 @@ class AllPdfGenrationForms extends Controller
                 ->where('pay_register.branch_entity_id', $branchSelect)
                 ->where('emp_company_table.is_active', 1)
                 ->select(
+                    'pay_register.employee_id',
+
                     'pay_register.emp_details',
                     'company.company_name',
                     'company_branch.location_code',
@@ -326,6 +329,7 @@ class AllPdfGenrationForms extends Controller
                 )
                 ->groupBy('pay_register.employee_id', 'company.company_name', 'company_branch.location_code', 'states.state_name', 'company_branch.branch_address', 'pay_register.emp_details')
                 ->get();
+                dd($payRegisterDetails);
         
             return $payRegisterDetails->map(function ($item) {
                 $empDetails = json_decode($item->emp_details, true) ?? [];
@@ -344,6 +348,7 @@ class AllPdfGenrationForms extends Controller
                 ];
                 
             });
+            
         }
         
         
