@@ -39,4 +39,10 @@ class BranchEntity extends Model
     {
         return $this->hasMany(BranchEntity::class, 'company_entity_id');
     }
+    // CompanyBranch.php
+public function maternityBenefits()
+{
+    return $this->hasMany(Maternity_Benefit::class, 'company_branch_id');
+}
+
 }

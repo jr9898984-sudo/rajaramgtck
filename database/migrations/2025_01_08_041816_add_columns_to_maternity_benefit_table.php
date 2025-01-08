@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('maternity_benefit', function (Blueprint $table) {
+    Schema::table('maternity_benefit', function (Blueprint $table) {
             //
 
             $table->date('pregnancy_proof_date')->nullable();

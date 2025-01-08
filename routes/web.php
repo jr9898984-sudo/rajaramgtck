@@ -59,6 +59,8 @@ use App\Http\Controllers\HolidaysController;
 use App\Http\Controllers\leave_management;
 use App\Http\Controllers\leavemanagementController;
 use App\Http\Controllers\LeaveTypesController;
+use App\Http\Controllers\maternitybenefit_controller;
+use App\Http\Controllers\MaternitybenefitController;
 use App\Http\Controllers\MonthlyAttendanceController;
 use App\Http\Controllers\taxbenefitsController;
 use App\Http\Controllers\PayrollController;
@@ -405,6 +407,17 @@ Route::middleware([LoginAuth::class])->group(function () {
 //  Route::get('/employee-details', [EmployeeController::class, 'edit'])->name('employee-details');
  Route::get('/add-employee', [EmployeeController::class, 'create'])->name('add-employee');
  Route::get('/employee-all-details', [EmployeeController::class, 'showEmpinfo'])->name('employee-all-details');
+
+//  Route::resource('maternity-form', MaternitybenefitController::class);
+
+// Custom routes for handling specific actions like create, store, update, and delete
+Route::get('/maternity-form/create', [MaternitybenefitController::class, 'create'])->name('maternity-form.create');
+Route::post('/maternity-form/store-or-update/{maternity_id?}', [MaternitybenefitController::class, 'storeOrUpdate'])->name('maternity-form.storeOrUpdate');
+Route::get('/maternity-form', [MaternitybenefitController::class, 'index'])->name('maternity-form.index');
+Route::get('/delete-suspension/{maternity}', [MaternitybenefitController::class, 'destroy'])->name('maternity-form.destroy');
+Route::post('/get-employees-by-company', [MaternitybenefitController::class, 'getEmployeesByCompany'])->name('get.employees.by.company');
+Route::get('/maternity-view-all/{maternityId}', [MaternitybenefitController::class, 'maternitydetails'])->name('maternity-view-all');
+
 
  Route::resource('form6', Form6Controller::class);
  Route::resource('form7', Form7Controller::class);
