@@ -56,7 +56,6 @@ class AllPdfGenrationForms extends Controller
             'pay' => $payRegExists
         ];
         $formB=$this->fetchFormBData($branchSelect);
-        dd($formB);
         $leaveregister=$this->leaveRegister($branchSelect);
         $childlabour=$this->childLabour($branchSelect);
 
@@ -81,6 +80,7 @@ class AllPdfGenrationForms extends Controller
             'childLabour' =>  $childlabour,
             'page' => "ALLPdfGenForm.all_pdf_generation_form_list",
         ];
+
         // Return the view with the data
         return view('admin-main-view')->with($data);
     }
@@ -325,22 +325,30 @@ class AllPdfGenrationForms extends Controller
                     'company.company_name',
                     'company_branch.location_code',
                     'states.state_name',
-                    'company_branch.branch_address'
+                    'company_branch.branch_address',
+                    'company_branch.branch_entity_id'
+
                 )
                 ->groupBy('pay_register.employee_id', 'company.company_name', 'company_branch.location_code', 'states.state_name', 'company_branch.branch_address', 'pay_register.emp_details')
                 ->get();
-                dd($payRegisterDetails);
         
+
             return $payRegisterDetails->map(function ($item) {
                 $empDetails = json_decode($item->emp_details, true) ?? [];
         
                 return [
-                    'count_employee_id' => is_array($item->employee_id) ? array_sum(array_column($item->employee_id, 'BASIC')) : 0,
                     
-                    'total_basic' => is_array($empDetails) ? array_sum(array_column($empDetails, 'BASIC')) : 0,
-                    'total_OT' => is_array($empDetails) ? array_sum(array_column($empDetails, 'OT')) : 0,
-                    'total_DA_VDA' => is_array($empDetails) ? array_sum(array_column($empDetails, 'DA_VDA')) : 0,
+                    'total_basic' => $empDetails['BASIC'] ,
+                    'total_OT' => $empDetails['OT'] ,
+
+                    'total_DA_VDA' => $empDetails['DA_VDA'] ,
+
+                    'total_LWF' => $empDetails['UNPAID_LWF'],
+
+                    'employee_id' => $item->employee_id,
                     
+                    'branch_entity_id' => $item->branch_entity_id,
+
                     'company_name' => $item->company_name,
 
                     'branch_address' => $item->branch_address,
@@ -349,6 +357,8 @@ class AllPdfGenrationForms extends Controller
                 
             });
             
+
+
         }
         
         

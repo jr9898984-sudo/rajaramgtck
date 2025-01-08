@@ -72,7 +72,7 @@
                                                 <td>{{ $i++ }}</td>
                                                 <td>{{ $regAttendance->branch_name }}</td>
                                                 <td>{{ $regAttendance->employee_id }}</td>
-                                                <td>{{ $regAttendance->payable_days }}</td>
+                                                <td>{{ $regAttendance->NO_OF_PAYABLE_DAYS }}</td>
                                                 <td>
                                                 <div class="d-flex justify-content-around"> 
                                                 <a class="btn btn-primary btn-sm" href="{{ route('atten-reg-view-all', $regAttendance->attendance_reg_id) }}">

@@ -28,7 +28,10 @@ class MonthlyAttendanceController extends Controller
     }
     public function showUploadForm()
     {
+        // Setting the page for the view
         $data['page'] = "AttendanceRegister.attendance_register_list";
+    
+        // Fetching company hierarchy data
         $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
     
         // Fetching employee data from the database
@@ -46,28 +49,29 @@ class MonthlyAttendanceController extends Controller
             )
             ->get();
     
-        // Map over the employees to decode and add payable_days
+        // Iterate over the employees to decode 'emp_details' and add 'NO_OF_PAYABLE_DAYS'
         foreach ($employees as $employee) {
-            // Decode the 'emp_details' field into an associative array
-            $empDetails = json_decode($employee->emp_details, true); 
+            // Decode the 'emp_details' JSON string if it exists
+            $empDetails = isset($employee->emp_details) ? json_decode($employee->emp_details, true) : null;
     
-            // Check if 'emp_details' is a valid array and contains 'PAYABLE_DAYS'
-            if (is_array($empDetails) && isset($empDetails['PAYABLE_DAYS']) && is_array($empDetails['PAYABLE_DAYS'])) {
-                // Assign the first value of 'PAYABLE_DAYS' (assuming it's an array) to the employee record
-                $employee->payable_days = $empDetails['PAYABLE_DAYS'][0];  
+            // Check if 'NO_OF_PAYABLE_DAYS' exists in the decoded data, else assign 'N/A'
+            if ($empDetails && isset($empDetails['NO_OF_PAYABLE_DAYS'])) {
+                $employee->NO_OF_PAYABLE_DAYS = is_array($empDetails['NO_OF_PAYABLE_DAYS']) 
+                    ? $empDetails['NO_OF_PAYABLE_DAYS'] 
+                    : $empDetails['NO_OF_PAYABLE_DAYS'];
             } else {
-                // If 'PAYABLE_DAYS' does not exist, set it to 'N/A'
-                $employee->payable_days = 'N/A';
+                $employee->NO_OF_PAYABLE_DAYS = 'N/A';
             }
         }
     
-        // Pass the mapped data to the view
+        // Pass the data to the view
         $data['attendance'] = $employees;
+
     
-        // Include any additional popup files
+        // Include any additional popup files for the view
         $data['modelPopFiles'] = ['AttendanceRegister.attendance_register_upload_pop_up'];
     
-        // Return the view with the data
+        // Return the view with the populated data
         return view('admin-main-view')->with($data);
     }
     
@@ -336,7 +340,9 @@ class MonthlyAttendanceController extends Controller
 
         if ($employees->isEmpty()) {
         return back()->with('error', 'No employees found for Branch.');
-        }
+        }       
+        
+
 
         // Format data rows
         $formattedData = [];
@@ -344,29 +350,25 @@ class MonthlyAttendanceController extends Controller
             // Combine the headers with the row data
             $formattedRow = array_combine($headers, $row);
 
+
             // Unset the specified keys from each row
             unset($formattedRow['EMPLOYEE_ID']);
             unset($formattedRow['EMPLOYEE_NAME']);
-            unset($formattedRow['DESIGNATION']);
-            unset($formattedRow['LOCATION']);
-            unset($formattedRow['DEPARTMENT']);
-            unset($formattedRow['D_O_J']);
-            unset($formattedRow['STATUS']);
-            unset($formattedRow['L_W_D']);
+            unset($formattedRow['ESI_NO']);
+            unset($formattedRow['PF_NO']);
+            unset($formattedRow['EAGES_fIXED_iNCLUDING_VDA']);
             unset($formattedRow['ABSENT']);
-            unset($formattedRow['SL/PL/CL']);
+            unset($formattedRow['LEAVES']);
             unset($formattedRow['PRESENT']);
             unset($formattedRow['HD']);
-            unset($formattedRow['PAYABLE_DAYS']);
-            unset($formattedRow['DAYS_IN_MONTH']);
+            unset($formattedRow['NO_OF_PAYABLE_DAYS']);
+            unset($formattedRow['TOTAL_OT_HOURS_WORKED']);
 
             // Add the formatted row to the final formatted data array
             $formattedData[] = $formattedRow;
         }
 
-        // Assuming $attendance is an array of attendance codes for multiple employees
-        // and $dates is an array of corresponding dates
-        // Initialize an empty array to accumulate the merged data
+
         $combinedArrayValues = []; 
         $combinedArrayValues1 = []; 
 
@@ -456,6 +458,7 @@ class MonthlyAttendanceController extends Controller
 
  
         
+
         // Step 2: Handle duplicates and mismatches
         if (!empty($duplicateEmployeeIds) || !empty($notFoundEmployees)) {
             // Prepare the combined result for export (duplicates + mismatched)
@@ -519,21 +522,14 @@ class MonthlyAttendanceController extends Controller
                 return back()->with('error', "Attendance Register from {$starting_date} to {$ending_date} for this branch has already been uploaded.");
             } else {
 
-       
-     
-                $mergedResults = [];
-                foreach ($filteredData as $key => $value) {
-                    // Ensuring that both values are arrays before merging
-                    $payableDays = is_array($comparisonResults[$key]['PAYABLE_DAYS']) ? $comparisonResults[$key]['PAYABLE_DAYS'] : [$comparisonResults[$key]['PAYABLE_DAYS'] ?? []];
-                    $daysInMonth = is_array($comparisonResults[$key]['DAYS_IN_MONTH']) ? $comparisonResults[$key]['DAYS_IN_MONTH'] : [$comparisonResults[$key]['DAYS_IN_MONTH'] ?? []];
-                    
-                    // Merging the arrays
-                    $mergedResults[] = array_merge($value, ['PAYABLE_DAYS' => $payableDays, 'DAYS_IN_MONTH' => $daysInMonth]);
-                }
+                $mergedresult = array_map(function ($matchedResults) {
+                    unset($matchedResults['status']);
+                    return $matchedResults; // Return the modified array
+                }, $matchedResults);
                 
                 
-                 
-                foreach ($mergedResults as $key => $result) {
+
+                foreach ($mergedresult as $key => $result) {
                     // Ensure $key is being correctly used for reference in $comparisonResults
                     AttendanceRegister::create([
                         'employee_id' => $comparisonResults[$key]['emp_company_job_id'] ?? null,

@@ -69,7 +69,7 @@
                                                             <td>
                                                             </td>
                                                             <td>
-                                                            <a class="btn btn-primary btn-sm" href="">
+                                                            <a class="btn btn-primary btn-sm" href="{{ url('form-b-quaterly-generate/formB/' . $formb['branch_entity_id']) }}">
                                                             Download
                                                                 </a>
                                                             </td>

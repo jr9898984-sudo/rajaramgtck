@@ -23,6 +23,7 @@ class SamplePayRegEmployeeExport implements FromCollection, WithHeadings
                 $contentRegisterValues[] = $value;
             }
         }
+    
         
         $decodedContents = [];
         

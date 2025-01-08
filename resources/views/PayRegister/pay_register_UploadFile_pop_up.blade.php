@@ -9,7 +9,9 @@
                 </button>
             </div>
             <div class="modal-body">
-                <!-- File upload form -->
+            
+
+ 
                 <form action="{{ url('pay-register') }}" method="POST" enctype="multipart/form-data" id="uploadForm">
                     @csrf
                     <div class="row">

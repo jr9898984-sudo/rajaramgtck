@@ -87,10 +87,10 @@
                                                     <td>{{ $loop->iteration }}</td>
                                                     <td>{{ $item->branch_name }}</td>
                                                     <td>{{ $item->employee_id }}</td>
-                                                    <td>{{ json_decode($item->emp_details)->{'TOTAL_GROSS'} }}</td>
-                                                    <td>{{ json_decode($item->emp_details)->{'DEDUCTIONS'} }}</td>
+                                                    <td>{{ json_decode($item->emp_details)->{'EARNED_WAGES_TOTAL'} }}</td>
+                                                    <td>{{ json_decode($item->emp_details)->{'DEDUCTIONS_TOTAL'} }}</td>
 
-                                                    <td>{{ json_decode($item->emp_details)->{'NET_SALARY'} }}</td>
+                                                    <td>{{ json_decode($item->emp_details)->{'NET_PAYABLE'} }}</td>
                                                     <td>
                                                     <button class="btn bg-primary" id="ViewAllButton" data-pay_reg_id-id="{{ $item->pay_reg_id }}">
                                                         View All
