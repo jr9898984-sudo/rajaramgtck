@@ -163,7 +163,7 @@ class AllPdfGenrationForms extends Controller
             $startDateCycle = Carbon::parse($startDateCycle);
             $endDateCycle = Carbon::parse($endDateCycle);
         } catch (\Exception $e) {
-            return response()->json(['error' => 'Invalid date format.']);
+            return back()->withErrors(['error' => 'Invalid date format.']);
         }
     
         // Fetching data based on the form name (attendance, pay, or combined data)
