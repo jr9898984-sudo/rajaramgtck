@@ -215,7 +215,7 @@
                                           <!-- ESIC Registration -->
                                                 <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}">
                                                     <label for="esic_registered">ESIC Registered<span class="requiredClass">*</span>:</label>
-                                                    <select class="form-control" id="esic_registered" name="esic_registered" onchange="toggleEsicDocumentField()">
+                                                    <select class="form-control" id="esic_registered" name="esic_registered" data-pre-selected="{{ old('esic_registered') }}" >
                                                         <option value="">Select an option</option>
                                                         <option value="Yes" {{ (isset($companyData) && $companyData->esic_number) || old('esic_registered') === 'Yes' ? 'selected' : '' }}>Yes</option>
                                                         <option value="No" {{ old('esic_registered', isset($companyData) && !$companyData->esic_number ? 'No' : null) === 'No' ? 'selected' : '' }}>No</option>
@@ -271,7 +271,7 @@
 
                                                 <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}">
                                                         <label for="pf_registered">PF Code Registered<span class="requiredClass">*</span>:</label>
-                                                        <select class="form-control" id="pf_registered" name="pf_registered" onchange="togglepfDocumentField()">
+                                                        <select class="form-control" id="pf_registered" name="pf_registered" data-pre-selected="{{ old('pf_registered') }}" >
                                                             <option value="">Select an option</option>
                                                             <option value="Yes" {{ (isset($companyData) && $companyData->pf_code_number) || old('pf_code_number') ? 'selected' : '' }}>Yes</option>
                                                             <option value="No" {{ old('pf_registered', isset($companyData) && !$companyData->pf_code_number ? 'No' : null) === 'No' ? 'selected' : '' }}>No</option>
@@ -312,7 +312,8 @@
 
                                                     <div class="form-group col-md-{{ isset($edit) ? '3' : '4' }}">
                                                     <label for="pan_registered">PAN Registered<span class="requiredClass">*</span>:</label>
-                                                        <select class="form-control" id="pan_registered" name="pan_registered"  onchange="togglepanDocumentField()">
+                                                        <select class="form-control" id="pan_registered" name="pan_registered"   data-pre-selected="{{ old('pan_registered') }}" >
+
 
                                                             <option value="" >Select an option</option>
                                                             <option value="Yes" {{ (isset($companyData) && $companyData->pan) || old('pan') ? 'selected' : '' }}>Yes</option>
