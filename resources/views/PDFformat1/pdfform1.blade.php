@@ -133,9 +133,7 @@
                                                     <td>{{ $details->gender }}</td>
                                                     <td>{{ $details->designation_name }}</td>
                                                     <td>{{ \Carbon\Carbon::parse($details->group_date_of_joining)->format('d M, Y') }}</td>
-                                                    <td>-</td>
-                                                    <td>-</td>
-                                                    <td>-</td>
+                                                
                                                     
                                                     @if (is_array($attendance))
                                                         @foreach($attendance as $date => $statuses)
@@ -162,8 +160,6 @@
                                                             @endif
                                                         @endforeach
                                                     @endif
-                                                    <td>{{$payableDaysSum}}</td>
-                                                    <td>-</td>
                                                 </tr>
                                             @endforeach
 
@@ -175,8 +171,6 @@
                                                     <th>{{ $count }}</th>
                                                 @endforeach
                                                 <!-- Add the totals for PAYABLE_DAYS and DAYS_IN_MONTH in the last two columns -->
-                                                <th>{{ $payableDaysTotal }}</th>
-                                                <th>-</th>
                                             </tr>
                                             
                                     </tbody>
