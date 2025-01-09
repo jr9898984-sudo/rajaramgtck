@@ -32,14 +32,14 @@
                         
                         <div class="card-body">
                             <div class="d-flex justify-content-end gap-3 w-100 mb-4">
-                                <a href="{{ route('advance-amount.create') }}" class="btn btn-primary">Add Advance Amount Details</a>
+                                <a href="{{ route('advance-amount.create') }}" class="btn btn-primary">Add Advance Amount</a>
                             </div>
                             <form action="{{'/advance-amount'}}" method="GET">
                             <div class="row">
 
                             @include('PayRegister.common_ceb_files')
                             </div>
-                            <div class="form-group mb-0">
+                            <div class="form-group mb-4">
                                 <button class="btn btn-primary" type="submit">Search</button>
                                 {!! request()->has('branchSelect') ? '<a href="'.route('advance-amount.index').'" class="btn btn-dark ms-2">List All</a>' : '' !!}
                                 </div>
@@ -54,7 +54,7 @@
                                             <th>Branch Name</th>
                                             <th>Employee Id</th>
                                             <th>Employee Name</th>
-                                            <th>Date of Suspension</th>
+                                            <th>Purpose</th>
                                             <th>Remarks</th>
                                             <th>Actions</th>
                                         </tr>
