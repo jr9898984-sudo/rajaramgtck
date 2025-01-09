@@ -21,27 +21,28 @@
 
                     <div class="card-body">
                         <div class="row">
-                            <!-- Group Name -->
-                                                        <!-- Group Name -->
-                            <div class="form-group col-md-4">
-                                <label for="company_id" class="required">Group Name:</label>
-                                <input type="text" class="form-control" id="company_id" 
-                                    value="{{ $companyData->company_name ?? 'N/A' }}" readonly>
-                            </div>
+        <!-- Group Name -->
+                                    <!-- Group Name -->
+                                    <div class="form-group col-md-4">
+                                    <label for="company_id" class="required">Group Name:</label>
+                                    <input type="text" class="form-control" id="company_id" 
+                                        value="{{ $companyName ?? 'N/A' }}" readonly>
+                                </div>
 
-                            <!-- Entity Name -->
-                            <div class="form-group col-md-4">
-                                <label for="entity_name" class="required">Entity Name:</label>
-                                <input type="text" class="form-control" id="entity_name" 
-                                    value="{{ $companyData->entity_name ?? 'N/A' }}" readonly>
-                            </div>
+                                <!-- Entity Name -->
+                                <div class="form-group col-md-4">
+                                    <label for="entity_name" class="required">Entity Name:</label>
+                                    <input type="text" class="form-control" id="entity_name" 
+                                        value="{{ $companyEntityName ?? 'N/A' }}" readonly>
+                                </div>
 
-                            <!-- Branch Name -->
-                            <div class="form-group col-md-4">
-                                <label for="branch_name" class="required">Branch Name:</label>
-                                <input type="text" class="form-control" id="branch_name" 
-                                    value="{{ $branchData->branch_name ?? 'N/A' }}" readonly>
-                            </div>
+                                <!-- Branch Name -->
+                                <div class="form-group col-md-4">
+                                    <label for="branch_name" class="required">Branch Name:</label>
+                                    <input type="text" class="form-control" id="branch_name" 
+                                        value="{{ $branchEntityName ?? 'N/A' }}" readonly>
+                                </div>
+
 
                                                         <div class="form-group col-md-4">
                                 <label for="employee_id">Employee ID:</label>

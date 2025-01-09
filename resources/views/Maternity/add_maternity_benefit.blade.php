@@ -327,7 +327,7 @@
 
                                         <!-- Join Benefit One Name -->
                                         <div class="form-group col-md-4">
-                                            <label for="join_benefit_one_name">Join Benefit One Name <span class="requiredClass">*</span>:</label>
+                                            <label for="join_benefit_one_name"> If women Dies Maternity Benefit Paid To <span class="requiredClass">*</span>:</label>
                                             <input 
                                                 type="text" 
                                                 class="form-control @error('join_benefit_one_name') is-invalid @enderror" 
@@ -357,7 +357,7 @@
 
                                         <!-- Join Benefit Two Name -->
                                         <div class="form-group col-md-4">
-                                            <label for="join_benefit_two_name">Join Benefit Two Name <span class="requiredClass">*</span>:</label>
+                                            <label for="join_benefit_two_name">If Child Survies Maternity Benefit Paid To<span class="requiredClass">*</span>:</label>
                                             <input 
                                                 type="text" 
                                                 class="form-control @error('join_benefit_two_name') is-invalid @enderror" 
@@ -415,7 +415,7 @@
                                 <div class="d-flex justify-content-center">
 
                                 <button class="btn btn-dark" type="submit">{{ isset($edit) && $edit ? "Update" : "Save" }}</button>
-                                <a href="{{ route('attendence-record.index') }}" class="btn btn-danger">Cancel</a>
+                                <a href="{{ route('maternity-form.index') }}" class="btn btn-danger">Cancel</a>
                                 </div>
                             </form>
                         </div>

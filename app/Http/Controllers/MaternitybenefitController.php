@@ -36,7 +36,7 @@ class MaternitybenefitController extends Controller
                 'company_branch.branch_name'  // Add branch_name to the select statement
             )
             ->leftJoin('emp_company_table', 'maternity_benefit.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
-            ->leftJoin('company_branch', 'maternity_benefit.company_branch_id', '=', 'company_branch.branch_entity_id') // Join the company_branch table
+            ->leftJoin('company_branch', 'maternity_benefit.branch_entity_id', '=', 'company_branch.branch_entity_id') // Join the company_branch table
             ->where('maternity_benefit.is_active', 1);
     
         // Execute the query and get the maternity data
@@ -124,12 +124,12 @@ class MaternitybenefitController extends Controller
         $validated = $request->merge([
             'company_id' => $request->input('companySelect'),
             'company_entity_id' => $request->input('entitySelect'),
-            'company_branch_id' => $request->input('branchSelect'),
+            'branch_entity_id' => $request->input('branchSelect'),
         ])->validate([
             'employee_id' => 'required',
             'company_id' => 'required',
             'company_entity_id' => 'required',
-            'company_branch_id' => 'required',
+            'branch_entity_id' => 'required',
             'maternity_start_date' => 'required|date',
             'maternity_end_date' => 'required|date',
             'days_of_laid_off' => 'required|integer',
@@ -198,27 +198,90 @@ class MaternitybenefitController extends Controller
         }
     }
         
-        public function maternitydetails($maternityId)
-        {
-            $data['userDetails'] = session('user_details');
+       
+//   public function maternitydetails($maternityId)
+// {
+//     $data['userDetails'] = session('user_details');
 
-            // Retrieve maternity details with joined company entity and branch data
-            $data['maternity'] = Maternity_Benefit::with(['companyEntity', 'companyBranch'])
-                ->where('maternity_id', $maternityId)
-                ->first();
+//     // Set the view page for maternity details
+//     $data['page'] = "Maternity.maternity_view_all"; // Use this to specify the maternity Blade file dynamically
 
-            // Check if the record was found
-            if (!$data['maternity']) {
-                return redirect()->back()->withErrors(['Maternity benefit record not found.']);
-            }
+//     // Retrieve maternity details with related company entity and branch data using appropriate joins
+//     $data['maternity'] = Maternity_Benefit::select(
+//             'maternity_benefit.*',
+//             'company_entity.entity_name', // Get entity name from company_entity
+//             'company_branch.branch_name', // Get branch name from company_branch
+//             'company.company_name' // Get company name from the company table
+//         )
+//         ->leftJoin('company_entity', 'maternity_benefit.company_entity_id', '=', 'company_entity.company_entity_id') // Join with company_entity
+//         ->leftJoin('company', 'maternity_benefit.company_id', '=', 'company.company_id') // Join with company table to get company name
+//         ->leftJoin('company_branch', 'maternity_benefit.company_branch_id', '=', 'company_branch.branch_entity_id') // Join with company_branch
+//         ->where('maternity_benefit.maternity_id', $maternityId)
+//         ->first();
 
-            // Prepare company data
-            $data['companyData'] = $data['maternity']->companyEntity; // This will contain entity name
-            $data['branchData'] = $data['maternity']->companyBranch; // This will contain branch name
+//     // Check if the record was found
+//     if (!$data['maternity']) {
+//         return redirect()->back()->withErrors(['Maternity benefit record not found.']);
+//     }
 
-            return view('Maternity.maternity_view_all')->with($data);
-        }
+//     // Prepare additional data
+//     $data['companyData'] = $data['maternity']->company_name ?? 'N/A'; // Company name from company table
+//     $data['entityData'] = $data['maternity']->entity_name ?? 'N/A'; // Entity name from company_entity table
+//     $data['branchData'] = $data['maternity']->branch_name ?? 'N/A'; // Branch name from company_branch table
 
+//     // Render the view with the prepared data
+//     return view('admin-main-view')->with($data);
+// }
+
+
+// public function maternitydetails($maternityId)
+// {
+//     $data['userDetails'] = session('user_details');
+
+//     // Set the view page for maternity details
+//     $data['page'] = "Maternity.maternity_view_all"; // Use this to specify the maternity Blade file dynamically
+
+//     // Retrieve maternity details along with related company, company entity, and branch entity data using Eloquent relationships
+//     $data['maternity'] = Maternity_Benefit::with(['company', 'companyEntity', 'branchEntity'])
+//         ->where('maternity_id', $maternityId)
+//         ->first();
+
+//     // Check if the record was found
+//     if (!$data['maternity']) {
+//         return redirect()->back()->withErrors(['Maternity benefit record not found.']);
+//     }
+
+//     // Prepare company data
+//     $data['companyName'] = $data['maternity']->company->company_name ?? 'N/A'; // Company name from the company relationship
+//     $data['companyEntityName'] = $data['maternity']->companyEntity->entity_name ?? 'N/A'; // Entity name from companyEntity relationship
+//     $data['branchEntityName'] = $data['maternity']->branchEntity->branch_name ?? 'N/A'; // Branch name from branchEntity relationship
+
+//     // Render the view with the prepared data
+//     return view('admin-main-view')->with($data);
+// }
+
+public function maternitydetails($maternityId)
+{
+    $data['userDetails'] = session('user_details');
+    $data['page'] = "Maternity.maternity_view_all";
+
+    // Retrieve maternity details along with related company, company entity, and branch entity data
+    $data['maternity'] = Maternity_Benefit::with(['company', 'companyEntity', 'branchEntity'])
+        ->where('maternity_id', $maternityId)
+        ->first();
+    
+
+    if (!$data['maternity']) {
+        return redirect()->back()->withErrors(['Maternity benefit record not found.']);
+    }
+
+    // Assign the values
+    $data['companyName'] = $data['maternity']->company->company_name ?? 'N/A';
+    $data['companyEntityName'] = $data['maternity']->companyEntity->entity_name ?? 'N/A';
+    $data['branchEntityName'] = $data['maternity']->branchEntity->branch_name ?? 'N/A';
+//  dd(  $data['branchEntityName']);
+    return view('admin-main-view')->with($data);
+}
 
     }
 

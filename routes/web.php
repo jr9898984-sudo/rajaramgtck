@@ -430,7 +430,7 @@ Route::middleware([LoginAuth::class])->group(function () {
 Route::get('/maternity-form/create', [MaternitybenefitController::class, 'create'])->name('maternity-form.create');
 Route::post('/maternity-form/store-or-update/{maternity_id?}', [MaternitybenefitController::class, 'storeOrUpdate'])->name('maternity-form.storeOrUpdate');
 Route::get('/maternity-form', [MaternitybenefitController::class, 'index'])->name('maternity-form.index');
-Route::get('/delete-suspension/{maternity}', [MaternitybenefitController::class, 'destroy'])->name('maternity-form.destroy');
+Route::get('/delete-maternity/{maternity}', [MaternitybenefitController::class, 'destroy'])->name('maternity-form.destroy');
 Route::post('/get-employees-by-company', [MaternitybenefitController::class, 'getEmployeesByCompany'])->name('get.employees.by.company');
 Route::get('/maternity-view-all/{maternityId}', [MaternitybenefitController::class, 'maternitydetails'])->name('maternity-view-all');
 
