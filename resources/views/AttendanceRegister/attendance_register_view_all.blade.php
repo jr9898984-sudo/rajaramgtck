@@ -39,28 +39,33 @@
                             <!-- Section for Employee Details (Dynamic JSON Handling) -->
                             <?php
 
-                // Convert the object to an array
-                $empDetailsArray = (array) $empDetails;
-                $filteredDetails = array_slice($empDetailsArray, 0, null, true); 
+                        // Convert the object to an array
+                        $empDetailsArray = (array) $empDetails;
+                        $filteredDetails = array_slice($empDetailsArray, 0, null, true); 
 
-                // Set the number of items per table
-                $itemsPerTable = 8;
-                $extraItems = count($filteredDetails) % 4;
+                        // Set the number of items per table
+                        $itemsPerTable = 8;
+                        $extraItems = count($filteredDetails) % 4;
 
-                // Split data into sections for tables
-                $table1 = array_slice($filteredDetails, 3, $itemsPerTable, true);
-                $table2 = array_slice($filteredDetails, count($table1), $itemsPerTable, true);
-                $table3 = array_slice($filteredDetails, count($table1) + count($table2), $itemsPerTable, true);
-                $table4 = array_slice($filteredDetails, count($table1) + count($table2) + count($table3), $itemsPerTable + $extraItems, true);
-                $table4 = array_slice($table4, 0, count($table4) - 2, true); // Remove the last 2 entries
+                        // Split data into sections for tables
+                        $table1 = array_slice($filteredDetails, 3, $itemsPerTable, true); // Remove first 3 items from table1
+                        $table2 = array_slice($filteredDetails, count($table1) + 3, $itemsPerTable, true); // Remove first 3 items from table2
+                        $table3 = array_slice($filteredDetails, count($table1) + count($table2) + 3, $itemsPerTable, true); // Remove first 3 items from table3
+                        $table4 = array_slice($filteredDetails, count($table1) + count($table2) + count($table3) + 3, $itemsPerTable + $extraItems, true); // Remove first 3 items from table4
+                        $table4 = array_slice($table4, 0, count($table4) - 1, true); // Remove the last 2 entries from table4
 
-                // Calculate the remaining items for the fifth table
-                $table5 = array_slice($filteredDetails, count($table1) + count($table2) + count($table3) + count($table4));
-                $firstThreeItems = array_slice($filteredDetails, 0, 3);
-                // Extract the last two items
-                $lastTwoItems = array_slice($filteredDetails, count($table1) + count($table2) + count($table3) + count($table4), 2);
+                        // Calculate the remaining items for the fifth table, excluding the last two
+                        $table5 = array_slice($filteredDetails, count($table1) + count($table2) + count($table3) + count($table4), null, true);
+                        $table5 = array_slice($table5, 3, null, true); // Remove first 3 items from table5
 
-                ?>
+                        // Extract the first three items (to be used elsewhere if needed)
+                        $firstThreeItems = array_slice($filteredDetails, 0, 3);
+                         
+                        // Extract the last two items for specific display
+                        $lastTwoItems = array_slice($filteredDetails, count($table1) + count($table2) + count($table3) + count($table4), 2);
+
+                        ?>
+
 
                 <div class="row">
                     <div class="col-md-6">
