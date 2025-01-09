@@ -346,7 +346,8 @@ class AllPdfGenrationForms extends Controller
                     'total_LWF' => $empDetails['UNPAID_LWF'],
 
                     'employee_id' => $item->employee_id,
-                    
+                    'location_code' => $item->location_code,
+
                     'branch_entity_id' => $item->branch_entity_id,
 
                     'company_name' => $item->company_name,
