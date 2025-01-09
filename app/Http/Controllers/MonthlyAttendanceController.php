@@ -226,9 +226,13 @@ class MonthlyAttendanceController extends Controller
 
     // Convert and categorize uploaded file headers
     $convertedHeaders = $convertAndCategorizeHeaders($headers);
-    $dateColumnsExcel = array_filter($convertedHeaders, fn($header) => preg_match('/^\d{2}-\d{2}-\d{4}$/', $header));
-    $nonDateColumnsExcel = array_diff($convertedHeaders, $dateColumnsExcel);
 
+    // Extract date columns using updated regex for 'DD-MMM-YY'
+    $dateColumnsExcel = array_filter($convertedHeaders, fn($header) => preg_match('/^\d{2}-[a-zA-Z]{3}-\d{2}$/', $header));
+    
+    // Get non-date columns
+    $nonDateColumnsExcel = array_diff($convertedHeaders, $dateColumnsExcel);
+    
 
     $totalHeaders = array_merge($nonDateColumnsExcel,$dateColumnsExcel);
 
@@ -306,10 +310,14 @@ class MonthlyAttendanceController extends Controller
     
         return back()->with('error', 'The provided Excel dates contain duplicates. Please recheck the uploaded file. Duplicate Dates: ' . $duplicateDatesList);
     }
+    $startDateCycleNormalized = Carbon::parse($startDateCycle)->format('Y-m-d');
+    $endDateCycleNormalized = Carbon::parse($endDateCycle)->format('Y-m-d');
+    $startDateExcelNormalized = Carbon::parse($startDateExcel)->format('Y-m-d');
+    $endDateExcelNormalized = Carbon::parse($endDateExcel)->format('Y-m-d');
     
-    // Compare the cycle dates with the Excel dates
-    if ($startDateCycle !== $startDateExcel || $endDateCycle !== $endDateExcel) {
-        return back()->with('error', 'Selected Dates Range do not match the Provided Excel dates. ( Cycle Dates: ' . $startDateCycle . ' - ' . $endDateCycle . ', Excel Dates: ' . $startDateExcel . ' - ' . $endDateExcel.')');
+    // Compare the normalized dates
+    if ($startDateCycleNormalized !== $startDateExcelNormalized || $endDateCycleNormalized !== $endDateExcelNormalized) {
+        return back()->with('error', 'Selected Dates Range do not match the Provided Excel dates. ( Cycle Dates: ' . $startDateCycle . ' - ' . $endDateCycle . ', Excel Dates: ' . $startDateExcel . ' - ' . $endDateExcel . ')');
     }
                 // Fetch employee details from the database
         $employees = DB::table('emp_company_table as ec')
@@ -524,6 +532,17 @@ class MonthlyAttendanceController extends Controller
 
                 $mergedresult = array_map(function ($matchedResults) {
                     unset($matchedResults['status']);
+                    unset($matchedResults['EMPLOYEE_ID']);
+                    unset($matchedResults['EMPLOYEE_NAME']);
+                    unset($matchedResults['ABSENT']);
+                    unset($matchedResults['PRESENT']);
+                    unset($matchedResults['LEAVES']);
+                    unset($matchedResults['emp_company_job_id']);
+
+
+
+
+
                     return $matchedResults; // Return the modified array
                 }, $matchedResults);
                 

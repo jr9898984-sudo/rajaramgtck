@@ -39,7 +39,7 @@
 
                             @include('PayRegister.common_ceb_files')
                             </div>
-                            <div class="form-group mb-0">
+                            <div class="form-group mb-4">
                                 <button class="btn btn-primary" type="submit">Search</button>
                                 {!! request()->has('branchSelect') ? '<a href="'.route('suspension.index').'" class="btn btn-dark ms-2">List All</a>' : '' !!}
                                 </div>

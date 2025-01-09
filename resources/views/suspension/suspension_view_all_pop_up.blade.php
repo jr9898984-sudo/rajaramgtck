@@ -21,38 +21,25 @@
                 <table class="table table-bordered">
                     <tbody>
                         <tr>
-                            <td><strong>Employee ID:</strong></td>
-                            <td id="employee_id"></td>
-                            <td><strong>Employee Name:</strong></td>
-                        <td id="employee_name"></td>
+                            <td><strong>Employee ID:</strong>  <span id="employee_id"></span></td>
+                            <td><strong>Employee Name:</strong>  <span id="employee_name"></span></td>
                         </tr>
                         
                         <tr>  
-                            <td><strong>Nature of Misconduct:</strong></td>
-                            <td id="nature_of_misconduct"></td>
-                            <td><strong>Suspension Date:</strong></td>
-                            <td id="date_of_suspension"></td>
-                           
+                            <td><strong>Nature of Misconduct:</strong>  <span id="nature_of_misconduct"></span></td>
+                            <td><strong>Suspension Date:</strong>  <span id="date_of_suspension"></span></td>                           
                         </tr>
                         <tr>
-                            <td><strong>Commencement Start Date:</strong></td>
-                            <td id="commencement_start_date"></td>
-                            <td><strong>Commencement End Date:</strong></td>
-                            <td id="commencement_end_date"></td>
+                            <td><strong>Commencement Start Date:</strong>  <span id="commencement_start_date"></span></td>
+                            <td><strong>Commencement End Date:</strong>  <span id="commencement_end_date"></span></td>
                         </tr>
                         <tr>
-                            <td><strong>Amount of Subsistence Allowance Paid:</strong></td>
-                            <td id="amount_of_subsistance_allowance_paid"></td>
-                       
-                            <td><strong>Suspension Remarks:</strong></td>
-                            <td id="suspension_remarks"></td>
+                            <td><strong>Amount of Subsistence Allowance Paid:</strong>  <span id="amount_of_subsistance_allowance_paid"></span></td>  
+                            <td><strong>Percentage Subsistence Allowance:</strong>  <span id="percentage_subsistance_allowance"></span></td>                     
                         </tr>
                         <tr>
-                            <td><strong>Result of Enquiry:</strong></td>
-                            <td id="result_of_enquiry"></td>
-                        
-                            <td><strong>Percentage Subsistence Allowance:</strong></td>
-                            <td id="percentage_subsistance_allowance"></td>
+                            <td><strong>Result of Enquiry:</strong>  <span id="result_of_enquiry"></span></td>                        
+                            <td><strong>Suspension Remarks:</strong>  <span id="suspension_remarks"></span></td>
                         </tr>
                         
                     </tbody>
