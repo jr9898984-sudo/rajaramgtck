@@ -295,7 +295,18 @@
                                     <span>PDF Generation</span>
                                 </a>
                             </li>
-                            
+                            <li class="{{ Request::is('suspension') ? 'active' : '' }}">
+                                <a href="{{ url('/suspension') }}">
+                                <i class="las la-wallet"></i>
+                                    <span>Suspension List</span>
+                                </a>
+                            </li>
+                            <li class="{{ Request::is('advance-amount') ? 'active' : '' }}">
+                                <a href="{{ url('/advance-amount') }}">
+                                <i class="las la-wallet"></i>
+                                    <span>Advance Amount</span>
+                                </a>
+                            </li>
                             
 
                         </ul>

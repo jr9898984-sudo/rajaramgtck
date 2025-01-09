@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdvanceAmountController;
 use App\Http\Controllers\AllPdfGenerateController;
 use App\Http\Controllers\AttendanceRecordController;
 use App\Http\Controllers\AuthController;
@@ -66,6 +67,7 @@ use App\Http\Controllers\taxbenefitsController;
 use App\Http\Controllers\PayrollController;
 use App\Http\Controllers\PayrollUploadFileController;
 use App\Http\Controllers\SalaryComponentController;
+use App\Http\Controllers\SuspensionController;
 use App\Http\Controllers\WebsiteController;
 use App\Http\Middleware\LoginAuth;
 use App\Models\BranchEntity;
@@ -312,6 +314,20 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/child-labour-form', [AllPdfGenrationForms::class, 'childLabour']);
     Route::get('/child-labour-form-generate/{name}/{branchId}', [AllPdfGenrationForms::class, 'generateChildLabour']);
 
+    Route::get('/suspension/create', [SuspensionController::class, 'create'])->name('suspension.create');
+    Route::post('/suspension/store-or-update/{suspension_id?}', [SuspensionController::class, 'storeOrUpdate'])->name('suspension.storeOrUpdate');
+    Route::get('/suspension', [SuspensionController::class, 'index'])->name('suspension.index');
+    Route::get('/delete-suspension/{suspension}', [SuspensionController::class, 'destroy'])->name('suspension.destroy');
+    Route::get('/get-suspension-details', [SuspensionController::class, 'getSuspensionDetails'])->name('getSuspensionDetails');
+
+    Route::get('/advance-amount/create', [AdvanceAmountController::class, 'create'])->name('advance-amount.create');
+    Route::post('/advance-amount/store-or-update/{advance_amount_id?}', [AdvanceAmountController::class, 'storeOrUpdate'])->name('advance-amount.storeOrUpdate');
+    Route::get('/advance-amount', [AdvanceAmountController::class, 'index'])->name('advance-amount.index');
+    Route::get('/delete-advance-amount/{advance}', [AdvanceAmountController::class, 'destroy'])->name('advance-amount.destroy');
+    Route::get('/get-advance-amount-details', [AdvanceAmountController::class, 'getAdvanceDetails'])->name('getAdvanceDetails');
+
+
+    
     Route::resource(
     'formats1', Format1Controller::class);
     Route::get('/table1-pdf', [Format1Controller::class, 'generateTablePdf']);
