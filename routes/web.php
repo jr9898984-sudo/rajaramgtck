@@ -303,10 +303,13 @@ Route::middleware([LoginAuth::class])->group(function () {
 
     Route::post('/All-pdf-generation-forms-list', [AllPdfGenrationForms::class, 'setgeneratePdforms']);
 
+    Route::get('/form-b-lwf-ist', [AllPdfGenrationForms::class, 'formblwfdetail']);
+
+
     Route::get('/pdf-generate/{name}/{branchId}/{date}', [AllPdfGenrationForms::class, 'allPdfGenerate']);
 
     Route::get('/form-b-quaterly', [AllPdfGenrationForms::class, 'generateFormBQuaterly']);
-    Route::get('/form-b-quaterly-generate/{name}/{branchId}', [AllPdfGenrationForms::class, 'generateFormB']);
+    Route::get('/form-b-quaterly-generate/{name}/{branch_entity_id}/{year}', [AllPdfGenrationForms::class, 'generateFormB']);
 
     Route::get('/leave-register', [AllPdfGenrationForms::class, 'leaveRegister']);
     Route::get('/leave-register-generate/{name}/{branchId}', [AllPdfGenrationForms::class, 'generateleaveRegister']);
