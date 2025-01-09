@@ -313,6 +313,10 @@ Route::middleware([LoginAuth::class])->group(function () {
     
     Route::get('/child-labour-form', [AllPdfGenrationForms::class, 'childLabour']);
     Route::get('/child-labour-form-generate/{name}/{branchId}', [AllPdfGenrationForms::class, 'generateChildLabour']);
+    
+    Route::get('/maternity-form', [AllPdfGenrationForms::class, 'maternityFormData']);
+    Route::get('/maternity-form-generate/{name}/{branchId}', [AllPdfGenrationForms::class, 'generatematernitypdf']);
+
 
     Route::get('/suspension/create', [SuspensionController::class, 'create'])->name('suspension.create');
     Route::post('/suspension/store-or-update/{suspension_id?}', [SuspensionController::class, 'storeOrUpdate'])->name('suspension.storeOrUpdate');

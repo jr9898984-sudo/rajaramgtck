@@ -6,6 +6,7 @@ use App\Models\PayRegister;
 use App\Models\AttendanceRegister;
 use App\Models\BranchEntity;
 use App\Models\CompanyModel;
+use App\Models\Maternity_Benefit;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
@@ -58,7 +59,7 @@ class AllPdfGenrationForms extends Controller
         $formB=$this->fetchFormBData($branchSelect);
         $leaveregister=$this->leaveRegister($branchSelect);
         $childlabour=$this->childLabour($branchSelect);
-
+         $maternity=$this->maternityFormData($branchSelect);
         // Filter unique data based on the dates (monthly_start_date and monthly_end_date)
         $uniqueData = [];
         foreach ($dataCollections as $key => $data) {
@@ -78,8 +79,11 @@ class AllPdfGenrationForms extends Controller
             'formB' =>  $formB,
             'leaveRegister' =>  $leaveregister,
             'childLabour' =>  $childlabour,
+            'maternityFormData'=>$maternity,
             'page' => "ALLPdfGenForm.all_pdf_generation_form_list",
+            
         ];
+  
 
         // Return the view with the data
         return view('admin-main-view')->with($data);
@@ -508,7 +512,81 @@ class AllPdfGenrationForms extends Controller
     return $pdf->stream('pdf-generation.pdf');
     }
 
+         public function maternityFormData($branchSelect)
+  {
+   
     
-    
+     return Maternity_Benefit::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'maternity_benefit.employee_id')
+    ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
+    ->join('company', 'company.company_id', '=', 'maternity_benefit.company_id')
+    ->join('company_entity', 'company_entity.company_entity_id', '=', 'maternity_benefit.company_entity_id')
+    ->join('company_branch', 'company_branch.branch_entity_id', '=', 'maternity_benefit.branch_entity_id')
+    ->join('emp_jobs_dept_detail as ej', 'emp_company_table.employee_personal_id', '=', 'ej.employee_personal_id')
+    ->join('pay_register', 'pay_register.employee_id', '=', 'maternity_benefit.employee_id')
+    ->leftJoin('designation', 'designation.designation_id', '=', 'ej.designation')
+    ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
+    ->where('maternity_benefit.branch_entity_id', $branchSelect)
+    ->where('maternity_benefit.is_active', 1)
+    ->select(
+        DB::raw("CONCAT(
+                      IFNULL(employee_personal_details.first_name, ''), ' ', 
+                      IFNULL(employee_personal_details.middle_name, ''), ' ', 
+                      IFNULL(employee_personal_details.last_name, '')
+                  ) as fullname"),
+        'maternity_benefit.*',
+        // 'pay_register.emp_details',
+        'employee_personal_details.father_name',
+        'company_entity.nature_of_work',
+        'ej.group_date_of_joining',
+        'company.company_name',
+        'emp_company_table.employee_id',
+        DB::raw("JSON_UNQUOTE(JSON_EXTRACT(pay_register.emp_details, '$.BASIC')) as BASIC"),
+        'company_branch.branch_address',
+        'company_branch.location_code',
+        'states.state_name',
+        'designation.designation_name',             
+    )
+    ->groupBy('emp_company_table.employee_id',
+    'maternity_benefit.maternity_start_date',
+     'maternity_benefit.maternity_end_date',
+     'maternity_benefit.women_notice_date'
+
+    )
+    ->get();
+    // dd($maternity);
 }
 
+public function generatematernitypdf($name,$branchId)
+{   
+    
+    // Fetching data based on form name (attendance or pay)
+    if ($name === 'maternity') {
+    $detailsData = $this->maternityFormData($branchId);
+    } else {
+    return back()->withErrors(['error' => 'Invalid form name specified.']);
+}
+
+// Check if $detailsData is null before calling isEmpty()
+if (is_null($detailsData) || $detailsData->isEmpty()) {
+    return back()->withErrors(['error' => 'No records found for the given date range.']);
+}
+// Prepare the data for the PDF view
+$data = [
+    'details' => $detailsData,
+    'page' => "pdfFormate.form_10",
+    'is_pdf' => true,
+    ];
+
+// Generate the PDF using DomPDF
+$pdf = PDF::loadView($data['page'], $data)->setPaper('a2', 'landscape');
+
+// Return the PDF as a stream
+return $pdf->stream('pdf-generation.pdf');
+}
+
+public function index(){
+    
+
+}
+
+}
