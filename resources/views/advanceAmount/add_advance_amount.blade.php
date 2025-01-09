@@ -15,7 +15,7 @@
                 <div class="card bg-secondary">
                     <div class="card-header d-flex justify-content-between">
                         <div class="header-title">
-                        <h4 class="card-title text-white">{{ isset($edit) && $edit ? "Edit Adavnce Amount Details" : "Add Advance Amount Details" }}</h4>
+                        <h4 class="card-title text-white">{{ isset($edit) && $edit ? "Edit Adavnce Amount" : "Add Advance Amount" }}</h4>
                         </div>
                     </div>
 

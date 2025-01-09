@@ -274,7 +274,7 @@
 
                         <!-- Submenu -->
                         <ul id="attendance-payroll-register-menu"
-                            class="iq-submenu collapse {{ Request::is('attendence-register') ? 'show' : '' }}">
+                            class="iq-submenu collapse {{ Request::is('attendance','pay-register','All-pdf-generation-forms','suspension','advance-amount') ? 'show' : '' }}">
 
                             <!-- Attendance Record Navigation -->
                             <li class="{{ Request::is('attendance') ? 'active' : '' }}">

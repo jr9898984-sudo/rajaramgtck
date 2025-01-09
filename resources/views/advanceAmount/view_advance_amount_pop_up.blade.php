@@ -21,32 +21,23 @@
                 <table class="table table-bordered">
                     <tbody>
                         <tr>
-                            <td><strong>Employee ID:</strong></td>
-                            <td id="employee_id"></td>
-                            <td><strong>Employee Name:</strong></td>
-                            <td id="employee_name"></td>
+                            <td><strong>Employee ID:</strong>  <span id="employee_id"> </span></td>
+                            <td><strong>Employee Name:</strong>  <span id="employee_name"></span></td>
                         </tr>
                         <tr>
-                            <td><strong>Month:</strong></td>
-                            <td id="month"></td>
-                            <td><strong>Advance Purpose:</strong></td>
-                            <td id="advance_purpose"></td>
+                            <td><strong>Month:</strong>  <span id="month"></span></td>
+                            <td><strong>Advance Purpose:</strong>  <span id="advance_purpose"></span></td>
                         </tr>
                         <tr>
-                            <td><strong>No. of installments:</strong></td>
-                            <td id="no_of_advance_installment"></td>
-                            <td><strong>Postponement Date:</strong></td>
-                            <td id="postponements_advance_date"></td>
+                            <td><strong>No. of installments:</strong>  <span id="no_of_advance_installment"></span></td>
+                            <td><strong>Postponement Date:</strong> <span id="postponements_advance_date"></span></td>
                         </tr>
                         <tr>
-                            <td><strong>Postponement Granted:</strong></td>
-                            <td id="postponements_granted"></td>
-                            <td><strong>Date of total amount Repaid:</strong></td>
-                            <td id="date_of_total_amount_repaid"></td>
+                            <td><strong>Postponement Granted:</strong>  <span id="postponements_granted"></span></td>
+                            <td><strong>Date of total amount Repaid:</strong>  <span id="date_of_total_amount_repaid"></span></td>
                         </tr>
                         <tr>
-                            <td><strong>Remarks:</strong></td>
-                            <td id="remarks"></td>
+                            <td><strong>Remarks:</strong> <span id="remarks"></span></td>
                         </tr>
                     </tbody>
                 </table>
