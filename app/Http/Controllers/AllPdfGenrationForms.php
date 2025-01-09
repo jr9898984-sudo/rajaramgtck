@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AdvanceAmountModel;
 use App\Models\PayRegister;
 use App\Models\AttendanceRegister;
 use App\Models\BranchEntity;
 use App\Models\CompanyModel;
+use App\Models\SuspensionModel;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
@@ -44,7 +46,7 @@ class AllPdfGenrationForms extends Controller
         $branchSelect = $request->input('branchSelect');
 
         // Check if attendance and pay registers exist
-        [$attendanceRegExists, $payRegExists] = $this->checkDataExists($branchSelect);
+        [$attendanceRegExists, $payRegExists,$supensionData,$advanceAmount] = $this->checkDataExists($branchSelect);
     
         if ($attendanceRegExists->isEmpty() && $payRegExists->isEmpty()) {
             return back()->withErrors(['error' => 'Required data does not exist for the selected branch']);
@@ -58,7 +60,6 @@ class AllPdfGenrationForms extends Controller
         $formB=$this->fetchFormBData($branchSelect);
         $leaveregister=$this->leaveRegister($branchSelect);
         $childlabour=$this->childLabour($branchSelect);
-
         // Filter unique data based on the dates (monthly_start_date and monthly_end_date)
         $uniqueData = [];
         foreach ($dataCollections as $key => $data) {
@@ -78,9 +79,10 @@ class AllPdfGenrationForms extends Controller
             'formB' =>  $formB,
             'leaveRegister' =>  $leaveregister,
             'childLabour' =>  $childlabour,
+            'supensionData' =>  $supensionData,
+            'advanceAmountData'=>$advanceAmount,
             'page' => "ALLPdfGenForm.all_pdf_generation_form_list",
         ];
-
         // Return the view with the data
         return view('admin-main-view')->with($data);
     }
@@ -99,9 +101,21 @@ class AllPdfGenrationForms extends Controller
             ->where('is_active', 1)
             ->select('monthly_start_date', 'monthly_end_date','branch_entity_id')
             ->get();
+
+        $suspension = SuspensionModel::where('branch_entity_id', $branchSelect)
+            ->where('is_active', 1)
+            ->select('date_of_suspension', 'branch_entity_id')
+            ->selectRaw('MONTH(suspension.date_of_suspension) as month')  // Get the month from date_of_suspension
+            ->groupBy('month')  // Group by date_of_suspension and branch_entity_id
+            ->get();
+        $advanceAmount = AdvanceAmountModel::where('branch_entity_id', $branchSelect)
+            ->where('is_active', 1)
+            ->select('month', 'branch_entity_id')
+            ->groupBy('month')  // Group by date_of_suspension and branch_entity_id
+            ->get();
     
         // Return the fetched data
-        return [$attendanceReg, $payReg];
+        return [$attendanceReg, $payReg, $suspension,$advanceAmount];
     }
     
     private function fetchJoinData($generateFormName, $branchSelect, $startDateCycle, $endDateCycle)
@@ -508,7 +522,137 @@ class AllPdfGenrationForms extends Controller
     return $pdf->stream('pdf-generation.pdf');
     }
 
+
+public function supensionData($branchSelect, $supensionDate = null) {
+    // If no date is provided, default to the current month and year
+    $currentMonth = $supensionDate 
+                    ? Carbon::parse("01-" . $supensionDate . "-" . Carbon::now()->year) // Assuming $supensionDate is just a month number like "12"
+                    : Carbon::now()->format('m'); // Get current month as 'm'
+
+    return SuspensionModel::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'suspension.employee_id')
+        ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
+        ->join('company', 'company.company_id', '=', 'suspension.company_id')
+        ->join('company_branch', 'company_branch.branch_entity_id', '=', 'suspension.branch_entity_id')
+        ->join('emp_jobs_dept_detail as ej', 'emp_company_table.employee_personal_id', '=', 'ej.employee_personal_id')
+        ->join('pay_register', 'pay_register.employee_id', '=', 'suspension.employee_id')
+        ->leftJoin('designation', 'designation.designation_id', '=', 'ej.designation')
+        ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
+        ->where('suspension.branch_entity_id', $branchSelect)
+        ->where('suspension.is_active', 1)
+        ->whereMonth('suspension.date_of_suspension', $currentMonth) // Use the correct month filter
+        ->select(
+            DB::raw("CONCAT(
+                          IFNULL(employee_personal_details.first_name, ''), ' ', 
+                          IFNULL(employee_personal_details.middle_name, ''), ' ', 
+                          IFNULL(employee_personal_details.last_name, '')
+                      ) as fullname"),
+            'suspension.*',
+            'pay_register.emp_details',
+            'company.company_name',
+            'emp_company_table.employee_id',
+            DB::raw("JSON_UNQUOTE(JSON_EXTRACT(pay_register.emp_details, '$.BASIC')) as BASIC"),
+            'company_branch.branch_address',
+            'company_branch.location_code',
+            'states.state_name',
+            'designation.designation_name',             
+        )
+        ->groupBy(DB::raw('MONTH(suspension.date_of_suspension)'), 'emp_company_table.employee_id') // Group by month and employee
+        ->get();
+}
+
+ 
+    public function generateSuspesion($name,$branchId,$supensionDate)
+    {   
+        // Fetching data based on form name (attendance or pay)
+        if ($name === 'suspensionForm') {
+        $detailsData = $this->supensionData($branchId,$supensionDate);
+        } else {
+        return back()->withErrors(['error' => 'Invalid form name specified.']);
+    }
+
+    // Check if $detailsData is null before calling isEmpty()
+    if (is_null($detailsData) || $detailsData->isEmpty()) {
+        return back()->withErrors(['error' => 'No records found for the given date range.']);
+    }
+    // Prepare the data for the PDF view
+    $data = [
+        'details' => $detailsData,
+        'page' => "pdfFormate.form_7",
+        'is_pdf' => true,
+        ];
+
+    // Generate the PDF using DomPDF
+    $pdf = PDF::loadView($data['page'], $data)->setPaper('a2', 'landscape');
+
+    // Return the PDF as a stream
+    return $pdf->stream('pdf-generation.pdf');
+    }
     
+    public function advanceAmountData($branchSelect, $supensionDate = null) {
+        // If no date is provided, default to the current month and year
+    
+            return AdvanceAmountModel::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'advance_amount.employee_id')
+                ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
+                ->join('company', 'company.company_id', '=', 'advance_amount.company_id')
+                ->join('company_branch', 'company_branch.branch_entity_id', '=', 'advance_amount.branch_entity_id')
+                ->join('emp_jobs_dept_detail as ej', 'emp_company_table.employee_personal_id', '=', 'ej.employee_personal_id')
+                ->join('pay_register', 'pay_register.employee_id', '=', 'advance_amount.employee_id')
+                ->leftJoin('designation', 'designation.designation_id', '=', 'ej.designation')
+                ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
+                ->where('advance_amount.branch_entity_id', $branchSelect)
+                ->where('advance_amount.month', $supensionDate)
+                ->where('advance_amount.is_active', 1)
+                ->select(
+                    DB::raw("CONCAT(
+                                  IFNULL(employee_personal_details.first_name, ''), ' ', 
+                                  IFNULL(employee_personal_details.middle_name, ''), ' ', 
+                                  IFNULL(employee_personal_details.last_name, '')
+                              ) as fullname"),
+                    'advance_amount.*', // Selecting from advance_amount, not suspension
+                    'pay_register.emp_details',
+                    'company.company_name',
+                    'employee_personal_details.father_name',
+                    'emp_company_table.employee_id',
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(pay_register.emp_details, '$.BASIC')) as BASIC"),
+                    'company_branch.branch_address',
+                    'company_branch.location_code',
+                    'states.state_name',
+                    'designation.designation_name',             
+                )
+                ->groupBy('advance_amount.month', 'emp_company_table.employee_id') // Grouping by month and employee
+                ->get();
+        }
+        
+    
+    
+     
+        public function generateadvanceAmount($name,$branchId,$advanceDate)
+        {   
+            // Fetching data based on form name (attendance or pay)
+            if ($name === 'advanceAmountForm') {
+            $detailsData = $this->advanceAmountData($branchId,$advanceDate);
+            } else {
+            return back()->withErrors(['error' => 'Invalid form name specified.']);
+        }
+    
+        // Check if $detailsData is null before calling isEmpty()
+        if (is_null($detailsData) || $detailsData->isEmpty()) {
+            return back()->withErrors(['error' => 'No records found for the given date range.']);
+        }
+        // Prepare the data for the PDF view
+        $data = [
+            'details' => $detailsData,
+            'page' => "pdfFormate.form_8",
+            'is_pdf' => true,
+            ];
+        // Generate the PDF using DomPDF
+        $pdf = PDF::loadView($data['page'], $data)->setPaper('a2', 'landscape');
+    
+        // Return the PDF as a stream
+        return $pdf->stream('pdf-generation.pdf');
+        }
+    
+
     
 }
 
