@@ -318,7 +318,7 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/child-labour-form-generate/{name}/{branchId}', [AllPdfGenrationForms::class, 'generateChildLabour']);
     
     Route::get('/maternity-form', [AllPdfGenrationForms::class, 'maternityFormData']);
-    Route::get('/maternity-form-generate/{name}/{branchId}', [AllPdfGenrationForms::class, 'generatematernitypdf']);
+    Route::get('/maternity-form-generate/{name}/{branchId}/{employeeId}', [AllPdfGenrationForms::class, 'generatematernitypdf']);
 
 
     Route::get('/suspension/create', [SuspensionController::class, 'create'])->name('suspension.create');
@@ -431,7 +431,9 @@ Route::middleware([LoginAuth::class])->group(function () {
  Route::get('/add-employee', [EmployeeController::class, 'create'])->name('add-employee');
  Route::get('/employee-all-details', [EmployeeController::class, 'showEmpinfo'])->name('employee-all-details');
 
-//  Route::resource('maternity-form', MaternitybenefitController::class);
+
+Route::get('/maternity-list', [AllPdfGenrationForms::class, 'index']);
+
 
 // Custom routes for handling specific actions like create, store, update, and delete
 Route::get('/maternity-form/create', [MaternitybenefitController::class, 'create'])->name('maternity-form.create');
