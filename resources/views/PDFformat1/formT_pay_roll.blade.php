@@ -103,31 +103,31 @@
 
                                                 <!-- Access the decoded emp_details properties correctly -->
                                                 <td>{{ $item['emp_details']['BASIC'] }}</td>
-                                                <td>0.00</td>
+                                                <td>{{ $item['emp_details']['DA_VDA'] }}</td>
                                                 <td>{{ $item['emp_details']['H_R_A'] }}</td>
-                                                <td>0.00</td>
-                                                <td>0.00</td>
-                                                <td>0.00</td>
-                                                <td>{{ $item['emp_details']['SPECIAL_ALLOWANCE'] }}</td>
-                                                <td>0.00</td>
-                                                <td>0.00</td>
-                                                <td>0.00</td>
-                                                <td>0.00</td>
-                                                <td>0.00</td>
-                                                <td>{{ $item['emp_details']['TOTAL_GROSS'] }}</td>
-                                                <td>{{ $item['emp_details']['ESIC'] }}</td>
-                                                <td>{{ $item['emp_details']['PF_WAGES'] }}</td>
-                                                <td>{{ $item['emp_details']['PROF_TAX'] }}</td>
-                                                <td>0.00</td>
-                                                <td>0.00</td>
-                                                <td>0.00</td>
-                                                <td>0.00</td>
-                                                <td>0.00</td>
-                                                <td>0.00</td>
-                                                <td>{{ $item['emp_details']['OTHER_EARNINGS'] }}</td>
-                                                <td>{{ $item['emp_details']['TOTAL_GROSS'] }}</td>
-                                                <td>{{ $item['emp_details']['NET_SALARY'] }}</td>
-                                                <td></td>
+                                                <td>{{ $item['emp_details']['CONV.'] }}</td>
+                                                <td>{{ $item['emp_details']['MED_ALLOW'] }}</td>
+                                                <td>{{ $item['emp_details']['ATTENDANCE_BONUS'] }}</td>
+                                                <td>{{ $item['emp_details']['SPL_ALL'] }}</td>
+                                                <td>{{ $item['emp_details']['OT'] }}</td>
+                                                <td>{{ $item['emp_details']['NFT'] }}</td>
+                                                <td>{{ $item['emp_details']['MATERNITY_BENEFIT'] }}</td>
+                                                <td>{{ $item['emp_details']['OTHERS'] }}</td>
+                                                <td>{{ $item['emp_details']['SUSBSITENCE_ALLOWANCE_IF_ANY'] }}</td>
+                                                <td>{{ $item['emp_details']['EARNED_WAGES_TOTAL'] }}</td>
+                                                <td>{{ $item['emp_details']['ESI'] }}</td>
+                                                <td>{{ $item['emp_details']['PF'] }}</td>
+                                                <td>{{ $item['emp_details']['PT'] }}</td>
+                                                <td>{{ $item['emp_details']['TDS'] }}</td>
+                                                <td>{{ $item['emp_details']['SOCIETY'] }}</td>
+                                                <td>{{ $item['emp_details']['INSURANCE'] }}</td>
+                                                <td>{{ $item['emp_details']['SAL_ADV'] }}</td>
+                                                <td>{{ $item['emp_details']['FINES'] }}</td>
+                                                <td>{{ $item['emp_details']['DAMAGES_LOSS'] }}</td>
+                                                <td>0.0</td>
+                                                <td>{{ $item['emp_details']['DEDUCTIONS_TOTAL'] }}</td>
+                                                <td>{{ $item['emp_details']['NET_PAYABLE'] }}</td>
+                                                <td>{{ $item['emp_details']['MODE_OF_PAYMENT_CASH_CHEQUE_NO'] }}</td>
                                                 <td></td>
                                             </tr>
                                             @endforeach
@@ -135,31 +135,31 @@
                                         <tr style="height: 80px;">
                                             <th colspan="3">Total</th>
                                             <th>{{ $details->sum('total_basic') }}</th>
-                                            <th>0.00</th>
+                                            <th>{{ $details->sum('da_vda') }}</th>
                                             <th>{{ $details->sum('hra') }}</th>
-                                            <th >0.00</th>
-                                            <th>0.00</th>
-                                            <th>0.00</th>
-                                            <th>{{ $details->sum('total_special_allowance') }}</th>
-                                            <th>0.00</th>
-                                            <th>0.00</th>
-                                            <th>0.00</th>
-                                            <th>0.00</th>
-                                            <th>0.00</th>
-                                            <th>{{ $details->sum('total_gross') }}</th>
-                                            <th>{{ $details->sum('esic') }}</th>
-                                            <th>{{ $details->sum('pf_wages') }}</th>
-                                            <th>{{ $details->sum('prof_tax') }}</th>
-                                            <th>0.00</th>
-                                            <th>0.00</th>
-                                            <th>0.00</th>
-                                            <th>0.00</th>
-                                            <th>0.00</th>
-                                            <th>0.00</th>
-                                            <th>{{ $details->sum('other_earnings') }}</th>
-                                            <th>{{ $details->sum('total_gross') }}</th>
-                                            <th>{{ $details->sum('net_salary') }}</th> <!-- Empty cell for any additional column if needed -->
-                                            <th></th> <!-- Empty cell for any additional column if needed -->
+                                            <th>{{ $details->sum('con') }}</th>
+                                            <th>{{ $details->sum('med_allow') }}</th>
+                                            <th>{{ $details->sum('attendance_bonus') }}</th>
+                                            <th>{{ $details->sum('spl_all') }}</th>
+                                            <th>{{ $details->sum('ot') }}</th>
+                                            <th>{{ $details->sum('nft') }}</th>
+                                            <th>{{ $details->sum('maternity_benefit') }}</th>
+                                            <th>{{ $details->sum('others') }}</th>
+                                            <th>{{ $details->sum('subsistence_allow') }}</th>
+                                            <th>{{ $details->sum('earned_wages_total') }}</th>
+                                            <th>{{ $details->sum('esi') }}</th>
+                                            <th>{{ $details->sum('pf') }}</th>
+                                            <th>{{ $details->sum('pt') }}</th>
+                                            <th>{{ $details->sum('tds') }}</th>
+                                            <th>-</th>
+                                            <th>{{ $details->sum('insurance') }}</th>
+                                            <th>{{ $details->sum('sal_adv') }}</th>
+                                            <th>-</th>
+                                            <th>-</th>
+                                            <th>-</th>
+                                            <th>{{ $details->sum('deductions_total') }}</th>
+                                            <th>{{ $details->sum('net_payable') }}</th>
+                                            <th>-</th> <!-- Empty cell for any additional column if needed -->
                                             <th></th> <!-- Empty cell for any additional column if needed -->
                                         </tr>
 
