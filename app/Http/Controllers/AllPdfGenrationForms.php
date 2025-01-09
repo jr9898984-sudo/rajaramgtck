@@ -55,7 +55,7 @@ class AllPdfGenrationForms extends Controller
             'attendance' => $attendanceRegExists,
             'pay' => $payRegExists
         ];
-        $formB=$this->fetchFormBData($branchSelect);
+        // $formB=$this->fetchFormBData($branchSelect);
         $leaveregister=$this->leaveRegister($branchSelect);
         $childlabour=$this->childLabour($branchSelect);
 
@@ -75,7 +75,6 @@ class AllPdfGenrationForms extends Controller
         $data = [
             'attendanceRegExists' => $uniqueAttendance,
             'payRegExists' => $uniquePayRecords,
-            'formB' =>  $formB,
             'leaveRegister' =>  $leaveregister,
             'childLabour' =>  $childlabour,
             'page' => "ALLPdfGenForm.all_pdf_generation_form_list",
@@ -309,87 +308,134 @@ class AllPdfGenrationForms extends Controller
                 ];
             });
         }  
-
-        public function fetchFormBData($branchSelect)
+        public function fetchFormBData($branchSelect, $year)
         {
+            // Fetch pay register details with necessary joins
             $payRegisterDetails = PayRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
                 ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
                 ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
                 ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
                 ->where('pay_register.branch_entity_id', $branchSelect)
+                ->whereYear('pay_register.monthly_start_date', $year)
                 ->where('emp_company_table.is_active', 1)
                 ->select(
                     'pay_register.employee_id',
-
                     'pay_register.emp_details',
                     'company.company_name',
                     'company_branch.location_code',
                     'states.state_name',
                     'company_branch.branch_address',
-                    'company_branch.branch_entity_id'
-
+                    'company_branch.branch_entity_id',
+                    'pay_register.monthly_start_date',
+                    'pay_register.monthly_end_date'
                 )
+                ->selectRaw('YEAR(pay_register.monthly_start_date) as year')
                 ->groupBy('pay_register.employee_id', 'company.company_name', 'company_branch.location_code', 'states.state_name', 'company_branch.branch_address', 'pay_register.emp_details')
                 ->get();
         
-
-            return $payRegisterDetails->map(function ($item) {
-                $empDetails = json_decode($item->emp_details, true) ?? [];
+            // Initialize totals
+            $totals = [
+                'Quarter_ending_march_total' => 0,
+                'Quarter_ending_june_total' => 0,
+                'Quarter_ending_september_total' => 0,
+                'Quarter_ending_december_total' => 0,
+                'Quarter_ending_march_OT' => 0,
+                'Quarter_ending_june_OT' => 0,
+                'Quarter_ending_september_OT' => 0,
+                'Quarter_ending_december_OT' => 0,
+                'Quarter_ending_marchtotal_DA_VDA' => 0,
+                'Quarter_ending_june_DA_VDA' => 0,
+                'Quarter_ending_september_DA_VDA' => 0,
+                'Quarter_ending_december_DA_VDA' => 0,
+                'Quarter_ending_marchtotal_basic' => 0,
+                'Quarter_ending_june_total_basic' => 0,
+                'Quarter_ending_september_total_basic' => 0,
+                'Quarter_ending_december_total_basic' => 0,
+                'Quarter_ending_marchtotal_LWF' => 0,
+                'Quarter_ending_june_LWF' => 0,
+                'Quarter_ending_september_LWF' => 0,
+                'Quarter_ending_december_LWF' => 0,
+            ];
         
-                return [
-                    
-                    'total_basic' => $empDetails['BASIC'] ,
-                    'total_OT' => $empDetails['OT'] ,
-
-                    'total_DA_VDA' => $empDetails['DA_VDA'] ,
-
-                    'total_LWF' => $empDetails['UNPAID_LWF'],
-
-                    'employee_id' => $item->employee_id,
-                    'location_code' => $item->location_code,
-
-                    'branch_entity_id' => $item->branch_entity_id,
-
-                    'company_name' => $item->company_name,
-
-                    'branch_address' => $item->branch_address,
-                    'state_name' => $item->state_name,
-                ];
-                
-            });
-            
-
-
+            // Iterate over each pay register detail to calculate totals
+            foreach ($payRegisterDetails as $payRegister) {
+                // Decode emp_details to get the individual fields
+                $empDetails = json_decode($payRegister->emp_details, true) ?? [];
+        
+                // Safely cast values to float, default to 0 if not set
+                $basic = (float) ($empDetails['BASIC'] ?? 0);
+                $ot = (float) ($empDetails['OT'] ?? 0);
+                $daVda = (float) ($empDetails['DA_VDA'] ?? 0);
+                $lwf = (float) ($empDetails['UNPAID_LWF'] ?? 0);
+        
+                // Determine which quarter the entry belongs to
+                $startMonth = \Carbon\Carbon::parse($payRegister->monthly_start_date)->month;
+                $endMonth = \Carbon\Carbon::parse($payRegister->monthly_end_date)->month;
+        
+                // Accumulate totals based on the quarter
+                if ($startMonth <= 3 && $endMonth >= 3) {
+                    $totals['Quarter_ending_march_total'] += $basic + $ot + $daVda + $lwf;
+                    $totals['Quarter_ending_marchtotal_basic'] += $basic;
+                    $totals['Quarter_ending_march_OT'] += $ot;
+                    $totals['Quarter_ending_marchtotal_DA_VDA'] += $daVda;
+                    $totals['Quarter_ending_marchtotal_LWF'] += $lwf;
+                }
+        
+                if ($startMonth <= 6 && $endMonth >= 6) {
+                    $totals['Quarter_ending_june_total'] += $basic + $ot + $daVda + $lwf;
+                    $totals['Quarter_ending_june_total_basic'] += $basic;
+                    $totals['Quarter_ending_june_OT'] += $ot;
+                    $totals['Quarter_ending_june_DA_VDA'] += $daVda;
+                    $totals['Quarter_ending_june_LWF'] += $lwf;
+                }
+        
+                if ($startMonth <= 9 && $endMonth >= 9) {
+                    $totals['Quarter_ending_september_total'] += $basic + $ot + $daVda + $lwf;
+                    $totals['Quarter_ending_september_total_basic'] += $basic;
+                    $totals['Quarter_ending_september_OT'] += $ot;
+                    $totals['Quarter_ending_september_DA_VDA'] += $daVda;
+                    $totals['Quarter_ending_september_LWF'] += $lwf;
+                }
+        
+                if ($startMonth <= 12 && $endMonth >= 12) {
+                    $totals['Quarter_ending_december_total'] += $basic + $ot + $daVda + $lwf;
+                    $totals['Quarter_ending_december_total_basic'] += $basic;
+                    $totals['Quarter_ending_december_OT'] += $ot;
+                    $totals['Quarter_ending_december_DA_VDA'] += $daVda;
+                    $totals['Quarter_ending_december_LWF'] += $lwf;
+                }
+            }
+        
+            // Return the results along with totals
+            return [
+                'pay_register_details' => $payRegisterDetails,
+                'totals' => $totals,
+            ];
         }
         
+        public function generateFormB($name, $branch_entity_id, $year)
+        {
+            // Check if the form name is valid
+            if ($name === 'formB') {
+                // Fetch the data for form B
+                $detailsData = $this->fetchFormBData($branch_entity_id, $year);
+            } else {
+                return back()->withErrors(['error' => 'Invalid form name specified.']);
+            }
         
-    public function generateFormB($name,$branchId)
-{    
-    // Fetching data based on form name (attendance or pay)
-    if ($name === 'formB') {
-        $detailsData = $this->fetchFormBData($branchId);
-    } else {
-        return back()->withErrors(['error' => 'Invalid form name specified.']);
-    }
-
-    // Check if $detailsData is null before calling isEmpty()
-    if (is_null($detailsData) || $detailsData->isEmpty()) {
-        return back()->withErrors(['error' => 'No records found for the given date range.']);
-    }
-    // Prepare the data for the PDF view
-    $data = [
-        'details' => $detailsData,
-        'page' => "PDFformat1.pdfform3",
-        'is_pdf' => true,
-    ];
-
-    // Generate the PDF using DomPDF
-    $pdf = PDF::loadView($data['page'], $data)->setPaper('a2', 'landscape');
-
-    // Return the PDF as a stream
-    return $pdf->stream('pdf-generation.pdf');
-}
-
+            $data = [
+                'payRegisterDetails' => $detailsData['pay_register_details'],
+                'totals' => $detailsData['totals'],
+                'page' => 'PDFformat1.pdfform3',  // Ensure this points to a valid Blade view
+                'is_pdf' => true,
+            ];
+            // Generate the PDF using DomPDF
+            $pdf = PDF::loadView($data['page'], $data)->setPaper('a4', 'landscape');
+        
+            // Return the PDF as a stream
+            return $pdf->stream('pdf-generation.pdf');
+        }
+        
     public function leaveRegister($branchSelect){
         return CompanyModel::join('company_branch', 'company_branch.company_id', '=', 'company.company_id')
         ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
@@ -493,7 +539,27 @@ class AllPdfGenrationForms extends Controller
     return $pdf->stream('pdf-generation.pdf');
     }
 
-    
+    public function formblwfdetail() {
+        $data['page'] = "FormBLWF.form_b_lwf_list";
+        
+        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+        
+        $data['payRegisterDetails'] = PayRegister::join('company_branch', 'company_branch.branch_entity_id', '=', 'pay_register.branch_entity_id')
+            ->where('pay_register.is_active', 1)
+            ->select(
+                'pay_register.branch_entity_id',
+                'company_branch.branch_name'
+            )
+            // Extract the year from 'monthly_start_date' and group by year and branch_entity_id
+            ->selectRaw('YEAR(pay_register.monthly_start_date) as year')
+            ->groupBy('pay_register.branch_entity_id', 'year')
+            ->orderBy('year', 'desc') // Optional: ordering by year
+            ->get();
+        
+        // Output the grouped result for debugging
+        
+        return view('admin-main-view')->with($data);
+    }
     
 }
 

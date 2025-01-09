@@ -62,20 +62,7 @@
 
                                                         </tr>
                                                     @endforeach
-                                                    @foreach($formB as $formb)
-                                                        <tr>
-                                                            <td>{{ $i++ }}</td>
-                                                            <td>Form 'B' LWF Quaterly </td>
-                                                            <td>
-                                                            </td>
-                                                            <td>
-                                                            <a class="btn btn-primary btn-sm" href="{{ url('form-b-quaterly-generate/formB/' . $formb['branch_entity_id']) }}">
-                                                            Download
-                                                                </a>
-                                                            </td>
-
-                                                        </tr>
-                                                    @endforeach
+                                                  
                                                     @foreach($leaveRegister as $leave)
                                                         <tr>
                                                             <td>{{ $i++ }}</td>
