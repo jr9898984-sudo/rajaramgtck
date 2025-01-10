@@ -34,14 +34,14 @@
                         
                         <div class="card-body">
                           
-                            <form action="{{ route('suspension.index') }}" method="GET">
+                            <form action="{{ url('form-b-lwf-list') }}" method="GET">
                                 <div class="row">
                                     @include('PayRegister.common_ceb_files')
                                 </div>
                                 <div class="form-group mb-4">
                                     <button class="btn btn-primary" type="submit">Search</button>
                                     @if (request()->has('branchSelect'))
-                                        <a href="{{ route('suspension.index') }}" class="btn btn-dark ms-2">List All</a>
+                                        <a href="{{ url('form-b-lwf-list') }}" class="btn btn-dark ms-2">List All</a>
                                     @endif
                                 </div>
                             </form>

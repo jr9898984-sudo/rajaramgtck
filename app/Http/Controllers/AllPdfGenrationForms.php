@@ -707,27 +707,34 @@ public function supensionData($branchSelect, $supensionDate = null) {
     
 
 
-
-    public function formblwfdetail() {
-        $data['page'] = "FormBLWF.form_b_lwf_list";
+        public function formblwfdetail(Request $request) {
+            $data['page'] = "FormBLWF.form_b_lwf_list";
         
-        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+            // Check if 'branchSelect' is set in $_GET
+            if (isset($_GET['branchSelect'])) {
+                $branchSelect = $_GET['branchSelect'];
+            }
         
-        $data['payRegisterDetails'] = PayRegister::join('company_branch', 'company_branch.branch_entity_id', '=', 'pay_register.branch_entity_id')
-            ->where('pay_register.is_active', 1)
-            ->select(
-                'pay_register.branch_entity_id',
-                'company_branch.branch_name'
-            )
-            // Extract the year from 'monthly_start_date' and group by year and branch_entity_id
-            ->selectRaw('YEAR(pay_register.monthly_start_date) as year')
-            ->groupBy('pay_register.branch_entity_id', 'year')
-            ->orderBy('year', 'desc') // Optional: ordering by year
-            ->get();
+            // Fetch company hierarchy
+            $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
         
+            // Get pay register details filtered by branchSelect
+            $data['payRegisterDetails'] = PayRegister::join('company_branch', 'company_branch.branch_entity_id', '=', 'pay_register.branch_entity_id')
+                ->where('pay_register.is_active', 1)
+                ->where('pay_register.branch_entity_id', $branchSelect) // Corrected line
+                ->select(
+                    'pay_register.branch_entity_id',
+                    'company_branch.branch_name'
+                )
+                ->selectRaw('YEAR(pay_register.monthly_start_date) as year')
+                ->groupBy('pay_register.branch_entity_id', 'year')
+                ->orderBy('year', 'desc') // Optional: ordering by year
+                ->get();
         
-        return view('admin-main-view')->with($data);
-    }
+            // Return the view with the data
+            return view('admin-main-view')->with($data);
+        }
+        
     
     public function maternityFormData($branchSelect,$employeeId)
     {
