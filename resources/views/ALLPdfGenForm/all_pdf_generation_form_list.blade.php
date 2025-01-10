@@ -91,6 +91,34 @@
 
                                                         </tr>
                                                     @endforeach
+                                                    @foreach($supensionData as $suspension)
+                                                        <tr>
+                                                            <td>{{ $i++ }}</td>
+                                                            <td>Suspension Register Form</td>
+                                                            <td>{{ \Carbon\Carbon::parse($suspension->date_of_suspension)->format('d M, Y') }}
+                                                            </td>
+                                                            <td>
+                                                            <a class="btn btn-primary btn-sm" href="{{ url('suspension-form-generate/suspensionForm/' . ($suspension->branch_entity_id ? $suspension->branch_entity_id : '') . '/' . $suspension->month) }}">
+                                                            Download
+                                                                </a>
+                                                            </td>
+
+                                                        </tr>
+                                                    @endforeach
+                                                    @foreach($advanceAmountData as $advanceAmount)
+                                                        <tr>
+                                                            <td>{{ $i++ }}</td>
+                                                            <td>Advance Register Form</td>
+                                                            <td>{{ \Carbon\Carbon::parse($advanceAmount->month)->format('M, Y') }}
+                                                            </td>
+                                                            <td>
+                                                            <a class="btn btn-primary btn-sm" href="{{ url('advance-amount-form-generate/advanceAmountForm/' . ($advanceAmount->branch_entity_id ) . '/' . $advanceAmount->month) }}">
+                                                            Download
+                                                                </a>
+                                                            </td>
+
+                                                        </tr>
+                                                    @endforeach
                                                     </tbody>
                                                 </table>
                                             </div>

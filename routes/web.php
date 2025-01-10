@@ -317,6 +317,13 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/child-labour-form', [AllPdfGenrationForms::class, 'childLabour']);
     Route::get('/child-labour-form-generate/{name}/{branchId}', [AllPdfGenrationForms::class, 'generateChildLabour']);
 
+    Route::get('/suspension-form', [AllPdfGenrationForms::class, 'supensionData']);
+    Route::get('/suspension-form-generate/{name}/{branchId}/{supensionDate}', [AllPdfGenrationForms::class, 'generateSuspesion']);
+
+    Route::get('/advance-amount-form', [AllPdfGenrationForms::class, 'advanceAmountData']);
+    Route::get('/advance-amount-form-generate/{name}/{branchId}/{advanceDate}', [AllPdfGenrationForms::class, 'generateadvanceAmount']);
+
+
     Route::get('/suspension/create', [SuspensionController::class, 'create'])->name('suspension.create');
     Route::post('/suspension/store-or-update/{suspension_id?}', [SuspensionController::class, 'storeOrUpdate'])->name('suspension.storeOrUpdate');
     Route::get('/suspension', [SuspensionController::class, 'index'])->name('suspension.index');
