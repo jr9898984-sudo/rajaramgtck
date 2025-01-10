@@ -321,7 +321,12 @@
                                     <span>Form B  LWF Quaterly</span>
                                 </a>
                             </li>
-                            
+                            <li class="{{ Request::is('leave-register-list') ? 'active' : '' }}">
+                                <a href="{{ url('/leave-register-list') }}">
+                                <i class="las la-wallet"></i>
+                                    <span>Leave Register</span>
+                                </a>
+                            </li>
                             
 
                         </ul>

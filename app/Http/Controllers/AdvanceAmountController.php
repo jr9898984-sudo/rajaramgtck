@@ -80,6 +80,8 @@ class AdvanceAmountController extends Controller
             'company_entity_id' => 'required',
             'branch_entity_id' => 'required',
             'month' => 'required|date_format:Y-m',
+            'advance_amount_paid' => 'required',
+            'advance_amount_date' => 'required|date',
             'advance_purpose' => 'nullable|String',
             'no_of_advance_installment' => 'nullable|String',
             'postponements_advance_date' => 'nullable|date',
@@ -87,6 +89,7 @@ class AdvanceAmountController extends Controller
             'date_of_total_amount_repaid' => 'nullable|date',
             'remarks' => 'nullable|string|min:0',
         ]);
+
         if ($advance_amount_id) {
             $advance = AdvanceAmountModel::findOrFail($advance_amount_id);
             $advance->update($validated);

@@ -62,8 +62,8 @@
                                             <td>{{ $detail->employee_id }}</td>
                                             <td>{{ $detail->fullname }}</td>
                                             <td>{{ $detail->father_name }}</td>
-                                            <td>{{ $detail->designation_name }}</td>
-                                            <td></td>
+                                            <td>{{ $detail->department_name }}</td>
+                                            <td>{{ $detail->advance_amount_paid }} and {{ \Carbon\Carbon::parse($detail->advance_amount_date)->format('d M, Y') }}</td>
                                             <td>{{ $detail->advance_purpose }}</td>
                                             <td>{{ $detail->no_of_advance_installment }}</td>
                                             <td>{{ \Carbon\Carbon::parse($detail->postponements_advance_date)->format('d M, Y') }}</td>

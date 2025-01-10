@@ -31,15 +31,24 @@
                                             </tr>
                                             <tr>
                                                 <td colspan="4" class="text-left">1. Sl. No. in the register of adult / young person</td>
-                                                <td colspan="4" class="text-left">HL1254</td>
+                                                <td colspan="4" class="text-left"> @if (isset($details) && count($details))
+                                                    {{ $details[0]['employee_id'] }}<br>
+                                                @endif</td>
                                                 <td colspan="3" class="text-left">3. Name of the person</td>
-                                                <td colspan="5" class="text-left">Krishna A</td>
+                                                <td colspan="5" class="text-left"> @if (isset($details) && count($details))
+                                                    {{ $details[0]['fullname'] }}<br>
+                                                @endif</td>
                                             </tr>
                                             <tr>
                                                 <td colspan="4" class="text-left">2. Date of entry into service</td>
-                                                <td colspan="4" class="text-left">12-NOV-19</td>
+                                                <td colspan="4" class="text-left"> @if (isset($details) && count($details))
+                                                        {{ \Carbon\Carbon::parse($details[0]['group_date_of_joining'])->format('d M Y') }}<br>
+                                                    @endif
+                                                    </td>
                                                 <td colspan="3" class="text-left">4. Father's / Husband's name</td>
-                                                <td colspan="5" class="text-left">Krishna A</td>
+                                                <td colspan="5" class="text-left">@if (isset($details) && count($details))
+                                                    {{ $details[0]['father_name'] }}<br>
+                                                @endif</td>
                                             </tr>
                                             <tr>
                                                 <td colspan="13" class="center-align">PART-I Earned Leave</td>
@@ -92,16 +101,66 @@
                                                 <td>[15]</td>
                                                 <td>[16]</td>
                                             </tr>
+                                            @foreach ($details as $index => $detail)
+                                                                                        @php
+                                                $empDetails = json_decode($detail['emp_details'], true);
+                                                $totalDaysWorked = 0;
+                                                $totalPLDays = 0; // Counter for PL (Paid Leave) days
+                                                $totalLeaveDays = 0; // Combined counter for CL and SL
+                                                $leaveDays = []; // Array to store days of the month when CL or SL were taken (combined)
+                                                $plDays = []; // Array to store days of the month when PL was taken
 
-                                            
+                                                // Define the start and end date for the month
+                                                $startDate = new DateTime($detail['monthly_start_date']);
+                                                $endDate = new DateTime($detail['monthly_end_date']);
 
-                                            <tr>
-                                                <td>1</td> <td>01-03-2023</td> <td>31-03-2023</td> <td>30.0</td> <td>1.0</td> <td>48.0</td> <td></td> <td></td>  <td>1.0</td> <td>49.0</td> <td rowspan="3">Leave
+                                                // Define employee joining date (to consider for leave calculation)
+                                                $joiningDate = new DateTime($detail['joining_date']);
+                                                
+                                                // Calculate the number of months worked since joining
+                                                $monthsWorked = max(0, $joiningDate->diff($endDate)->m + 1); // Adding 1 to include the joining month
+
+                                                // Define leave entitlements per month (1 CL or SL per month)
+                                                $leaveEntitlement = $monthsWorked;
+
+                                                // Iterate over the employee details to count leave and attendance
+                                                foreach ($empDetails as $date => $status) {
+                                                    $currentDate = DateTime::createFromFormat('d-M-y', $date);
+                                                    
+                                                    // Check if the current date is within the specified month range
+                                                    if ($currentDate && $currentDate >= $startDate && $currentDate <= $endDate) {
+                                                        // Check for 'Present' status and increment total worked days
+                                                        if ($status === "P") {
+                                                            $totalDaysWorked++;
+                                                        }
+                                                        // Check for Paid Leave (PL)
+                                                        elseif ($status === "PL") {
+                                                            $totalPLDays++;
+                                                            $plDays[] = $currentDate->format('d'); // Store the day of PL
+                                                        }
+                                                        // Check for Casual Leave (CL) or Sick Leave (SL)
+                                                        elseif ($status === "CL" || $status === "SL") {
+                                                            $totalLeaveDays++; // Increment total leave days for CL and SL
+                                                            $leaveDays[] = $currentDate->format('d'); // Store the day for CL or SL
+                                                        }
+                                                    }
+                                                }
+                                            @endphp
+
+
+                                            <td>{{ $index + 1 }}</td>
+                                            <td>{{ \Carbon\Carbon::parse($detail['monthly_start_date'])->format('d-m-Y') }}</td>
+                                            <td>{{ \Carbon\Carbon::parse($detail['monthly_end_date'])->format('d-m-Y') }}</td>
+                                            <td>{{ $totalDaysWorked }}</td>
+                                            <td>{{ $totalPLDays }}</td> <td>48.0</td> <td>{{ implode(', ', $plDays) }}</td> <td>{{ $totalPLDays }}</td>  <td>1.0</td> <td>49.0</td> 
+                                                <td rowspan="3">Leave
                                                 wages
                                                 paid
                                                 along
                                                 with
-                                                salary</td> <td rowspan="3"  >2023</td> <td rowspan="3">12</td> <td>27</td><td>11.0</td><td>TF Bengaluru</td>
+                                                salary</td> <td rowspan="3">{{ \Carbon\Carbon::parse($detail['monthly_start_date'])->format('Y') }}</td> <td rowspan="3">12</td> <td>{{ implode(', ', $leaveDays) }}</td><td>{{ $totalLeaveDays }}</td><td>TF Bengaluru</td>
+                                                @endforeach
+                                            
                                             </tr>
                                             <tr>
                                                 <td>2</td> <td></td> <td></td> <td></td> <td></td> <td></td> <td></td> <td></td> <td></td> <td></td> <td></td>  <td></td> <td></td>

@@ -43,7 +43,9 @@
                                         <th colspan="2">Month & Year</th>
                                         <td colspan="1">June-2023</td>
                                         <th colspan="3">Place of Work</th>
-                                        <td colspan="5">Bengalure</td>
+                                        <td colspan="5">@if (isset($details) && count($details))
+                                                    {{ $details[0]['branch_address'] }}
+                                                @endif</td>
                                     </tr>
                                     
                                     <tr>

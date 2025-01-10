@@ -90,7 +90,20 @@
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
-                                             
+                                    <div class="form-group col-md-4">
+                                        <label for="advance_amount_paid">Advance Amount<span class="requiredClass">*</span>:</label>
+                                        <input type="text" class="form-control @error('advance_amount_paid') is-invalid @enderror" id="advance_amount_paid" name="advance_amount_paid" value="{{ old('advance_amount_paid', $advance->advance_amount_paid ?? '') }}" placeholder="Advance Amount" required>
+                                        @error('advance_amount_paid')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                    <div class="form-group col-md-4">
+                                        <label for="advance_amount_date">Advance Amount Paid Date<span class="requiredClass">*</span>:</label>
+                                        <input type="date" class="form-control @error('advance_amount_date') is-invalid @enderror" id="advance_amount_date" name="advance_amount_date" value="{{ old('advance_amount_date', $advance->advance_amount_date ?? '') }}"required>
+                                        @error('advance_amount_date')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>   
                                     <div class="form-group col-md-4">
                                         <label for="no_of_advance_installment">No. of instalments which advance to be repaid<span class="requiredClass">*</span>:</label>
                                         <input type="text" class="form-control @error('no_of_advance_installment') is-invalid @enderror" id="no_of_advance_installment" name="no_of_advance_installment" value="{{ old('no_of_advance_installment', $advance->no_of_advance_installment ?? '') }}" placeholder="No of installment" required>

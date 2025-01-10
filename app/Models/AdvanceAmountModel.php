@@ -17,6 +17,8 @@ class AdvanceAmountModel extends Model
      'branch_entity_id',
      'employee_id',
      'month',
+     'advance_amount_paid',
+     'advance_amount_date',
      'advance_purpose',
      'no_of_advance_installment',
      'postponements_advance_date',

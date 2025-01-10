@@ -342,6 +342,9 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/delete-advance-amount/{advance}', [AdvanceAmountController::class, 'destroy'])->name('advance-amount.destroy');
     Route::get('/get-advance-amount-details', [AdvanceAmountController::class, 'getAdvanceDetails'])->name('getAdvanceDetails');
 
+    Route::get('/leave-register-list', [AllPdfGenrationForms::class, 'leaveRegisterData']);
+    Route::get('/leave-register-form-generate/{name}/{branchId}/{employeeId}', [AllPdfGenrationForms::class, 'generateLeaveRegister']);
+
 
     
     Route::resource(
