@@ -67,7 +67,7 @@
                                             <td>{{ $payRegister->year ?? 'N/A' }}</td>
                                             <td>
                                            
-                                            <a class="btn btn-primary btn-sm" href="{{ url('pdf-generate/formB/' . $payRegister->branch_entity_id . '/' . $payRegister->year) }}">
+                                            <a class="btn btn-primary btn-sm" href="{{ url('formb/formB/' . $payRegister->branch_entity_id . '/' . $payRegister->year) }}">
                                             Download
                                                 </a>
                                             </td>
@@ -89,80 +89,3 @@
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
-
-<script>
-    var deleteSuspensionUrl = "{{ url('/delete-suspension')}}";
-
-    $(document).ready(function() {
-        $('#user-list-table').DataTable({
-            "paging": true,
-            "ordering": true,
-            "info": true,
-            "lengthChange": true,
-            "pageLength": 10,
-        });
-    });
-
-    function deleteSuspension(suspensionId, employeeId) {
-        Swal.fire({
-            title: 'Are you sure?',
-            html: `Do you really want to deactivate the suspension for "<span style="color: red;">${employeeId}</span>"?`,
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#d33',
-            cancelButtonColor: '#3085d6',
-            confirmButtonText: 'Yes, delete it!',
-            cancelButtonText: 'Cancel'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                window.location.href = `${deleteSuspensionUrl}/${suspensionId}`;
-            }
-        });
-    }
-
-    $(document).on('click', '#ViewSuspension', function () {
-        var suspension_id = $(this).data('suspension_id');
-
-        $.ajax({
-            url: '/get-suspension-details',
-            method: 'GET',
-            data: { suspension_id: suspension_id },
-            success: function (response) {
-                var formattedDate = new Date(response.date_of_suspension).toLocaleDateString('en-GB', {
-                    day: '2-digit',
-                    month: 'short',
-                    year: 'numeric'
-                });
-                var formattedStartDate = new Date(response.commencement_start_date).toLocaleDateString('en-GB', {
-                    day: '2-digit',
-                    month: 'short',
-                    year: 'numeric'
-                });
-                var formattedEndDate = new Date(response.commencement_end_date).toLocaleDateString('en-GB', {
-                    day: '2-digit',
-                    month: 'short',
-                    year: 'numeric'
-                });
-
-                $('#branch_name_top').text(response.branch_entity.branch_name);
-                $('#branch_name').text(response.branch_entity.branch_name);
-                $('#employee_id').text(response.employee_id);
-                $('#employee_name').text(response.first_name + ' ' + response.last_name);
-                $('#nature_of_misconduct').text(response.nature_of_misconduct);
-                $('#date_of_suspension').text(formattedDate);
-                $('#suspension_remarks').text(response.suspension_remarks);
-                $('#amount_of_subsistance_allowance_paid').text(response.amount_of_subsistance_allowance_paid);
-                $('#percentage_subsistance_allowance').text(response.percentage_subsistance_allowance);
-                $('#result_of_enquiry').text(response.result_of_enquiry);
-                $('#commencement_start_date').text(formattedStartDate);
-                $('#commencement_end_date').text(formattedEndDate);
-
-                $('#suspensionModal').modal('show');
-            },
-            error: function (xhr, status, error) {
-                console.error('Error:', error);
-                alert('Unable to load suspension details. Please try again later.');
-            }
-        });
-    });
-</script>

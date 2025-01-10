@@ -315,8 +315,8 @@
                             </li>
 
 
-                            <li class="{{ Request::is('form-b-lwf-ist') ? 'active' : '' }}">
-                                <a href="{{ url('/form-b-lwf-ist') }}">
+                            <li class="{{ Request::is('form-b-lwf-list') ? 'active' : '' }}">
+                                <a href="{{ url('/form-b-lwf-list') }}">
                                 <i class="las la-wallet"></i>
                                     <span>Form B  LWF Quaterly</span>
                                 </a>
