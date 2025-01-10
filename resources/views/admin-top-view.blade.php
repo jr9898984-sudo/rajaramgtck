@@ -307,10 +307,10 @@
                                     <span>Advance Amount</span>
                                 </a>
                             </li>
-                            <li class="{{ Request::is('maternity-form') ? 'active' : '' }}">
+                            <li class="{{ Request::is('form-b-quaterly') ? 'active' : '' }}">
                                 <a href="{{ url('/maternity-form') }}">
                                 <i class="las la-wallet"></i>
-                                    <span>maternity Benefit</span>
+                                    <span>Form B  LWF Quaterly</span>
                                 </a>
                             </li>
                             
