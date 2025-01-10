@@ -723,7 +723,6 @@ public function supensionData($branchSelect, $supensionDate = null) {
             ->orderBy('year', 'desc') // Optional: ordering by year
             ->get();
         
-        // Output the grouped result for debugging
         
         return view('admin-main-view')->with($data);
     }

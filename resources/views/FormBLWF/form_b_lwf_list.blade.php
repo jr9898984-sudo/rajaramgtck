@@ -66,8 +66,9 @@
                                             <td>Form 'B' LWF Quarterly</td>
                                             <td>{{ $payRegister->year ?? 'N/A' }}</td>
                                             <td>
-                                                <a class="btn btn-primary btn-sm" href="{{ route('formB.generate', ['name' => 'formB', 'branch_entity_id' => $payRegister->branch_entity_id, 'year' => $payRegister->year]) }}">
-                                                    Download
+                                           
+                                            <a class="btn btn-primary btn-sm" href="{{ url('pdf-generate/formB/' . $payRegister->branch_entity_id . '/' . $payRegister->year) }}">
+                                            Download
                                                 </a>
                                             </td>
                                         </tr>

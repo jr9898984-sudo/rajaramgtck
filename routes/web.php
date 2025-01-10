@@ -304,6 +304,8 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::post('/All-pdf-generation-forms-list', [AllPdfGenrationForms::class, 'setgeneratePdforms']);
 
     Route::get('/form-b-lwf-ist', [AllPdfGenrationForms::class, 'formblwfdetail']);
+    Route::get('/pdf-generate/{name}/{branchId}/{year}', [AllPdfGenrationForms::class, 'generateFormB']);
+
 
 
     Route::get('/pdf-generate/{name}/{branchId}/{date}', [AllPdfGenrationForms::class, 'allPdfGenerate']);
