@@ -804,53 +804,8 @@ public function supensionData($branchSelect, $supensionDate = null) {
   // Return the PDF as a stream
   return $pdf->stream('pdf-generation.pdf');
   }
-//   public function index(Request $request)
-//   {
-//     $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
-//       $data['page'] = "Maternity.maternity_list";
-//       $userDetails = session('user_details');
-  
-      
-//       return view('admin-main-view')->with($data);
-//   }
-// public function index(Request $request)
-// {
-//     $data['page'] = "Maternity.maternity_list";
 
-//     $data['maternity'] = Maternity_Benefit::
-//     join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'maternity_benefit.employee_id')
-//         ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
-//         ->join('company_branch', 'company_branch.branch_entity_id', '=', 'maternity_benefit.branch_entity_id')
-//         ->where('maternity_benefit.is_active', 1)
-//         ->select(
-//             DB::raw("CONCAT(
-//                            IFNULL(employee_personal_details.first_name, ''), ' ', 
-//                            IFNULL(employee_personal_details.middle_name, ''), ' ', 
-//                            IFNULL(employee_personal_details.last_name, '')
-//                        ) as fullname"),
-//             'maternity_benefit.*',
-//             'maternity_benefit.branch_entity_id',
-//             'emp_company_table.employee_id'
-//         )
-        
-//         ->get();
-//          // Apply search filters
-//         if ($request->filled('branchSelect')) {
-//             $query->where('company_holidays_list.branch_id', $request->get('branchSelect'));
-//         }
-//         if ($request->filled('entitySelect')) {
-//             $query->where('company_holidays_list.entity_id', $request->get('entitySelect'));
-//         }
-//         if ($request->filled('companySelect')) {
-//             $query->where('company_holidays_list.company_id', $request->get('companySelect'));
-//         }
-//         $data['companyholiday'] = $query->get();
-// // dd($data['maternity']);
-//     $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
-
-//     return view('admin-main-view')->with($data);
-// }
-public function index(Request $request)
+public function maternitylist(Request $request)
 {
     $data['page'] = "Maternity.maternity_list";
 
@@ -858,7 +813,6 @@ public function index(Request $request)
     $query = Maternity_Benefit::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'maternity_benefit.employee_id')
         ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
         ->join('company_entity', 'company_entity.company_entity_id', '=', 'maternity_benefit.company_entity_id')
-
         ->join('company_branch', 'company_branch.branch_entity_id', '=', 'maternity_benefit.branch_entity_id')
         ->where('maternity_benefit.is_active', 1)
         ->select(
@@ -886,6 +840,11 @@ public function index(Request $request)
         $query->where('emp_company_table.company_id', $request->get('companySelect'));
     }
 
+    // Filter by year
+    if ($request->filled('year')) {
+        $query->whereYear('maternity_benefit.maternity_start_date', $request->get('year'));
+    }
+
     // Execute the query
     $data['maternity'] = $query->get();
 
@@ -894,6 +853,7 @@ public function index(Request $request)
 
     return view('admin-main-view')->with($data);
 }
+
 
 
 }
