@@ -351,6 +351,7 @@ class AllPdfGenrationForms extends Controller
                 ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
                 ->where('pay_register.branch_entity_id', $branchSelect)
                 ->whereYear('pay_register.monthly_start_date', $year)
+
                 ->where('emp_company_table.is_active', 1)
                 ->select(
                     'pay_register.employee_id',
@@ -395,6 +396,7 @@ class AllPdfGenrationForms extends Controller
             foreach ($payRegisterDetails as $payRegister) {
                 // Decode emp_details to get the individual fields
                 $empDetails = json_decode($payRegister->emp_details, true) ?? [];
+
         
                 // Safely cast values to float, default to 0 if not set
                 $basic = (float) ($empDetails['BASIC'] ?? 0);

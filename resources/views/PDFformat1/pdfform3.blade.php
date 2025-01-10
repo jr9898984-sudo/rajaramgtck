@@ -90,11 +90,32 @@
                                         </tr>
                                         <tr class="center-align">
                                             <td colspan="3">Total of (1) and (2)</td>
-                                            <td>{{ isset($totals['Quarter_ending_march_total_basic'], $totals['Quarter_ending_march_OT'], $totals['Quarter_ending_march_DA_VDA']) ? number_format($totals['Quarter_ending_march_total_basic'] + $totals['Quarter_ending_march_OT'] + $totals['Quarter_ending_march_DA_VDA'], 2) : 'NIL' }}</td>
-                                            <td>{{ isset($totals['Quarter_ending_june_total_basic'], $totals['Quarter_ending_june_OT'], $totals['Quarter_ending_june_DA_VDA']) ? number_format($totals['Quarter_ending_june_total_basic'] + $totals['Quarter_ending_june_OT'] + $totals['Quarter_ending_june_DA_VDA'], 2) : 'NIL' }}</td>
-                                            <td>{{ isset($totals['Quarter_ending_september_total_basic'], $totals['Quarter_ending_september_OT'], $totals['Quarter_ending_september_DA_VDA']) ? number_format($totals['Quarter_ending_september_total_basic'] + $totals['Quarter_ending_september_OT'] + $totals['Quarter_ending_september_DA_VDA'], 2) : 'NIL' }}</td>
-                                            <td>{{ isset($totals['Quarter_ending_december_total_basic'], $totals['Quarter_ending_december_OT'], $totals['Quarter_ending_december_DA_VDA']) ? number_format($totals['Quarter_ending_december_total_basic'] + $totals['Quarter_ending_december_OT'] + $totals['Quarter_ending_december_DA_VDA'], 2) : 'NIL' }}</td>
+                                            <td>
+                                                {{ (isset($totals['Quarter_ending_march_total_basic'], $totals['Quarter_ending_march_OT'], $totals['Quarter_ending_march_DA_VDA']) && 
+                                                ($totals['Quarter_ending_march_total_basic'] || $totals['Quarter_ending_march_OT'] || $totals['Quarter_ending_march_DA_VDA'])) 
+                                                ? number_format($totals['Quarter_ending_march_total_basic'] + $totals['Quarter_ending_march_OT'] + $totals['Quarter_ending_march_DA_VDA'], 2) 
+                                                : 'NIL' }}
+                                            </td>
+                                            <td>
+                                                {{ (isset($totals['Quarter_ending_june_total_basic'], $totals['Quarter_ending_june_OT'], $totals['Quarter_ending_june_DA_VDA']) && 
+                                                ($totals['Quarter_ending_june_total_basic'] || $totals['Quarter_ending_june_OT'] || $totals['Quarter_ending_june_DA_VDA'])) 
+                                                ? number_format($totals['Quarter_ending_june_total_basic'] + $totals['Quarter_ending_june_OT'] + $totals['Quarter_ending_june_DA_VDA'], 2) 
+                                                : 'NIL' }}
+                                            </td>
+                                            <td>
+                                                {{ (isset($totals['Quarter_ending_september_total_basic'], $totals['Quarter_ending_september_OT'], $totals['Quarter_ending_september_DA_VDA']) && 
+                                                ($totals['Quarter_ending_september_total_basic'] || $totals['Quarter_ending_september_OT'] || $totals['Quarter_ending_september_DA_VDA'])) 
+                                                ? number_format($totals['Quarter_ending_september_total_basic'] + $totals['Quarter_ending_september_OT'] + $totals['Quarter_ending_september_DA_VDA'], 2) 
+                                                : 'NIL' }}
+                                            </td>
+                                            <td>
+                                                {{ (isset($totals['Quarter_ending_december_total_basic'], $totals['Quarter_ending_december_OT'], $totals['Quarter_ending_december_DA_VDA']) && 
+                                                ($totals['Quarter_ending_december_total_basic'] || $totals['Quarter_ending_december_OT'] || $totals['Quarter_ending_december_DA_VDA'])) 
+                                                ? number_format($totals['Quarter_ending_december_total_basic'] + $totals['Quarter_ending_december_OT'] + $totals['Quarter_ending_december_DA_VDA'], 2) 
+                                                : 'NIL' }}
+                                            </td>
                                         </tr>
+
                                     </tbody>
                                 </table>
                             </div>
