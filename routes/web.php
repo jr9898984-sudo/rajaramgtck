@@ -316,6 +316,10 @@ Route::middleware([LoginAuth::class])->group(function () {
     
     Route::get('/child-labour-form', [AllPdfGenrationForms::class, 'childLabour']);
     Route::get('/child-labour-form-generate/{name}/{branchId}', [AllPdfGenrationForms::class, 'generateChildLabour']);
+    
+    Route::get('/maternity-form', [AllPdfGenrationForms::class, 'maternityFormData']);
+    Route::get('/maternity-form-generate/{name}/{branchId}/{employeeId}', [AllPdfGenrationForms::class, 'generatematernitypdf']);
+
 
     Route::get('/suspension-form', [AllPdfGenrationForms::class, 'supensionData']);
     Route::get('/suspension-form-generate/{name}/{branchId}/{supensionDate}', [AllPdfGenrationForms::class, 'generateSuspesion']);
@@ -434,13 +438,15 @@ Route::middleware([LoginAuth::class])->group(function () {
  Route::get('/add-employee', [EmployeeController::class, 'create'])->name('add-employee');
  Route::get('/employee-all-details', [EmployeeController::class, 'showEmpinfo'])->name('employee-all-details');
 
-//  Route::resource('maternity-form', MaternitybenefitController::class);
+
+Route::get('/maternity-list', [AllPdfGenrationForms::class, 'index']);
+
 
 // Custom routes for handling specific actions like create, store, update, and delete
 Route::get('/maternity-form/create', [MaternitybenefitController::class, 'create'])->name('maternity-form.create');
 Route::post('/maternity-form/store-or-update/{maternity_id?}', [MaternitybenefitController::class, 'storeOrUpdate'])->name('maternity-form.storeOrUpdate');
 Route::get('/maternity-form', [MaternitybenefitController::class, 'index'])->name('maternity-form.index');
-Route::get('/delete-suspension/{maternity}', [MaternitybenefitController::class, 'destroy'])->name('maternity-form.destroy');
+Route::get('/delete-maternity/{maternity}', [MaternitybenefitController::class, 'destroy'])->name('maternity-form.destroy');
 Route::post('/get-employees-by-company', [MaternitybenefitController::class, 'getEmployeesByCompany'])->name('get.employees.by.company');
 Route::get('/maternity-view-all/{maternityId}', [MaternitybenefitController::class, 'maternitydetails'])->name('maternity-view-all');
 

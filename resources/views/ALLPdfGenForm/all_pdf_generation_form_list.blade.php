@@ -91,6 +91,20 @@
 
                                                         </tr>
                                                     @endforeach
+                                                    @foreach($maternityFormData as $maternary)
+                                                        <tr>
+                                                            <td>{{ $i++ }}</td>
+                                                            <td>Maternity Benefit Form</td>
+                                                            <td>
+                                                            </td>
+                                                            <td>
+                                                            <a class="btn btn-primary btn-sm" href="{{ url('maternity-form-generate/maternity/' . $maternary->branch_entity_id) }}">
+                                                            Download
+                                                                </a>
+                                                            </td>
+
+                                                        </tr>
+                                                    @endforeach
                                                     @foreach($supensionData as $suspension)
                                                         <tr>
                                                             <td>{{ $i++ }}</td>

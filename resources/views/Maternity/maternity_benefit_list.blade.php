@@ -84,7 +84,19 @@
     </div>
 </div>
 <script>
-    var deletematernityUrl = "{{ url('/delete-suspension')}}";
+$(document).ready(function() {
+    $('#user-list-table').DataTable({
+        "paging": true,
+        "searching": true,
+        "ordering": true,
+        "info": true,
+        "lengthChange": false,
+        "pageLength": 10 // Default number of rows per page
+    });
+});
+</script>
+<script>
+    var deletematernityUrl = "{{ url('/delete-maternity')}}";
 
 function deletematernity(maternityId, employeeId) {
     // Check if the policy has restrictions (optional - add logic if needed)

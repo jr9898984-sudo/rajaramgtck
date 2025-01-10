@@ -39,97 +39,103 @@
                             <!-- Section for Employee Details (Dynamic JSON Handling) -->
                             <?php
 
-                            // Convert the object to an array
-                            $empDetailsArray = (array) $empDetails;
-                            $filteredDetails = array_slice($empDetailsArray, 0, null, true); 
+                        // Convert the object to an array
+                        $empDetailsArray = (array) $empDetails;
+                        $filteredDetails = array_slice($empDetailsArray, 0, null, true); 
 
-                            // Set the number of items per table
-                            $itemsPerTable = 8;
-                            $extraItems = count($filteredDetails) % 4;
+                        // Set the number of items per table
+                        $itemsPerTable = 8;
+                        $extraItems = count($filteredDetails) % 4;
 
-                            // Split data into sections for tables
-                            $table1 = array_slice($filteredDetails, 0, $itemsPerTable, true);
-                            $table2 = array_slice($filteredDetails, count($table1), $itemsPerTable, true);
-                            $table3 = array_slice($filteredDetails, count($table1) + count($table2), $itemsPerTable, true);
-                            $table4 = array_slice($filteredDetails, count($table1) + count($table2) + count($table3), $itemsPerTable + $extraItems, true);
-                            $table4 = array_slice($table4, 0, count($table4) - 2, true); // Remove the last 2 entries
+                        // Split data into sections for tables
+                        $table1 = array_slice($filteredDetails, 3, $itemsPerTable, true); // Remove first 3 items from table1
+                        $table2 = array_slice($filteredDetails, count($table1) + 3, $itemsPerTable, true); // Remove first 3 items from table2
+                        $table3 = array_slice($filteredDetails, count($table1) + count($table2) + 3, $itemsPerTable, true); // Remove first 3 items from table3
+                        $table4 = array_slice($filteredDetails, count($table1) + count($table2) + count($table3) + 3, $itemsPerTable + $extraItems, true); // Remove first 3 items from table4
+                        $table4 = array_slice($table4, 0, count($table4) - 1, true); // Remove the last 2 entries from table4
 
-                            // Extract the last two items
-                            $lastTwoItems = array_slice($filteredDetails, count($table1) + count($table2) + count($table3) + count($table4), 2);
-                            ?>
-                             <div class="row">
-                                    <div class="col-md-6">
-                                        <table class="table table-bordered shadow-sm">
-                                            <tbody>
-                                                <tr>
-                                                    @foreach($lastTwoItems as $key => $value)
-                                                        <td>
-                                                            {{ ucfirst(str_replace('_', ' ', $key)) }}: <br> 
-                                                            <strong>
-                                                                @if(is_string($value) && preg_match('/^\[.*\]$/', $value))
-                                                                    {{ implode(', ', json_decode($value)) }}
-                                                                @elseif(is_array($value) || is_object($value))
-                                                                    {{ implode(', ', (array) $value) }}
-                                                                @else
-                                                                    {{ $value }}
+                        // Calculate the remaining items for the fifth table, excluding the last two
+                        $table5 = array_slice($filteredDetails, count($table1) + count($table2) + count($table3) + count($table4), null, true);
+                        $table5 = array_slice($table5, 3, null, true); // Remove first 3 items from table5
+
+                        // Extract the first three items (to be used elsewhere if needed)
+                        $firstThreeItems = array_slice($filteredDetails, 0, 3);
+                         
+                        // Extract the last two items for specific display
+                        $lastTwoItems = array_slice($filteredDetails, count($table1) + count($table2) + count($table3) + count($table4), 2);
+
+                        ?>
+
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <table class="table table-bordered shadow-sm">
+                            <tbody>
+                                <tr>
+                                    @foreach($firstThreeItems as $key => $value)
+                                        <td>
+                                            {{ ucfirst(str_replace('_', ' ', $key)) }}: <br> 
+                                            <strong>
+                                                @if(is_string($value) && preg_match('/^\[.*\]$/', $value))
+                                                    {{ implode(', ', json_decode($value)) }}
+                                                @elseif(is_array($value) || is_object($value))
+                                                    {{ implode(', ', (array) $value) }}
+                                                @else
+                                                    {{ $value }}
+                                                @endif
+                                            </strong>
+                                        </td>
+                                    @endforeach
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Display Tables -->
+                <div class="border border-3 border-dark p-3 mb-4 shadow-lg">
+                    <div class="row">
+                        @foreach (['table1', 'table2', 'table3', 'table4', 'table5'] as $tableName)
+                            <div class="col-md-2 mb-4">
+                                <table class="table table-bordered shadow-sm">
+                                    <tbody>
+                                        @foreach($$tableName as $key => $value)
+                                            <tr>
+                                                <td>
+                                                    @if (strtotime($key)) 
+                                                        {{ \Carbon\Carbon::parse($key)->format('d M Y') }}
+                                                    @else
+                                                        {{ ucfirst(str_replace('_', ' ', $key)) }}: 
+                                                    @endif
+                                                    <br>
+                                                    <h3>
+                                                        @if(is_array($value) || is_object($value))
+                                                            {{ json_encode($value) }} 
+                                                        @else
+                                                            <span 
+                                                                @if (str_contains($value, 'P')) 
+                                                                    class="text-success font-weight-bold"  
+                                                                @elseif (str_contains($value, 'A')) 
+                                                                    class="text-danger font-weight-bold" 
+                                                                @elseif (str_contains($value, 'H')) 
+                                                                    class="text-primary font-weight-bold" 
+                                                                @else 
+                                                                    class="text-dark font-weight-bold" 
                                                                 @endif
-                                                            </strong>
-                                                        </td>
-                                                    @endforeach
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-
-                            <!-- Display Tables -->
-                            <div class="border border-3 border-dark p-3 mb-4 shadow-lg">
-                            <div class="row">
-                                @foreach (['table1', 'table2', 'table3', 'table4'] as $tableName)
-                                    <div class="col-md-3 mb-4">
-                                        <table class="table table-bordered shadow-sm">
-                                            <tbody>
-                                                @foreach($$tableName as $key => $value)
-                                                    <tr>
-                                                        <td>
-                                                            @if (strtotime($key)) 
-
-                                                            {{ \Carbon\Carbon::parse($key)->format('d M Y') }}
-                                                            @else
-                                                                {{ ucfirst(str_replace('_', ' ', $key)) }}: 
-                                                            @endif
-                                                            <br>
-                                                            <h3>
-                                                                @if(is_array($value) || is_object($value))
-                                                                    {{ json_encode($value) }} 
-                                                                @else
-                                                                    <span 
-                                                                        @if (str_contains($value, 'P')) 
-                                                                            class="text-success font-weight-bold"  
-                                                                        @elseif (str_contains($value, 'A')) 
-                                                                            class="text-danger font-weight-bold" 
-                                                                        @elseif (str_contains($value, 'H')) 
-                                                                            class="text-primary font-weight-bold" 
-                                                                        @else 
-                                                                        class="text-dark font-weight-bold" 
-                                                                        @endif
-                                                                        >
-                                                                        {{ $value }}
-                                                                    </span>
-                                                                @endif
-                                                            </h3>
-
-                                                        </td>
-                                                    </tr>
-                                                @endforeach
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                @endforeach
+                                                            >
+                                                            {{ $value }}
+                                                            </span>
+                                                        @endif
+                                                    </h3>
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
                             </div>
-                        </div>
-
-                        </div>
+                        @endforeach
+                    </div>
+                </div>
 
                            
 

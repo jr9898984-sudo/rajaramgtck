@@ -109,7 +109,7 @@ class MonthlyAttendanceController extends Controller
             $data['userDetails'] = session('user_details');
             $data['attendanceDetails'] = $attendanceDetails;
             $data['empDetails'] = json_decode($attendanceDetails->emp_details); // Add decoded employee details to the data array
-            
+            // dd( $data['empDetails']);
             // Set the view page (this will be used to render the details view)
             $data['page'] = "AttendanceRegister.attendance_register_view_all";
            
