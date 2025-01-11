@@ -887,7 +887,7 @@ public function leaveRegisterData(Request $request)
             'company_branch.branch_name',
             'company_branch.branch_entity_id'
         )
-        ->groupBy('emp_company_table.employee_id')
+        ->groupBy('emp_company_table.employee_id',DB::raw('YEAR(attendance_register.monthly_start_date)'))
         ->get();
 
         $data = [
@@ -931,7 +931,6 @@ public function leaveRegisterData(Request $request)
                 'ej.group_date_of_joining',
                 'designation.designation_name',             
             )
-            ->groupBy('emp_company_table.employee_id')
             ->groupBy('attendance_register.monthly_start_date')
             ->get();
     }
