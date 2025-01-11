@@ -83,13 +83,14 @@
                                         </select>
                                     </div>
                                     <div class="form-group col-md-4">
-                                        <label for="payroll_month">Mternity month<span class="requiredClass">*</span>:</label>
-                                        <input type="month" class="form-control @error('payroll_month') is-invalid @enderror" id="payroll_month" name="payroll_month" value="{{ old('payroll_month', $payroll->payroll_month ?? '') }}" placeholder="Enter payroll month" required>
-                                        @error('payroll_month')
+                                        <label for="year_month">Maternity month<span class="requiredClass">*</span>:</label>
+                                        <input type="month" class="form-control @error('year_month') is-invalid @enderror" id="year_month" name="year_month" value="{{ old('year_month', $payroll->year_month ?? '') }}" placeholder="Enter payroll month" required>
+                                        @error('year_month')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
                                     </div>
+
                                
                             <!-- Action Buttons in a New Row -->
                             <div class="row mt-4">
@@ -156,6 +157,15 @@
                                         </tr>
                                     </thead>
                                     <tbody>
+                                        
+                                  @if($maternity->isEmpty())
+                                        <tr>
+                                            <td colspan="7" class="text-center text-danger">
+                                                Maternity start date's month and year do not match any record in attendance details for Employee ID {{ request('employee_id') ?? 'N/A' }}.
+                                            </td>
+                                        </tr>
+                                    @else
+
                                         <?php $i = 1; ?>
                                         @foreach($maternity as $maternary)
                                             <tr>
@@ -175,11 +185,12 @@
                                                          <a class="btn btn-primary btn-sm" href="{{ route('maternity-view-all', $maternary->maternity_id) }}">
                                                     <i class="ri-pencil-line"></i> View all
                                                 </a>
-</div>
+                                              </div>
 
                                                 </td>
                                             </tr>
                                         @endforeach
+                                        @endif
                                     </tbody>
 
                                 </table>

@@ -64,7 +64,8 @@
                                         <td>5</td>
                                         <td colspan="5">Dates with month and year in which she is employed, laid off or not employed</td>
                                     </tr>
-                                    
+                                               
+                   
                                    
                                     <tr style="text-align: center;">
                                         <td></td>
@@ -74,60 +75,99 @@
                                         <td>No. of days not employed</td>
                                         <td>Remarks</td>
                                     </tr>
-                                    
-                                  
+
                                     <tr style="text-align: center;">
                                         <td rowspan="12"></td>
-                                        <td>January-23</td>
+                                        <td>
+                                           January- @if (isset($details) && count($details) && isset($details[0]['maternity_start_date']))
+                                                {{ \Carbon\Carbon::parse($details[0]['maternity_start_date'])->format('Y') }}
+                                            @else
+                                                N/A
+                                            @endif
+                                        </td>
+
+                                        <td></td>
+                                        <td>
+                                           
+                                        </td>
+
+
+
+                                        <td></td>
+                                        <td></td>
+                                    </tr>
+                                    <tr style="text-align: center;">
+                                        <td>February- @if (isset($details) && count($details) && isset($details[0]['maternity_start_date']))
+                                                {{ \Carbon\Carbon::parse($details[0]['maternity_start_date'])->format('Y') }}
+                                            @else
+                                                N/A
+                                            @endif</td>
                                         <td></td>
                                         <td></td>
                                         <td></td>
                                         <td></td>
                                     </tr>
                                     <tr style="text-align: center;">
-                                        <td>February-23</td>
+                                        <td>March-@if (isset($details) && count($details) && isset($details[0]['maternity_start_date']))
+                                                {{ \Carbon\Carbon::parse($details[0]['maternity_start_date'])->format('Y') }}
+                                            @else
+                                                N/A
+                                            @endif</td>
                                         <td></td>
                                         <td></td>
                                         <td></td>
                                         <td></td>
                                     </tr>
                                     <tr style="text-align: center;">
-                                        <td>March-23</td>
+                                        <td>April-@if (isset($details) && count($details) && isset($details[0]['maternity_start_date']))
+                                                {{ \Carbon\Carbon::parse($details[0]['maternity_start_date'])->format('Y') }}
+                                            @else
+                                                N/A
+                                            @endif</td>
                                         <td></td>
                                         <td></td>
                                         <td></td>
                                         <td></td>
                                     </tr>
                                     <tr style="text-align: center;">
-                                        <td>April-23</td>
+                                        <td>May- @if (isset($details) && count($details) && isset($details[0]['maternity_start_date']))
+                                                {{ \Carbon\Carbon::parse($details[0]['maternity_start_date'])->format('Y') }}
+                                            @else
+                                                N/A
+                                            @endif</td>
                                         <td></td>
                                         <td></td>
                                         <td></td>
                                         <td></td>
                                     </tr>
                                     <tr style="text-align: center;">
-                                        <td>May-23</td>
+                                        <td>June- @if (isset($details) && count($details) && isset($details[0]['maternity_start_date']))
+                                                {{ \Carbon\Carbon::parse($details[0]['maternity_start_date'])->format('Y') }}
+                                            @else
+                                                N/A
+                                            @endif</td>
                                         <td></td>
                                         <td></td>
                                         <td></td>
                                         <td></td>
                                     </tr>
                                     <tr style="text-align: center;">
-                                        <td>June-23</td>
+                                        <td>July- @if (isset($details) && count($details) && isset($details[0]['maternity_start_date']))
+                                                {{ \Carbon\Carbon::parse($details[0]['maternity_start_date'])->format('Y') }}
+                                            @else
+                                                N/A
+                                            @endif</td>
                                         <td></td>
                                         <td></td>
                                         <td></td>
                                         <td></td>
                                     </tr>
                                     <tr style="text-align: center;">
-                                        <td>July-23</td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                    </tr>
-                                    <tr style="text-align: center;">
-                                        <td>August-23</td>
+                                        <td>August- @if (isset($details) && count($details) && isset($details[0]['maternity_start_date']))
+                                                {{ \Carbon\Carbon::parse($details[0]['maternity_start_date'])->format('Y') }}
+                                            @else
+                                                N/A
+                                            @endif</td>
                                         <td></td>
                                         <td></td>
                                         <td></td>
@@ -135,7 +175,11 @@
                                     </tr>
 
                                     <tr style="text-align: center;">
-                                        <td>September-23</td>
+                                        <td>September- @if (isset($details) && count($details) && isset($details[0]['maternity_start_date']))
+                                                {{ \Carbon\Carbon::parse($details[0]['maternity_start_date'])->format('Y') }}
+                                            @else
+                                                N/A
+                                            @endif</td>
                                         <td></td>
                                         <td></td>
                                         <td></td>
@@ -143,7 +187,11 @@
                                     </tr>
 
                                     <tr style="text-align: center;">
-                                        <td>October-23</td>
+                                        <td>October- @if (isset($details) && count($details) && isset($details[0]['maternity_start_date']))
+                                                {{ \Carbon\Carbon::parse($details[0]['maternity_start_date'])->format('Y') }}
+                                            @else
+                                                N/A
+                                            @endif</td>
                                         <td></td>
                                         <td></td>
                                         <td></td>
@@ -151,7 +199,11 @@
                                     </tr>
 
                                     <tr style="text-align: center;">
-                                        <td>November-23</td>
+                                        <td>November- @if (isset($details) && count($details) && isset($details[0]['maternity_start_date']))
+                                                {{ \Carbon\Carbon::parse($details[0]['maternity_start_date'])->format('Y') }}
+                                            @else
+                                                N/A
+                                            @endif</td>
                                         <td></td>
                                         <td></td>
                                         <td></td>
@@ -159,12 +211,17 @@
                                     </tr>
 
                                     <tr style="text-align: center;">
-                                        <td>December-23</td>
+                                        <td>December-@if (isset($details) && count($details) && isset($details[0]['maternity_start_date']))
+                                                {{ \Carbon\Carbon::parse($details[0]['maternity_start_date'])->format('Y') }}
+                                            @else
+                                                N/A
+                                            @endif</td>
                                         <td></td>
-                                        <td></td>
-                                        <td></td>
+                                        <td> </td>               
+                                          <td></td>
                                         <td></td>
                                     </tr>
+
 
 
 
