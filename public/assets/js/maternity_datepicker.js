@@ -11,18 +11,15 @@
         onChange: function (selectedDates) {
             if (selectedDates.length === 1) {
                 const startDate = selectedDates[0];
-                // Get the start date's year and month
-                const startYear = startDate.getFullYear();
-                const startMonth = startDate.getMonth(); // 0-based (January is 0)
-
-                // Calculate the end date (6 months after the selected start month)
-                const endDate = new Date(startYear, startMonth + 6, 1); // Set the end date 6 months after the start month
+                // Calculate the end date (26 weeks after the selected start date)
+                const endDate = new Date(startDate);
+                endDate.setDate(endDate.getDate() + 182); // 26 weeks = 182 days
 
                 // Set the end date in the end date field
                 endDatePicker.setDate(endDate, true);
 
-                // Restrict the end date to be no more than 6 months after the start date
-                endDatePicker.set("maxDate", endDate); 
+                // Restrict the end date to be exactly 26 weeks after the start date
+                endDatePicker.set("maxDate", endDate);
             }
         }
     });
@@ -36,6 +33,7 @@
         allowInput: true, // Allow manual input
         disableMobile: true, // Disable mobile-specific view
         minDate: "1900-01-01", // Allow any date from 1900 onward
+        maxDate: null // Will be dynamically set based on the start date
     });
 
     // Open Flatpickr for start date when clicking the calendar icon

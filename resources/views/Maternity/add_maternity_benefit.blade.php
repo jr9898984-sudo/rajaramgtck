@@ -370,38 +370,7 @@
                                             @enderror
                                         </div>
                                         <!-- Days of Not Employed -->
-                                        <div class="form-group col-md-4">
-                                            <label for="days_of_not_employed">Days of Not Employed <span class="requiredClass">*</span>:</label>
-                                            <input 
-                                                type="number" 
-                                                class="form-control @error('days_of_not_employed') is-invalid @enderror" 
-                                                id="days_of_not_employed" 
-                                                name="days_of_not_employed" 
-                                                value="{{ old('days_of_not_employed', $maternity->days_of_not_employed ?? '') }}" 
-                                                placeholder="Enter days of not employed" 
-                                                min="0" 
-                                                required>
-                                            @error('days_of_not_employed')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
-                                        </div>
-
-                                        <!-- Days of Laid Off -->
-                                        <div class="form-group col-md-4">
-                                            <label for="days_of_laid_off">Days of Laid Off <span class="requiredClass">*</span>:</label>
-                                            <input 
-                                                type="number" 
-                                                class="form-control @error('days_of_laid_off') is-invalid @enderror" 
-                                                id="days_of_laid_off" 
-                                                name="days_of_laid_off" 
-                                                value="{{ old('days_of_laid_off', $maternity->days_of_laid_off ?? '') }}" 
-                                                placeholder="Enter days of laid off" 
-                                                min="0" 
-                                                required>
-                                            @error('days_of_laid_off')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
-                                        </div>
+                                      
 
                                             
                                                                         

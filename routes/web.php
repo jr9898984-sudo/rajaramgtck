@@ -444,7 +444,7 @@ Route::middleware([LoginAuth::class])->group(function () {
  Route::get('/employee-all-details', [EmployeeController::class, 'showEmpinfo'])->name('employee-all-details');
 
 
-Route::get('/maternity-list', [AllPdfGenrationForms::class, 'index']);
+Route::get('/maternity-list', [AllPdfGenrationForms::class, 'maternitylist']);
 
 
 // Custom routes for handling specific actions like create, store, update, and delete

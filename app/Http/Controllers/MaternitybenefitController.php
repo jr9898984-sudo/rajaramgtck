@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AttendanceRegister;
 use App\Models\CompanyModel;
 use App\Models\CompanyType;
 use App\Models\Maternity_Benefit;
@@ -28,26 +29,100 @@ class MaternitybenefitController extends Controller
     
     public function index(Request $request)
     {
+        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+    
         // Start building the query for maternity records
         $query = Maternity_Benefit::select(
-                'maternity_benefit.*',
-                'emp_company_table.employee_id',
-                'emp_company_table.company_branch_id',
-                'company_branch.branch_name'  // Add branch_name to the select statement
-            )
-            ->leftJoin('emp_company_table', 'maternity_benefit.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
-            ->leftJoin('company_branch', 'maternity_benefit.branch_entity_id', '=', 'company_branch.branch_entity_id') // Join the company_branch table
-            ->where('maternity_benefit.is_active', 1);
+            'maternity_benefit.*',
+            'emp_company_table.employee_id',
+            'emp_company_table.company_branch_id',
+            'company_branch.branch_name'
+        )
+        ->leftJoin('emp_company_table', 'maternity_benefit.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
+        ->leftJoin('company_branch', 'maternity_benefit.branch_entity_id', '=', 'company_branch.branch_entity_id')
+        ->where('maternity_benefit.is_active', 1);
+    
+        // Apply filters based on request inputs
+        if ($request->filled('company_id')) {
+            $query->where('emp_company_table.company_id', $request->input('company_id'));
+        }
+    
+        if ($request->filled('company_entity_id')) {
+            $query->where('maternity_benefit.company_entity_id', $request->input('company_entity_id'));
+        }
+    
+        if ($request->filled('branch_entity_id')) {
+            $query->where('maternity_benefit.branch_entity_id', $request->input('branch_entity_id'));
+        }
+    
+        if ($request->filled('employee_id')) {
+            $query->where('maternity_benefit.employee_id', $request->input('employee_id'));
+        }
+    
+        if ($request->filled('payroll_month')) {
+            $monthYear = explode('-', $request->input('payroll_month')); // Split the input into year and month
+            if (count($monthYear) === 2) {
+                $query->whereYear('maternity_benefit.maternity_start_date', $monthYear[0])
+                      ->whereMonth('maternity_benefit.maternity_start_date', $monthYear[1]);
+            }
+        }
     
         // Execute the query and get the maternity data
-        $data['maternity'] = $query->get(); // This returns a collection of Maternity_Benefit instances
-        
+        $maternityData = $query->get();
+    
+        // Now check the attendance register for "ML" in the emp_details JSON
+        $maternityData->each(function ($maternity) {
+            // Get the employee ID and maternity start date
+            $employeeId = $maternity->employee_id;
+            $maternityStartDate = $maternity->maternity_start_date;
+    
+            // Check the attendance register for the employee and compare dates
+            $attendanceRecord = AttendanceRegister::where('employee_id', $employeeId)
+                                                  ->whereDate('monthly_start_date', '=', $maternityStartDate)
+                                                  ->first();
+    
+            if ($attendanceRecord) {
+                // Decode the emp_details JSON
+                $empDetails = json_decode($attendanceRecord->emp_details, true);
+    
+                // Check if JSON decoding was successful
+                if ($empDetails === null) {
+                    $maternity->ml_error = "Failed to decode emp_details for Employee ID {$employeeId}.";
+                    return;
+                }
+    
+                // Check if "ML" is present in the emp_details JSON for any date
+                $hasML = false;
+                foreach ($empDetails as $date => $value) {
+                    if ($value === 'ML') {
+                        $hasML = true;
+                        break;
+                    }
+                }
+    
+                if (!$hasML) {
+                    // If "ML" is not found, set an error message
+                    $maternity->ml_error = "For Employee ID {$employeeId}, Maternity Leave (ML) is not present for the given dates.";
+                } else {
+                    // If "ML" is found, no error
+                    $maternity->ml_error = null;
+                }
+            } else {
+                // If no matching attendance record is found, set an error message
+                $maternity->ml_error = "No attendance record found for Employee ID {$employeeId} with the matching maternity start date.";
+            }
+        });
+    
         // Set the page for the view
+        $data['maternity'] = $maternityData;
         $data['page'] = "Maternity.maternity_benefit_list";
     
         // Pass the data to the view
-        return view('admin-main-view', $data);  // <-- Pass $data array directly to the view
+        return view('admin-main-view', $data);
     }
+    
+    
+
     
     // public function create(Request $request)
     // {
