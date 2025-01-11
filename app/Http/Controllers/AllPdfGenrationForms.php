@@ -496,32 +496,32 @@ class AllPdfGenrationForms extends Controller
         ->get();
     }
  
-    public function generateleaveRegister($name,$branchId)
-    {    
-        // Fetching data based on form name (attendance or pay)
-        if ($name === 'leaveFormF') {
-        $detailsData = $this->leaveRegister($branchId);
-        } else {
-        return back()->withErrors(['error' => 'Invalid form name specified.']);
-    }
+    // public function generateleaveRegister($name,$branchId)
+    // {    
+    //     // Fetching data based on form name (attendance or pay)
+    //     if ($name === 'leaveFormF') {
+    //     $detailsData = $this->leaveRegister($branchId);
+    //     } else {
+    //     return back()->withErrors(['error' => 'Invalid form name specified.']);
+    // }
 
-    // Check if $detailsData is null before calling isEmpty()
-    if (is_null($detailsData) || $detailsData->isEmpty()) {
-        return back()->withErrors(['error' => 'No records found for the given date range.']);
-    }
-    // Prepare the data for the PDF view
-    $data = [
-        'details' => $detailsData,
-        'page' => "PDFformat1.pdfform4",
-        'is_pdf' => true,
-        ];
+    // // Check if $detailsData is null before calling isEmpty()
+    // if (is_null($detailsData) || $detailsData->isEmpty()) {
+    //     return back()->withErrors(['error' => 'No records found for the given date range.']);
+    // }
+    // // Prepare the data for the PDF view
+    // $data = [
+    //     'details' => $detailsData,
+    //     'page' => "PDFformat1.pdfform4",
+    //     'is_pdf' => true,
+    //     ];
 
-    // Generate the PDF using DomPDF
-    $pdf = PDF::loadView($data['page'], $data)->setPaper('a2', 'landscape');
+    // // Generate the PDF using DomPDF
+    // $pdf = PDF::loadView($data['page'], $data)->setPaper('a2', 'landscape');
 
-    // Return the PDF as a stream
-    return $pdf->stream('pdf-generation.pdf');
-    }
+    // // Return the PDF as a stream
+    // return $pdf->stream('pdf-generation.pdf');
+    // }
    
 
     public function childLabour($branchSelect){
@@ -650,7 +650,7 @@ public function supensionData($branchSelect, $supensionDate = null) {
                 ->join('company_branch', 'company_branch.branch_entity_id', '=', 'advance_amount.branch_entity_id')
                 ->join('emp_jobs_dept_detail as ej', 'emp_company_table.employee_personal_id', '=', 'ej.employee_personal_id')
                 ->join('pay_register', 'pay_register.employee_id', '=', 'advance_amount.employee_id')
-                ->leftJoin('designation', 'designation.designation_id', '=', 'ej.designation')
+                ->leftJoin('department', 'department.department_id', '=', 'ej.department')
                 ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
                 ->where('advance_amount.branch_entity_id', $branchSelect)
                 ->where('advance_amount.month', $supensionDate)
@@ -670,7 +670,7 @@ public function supensionData($branchSelect, $supensionDate = null) {
                     'company_branch.branch_address',
                     'company_branch.location_code',
                     'states.state_name',
-                    'designation.designation_name',             
+                    'department.department_name',             
                 )
                 ->groupBy('advance_amount.month', 'emp_company_table.employee_id') // Grouping by month and employee
                 ->get();
@@ -902,7 +902,106 @@ public function index(Request $request)
 
     return view('admin-main-view')->with($data);
 }
+public function leaveRegisterData(Request $request)
+    {
+        
+        $companies = $this->CompanyHierarchyController->getCompanyHierarchy();
+        $companySelect = $request->input('companySelect');
+        $entitySelect = $request->input('entitySelect');
+        $branchSelect = $request->input('branchSelect');
 
+        $detailsData = AttendanceRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
+        ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
+        ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
+        ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
+        ->where('attendance_register.branch_entity_id', $branchSelect)
+        ->where('attendance_register.is_active', 1)
+        ->select(
+            DB::raw("CONCAT(
+                          IFNULL(employee_personal_details.first_name, ''), ' ', 
+                          IFNULL(employee_personal_details.middle_name, ''), ' ', 
+                          IFNULL(employee_personal_details.last_name, '')
+                      ) as fullname"),
+            'emp_company_table.employee_id',
+            'attendance_register.attendance_reg_id',
+            'attendance_register.monthly_start_date',
+            'company_branch.branch_name',
+            'company_branch.branch_entity_id'
+        )
+        ->groupBy('emp_company_table.employee_id')
+        ->get();
+
+        $data = [
+            'detailsData'=>$detailsData,
+            'companies'=>$companies,
+            'page' => "leaveRegister.leave_register_list",
+            
+        ];
+        return view('admin-main-view')->with($data);
+    }
+
+    public function fetchLeaveRegister($branchSelect,$employeeId){
+       return AttendanceRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
+            ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
+            ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
+            ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
+            ->join('emp_jobs_dept_detail as ej', 'emp_company_table.employee_personal_id', '=', 'ej.employee_personal_id')
+            ->leftJoin('designation', 'designation.designation_id', '=', 'ej.designation')
+            ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
+            ->where('attendance_register.branch_entity_id', $branchSelect)
+            ->where('emp_company_table.employee_id', $employeeId)
+            ->where('attendance_register.is_active', 1)
+            ->select(
+                DB::raw("CONCAT(
+                              IFNULL(employee_personal_details.first_name, ''), ' ', 
+                              IFNULL(employee_personal_details.middle_name, ''), ' ', 
+                              IFNULL(employee_personal_details.last_name, '')
+                          ) as fullname"),
+                'emp_company_table.employee_id',
+                'attendance_register.attendance_reg_id',
+                'attendance_register.monthly_start_date',
+                'attendance_register.monthly_end_date',
+                'attendance_register.emp_details',
+                'company.company_name',
+                'company_branch.branch_address',
+                'company_branch.emp_name',
+                'company_branch.location_code',
+                'states.state_name',
+                'employee_personal_details.father_name',
+                'employee_personal_details.gender',
+                'ej.group_date_of_joining',
+                'designation.designation_name',             
+            )
+            ->groupBy('emp_company_table.employee_id')
+            ->groupBy('attendance_register.monthly_start_date')
+            ->get();
+    }
+
+    public function generateleaveRegister($name,$branchId,$employeeId)
+    {  
+        // Fetching data based on form name (attendance or pay)
+        if ($name === 'leaveFormF') {
+        $detailsData = $this->fetchLeaveRegister($branchId,$employeeId);
+        } else {
+        return back()->withErrors(['error' => 'Invalid form name specified.']);
+    }
+
+    // Check if $detailsData is null before calling isEmpty()
+    if (is_null($detailsData) || $detailsData->isEmpty()) {
+        return back()->withErrors(['error' => 'No records found for the given date range.']);
+    }
+    // Prepare the data for the PDF view
+    $data = [
+        'details' => $detailsData,
+        'page' => "PDFformat1.pdfform4",
+        'is_pdf' => true,
+        ];
+    // Generate the PDF using DomPDF
+    $pdf = PDF::loadView($data['page'], $data)->setPaper('a2', 'landscape');
+
+    // Return the PDF as a stream
+    return $pdf->stream('pdf-generation.pdf');
+    }
 
 }
 

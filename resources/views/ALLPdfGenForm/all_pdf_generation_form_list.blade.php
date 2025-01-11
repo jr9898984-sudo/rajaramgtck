@@ -96,7 +96,7 @@
                                                         <tr>
                                                             <td>{{ $i++ }}</td>
                                                             <td>Suspension Register Form</td>
-                                                            <td>{{ \Carbon\Carbon::parse($suspension->date_of_suspension)->format('d M, Y') }}
+                                                            <td>{{ \Carbon\Carbon::parse($suspension->date_of_suspension)->format('M, Y') }}
                                                             </td>
                                                             <td>
                                                             <a class="btn btn-primary btn-sm" href="{{ url('suspension-form-generate/suspensionForm/' . ($suspension->branch_entity_id ? $suspension->branch_entity_id : '') . '/' . $suspension->month) }}">
