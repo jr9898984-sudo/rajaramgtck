@@ -28,6 +28,8 @@ use App\Http\Controllers\FileUploadController;
 use App\Http\Controllers\MasterHolidaysController;
 use App\Http\Controllers\PayRegisterController;
 use App\Http\Controllers\FormTpayrollController;
+use App\Http\Controllers\ChildLabourController;
+
 
 
 use  App\Http\Controllers\CompanyHierarchyController;
@@ -308,6 +310,21 @@ Route::middleware([LoginAuth::class])->group(function () {
 
 
 
+
+        // List all child labour records
+        Route::get('/child_labour', [ChildLabourController::class, 'index'])->name('child_labour.index');
+
+        // Show the form to create a new record
+        Route::get('/child_labour/create', [ChildLabourController::class, 'create'])->name('child_labour.create');
+
+        // Store the newly created record
+        Route::post('/child_labour/store-or-update/{child_labour_id?}', [ChildLabourController::class, 'storeOrUpdate'])->name('child_labour.storeOrUpdate');
+
+        // Delete a record
+        Route::delete('/child_labour/{id}', [ChildLabourController::class, 'destroy'])->name('child_labour.destroy');
+
+
+
     Route::get('/pdf-generate/{name}/{branchId}/{date}', [AllPdfGenrationForms::class, 'allPdfGenerate']);
 
     Route::get('/form-b-quaterly', [AllPdfGenrationForms::class, 'generateFormBQuaterly']);
@@ -316,7 +333,6 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/leave-register', [AllPdfGenrationForms::class, 'leaveRegister']);
     Route::get('/leave-register-generate/{name}/{branchId}', [AllPdfGenrationForms::class, 'generateleaveRegister']);
     
-    Route::get('/child-labour-form', [AllPdfGenrationForms::class, 'childLabour']);
     Route::get('/child-labour-form-generate/{name}/{branchId}', [AllPdfGenrationForms::class, 'generateChildLabour']);
     
     Route::get('/maternity-form', [AllPdfGenrationForms::class, 'maternityFormData']);
@@ -329,6 +345,8 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/advance-amount-form', [AllPdfGenrationForms::class, 'advanceAmountData']);
     Route::get('/advance-amount-form-generate/{name}/{branchId}/{advanceDate}', [AllPdfGenrationForms::class, 'generateadvanceAmount']);
 
+
+    Route::get('/childlabour-formA', [AllPdfGenrationForms::class, 'childlabour']);
 
     Route::get('/suspension/create', [SuspensionController::class, 'create'])->name('suspension.create');
     Route::post('/suspension/store-or-update/{suspension_id?}', [SuspensionController::class, 'storeOrUpdate'])->name('suspension.storeOrUpdate');
