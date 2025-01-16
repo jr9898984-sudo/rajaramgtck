@@ -73,54 +73,54 @@
                                 </div>
                             </form>
                         </div>
+                        @if(isset($detailsData) && $detailsData->count() > 0)
+                
+                        <div class="card-header">
+                            <h4 class="card-title">Leave Register Data</h4>
+                        </div>
+                        <div class="card-body">
+                            <table class="table table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>SI No</th>
+                                        <th>Branch Name</th>
+                                        <th>Employee Name</th>
+                                        <th>Employee ID</th>
+                                        <th>Year</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                <?php $i = 1; ?>
+                                    @foreach($detailsData as $detail)
+                                        <tr>
+                                            <td>{{$i++}}</td>
+                                            <td>{{ $detail->branch_name }}</td>
+                                            <td>{{ $detail->fullname }}</td>
+                                            <td>{{ $detail->employee_id }}</td>
+                                            <td>{{ \Carbon\Carbon::parse($detail->monthly_start_date)->format('Y') }}</td>
+                                            <td>
+                                            <a class="btn btn-primary btn-sm" href="{{ url('leave-register-formf-generate/leaveFormF/' . $detail->branch_entity_id . '/' . $detail->employee_id . '/' . \Carbon\Carbon::parse($detail->monthly_start_date)->format('Y')) }}">
+                                                Download Form F
+                                            </a>
+
+                                            <a class="btn btn-secondary btn-sm" href="{{ url('leave-register-formh-generate/leaveFormH/' . ($detail->branch_entity_id ) . '/' . $detail->employee_id . '/' . \Carbon\Carbon::parse($detail->monthly_start_date)->format('Y')) }}">
+                                                Download Form H
+                                            </a>
+                                            
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                
+
+                        @endif
+
                     </div>
                 </div>
             </div>
-
-            <!-- Display Results -->
-            @if(isset($detailsData) && $detailsData->count() > 0)
-                <div class="row mt-4">
-                    <div class="col-sm-12">
-                        <div class="card">
-                            <div class="card-header">
-                                <h4 class="card-title">Leave Register Data</h4>
-                            </div>
-                            <div class="card-body">
-                                <table class="table table-bordered">
-                                    <thead>
-                                        <tr>
-                                            <th>SI No</th>
-                                            <th>Branch Name</th>
-                                            <th>Employee Name</th>
-                                            <th>Employee ID</th>
-                                            <th>Year</th>
-                                            <th>Action</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                    <?php $i = 1; ?>
-                                        @foreach($detailsData as $detail)
-                                            <tr>
-                                                <td>{{$i++}}</td>
-                                                <td>{{ $detail->branch_name }}</td>
-                                                <td>{{ $detail->fullname }}</td>
-                                                <td>{{ $detail->employee_id }}</td>
-                                                <td>{{ \Carbon\Carbon::parse($detail->monthly_start_date)->format('Y') }}</td>
-                                                <td>
-                                                <a class="btn btn-primary btn-sm" href="{{ url('leave-register-form-generate/leaveFormF/' . ($detail->branch_entity_id ) . '/' . $detail->employee_id) }}">
-                                                    Download
-                                                </a>
-                                                </td>
-                                            </tr>
-                                        @endforeach
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-           
-            @endif
         </div>
     </div>
 </div>

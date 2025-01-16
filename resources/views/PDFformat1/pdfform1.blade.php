@@ -92,16 +92,26 @@
 
                                         <tr>
                                             @foreach($dates as $date)
-                                                    <td>{{ \Carbon\Carbon::parse($date)->format('d') }}</td> <!-- Show the day for each date -->
-                                                @endforeach
-                                                    </tr>
+                                                <td>{{ \Carbon\Carbon::parse($date)->format('d') }}</td> <!-- Show the day for each date -->
+                                            @endforeach
+
+                                            @if (count($dates) < 31) 
+                                                <td></td> <!-- Add extra space for months with 30 days -->
+                                            @endif
+                                        </tr>
 
 
-                                                <tr>
-                                                @foreach($dates as $date)
-                                                    <td>{{ \Carbon\Carbon::parse($date)->format('D') }}</td> <!-- Show the short form of the weekday -->
-                                                @endforeach
-                                                </tr>
+
+                                        <tr>
+                                            @foreach($dates as $date)
+                                                <td>{{ \Carbon\Carbon::parse($date)->format('D') }}</td> <!-- Show the short form of the weekday -->
+                                            @endforeach
+
+                                            @if (count($dates) < 31)
+                                                <td></td> <!-- Add extra space for months with 30 days -->
+                                            @endif
+                                        </tr>
+
 
                                                 <?php $i=1; ?>
                                                 @php
@@ -156,36 +166,53 @@
                                             <td>{{ $detail->gender }}</td>
                                             <td>{{ $detail->designation_name }}</td>
                                             <td>{{ \Carbon\Carbon::parse($detail->group_date_of_joining)->format('d M, Y') }}</td>
-                                            <td>{{ $attendance['PF_NO'] ?? '-' }}</td>
                                             <td>{{ $attendance['ESI_NO'] ?? '-' }}</td>
+                                            <td>{{ $attendance['PF_NO'] ?? '-' }}</td>
                                             <td>{{ isset($attendance['EAGES_fIXED_INCLUDING_VDA']) ? $attendance['EAGES_fIXED_INCLUDING_VDA'] : '-' }}</td>
 
-                                            <!-- Loop through the dates and display attendance statuses for each day -->
+                                            @php $dateCount = 0; @endphp
                                             @foreach ($attendance as $date => $status)
                                                 @if (preg_match('/^\d{2}-\w{3}-\d{2}$/', $date)) <!-- Check if the key is a date -->
                                                     <td>{{ $status }}</td>
+                                                    @php $dateCount++; @endphp
                                                 @endif
                                             @endforeach
 
+                                            @if ($dateCount < 31)
+                                                @for ($i = $dateCount; $i < 31; $i++)
+                                                    <td></td> <!-- Add extra blank cells for missing days -->
+                                                @endfor
+                                            @endif
+
                                             <td>{{ isset($attendance['NO_OF_PAYABLE_DAYS']) ? $attendance['NO_OF_PAYABLE_DAYS'] : '-' }}</td>
                                             <td>{{ $attendance['TOTAL_OT_HOURS_WORKED'] ?? '-' }}</td>
-
                                         </tr>
-                                    @endforeach
 
-                                    <!-- Display Totals Row -->
-                                    <tr style="height: 80px;">
-                                        <th colspan="9">Total</th>
-                                        <th>{{ $eagesFixedTotal }}</th> <!-- Total of EAGES_fIXED_INCLUDING_VDA -->
+                                                                            @endforeach
 
-                                        <!-- Loop to display the count of 'P' for each date, even if it's 0 -->
-                                        @foreach ($overallPresentCounts as $date => $count)
-                                            <th>{{ $count }}</th>
-                                        @endforeach
+                                                                            <!-- Display Totals Row -->
+                                                                            <tr style="height: 80px;">
+                                            <th colspan="9">Total</th>
+                                            <th>{{ $eagesFixedTotal }}</th> <!-- Total of EAGES_fIXED_INCLUDING_VDA -->
 
-                                        <th>{{ $payableDaysTotal }}</th> <!-- Total of NO_OF_PAYABLE_DAYS -->
-                                        <td>{{ $attendance['TOTAL_OT_HOURS_WORKED'] ?? '-' }}</td>
-                                    </tr>
+                                            <!-- Loop to display the count of 'P' for each date -->
+                                            @php $dateCount = 0; @endphp
+                                            @foreach ($overallPresentCounts as $date => $count)
+                                                <th>{{ $count }}</th>
+                                                @php $dateCount++; @endphp
+                                            @endforeach
+
+                                            <!-- Add blank cells for the remaining days if less than 31 -->
+                                            @if ($dateCount < 31)
+                                                @for ($i = $dateCount; $i < 31; $i++)
+                                                    <th></th>
+                                                @endfor
+                                            @endif
+
+                                            <th>{{ $payableDaysTotal }}</th> <!-- Total of NO_OF_PAYABLE_DAYS -->
+                                            <th>{{ $attendance['TOTAL_OT_HOURS_WORKED'] ?? '-' }}</th> <!-- OT Hours -->
+                                        </tr>
+
 
                                             
                                     </tbody>
