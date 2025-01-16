@@ -305,7 +305,7 @@
                             <li class="{{ Request::is('child-labour-pdf-list') ? 'active' : '' }}">
                                 <a href="{{ url('/child-labour-pdf-list') }}">
                                 <i class="las la-wallet"></i>
-                                    <span>(CH)-PDF Generaion List</span>
+                                    <span>(CHL)-PDF Generaion List</span>
                                 </a>
                             </li>
                             <li class="{{ Request::is('suspension') ? 'active' : '' }}">
