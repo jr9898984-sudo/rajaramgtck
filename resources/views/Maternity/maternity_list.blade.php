@@ -79,9 +79,10 @@
                                             <td>{{ $maternary->maternity_start_date ? \Carbon\Carbon::parse($maternary->maternity_start_date)->format('Y') : 'N/A' }}</td>
 
                                             <td>
-                                            <a class="btn btn-primary btn-sm" href="{{ url('maternity-form-generate/maternity/' . $maternary->branch_entity_id . '/' . $maternary->employee_id) }}">
-                                                Download
-                                            </a>
+                                            <a class="btn btn-primary btn-sm" href="{{ url('maternity-form-generate/maternity/' . $maternary->branch_entity_id . '/' . $maternary->employee_id . '/' . \Carbon\Carbon::parse($maternary->maternity_start_date)->year . '/' . \Carbon\Carbon::parse($maternary->maternity_start_date)->month) }}">
+                                                            Download
+                                                        </a>
+
                                                           
                                             </td>
                                         </tr>

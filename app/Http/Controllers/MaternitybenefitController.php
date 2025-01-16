@@ -20,13 +20,7 @@ class MaternitybenefitController extends Controller
         $this->CompanyHierarchyController = $CompanyHierarchyController;
     }
     
-    // public function index(){
-    //     $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
-
-    //     $data['page'] = "Maternity.maternity_benefit_list";
-    //     return view('admin-main-view')->with($data);
-    // }
-    
+  
     public function index(Request $request)
     {
         // Fetch company hierarchy data
@@ -78,36 +72,7 @@ class MaternitybenefitController extends Controller
             // Execute the query to fetch the data
             $maternityData = $query->get();
         
-            // Add LO count for each maternity record
-            $maternityData->each(function ($maternity) {
-                // Decode the emp_details JSON column
-                $empDetails = json_decode($maternity->emp_details, true);
-        
-                // Validate JSON decoding
-                if (json_last_error() === JSON_ERROR_NONE && is_array($empDetails)) {
-                    // Extract month and year from maternity start date
-                    $maternityMonth = \Carbon\Carbon::parse($maternity->maternity_start_date)->format('m');
-                    $maternityYear = \Carbon\Carbon::parse($maternity->maternity_start_date)->format('Y');
-        
-                    // Count "LO" occurrences in the JSON data for the matching month and year
-                    $loCount = collect($empDetails)
-                        ->filter(function ($status, $date) use ($maternityMonth, $maternityYear) {
-                            $attendanceDate = \Carbon\Carbon::parse($date);
-                            return $attendanceDate->format('m') === $maternityMonth &&
-                                   $attendanceDate->format('Y') === $maternityYear &&
-                                   $status === 'LO'; // Check if it's 'LO'
-                        })
-                        ->count();
-        
-                    // Assign LO count to the maternity record
-                    $maternity->lo_count = $loCount;
-        
-                } else {
-                    // Set lo_count to 0 or null if emp_details are invalid or not found
-                    $maternity->lo_count = 0;
-                }
-            });
-        
+          
             // Pass data to the view
             $data['maternity'] = $maternityData;
             $data['page'] = "Maternity.maternity_benefit_list";
@@ -116,32 +81,12 @@ class MaternitybenefitController extends Controller
             return view('admin-main-view', $data);
         }
         
-    }
+   
     
     
 
     
-    // public function create(Request $request)
-    // {
-    //     $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
-    //     $maternity_id = $request->query('maternity_id');
-
-    //     if ($maternity_id) {
-    //         $query = Maternity_Benefit::select(
-    //             'maternity_benefit.*',
-    //             'emp_company_table.*'
-    //         )
-    //         ->leftJoin('emp_company_table', 'maternity_benefit.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
-    //         ->where('emp_attendance_records.emp_attendance_record_id', $maternity_id);
-        
-    //         $data['maternity'] = $query->first(); // Fetch a single record
-    //         $data['edit'] = true; 
-    //     } else {
-    //         $data['edit'] = false; 
-    //     }
-    //    $data['page'] = "Maternity.add_maternity_benefit";
-    // return view('admin-main-view')->with($data);
-    // }
+   
     public function create(Request $request)
     {
         $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
@@ -294,5 +239,7 @@ public function maternitydetails($maternityId)
     return view('admin-main-view')->with($data);
 }
 
-    }
+    
+
+}
 

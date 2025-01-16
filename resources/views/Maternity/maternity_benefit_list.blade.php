@@ -115,13 +115,7 @@
                 </div>
             </div>
             <div class="card-body bg-white">
-            @foreach($maternity as $benefit)
-    @if($benefit->ml_error)
-        <div class="alert alert-danger">{{ $benefit->ml_error }}</div>
-    @else
-        <!-- Display the maternity benefit details -->
-    @endif
-@endforeach
+         
 
                             <div class="row justify-content-between">
                                 <div class="col-sm-6 col-md-6">
@@ -172,9 +166,18 @@
                                                 <td>{{ $i++ }}</td>
                                                 <td>{{ $maternary->branch_name }}</td>
                                                 <td>{{ $maternary->employee_id }}</td>
-                                                <td>{{ $maternary->maternity_start_date }} - {{ $maternary->maternity_end_date }}</td>
-                                                <td>{{ $maternary->women_notice_date }}</td>
-                                                <td>{{ $maternary->child_birth_date }}</td>
+                                                <td>
+                                                    {{ $maternary->maternity_start_date ? \Carbon\Carbon::parse($maternary->maternity_start_date)->format('d, M Y') : 'N/A' }} 
+                                                    - 
+                                                    {{ $maternary->maternity_end_date ? \Carbon\Carbon::parse($maternary->maternity_end_date)->format('d, M Y') : 'N/A' }}
+                                                </td>
+                                                <td>
+                                                    {{ $maternary->women_notice_date ? \Carbon\Carbon::parse($maternary->women_notice_date)->format('d, M Y') : 'N/A' }}
+                                                </td>
+                                                <td>
+                                                    {{ $maternary->child_birth_date ? \Carbon\Carbon::parse($maternary->child_birth_date)->format('d, M Y') : 'N/A' }}
+                                                </td>
+
                                                 <td>
                                                 <div class="d-flex justify-content-around"> 
                                             <a href="{{ route('maternity-form.create', ['maternity_id' => $maternary->maternity_id]) }}" class="btn btn-warning btn-sm">Edit</a>

@@ -313,6 +313,12 @@
                                     <span>maternity Benefit</span>
                                 </a>
                             </li>
+                            <li class="{{ Request::is('maternity-form') ? 'active' : '' }}">
+                                <a href="{{ url('/maternity-list') }}">
+                                <i class="las la-wallet"></i>
+                                    <span>maternity List</span>
+                                </a>
+                            </li>
 
 
                             <li class="{{ Request::is('form-b-lwf-list') ? 'active' : '' }}">

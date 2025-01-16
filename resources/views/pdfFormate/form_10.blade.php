@@ -65,162 +65,101 @@
                                         <td colspan="5">Dates with month and year in which she is employed, laid off or not employed</td>
                                     </tr>
                                                
-                   
-                                   
-                                    <tr style="text-align: center;">
-                                        <td></td>
-                                        <td>Month</td>
-                                        <td>No. of days employed</td>
-                                        <td>No. of days laid off</td>
-                                        <td>No. of days not employed</td>
-                                        <td>Remarks</td>
-                                    </tr>
-
-                                    <tr style="text-align: center;">
-                                        <td rowspan="12"></td>
-                                        <td>
-                                           January- @if (isset($details) && count($details) && isset($details[0]['maternity_start_date']))
-                                                {{ \Carbon\Carbon::parse($details[0]['maternity_start_date'])->format('Y') }}
-                                            @else
-                                                N/A
-                                            @endif
-                                        </td>
-
-                                        <td></td>
-                                        <td>
-                                           
-                                        </td>
+                                    
+                           
 
 
+ @php
+    // Function to calculate the days worked and laid off for a specific month
+    function getDaysForMonth($month, $year, $empDetails, $maternityStartDate) {
+        $totalDaysWorked = 0;
+        $totalLODays = 0;
+        $startDate = new DateTime($maternityStartDate);
+        $endDate = clone $startDate;
+        $endDate->modify('last day of ' . $month . ' ' . $year); // Get the last day of the month
+        
+        // Get total days in the month
+        $interval = new DateInterval('P1D');
+        $dateRange = new DatePeriod($startDate, $interval, $endDate); // Include the last date of the month
 
-                                        <td></td>
-                                        <td></td>
-                                    </tr>
-                                    <tr style="text-align: center;">
-                                        <td>February- @if (isset($details) && count($details) && isset($details[0]['maternity_start_date']))
-                                                {{ \Carbon\Carbon::parse($details[0]['maternity_start_date'])->format('Y') }}
-                                            @else
-                                                N/A
-                                            @endif</td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                    </tr>
-                                    <tr style="text-align: center;">
-                                        <td>March-@if (isset($details) && count($details) && isset($details[0]['maternity_start_date']))
-                                                {{ \Carbon\Carbon::parse($details[0]['maternity_start_date'])->format('Y') }}
-                                            @else
-                                                N/A
-                                            @endif</td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                    </tr>
-                                    <tr style="text-align: center;">
-                                        <td>April-@if (isset($details) && count($details) && isset($details[0]['maternity_start_date']))
-                                                {{ \Carbon\Carbon::parse($details[0]['maternity_start_date'])->format('Y') }}
-                                            @else
-                                                N/A
-                                            @endif</td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                    </tr>
-                                    <tr style="text-align: center;">
-                                        <td>May- @if (isset($details) && count($details) && isset($details[0]['maternity_start_date']))
-                                                {{ \Carbon\Carbon::parse($details[0]['maternity_start_date'])->format('Y') }}
-                                            @else
-                                                N/A
-                                            @endif</td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                    </tr>
-                                    <tr style="text-align: center;">
-                                        <td>June- @if (isset($details) && count($details) && isset($details[0]['maternity_start_date']))
-                                                {{ \Carbon\Carbon::parse($details[0]['maternity_start_date'])->format('Y') }}
-                                            @else
-                                                N/A
-                                            @endif</td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                    </tr>
-                                    <tr style="text-align: center;">
-                                        <td>July- @if (isset($details) && count($details) && isset($details[0]['maternity_start_date']))
-                                                {{ \Carbon\Carbon::parse($details[0]['maternity_start_date'])->format('Y') }}
-                                            @else
-                                                N/A
-                                            @endif</td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                    </tr>
-                                    <tr style="text-align: center;">
-                                        <td>August- @if (isset($details) && count($details) && isset($details[0]['maternity_start_date']))
-                                                {{ \Carbon\Carbon::parse($details[0]['maternity_start_date'])->format('Y') }}
-                                            @else
-                                                N/A
-                                            @endif</td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                    </tr>
+        // Loop through all dates in the range to calculate worked and laid off days
+        foreach ($dateRange as $date) {
+            $formattedDate = $date->format('Y-m-d');  // Use Y-m-d for consistency with date format
+            if (isset($empDetails[$formattedDate])) {
+                $status = $empDetails[$formattedDate];
+                if ($status === "P") {
+                    $totalDaysWorked++;
+                } elseif ($status === "LO") {
+                    $totalLODays++;
+                }
+            }
+        }
+        
+        return ['worked' => $totalDaysWorked, 'laid_off' => $totalLODays];
+    }
+    
+@endphp
 
-                                    <tr style="text-align: center;">
-                                        <td>September- @if (isset($details) && count($details) && isset($details[0]['maternity_start_date']))
-                                                {{ \Carbon\Carbon::parse($details[0]['maternity_start_date'])->format('Y') }}
-                                            @else
-                                                N/A
-                                            @endif</td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                    </tr>
 
-                                    <tr style="text-align: center;">
-                                        <td>October- @if (isset($details) && count($details) && isset($details[0]['maternity_start_date']))
-                                                {{ \Carbon\Carbon::parse($details[0]['maternity_start_date'])->format('Y') }}
-                                            @else
-                                                N/A
-                                            @endif</td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                    </tr>
+<!-- Your table and other Blade code here -->
 
-                                    <tr style="text-align: center;">
-                                        <td>November- @if (isset($details) && count($details) && isset($details[0]['maternity_start_date']))
-                                                {{ \Carbon\Carbon::parse($details[0]['maternity_start_date'])->format('Y') }}
-                                            @else
-                                                N/A
-                                            @endif</td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                    </tr>
 
-                                    <tr style="text-align: center;">
-                                        <td>December-@if (isset($details) && count($details) && isset($details[0]['maternity_start_date']))
-                                                {{ \Carbon\Carbon::parse($details[0]['maternity_start_date'])->format('Y') }}
-                                            @else
-                                                N/A
-                                            @endif</td>
-                                        <td></td>
-                                        <td> </td>               
-                                          <td></td>
-                                        <td></td>
-                                    </tr>
+<tr style="text-align: center;">
+    <td></td>
+    <td>Months</td> 
+    <td>No. of days employed</td>
+    <td>No. of days laid off</td>
+    <td>No. of days not employed</td>
+    <td>Remarks</td>
+</tr>
+
+@php
+    // Get employee details from JSON if available
+    $empDetails = isset($details['emp_details']) ? json_decode($details['emp_details'], true) : [];
+
+    // Check if 'maternity_start_date' exists and is not empty
+    if (isset($details[0]['maternity_start_date']) && !empty($details[0]['maternity_start_date'])) {
+        // Get year and month from maternity start date
+        $maternityStartDate = $details[0]['maternity_start_date'];
+        $startYear = \Carbon\Carbon::parse($maternityStartDate)->format('Y');
+        $startMonth = \Carbon\Carbon::parse($maternityStartDate)->format('m'); // Start month (numeric format)
+
+        // Loop through all 12 months to display month-year and data for each month
+        for ($i = 0; $i < 12; $i++) {
+            // Calculate the month and year to display
+            $month = \Carbon\Carbon::parse("$startYear-01-01")->addMonths($i); // Starting from January of that year
+            $monthName = $month->format('F'); // Month name (e.g., January)
+            $year = $month->format('Y'); // Year remains the same for all months of the year
+@endphp
+   <tr style="text-align: center;">
+                <!-- Display the month-year in the "Months" column -->
+                <td></td>
+                <td>{{ $monthName }}- {{ $year }}</td>
+                @if($month->format('m') == \Carbon\Carbon::parse($maternityStartDate)->format('m'))
+                    @php
+                        // Get the total worked and laid off days for the month and year if it's the maternity start month
+                        $monthDays = getDaysForMonth($monthName, $year, $empDetails, $maternityStartDate);
+                    @endphp
+                    <!-- Display the values only for the maternity start month -->
+                    <td>{{ $monthDays['worked'] }}</td>
+                    <td>{{ $monthDays['laid_off'] }}</td>
+                    <td>{{ $monthDays['worked'] + $monthDays['laid_off'] }}</td> <!-- Total days not employed (worked + laid off) -->
+                @else
+                    <!-- Empty values for other months -->
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                @endif
+                <td></td> <!-- Empty Remarks column -->
+            </tr>
+
+@php
+
+        }
+    }
+@endphp
+
+
 
 
 
