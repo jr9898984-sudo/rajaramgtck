@@ -989,7 +989,50 @@ public function leaveRegisterData(Request $request)
     }
 
 
-public function suspensionRegisterData(Request $request)
+    public function suspensionRegisterData(Request $request)
+    {
+        // Fetch company hierarchy data
+        $companies = $this->CompanyHierarchyController->getCompanyHierarchy();
+    
+        // Retrieve inputs from the request
+        $companySelect = $request->input('companySelect');
+        $entitySelect = $request->input('entitySelect');
+        $branchSelect = $request->input('branchSelect');
+        $monthYear = $request->input('month');
+    
+        // Initialize current month and year with defaults
+        $currentMonth = now()->month;
+        $currentYear = now()->year;
+    
+        if ($monthYear) {
+            // Ensure the format is 'YYYY-MM'
+            $parsedDate = Carbon::createFromFormat('Y-m', $monthYear);
+            $currentMonth = $parsedDate->month;
+            $currentYear = $parsedDate->year;
+        }
+    
+        // Fetch suspension data with the current month and year filter
+        $detailsData = SuspensionModel::where('branch_entity_id', $branchSelect)
+            ->where('suspension.is_active', 1)
+            ->whereMonth('date_of_suspension', $currentMonth)  // Filter by the current month
+            ->whereYear('date_of_suspension', $currentYear)  // Filter by the current year
+            ->select('date_of_suspension', 'branch_entity_id')
+            ->selectRaw('MONTH(date_of_suspension) as month')  // Get the month from date_of_suspension
+            ->groupBy('branch_entity_id', 'month')  // Group by branch_entity_id and month
+            ->get();
+    
+        // Prepare data to pass to the view
+        $data = [
+            'detailsData' => $detailsData,
+            'companies' => $companies,
+            'page' => "suspension.suspension_pdf_generation",
+        ];
+    
+        // Return view with data
+        return view('admin-main-view')->with($data);
+    }
+    
+public function advanceRegisterData(Request $request)
 {
     // Get the current month and year
    
@@ -1003,33 +1046,24 @@ public function suspensionRegisterData(Request $request)
     $branchSelect = $request->input('branchSelect');
     $monthYear = $request->input('month');
 
-    if ($monthYear) {
-        // Ensure the format is 'YYYY-MM'
-        $parsedDate = Carbon::createFromFormat('Y-m', $monthYear);
-        $currentMonth = $parsedDate->month;
-        $currentYear = $parsedDate->year;
-    }
-    // Fetch suspension data with the current month and year filter
-    $detailsData = SuspensionModel::where('branch_entity_id', $branchSelect)
-        ->where('suspension.is_active', 1)
-        ->whereMonth('date_of_suspension', $currentMonth)  // Filter by the current month
-        ->whereYear('date_of_suspension', $currentYear)  // Filter by the current year
-        ->select('date_of_suspension', 'branch_entity_id')
-        ->selectRaw('MONTH(date_of_suspension) as month')  // Get the month from date_of_suspension
-        ->groupBy('branch_entity_id', 'month')  // Group by branch_entity_id and month
+    
+        $detailsData = AdvanceAmountModel::where('branch_entity_id', $branchSelect)
+        ->where('month', $monthYear)
+        ->where('advance_amount.is_active', 1)
+        ->select('month', 'branch_entity_id')
+        ->groupBy('month')  // Group by date_of_suspension and branch_entity_id
         ->get();
-
+        // dd($detailsData);
     // Prepare data to pass to the view
     $data = [
         'detailsData' => $detailsData,
         'companies' => $companies,
-        'page' => "suspension.suspension_pdf_generation",
+        'page' => "advanceAmount\advance_pdf_generation",
     ];
 
     // Return view with data
     return view('admin-main-view')->with($data);
 }
-
 
 
 

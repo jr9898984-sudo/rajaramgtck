@@ -89,7 +89,7 @@
                             <h4 class="card-title">Suspension Register Data</h4>
                         </div>
                         <div class="card-body">
-                            <table class="table table-bordered">
+                            <table class="table table-bordered" id="user-list-table">
                                 <thead>
                                     <tr>
                                         <th>SI No</th>
@@ -132,5 +132,18 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 <!-- <script src="../assets/js/pdf-generate-datepicker.js"></script> -->
+
+<script>
+    $(document).ready(function() {
+        $('#user-list-table').DataTable({
+            // Optional: You can customize the DataTable options here
+            "paging": true,
+            "ordering": true,
+            "info": true,
+            "lengthChange": true,
+            "pageLength": 10,
+        });
+    });
+</script>
 
 
