@@ -9,6 +9,7 @@ use App\Models\BranchEntity;
 use App\Models\CompanyModel;
 use App\Models\Maternity_Benefit;
 use App\Models\SuspensionModel;
+use App\Models\ChildLabour; 
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
@@ -60,9 +61,7 @@ class AllPdfGenrationForms extends Controller
         ];
         // $formB=$this->fetchFormBData($branchSelect);
         $leaveregister=$this->leaveRegister($branchSelect);
-        $childlabour=$this->childLabour($branchSelect);
-        //  $maternity=$this->maternityFormData($branchSelect);
-        // Filter unique data based on the dates (monthly_start_date and monthly_end_date)
+        
         $uniqueData = [];
         foreach ($dataCollections as $key => $data) {
             $uniqueData[$key] = $data->unique(function ($item) {
@@ -79,13 +78,13 @@ class AllPdfGenrationForms extends Controller
             'attendanceRegExists' => $uniqueAttendance,
             'payRegExists' => $uniquePayRecords,
             'leaveRegister' =>  $leaveregister,
-            'childLabour' =>  $childlabour,
             'supensionData' =>  $supensionData,
             'advanceAmountData'=>$advanceAmount,
             'page' => "ALLPdfGenForm.all_pdf_generation_form_list",
             
         ];
   
+
 
         // Return the view with the data
         return view('admin-main-view')->with($data);
@@ -471,7 +470,7 @@ class AllPdfGenrationForms extends Controller
             // Return the PDF as a stream
             return $pdf->stream('pdf-generation.pdf');
         }
-        
+      
     public function leaveRegister($branchSelect){
         return CompanyModel::join('company_branch', 'company_branch.company_id', '=', 'company.company_id')
         ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
@@ -496,57 +495,36 @@ class AllPdfGenrationForms extends Controller
         ->get();
     }
  
-    // public function generateleaveRegister($name,$branchId)
-    // {    
-    //     // Fetching data based on form name (attendance or pay)
-    //     if ($name === 'leaveFormF') {
-    //     $detailsData = $this->leaveRegister($branchId);
-    //     } else {
-    //     return back()->withErrors(['error' => 'Invalid form name specified.']);
-    // }
-
-    // // Check if $detailsData is null before calling isEmpty()
-    // if (is_null($detailsData) || $detailsData->isEmpty()) {
-    //     return back()->withErrors(['error' => 'No records found for the given date range.']);
-    // }
-    // // Prepare the data for the PDF view
-    // $data = [
-    //     'details' => $detailsData,
-    //     'page' => "PDFformat1.pdfform4",
-    //     'is_pdf' => true,
-    //     ];
-
-    // // Generate the PDF using DomPDF
-    // $pdf = PDF::loadView($data['page'], $data)->setPaper('a2', 'landscape');
-
-    // // Return the PDF as a stream
-    // return $pdf->stream('pdf-generation.pdf');
-    // }
    
+    public function childLabour($branchSelect, $month_year)
+    {
+        // Parse and format the month_year to match 'Y-m' format
+        $month_year_check = Carbon::parse($month_year)->format('Y-m'); // Ensure this format matches the database column
+    
+        return ChildLabour::with(['company', 'companyEntity', 'branchEntity'])
+            ->join('company_branch', 'company_branch.branch_entity_id', '=', 'child_labour.branch_entity_id')
+            ->join('company', 'company.company_id', '=', 'company_branch.company_id')
+            ->join('company_entity', 'company_entity.company_entity_id', '=', 'company_branch.company_entity_id')
+            ->join('states', 'states.id', '=', 'company_branch.branch_state_id') 
+            ->join('cityes', 'cityes.id', '=', 'company_branch.branch_city_id') // Ensure the join to the `states` table
+            ->where('child_labour.branch_entity_id', $branchSelect)
+            ->where('child_labour.month_year', $month_year_check)
+            ->where('child_labour.is_active', 1)
+            ->select(
+                'child_labour.*',
+                'company.company_name',
+                'company_entity.entity_name',
+                'company_branch.branch_name',
+                'company_branch.branch_address',
+                'company_branch.emp_name',
+                'company_entity.nature_of_work',
+                'cityes.city_name',
+                'states.state_name'
 
-    public function childLabour($branchSelect){
-        return CompanyModel::join('company_branch', 'company_branch.company_id', '=', 'company.company_id')
-        ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
-        ->where('company_branch.branch_entity_id', $branchSelect)
-        ->select(
-            'company.company_name', // This is inferred from CompanyModel
-            'company_branch.branch_address',
-            'company_branch.emp_name',
-            'company_branch.location_code',
-            'states.state_name',
-            'company_branch.branch_entity_id'
-        )
-        ->groupBy(
-            'company.company_name',
-            'company_branch.branch_address',
-            'company_branch.emp_name',
-            'company_branch.location_code',
-            'states.state_name',
-            'company_branch.branch_entity_id'
-
-        )
-        ->get();
+            )
+            ->get();
     }
+    
  
     public function generateChildLabour($name,$branchId)
     {   
@@ -706,36 +684,39 @@ public function supensionData($branchSelect, $supensionDate = null) {
         }
     
 
-
         public function formblwfdetail(Request $request) {
             $data['page'] = "FormBLWF.form_b_lwf_list";
         
-            // Check if 'branchSelect' is set in $_GET
-            if (isset($_GET['branchSelect'])) {
-                $branchSelect = $_GET['branchSelect'];
-            }
+            // Fetch the branchSelect parameter from the request or default to null
+            $branchSelect = $request->query('branchSelect', null);
         
             // Fetch company hierarchy
             $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
         
-            // Get pay register details filtered by branchSelect
-            $data['payRegisterDetails'] = PayRegister::join('company_branch', 'company_branch.branch_entity_id', '=', 'pay_register.branch_entity_id')
-                ->where('pay_register.is_active', 1)
-                ->where('pay_register.branch_entity_id', $branchSelect) // Corrected line
+            // Build the query for pay register details
+            $query = PayRegister::join('company_branch', 'company_branch.branch_entity_id', '=', 'pay_register.branch_entity_id')
+                ->where('pay_register.is_active', 1);
+        
+            // Apply branch filter if branchSelect is provided
+            if ($branchSelect) {
+                $query->where('pay_register.branch_entity_id', $branchSelect);
+            }
+        
+            // Execute the query to get pay register details
+            $data['payRegisterDetails'] = $query
                 ->select(
                     'pay_register.branch_entity_id',
                     'company_branch.branch_name'
                 )
                 ->selectRaw('YEAR(pay_register.monthly_start_date) as year')
                 ->groupBy('pay_register.branch_entity_id', 'year')
-                ->orderBy('year', 'desc') // Optional: ordering by year
+                ->orderBy('year', 'desc') // Order results by year in descending order
                 ->get();
         
             // Return the view with the data
-            return view('admin-main-view')->with($data);
+            return view('admin-main-view', $data);
         }
         
-    
     public function maternityFormData($branchSelect,$employeeId)
     {
      
@@ -779,12 +760,10 @@ public function supensionData($branchSelect, $supensionDate = null) {
   
       )
       ->get();
-      // dd($maternity);
   }
   
   public function generatematernitypdf($name,$branchId,$employeeId)
   {   
-    // dd($employeeId);
     $companies = $this->CompanyHierarchyController->getCompanyHierarchy();
 
       // Fetching data based on form name (attendance or pay)
@@ -961,6 +940,77 @@ public function leaveRegisterData(Request $request)
     // Return the PDF as a stream
     return $pdf->stream('pdf-generation.pdf');
     }
+
+
+    public function childLabourPdfList(Request $request) {
+        $data['page'] = "ChildLabourFormA.child_labour_pdf_form_list";
+    
+        // Fetch the branchSelect parameter from the request or default to null
+        $branchSelect = $request->query('branchSelect', null);
+    
+        // Fetch company hierarchy
+        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+    
+        // Start the query for fetching the child labour data
+        $query = ChildLabour::with(['company', 'companyEntity', 'branchEntity'])
+            ->join('company_branch', 'company_branch.branch_entity_id', '=', 'child_labour.branch_entity_id')
+            ->join('company', 'company.company_id', '=', 'company_branch.company_id')
+            ->join('company_entity', 'company_entity.company_entity_id', '=', 'company_branch.company_entity_id')
+            ->join('states', 'states.id', '=', 'company_branch.branch_state_id') 
+            ->where('child_labour.is_active', 1)
+            ->select(
+                'child_labour.*',
+                'company.company_name',
+                'company_entity.entity_name',
+                'company_branch.branch_name',
+                'company_branch.branch_address',
+                'company_branch.emp_name',
+                'company_entity.nature_of_work',
+                'states.state_name' 
+            );
+    
+        // Apply branch filter if branchSelect is provided
+        if ($branchSelect) {
+            $query->where('child_labour.branch_entity_id', $branchSelect);
+        }
+    
+        // Execute the query to get child labour details
+        $data['ChildLabour'] = $query
+            ->select(
+                'child_labour.branch_entity_id',
+                'child_labour.month_year',
+                'company_branch.branch_name'
+            )
+            ->groupBy('child_labour.branch_entity_id','child_labour.month_year') // Added necessary fields for grouping
+            ->orderBy('child_labour.month_year', 'desc') 
+            ->get();
+    
+        // Return the view with the data
+        return view('admin-main-view', $data);
+    }
+    
+    public function generateChildLabourForm($name, $branch_entity_id, $month_year)
+    {
+        // Check if the form name is valid
+        if ($name === 'childLabour') {
+            $detailsData = $this->childLabour($branch_entity_id, $month_year);
+      
+        } else {
+            return back()->withErrors(['error' => 'Invalid form name specified.']);
+        }
+    
+        $data = [
+            'details' => $detailsData,
+            'page' => 'pdfFormate.form_5',  // Ensure this points to a valid Blade view
+            'is_pdf' => true,
+        ];
+        // Generate the PDF using DomPDF
+        $pdf = PDF::loadView($data['page'], $data)->setPaper('a4', 'landscape');
+    
+        // Return the PDF as a stream
+        return $pdf->stream('pdf-generation.pdf');
+    }
+    
 
 
 }

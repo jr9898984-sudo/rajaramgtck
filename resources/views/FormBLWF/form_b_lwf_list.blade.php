@@ -1,5 +1,4 @@
-<!-- Include Modal for Suspension Details -->
-@include('suspension.suspension_view_all_pop_up')
+
 
 <!-- Wrapper Start -->
 <div class="wrapper">

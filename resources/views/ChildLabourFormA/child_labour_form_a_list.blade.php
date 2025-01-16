@@ -1,5 +1,6 @@
 <!-- Wrapper Start -->
-@include('suspension.suspension_view_all_pop_up')
+@include('ChildLabourFormA.child_labour_modal_pop_up')
+
 <div class="wrapper">
     <div class="content-page">
         <div class="container-fluid">
@@ -34,14 +35,15 @@
                             <div class="d-flex justify-content-end gap-3 w-100 mb-4">
                                 <a href="{{ route('child_labour.create') }}" class="btn btn-primary">Add Child Labour</a>
                             </div>
-                            <form action="{{'/suspension'}}" method="GET">
-                            <div class="row">
-                            @include('PayRegister.common_ceb_files')
-                            </div>
-                            <div class="form-group mb-4">
-                                <button class="btn btn-primary" type="submit">Search</button>
-                                {!! request()->has('branchSelect') ? '<a href="'.route('suspension.index').'" class="btn btn-dark ms-2">List All</a>' : '' !!}
-                            </div>
+
+                            <form action="{{ route('child_labour.index') }}" method="GET">
+                                <div class="row">
+                                    @include('PayRegister.common_ceb_files')
+                                </div>
+                                <div class="form-group mb-4">
+                                    <button class="btn btn-primary" type="submit">Search</button>
+                                    {!! request()->has('branchSelect') ? '<a href="'.route('child_labour.index').'" class="btn btn-dark ms-2">List All</a>' : '' !!}
+                                </div>
                             </form>
 
                             <div class="table-responsive">
@@ -49,35 +51,26 @@
                                     <thead>
                                     <tr>
                                         <th>SI No.</th>
+                                        <th>Branch</th>
                                         <th>Name of the Child</th>
-                                        <th>Date of Joining in the Establishment</th>
+                                        <th>Date of Joining</th>
                                         <th>Actions</th>
                                     </tr>
                                     </thead>
                                     <tbody>
-                                    <?php $i = 1; ?>
-                                    @foreach($ChildLabour as $ChildLabourdetails)
+                                    @foreach($ChildLabour as $index => $ChildLabourdetails)
                                         <tr>
-                                            <td>{{ $i++ }}</td>
+                                            <td>{{ $index + 1 }}</td>
+                                            <td>{{ $ChildLabourdetails->branch_name ?? 'N/A' }}</td>
                                             <td>{{ $ChildLabourdetails->child_name ?? 'N/A' }}</td>
-                                            <td>{{ $ChildLabourdetails->father_name ?? 'N/A' }}</td>
-                                            <td>{{ \Carbon\Carbon::parse($ChildLabourdetails->date_of_birth)->format('d M, Y') ?? 'N/A' }}</td>
-                                            <td>{{ $ChildLabourdetails->permanent_address ?? 'N/A' }}</td>
                                             <td>{{ \Carbon\Carbon::parse($ChildLabourdetails->date_of_joining)->format('d M, Y') ?? 'N/A' }}</td>
-                                            <td>{{ $ChildLabourdetails->daily_hours_of_work ?? 'N/A' }}</td>
-                                            <td>{{ $ChildLabourdetails->nature_of_work ?? 'N/A' }}</td>
-                                            <td>{{ $ChildLabourdetails->intervals_of_rest ?? 'N/A' }}</td>
-                                            <td>{{ $ChildLabourdetails->wages_paid ?? 'N/A' }}</td>
-                                            <td>{{ $ChildLabourdetails->remarks ?? 'N/A' }}</td>
                                             <td>
-                                                <button type="button" class="btn btn-primary btn-sm" id="ViewChildLabour" data-suspension_id="{{ $ChildLabourdetails->suspension_id }}">
+                                                <button type="button" class="btn btn-primary btn-sm" id="ViewChildLabour" data-child_labour_id="{{ $ChildLabourdetails->id }}">
                                                     View All
                                                 </button>
-                                                <!-- Edit button -->
-                                                <a href="{{ route('child_labour.edit', ['child_labour_id' => $ChildLabourdetails->child_labour_id]) }}" class="btn btn-warning btn-sm">Edit</a>
+                                                <a href="{{ route('child_labour.create', ['child_labour_id' => $ChildLabourdetails->id]) }}" class="btn btn-warning btn-sm">Edit</a>
 
-                                                <!-- Delete button -->
-                                                <button type="button" class="btn btn-danger btn-sm" onclick="deleteChildLabour({{ $ChildLabourdetails->child_labour_id }}, '{{ $ChildLabourdetails->child_name }}')">
+                                                <button type="button" class="btn btn-danger btn-sm" onclick="deleteChildLabour({{ $ChildLabourdetails->id }}, '{{ $ChildLabourdetails->child_name }}', '{{ $ChildLabourdetails->branch_name }}')">
                                                     Delete
                                                 </button>
                                             </td>
@@ -95,27 +88,157 @@
     </div>
 </div>
 
-<!-- Bootstrap JS & jQuery (if using Bootstrap 4 or below) -->
+<!-- Modal for Child Labour Details -->
+<div class="modal fade" id="ChildLabourModal" tabindex="-1" role="dialog" aria-labelledby="ChildLabourModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="ChildLabourModalLabel">Child Labour Details</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <table class="table table-striped">
+                    <tbody>
+                        <tr>
+                            <th>Child Name</th>
+                            <td id="child_name"></td>
+                        </tr>
+                        <tr>
+                            <th>Father's Name</th>
+                            <td id="father_name"></td>
+                        </tr>
+                        <tr>
+                            <th>Employer Name & Address</th>
+                            <td id="employer_name_address"></td>
+                        </tr>
+                        <tr>
+                            <th>Date of Birth</th>
+                            <td id="date_of_birth"></td>
+                        </tr>
+                        <tr>
+                            <th>Permanent Address</th>
+                            <td id="permanent_address"></td>
+                        </tr>
+                        <tr>
+                            <th>Date of Joining</th>
+                            <td id="date_of_joining"></td>
+                        </tr>
+                        <tr>
+                            <th>Daily Hours of Work</th>
+                            <td id="daily_hours_of_work"></td>
+                        </tr>
+                        <tr>
+                            <th>Nature of Work</th>
+                            <td id="nature_of_work"></td>
+                        </tr>
+                        <tr>
+                            <th>Intervals of Rest</th>
+                            <td id="intervals_of_rest"></td>
+                        </tr>
+                        <tr>
+                            <th>Wages Paid</th>
+                            <td id="wages_paid"></td>
+                        </tr>
+                        <tr>
+                            <th>Remarks</th>
+                            <td id="remarks"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap JS & jQuery -->
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"></script>
 
 <script>
-var deleteChildLabourUrl = "{{ url('/delete-child-labour')}}";
-$(document).ready(function() {
-    $('#user-list-table').DataTable({
-        // Optional: You can customize the DataTable options here
-        "paging": true,
-        "ordering": true,
-        "info": true,
-        "lengthChange": true,
-        "pageLength": 10,
-    });
-});
+    var deleteChildLabourUrl = "{{ url('/child-labour') }}";
 
-// Add the deleteChildLabour function
-function deleteChildLabour(id, name) {
-    if (confirm('Are you sure you want to delete ' + name + ' from the child labour records?')) {
-        window.location.href = deleteChildLabourUrl + '/' + id;
-    }
+    $(document).ready(function() {
+        $('#user-list-table').DataTable({
+            "paging": true,
+            "ordering": true,
+            "info": true,
+            "lengthChange": true,
+            "pageLength": 10,
+        });
+    });
+    function deleteChildLabour(id, child_name, branch_name) {
+    Swal.fire({
+        title: 'Are you sure?',
+        html: `Do you really want to deactivate the Child Labour for "<span style="color: red;">${child_name}</span>" in this branch: <strong>${branch_name}</strong>?`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#3085d6',
+        confirmButtonText: 'Yes, delete it!',
+        cancelButtonText: 'Cancel'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            $.ajax({
+                url: `${deleteChildLabourUrl}/${id}`,
+                type: 'GET',
+                success: function(response) {
+                    Swal.fire('Deleted!', `The child labour "<span style="color: red;">${child_name}</span>" Deactivated has been successfully.`, 'success').then(() => {
+                        // Redirect to the desired URL after success
+                        window.location.href = '/child-labour'; // Replace with your desired URL
+                    });
+
+                },
+                error: function() {
+                    Swal.fire('Error!', 'There was a problem deactivating the record.', 'error');
+                }
+            });
+        }
+    });
 }
+
+
+    $(document).on('click', '#ViewChildLabour', function () {
+        var child_labour_id = $(this).data('child_labour_id');
+
+        $.ajax({
+            url: '/get-childLabour-details/' + child_labour_id,
+            method: 'GET',
+            success: function (response) {
+                var formattedDateofBirth = new Date(response.date_of_birth).toLocaleDateString('en-GB', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric'
+            });
+            var formattedDateofJoing = new Date(response.date_of_joining).toLocaleDateString('en-GB', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric'
+            });
+            var formattedselectMonth = new Date(response.month_year).toLocaleDateString('en-GB', {
+                month: 'short',
+                year: 'numeric'
+            });
+            formattedselectMonth = formattedselectMonth.replace(' ', ' ,');
+
+                $('#ChildLabourModalLabel').text(response.branch_name);
+                $('#child_name').text(response.child_name);
+                $('#month_year').text(formattedselectMonth);
+                $('#father_name').text(response.father_name);
+                $('#date_of_birth').text(formattedDateofBirth);
+                $('#permanent_address').text(response.permanent_address);
+                $('#date_of_joining').text(formattedDateofJoing);
+                $('#daily_hours_of_work').text(response.daily_hours_of_work);
+                $('#nature_of_work').text(response.nature_of_work);
+                $('#intervals_of_rest').text(response.intervals_of_rest);
+                $('#wages_paid').text(response.wages_paid);
+                $('#remarks').text(response.remarks);
+                $('#ChildLabourModal').modal('show');
+            },
+            error: function () {
+                alert('Error loading child labour details');
+            }
+        });
+    });
 </script>

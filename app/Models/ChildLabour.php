@@ -36,16 +36,30 @@ class ChildLabour extends Model
         'wages_paid' => 'decimal:2',
     ];
 
-    // Relationship with Company through the company_branch table
     public function company()
     {
-        // Assuming 'company_branch' links 'ChildLabour' and 'Company' through 'branch_entity_id'
-        return $this->belongsToThrough(Company::class, CompanyBranch::class, 'branch_entity_id', 'company_id');
+        // Ensure that we are selecting the 'company_name' along with the id
+        return $this->belongsTo(CompanyModel::class, 'company_id')->select('company_id', 'company_name');
     }
 
-    // Relationship with BranchEntity (company_branch table)
+    // Company Entity relationship
+    public function companyEntity()
+    {
+        // Select 'company_entity_name' along with the id
+        return $this->belongsTo(CompanyEntity::class, 'company_entity_id')->select('company_entity_id', 'entity_name');
+    }
+
+    // Branch Entity relationship
     public function branchEntity()
     {
-        return $this->belongsTo(CompanyBranch::class, 'branch_entity_id');
+        // Select 'branch_entity_name' along with the id
+        return $this->belongsTo(BranchEntity::class, 'branch_entity_id')->select('branch_entity_id', 'branch_name');
     }
+
+    // Active scope
+    public function scopeActive($query)
+    {
+        return $query->where('is_active', 1);  // Only fetch records where 'is_active' is 1 (active)
+    }
+
 }

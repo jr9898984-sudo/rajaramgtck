@@ -308,20 +308,23 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/form-b-lwf-list', [AllPdfGenrationForms::class, 'formblwfdetail']);
     Route::get('/formb/{name}/{branchId}/{year}', [AllPdfGenrationForms::class, 'generateFormB']);
 
+    Route::get('/child-labour-pdf-list', [AllPdfGenrationForms::class, 'childLabourPdfList']);
 
+    Route::get('/child-labour/{name}/{branchId}/{month_year}', [AllPdfGenrationForms::class, 'generateChildLabourForm']);
 
 
         // List all child labour records
-        Route::get('/child_labour', [ChildLabourController::class, 'index'])->name('child_labour.index');
+        Route::get('/child-labour', [ChildLabourController::class, 'index'])->name('child_labour.index');
 
         // Show the form to create a new record
-        Route::get('/child_labour/create', [ChildLabourController::class, 'create'])->name('child_labour.create');
+        Route::get('/child-labour/create', [ChildLabourController::class, 'create'])->name('child_labour.create');
 
         // Store the newly created record
-        Route::post('/child_labour/store-or-update/{child_labour_id?}', [ChildLabourController::class, 'storeOrUpdate'])->name('child_labour.storeOrUpdate');
+        Route::post('/child-labour/store-or-update/{child_labour_id?}', [ChildLabourController::class, 'storeOrUpdate'])->name('child_labour.storeOrUpdate');
 
         // Delete a record
-        Route::delete('/child_labour/{id}', [ChildLabourController::class, 'destroy'])->name('child_labour.destroy');
+        Route::get('/child-labour/{id}', [ChildLabourController::class, 'destroy'])->name('child_labour.destroy');
+        Route::get('/get-childLabour-details/{child_labour_id}', [ChildLabourController::class, 'showDetails']);
 
 
 

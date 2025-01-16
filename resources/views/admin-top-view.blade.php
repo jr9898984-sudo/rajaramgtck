@@ -289,10 +289,23 @@
                                     <span>Pay Register</span>
                                 </a>
                             </li>
+                            <li class="{{ Request::is('child-labour') ? 'active' : '' }}">
+                                <a href="{{ url('/child-labour') }}">
+                                <i class="las la-wallet"></i>
+                                    <span>Child Labour List</span>
+                                </a>
+                            </li>
+
                             <li class="{{ Request::is('All-pdf-generation-forms') ? 'active' : '' }}">
                                 <a href="{{ url('/All-pdf-generation-forms') }}">
                                 <i class="las la-file-pdf"></i>
                                     <span>PDF Generation</span>
+                                </a>
+                            </li>
+                            <li class="{{ Request::is('child-labour-pdf-list') ? 'active' : '' }}">
+                                <a href="{{ url('/child-labour-pdf-list') }}">
+                                <i class="las la-wallet"></i>
+                                    <span>(CH)-PDF Generaion List</span>
                                 </a>
                             </li>
                             <li class="{{ Request::is('suspension') ? 'active' : '' }}">
