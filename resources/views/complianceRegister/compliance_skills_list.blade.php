@@ -1,0 +1,120 @@
+
+<div class="wrapper">
+    <div class="content-page">
+        <div class="container-fluid">
+            
+            <!-- Success and Error Messages -->
+            @if (session('success'))
+                <div class="alert alert-success">
+                    {{ session('success') }}
+                </div>
+            @endif
+
+            @if ($errors->any())
+                <div class="alert alert-danger">
+                    <ul>
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            <div class="row">
+                <div class="col-sm-12">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between">
+                            <div class="header-title">
+                                <h4 class="card-title">Skilled Wages List</h4>
+                            </div>
+                        </div>
+                        
+                        <div class="card-body">
+                            <div class="d-flex justify-content-end gap-3 w-100 mb-4">
+                                <a href="{{ route('new-skills.create') }}" class="btn btn-primary">Add Skills Wages</a>
+                            </div>
+                            
+
+                            <div class="table-responsive">
+                                <table id="user-list-table" class="table table-striped table-bordered mt-4">
+                                    <thead>
+                                        <tr>
+                                            <th>SI No</th>
+                                            <th>State Name</th>
+                                            <th>Date of New Notification</th>
+                                            <th>Highly Skilled Wages</th>
+                                            <th>Skilled Wages</th>
+                                            <th>Semi Skilled Wages</th>
+                                            <th>UnSkilled</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                    <?php $i = 1; ?>
+                                    @foreach($skills as $skill)
+                                                <tr>
+                                                <td>{{ $i++ }}</td>
+                                                    <td>{{ $skill->state_name ?? 'N/A' }}</td>
+                                                    <td>{{ \Carbon\Carbon::parse($skill->notification_date)->format('d M, Y') ?? 'N/A' }}</td>
+                                                    <td>{{ $skill->highly_skilled ?? 'N/A' }}</td>
+                                                    <td>{{ $skill->skilled ?? 'N/A' }}</td>
+                                                    <td>{{ $skill->semi_skilled ?? 'N/A' }}</td>
+                                                    <td>{{ $skill->unskilled ?? 'N/A' }}</td>
+                                                    <td>
+                                                       
+                                                        <!-- Edit button -->
+                                                        <a href="{{ route('new-skills.create', ['new_notification_id' => $skill->new_notification_id]) }}" class="btn btn-warning btn-sm">Edit</a>
+
+                                                        <!-- Delete button -->
+                                                        <button type="button" class="btn btn-danger btn-sm" onclick="deleteSkillWages({{ $skill->new_notification_id }})">
+                                                        Delete
+                                                         </button>
+                    
+                                                    </td>
+                                                </tr>
+                                            @endforeach
+                                          
+                                    </tbody>
+                                </table>
+                            </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    var deleteSkillsUrl = "{{ url('/delete-new-skills')}}";
+$(document).ready(function() {
+        $('#user-list-table').DataTable({
+            // Optional: You can customize the DataTable options here
+            "paging": true,
+            "ordering": true,
+            "info": true,
+            "lengthChange": true,
+            "pageLength": 10,
+        });
+    });
+
+    function deleteSkillWages(skillId) {
+    // Check if the policy has restrictions (optional - add logic if needed)
+    Swal.fire({
+            title: 'Are you sure?',
+            html: `Do you really want to deactivate the Skills Wages?`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Yes, delete it!',
+            cancelButtonText: 'Cancel'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                window.location.href = `${deleteSkillsUrl}/${skillId}`;
+
+                
+            }
+        });
+    }
+</script>

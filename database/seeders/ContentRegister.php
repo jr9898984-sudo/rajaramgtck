@@ -189,5 +189,33 @@ class ContentRegister extends Seeder
             'created_at' => Carbon::now(),
             'updated_at' => Carbon::now(),
         ]);
+
+        DB::table('content_register')->insert([
+            'page_name' => 'ease-compliance-lwf',
+            'header_details' => json_encode([
+                [
+                    'EMP_CODE' => 'CI0062',
+                    'EMPLOYEE_NAME' => 'Dilip Dhara',
+                    'CATEGORY' => 'High Skilled',
+                ],
+                [
+                    'EMP_CODE' => 'CI003',
+                    'EMPLOYEE_NAME' => 'Dilip Dhara',
+                    'CATEGORY' => 'Skilled',
+                ],
+                [
+                    'EMP_CODE' => 'CI002',
+                    'EMPLOYEE_NAME' => 'Dilip Dhara',
+                    'CATEGORY' => 'Semi Skilled',
+                ],
+                [
+                    'EMP_CODE' => 'CI001',
+                    'EMPLOYEE_NAME' => 'Dilip Dhara',
+                    'CATEGORY' => 'UnSkilled',
+                ]
+            ]),
+            'created_at' => Carbon::now(),
+            'updated_at' => Carbon::now(),
+        ]);
     }
   }
