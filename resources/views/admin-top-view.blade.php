@@ -340,6 +340,18 @@
                                     <span>Leave Register</span>
                                 </a>
                             </li>
+                            <li class="{{ Request::is('advance-register-list') ? 'active' : '' }}">
+                                <a href="{{ url('/advance-register-list') }}">
+                                <i class="las la-wallet"></i>
+                                    <span>Advance Amount Register</span>
+                                </a>
+                            </li>
+                            <li class="{{ Request::is('suspension-register-list') ? 'active' : '' }}">
+                                <a href="{{ url('/suspension-register-list') }}">
+                                <i class="las la-wallet"></i>
+                                    <span>Suspension Register</span>
+                                </a>
+                            </li>
                             
 
                         </ul>

@@ -101,75 +101,130 @@
                                                 <td>[15]</td>
                                                 <td>[16]</td>
                                             </tr>
-                                            @foreach ($details as $index => $detail)
-                                                                                        @php
-                                                $empDetails = json_decode($detail['emp_details'], true);
-                                                $totalDaysWorked = 0;
-                                                $totalPLDays = 0; // Counter for PL (Paid Leave) days
-                                                $totalLeaveDays = 0; // Combined counter for CL and SL
-                                                $leaveDays = []; // Array to store days of the month when CL or SL were taken (combined)
-                                                $plDays = []; // Array to store days of the month when PL was taken
+                                            @php
+                                                // Initialize cumulative totals for summation
+                                                $totalWorkedDaysSum = 0;
+                                                $totalPLDaysSum = 0;
+                                                $totalLeaveEarnedSum = 0;
+                                                $leaveBalancedSum = 0;
 
-                                                // Define the start and end date for the month
-                                                $startDate = new DateTime($detail['monthly_start_date']);
-                                                $endDate = new DateTime($detail['monthly_end_date']);
-
-                                                // Define employee joining date (to consider for leave calculation)
-                                                $joiningDate = new DateTime($detail['joining_date']);
-                                                
-                                                // Calculate the number of months worked since joining
-                                                $monthsWorked = max(0, $joiningDate->diff($endDate)->m + 1); // Adding 1 to include the joining month
-
-                                                // Define leave entitlements per month (1 CL or SL per month)
-                                                $leaveEntitlement = $monthsWorked;
-
-                                                // Iterate over the employee details to count leave and attendance
-                                                foreach ($empDetails as $date => $status) {
-                                                    $currentDate = DateTime::createFromFormat('d-M-y', $date);
-                                                    
-                                                    // Check if the current date is within the specified month range
-                                                    if ($currentDate && $currentDate >= $startDate && $currentDate <= $endDate) {
-                                                        // Check for 'Present' status and increment total worked days
-                                                        if ($status === "P") {
-                                                            $totalDaysWorked++;
-                                                        }
-                                                        // Check for Paid Leave (PL)
-                                                        elseif ($status === "PL") {
-                                                            $totalPLDays++;
-                                                            $plDays[] = $currentDate->format('d'); // Store the day of PL
-                                                        }
-                                                        // Check for Casual Leave (CL) or Sick Leave (SL)
-                                                        elseif ($status === "CL" || $status === "SL") {
-                                                            $totalLeaveDays++; // Increment total leave days for CL and SL
-                                                            $leaveDays[] = $currentDate->format('d'); // Store the day for CL or SL
-                                                        }
-                                                    }
-                                                }
+                                                // Initialize previous month's balanced leaves to 0
+                                                $previousBalancedLeaves = 0;
+                                                $groupCount = count($details) + 1; // Assuming 3 rows per group
                                             @endphp
 
+                                            @foreach ($details as $index => $detail)
+                                                @php
+                                                    // Decode employee details from JSON
+                                                    $empDetails = json_decode($detail['emp_details'], true);
+                                                    
+                                                    // Initialize counters
+                                                    $totalDaysWorked = 0;
+                                                    $totalPLDays = 0;
+                                                    $totalLeaveDays = 0;
+                                                    $plDays = [];
+                                                    $leaveDays = [];
+                                                    
+                                                    // Define start and end dates
+                                                    $startDate = new DateTime($detail['monthly_start_date']);
+                                                    $endDate = new DateTime($detail['monthly_end_date']);
+                                                    $joiningDate = new DateTime($detail['group_date_of_joining']);
+                                                    
+                                                    // Get total days in the month
+                                                    $interval = new DateInterval('P1D');
+                                                    $dateRange = new DatePeriod($startDate, $interval, $endDate->modify('+1 day')); // Include the last date
 
-                                            <td>{{ $index + 1 }}</td>
-                                            <td>{{ \Carbon\Carbon::parse($detail['monthly_start_date'])->format('d-m-Y') }}</td>
-                                            <td>{{ \Carbon\Carbon::parse($detail['monthly_end_date'])->format('d-m-Y') }}</td>
-                                            <td>{{ $totalDaysWorked }}</td>
-                                            <td>{{ $totalPLDays }}</td> <td>48.0</td> <td>{{ implode(', ', $plDays) }}</td> <td>{{ $totalPLDays }}</td>  <td>1.0</td> <td>49.0</td> 
-                                                <td rowspan="3">Leave
-                                                wages
-                                                paid
-                                                along
-                                                with
-                                                salary</td> <td rowspan="3">{{ \Carbon\Carbon::parse($detail['monthly_start_date'])->format('Y') }}</td> <td rowspan="3">12</td> <td>{{ implode(', ', $leaveDays) }}</td><td>{{ $totalLeaveDays }}</td><td>TF Bengaluru</td>
-                                                @endforeach
+                                                    // Calculate months worked since joining
+                                                    $monthsWorked = max(0, $joiningDate->diff($endDate)->m + 1);
+                                                    $leaveEntitlement = $monthsWorked;
+
+                                                    // Loop through all dates in the range to ensure complete processing
+                                                    foreach ($dateRange as $date) {
+                                                        $formattedDate = $date->format('d-M-y');
+                                                        if (isset($empDetails[$formattedDate])) {
+                                                            $status = $empDetails[$formattedDate];
+                                                            if ($status === "P") {
+                                                                $totalDaysWorked++;
+                                                            } elseif ($status === "PL") {
+                                                                $totalPLDays++;
+                                                                $plDays[] = $date->format('d');
+                                                            } elseif ($status === "CL" || $status === "SL") {
+                                                                $totalLeaveDays++;
+                                                                $leaveDays[] = $date->format('d');
+                                                            }
+                                                        }
+                                                    }
+
+                                                    // Calculate leave earned
+                                                    $leaveEarned = ($totalDaysWorked >= 30) ? 1.5 : (($totalDaysWorked >= 20) ? 1 : 0);
+                                                    $cumulativeEarnedLeave = ($index > 0 ? $details[$index - 1]['cumulative_leave'] : 0) + $leaveEarned;
+
+                                                    // Leave at credit for the current month
+                                                    $leaveAtCredit = $previousBalancedLeaves;
+
+                                                    // Calculate balanced leaves
+                                                    $balancedLeaves = $leaveEarned + $leaveAtCredit - $totalPLDays;
+
+                                                    // Update cumulative totals
+                                                    $totalWorkedDaysSum += $totalDaysWorked;
+                                                    $totalPLDaysSum += $totalPLDays;
+                                                    $totalLeaveEarnedSum += $leaveEarned;
+                                                    $leaveBalancedSum += $balancedLeaves;
+
+                                                    // Store balanced leaves for the next month
+                                                    $previousBalancedLeaves = $balancedLeaves;
+
+                                                    // Update cumulative leave for the current month
+                                                    $details[$index]['cumulative_leave'] = $cumulativeEarnedLeave;
+
+                                                    // Calculate remaining leaves
+                                                    $remainingLeaves = $leaveEntitlement - $totalLeaveDays;
+                                                @endphp
+
+                                                <tr>
+                                                    <td>{{ $index + 1 }}</td>
+                                                    <td>{{ \Carbon\Carbon::parse($detail['monthly_start_date'])->format('d-m-Y') }}</td>
+                                                    <td>{{ \Carbon\Carbon::parse($detail['monthly_end_date'])->format('d-m-Y') }}</td>
+                                                    <td>{{ max(0, $totalDaysWorked) }}</td>
+                                                    <td>{{ max(0, $leaveEarned) }}</td>
+                                                    <td>{{ min(45, max(0, $leaveAtCredit)) }}</td>
+                                                    <td>{{ implode(', ', $plDays) }}</td>
+                                                    <td>{{ max(0, $totalPLDays) }}</td>
+                                                    <td>{{ max(0, $leaveEarned) }}</td>
+                                                    <td>{{ max(0, $balancedLeaves) }}</td>
+
+                                                    <!-- Display these only on the first row of a group -->
+                                                    @if($index % 3 == 0)
+                                                        <td rowspan="{{ $groupCount }}">Leave wages paid along with salary</td>
+                                                        <td rowspan="{{ $groupCount }}">{{ \Carbon\Carbon::parse($detail['monthly_start_date'])->format('Y') }}</td>
+                                                        <td rowspan="{{ $groupCount }}">12</td>
+                                                    @endif
+
+                                                    <td>{{ implode(', ', $leaveDays) }}</td>
+                                                    <td>{{ max(0, $remainingLeaves) }}</td>
+                                                    <td>-</td>
+                                                </tr>
+
+                                            @endforeach
+
                                             
-                                            </tr>
-                                            <tr>
-                                                <td>2</td> <td></td> <td></td> <td></td> <td></td> <td></td> <td></td> <td></td> <td></td> <td></td> <td></td>  <td></td> <td></td>
-                                            </tr>
-                                            <tr>
-                                                <th colspan="4">Total
-                                                </th> <th >1.0</th><th >-</th><th >- </th><th > </th><th >1.0 </th><th >49.0 </th><th >- </th><th >11.0 </th><th >- </th>
-                                            </tr> 
 
+                                            <!-- Add a final row for the totals -->
+                                            <tr>
+                                                <td colspan="4">Total</td>
+                                                <td>{{max(0, $totalLeaveEarnedSum) }}</td>
+                                                <td>-</td>
+                                                <td>-</td>
+                                                <td>{{ max(0, $totalPLDaysSum)}}</td> <!-- For merged columns like PL Days -->
+                                                <td>{{ max(0, $totalLeaveEarnedSum )}}</td> <!-- Leave Earned Again -->
+                                                <td>{{ max(0, $balancedLeaves) }}</td>
+                                                <td>-</td>
+                                                <td>{{ max(0, $remainingLeaves) }}</td>
+                                                <td>-</td>
+                                            </tr>
+
+
+                                           
                                         </tbody>
                                     </table>
 

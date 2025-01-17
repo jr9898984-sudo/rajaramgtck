@@ -866,7 +866,7 @@ public function leaveRegisterData(Request $request)
             'company_branch.branch_name',
             'company_branch.branch_entity_id'
         )
-        ->groupBy('emp_company_table.employee_id')
+        ->groupBy('emp_company_table.employee_id',DB::raw('YEAR(attendance_register.monthly_start_date)'))
         ->get();
 
         $data = [
@@ -878,7 +878,7 @@ public function leaveRegisterData(Request $request)
         return view('admin-main-view')->with($data);
     }
 
-    public function fetchLeaveRegister($branchSelect,$employeeId){
+    public function fetchLeaveRegister($branchSelect,$employeeId,$date){
        return AttendanceRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
             ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
             ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
@@ -888,6 +888,7 @@ public function leaveRegisterData(Request $request)
             ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
             ->where('attendance_register.branch_entity_id', $branchSelect)
             ->where('emp_company_table.employee_id', $employeeId)
+            ->whereYear('attendance_register.monthly_start_date', $date)
             ->where('attendance_register.is_active', 1)
             ->select(
                 DB::raw("CONCAT(
@@ -910,16 +911,15 @@ public function leaveRegisterData(Request $request)
                 'ej.group_date_of_joining',
                 'designation.designation_name',             
             )
-            ->groupBy('emp_company_table.employee_id')
             ->groupBy('attendance_register.monthly_start_date')
             ->get();
     }
 
-    public function generateleaveRegister($name,$branchId,$employeeId)
+    public function generateLeaveRegisterFormF($name,$branchId,$employeeId,$date)
     {  
         // Fetching data based on form name (attendance or pay)
         if ($name === 'leaveFormF') {
-        $detailsData = $this->fetchLeaveRegister($branchId,$employeeId);
+        $detailsData = $this->fetchLeaveRegister($branchId,$employeeId,$date);
         } else {
         return back()->withErrors(['error' => 'Invalid form name specified.']);
     }
@@ -940,6 +940,110 @@ public function leaveRegisterData(Request $request)
     // Return the PDF as a stream
     return $pdf->stream('pdf-generation.pdf');
     }
+
+    public function generateLeaveRegisterFormH($name,$branchId,$employeeId,$date)
+    {  
+        // Fetching data based on form name (attendance or pay)
+        if ($name === 'leaveFormH') {
+        $detailsData = $this->fetchLeaveRegister($branchId,$employeeId,$date);
+        } else {
+        return back()->withErrors(['error' => 'Invalid form name specified.']);
+    }
+
+    // Check if $detailsData is null before calling isEmpty()
+    if (is_null($detailsData) || $detailsData->isEmpty()) {
+        return back()->withErrors(['error' => 'No records found for the given date range.']);
+    }
+    // Prepare the data for the PDF view
+    $data = [
+        'details' => $detailsData,
+        'page' => "pdfFormate.form_11",
+        'is_pdf' => true,
+        ];
+    // Generate the PDF using DomPDF
+    $pdf = PDF::loadView($data['page'], $data)->setPaper('a4', 'landscape');
+
+    // Return the PDF as a stream
+    return $pdf->stream('pdf-generation.pdf');
+    }
+
+
+    public function suspensionRegisterData(Request $request)
+    {
+        // Fetch company hierarchy data
+        $companies = $this->CompanyHierarchyController->getCompanyHierarchy();
+    
+        // Retrieve inputs from the request
+        $companySelect = $request->input('companySelect');
+        $entitySelect = $request->input('entitySelect');
+        $branchSelect = $request->input('branchSelect');
+        $monthYear = $request->input('month');
+    
+        // Initialize current month and year with defaults
+        $currentMonth = now()->month;
+        $currentYear = now()->year;
+    
+        if ($monthYear) {
+            // Ensure the format is 'YYYY-MM'
+            $parsedDate = Carbon::createFromFormat('Y-m', $monthYear);
+            $currentMonth = $parsedDate->month;
+            $currentYear = $parsedDate->year;
+        }
+    
+        // Fetch suspension data with the current month and year filter
+        $detailsData = SuspensionModel::where('branch_entity_id', $branchSelect)
+            ->where('suspension.is_active', 1)
+            ->whereMonth('date_of_suspension', $currentMonth)  // Filter by the current month
+            ->whereYear('date_of_suspension', $currentYear)  // Filter by the current year
+            ->select('date_of_suspension', 'branch_entity_id')
+            ->selectRaw('MONTH(date_of_suspension) as month')  // Get the month from date_of_suspension
+            ->groupBy('branch_entity_id', 'month')  // Group by branch_entity_id and month
+            ->get();
+    
+        // Prepare data to pass to the view
+        $data = [
+            'detailsData' => $detailsData,
+            'companies' => $companies,
+            'page' => "suspension.suspension_pdf_generation",
+        ];
+    
+        // Return view with data
+        return view('admin-main-view')->with($data);
+    }
+    
+public function advanceRegisterData(Request $request)
+{
+    // Get the current month and year
+   
+
+    // Fetch company hierarchy data
+    $companies = $this->CompanyHierarchyController->getCompanyHierarchy();
+    
+    // Retrieve inputs from the request
+    $companySelect = $request->input('companySelect');
+    $entitySelect = $request->input('entitySelect');
+    $branchSelect = $request->input('branchSelect');
+    $monthYear = $request->input('month');
+
+    
+        $detailsData = AdvanceAmountModel::where('branch_entity_id', $branchSelect)
+        ->where('month', $monthYear)
+        ->where('advance_amount.is_active', 1)
+        ->select('month', 'branch_entity_id')
+        ->groupBy('month')  // Group by date_of_suspension and branch_entity_id
+        ->get();
+        // dd($detailsData);
+    // Prepare data to pass to the view
+    $data = [
+        'detailsData' => $detailsData,
+        'companies' => $companies,
+        'page' => "advanceAmount\advance_pdf_generation",
+    ];
+
+    // Return view with data
+    return view('admin-main-view')->with($data);
+}
+
 
 
     public function childLabourPdfList(Request $request) {
