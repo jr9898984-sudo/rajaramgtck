@@ -261,22 +261,14 @@
                     </ul>
                 </li>
                 <li class="active">
-                        <!-- Attendance and Payroll Menu -->
-                        <a href="#attendance-payroll-register-menu"
-                        class="collapsed"
-                        data-toggle="collapse"
-                        aria-expanded="{{ Request::is('attendence-register') ? 'true' : 'false' }}">
+                        <a href="#register-menu" class="collapsed" data-toggle="collapse"
+                        aria-expanded="{{ Request::is('attendance', 'pay-register', 'child-labour', 'suspension', 'advance-amount', 'maternity-form') ? 'true' : 'false' }}">
                             <i class="las la-calendar"></i>
                             <span>Register</span>
                             <i class="las la-angle-right iq-arrow-right arrow-active"></i>
                             <i class="las la-angle-down iq-arrow-right arrow-hover"></i>
                         </a>
-
-                        <!-- Submenu -->
-                        <ul id="attendance-payroll-register-menu"
-                            class="iq-submenu collapse {{ Request::is('attendance','pay-register','All-pdf-generation-forms','suspension','advance-amount') ? 'show' : '' }}">
-
-                            <!-- Attendance Record Navigation -->
+                        <ul id="register-menu" class="iq-submenu collapse {{ Request::is('attendance', 'pay-register', 'child-labour', 'suspension', 'advance-amount', 'maternity-form') ? 'show' : '' }}">
                             <li class="{{ Request::is('attendance') ? 'active' : '' }}">
                                 <a href="{{ url('/attendance') }}">
                                     <i class="las la-map"></i>
@@ -285,84 +277,95 @@
                             </li>
                             <li class="{{ Request::is('pay-register') ? 'active' : '' }}">
                                 <a href="{{ url('/pay-register') }}">
-                                <i class="las la-wallet"></i>
+                                    <i class="las la-wallet"></i>
                                     <span>Pay Register</span>
                                 </a>
                             </li>
                             <li class="{{ Request::is('child-labour') ? 'active' : '' }}">
                                 <a href="{{ url('/child-labour') }}">
-                                <i class="las la-wallet"></i>
+                                    <i class="las la-user-slash"></i>
                                     <span>Child Labour List</span>
-                                </a>
-                            </li>
-
-                            <li class="{{ Request::is('All-pdf-generation-forms') ? 'active' : '' }}">
-                                <a href="{{ url('/All-pdf-generation-forms') }}">
-                                <i class="las la-file-pdf"></i>
-                                    <span>PDF Generation</span>
-                                </a>
-                            </li>
-                            <li class="{{ Request::is('child-labour-pdf-list') ? 'active' : '' }}">
-                                <a href="{{ url('/child-labour-pdf-list') }}">
-                                <i class="las la-wallet"></i>
-                                    <span>(CHL)-PDF Generaion List</span>
                                 </a>
                             </li>
                             <li class="{{ Request::is('suspension') ? 'active' : '' }}">
                                 <a href="{{ url('/suspension') }}">
-                                <i class="las la-wallet"></i>
+                                    <i class="las la-ban"></i>
                                     <span>Suspension List</span>
                                 </a>
                             </li>
                             <li class="{{ Request::is('advance-amount') ? 'active' : '' }}">
                                 <a href="{{ url('/advance-amount') }}">
-                                <i class="las la-wallet"></i>
+                                    <i class="las la-coins"></i>
                                     <span>Advance Amount</span>
                                 </a>
                             </li>
                             <li class="{{ Request::is('maternity-form') ? 'active' : '' }}">
                                 <a href="{{ url('/maternity-form') }}">
-                                <i class="las la-wallet"></i>
-                                    <span>maternity Benefit</span>
+                                    <i class="las la-baby"></i>
+                                    <span>Maternity Benefit</span>
                                 </a>
                             </li>
-                            <li class="{{ Request::is('maternity-form') ? 'active' : '' }}">
+                        </ul>
+                    </li>
+
+                    <li class="active">
+                        <a href="#pdf-menu" class="collapsed" data-toggle="collapse"
+                        aria-expanded="{{ Request::is('All-pdf-generation-forms', 'child-labour-pdf-list', 'maternity-list', 'form-b-lwf-list', 'leave-register-list', 'advance-register-list', 'suspension-register-list') ? 'true' : 'false' }}">
+                            <i class="las la-file-pdf"></i>
+                            <span>PDF Generation Forms</span>
+                            <i class="las la-angle-right iq-arrow-right arrow-active"></i>
+                            <i class="las la-angle-down iq-arrow-right arrow-hover"></i>
+                        </a>
+                        <ul id="pdf-menu" class="iq-submenu collapse {{ Request::is('All-pdf-generation-forms', 'child-labour-pdf-list', 'maternity-list', 'form-b-lwf-list', 'leave-register-list', 'advance-register-list', 'suspension-register-list') ? 'show' : '' }}">
+                            <li class="{{ Request::is('All-pdf-generation-forms') ? 'active' : '' }}">
+                                <a href="{{ url('/All-pdf-generation-forms') }}">
+                                    <i class="las la-list"></i>
+                                    <span>Attendance & Payroll List</span>
+                                </a>
+                            </li>
+                            <li class="{{ Request::is('child-labour-pdf-list') ? 'active' : '' }}">
+                                <a href="{{ url('/child-labour-pdf-list') }}">
+                                    <i class="las la-user-slash"></i>
+                                    <span>Child Labour PDF List</span>
+                                </a>
+                            </li>
+                            <li class="{{ Request::is('maternity-list') ? 'active' : '' }}">
                                 <a href="{{ url('/maternity-list') }}">
-                                <i class="las la-wallet"></i>
-                                    <span>maternity List</span>
+                                    <i class="las la-baby"></i>
+                                    <span>Maternity List</span>
                                 </a>
                             </li>
-
-
                             <li class="{{ Request::is('form-b-lwf-list') ? 'active' : '' }}">
                                 <a href="{{ url('/form-b-lwf-list') }}">
-                                <i class="las la-wallet"></i>
-                                    <span>Form B  LWF Quaterly</span>
+                                    <i class="las la-file-alt"></i>
+                                    <span>Form B LWF Quarterly List</span>
                                 </a>
                             </li>
                             <li class="{{ Request::is('leave-register-list') ? 'active' : '' }}">
                                 <a href="{{ url('/leave-register-list') }}">
-                                <i class="las la-wallet"></i>
-                                    <span>Leave Register</span>
+                                    <i class="las la-sun"></i>
+                                    <span>Leave List</span>
                                 </a>
                             </li>
                             <li class="{{ Request::is('advance-register-list') ? 'active' : '' }}">
                                 <a href="{{ url('/advance-register-list') }}">
-                                <i class="las la-wallet"></i>
-                                    <span>Advance Amount Register</span>
+                                    <i class="las la-coins"></i>
+                                    <span>Advance Amount List</span>
                                 </a>
                             </li>
                             <li class="{{ Request::is('suspension-register-list') ? 'active' : '' }}">
                                 <a href="{{ url('/suspension-register-list') }}">
-                                <i class="las la-wallet"></i>
-                                    <span>Suspension Register</span>
+                                    <i class="las la-ban"></i>
+                                    <span>Suspension List</span>
                                 </a>
                             </li>
-                            
-
                         </ul>
                     </li>
-            <li class="active">
+
+
+
+
+                            <li class="active">
                          
                             <a href="#Form-menu"
                                 class="collapsed"

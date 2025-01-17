@@ -189,5 +189,52 @@ class ContentRegister extends Seeder
             'created_at' => Carbon::now(),
             'updated_at' => Carbon::now(),
         ]);
+
+        DB::table('content_register')->insert([
+            'page_name' => 'child-labour',
+            'header_details' => json_encode([
+                [
+                    'CHILD_NAME' => 'Amit Kumar',
+                    'FATHER_NAME' => 'Rajesh Kumar',
+                    'DATE_OF_BIRTH' => '12-02-2010',
+                    'DATE_OF_JOINING' => '15-01-2025', // Capitalized key name
+                    'DAILY_HOURS_OF_WORK' => '5', // Capitalized key name
+                    'NATURE_OF_WORK' => 'Cleaning Assistant', // Capitalized key name
+                    'INTERVALS_OF_REST' => '2 hours', // Capitalized key name
+                    'WAGES_PAID' => '15000', // Capitalized key name
+                    'REMARKS' => 'Good work ethic', // Capitalized key name
+                    'PERMANET_ADDRESS' => 'KURNOOL-AP',
+
+                ],
+                [
+                    'CHILD_NAME' => 'Rani Sharma',
+                    'FATHER_NAME' => 'Mukesh Sharma',
+                    'DATE_OF_BIRTH' => '05-08-2012',
+                    'DATE_OF_JOINING' => '10-12-2024',
+                    'DAILY_HOURS_OF_WORK' => '4',
+                    'NATURE_OF_WORK' => 'Helper in kitchen',
+                    'INTERVALS_OF_REST' => '1 hour',
+                    'WAGES_PAID' => '12000',
+                    'REMARKS' => 'Needs supervision',
+                    'PERMANET_ADDRESS' => 'GUDIWADA-AP',
+                ],
+                [
+                    'CHILD_NAME' => 'Suraj Verma',
+                    'FATHER_NAME' => 'Kishan Verma',
+                    'DATE_OF_BIRTH' => '22-04-2011',
+                    'DATE_OF_JOINING' => '01-01-2025',
+                    'DAILY_HOURS_OF_WORK' => '6',
+                    'NATURE_OF_WORK' => 'Delivery helper',
+                    'INTERVALS_OF_REST' => '30 minutes',
+                    'WAGES_PAID' => '20000',
+                    'REMARKS' => 'Excellent performance',
+                    'PERMANET_ADDRESS' => 'Bangloure-Karnataka',
+
+                ],
+            ])
+        ]);
+        
+
+
     }
   }

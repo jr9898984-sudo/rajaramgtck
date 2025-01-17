@@ -105,12 +105,14 @@
                                             id="date_of_birth" 
                                             name="date_of_birth" 
                                             value="{{ old('date_of_birth', \Carbon\Carbon::parse($childLabour->date_of_birth ?? '')->format('Y-m-d')) }}" 
+                                            max="{{ date('Y-m-d') }}" 
                                             required
                                         >
                                         @error('date_of_birth')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
+
 
 
 

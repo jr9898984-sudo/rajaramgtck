@@ -313,6 +313,7 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/child-labour/{name}/{branchId}/{month_year}', [AllPdfGenrationForms::class, 'generateChildLabourForm']);
 
 
+
         // List all child labour records
         Route::get('/child-labour', [ChildLabourController::class, 'index'])->name('child_labour.index');
 
@@ -326,6 +327,9 @@ Route::middleware([LoginAuth::class])->group(function () {
         Route::get('/child-labour/{id}', [ChildLabourController::class, 'destroy'])->name('child_labour.destroy');
         Route::get('/get-childLabour-details/{child_labour_id}', [ChildLabourController::class, 'showDetails']);
 
+
+        Route::get('/download-cl-sample', [ChildLabourController::class, 'downloadSampleCl'])->name('downloadSampleCl');
+        Route::post('/upload-cl-file', [ChildLabourController::class, 'uploadCLFile'])->name('uploadCLFile');
 
 
     Route::get('/pdf-generate/{name}/{branchId}/{date}', [AllPdfGenrationForms::class, 'allPdfGenerate']);

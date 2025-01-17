@@ -1,5 +1,6 @@
 <!-- Wrapper Start -->
 @include('ChildLabourFormA.child_labour_modal_pop_up')
+@include('ChildLabourFormA.child_labour_upload_pop_up')
 
 <div class="wrapper">
     <div class="content-page">
@@ -32,9 +33,20 @@
                         </div>
                         
                         <div class="card-body">
-                            <div class="d-flex justify-content-end gap-3 w-100 mb-4">
-                                <a href="{{ route('child_labour.create') }}" class="btn btn-primary">Add Child Labour</a>
-                            </div>
+                              <!-- Button to Trigger Upload File Modal with spacing on the right -->
+                           
+
+                              <div class="d-flex justify-content-end w-100 mb-4">
+                                     <!-- Button to Trigger Child Labour Modal -->
+                                        <button class="btn bg-primary me-3" data-toggle="modal" data-target="#childLabourModal" style="margin-right: 10px;">
+                                            Upload File
+                                        </button>
+
+                                        <a href="{{ route('child_labour.create') }}" class="btn btn-primary">
+                                            Add Child Labour
+                                        </a>
+                                    </div>
+
 
                             <form action="{{ route('child_labour.index') }}" method="GET">
                                 <div class="row">

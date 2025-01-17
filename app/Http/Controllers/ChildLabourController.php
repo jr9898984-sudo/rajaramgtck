@@ -3,7 +3,12 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\ChildLabour; // Assuming this is the model for child labour records
+use App\Models\ChildLabour; 
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\SampleDataExport;
+use Carbon\Carbon;
+
+use Illuminate\Support\Facades\DB;
 
 class ChildLabourController extends Controller
 {
@@ -158,5 +163,125 @@ class ChildLabourController extends Controller
         }
     }
     
+   
+        public function downloadSampleCl()
+        {
+            // Trigger the download of the sample CL Excel file with the name 'sample_CL_format.xlsx'
+            return Excel::download(new SampleDataExport, 'sample_CL_format.xlsx');
+        }
+        public function uploadCLFile(Request $request)
+        {
+            // Validate the form inputs
+            $request->validate([
+                'file' => 'required|mimes:csv,xlsx,xls|max:2048',
+                'companySelect' => 'required',
+                'entitySelect' => 'required',
+                'branchSelect' => 'required',
+                'month_year' => 'required'
+            ]);
+        
+            // Retrieve selected form inputs
+            $companyId = $request->input('companySelect');
+            $entityId = $request->input('entitySelect');
+            $branchId = $request->input('branchSelect');
+            $monthYear = $request->input('month_year');
+        
+            // Check if file is uploaded
+            if (!$request->hasFile('file')) {
+                return back()->with('error', 'No file selected.');
+            }
+        
+            // Retrieve the uploaded file
+            $file = $request->file('file');
+            $extension = $file->getClientOriginalExtension();
+        
+            // Load the content of the file into an array
+            try {
+                $rows = Excel::toArray([], $file);
+            } catch (\Exception $e) {
+                return back()->with('error', 'Failed to read the file: ' . $e->getMessage());
+            }
+        
+            $sheet = $rows[0] ?? [];
+        
+            // Validate sheet content: must contain at least one data row after the header
+            if (count($sheet) < 2) {
+                return back()->with('error', 'The file must contain a header row and at least one data row.');
+            }
+        
+            // Process all rows, including the header (index 0)
+            $header = $sheet[0]; // The first row contains headers
+            $dataRows = array_slice($sheet, 1); // The rest are data rows
+        
+            // Loop through data rows and map with headers
+            $mappedData = [];
+            foreach ($dataRows as $row) {
+                $mappedRow = [];
+                foreach ($header as $index => $columnName) {
+                    $mappedRow[$columnName] = $row[$index] ?? null;
+                }
+                $mappedData[] = $mappedRow;
+            }
+        
+        
+            // Define $datainserted before the loop
+            $datainserted = false;
+        
+            
+            // Loop through the mapped data and insert it into the database
+            foreach ($mappedData as $data) {
+              
+        
+        
+                // Check if a record with the same 'branch_entity_id', 'child_name', and 'month_year' already exists
+                $existingRecord = DB::table('child_labour')
+                    ->where('branch_entity_id', $branchId)
+                    ->where('child_name', $data['CHILD_NAME'])
+                    ->where('month_year',   $monthYear)
+                    ->first();
+        
+        
+                if ($existingRecord) {
+                    // Return an error message if the record already exists
+                    return back()->with('error', 'This data already exists for the given child name, branch, and month/year.');
+                }
+        
+                $dateOfBirth = !empty($data['DATE_OF_BIRTH']) ? Carbon::parse($data['DATE_OF_BIRTH'])->format('Y-m-d') : null;
+                $dateOfJoining = !empty($data['DATE_OF_JOINING']) ? Carbon::parse($data['DATE_OF_JOINING'])->format('Y-m-d') : null;
+            
+                // Insert data into the database if no duplicate exists
+                try {
+                    DB::table('child_labour')->insert([
+                        'branch_entity_id' => $branchId ?? null,
+                        'child_name' => $data['CHILD_NAME'] ?? null,
+                        'father_name' => $data['FATHER_NAME'] ?? null,
+                        'date_of_birth' => $dateOfBirth  ?? null,
+                        'date_of_joining' =>  $dateOfJoining ?? null,
+                        'daily_hours_of_work' => $data['DAILY_HOURS_OF_WORK'] ?? null,
+                        'nature_of_work' => $data['NATURE_OF_WORK'] ?? null,
+                        'intervals_of_rest' => $data['INTERVALS_OF_REST'] ?? null,
+                        'wages_paid' => $data['WAGES_PAID'] ?? null,
+                        'remarks' => $data['REMARKS'] ?? null,
+                        'month_year' => $monthYear ?? null,
+                        'permanent_address' =>  $data['PERMANET_ADDRESS']  ?? null,
+        
+                    ]);
+        
+                    $datainserted = true;
+        
+                } catch (\Exception $e) {
+                    return back()->with('error', 'Failed to insert data: ' . $e->getMessage());
+                }
+            }
+        
+            if ($datainserted) {
+                // Return success message after processing
+                return back()->with('success', 'File uploaded and data processed successfully.');
+            }
+        
+            // If no data was inserted, return an error
+            return back()->with('error', 'No data was inserted.');
+        }
+        
+    }
     
-}

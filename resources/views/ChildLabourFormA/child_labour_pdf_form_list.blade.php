@@ -27,7 +27,7 @@
                     <div class="card">
                         <div class="card-header d-flex justify-content-between">
                             <div class="header-title">
-                                <h4 class="card-title">Child Labour List</h4>
+                                <h4 class="card-title">Child Labour Pdf List</h4>
                             </div>
                         </div>
                         
