@@ -721,54 +721,118 @@ public function supensionData($branchSelect, $supensionDate = null) {
     {
      
       
-       return Maternity_Benefit::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'maternity_benefit.employee_id')
-      ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
-      ->join('company', 'company.company_id', '=', 'maternity_benefit.company_id')
-      ->join('company_entity', 'company_entity.company_entity_id', '=', 'maternity_benefit.company_entity_id')
-      ->join('company_branch', 'company_branch.branch_entity_id', '=', 'maternity_benefit.branch_entity_id')
-      ->join('emp_jobs_dept_detail as ej', 'emp_company_table.employee_personal_id', '=', 'ej.employee_personal_id')
-      ->join('pay_register', 'pay_register.employee_id', '=', 'maternity_benefit.employee_id')
-      ->leftJoin('designation', 'designation.designation_id', '=', 'ej.designation')
-      ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
-      ->where('maternity_benefit.branch_entity_id', $branchSelect)
-      ->where('emp_company_table.employee_id', $employeeId) // Filter by specific employee ID
+//        return Maternity_Benefit::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'maternity_benefit.employee_id')
+//       ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
+//       ->join('company', 'company.company_id', '=', 'maternity_benefit.company_id')
+//       ->join('company_entity', 'company_entity.company_entity_id', '=', 'maternity_benefit.company_entity_id')
+//       ->join('company_branch', 'company_branch.branch_entity_id', '=', 'maternity_benefit.branch_entity_id')
+//       ->join('emp_jobs_dept_detail as ej', 'emp_company_table.employee_personal_id', '=', 'ej.employee_personal_id')
+//       ->join('pay_register', 'pay_register.employee_id', '=', 'maternity_benefit.employee_id')
+//       ->leftJoin('designation', 'designation.designation_id', '=', 'ej.designation')
+//       ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
+//       ->where('maternity_benefit.branch_entity_id', $branchSelect)
+//       ->where('emp_company_table.employee_id', $employeeId) // Filter by specific employee ID
 
-      ->where('maternity_benefit.is_active', 1)
-      ->select(
-          DB::raw("CONCAT(
+//       ->where('maternity_benefit.is_active', 1)
+//       ->select(
+//           DB::raw("CONCAT(
+//                         IFNULL(employee_personal_details.first_name, ''), ' ', 
+//                         IFNULL(employee_personal_details.middle_name, ''), ' ', 
+//                         IFNULL(employee_personal_details.last_name, '')
+//                     ) as fullname"),
+//           'maternity_benefit.*',
+//           // 'pay_register.emp_details',
+//           'employee_personal_details.father_name',
+//           'company_entity.nature_of_work',
+//           'ej.group_date_of_joining',
+//           'company.company_name',
+//           'emp_company_table.employee_id',
+//           DB::raw("JSON_UNQUOTE(JSON_EXTRACT(pay_register.emp_details, '$.BASIC')) as BASIC"),
+//           'company_branch.branch_address',
+//           'company_branch.location_code',
+//           'states.state_name',
+//           'designation.designation_name',             
+//       )
+//       ->groupBy('emp_company_table.employee_id',
+//       'maternity_benefit.maternity_start_date',
+//        'maternity_benefit.maternity_end_date',
+//        'maternity_benefit.women_notice_date'
+  
+//       )
+//       ->get();
+//       // dd($maternity);
+//   }
+public function maternityFormData($branchSelect,$employeeId,$year,$month)
+{
+   return Maternity_Benefit::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'maternity_benefit.employee_id')
+        ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
+        ->join('company', 'company.company_id', '=', 'maternity_benefit.company_id')
+        ->join('company_entity', 'company_entity.company_entity_id', '=', 'maternity_benefit.company_entity_id')
+        ->join('company_branch', 'company_branch.branch_entity_id', '=', 'maternity_benefit.branch_entity_id')
+        ->join('emp_jobs_dept_detail as ej', 'emp_company_table.employee_personal_id', '=', 'ej.employee_personal_id')
+        ->join('pay_register', 'pay_register.employee_id', '=', 'maternity_benefit.employee_id')
+        ->leftJoin('designation', 'designation.designation_id', '=', 'ej.designation')
+        ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
+        ->leftJoin('attendance_register', 'attendance_register.employee_id', '=', 'maternity_benefit.employee_id') // Join the attendance_register table
+        ->where('maternity_benefit.branch_entity_id', $branchSelect)
+        ->where('emp_company_table.employee_id', $employeeId) // Filter by specific employee ID
+        ->whereYear('maternity_benefit.maternity_start_date', $year)
+        ->whereMonth('maternity_benefit.maternity_start_date', $month)
+        ->where('maternity_benefit.is_active', 1)
+        ->select(
+            DB::raw("CONCAT(
                         IFNULL(employee_personal_details.first_name, ''), ' ', 
                         IFNULL(employee_personal_details.middle_name, ''), ' ', 
                         IFNULL(employee_personal_details.last_name, '')
                     ) as fullname"),
-          'maternity_benefit.*',
-          // 'pay_register.emp_details',
-          'employee_personal_details.father_name',
-          'company_entity.nature_of_work',
-          'ej.group_date_of_joining',
-          'company.company_name',
-          'emp_company_table.employee_id',
-          DB::raw("JSON_UNQUOTE(JSON_EXTRACT(pay_register.emp_details, '$.BASIC')) as BASIC"),
-          'company_branch.branch_address',
-          'company_branch.location_code',
-          'states.state_name',
-          'designation.designation_name',             
-      )
-      ->groupBy('emp_company_table.employee_id',
-      'maternity_benefit.maternity_start_date',
-       'maternity_benefit.maternity_end_date',
-       'maternity_benefit.women_notice_date'
+            'maternity_benefit.*',
+            'employee_personal_details.father_name',
+            'company_entity.nature_of_work',
+            'attendance_register.emp_details',
+            'ej.group_date_of_joining',
+            'company.company_name',
+            'emp_company_table.employee_id',
+            DB::raw("JSON_UNQUOTE(JSON_EXTRACT(pay_register.emp_details, '$.BASIC')) as BASIC"),
+            'company_branch.branch_address',
+            'company_branch.location_code',
+            'states.state_name',
+            'designation.designation_name',
+            'maternity_benefit.maternity_start_date',
+            DB::raw('YEAR(pay_register.monthly_start_date) as year'), // Select the year from monthly_start_date
+            DB::raw('MONTH(pay_register.monthly_start_date) as month')
+        )
+        ->groupBy(
+            'emp_company_table.employee_id',
+            'maternity_benefit.maternity_start_date',
+            'maternity_benefit.maternity_end_date',
+            'maternity_benefit.women_notice_date',
+            'employee_personal_details.first_name',
+            'employee_personal_details.middle_name',
+            'employee_personal_details.last_name',
+            'company_entity.nature_of_work',
+            'ej.group_date_of_joining',
+            'company.company_name',
+            'emp_company_table.employee_id',
+            'company_branch.branch_address',
+            'company_branch.location_code',
+            'states.state_name',
+            'designation.designation_name',
+            'maternity_benefit.maternity_start_date',
+            'attendance_register.emp_details'
+        )
+        ->get();
+     
+
+}
+
   
-      )
-      ->get();
-  }
-  
-  public function generatematernitypdf($name,$branchId,$employeeId)
+  public function generatematernitypdf($name,$branchId,$employeeId,$year,$month)
   {   
     $companies = $this->CompanyHierarchyController->getCompanyHierarchy();
 
       // Fetching data based on form name (attendance or pay)
       if ($name === 'maternity') {
-      $detailsData = $this->maternityFormData($branchId,$employeeId);
+      $detailsData = $this->maternityFormData($branchId,$employeeId,$year,$month);
       } else {
       return back()->withErrors(['error' => 'Invalid form name specified.']);
   }

@@ -339,7 +339,7 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/child-labour-form-generate/{name}/{branchId}', [AllPdfGenrationForms::class, 'generateChildLabour']);
     
     Route::get('/maternity-form', [AllPdfGenrationForms::class, 'maternityFormData']);
-    Route::get('/maternity-form-generate/{name}/{branchId}/{employeeId}', [AllPdfGenrationForms::class, 'generatematernitypdf']);
+    Route::get('/maternity-form-generate/{name}/{branchId}/{employeeId}/{year}/{month}', [AllPdfGenrationForms::class, 'generatematernitypdf']);
 
 
     Route::get('/suspension-form', [AllPdfGenrationForms::class, 'supensionData']);

@@ -83,13 +83,14 @@
                                         </select>
                                     </div>
                                     <div class="form-group col-md-4">
-                                        <label for="payroll_month">Mternity month<span class="requiredClass">*</span>:</label>
-                                        <input type="month" class="form-control @error('payroll_month') is-invalid @enderror" id="payroll_month" name="payroll_month" value="{{ old('payroll_month', $payroll->payroll_month ?? '') }}" placeholder="Enter payroll month" required>
-                                        @error('payroll_month')
+                                        <label for="year_month">Maternity month<span class="requiredClass">*</span>:</label>
+                                        <input type="month" class="form-control @error('year_month') is-invalid @enderror" id="year_month" name="year_month" value="{{ old('year_month', $payroll->year_month ?? '') }}" placeholder="Enter payroll month" required>
+                                        @error('year_month')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
                                     </div>
+
                                
                             <!-- Action Buttons in a New Row -->
                             <div class="row mt-4">
@@ -114,13 +115,7 @@
                 </div>
             </div>
             <div class="card-body bg-white">
-            @foreach($maternity as $benefit)
-    @if($benefit->ml_error)
-        <div class="alert alert-danger">{{ $benefit->ml_error }}</div>
-    @else
-        <!-- Display the maternity benefit details -->
-    @endif
-@endforeach
+         
 
                             <div class="row justify-content-between">
                                 <div class="col-sm-6 col-md-6">
@@ -156,15 +151,33 @@
                                         </tr>
                                     </thead>
                                     <tbody>
+                                        
+                                  @if($maternity->isEmpty())
+                                        <tr>
+                                            <td colspan="7" class="text-center text-danger">
+                                                Maternity start date's month and year do not match any record in attendance details for Employee ID {{ request('employee_id') ?? 'N/A' }}.
+                                            </td>
+                                        </tr>
+                                    @else
+
                                         <?php $i = 1; ?>
                                         @foreach($maternity as $maternary)
                                             <tr>
                                                 <td>{{ $i++ }}</td>
                                                 <td>{{ $maternary->branch_name }}</td>
                                                 <td>{{ $maternary->employee_id }}</td>
-                                                <td>{{ $maternary->maternity_start_date }} - {{ $maternary->maternity_end_date }}</td>
-                                                <td>{{ $maternary->women_notice_date }}</td>
-                                                <td>{{ $maternary->child_birth_date }}</td>
+                                                <td>
+                                                    {{ $maternary->maternity_start_date ? \Carbon\Carbon::parse($maternary->maternity_start_date)->format('d, M Y') : 'N/A' }} 
+                                                    - 
+                                                    {{ $maternary->maternity_end_date ? \Carbon\Carbon::parse($maternary->maternity_end_date)->format('d, M Y') : 'N/A' }}
+                                                </td>
+                                                <td>
+                                                    {{ $maternary->women_notice_date ? \Carbon\Carbon::parse($maternary->women_notice_date)->format('d, M Y') : 'N/A' }}
+                                                </td>
+                                                <td>
+                                                    {{ $maternary->child_birth_date ? \Carbon\Carbon::parse($maternary->child_birth_date)->format('d, M Y') : 'N/A' }}
+                                                </td>
+
                                                 <td>
                                                 <div class="d-flex justify-content-around"> 
                                             <a href="{{ route('maternity-form.create', ['maternity_id' => $maternary->maternity_id]) }}" class="btn btn-warning btn-sm">Edit</a>
@@ -175,11 +188,12 @@
                                                          <a class="btn btn-primary btn-sm" href="{{ route('maternity-view-all', $maternary->maternity_id) }}">
                                                     <i class="ri-pencil-line"></i> View all
                                                 </a>
-</div>
+                                              </div>
 
                                                 </td>
                                             </tr>
                                         @endforeach
+                                        @endif
                                     </tbody>
 
                                 </table>
