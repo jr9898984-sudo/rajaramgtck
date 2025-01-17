@@ -717,10 +717,10 @@ public function supensionData($branchSelect, $supensionDate = null) {
             return view('admin-main-view', $data);
         }
         
-   
-public function maternityFormData($branchSelect,$employeeId,$year,$month)
+ 
+public function maternityFormData($branchSelect, $employeeId, $year, $month)
 {
-   return Maternity_Benefit::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'maternity_benefit.employee_id')
+    $data = Maternity_Benefit::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'maternity_benefit.employee_id')
         ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
         ->join('company', 'company.company_id', '=', 'maternity_benefit.company_id')
         ->join('company_entity', 'company_entity.company_entity_id', '=', 'maternity_benefit.company_entity_id')
@@ -729,9 +729,9 @@ public function maternityFormData($branchSelect,$employeeId,$year,$month)
         ->join('pay_register', 'pay_register.employee_id', '=', 'maternity_benefit.employee_id')
         ->leftJoin('designation', 'designation.designation_id', '=', 'ej.designation')
         ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
-        ->leftJoin('attendance_register', 'attendance_register.employee_id', '=', 'maternity_benefit.employee_id') // Join the attendance_register table
+        ->leftJoin('attendance_register', 'attendance_register.employee_id', '=', 'maternity_benefit.employee_id') // Join attendance_register
         ->where('maternity_benefit.branch_entity_id', $branchSelect)
-        ->where('emp_company_table.employee_id', $employeeId) // Filter by specific employee ID
+        ->where('emp_company_table.employee_id', $employeeId)
         ->whereYear('maternity_benefit.maternity_start_date', $year)
         ->whereMonth('maternity_benefit.maternity_start_date', $month)
         ->where('maternity_benefit.is_active', 1)
@@ -754,8 +754,8 @@ public function maternityFormData($branchSelect,$employeeId,$year,$month)
             'states.state_name',
             'designation.designation_name',
             'maternity_benefit.maternity_start_date',
-            DB::raw('YEAR(pay_register.monthly_start_date) as year'), // Select the year from monthly_start_date
-            DB::raw('MONTH(pay_register.monthly_start_date) as month')
+            DB::raw('YEAR(pay_register.monthly_start_date) as year'), // Extract year
+            DB::raw('MONTH(pay_register.monthly_start_date) as month') // Extract month
         )
         ->groupBy(
             'emp_company_table.employee_id',
@@ -777,40 +777,102 @@ public function maternityFormData($branchSelect,$employeeId,$year,$month)
             'attendance_register.emp_details'
         )
         ->get();
-     
 
+    // Initialize counters
+    $totalLaidOffDays = 0; // For summing both P and ML counts
+    $totalLOCount = 0; // For summing LO counts
+
+    // Map over the data to process emp_details and update counts
+    $data = $data->map(function ($item) use (&$totalLaidOffDays, &$totalLOCount) {
+        if (isset($item->emp_details)) {
+            $decodedDetails = json_decode($item->emp_details, true);
+            if (json_last_error() === JSON_ERROR_NONE) {
+                // Filter keys that match date format (e.g., 'dd-MMM-yy')
+                $dateKeys = array_filter(
+                    array_keys($decodedDetails),
+                    fn($key) => preg_match('/^\d{2}-[a-zA-Z]{3}-\d{2}$/', $key)
+                );
+
+                // Count occurrences of 'P', 'ML', and 'LO' in matching keys
+                $pCount = 0;
+                $mlCount = 0;
+                $loCount = 0;
+
+                foreach ($dateKeys as $dateKey) {
+                    $value = $decodedDetails[$dateKey];
+                    if ($value === 'P') {
+                        $pCount++;
+                    } elseif ($value === 'ML') {
+                        $mlCount++;
+                    } elseif ($value === 'LO') {
+                        $loCount++;
+                    }
+                }
+
+                // Update total laid off days (only count P and ML)
+                $laidOffDays = $pCount + $mlCount;
+                $totalLaidOffDays += $laidOffDays;
+                
+                // Update total LO count
+                $totalLOCount += $loCount;
+
+                // Add the counts to the item object
+                $item->laid_off_days = $laidOffDays;
+                $item->lo_count = $loCount; // Add LO count to the item
+
+                // Retain only the filtered keys in emp_details
+                $item->emp_details = array_intersect_key($decodedDetails, array_flip($dateKeys));
+            } else {
+                $item->emp_details = []; // Set as empty if not valid JSON
+                $item->laid_off_days = 0;
+                $item->lo_count = 0; // Set LO count to 0 if JSON is invalid
+            }
+        }
+
+        return $item;
+    });
+
+    // Debugging the data before returning
+    // Now you can see the data here before the return
+
+    // Return the data for further processing or view
+    return $data; // Return the data for further processing in the controller
 }
 
-  
-  public function generatematernitypdf($name,$branchId,$employeeId,$year,$month)
-  {   
+public function generatematernitypdf($name, $branchId, $employeeId, $year, $month)
+{   
     $companies = $this->CompanyHierarchyController->getCompanyHierarchy();
 
-      // Fetching data based on form name (attendance or pay)
-      if ($name === 'maternity') {
-      $detailsData = $this->maternityFormData($branchId,$employeeId,$year,$month);
-      } else {
-      return back()->withErrors(['error' => 'Invalid form name specified.']);
-  }
-  
-  // Check if $detailsData is null before calling isEmpty()
-  if (is_null($detailsData) || $detailsData->isEmpty()) {
-      return back()->withErrors(['error' => 'No records found for the given date range.']);
-  }
-  // Prepare the data for the PDF view
-  $data = [
-      'details' => $detailsData,
-      'companies' => $companies,
-      'page' => "pdfFormate.form_10",
-      'is_pdf' => true,
-      ];
-  
-  // Generate the PDF using DomPDF
-  $pdf = PDF::loadView($data['page'], $data)->setPaper('a2', 'landscape');
-  
-  // Return the PDF as a stream
-  return $pdf->stream('pdf-generation.pdf');
-  }
+    // Fetching data based on form name (attendance or pay)
+    if ($name === 'maternity') {
+        $detailsData = $this->maternityFormData($branchId, $employeeId, $year, $month);
+    } else {
+        return back()->withErrors(['error' => 'Invalid form name specified.']);
+    }
+
+    // Convert the $detailsData array to a collection
+    $detailsData = collect($detailsData);  // This will make it a collection if it's an array
+
+    // Check if $detailsData is empty
+    if ($detailsData->isEmpty()) {
+        return back()->withErrors(['error' => 'No records found for the given date range.']);
+    }
+
+    // Prepare the data for the PDF view
+    $data = [
+        'details' => $detailsData,
+        'companies' => $companies,
+        'page' => "pdfFormate.form_10",
+        'is_pdf' => true,
+    ];
+   
+    // Generate the PDF using DomPDF
+    $pdf = PDF::loadView($data['page'], $data)->setPaper('a4', 'landscape');
+
+    // Return the PDF as a stream
+    return $pdf->stream('pdf-generation.pdf');
+}
+
 
 public function maternitylist(Request $request)
 {
