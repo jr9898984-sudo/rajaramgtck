@@ -20,13 +20,17 @@
                                     </tr>
                                     <tr>
                                         <td colspan="4" >Name and Address of Establishment</td>
-                                        <td colspan="17" style="font-weight: bold;">Grammy Wholesale Private Limited, 
-                                            <br>Katha No. 456654 6473/A4, Barhama Main Road, Marathahalli, Sub Zone, Mahadevapura Zone, Ward No. 158, Bangalore - 560068, Karnataka</td>
-
+                                        <td colspan="17" style="font-weight: bold;"> @if (isset($details) && count($details))
+                                                    {{ $details[0]['company_name'] }}, <br>
+                                                    {{ $details[0]['branch_address'] }} - {{ $details[0]['location_code'] }}, {{ $details[0]['state_name'] }}
+                                                @endif
                                     </tr>
                                     <tr>
                                         <td colspan="4">For the month of</td>
-                                        <td colspan="17">June-2023</td>
+                                        <td colspan="17">@if (isset($details) && count($details))
+                                                    {{ \Carbon\Carbon::parse($details[0]['monthly_start_date'])->format('F-Y') }}
+
+                                                @endif</td>
                                     </tr>
                                     
                                    
@@ -62,6 +66,19 @@
                                         <td>D.A. and other allowances</td>
                                     </tr>
 
+                                    @if (isset($details) && count($details))
+                                            @foreach ($details as $index => $item)
+                                            <tr>
+                                                <td>{{ $loop->iteration }}</td>
+                                                <td>{{ $item['employee_id'] }}</td>
+                                                <td>{{ $item['fullname'] }}</td>
+
+                                                <!-- Access the decoded emp_details properties correctly -->
+                                                
+                                                <td></td>
+                                            </tr>
+                                            @endforeach
+                                        @endif
 
                                 </thead>
                                 <tbody>

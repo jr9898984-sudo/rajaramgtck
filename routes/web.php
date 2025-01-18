@@ -348,6 +348,11 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/maternity-form-generate/{name}/{branchId}/{employeeId}/{year}/{month}', [AllPdfGenrationForms::class, 'generatematernitypdf']);
 
 
+    
+    Route::get('/lwf-monthly-list', [AllPdfGenrationForms::class, 'lwfFormData']);
+    Route::get('/lwf-form-generate/{name}/{branchId}/{year}/{month}', [AllPdfGenrationForms::class, 'generatelwfpdf']);
+
+
     Route::get('/suspension-form', [AllPdfGenrationForms::class, 'supensionData']);
     Route::get('/suspension-form-generate/{name}/{branchId}/{supensionDate}', [AllPdfGenrationForms::class, 'generateSuspesion']);
 
@@ -483,6 +488,7 @@ Route::middleware([LoginAuth::class])->group(function () {
 
 
 Route::get('/maternity-list', [AllPdfGenrationForms::class, 'maternitylist']);
+Route::get('/lwf-monthly-list', [AllPdfGenrationForms::class, 'lwflist']);
 
 
 // Custom routes for handling specific actions like create, store, update, and delete
@@ -492,6 +498,7 @@ Route::get('/maternity-form', [MaternitybenefitController::class, 'index'])->nam
 Route::get('/delete-maternity/{maternity}', [MaternitybenefitController::class, 'destroy'])->name('maternity-form.destroy');
 Route::post('/get-employees-by-company', [MaternitybenefitController::class, 'getEmployeesByCompany'])->name('get.employees.by.company');
 Route::get('/maternity-view-all/{maternityId}', [MaternitybenefitController::class, 'maternitydetails'])->name('maternity-view-all');
+Route::post('/get-female-employees-by-branch', [MaternitybenefitController::class, 'getEmployeesByBranch'])->name('get.employees.by.branch');
 
 
  Route::resource('form6', Form6Controller::class);
