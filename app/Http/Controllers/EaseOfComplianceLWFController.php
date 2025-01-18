@@ -23,7 +23,11 @@ class EaseOfComplianceLWFController extends Controller
     public function index()
     {
         $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
-
+        $data['compliance']= EaseComplianceLWFModel::
+        join('emp_company_table', 'ease_compliance_lwf.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
+        ->select('ease_compliance_lwf.*','emp_company_table.employee_id') // Explicitly select 'state_name' from the 'states' table
+        ->where('ease_compliance_lwf.is_active', 1) // Specify the table for 'is_active'
+        ->get();
         $data['page'] = 'complianceRegister.compliance_lwf';
         return view('admin-main-view')->with($data);
     }

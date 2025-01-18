@@ -305,6 +305,18 @@
                                     <span>Maternity Benefit</span>
                                 </a>
                             </li>
+                            <li class="{{ Request::is('compliance-lwf') ? 'active' : '' }}">
+                                <a href="{{ url('/compliance-lwf') }}">
+                                    <i class="las la-baby"></i>
+                                    <span>Ease of Compliance Skills</span>
+                                </a>
+                            </li>
+                            <li class="{{ Request::is('new-skills-list') ? 'active' : '' }}">
+                                <a href="{{ url('/new-skills-list') }}">
+                                    <i class="las la-baby"></i>
+                                    <span>Compliance Skills Wages</span>
+                                </a>
+                            </li>
                         </ul>
                     </li>
 
@@ -357,6 +369,12 @@
                                 <a href="{{ url('/suspension-register-list') }}">
                                     <i class="las la-ban"></i>
                                     <span>Suspension List</span>
+                                </a>
+                            </li>
+                            <li class="{{ Request::is('ease-compliance-form') ? 'active' : '' }}">
+                                <a href="{{ url('/ease-compliance-form') }}">
+                                    <i class="las la-ban"></i>
+                                    <span>Ease of Compliance Pdf</span>
                                 </a>
                             </li>
                         </ul>
