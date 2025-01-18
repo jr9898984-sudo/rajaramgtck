@@ -44,6 +44,7 @@ use App\Http\Controllers\UserRoleController;
 use App\Http\Controllers\EntityDocController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\DirectorController;
+use App\Http\Controllers\EaseOfComplianceLWFController;
 use App\Http\Controllers\Format1Controller;
 use App\Http\Controllers\Format2Controller;
 use App\Http\Controllers\Format3Controller;
@@ -65,6 +66,7 @@ use App\Http\Controllers\LeaveTypesController;
 use App\Http\Controllers\maternitybenefit_controller;
 use App\Http\Controllers\MaternitybenefitController;
 use App\Http\Controllers\MonthlyAttendanceController;
+use App\Http\Controllers\NewNotificationSkilledController;
 use App\Http\Controllers\taxbenefitsController;
 use App\Http\Controllers\PayrollController;
 use App\Http\Controllers\PayrollUploadFileController;
@@ -374,7 +376,11 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/suspension-register-list', [AllPdfGenrationForms::class, 'suspensionRegisterData']);
     Route::get('/advance-register-list', [AllPdfGenrationForms::class, 'advanceRegisterData']);
 
-
+    Route::get('/new-skills/create', [NewNotificationSkilledController::class, 'create'])->name('new-skills.create');
+    Route::post('/new-skills/store-or-update/{new_notification_id?}', [NewNotificationSkilledController::class, 'storeOrUpdate'])->name('new-skills.storeOrUpdate');
+    Route::get('/new-skills-list', [NewNotificationSkilledController::class, 'index'])->name('new-skills.index');
+    Route::get('/delete-new-skills/{skillswages}', [NewNotificationSkilledController::class, 'destroy'])->name('new-skills.destroy');
+    Route::get('/get-suspension-details', [SuspensionController::class, 'getSuspensionDetails'])->name('getSuspensionDetails');
 
 
     
@@ -418,7 +424,8 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/delete-payroll/{payroll}', [PayrollController::class, 'destroy'])->name('payroll.destroy');
     Route::post('/get-employees-by-branch', [PayrollController::class, 'getEmployeesByBranch'])->name('get.employees.by.branch');
 
-
+    Route::get('/compliance-lwf', [EaseOfComplianceLWFController::class, 'index'])->name('compliance-lwf.index');
+    Route::post('/compliance-skills-register', [EaseOfComplianceLWFController::class, 'uploadFile'])->name('file.upload');
 
     Route::post('/attendence-record', [AttendanceRecordController::class, 'uploadAttendanceRecordFile'])->name('file.upload');
 
