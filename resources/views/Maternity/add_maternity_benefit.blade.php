@@ -132,7 +132,7 @@
 
                                                                             <!-- Discharge Date -->
                                             <div class="form-group col-md-4">
-                                                <label for="discharge_date">Discharge Date <span class="requiredClass">*</span>:</label>
+                                                <label for="discharge_date">Discharge Date :</label>
                                                 <input 
                                                     type="date" 
                                                     class="form-control @error('discharge_date') is-invalid @enderror" 
@@ -147,7 +147,7 @@
 
                                             <!-- Women Notice Date -->
                                             <div class="form-group col-md-4">
-                                                <label for="women_notice_date">Women  Gives Notice Date <span class="requiredClass">*</span>:</label>
+                                                <label for="women_notice_date">Women  Gives Notice Date :</label>
                                                 <input 
                                                     type="date" 
                                                     class="form-control @error('women_notice_date') is-invalid @enderror" 
@@ -162,7 +162,7 @@
 
                                             <!-- Child Birth Date -->
                                             <div class="form-group col-md-4">
-                                                <label for="child_birth_date">Child Birth Date <span class="requiredClass">*</span>:</label>
+                                                <label for="child_birth_date">Child Birth Date :</label>
                                                 <input 
                                                     type="date" 
                                                     class="form-control @error('child_birth_date') is-invalid @enderror" 
@@ -177,7 +177,7 @@
 
                                             <!-- Proof of Delivery Date -->
                                             <div class="form-group col-md-4">
-                                                <label for="proof_of_delivery_date">Proof of Delivery Date <span class="requiredClass">*</span>:</label>
+                                                <label for="proof_of_delivery_date">Proof of Delivery Date :</label>
                                                 <input 
                                                     type="date" 
                                                     class="form-control @error('proof_of_delivery_date') is-invalid @enderror" 
@@ -192,7 +192,7 @@
 
                                             <!-- Proof of Illness Date -->
                                             <div class="form-group col-md-4">
-                                                <label for="proof_illness_date">Proof of Illness Date <span class="requiredClass">*</span>:</label>
+                                                <label for="proof_illness_date">Proof of Illness Date :</label>
                                                 <input 
                                                     type="date" 
                                                     class="form-control @error('proof_illness_date') is-invalid @enderror" 
@@ -207,7 +207,7 @@
 
                                             <!-- Maternity Benefit Paid Date -->
                                             <div class="form-group col-md-4">
-                                                <label for="maternit_benefit_paid_date">Maternity Benefit Paid Date <span class="requiredClass">*</span>:</label>
+                                                <label for="maternit_benefit_paid_date">Maternity Benefit Paid Date :</label>
                                                 <input 
                                                     type="date" 
                                                     class="form-control @error('maternit_benefit_paid_date') is-invalid @enderror" 
@@ -222,7 +222,7 @@
 
                                             <!-- Subsequent Payment Date -->
                                             <div class="form-group col-md-4">
-                                                <label for="subsequent_payment_date">Subsequent Payment Date <span class="requiredClass">*</span>:</label>
+                                                <label for="subsequent_payment_date">Subsequent Payment Date :</label>
                                                 <input 
                                                     type="date" 
                                                     class="form-control @error('subsequent_payment_date') is-invalid @enderror" 
@@ -237,7 +237,7 @@
 
                                             <!-- Bonus Date -->
                                             <div class="form-group col-md-4">
-                                                <label for="bonus_date">Bonus Date <span class="requiredClass">*</span>:</label>
+                                                <label for="bonus_date">Bonus Date :</label>
                                                 <input 
                                                     type="date" 
                                                     class="form-control @error('bonus_date') is-invalid @enderror" 
@@ -252,7 +252,7 @@
 
                                             <!-- Wages Paid Date -->
                                             <div class="form-group col-md-4">
-                                                <label for="wages_paid_date">Wages Paid Date <span class="requiredClass">*</span>:</label>
+                                                <label for="wages_paid_date">Wages Paid Date :</label>
                                                 <input 
                                                     type="date" 
                                                     class="form-control @error('wages_paid_date') is-invalid @enderror" 
@@ -267,7 +267,7 @@
 
                                             <!-- Leave Granted Date -->
                                             <div class="form-group col-md-4">
-                                                <label for="leave_granted_date"> wages paid Leave Date <span class="requiredClass">*</span>:</label>
+                                                <label for="leave_granted_date"> wages paid Leave Date :</label>
                                                 <input 
                                                     type="date" 
                                                     class="form-control @error('leave_granted_date') is-invalid @enderror" 
@@ -282,7 +282,7 @@
 
                                             <!-- Pregnancy Proof Date -->
                                             <div class="form-group col-md-4">
-                                                <label for="pregnancy_proof_date">Pregnancy Proof Date <span class="requiredClass">*</span>:</label>
+                                                <label for="pregnancy_proof_date">Pregnancy Proof Date :</label>
                                                 <input 
                                                     type="date" 
                                                     class="form-control @error('pregnancy_proof_date') is-invalid @enderror" 
@@ -297,7 +297,7 @@
 
                                             <!-- Date of Leave Granted -->
                                             <div class="form-group col-md-4">
-                                                <label for="date_of_leave_granted">Date of Leave Granted <span class="requiredClass">*</span>:</label>
+                                                <label for="date_of_leave_granted">Date of Leave Granted :</label>
                                                 <input 
                                                     type="date" 
                                                     class="form-control @error('date_of_leave_granted') is-invalid @enderror" 
@@ -312,7 +312,7 @@
 
                                                                                                                         <!-- Nominated Person Name -->
                                                  <div class="form-group col-md-4">
-                                            <label for="nominated_person_name">Nominated Person Name <span class="requiredClass">*</span>:</label>
+                                            <label for="nominated_person_name">Nominated Person Name <:</label>
                                             <input 
                                                 type="text" 
                                                 class="form-control @error('nominated_person_name') is-invalid @enderror" 
@@ -342,7 +342,7 @@
 
                                         <!-- Maternity Remarks -->
                                         <div class="form-group col-md-4">
-                                            <label for="maternity_remarks">Maternity Remarks <span class="requiredClass">*</span>:</label>
+                                            <label for="maternity_remarks">Maternity Remarks :</label>
                                             <input 
                                                 type="text" 
                                                 class="form-control @error('maternity_remarks') is-invalid @enderror" 
@@ -357,7 +357,7 @@
 
                                         <!-- Join Benefit Two Name -->
                                         <div class="form-group col-md-4">
-                                            <label for="join_benefit_two_name">If Child Survies Maternity Benefit Paid To<span class="requiredClass">*</span>:</label>
+                                            <label for="join_benefit_two_name">If Child Survies Maternity Benefit Paid To:</label>
                                             <input 
                                                 type="text" 
                                                 class="form-control @error('join_benefit_two_name') is-invalid @enderror" 

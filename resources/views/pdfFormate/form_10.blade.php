@@ -24,7 +24,7 @@
                                     <tr>
                                         <td colspan="3" >Name and Address of Establishment</td>
                                         <td colspan="3" style="font-weight: bold;"> @if (isset($details) && count($details))
-                                                {{ $details[0]['company_name'] ?? ($details[0][0]['company_name'] ?? 'No company name available') }},<br>
+                                          <h2>   {{ $details[0]['company_name'] ?? ($details[0][0]['company_name'] ?? 'No company name available') }},</h2>
                                                 {{ $details[0]['branch_address'] ?? ($details[0][0]['branch_address'] ?? 'No branch name available') }} - {{ $details[0]['location_code'] ?? ($details[0][0]['location_code'] ?? 'No location code available') }}, {{ $details[0]['state_name'] ?? ($details[0][0]['state_name'] ?? 'No State available')}}
                                                 @endif
                                     </tr>
@@ -51,8 +51,13 @@
                                     <tr>
                                         <td>3</td>
                                         <td colspan="2">Date of appointment</td>
-                                        <td colspan="3">@if (isset($details) && count($details))
-                                        {{ $details[0]['group_date_of_joining'] ?? ($details[0][0]['group_date_of_joining'] ?? 'No Employer name available') }} @endif</td>
+                                        <td colspan="3">
+                                            @if (isset($details) && count($details))
+                                                {{ \Carbon\Carbon::parse($details[0]['group_date_of_joining'] ?? ($details[0][0]['group_date_of_joining'] ?? ''))->format('d-M-Y') ?? 'No Employer name available' }}
+                                            @endif
+                                        </td>
+
+
                                     </tr>
                                     <tr>
                                         <td>4</td>
@@ -67,44 +72,7 @@
                                                
                                     
                            
-
-
- @php
-    // Function to calculate the days worked and laid off for a specific month
-    function getDaysForMonth($month, $year, $empDetails, $maternityStartDate) {
-        $totalDaysWorked = 0;
-        $totalLODays = 0;
-        $startDate = new DateTime($maternityStartDate);
-        $endDate = clone $startDate;
-        $endDate->modify('last day of ' . $month . ' ' . $year); // Get the last day of the month
-        
-        // Get total days in the month
-        $interval = new DateInterval('P1D');
-        $dateRange = new DatePeriod($startDate, $interval, $endDate); // Include the last date of the month
-
-        // Loop through all dates in the range to calculate worked and laid off days
-        foreach ($dateRange as $date) {
-            $formattedDate = $date->format('Y-m-d');  // Use Y-m-d for consistency with date format
-            if (isset($empDetails[$formattedDate])) {
-                $status = $empDetails[$formattedDate];
-                if ($status === "P") {
-                    $totalDaysWorked++;
-                } elseif ($status === "LO") {
-                    $totalLODays++;
-                }
-            }
-        }
-        
-        return ['worked' => $totalDaysWorked, 'laid_off' => $totalLODays];
-    }
-    
-@endphp
-
-
-<!-- Your table and other Blade code here -->
-
-
-<tr style="text-align: center;">
+    <tr style="text-align: center;">
     <td></td>
     <td>Months</td> 
     <td>No. of days employed</td>
@@ -113,7 +81,7 @@
     <td>Remarks</td>
 </tr>
 
-@php
+                                    @php
     // Get employee details from JSON if available
     $empDetails = isset($details['emp_details']) ? json_decode($details['emp_details'], true) : [];
 
@@ -130,37 +98,40 @@
             $month = \Carbon\Carbon::parse("$startYear-01-01")->addMonths($i); // Starting from January of that year
             $monthName = $month->format('F'); // Month name (e.g., January)
             $year = $month->format('Y'); // Year remains the same for all months of the year
+
+            // Check if the current month is the same as the maternity start month
+            $isSameMonth = $month->format('m') == $startMonth;
 @endphp
-   <tr style="text-align: center;">
-                <!-- Display the month-year in the "Months" column -->
-                <td></td>
-                <td>{{ $monthName }}- {{ $year }}</td>
-                @if($month->format('m') == \Carbon\Carbon::parse($maternityStartDate)->format('m'))
-                    @php
-                        // Get the total worked and laid off days for the month and year if it's the maternity start month
-                        $monthDays = getDaysForMonth($monthName, $year, $empDetails, $maternityStartDate);
-                    @endphp
-                    <!-- Display the values only for the maternity start month -->
-                    <td>{{ $monthDays['worked'] }}</td>
-                    <td>{{ $monthDays['laid_off'] }}</td>
-                    <td>{{ $monthDays['worked'] + $monthDays['laid_off'] }}</td> <!-- Total days not employed (worked + laid off) -->
-                @else
-                    <!-- Empty values for other months -->
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                @endif
-                <td></td> <!-- Empty Remarks column -->
-            </tr>
+
+<tr style="text-align: center;">
+    <!-- Display the month-year in the "Months" column -->
+    <td></td>
+    <td>{{ $monthName }} - {{ $year }}</td>
+
+    <!-- Conditionally display data only for the start month -->
+    @php
+        // Display the laidOffDays and loCount for the same month as maternity start date
+        if ($isSameMonth) {
+            $laidOffDays = isset($details[0]['laid_off_days']) ? $details[0]['laid_off_days'] : 0;
+            $loCount = isset($details[0]['lo_count']) ? $details[0]['lo_count'] : 0;
+        } else {
+            // For other months, set the values to 0 or leave them empty
+            $laidOffDays = 0;
+            $loCount = 0;
+        }
+    @endphp
+
+    <!-- Display the days -->
+    <td>{{ $laidOffDays > 0 ? $laidOffDays : 'NIL' }}</td>
+    <td>{{ $loCount > 0 ? $loCount : 'NIL' }}</td>
+    <td>NIL</td>
+    <td></td>
+</tr>
 
 @php
-
         }
     }
 @endphp
-
-
-
 
 
 
