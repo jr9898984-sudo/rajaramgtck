@@ -69,11 +69,12 @@
                                     />
                                     <div class="form-group col-md-3">
                                         <button type="submit" class="btn btn-primary mt-2">Search</button>
+                                        {!! request()->has('branchSelect') ? '<a href="leave-register-list" class="btn btn-dark ms-2">List All</a>' : '' !!}
+
                                     </div>
                                 </div>
                             </form>
                         </div>
-                        @if(isset($detailsData) && $detailsData->count() > 0)
                 
                         <div class="card-header">
                             <h4 class="card-title">Leave Register Data</h4>
@@ -116,7 +117,6 @@
                         </div>
                 
 
-                        @endif
 
                     </div>
                 </div>

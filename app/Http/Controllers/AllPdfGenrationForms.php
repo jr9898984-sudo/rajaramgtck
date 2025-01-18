@@ -48,7 +48,7 @@ class AllPdfGenrationForms extends Controller
         $branchSelect = $request->input('branchSelect');
 
         // Check if attendance and pay registers exist
-        [$attendanceRegExists, $payRegExists,$supensionData,$advanceAmount] = $this->checkDataExists($branchSelect);
+        [$attendanceRegExists, $payRegExists] = $this->checkDataExists($branchSelect);
     
         if ($attendanceRegExists->isEmpty() && $payRegExists->isEmpty()) {
             return back()->withErrors(['error' => 'Required data does not exist for the selected branch']);
@@ -77,9 +77,7 @@ class AllPdfGenrationForms extends Controller
         $data = [
             'attendanceRegExists' => $uniqueAttendance,
             'payRegExists' => $uniquePayRecords,
-            'leaveRegister' =>  $leaveregister,
-            'supensionData' =>  $supensionData,
-            'advanceAmountData'=>$advanceAmount,
+         
             'page' => "ALLPdfGenForm.all_pdf_generation_form_list",
             
         ];
@@ -105,20 +103,9 @@ class AllPdfGenrationForms extends Controller
             ->select('monthly_start_date', 'monthly_end_date','branch_entity_id')
             ->get();
 
-        $suspension = SuspensionModel::where('branch_entity_id', $branchSelect)
-            ->where('is_active', 1)
-            ->select('date_of_suspension', 'branch_entity_id')
-            ->selectRaw('MONTH(suspension.date_of_suspension) as month')  // Get the month from date_of_suspension
-            ->groupBy('month')  // Group by date_of_suspension and branch_entity_id
-            ->get();
-        $advanceAmount = AdvanceAmountModel::where('branch_entity_id', $branchSelect)
-            ->where('is_active', 1)
-            ->select('month', 'branch_entity_id')
-            ->groupBy('month')  // Group by date_of_suspension and branch_entity_id
-            ->get();
-    
+     
         // Return the fetched data
-        return [$attendanceReg, $payReg, $suspension,$advanceAmount];
+        return [$attendanceReg, $payReg];
     }
     
     private function fetchJoinData($generateFormName, $branchSelect, $startDateCycle, $endDateCycle)
@@ -923,18 +910,17 @@ public function maternitylist(Request $request)
     return view('admin-main-view')->with($data);
 }
 public function leaveRegisterData(Request $request)
-    {
-        
-        $companies = $this->CompanyHierarchyController->getCompanyHierarchy();
-        $companySelect = $request->input('companySelect');
-        $entitySelect = $request->input('entitySelect');
-        $branchSelect = $request->input('branchSelect');
+{
+    $companies = $this->CompanyHierarchyController->getCompanyHierarchy();
+    $companySelect = $request->input('companySelect');
+    $entitySelect = $request->input('entitySelect');
+    $branchSelect = $request->input('branchSelect');
 
-        $detailsData = AttendanceRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
+    // Build the base query
+    $query = AttendanceRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
         ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
         ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
         ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
-        ->where('attendance_register.branch_entity_id', $branchSelect)
         ->where('attendance_register.is_active', 1)
         ->select(
             DB::raw("CONCAT(
@@ -947,18 +933,27 @@ public function leaveRegisterData(Request $request)
             'attendance_register.monthly_start_date',
             'company_branch.branch_name',
             'company_branch.branch_entity_id'
-        )
-        ->groupBy('emp_company_table.employee_id',DB::raw('YEAR(attendance_register.monthly_start_date)'))
-        ->get();
+        );
 
-        $data = [
-            'detailsData'=>$detailsData,
-            'companies'=>$companies,
-            'page' => "leaveRegister.leave_register_list",
-            
-        ];
-        return view('admin-main-view')->with($data);
+    // Apply conditional filters
+    if ($branchSelect) {
+        $query->where('company_branch.branch_entity_id', $branchSelect);
     }
+    
+
+    // Group and retrieve results
+    $query->groupBy('emp_company_table.employee_id', DB::raw('YEAR(attendance_register.monthly_start_date)'));
+    $detailsData = $query->get();
+
+    // Prepare data for the view
+    $data = [
+        'detailsData' => $detailsData,
+        'companies' => $companies,
+        'page' => "leaveRegister.leave_register_list",
+    ];
+
+    return view('admin-main-view')->with($data);
+}
 
     public function fetchLeaveRegister($branchSelect,$employeeId,$date){
        return AttendanceRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')

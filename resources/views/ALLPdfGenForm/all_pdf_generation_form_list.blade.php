@@ -12,7 +12,7 @@
                     <div class="card">
                         <div class="card-header d-flex justify-content-between">
                             <div class="header-title">
-                                <h4 class="card-title">All PDF Generaion List</h4>
+                                <h4 class="card-title">Attendance & Payroll PDF Generaion List</h4>
                             </div>
                         </div>
                         <div class="card-body">
@@ -63,50 +63,8 @@
                                                         </tr>
                                                     @endforeach
                                                   
-                                                    @foreach($leaveRegister as $leave)
-                                                        <tr>
-                                                            <td>{{ $i++ }}</td>
-                                                            <td>Form 'F' Leave Register </td>
-                                                            <td>
-                                                            </td>
-                                                            <td>
-                                                            <a class="btn btn-primary btn-sm" href="{{ url('leave-register-generate/leaveFormF/' . $leave->branch_entity_id) }}">
-                                                            Download
-                                                                </a>
-                                                            </td>
-
-                                                        </tr>
-                                                    @endforeach
                                                   
                                                    
-                                                    @foreach($supensionData as $suspension)
-                                                        <tr>
-                                                            <td>{{ $i++ }}</td>
-                                                            <td>Suspension Register Form</td>
-                                                            <td>{{ \Carbon\Carbon::parse($suspension->date_of_suspension)->format('M, Y') }}
-                                                            </td>
-                                                            <td>
-                                                            <a class="btn btn-primary btn-sm" href="{{ url('suspension-form-generate/suspensionForm/' . ($suspension->branch_entity_id ? $suspension->branch_entity_id : '') . '/' . $suspension->month) }}">
-                                                            Download
-                                                                </a>
-                                                            </td>
-
-                                                        </tr>
-                                                    @endforeach
-                                                    @foreach($advanceAmountData as $advanceAmount)
-                                                        <tr>
-                                                            <td>{{ $i++ }}</td>
-                                                            <td>Advance Register Form</td>
-                                                            <td>{{ \Carbon\Carbon::parse($advanceAmount->month)->format('M, Y') }}
-                                                            </td>
-                                                            <td>
-                                                            <a class="btn btn-primary btn-sm" href="{{ url('advance-amount-form-generate/advanceAmountForm/' . ($advanceAmount->branch_entity_id ) . '/' . $advanceAmount->month) }}">
-                                                            Download
-                                                                </a>
-                                                            </td>
-
-                                                        </tr>
-                                                    @endforeach
                                                     </tbody>
                                                 </table>
                                             </div>
