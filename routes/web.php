@@ -44,6 +44,7 @@ use App\Http\Controllers\UserRoleController;
 use App\Http\Controllers\EntityDocController;
 use App\Http\Controllers\DepartmentController;
 use App\Http\Controllers\DirectorController;
+use App\Http\Controllers\EaseCompliancePdfController;
 use App\Http\Controllers\EaseOfComplianceLWFController;
 use App\Http\Controllers\Format1Controller;
 use App\Http\Controllers\Format2Controller;
@@ -353,6 +354,9 @@ Route::middleware([LoginAuth::class])->group(function () {
 
     Route::get('/advance-amount-form', [AllPdfGenrationForms::class, 'advanceAmountData']);
     Route::get('/advance-amount-form-generate/{name}/{branchId}/{advanceDate}', [AllPdfGenrationForms::class, 'generateadvanceAmount']);
+
+    Route::get('/ease-compliance-form', [EaseCompliancePdfController::class, 'easeComplianceData']);
+    Route::get('/ease-compliance-form-generate/{name}/{branchId}/{complianceDate}', [EaseCompliancePdfController::class, 'generateCompliancePdf']);
 
 
     Route::get('/childlabour-formA', [AllPdfGenrationForms::class, 'childlabour']);

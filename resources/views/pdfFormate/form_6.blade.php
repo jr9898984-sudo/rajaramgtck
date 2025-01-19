@@ -22,6 +22,7 @@
                                         <th rowspan="1" colspan="2"></th>
                                         <th colspan="6"></th>
                                         <th colspan="14" style="text-align: center;">Rate of Minimum Wages and since the date of WEP, 2023</th>
+                                        <th colspan="6"></th>
                                     </tr>
                                     <tr>
                                         <th colspan="2"></th>
@@ -32,10 +33,18 @@
                                     </tr>
                                     <tr>
                                         <th colspan="2">Minimum Basic</th>
-                                        <td colspan="6">18260</td>
-                                        <td colspan="7">16858</td>
-                                        <td colspan="7">15583</td>
-                                        <td colspan="6">14425</td>
+                                        <td colspan="6"> @if (isset($details) && count($details))
+                                                    {{ $details[0]['highly_skilled'] }} <br>
+                                                @endif</td>
+                                        <td colspan="7"> @if (isset($details) && count($details))
+                                                    {{ $details[0]['skilled'] }} <br>
+                                                @endif</td>
+                                        <td colspan="7"> @if (isset($details) && count($details))
+                                                    {{ $details[0]['semi_skilled'] }} <br>
+                                                @endif</td>
+                                        <td colspan="6"> @if (isset($details) && count($details))
+                                                    {{ $details[0]['unskilled'] }} <br>
+                                                @endif</td>
                                     </tr>
                                     <tr>
                                         <th colspan="2">DA</th>
@@ -60,17 +69,29 @@
                                     </tr>
                                     <tr>
                                         <td colspan="2">Name of Establishment</td>
-                                        <td colspan="13" style="font-weight: bold;">Grammy Wholesale Private Limited, 
-                                            <br>Katha No. 456654 6473/A4, Barhama Main Road, Marathahalli, Sub Zone, Mahadevapura Zone, Ward No. 158, Bangalore - 560068, Karnataka</td>
+                                        <td colspan="13" style="font-weight: bold;"> @if (isset($details) && count($details))
+                                                    {{ $details[0]['company_name'] }}, <br>
+                                                    {{ $details[0]['branch_address'] }} - {{ $details[0]['location_code'] }}, {{ $details[0]['state_name'] }}
+                                                @endif</td>
                                         <td colspan="7">LIN</td>
-                                        <td colspan="6"></td>
+                                        <td colspan="6"> @if (isset($details) && count($details))
+                                                    {{ $details[0]['lin_number'] }}
+                                                @endif</td>
                                     </tr>
                                     <tr>
                                         <td colspan="2">Name of Owner</td>
-                                        <td colspan="9">Mr. Tarun Mangal, Director</td>
+                                        <td colspan="9"> @if (isset($details) && count($details))
+                                                    {{ $details[0]['emp_name'] }}, Director <br>
+                                                @endif</td>
                                         <td colspan="2">Wage Period: Monthly</td>
-                                        <td colspan="3">Month: June</td>
-                                        <td colspan="12">Year: 2024</td>
+                                        <td colspan="3">Month: @if (isset($details) && count($details))
+                                                    {{ \Carbon\Carbon::parse($details[0]['monthly_start_date'])->format('F') }}
+
+                                                @endif</td>
+                                        <td colspan="12">Year: @if (isset($details) && count($details))
+                                                    {{ \Carbon\Carbon::parse($details[0]['monthly_start_date'])->format('Y') }}
+
+                                                @endif</td>
                                     </tr>
                                     
                                     <tr style="text-align: center;">
@@ -112,24 +133,42 @@
                                 </thead>
                                 <tbody>
                                     
-                                    <tr>
-                                        <td>1</td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td><td></td><td></td><td></td><td></td><td></td><td></td>
-                                        <td></td><td></td><td></td><td></td><td></td><td></td><td></td>
-                                        <td></td>
-                                    </tr>
+                                @if (isset($details) && count($details))
+                                            @foreach ($details as $index => $item)
+                                            <tr>
+                                                <td>{{ $item['employee_id'] }}</td>
+                                                <td>{{ $item['fullname'] }}</td>
+
+                                                <!-- Access the decoded emp_details properties correctly -->
+                                                <td>{{ $item['emp_details']['BASIC'] }}</td>
+                                                <td></td>
+                                                <td>{{ $item['emp_details']['OT'] }}</td>
+                                                <td>{{ $item['emp_details']['BASIC'] }}</td>
+                                                <td>{{ $item['emp_details']['SPL_ALL'] }}</td>
+                                                <td>{{ $item['emp_details']['DA_VDA'] }}</td>
+                                                <td></td>
+                                                <td>{{ $item['emp_details']['H_R_A'] }}</td>
+                                                <td>{{ $item['emp_details']['CONV.'] }}</td>
+                                                <td>{{ $item['emp_details']['SPL_ALL'] }}</td>
+                                                <td>{{ $item['emp_details']['OTHERS'] }}</td>
+                                                <td>{{ $item['emp_details']['EARNED_WAGES_TOTAL'] }}</td>
+                                                <td>{{ $item['emp_details']['PF'] }}</td>
+                                                <td>{{ $item['emp_details']['ESI'] }}</td>
+                                                <td>{{ $item['emp_details']['SOCIETY'] }}</td>
+                                                <td></td>
+                                                <td>{{ $item['emp_details']['PT'] }}</td>
+                                                <td>{{ $item['emp_details']['INSURANCE'] }}</td>
+                                                <td></td>
+                                                <td>{{ $item['emp_details']['DAMAGES_LOSS'] }}</td>
+                                                <td>{{ $item['emp_details']['DEDUCTIONS_TOTAL'] }}</td>
+                                                <td>{{ $item['emp_details']['NET_PAYABLE'] }}</td>
+                                                <td></td>
+                                                <td>{{ $item['emp_details']['MODE_OF_PAYMENT_CASH_CHEQUE_NO'] }}</td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                            @endforeach
+                                        @endif
 
                                     <tr>
                                         <td colspan="2">Total</td>

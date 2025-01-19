@@ -57,14 +57,21 @@
                                     <thead>
                                         <tr>
                                             <th>SI No</th>
-                                            <th>Branch Name</th>
                                             <th>Employee ID</th>
-                                            <th>Payable Days</th> 
-                                            <th>Action</th>                                            
+                                            <th>category</th> 
+
                                         </tr>
                                     </thead>
                                     <tbody>
                                     <?php $i = 1; ?>
+                                    @foreach($compliance as $lwf)
+                                                <tr>
+                                                <td>{{ $i++ }}</td>
+                                                    <td>{{ $lwf->employee_id ?? 'N/A' }}</td>
+                                                    <td>{{ $lwf->category ?? 'N/A' }}</td>
+                                                    
+                                                </tr>
+                                            @endforeach
                                     
                                 </tbody>
                                  
