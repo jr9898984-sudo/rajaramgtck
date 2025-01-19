@@ -46,3 +46,17 @@
         endDatePicker.open();
     });
 })();
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Initialize Flatpickr for all input fields with the class 'flatpickr-input'
+        document.querySelectorAll('.flatpickr-input').forEach(function (element) {
+            flatpickr(element, {
+                dateFormat: "d/m/Y", // Display format: day/month/year
+                allowInput: true,   // Allow manual input
+                disableMobile: true // Disable mobile-specific Flatpickr UI
+            });
+        });
+    });
+    
+</script>
