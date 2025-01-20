@@ -1,97 +1,155 @@
 <div class="wrapper">
     <div class="content-page">
         <div class="container-fluid">
+            <!-- Success Message -->
             @if (session('success'))
                 <div class="alert alert-success">
                     {{ session('success') }}
                 </div>
             @endif
 
-            @if($errors->any())
+            <!-- Error Messages -->
+            @if ($errors->any())
                 <div class="alert alert-danger">
                     <ul>
-                        @foreach($errors->all() as $error)
+                        @foreach ($errors->all() as $error)
                             <li>{{ $error }}</li>
                         @endforeach
                     </ul>
                 </div>
             @endif
 
-            <div class="row">
+            <!-- Card Container -->
+            <div class="row justify-content-center">
                 <div class="col-sm-12">
-                    <div class="card bg-secondary">
+                    <div class="card shadow-lg border-0 rounded-lg mt-5">
+                        <!-- Card Header -->
                         <div class="card-header d-flex justify-content-between">
-                            <div class="header-title">
-                                <h4 class="card-title">
-                                    {{ isset($edit) ? "Edit Group Deatils" : "Add New Group Deatils" }}
-                                </h4>
-                            </div>
+                            <h4 class="card-title">
+                                {{ isset($edit) ? 'Edit Group Details' : 'Add New Group Details' }}
+                            </h4>
                         </div>
 
-                        <div class="card-body bg-primary">
+                        <!-- Card Body -->
+                        <div class="card-body">
                             <div class="new-user-info">
-                                <form action="{{ '/companies' }}" method="post">
+                                <form action="{{ route('companies.store') }}" method="post">
+                                    @csrf
+
+                                    <!-- Hidden Fields -->
+                                    <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0' }}">
+                                    <input type="hidden" id="company_id" name="company_id" value="{{ isset($companyData) ? $companyData->company_id : '0' }}">
+
+                                    <!-- Row 1 -->
                                     <div class="row">
-                                        <input type="hidden" name="_token" value="{{ csrf_token() }}">
-                                        <input type="hidden" name="user_id"
-                                            value="{{ isset($userDetails) ? $userDetails->id : '0' }}">
-                                        <input type="hidden" id="company_id" name="company_id"
-                                            value="{{ isset($companyData) ? $companyData->company_id : '0' }}">
+                                        <!-- Group Name -->
+                                        <div class="form-floating col-md-4 mb-3">
+                                            <input type="text"
+                                                class="form-control @error('company') is-invalid @enderror"
+                                                id="company"
+                                                name="company"
+                                                placeholder="Group Name"
+                                                value="{{ old('company', $companyData->company_name ?? '') }}">
+                                            <label for="company">Group Name <span class="requiredClass">*</span></label>
+                                            @error('company')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                        </div>
 
-                                        <div class="col-md-12">
-                                            <div class="row">
-                                                <div class="form-group col-md-4 position-relative">
-                                                    <label for="company">Group Name<span
-                                                            class="requiredClass">*</span>:</label>
-                                                    <input type="text"
-                                                        class="form-control @error('company') is-invalid @enderror"
-                                                        id="company" name="company" placeholder="Group Name"
-                                                        value="{{ isset($companyData) ? $companyData->company_name : old('company') }}">
-                                                    @error('company')
-                                                        <div class="invalid-feedback">{{ $message }}</div>
-                                                    @enderror
-                                                </div>
-                                                <div class="form-group col-md-4 position-relative">
-                                                    <label for="prefix">Group Short Name(Identifier)<span
-                                                            class="requiredClass">*</span>:</label>
-                                                    <input type="text" {{ isset($companyData) ? "readonly" : "" }}
-                                                        minlength="4" maxlength="4"
-                                                        class="form-control @error('prefix') is-invalid @enderror"
-                                                        id="prefix" name="prefix" placeholder="WXYZ"
-                                                        value="{{ isset($companyData) ? strtoupper($companyData->prefix) : strtoupper(old('prefix')) }}">
-                                                    @error('prefix')
-                                                        <div class="invalid-feedback">{{ $message }}</div>
-                                                    @enderror
-                                                </div>
-                                                <div class="form-group col-md-4 position-relative">
-                                                    <label for="company_address">Group registered Address
-                                                        <span class="requiredClass">*</span>:</label>
-                                                    <input type="text"
-                                                        class="form-control @error('company_address') is-invalid @enderror"
-                                                        id="company_address" name="company_address"
-                                                        placeholder="Registered Address"
-                                                        value="{{ isset($companyData) ? $companyData->company_address : old('company_address') }}">
-                                                    @error('company_address')
-                                                        <div class="invalid-feedback">{{ $message }}</div>
-                                                    @enderror
-                                                </div>
-                                                @include('pincode.pincode')
+                                        <!-- Group Short Name -->
+                                        <div class="form-floating col-md-4 mb-3">
+                                            <input type="text"
+                                                class="form-control @error('prefix') is-invalid @enderror"
+                                                id="prefix"
+                                                name="prefix"
+                                                placeholder="Short Name"
+                                                minlength="4"
+                                                maxlength="4"
+                                                value="{{ old('prefix', isset($companyData) ? strtoupper($companyData->prefix) : '') }}"
+                                                {{ isset($companyData) ? 'readonly' : '' }}>
+                                            <label for="prefix">Group Short Name <span class="requiredClass">*</span></label>
+                                            @error('prefix')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                        </div>
 
-
-                                            </div>
+                                        <!-- Registered Address -->
+                                        <div class="form-floating col-md-4 mb-3">
+                                            <input type="text"
+                                                class="form-control @error('company_address') is-invalid @enderror"
+                                                id="company_address"
+                                                name="company_address"
+                                                placeholder="Registered Address"
+                                                value="{{ old('company_address', $companyData->company_address ?? '') }}">
+                                            <label for="company_address">Group Registered Address</label>
+                                            @error('company_address')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
                                         </div>
                                     </div>
 
-                                    <br>
-                                    <div class="form-group col-md-12 text-center ">
-                                        <button class="btn btn-primary bg-dark" type="submit">{{ isset($edit) ? "Update" : "Save" }}</button>
-                                        <a href="/companies"> <button type="button" class="btn btn-danger">Cancel</button></a>
-                                    </div>
-                                   
+                                   <!-- Row 2 -->
+                            <div class="row">
+                                <!-- Pin Code -->
+                                <div class="form-floating col-md-4 mb-3">
+                                    <input type="text"
+                                        class="form-control @error('pincode') is-invalid @enderror"
+                                        id="pincode"
+                                        name="pincode"
+                                        maxlength="6"
+                                        placeholder="Enter 6-digit Pincode"
+                                        value="{{ old('pincode', $companyData->pincode ?? $address_data->current_zip_code ?? '') }}">
+                                        <label for="company_address">pincode</label>
 
+                                        @error('pincode')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+
+                                <!-- State Dropdown -->
+                                <div class="form-floating col-md-4 mb-3">
+                                    <x-company_hierarchy_dropdown
+                                        name="StateSelect"
+                                        :options="[]"
+                                        valueKey="state_id"
+                                        displayKey="state_name"
+                                        defaultOption="Select State Name"
+                                        :disabled="true"
+                                        :oldName="old('StateSelect', $companyData->entity_state_id ?? '')">
+                                        <x-slot:label>
+                                            State <span class="requiredClass">*</span>
+                                        </x-slot:label>
+                                    </x-company_hierarchy_dropdown>
+                                </div>
+
+                                <!-- City Dropdown -->
+                                <div class="form-floating col-md-4 mb-3">
+                                    <x-company_hierarchy_dropdown
+                                        name="CitySelect"
+                                        :options="[]"
+                                        valueKey="city_id"
+                                        displayKey="city_name"
+                                        defaultOption="Select City Name"
+                                        :disabled="true"
+                                        :oldName="old('CitySelect', $companyData->entity_city_id ?? '')">
+                                        <x-slot:label>
+                                            City <span class="requiredClass">*</span>
+                                        </x-slot:label>
+                                    </x-company_hierarchy_dropdown>
+                                </div>
+                            </div>
+
+                                    <!-- Buttons -->
+                                    <div class="form-group col-md-12 text-center">
+                                        <button class="btn btn-primary bg-dark" type="submit">
+                                            {{ isset($edit) ? 'Update' : 'Save' }}
+                                        </button>
+                                        <a href="{{ route('companies.index') }}" class="btn btn-danger">Cancel</a>
+                                    </div>
                                 </form>
                             </div>
                         </div>
+                        <!-- End Card Body -->
                     </div>
                 </div>
             </div>
@@ -99,5 +157,4 @@
     </div>
 </div>
 
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-
+<script src="{{ asset('assets/js/pincode-apicall.js') }}"></script>

@@ -1,30 +1,38 @@
+
 <div class="wrapper">
-    <div class="content-page">
-        <div class="container-fluid">
+   
+        <div class="container-fluid px-4">
+            <!-- Welcome Section -->  
+            <h1 class="mt-4"> PDF Generation  </h1>
+            <ol class="breadcrumb mb-4">
+                <li class="breadcrumb-item active">Dashboard/ PDF Generation  </li>
+            </ol>
 
-            <!-- Success and Error Messages -->
-            @if (session('success'))
-                <div class="alert alert-success">
-                    {{ session('success') }}
-                </div>
-            @endif
+            <div class="content-page">
+                @if (session('success'))
+                    <div class="alert alert-success">
+                        {{ session('success') }}
+                    </div>
+                @endif
 
-            @if ($errors->any())
-                <div class="alert alert-danger">
-                    <ul>
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
+                
+            @if($errors->any())
+                    <div class="alert alert-danger">
+                        <ul>
+                            @foreach($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+
 
             <div class="row">
                 <div class="col-sm-12">
                     <div class="card">
                         <div class="card-header d-flex justify-content-between">
                             <div class="header-title">
-                                <h4 class="card-title">FORM Maternity List</h4>
+                                <h4 class="card-title"> Maternity List</h4>
                             </div>
                         </div>
 
@@ -35,9 +43,10 @@
                                     <!-- Include company entity and branch selection -->
                                     @include('CompanyEntityBranch.company_entity_branch')
 
-                                    <div class="form-group col-md-3">
-                                        <label for="year">Year:</label>
+                                    <div class="form-floating col-md-4 mb-3">
                                         <input type="text" id="yearPicker" name="year" class="form-control" placeholder="Select Year" value="{{ request('year') }}">
+                                        <label for="year">Year:</label>
+
                                         @error('year')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -56,7 +65,7 @@
 
                             <!-- Existing Table -->
                             <div class="table-responsive">
-                                <table id="user-list-table" class="table table-striped table-bordered mt-4">
+                            <table id="menternityListTable" class="table table-striped table-bordered mt-4">
                                     <thead>
                                         <tr>
                                             <th>SI No</th>
@@ -98,3 +107,15 @@
         </div>
     </div>
 </div>
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
+        <script>window.addEventListener('DOMContentLoaded', event => {
+    
+    const datatablesSimple = document.getElementById('menternityListTable');
+    if (datatablesSimple) {
+        new simpleDatatables.DataTable(datatablesSimple);
+    }
+});
+</script>

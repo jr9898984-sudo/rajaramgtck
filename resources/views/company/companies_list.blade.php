@@ -1,42 +1,48 @@
 <!-- Wrapper Start -->
 <div class="wrapper">
-    <div class="content-page">
-    @if (session('success'))
-        <div class="alert alert-success">
-            {{ session('success') }}
-        </div>
-    @endif
+   
+        <div class="container-fluid px-4">
+            <!-- Welcome Section -->  
+            <h1 class="mt-4">Group of Companies</h1>
+            <ol class="breadcrumb mb-4">
+                <li class="breadcrumb-item active">Dashboard/Group of Companies</li>
+            </ol>
 
-    @if($errors->any())
-            <div class="alert alert-danger">
-                <ul>
-                    @foreach($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-        <div class="container-fluid">
+            <div class="content-page">
+                @if (session('success'))
+                    <div class="alert alert-success">
+                        {{ session('success') }}
+                    </div>
+                @endif
+
+                
+            @if($errors->any())
+                    <div class="alert alert-danger">
+                        <ul>
+                            @foreach($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
             <div class="row">
                 <div class="col-sm-12">
                     <div class="card">
                         <div class="card-header d-flex justify-content-between">
                             <div class="header-title">
-                                <h2 class="card-title "> Group of Companies</h2>
+                                <h2 class="card-title "> Group of Companies List</h2>
 
                             </div>
                         </div>
-                        <div class="card-body">
-                            <div class="row justify-content-end">
-                                <div class="col-sm-6 col-md-6 text-right">
-                                    <div class="user-list-files d-flex">
-                                        <a class="bg-primary" href="{{ '/companies/create' }}">
-                                            Add New Group
-                                        </a>
-                                    </div>
+                    <div class = "card-body">
+                        <div class="row justify-content-between">
+                                
+                                <div class="mt-4 mb-2 text-end">
+                                    <div ><a class="btn btn-primary btn-block" href="{{ '/companies/create' }}"> Add New Group</a></div>
                                 </div>
                             </div>
-                            <br>
+
+
                             <div class="table-responsive">
                                 <table id="companyTable" class="table table-striped table-bordered mt-4"
                                     role="grid" aria-describedby="user-list-page-info">
@@ -156,4 +162,15 @@ function performDeletion(company_id) {
 }
 
 
+
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
+        <script>window.addEventListener('DOMContentLoaded', event => {
+    
+    const datatablesSimple = document.getElementById('companyTable');
+    if (datatablesSimple) {
+        new simpleDatatables.DataTable(datatablesSimple);
+    }
+});
 </script>

@@ -1,7 +1,12 @@
 <div class="content-page">
-    <div class="container-fluid">
-        <div class="row">
+    <div class="container-fluid px-4">
             <!-- Welcome Section -->  
+            <h1 class="mt-4">Dashboard</h1>
+            <ol class="breadcrumb mb-4">
+                <li class="breadcrumb-item active">Dashboard</li>
+            </ol>
+            <div class="row">
+
             <div class="col-lg-8">
                 <div class="card card-block card-stretch card-height iq-welcome" style="background: url('../assets/images/layouts/mydrive/background.png') no-repeat scroll right center; background-color: #ffffff; background-size: contain;">
                     <div class="card-body property2-content">
@@ -17,6 +22,7 @@
         </div>
     </div> 
 </div>
+
 @extends('admin-footer-view')
 
 <!-- End Content Page -->

@@ -1,9 +1,9 @@
 <!-- Modal for Child Labour File Upload -->
-<div class="modal fade" id="childLabourModal" tabindex="-1" aria-labelledby="childLabourModalLabel" aria-hidden="true">
+<div class="modal fade" id="childLabourModalUpload" tabindex="-1" aria-labelledby="childLabourModalUploadLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="childLabourModalLabel">Child Labour Upload Form</h5>
+                <h5 class="modal-title" id="childLabourModalUploadLabel">Child Labour Upload Form</h5>
                 <button type="button" class="btn btn-dark" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
@@ -49,11 +49,14 @@
                 </form>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-dark btn-sm" data-dismiss="modal">Cancel</button>
+            <a href="{{ route('child_labour.index') }}" class="btn btn-dark">
+            Cancel
+            </a>
             </div>
         </div>
     </div>
 </div>
+
 
 <!-- Include Flatpickr and Font Awesome -->
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>

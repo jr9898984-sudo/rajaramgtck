@@ -1,4 +1,6 @@
+<div class="row">
 
+<div class="form-floating col-md-4 mb-3">
 
 <x-company_hierarchy_dropdown
         label="Group Names"
@@ -10,6 +12,8 @@
         colSize="3"
         :oldName="old('company_id')"
     />
+</div>
+    <div class="form-floating col-md-4 mb-3">
 
 <x-company_hierarchy_dropdown
         label="Entity Names"
@@ -22,6 +26,9 @@
         colSize="3"
         :oldName="old('company_entity_id')"
     />
+    </div>
+
+    <div class="form-floating col-md-4 mb-3">
 
 <x-company_hierarchy_dropdown
         label="Branch Names"
@@ -34,3 +41,6 @@
         colSize="3"
         :oldName="old('company_branch_id')"
     />
+    </div>
+    </div>
+

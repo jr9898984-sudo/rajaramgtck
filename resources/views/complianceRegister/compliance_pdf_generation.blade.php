@@ -1,29 +1,32 @@
+
+
 <div class="wrapper">
-    <div class="content-page">
-        <div class="container-fluid">
+   
+        <div class="container-fluid px-4">
+            <!-- Welcome Section -->  
+            <h1 class="mt-4"> PDF Generation  </h1>
+            <ol class="breadcrumb mb-4">
+                <li class="breadcrumb-item active">Dashboard/ PDF Generation  </li>
+            </ol>
 
-            <!-- Success and Error Messages -->
-            @if (session('success'))
-                <div class="alert alert-success">
-                    {{ session('success') }}
-                </div>
-            @endif
+            <div class="content-page">
+                @if (session('success'))
+                    <div class="alert alert-success">
+                        {{ session('success') }}
+                    </div>
+                @endif
 
-            @if (session('error'))
-                <div class="alert alert-danger">
-                    {{ session('error') }}
-                </div>
-            @endif
+                
+            @if($errors->any())
+                    <div class="alert alert-danger">
+                        <ul>
+                            @foreach($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
 
-            @if ($errors->any())
-                <div class="alert alert-danger">
-                    <ul>
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
 
             <!-- Search Form -->
             <div class="row">
@@ -35,51 +38,26 @@
                             </div>
                         </div>
                         <div class="card-body">
-                            <form action="{{ url('/ease-compliance-form') }}" method="get">
-                                <div class="form-row">
-                                    <x-company_hierarchy_dropdown
-                                        label="Group Names"
-                                        name="companySelect"
-                                        :options="$companies"
-                                        valueKey="company_id"
-                                        displayKey="company_name"
-                                        defaultOption="Select Group Name"
-                                        colSize="4"
-                                        :oldName="old('company_id')" 
-                                    />
-                                    <x-company_hierarchy_dropdown
-                                        label="Entity Names"
-                                        name="entitySelect"
-                                        :options="[]" 
-                                        valueKey="company_entity_id"
-                                        displayKey="entity_name"
-                                        defaultOption="Select Entity Name"
-                                        :disabled="true"
-                                        :oldName="old('company_entity_id')" 
-                                    />
-                                    <x-company_hierarchy_dropdown
-                                        label="Branch Names"
-                                        name="branchSelect"
-                                        :options="[]"  
-                                        valueKey="company_branch_id"
-                                        displayKey="branch_name"
-                                        defaultOption="Select Branch Name"
-                                        :disabled="true"
-                                        :oldName="old('company_branch_id')" 
-                                    />
-                                    <div class="form-group col-md-3">
-                                        <button type="submit" class="btn btn-primary mt-2">Search</button>
-                                    </div>
-                                </div>
-                            </form>
-                        </div>
-                
-                        <div class="card-header">
-                            <h4 class="card-title">Compliance LWF List </h4>
-                        </div>
-                        <div class="card-body">
-                            <table class="table table-bordered">
-                                <thead>
+
+                             
+                        <form action="{{ url('/ease-compliance-form') }}" method="GET">
+                                        <div class="row">
+                                            @include('PayRegister.common_ceb_files')
+                                        </div>
+                                        
+                                        <div class="form-group mb-4">
+                                            <button class="btn btn-primary" type="submit">Search</button>
+                                            @if (request()->has('branchSelect'))
+                                                <a href="{{ url('form-b-lwf-list') }}" class="btn btn-dark ms-2">List All</a>
+                                            @endif
+                                        </div>
+                                        
+                                    </form>
+
+
+                                    <div class="table-responsive">
+                                <table id="easeComplieance" class="table table-striped table-bordered mt-4">
+                                 <thead>
                                     <tr>
                                         <th>SI No</th>
                                         <th>Form Name</th>
@@ -121,5 +99,18 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 <!-- <script src="../assets/js/pdf-generate-datepicker.js"></script> -->
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
+        <script>window.addEventListener('DOMContentLoaded', event => {
+    
+const datatablesSimple = document.getElementById('easeComplieance');
+    if (datatablesSimple) {
+        new simpleDatatables.DataTable(datatablesSimple);
+    }
+});
+</script>
 
 

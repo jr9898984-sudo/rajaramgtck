@@ -1,4 +1,4 @@
-<div class="form-group col-md-4">
+<div class="form-floating mb-3">
     <label class="required" for="pincode">Pin Code<span class="requiredClass">*</span>:</label>
     <input
         type="text"
@@ -22,7 +22,6 @@
             valueKey="state_id"
             displayKey="state_name"
             defaultOption="Select State Name"
-            colSize="4"
             :disabled="true"
             :oldName="old('StateSelect', isset($companyData) ? $companyData->entity_state_id : '')">
             <x-slot:label>
@@ -36,7 +35,6 @@
             valueKey="city_id"
             displayKey="city_name"
             defaultOption="Select City Name"
-            colSize="4"
             :disabled="true"
             :oldName="old('CitySelect', isset($companyData) ? $companyData->entity_city_id : '')">
             <x-slot:label>

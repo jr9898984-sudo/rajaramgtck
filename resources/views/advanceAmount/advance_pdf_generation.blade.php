@@ -1,29 +1,31 @@
+
+
 <div class="wrapper">
-    <div class="content-page">
-        <div class="container-fluid">
+   
+        <div class="container-fluid px-4">
+            <!-- Welcome Section -->  
+            <h1 class="mt-4"> PDF Generation  </h1>
+            <ol class="breadcrumb mb-4">
+                <li class="breadcrumb-item active">Dashboard/ PDF Generation  </li>
+            </ol>
 
-            <!-- Success and Error Messages -->
-            @if (session('success'))
-                <div class="alert alert-success">
-                    {{ session('success') }}
-                </div>
-            @endif
+            <div class="content-page">
+                @if (session('success'))
+                    <div class="alert alert-success">
+                        {{ session('success') }}
+                    </div>
+                @endif
 
-            @if (session('error'))
-                <div class="alert alert-danger">
-                    {{ session('error') }}
-                </div>
-            @endif
-
-            @if ($errors->any())
-                <div class="alert alert-danger">
-                    <ul>
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
+                
+            @if($errors->any())
+                    <div class="alert alert-danger">
+                        <ul>
+                            @foreach($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
 
             <!-- Search Form -->
             <div class="row">
@@ -34,62 +36,35 @@
                                 <h4 class="card-title">Advance Amount Register</h4>
                             </div>
                         </div>
+                       
                         <div class="card-body">
-                            <form action="{{ url('/advance-register-list') }}" method="get">
-                                <div class="form-row">
-                                    <x-company_hierarchy_dropdown
-                                        label="Group Names"
-                                        name="companySelect"
-                                        :options="$companies"
-                                        valueKey="company_id"
-                                        displayKey="company_name"
-                                        defaultOption="Select Group Name"
-                                        colSize="4"
-                                        :oldName="old('company_id')" 
-                                    />
-                                    <x-company_hierarchy_dropdown
-                                        label="Entity Names"
-                                        name="entitySelect"
-                                        :options="[]" 
-                                        valueKey="company_entity_id"
-                                        displayKey="entity_name"
-                                        defaultOption="Select Entity Name"
-                                        :disabled="true"
-                                        :oldName="old('company_entity_id')" 
-                                    />
-                                    <x-company_hierarchy_dropdown
-                                        label="Branch Names"
-                                        name="branchSelect"
-                                        :options="[]"  
-                                        valueKey="company_branch_id"
-                                        displayKey="branch_name"
-                                        defaultOption="Select Branch Name"
-                                        :disabled="true"
-                                        :oldName="old('company_branch_id')" 
-                                    />
-                                    <div class="form-group col-md-4">
-                                        <label for="month">Select month<span class="requiredClass">*</span>:</label>
-                                        <input type="month" class="form-control @error('month') is-invalid @enderror" id="month" name="month" value="{{ old('month') ?: '' }}" required>
-                                        @error('month')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
+
+                                                        
+                                <form action="{{ url('/advance-register-list') }}" method="GET">
+                                        <div class="row">
+                                            @include('PayRegister.common_ceb_files')
+                                        </div>
+                                        <div class="form-floating col-md-4 mb-3">
+                                            <input type="month" class="form-control @error('month') is-invalid @enderror" id="month" name="month" value="{{ old('month') ?: '' }}" required>
+                                            @error('month')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                            <label for="month">Select month<span class="requiredClass">*</span>:</label>
+
+                                        </div>
+                                        <div class="form-group mb-4">
+                                            <button class="btn btn-primary" type="submit">Search</button>
+                                            @if (request()->has('branchSelect'))
+                                                <a href="{{ url('form-b-lwf-list') }}" class="btn btn-dark ms-2">List All</a>
+                                            @endif
+                                        </div>
+                                        
+                                    </form>
 
 
 
-                                    <div class="form-group col-md-3"><br>
-                                        <button type="submit" class="btn btn-primary mt-2">Search</button>
-                                    </div>
-                                </div>
-                            </form>
-                        </div>
-                        @if(isset($detailsData) && $detailsData->count() > 0)
-                
-                        <div class="card-header">
-                            <h4 class="card-title">Advance Amount Details</h4>
-                        </div>
-                        <div class="card-body">
-                            <table class="table table-bordered" id="user-list-table">
+                                    <div class="table-responsive">
+                                    <table id="advanceReg" class="table table-striped table-bordered mt-4"> 
                                 <thead>
                                     <tr>
                                         <th>SI No</th>
@@ -118,7 +93,6 @@
                         </div>
                 
 
-                        @endif
 
                     </div>
                 </div>
@@ -146,3 +120,14 @@
     });
 </script>
 
+
+
+<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
+        <script>window.addEventListener('DOMContentLoaded', event => {
+    
+    const datatablesSimple = document.getElementById('advanceReg');
+    if (datatablesSimple) {
+        new simpleDatatables.DataTable(datatablesSimple);
+    }
+});
+</script>
