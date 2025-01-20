@@ -17,26 +17,14 @@
                         </div>
                         <div class="card-body">
                             <div class="row justify-content-between">
-                                <div class="col-sm-6 col-md-6">
-                                    <div id="user_list_datatable_info" class="dataTables_filter">
-                                        <form class="mr-3 position-relative">
-                                            <div class="form-group mb-0">
-                                                <input type="search" class="form-control" id="exampleInputSearch"
-                                                    placeholder="Search" aria-controls="user-list-table">
-                                            </div>
-                                        </form>
-                                    </div>
+                                
+                                <div class="mt-4 mb-2 text-end">
+                                    <div ><a class="btn btn-primary btn-block" href="{{ route('cities.create') }}">Add New City</a></div>
                                 </div>
-                                <div class="col-sm-6 col-md-6">
-                                    <div class="user-list-files d-flex">
-                                        <a class="bg-primary" href="{{ route('cities.create') }}">
-                                            Add New City
-                                        </a>
-                                    </div>
-                                </div>
+                                
                             </div>
                             <div class="table-responsive">
-                                <table id="user-list-table" class="table table-striped table-bordered mt-4"
+                                <table id="datatablesSimple" class="table table-striped table-bordered mt-4"
                                     role="grid" aria-describedby="user-list-page-info">
                                     <thead>
                                         <tr>
@@ -74,3 +62,14 @@
         </div>
     </div>
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
+
+<script>window.addEventListener('DOMContentLoaded', event => {
+    
+    const datatablesSimple = document.getElementById('datatablesSimple');
+    if (datatablesSimple) {
+        new simpleDatatables.DataTable(datatablesSimple);
+    }
+});
+</script>

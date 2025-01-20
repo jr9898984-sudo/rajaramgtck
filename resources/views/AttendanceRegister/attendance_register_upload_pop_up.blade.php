@@ -1,11 +1,11 @@
 <!-- Modal for File Upload -->
  
-<div class="modal fade" id="uploadModal" tabindex="-1" aria-labelledby="uploadModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
+<div class="modal fade" id="uploadModal" tabindex="-1" role="dialog" aria-labelledby="uploadModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="uploadModalLabel">Attendance Register Upload File</h5>
-                <button type="button" class="btn btn-dark" data-dismiss="modal" aria-label="Close">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
@@ -14,6 +14,7 @@
                 <form action="{{ url('attendance-store') }}" method="POST" enctype="multipart/form-data" id="uploadForm">
                     @csrf
                     <div class="row">
+
                         <!-- Group Names Dropdown -->
                         <x-company_hierarchy_dropdown
                             label="Group Names"
@@ -105,3 +106,5 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 <script src="../assets/js/datepicker.js"></script>
+
+
