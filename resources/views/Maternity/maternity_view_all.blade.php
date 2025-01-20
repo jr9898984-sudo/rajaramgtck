@@ -21,7 +21,7 @@
 
                     <div class="card-body">
                     <table class="table table-bordered">
-    <tbody>
+                     <tbody>
                                 <!-- Row for Group Name -->
                             <tr>
                                 <td scope="row">Group Name:   <strong>{{ $companyName ?? 'N/A' }}</strong></td>
