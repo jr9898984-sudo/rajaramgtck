@@ -160,5 +160,5 @@
         </div>
     </div>
 </div>
-
+ 
 <script src="{{ asset('assets/js/pincode-apicall.js') }}"></script>
