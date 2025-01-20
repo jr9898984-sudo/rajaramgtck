@@ -11,6 +11,62 @@
                         Group of Companies
                     </a>
 
+                    <div class="sb-sidenav-menu-heading">Masters</div>
+                <a class="nav-link {{ Request::is('zones') ? 'active' : '' }}" href="{{ url('/zones') }}">
+                    <div class="sb-nav-link-icon"><i class="las la-map"></i></div>
+                    Zones
+                </a>
+                <a class="nav-link {{ Request::is('states') ? 'active' : '' }}" href="{{ url('/states') }}">
+                    <div class="sb-nav-link-icon"><i class="las la-flag"></i></div>
+                    States
+                </a>
+                <a class="nav-link {{ Request::is('cities') ? 'active' : '' }}" href="{{ url('/cities') }}">
+                    <div class="sb-nav-link-icon"><i class="las la-city"></i></div>
+                    Cities
+                </a>
+                <a class="nav-link {{ Request::is('company-types') ? 'active' : '' }}" href="{{ url('/company-types') }}">
+                    <div class="sb-nav-link-icon"><i class="lab la-blogger-b"></i></div>
+                    Company Types
+                </a>
+                <a class="nav-link {{ Request::is('service-types') ? 'active' : '' }}" href="{{ url('/service-types') }}">
+                    <div class="sb-nav-link-icon"><i class="las la-cogs"></i></div>
+                    Service Type
+                </a>
+                <a class="nav-link {{ Request::is('business-category') ? 'active' : '' }}" href="{{ url('/business-category') }}">
+                    <div class="sb-nav-link-icon"><i class="las la-briefcase"></i></div>
+                    Business Category
+                </a>
+                <a class="nav-link {{ Request::is('bloodgroup') ? 'active' : '' }}" href="{{ url('/bloodgroup') }}">
+                    <div class="sb-nav-link-icon"><i class="las la-tint"></i></div>
+                    Blood Group
+                </a>
+                <a class="nav-link {{ Request::is('user') ? 'active' : '' }}" href="{{ url('/user') }}">
+                    <div class="sb-nav-link-icon"><i class="las la-user"></i></div>
+                    Users
+                </a>
+                <a class="nav-link {{ Request::is('user-role') ? 'active' : '' }}" href="{{ url('/user-role') }}">
+                    <div class="sb-nav-link-icon"><i class="las la-user-tag"></i></div>
+                    User Role
+                </a>
+                <a class="nav-link {{ Request::is('designations') ? 'active' : '' }}" href="{{ url('/designations') }}">
+                    <div class="sb-nav-link-icon"><i class="las la-user"></i></div>
+                    Designations
+                </a>
+                <a class="nav-link {{ Request::is('departments') ? 'active' : '' }}" href="{{ url('/departments') }}">
+                    <div class="sb-nav-link-icon"><i class="las la-sitemap"></i></div>
+                    Department
+                </a>
+
+                <div class="sb-sidenav-menu-heading">Holiday Master</div>
+                <a class="nav-link {{ Request::is('master-holidays') ? 'active' : '' }}" href="{{ url('/master-holidays') }}">
+                    <div class="sb-nav-link-icon"> <i class="las la-sun"></i></div>
+                    Master Holidays
+                </a>
+                <a class="nav-link {{ Request::is('company-holidays') ? 'active' : '' }}" href="{{ url('/company-holidays') }}">
+                    <div class="sb-nav-link-icon"> <i class="las la-tree"></i></div>
+                    Company Holidays
+                </a>
+
                 <!-- Register Section Heading -->
                 <div class="sb-sidenav-menu-heading">Register</div>
                 <a class="nav-link {{ Request::is('attendance') ? 'active' : '' }}" href="{{ url('/attendance') }}">

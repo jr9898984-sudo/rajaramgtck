@@ -4,7 +4,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="addNewModalLabel">Master Holidays Add New</h5>
-                <button type="button" class="btn btn-dark" data-dismiss="modal">
+                <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
@@ -17,8 +17,7 @@
                     <!-- State Selection and Holiday Name in the Same Row -->
                     <div class="form-row">
                         <!-- State Selection -->
-                        <div class="form-group col-md-6">
-                            <label class="required" for="state_id">State<span class="requiredClass">*</span>:</label>
+                        <div class="form-floating col-md-6 mb-md-3">
                             <select class="form-control @error('state_id') is-invalid @enderror" id="state_id" name="state_id" required>
                                 <option value="">Select State</option>
                                 @foreach ($stateData as $state)
@@ -28,16 +27,17 @@
                                     </option>
                                 @endforeach
                             </select>
+                            <label class="required" for="state_id">State<span class="requiredClass">*</span>:</label>
                             @error('state_id')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
 
                         <!-- Holiday Name -->
-                        <div class="form-group col-md-6">
-                            <label for="holiday_name">Holiday Name<span class="requiredClass">*</span>:</label>
+                        <div class="form-floating col-md-6 mb-md-3">
                             <input type="text" class="form-control @error('holiday_name') is-invalid @enderror"
                                    id="holiday_name" name="holiday_name" placeholder="Holiday Name" value="{{ old('holiday_name') }}" required>
+                                   <label for="holiday_name">Holiday Name<span class="requiredClass">*</span>:</label>
                             @error('holiday_name')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
@@ -47,23 +47,24 @@
                     <!-- Holiday Type and Date in the Same Row -->
                     <div class="form-row">
                         <!-- Holiday Type -->
-                        <div class="form-group col-md-6">
-                            <label for="holiday_type">Holiday Type<span class="requiredClass">*</span>:</label>
+                        <div class="form-floating col-md-6 mb-md-3">
                             <select class="form-control @error('holiday_type') is-invalid @enderror" id="holiday_type" name="holiday_type" required>
                                 <option value="">Select Holiday Type</option>
                                 <option value="National" {{ old('holiday_type') == 'National' ? 'selected' : '' }}>National</option>
                                 <option value="Regional" {{ old('holiday_type') == 'Regional' ? 'selected' : '' }}>Regional</option>
                                 <option value="Optional" {{ old('holiday_type') == 'Optional' ? 'selected' : '' }}>Optional</option>
                             </select>
+                            <label for="holiday_type">Holiday Type<span class="requiredClass">*</span>:</label>
+
                             @error('holiday_type')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
                         <!-- Date -->
-                        <div class="form-group col-md-6">
-                            <label for="date">Date<span class="requiredClass">*</span>:</label>
+                        <div class="form-floating col-md-6 mb-md-3">
                             <input type="date" class="form-control @error('date') is-invalid @enderror"
                                    id="date" name="date" value="{{ old('date') }}" required>
+                                   <label for="date">Date<span class="requiredClass">*</span>:</label>
                             @error('date')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
@@ -79,12 +80,15 @@
 
             <!-- Modal Footer with Cancel Button -->
             <div class="modal-footer">
-                <button type="button" class="btn btn-dark btn-sm" data-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" aria-label="Close">Close</button>
             </div>
         </div>
     </div>
 </div>
 
+<link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
 <script>
     // Simple form validation to ensure fields are validated before submission
     document.getElementById('addNewForm').addEventListener('submit', function(event) {

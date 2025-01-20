@@ -10,6 +10,10 @@
                     </ul>
                 </div>
             @endif
+            <h1 class="mt-4">Business Category</h1>
+            <ol class="breadcrumb mb-4">
+                <li class="breadcrumb-item active">Dashboard/Business Category</li>
+            </ol>
             <div class="row">
                 <div class="col-sm-12">
                     <div class="card">
@@ -25,10 +29,10 @@
                                     <input type="hidden" name="business_category_id" value="{{ isset($businessData) ? $businessData->business_category_id : '0' }}">
                                     <div class="row">
                                         <div class="col-md-12">
-                                            <div class="form-group col-md-6 position-relative">
-                                                <label for="category_name">Bussiness Category Name:</label>
+                                            <div class="form-floating col-md-6 mb-md-3">
                                                 <input type="text" class="form-control @error('category_name') is-invalid @enderror" id="category_name" name="category_name"
                                                     placeholder="Bussiness Category Name" value="{{ isset($businessData) ? $businessData->category_name : old('category_name') }}">
+                                                    <label for="category_name">Bussiness Category Name:</label>
                                             </div>
 
                                             
