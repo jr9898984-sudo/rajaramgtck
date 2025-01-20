@@ -49,15 +49,13 @@
                                 <!-- Action Buttons -->
                                 <div class="col-sm-12">
 
-                                <div class="user-list-files d-flex">
-                                    
-                                    <!-- Button to Trigger Upload File Modal with spacing on the right -->
-                                    <button class="btn bg-primary me-2" id="uploadFileButton">
+                                <div class="user-list-files d-flex justify-content-end">
+                                    <!-- Button to Trigger Upload File Modal -->
+                                    <button class="btn bg-primary" id="uploadFileButton" data-toggle="modal" data-target="#uploadModal">
                                         Upload File
                                     </button>
-
-
                                 </div>
+
 
                                 </div>
                             </div><br>
@@ -65,7 +63,7 @@
 
                             <!-- DataTable -->
                             <div class="table-responsive">
-                                <table id="user-list-table" class="table table-striped table-bordered mt-4">
+                                <table id="datatablesSimple" class="table table-striped table-bordered mt-4">
                                     <thead>
                                         <tr>
                                             <th>Sno</th>
@@ -116,10 +114,20 @@
 <!-- Wrapper End -->
 
 <!-- DataTables JS and CSS -->
+ 
 <link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css">
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
 
+<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
+        <script>window.addEventListener('DOMContentLoaded', event => {
+    
+    const datatablesSimple = document.getElementById('datatablesSimple');
+    if (datatablesSimple) {
+        new simpleDatatables.DataTable(datatablesSimple);
+    }
+});
+</script>
 <!-- DataTable Initialization -->
 <script>
 $(document).ready(function() {
@@ -132,17 +140,20 @@ $(document).ready(function() {
         "pageLength": 10 // Default number of rows per page
     });
 });
-
 $(document).ready(function () {
     $('#user-list-table').on('click', '#ViewAllButton', function () {
         const payRegId = $(this).data('pay_reg_id-id');
         const modal = $('#viewAllModal');
+        
+        console.log("PayRegId: ", payRegId);  // Debug log
 
         $.ajax({
             url: `/getEmployeeDetails/${payRegId}`,
             method: 'GET',
             success: function (response) {
-                if (!response || !response[0]) {
+                console.log("AJAX Response: ", response);  // Debug log
+                
+                if (!response || !response.branch_name) {
                     alert('Invalid data received. Please check the server response.');
                     return;
                 }
@@ -150,7 +161,7 @@ $(document).ready(function () {
                 // Update modal title with dynamic data
                 $('#viewAllModalLabel').html(`<strong>${response.branch_name || 'Unknown'}</strong> - Employee Details for <strong>(${response.employee_id || 'Unknown'})</strong>`);
 
-                const empDetails = response[0];
+                const empDetails = response.empDetails || {};  // Make sure empDetails is retrieved from response
                 const defaultText = 'N/A';
 
                 // Define columns to exclude (with trimmed keys)
@@ -164,7 +175,7 @@ $(document).ready(function () {
                 let rowContent = '';
                 let colCount = 0;
 
-                // Loop through the employee details and create rows with 3 columns per row
+                // Loop through the employee details and create rows with 5 columns per row
                 for (const key in empDetails) {
                     if (Object.hasOwnProperty.call(empDetails, key)) {
                         // Trim the key to ensure no leading/trailing spaces when checking
@@ -188,7 +199,7 @@ $(document).ready(function () {
                             </td>
                         `;
 
-                        // If 3 columns are added, create a new row
+                        // If 5 columns are added, create a new row
                         if (colCount % 5 === 0) {
                             tableBody.append(`<tr>${rowContent}</tr>`);
                             rowContent = ''; // Reset row content
@@ -196,7 +207,7 @@ $(document).ready(function () {
                     }
                 }
 
-                // If there are remaining columns (less than 3), append them as well
+                // If there are remaining columns (less than 5), append them as well
                 if (rowContent) {
                     tableBody.append(`<tr>${rowContent}</tr>`);
                 }

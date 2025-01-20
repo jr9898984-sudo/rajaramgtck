@@ -18,90 +18,100 @@
                     <h5>Current Address</h5>
                     <div class="form-row">
                         <!-- Street Address -->
-                        <div class="form-group col-md-6">
-                            <label for="current_address_line1">Street Address<span class="requiredClass">*</span></label>
-                            <input 
-                                type="text" 
-                                class="form-control @error('current_address.line1') is-invalid @enderror" 
-                                id="current_address_line1" 
-                                name="current_address_line1" 
-                                placeholder="Enter Street Address" 
-                                value="{{ old('current_address.line1', $address_data->current_address_line1 ?? '') }}" 
-                                required
-                            />
-                            @error('current_address.line1')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
+                        <div class="form-row">
+    <!-- Current Street Address -->
+    <div class="form-floating col-md-6 mb-md-3">
+        <input 
+            type="text" 
+            class="form-control @error('current_address.line1') is-invalid @enderror" 
+            id="current_address_line1" 
+            name="current_address_line1" 
+            placeholder="Enter Street Address" 
+            value="{{ old('current_address.line1', $address_data->current_address_line1 ?? '') }}" 
+            required
+        />
+        <label for="current_address_line1">Street Address<span class="requiredClass">*</span>:</label>
+        @error('current_address.line1')
+            <div class="invalid-feedback">{{ $message }}</div>
+        @enderror
+    </div>
 
-                        <!-- Country -->
-                        <div class="form-group col-md-6">
-                            <label for="current_country">Country<span class="requiredClass">*</span></label>
-                            <select class="form-control @error('current_address.country') is-invalid @enderror" id="current_country" name="current_country" required>
-                                <option value="">Select Country</option>
-                                @foreach ($nationalities as $nationality)
-                                    <option value="{{ $nationality->nationality_name }}"
-                                        {{ old('current_address.country', $address_data->current_country ?? '') == $nationality->nationality_name ? 'selected' : '' }}>
-                                        {{ $nationality->nationality_name }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            @error('current_address.country')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
+    <!-- Current Country -->
+    <div class="form-floating col-md-6 mb-md-3">
+        <select 
+            class="form-control @error('current_address.country') is-invalid @enderror" 
+            id="current_country" 
+            name="current_country" 
+            required
+        >
+            <option value="">Select Country</option>
+            @foreach ($nationalities as $nationality)
+                <option value="{{ $nationality->nationality_name }} "
+                    {{ old('current_address.country', $address_data->current_country ?? '') == $nationality->nationality_name ? 'selected' : '' }}>
+                    {{ $nationality->nationality_name }}
+                </option>
+            @endforeach
+        </select>
+        <label for="current_country">Country<span class="requiredClass">*</span>:</label>
+        @error('current_address.country')
+            <div class="invalid-feedback">{{ $message }}</div>
+        @enderror
+    </div>
+    @include('pincode.pincode')
+</div>
 
-                        @include('pincode.pincode')
+<!-- Checkbox for Same Address -->
+<div class="form-group">
+    <input type="checkbox" id="copyAddress" name="copyAddress">
+    <label for="copyAddress">Same as Current Address</label>
+</div>
 
-                    </div>
+<!-- Permanent Address -->
+<h5 class="mt-4">Permanent Address</h5>
+<div class="form-row">
+    <!-- Permanent Street Address -->
+    <div class="form-floating col-md-6 mb-md-3">
+        <input 
+            type="text" 
+            class="form-control @error('permanent_address.line1') is-invalid @enderror" 
+            id="permanent_address_line1" 
+            name="permanent_address_line1" 
+            placeholder="Enter Street Address" 
+            value="{{ old('permanent_address.line1', $address_data->permanent_address_line1 ?? '') }}" 
+            required 
+        />
+        <label for="permanent_address_line1">Street Address<span class="requiredClass">*</span>:</label>
+        @error('permanent_address.line1')
+            <div class="invalid-feedback">{{ $message }}</div>
+        @enderror
+    </div>
 
-                    <!-- Checkbox for Same Address -->
-                    <div class="form-group">
-                        <input type="checkbox" id="copyAddress" name="copyAddress">
-                        <label for="copyAddress">Same as Current Address</label>
-                    </div>
+    <!-- Permanent Country -->
+    <div class="form-floating col-md-6 mb-md-3">
+        <select 
+            class="form-control @error('permanent_address.country') is-invalid @enderror" 
+            id="permanent_country" 
+            name="permanent_country" 
+            required
+        >
+            <option value="">Select Country</option>
+            @foreach ($nationalities as $nationality)
+                <option value="{{ $nationality->nationality_name }} "
+                    {{ old('permanent_address.country', $address_data->permanent_country ?? '') == $nationality->nationality_name ? 'selected' : '' }}>
+                    {{ $nationality->nationality_name }}
+                </option>
+            @endforeach
+        </select>
+        <label for="permanent_country">Permanent Country<span class="requiredClass">*</span>:</label>
+        @error('permanent_address.country')
+            <div class="invalid-feedback">{{ $message }}</div>
+        @enderror
+    </div>
 
-                    <!-- Permanent Address -->
-                    <h5 class="mt-4">Permanent Address</h5>
-                    <div class="form-row">
-                        <!-- Street Address -->
-                        <div class="form-group col-md-6">
-                            <label for="permanent_address_line1">Street Address<span class="requiredClass">*</span></label>
-                            <input 
-                                type="text" 
-                                class="form-control @error('permanent_address.line1') is-invalid @enderror" 
-                                id="permanent_address_line1" 
-                                name="permanent_address_line1" 
-                                placeholder="Enter Street Address" 
-                                value="{{ old('permanent_address.line1', $address_data->permanent_address_line1 ?? '') }}" 
-                                required 
-                            />
-                            @error('permanent_address.line1')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
+    <!-- Pincode -->
+    @include('pincode.second_pincode')
+</div>
 
-                        <!-- Country -->
-                        <div class="form-group col-md-6">
-                            <label for="permanent_country">Permanent Country<span class="requiredClass">*</span></label>
-                            <select class="form-control @error('permanent_address.country') is-invalid @enderror" id="permanent_country" name="permanent_country" required>
-                                <option value="">Select Country</option>
-                                @foreach ($nationalities as $nationality)
-                                    <option value="{{ $nationality->nationality_name }}"
-                                        {{ old('permanent_address.country', $address_data->permanent_country ?? '') == $nationality->nationality_name ? 'selected' : '' }}>
-                                        {{ $nationality->nationality_name }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            @error('permanent_address.country')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-
-                        <!-- Pincode -->
-                      
-                        @include('pincode.second_pincode')
-                    </div>
                  </div>
 
                 <div class="form-group text-center">
@@ -112,7 +122,16 @@
         </div>
     </div>
 </div>
+
+<!-- Trigger Modal Button -->
+<button type="button" class="btn btn-primary" data-toggle="modal" data-target="#editAddressModal">
+    Add/Edit Address
+</button>
+
+<!-- jQuery -->
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<!-- Bootstrap JS -->
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
@@ -123,9 +142,17 @@ document.addEventListener('DOMContentLoaded', function () {
     const permanentStateSelect = document.getElementById('SecondStateSelect');
     const currentCitySelect = document.getElementById('CitySelect');
     const permanentCitySelect = document.getElementById('SecondCitySelect');
+    const currentStreetAddress = document.getElementById('current_address_line1');
+    const permanentStreetAddress = document.getElementById('permanent_address_line1');
+    const currentCountrySelect = document.getElementById('current_country');
+    const permanentCountrySelect = document.getElementById('permanent_country');
 
     // Function to copy address details from current to permanent address
     function copyAddressDetails() {
+        // Copying street address and country
+        permanentStreetAddress.value = currentStreetAddress.value;
+        permanentCountrySelect.value = currentCountrySelect.value;
+        
         permanentPincode.value = currentPincode.value;
         
         // Call AJAX to get state and city based on pincode
@@ -161,6 +188,8 @@ document.addEventListener('DOMContentLoaded', function () {
         permanentStateSelect.disabled = !enable;
         permanentCitySelect.disabled = !enable;
         permanentPincode.disabled = !enable;
+        permanentStreetAddress.disabled = !enable;
+        permanentCountrySelect.disabled = !enable;
     }
 
     // Event listener for checkbox to copy or reset permanent address fields
@@ -173,6 +202,8 @@ document.addEventListener('DOMContentLoaded', function () {
             permanentPincode.value = '';
             permanentStateSelect.value = '';
             permanentCitySelect.value = '';
+            permanentStreetAddress.value = '';
+            permanentCountrySelect.value = '';
             togglePermanentAddressFields(false); // Disable the fields
         }
     });

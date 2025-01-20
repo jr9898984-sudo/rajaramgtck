@@ -36,7 +36,7 @@
                             
 
                             <div class="table-responsive">
-                                <table id="user-list-table" class="table table-striped table-bordered mt-4">
+                                <table id="datatablesSimple" class="table table-striped table-bordered mt-4">
                                     <thead>
                                         <tr>
                                             <th>SI No</th>
@@ -84,7 +84,17 @@
         </div>
     </div>
 </div>
-
+<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
+        <script>window.addEventListener('DOMContentLoaded', event => {
+    
+    const datatablesSimple = document.getElementById('datatablesSimple');
+    if (datatablesSimple) {
+        new simpleDatatables.DataTable(datatablesSimple);
+    }
+});
+</script>
 <script>
     var deleteSkillsUrl = "{{ url('/delete-new-skills')}}";
 $(document).ready(function() {

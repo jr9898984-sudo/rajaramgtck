@@ -42,18 +42,18 @@
                                 <!-- Action Buttons -->
                                 <div class="col-sm-12">
                                 <div class="user-list-files d-flex">
-                                    <!-- Button to Trigger Upload File Modal with spacing on the right -->
-                                    <button class="btn bg-primary me-2" id="uploadFileButton">
+                                    <button class="btn bg-primary ms-auto" id="uploadFileButton">
                                         Upload File
                                     </button>
                                 </div>
+
 
                                 </div>
                             </div><br>
 
                             <!-- DataTable -->
                             <div class="table-responsive">
-                                <table id="user-list-table" class="table table-striped table-bordered mt-4">
+                                <table id="datatablesSimple" class="table table-striped table-bordered mt-4">
                                     <thead>
                                         <tr>
                                             <th>SI No</th>
@@ -85,8 +85,18 @@
         </div>
     </div>
 </div>
+<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.js"></script>
 <!-- Wrapper End -->
-
+<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
+        <script>window.addEventListener('DOMContentLoaded', event => {
+    
+    const datatablesSimple = document.getElementById('datatablesSimple');
+    if (datatablesSimple) {
+        new simpleDatatables.DataTable(datatablesSimple);
+    }
+});
+</script>
 <!-- DataTables JS and CSS -->
 <link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css">
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>

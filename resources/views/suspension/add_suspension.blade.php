@@ -64,7 +64,7 @@
                                         :oldName="old('branch_entity_id', $suspension->branch_entity_id ?? '')" 
                                         :preselect="old('branch_entity_id', $_GET['branchSelect'] ?? $suspension->branch_entity_id ?? '')" 
                                     />
-                                    <div class="form-group col-md-4">
+                                    <div class="form-floating col-md-4 mt-3">
                                         <label for="employee_id">Employee ID:</label>
                                         <select id="employee_id" class="form-control" name="employee_id">
                                         <option value="{{ old('employee_id', isset($_GET['employee_id']) ? $_GET['employee_id'] : (isset($suspension->emp_comapny_job_id) ? $suspension->emp_comapny_job_id : '')) }}"
@@ -76,7 +76,7 @@
 
 
 
-                                    <div class="form-group col-md-4">
+                                    <div class="form-floating col-md-4 mt-3">
                                         <label for="nature_of_misconduct">Nature of Misconduct<span class="requiredClass">*</span>:</label>
                                         <input type="text" class="form-control @error('nature_of_misconduct') is-invalid @enderror" id="nature_of_misconduct" name="nature_of_misconduct" value="{{ old('nature_of_misconduct', $suspension->nature_of_misconduct ?? '') }}" placeholder="Nature of Misconduct" required>
                                         @error('nature_of_misconduct')

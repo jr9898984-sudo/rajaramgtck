@@ -38,6 +38,7 @@
 
                             @include('PayRegister.common_ceb_files')
                             </div>
+                            <br>
                             <div class="form-group mb-4">
                                 <button class="btn btn-primary" type="submit">Search</button>
                                 {!! request()->has('branchSelect') ? '<a href="'.url('maternity-form').'" class="btn btn-dark ms-2">List All</a>' : '' !!}
@@ -46,7 +47,7 @@
                          
 
                             <div class="table-responsive">
-                                <table id="user-list-table" class="table table-striped table-bordered mt-4">
+                                <table id="datatablesSimple" class="table table-striped table-bordered mt-4">
                                 <thead>
                                         <tr>
                                             <th scope="col">S.No</th>
@@ -115,6 +116,18 @@
         </div>
     </div>
 </div>
+<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
+        <script>window.addEventListener('DOMContentLoaded', event => {
+    
+    const datatablesSimple = document.getElementById('datatablesSimple');
+    if (datatablesSimple) {
+        new simpleDatatables.DataTable(datatablesSimple);
+    }
+});
+</script>
+<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.js"></script>
+
 <script>
 $(document).ready(function() {
     $('#user-list-table').DataTable({
