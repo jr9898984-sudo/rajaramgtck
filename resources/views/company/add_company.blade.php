@@ -89,7 +89,7 @@
                                     </div>
 
                                    <!-- Row 2 -->
-                            <div class="row">
+                                   <div class="row">
                                 <!-- Pin Code -->
                                 <div class="form-floating col-md-4 mb-3">
                                     <input type="text"
@@ -98,11 +98,12 @@
                                         name="pincode"
                                         maxlength="6"
                                         placeholder="Enter 6-digit Pincode"
-                                        value="{{ old('pincode', $companyData->pincode ?? $address_data->current_zip_code ?? '') }}">
-                                        <label for="company_address">pincode</label>
+                                        value="{{ old('pincode', $companyData->pincode ?? '') }}"
+                                        :preselect="old('pincode', $_GET['pincode'] ?? $companyData->pincode ?? '')">
+                                    <label for="pincode">Pincode</label>
 
-                                        @error('pincode')
-                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @error('pincode')
+                                    <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
 
@@ -115,7 +116,8 @@
                                         displayKey="state_name"
                                         defaultOption="Select State Name"
                                         :disabled="true"
-                                        :oldName="old('StateSelect', $companyData->entity_state_id ?? '')">
+                                        :oldName="old('StateSelect', $companyData->state_id ?? '')"
+                                        :preselect="old('state_id', $_GET['state_id'] ?? $companyData->state_id ?? '')">
                                         <x-slot:label>
                                             State <span class="requiredClass">*</span>
                                         </x-slot:label>
@@ -130,14 +132,16 @@
                                         valueKey="city_id"
                                         displayKey="city_name"
                                         defaultOption="Select City Name"
-                                        :disabled="true"
-                                        :oldName="old('CitySelect', $companyData->entity_city_id ?? '')">
+                                        :disabled="false"
+                                        :oldName="old('CitySelect', $companyData->city_id ?? '')"
+                                        :preselect="old('city_id', $_GET['city_id'] ?? $companyData->city_id ?? '')">
                                         <x-slot:label>
                                             City <span class="requiredClass">*</span>
                                         </x-slot:label>
                                     </x-company_hierarchy_dropdown>
                                 </div>
                             </div>
+
 
                                     <!-- Buttons -->
                                     <div class="form-group col-md-12 text-center">
