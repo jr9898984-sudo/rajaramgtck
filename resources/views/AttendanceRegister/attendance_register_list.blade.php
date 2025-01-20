@@ -43,11 +43,12 @@
                             <div class="row justify-content-between">
                                 <!-- Action Buttons -->
                                 <div class="col-sm-12">
-                                <div class="user-list-files d-flex">
+                                <div class="mt-4 mb-2 text-end">
                                     <!-- Button to Trigger Upload File Modal with spacing on the right -->
-                                    <button class="btn bg-primary me-2" id="uploadFileButton">
+                                    <button class="btn bg-primary me-2" id="uploadFileButton" data-toggle="modal" data-target="#uploadModal">
                                         Upload File
                                     </button>
+
                                 </div>
 
                                 </div>
@@ -55,7 +56,7 @@
 
                             <!-- DataTable -->
                             <div class="table-responsive">
-                                <table id="user-list-table" class="table table-striped table-bordered mt-4">
+                                <table id="datatablesSimple" class="table table-striped table-bordered mt-4">
                                     <thead>
                                         <tr>
                                             <th>SI No</th>
@@ -100,19 +101,21 @@
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
 
-<!-- DataTable Initialization -->
+<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
 <script>
-$(document).ready(function() {
-    $('#user-list-table').DataTable({
-        "paging": true,
-        "searching": true,
-        "ordering": true,
-        "info": true,
-        "lengthChange": false,
-        "pageLength": 10 // Default number of rows per page
+window.addEventListener('DOMContentLoaded', event => {
+    
+    const datatablesSimple = document.getElementById('datatablesSimple');
+    if (datatablesSimple) {
+        new simpleDatatables.DataTable(datatablesSimple);
+    }
+});
+
+$(document).ready(function () {
+    $('#uploadFileButton').on('click', function () {
+        $('#uploadModal').modal('show');
     });
 });
 
+
 </script>
-
-
