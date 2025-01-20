@@ -19,74 +19,70 @@
                     method="post" id="ExperienceForm" enctype="multipart/form-data" novalidate>
                     @csrf
                     <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0' }}">
-<input type="hidden" name="employee_personal_id" value="{{ $personal_data['emp_per_id'] ?? '' }}">
+                    <input type="hidden" name="employee_personal_id" value="{{ $personal_data['emp_per_id'] ?? '' }}">
                     <input type="hidden" name="exp_id" value="{{ $exp_data['exp_id'] ?? '' }}">
 
                     <div class="row">
 
-                        <div class="form-group col-md-6">
-                            <label for="company_name">Company Name<span class="requiredClass">*</span></label>
-                            <input type="text" class="form-control" id="company_name" name="company_name"
-                                placeholder="Enter Company Name"
-                                value="{{ isset($exp_data['company_name']) ? $exp_data['company_name'] : '' }}"
-                                required>
-                            <div class="invalid-feedback">Company Name is required.</div>
-                        </div>
+                    <div class="form-floating col-md-6 mb-3">
+                        <input type="text" class="form-control" id="company_name" name="company_name"
+                            placeholder="Enter Company Name"
+                            value="{{ isset($exp_data['company_name']) ? $exp_data['company_name'] : '' }}" required>
+                        <label for="company_name">Company Name<span class="requiredClass">*</span></label>
+                        <div class="invalid-feedback">Company Name is required.</div>
+                    </div>
+
+                    <div class="form-floating col-md-6 mb-3">
+                        <input type="text" class="form-control" id="job_title" name="job_title"
+                            placeholder="Enter Job title"
+                            value="{{ isset($exp_data['job_title']) ? $exp_data['job_title'] : '' }}" required>
+                        <label for="job_title">Job title<span class="requiredClass">*</span></label>
+                        <div class="invalid-feedback">Job title is required.</div>
+                    </div>
+
+                    <div class="form-floating col-md-6 mb-3">
+                        <input type="date" class="form-control @error('date_of_joining') is-invalid @enderror"
+                            id="date_of_joining" name="date_of_joining" placeholder="Enter Date of Joining"
+                            value="" required>
+                        <label for="date_of_joining">Date of Joining<span class="requiredClass">*</span>:</label>
+                        <div class="invalid-feedback">Date of Joining is required.</div>
+                    </div>
+
+                    <div class="form-floating col-md-6 mb-3">
+                        <input type="date" class="form-control @error('date_of_relieving') is-invalid @enderror"
+                            id="date_of_relieving" name="date_of_relieving"
+                            placeholder="Enter Date of Relieving"
+                            value="" required>
+                        <label for="date_of_relieving">Date of Relieving<span class="requiredClass">*</span>:</label>
+                        <div class="invalid-feedback">Date of Relieving is required.</div>
+                    </div>
+                    <div  class="form-floating col-md-6 mb-3">
+                    @include('pincode.pincode')
+                    </div>
+                    <div class="form-floating col-md-6 mb-3">
+                        <input type="file" class="form-control-file" id="exp_doc_path" name="exp_doc_path"
+                            accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+                        <label for="exp_doc_path">Upload Experience Document (PDF/DOC/Images, Max: 2MB)</label>
+                    </div>
 
 
-                        <div class="form-group col-md-6">
-                            <label for="job_title">Job title<span class="requiredClass">*</span></label>
-                            <input type="text" class="form-control" id="job_title" name="job_title"
-                                placeholder="Enter Job title"
-                                value="{{ isset($exp_data['job_title']) ? $exp_data['job_title'] : '' }}" required>
-                            <div class="invalid-feedback">Job title is required.</div>
-                        </div>
-
-                        <div class="form-group col-md-6">
-                            <label for="date_of_joining">Date of Joining<span
-                                    class="requiredClass">*</span>:</label>
-                            <input type="date"
-                                class="form-control @error('date_of_joining') is-invalid @enderror"
-                                id="date_of_joining" name="date_of_joining" placeholder="Enter Date of Joining"
-                                value="" required>
-                            <div class="invalid-feedback">Date of Joining is required.</div>
-                        </div>
-
-                        <div class="form-group col-md-6">
-                            <label for="date_of_relieving">Date of Relieving<span
-                                    class="requiredClass">*</span>:</label>
-                            <input type="date"
-                                class="form-control @error('date_of_relieving') is-invalid @enderror"
-                                id="date_of_relieving" name="date_of_relieving"
-                                placeholder="Enter Date of Relieving"
-                                value="" required>
-                            <div class="invalid-feedback">Date of Relieving is required.</div>
-                        </div>
-
-                        
-                        @include('pincode.pincode')
-
-                        <div class="form-group col-md-12">
-                            <label for="exp_doc_path">Upload Experience Document (PDF/DOC/Images, Max: 2MB)</label>
-                            <input type="file" class="form-control-file" id="exp_doc_path" name="exp_doc_path" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
-                        </div>
-
-                        <div class="form-group col-md-6">
-                            <div class="card-body image-thumb">
-                                <div class="mb-4 text-center p-3 rounded iq-thumb">
-                                    @if(isset($exp_data['company_name']))
+                    <div class="form-group col-md-6">
+                        <div class="card-body image-thumb">
+                            <div class="mb-4 text-center p-3 rounded iq-thumb">
+                                @if(isset($exp_data['company_name']))
                                     <a href="{{ route('downloadExpFile', ['companyName' => $exp_data['company_name']]) }}"
-                                        target="_blank">
+                                    target="_blank">
                                         <img src="{{ $exp_img_path ?? '../assets/images/layouts/page-7/default.png' }}"
                                             class="img-fluid" alt="Experience Document" />
                                         <h5 class="mt-2">{{ 'exp_' . $exp_data['company_name'] }}</h5>
                                     </a>
-                                    @endif
-                                </div>
+                                @endif
                             </div>
                         </div>
+                    </div>
 
                     </div>
+
                 </div>
 
                 <!-- Button Group for Contact Details -->
