@@ -35,46 +35,51 @@
                                 <h4 class="card-title">Entity List</h4>
                             </div>
                         </div>
+                        
                         <div class="card-body">
-                            <div class="row justify-content-between">
-                                <!-- Search Form -->
-                                <div class="col-sm-6">
-                                    <form action="{{ '/company-entity' }}" method="get" class="mr-3 position-relative">
-                                        <div class="form-group mb-4">
-                                            <label for="company_id">Select Group :</label>
-                                            <select id="company_id" name="company_id" class="form-control">
-                                                <option value="">Select Group name</option>
-                                                @foreach ($companies as $company)
-                                                    <option value="{{ $company->company_id }}" 
-                                                            @if(request()->get('company_id') == $company->company_id) selected @endif>
-                                                        {{ $company->company_name }}
-                                                    </option>
-                                                @endforeach
-                                            </select>
-                                        </div>
-                                        <div class="form-group mb-0">
-                                            <button class="btn btn-primary" type="submit">Search</button>
-                                        </div>
-                                    </form>
-                                </div>
 
-                                <!-- Action Buttons -->
-                                <div class="col-sm-6">
-                                    <div class="user-list-files d-flex">
-                                        <a class="bg-primary" href="{{ '/company-entity/create?' }}@if(request()->get('company_id'))company_id={{ request()->get('company_id') }} @endif">
-                                            Add Entity
-                                        </a>
-                                        <a class="bg-primary" href="{{ 'upload-entity' }}">
+                        <div class="row justify-content-between">
+                                    <div class="mt-4 mb-2 text-end">
+
+                                        <a class="btn btn-primary bg-dark" href="{{ 'upload-entity' }}">
                                             Upload File
+                                        </a>
+                                        
+                                        <a class="btn btn-primary btn-block" href="{{ '/company-entity/create?' }}@if(request()->get('company_id'))company_id={{ request()->get('company_id') }} @endif">
+                                            Add Entity
                                         </a>
                                     </div>
                                 </div>
+
+                            <div class="row justify-content-between">
+                                <!-- Search Form -->
+                                <form action="{{ '/company-entity' }}" method="get" class="d-flex align-items-center">
+                                    <div class="form-floating col-md-4 mb-3 me-3">
+                                        <select id="company_id" name="company_id" class="form-control">
+                                            <option value="">Select Group name</option>
+                                            @foreach ($companies as $company)
+                                                <option value="{{ $company->company_id }}" 
+                                                        @if(request()->get('company_id') == $company->company_id) selected @endif>
+                                                    {{ $company->company_name }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                        <label for="company_id">Group Name</label>
+                                    </div>
+                                    <button class="btn btn-primary" type="submit">Search</button>
+                                </form>
+
+
+
                             </div>
+
+                           
 
                             <!-- DataTable -->
                             <div class="table-responsive">
-                                <table id="user-list-table" class="table table-striped table-bordered mt-4">
-                                    <thead>
+                                <table id="entityTable" class="table table-striped table-bordered mt-4"
+                                    role="grid" aria-describedby="user-list-page-info">   
+                                       <thead>
                                         <tr>
                                             <th>S.No</th>
                                             <th>ClientID</th>
@@ -98,7 +103,7 @@
                                                 <td style="text-align: center;">
 
                                                 @if(isset($directors) && $directors->contains('company_entity_id', $entities['company_entity_id']))
-                                                    <button type="button" class="btn btn-dark btn-sm" id="viewDirectorsButton" 
+                                                    <button type="button" class="btn btn-dark btn-sm" id="viewDirectorsBtn" 
                                                         data-company_entity_id="{{ $entities['company_entity_id'] }}" 
                                                         data-entity_name="{{ $entities['entity_name'] }}">
                                                         <i class="ri-eye-line"></i> View Directors
@@ -139,6 +144,14 @@
     </div>
 </div>
 <!-- Wrapper End -->
+<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.js"></script>
+
+
+
+<!-- Bootstrap JS & jQuery -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"></script>
 
 
 <!-- DataTable Initialization -->
@@ -268,5 +281,17 @@ $(document).on('click', '#viewDirectorsBtn', function() {
             $('#editDirectorsForm').html('<p>Failed to load directors. Please try again later.</p>');
         }
     });
+});
+</script>
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
+        <script>window.addEventListener('DOMContentLoaded', event => {
+    
+    const datatablesSimple = document.getElementById('entityTable');
+    if (datatablesSimple) {
+        new simpleDatatables.DataTable(datatablesSimple);
+    }
 });
 </script>

@@ -10,6 +10,18 @@
                         <div class="sb-nav-link-icon"><i class="fas fa-building"></i></div>
                         Group of Companies
                     </a>
+                    <div class="sb-sidenav-menu-heading">Company Entity</div>
+                            <a class="nav-link {{ Request::is('company-entity') ? 'active' : '' }}" href="{{ url('/company-entity') }}">
+                                <div class="sb-nav-link-icon"><i class="fas fa-users"></i></div> <!-- Changed icon -->
+                                Entity List
+                            </a>
+
+                            <div class="sb-sidenav-menu-heading">Company Branch</div>
+                            <a class="nav-link {{ Request::is('branch') ? 'active' : '' }}" href="{{ url('/branch') }}">
+                                <div class="sb-nav-link-icon"><i class="fas fa-building"></i></div> <!-- Changed icon -->
+                                Branch List
+                            </a>
+
 
                 <!-- Register Section Heading -->
                 <div class="sb-sidenav-menu-heading">Register</div>

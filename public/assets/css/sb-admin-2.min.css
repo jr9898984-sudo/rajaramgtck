@@ -219,6 +219,11 @@ strong {
   font-weight: bolder;
 }
 
+.labelpadding {
+  left: 10px;
+  position: relative;  /* Ensure that 'left' works by making the label position relative */
+}
+
 small, .small {
   font-size: 0.875em;
 }
