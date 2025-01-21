@@ -12,9 +12,9 @@
             @endif
             <div class="container-fluid px-4">
             <!-- Welcome Section -->  
-            <h1 class="mt-4">Add New City</h1>
+            <h1 class="mt-4">City</h1>
             <ol class="breadcrumb mb-4">
-                <li class="breadcrumb-item active">Dashboard/Add New City</li>
+                <li class="breadcrumb-item active">Dashboard/City</li>
             </ol>
             <div class="row">
                 <div class="col-sm-12">

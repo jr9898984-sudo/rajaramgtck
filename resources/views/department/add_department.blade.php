@@ -10,6 +10,10 @@
                     </ul>
                 </div>
             @endif
+            <h1 class="mt-4">Department</h1>
+            <ol class="breadcrumb mb-4">
+                <li class="breadcrumb-item active">Dashboard/Department</li>
+            </ol>
             <div class="row">
                 <div class="col-sm-12">
                     <div class="card">
@@ -27,42 +31,52 @@
                                     <input type="hidden" name="department_id" value="{{ isset($department) ? $department->department_id : '0' }}">
                                     <div class="row">
                                         
-                                    <x-company_hierarchy_dropdown
-                                                        label="Group Names"
-                                                        name="companySelect"
-                                                        :options="$companies"
-                                                        valueKey="company_id"
-                                                        displayKey="company_name"
-                                                        defaultOption="Select Group Name"
-                                                        colSize="4"
-                                                        :oldName="old('company_id', isset($department) ? $department->company_id : '')"  
-                                                    />
+                                    <div class="form-floating col-md-4 mb-3">
 
-                                                    <x-company_hierarchy_dropdown
-                                                        label="Entity Names"
-                                                        name="entitySelect"
-                                                        :options="[]" 
-                                                        valueKey="company_entity_id"
-                                                        displayKey="entity_name"
-                                                        defaultOption="Select Entity Name"
-                                                        :disabled="true"
-                                                        :oldName="old('company_entity_id', isset($department) ? $department->company_entity_id : '')"  
-                                                    />
+                                        <x-company_hierarchy_dropdown
+                                                label="Group Names"
+                                                name="companySelect"
+                                                :options="$companies"
+                                                valueKey="company_id"
+                                                displayKey="company_name"
+                                                defaultOption="Select Group Name"
+                                                colSize="3"
+                                                :oldName="old('company_id')"
+                                            />
+                                        </div>
+                                            <div class="form-floating col-md-4 mb-3">
 
-                                                    <x-company_hierarchy_dropdown
-                                                        label="Branch Names"
-                                                        name="branchSelect"
-                                                        :options="[]"  
-                                                        valueKey="company_branch_id"
-                                                        displayKey="branch_name"
-                                                        defaultOption="Select Branch Name"
-                                                        :disabled="true"
-                                                        :oldName="old('company_branch_id', isset($department) ? $department->company_branch_id : '')" 
-                                                    />
-                                            <div class="form-group col-md-4">
-                                                <label for="department_name">Department Name:</label>
+                                        <x-company_hierarchy_dropdown
+                                                label="Entity Names"
+                                                name="entitySelect"
+                                                :options="[]"
+                                                valueKey="company_entity_id"
+                                                displayKey="entity_name"
+                                                defaultOption="Select Entity Name"
+                                                :disabled="true"
+                                                colSize="3"
+                                                :oldName="old('company_entity_id')"
+                                            />
+                                            </div>
+
+                                            <div class="form-floating col-md-4 mb-3">
+
+                                        <x-company_hierarchy_dropdown
+                                                label="Branch Names"
+                                                name="branchSelect"
+                                                :options="[]"
+                                                valueKey="company_branch_id"
+                                                displayKey="branch_name"
+                                                defaultOption="Select Branch Name"
+                                                :disabled="true"
+                                                colSize="3"
+                                                :oldName="old('company_branch_id')"
+                                            />
+                                            </div>
+                                            <div class="form-floating col-md-4 position-relative mb-md-3">
                                                 <input type="text" class="form-control @error('department_name') is-invalid @enderror" id="department_name" name="department_name"
-                                                    placeholder="Department Name" value="{{ isset($department) ? $department->department_name : old('department_name') }}">
+                                                    placeholder="Department Name" value="{{ isset($department) ? $department->department_name : old('department_name') }}">
+                                                    <label for="department_name"> Department Name:</label>
                                             </div>
                                         
                                             

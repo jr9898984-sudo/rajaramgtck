@@ -10,6 +10,10 @@
                     </ul>
                 </div>
             @endif
+            <h1 class="mt-4">Service Type</h1>
+            <ol class="breadcrumb mb-4">
+                <li class="breadcrumb-item active">Dashboard/Service Type</li>
+            </ol>
             <div class="row">
                 <div class="col-sm-12">
                     <div class="card">
@@ -25,10 +29,10 @@
                                     <input type="hidden" name="service_type_id" value="{{ isset($serviceData) ? $serviceData->service_type_id : '0' }}">
                                     <div class="row">
                                         <div class="col-md-12">
-                                            <div class="form-group col-md-6 position-relative">
-                                                <label for="service_type_name">Service Type Name:</label>
+                                            <div class="form-floating col-md-6 position-relative mb-md-3">
                                                 <input type="text" class="form-control @error('service_type_name') is-invalid @enderror" id="service_type_name" name="service_type_name"
                                                     placeholder="Service Type Name" value="{{ isset($serviceData) ? $serviceData->service_type_name : old('service_type_name') }}">
+                                                    <label for="service_type_name">Service Type Name:</label>
                                             </div>
 
                                             

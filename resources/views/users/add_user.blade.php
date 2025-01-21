@@ -10,6 +10,10 @@
                     </ul>
                 </div>
             @endif
+            <h1 class="mt-4">Users</h1>
+            <ol class="breadcrumb mb-4">
+                <li class="breadcrumb-item active">Dashboard/Users</li>
+            </ol>
             <div class="row">
                 <div class="col-sm-12">
                     <div class="card">
@@ -26,20 +30,20 @@
                                     <input type="hidden" name="id" value="{{ isset($userData) ? $userData->id : '0' }}">
                                     <div class="row">
                                         <div class="col-md-12">
-                                            <div class="form-group col-md-6 position-relative">
-                                                <label for="name">User Name:</label>
+                                            <div class="form-floating col-md-6 position-relative mb-md-3">
                                                 <input type="text" class="form-control @error('name') is-invalid @enderror" id="name" name="name"
                                                     placeholder="User Name" value="{{ isset($userData) ? $userData->name : old('name') }}">
+                                                    <label for="name">User Name:</label>
                                             </div>
-                                            <div class="form-group col-md-6 position-relative">
-                                                <label for="eamil">Email:</label>
+                                            <div class="form-floating col-md-6 position-relative mb-md-3">
                                                 <input type="email" class="form-control @error('email') is-invalid @enderror" id="email" name="email"
                                                     placeholder="Email" value="{{ isset($userData) ? $userData->email : old('email') }}">
+                                                    <label for="eamil">Email:</label>
                                             </div>
-                                            <div class="form-group col-md-6 position-relative">
-                                                <label for="password">Password:</label>
+                                            <div class="form-floating col-md-6 position-relative mb-md-3">
                                                 <input type="password" class="form-control @error('password') is-invalid @enderror" id="password" name="password"
                                                     placeholder="Password" value="{{ isset($userData) ? $userData->password : old('password') }}">
+                                                    <label for="password">Password:</label>
                                             </div>
 
                                             

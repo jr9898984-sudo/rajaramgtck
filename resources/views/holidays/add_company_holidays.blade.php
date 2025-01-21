@@ -8,6 +8,10 @@
             </div>
         @endif
         <div class="container-fluid">
+        <h1 class="mt-4">Company Holidays</h1>
+            <ol class="breadcrumb mb-4">
+                <li class="breadcrumb-item active">Dashboard/Company Holidays</li>
+            </ol>
             <div class="row">
                 <div class="col-sm-12">
                     <div class="card">
@@ -23,44 +27,53 @@
                                     <form action="{{ route('company-holidays.store') }}" method="POST">
                                     <meta name="csrf-token" content="{{ csrf_token() }}">
                                     @csrf
-                                        <div class="form-row">
-                                            <div class="col-md-12 text-right">
+                                        <div class="row">
+                                            <div class="mt-4 mb-2 text-end">
                                                 <button type="submit" class="btn btn-primary">Add Holidays</button>
                                             </div>
-                                            <x-company_hierarchy_dropdown
+                                            <div class="form-floating col-md-4 mb-3">
+
+                                                <x-company_hierarchy_dropdown
                                                         label="Group Names"
                                                         name="companySelect"
                                                         :options="$companies"
                                                         valueKey="company_id"
                                                         displayKey="company_name"
                                                         defaultOption="Select Group Name"
-                                                        colSize="4"
-                                                        :oldName="old('company_id', isset($companyData) ? $companyData->company_id : '')"  
+                                                        colSize="3"
+                                                        :oldName="old('company_id')"
                                                     />
+                                                </div>
+                                                    <div class="form-floating col-md-4 mb-3">
 
-                                                    <x-company_hierarchy_dropdown
+                                                <x-company_hierarchy_dropdown
                                                         label="Entity Names"
                                                         name="entitySelect"
-                                                        :options="[]" 
+                                                        :options="[]"
                                                         valueKey="company_entity_id"
                                                         displayKey="entity_name"
                                                         defaultOption="Select Entity Name"
                                                         :disabled="true"
-                                                        :oldName="old('company_entity_id', isset($companyData) ? $companyData->company_entity_id : '')"  
+                                                        colSize="3"
+                                                        :oldName="old('company_entity_id')"
                                                     />
+                                                    </div>
 
-                                                    <x-company_hierarchy_dropdown
+                                                    <div class="form-floating col-md-4 mb-3">
+
+                                                <x-company_hierarchy_dropdown
                                                         label="Branch Names"
                                                         name="branchSelect"
-                                                        :options="[]"  
+                                                        :options="[]"
                                                         valueKey="company_branch_id"
                                                         displayKey="branch_name"
                                                         defaultOption="Select Branch Name"
                                                         :disabled="true"
-                                                        :oldName="old('company_branch_id', isset($companyData) ? $companyData->company_branch_id : '')" 
+                                                        colSize="3"
+                                                        :oldName="old('company_branch_id')"
                                                     />
-
-                                    
+                                                    </div>
+                                                                                    
                                     
 
                                                 <div class="table-responsive" id="holiday-table" style="display: none;">

@@ -13,9 +13,9 @@
 
             <div class="container-fluid px-4">
             <!-- Welcome Section -->  
-            <h1 class="mt-4">Add New State</h1>
+            <h1 class="mt-4">States</h1>
             <ol class="breadcrumb mb-4">
-                <li class="breadcrumb-item active">Dashboard/Add New State</li>
+                <li class="breadcrumb-item active">Dashboard/Add States</li>
             </ol>
             <div class="row">
                 <div class="col-sm-12">
