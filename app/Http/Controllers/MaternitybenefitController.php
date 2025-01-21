@@ -35,8 +35,8 @@ class MaternitybenefitController extends Controller
              ->leftJoin('company_branch', 'maternity_benefit.branch_entity_id', '=', 'company_branch.branch_entity_id')
              ->leftJoin('attendance_register', 'maternity_benefit.employee_id', '=', 'attendance_register.employee_id')
             ->where('maternity_benefit.is_active', 1); // Select employee name along with suspension data
-        if ($request->filled('branchSelect')) {
-            $query->where('maternity_benefit.branch_entity_id', $request->get('branchSelect'));
+        if ($request->filled('branchSelectFilter')) {
+            $query->where('maternity_benefit.branch_entity_id', $request->get('branchSelectFilter'));
         }
         $data['maternity'] = $query->get();
         

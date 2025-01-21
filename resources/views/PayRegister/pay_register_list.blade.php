@@ -134,16 +134,6 @@
 </script>
 <!-- DataTable Initialization -->
 <script>
-$(document).ready(function() {
-    $('#user-list-table').DataTable({
-        "paging": true,
-        "searching": true,
-        "ordering": true,
-        "info": true,
-        "lengthChange": false,
-        "pageLength": 10 // Default number of rows per page
-    });
-});
 $(document).ready(function () {
     $('#user-list-table').on('click', '#ViewAllButton', function () {
         const payRegId = $(this).data('pay_reg_id-id');

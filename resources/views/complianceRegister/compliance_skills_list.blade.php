@@ -101,16 +101,6 @@
 </script>
 <script>
     var deleteSkillsUrl = "{{ url('/delete-new-skills')}}";
-$(document).ready(function() {
-        $('#user-list-table').DataTable({
-            // Optional: You can customize the DataTable options here
-            "paging": true,
-            "ordering": true,
-            "info": true,
-            "lengthChange": true,
-            "pageLength": 10,
-        });
-    });
 
     function deleteSkillWages(skillId) {
     // Check if the policy has restrictions (optional - add logic if needed)

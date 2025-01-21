@@ -98,7 +98,7 @@
                                         <div class="form-group mb-4">
                                             <button class="btn btn-primary" type="submit">Search</button>
                                             @if (request()->has('branchSelectFilter'))
-                                                <a href="{{ url('form-b-lwf-list') }}" class="btn btn-dark ms-2">List All</a>
+                                                <a href="{{ url('advance-register-list') }}" class="btn btn-dark ms-2">List All</a>
                                             @endif
                                         </div>
                                         
@@ -150,21 +150,6 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 <!-- <script src="../assets/js/pdf-generate-datepicker.js"></script> -->
 <script src="{{ asset('assets/js/company-entity-branch-fliteration.js') }}"></script>
-
-<script>
-    $(document).ready(function() {
-        $('#user-list-table').DataTable({
-            // Optional: You can customize the DataTable options here
-            "paging": true,
-            "ordering": true,
-            "info": true,
-            "lengthChange": true,
-            "pageLength": 10,
-        });
-    });
-</script>
-
-
 
 <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
         <script>window.addEventListener('DOMContentLoaded', event => {
