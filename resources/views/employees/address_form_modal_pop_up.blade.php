@@ -11,16 +11,20 @@
             <form id="addressForm" method="POST" action="{{ isset($address_data['address_id']) ? route('storeAddress', $address_data['address_id']) : route('storeAddress') }}" novalidate>
                 @csrf
                 <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0'}}">
-                <input type="hidden" name="emp_personal_details_id" value="{{ isset($personal_data['emp_per_id']) ? $personal_data['emp_per_id'] : '' }}">
+                <input type="hidden" name="employee_personal_id" value="{{ isset($personal_data['emp_per_id']) ? $personal_data['emp_per_id'] : '' }}">
 
                 <div class="modal-body">
                     <!-- Present Address -->
                     <h5>Current Address</h5>
                     <div class="form-row">
                         <!-- Street Address -->
-                        <div class="form-row">
-    <!-- Current Street Address -->
-    <div class="form-floating col-md-6 mb-md-3">
+                        
+<div class="form-row">
+    <!-- City Dropdown -->
+   
+
+    <!-- Street Address -->
+    <div class="form-floating col-md-6 mb-3">
         <input 
             type="text" 
             class="form-control @error('current_address.line1') is-invalid @enderror" 
@@ -36,8 +40,10 @@
         @enderror
     </div>
 
-    <!-- Current Country -->
-    <div class="form-floating col-md-6 mb-md-3">
+
+
+    <!-- Country Dropdown -->
+    <div class="form-floating col-md-6 mb-3">
         <select 
             class="form-control @error('current_address.country') is-invalid @enderror" 
             id="current_country" 
@@ -57,8 +63,15 @@
             <div class="invalid-feedback">{{ $message }}</div>
         @enderror
     </div>
-    @include('pincode.pincode')
+    </div>
+    <!-- Placeholder for another field -->
+    <div class="form-floating col-md-6 mb-3">
+        @include('pincode.pincode')
+    </div>
 </div>
+
+<script src="../assets/js/pincode-apicall.js"></script>
+
 
 <!-- Checkbox for Same Address -->
 <div class="form-group">
@@ -70,7 +83,9 @@
 <h5 class="mt-4">Permanent Address</h5>
 <div class="form-row">
     <!-- Permanent Street Address -->
-    <div class="form-floating col-md-6 mb-md-3">
+    <div class="form-row">
+    <!-- Permanent Street Address -->
+    <div class="form-floating col-md-6 mb-3">
         <input 
             type="text" 
             class="form-control @error('permanent_address.line1') is-invalid @enderror" 
@@ -87,7 +102,7 @@
     </div>
 
     <!-- Permanent Country -->
-    <div class="form-floating col-md-6 mb-md-3">
+    <div class="form-floating col-md-6 mb-3">
         <select 
             class="form-control @error('permanent_address.country') is-invalid @enderror" 
             id="permanent_country" 
@@ -107,9 +122,12 @@
             <div class="invalid-feedback">{{ $message }}</div>
         @enderror
     </div>
+</div>
 
     <!-- Pincode -->
-    @include('pincode.second_pincode')
+    <div class="form-floating col-md-6 mb-3">
+        @include('pincode.second_pincode')
+    </div>
 </div>
 
                  </div>
@@ -124,9 +142,7 @@
 </div>
 
 <!-- Trigger Modal Button -->
-<button type="button" class="btn btn-primary" data-toggle="modal" data-target="#editAddressModal">
-    Add/Edit Address
-</button>
+
 
 <!-- jQuery -->
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>

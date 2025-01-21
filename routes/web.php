@@ -130,6 +130,7 @@ Route::post('/login', [LoginController::class, 'authenticate'])->name('login');
 Route::post('/sendDeatils', [FormController::class, 'index']);
 
 Route::middleware([LoginAuth::class])->group(function () {
+    Route::get('/logout',[DashboardController::class,'logout']);
 
     Route::get('/dashboard', action: [DashboardController::class, 'index'])->name('dashboard');
 
@@ -214,7 +215,7 @@ Route::middleware([LoginAuth::class])->group(function () {
        Route::get('/pay-register', [PayRegisterController::class, 'showPayRegForm'])->name('file-display_view');
 
        Route::post('/pay-register-store', [PayRegisterController::class, 'storeHolidays'])->name('storePayRegister');
-   
+
        Route::get('/download-payreg-sample', [FileUploadController::class, 'downloadPayregSample']);
        Route::get('/download-attendancereg-sample', [FileUploadController::class, 'downloadAttendanceregSample']);
 
@@ -223,7 +224,7 @@ Route::middleware([LoginAuth::class])->group(function () {
 
        // Handle the file upload
        Route::post('/pay-register', [PayRegisterController::class, 'uploadFile'])->name('file.upload');
-   
+
        // Route for deleting a master holiday
        Route::get('/delete-pay-register/{pay_reg_id}', [PayRegisterController::class, 'deactivateHoliday'])->name('deletePayRegister');
 
@@ -232,7 +233,7 @@ Route::middleware([LoginAuth::class])->group(function () {
 
 
     Route::get('/getEmployeeDetails/{payRegId}', [PayRegisterController::class, 'getEmployeeDetails']);
-    
+
     Route::get('/download-payReg-sample', [PayRegisterController::class, 'downloadSamplePayreg'])->name('downloadSamplePayreg');
 
     // Route::get('/atten-reg-view-all/{attendanceRegId}', [MonthlyAttendanceController::class, 'attendanceregisterdetails']);
@@ -261,7 +262,7 @@ Route::middleware([LoginAuth::class])->group(function () {
 
     // Handle the file upload
     Route::post('/payroll', [PayrollUploadFileController::class, 'uploadPayrollFile'])->name('file.upload');
-    
+
 // Route for deleting a master holiday
     Route::get('/download-Attendance-record-sample', [FileUploadController::class, 'downloadSampleAttendanceRecord'])->name('download.Attendancesample');
 
@@ -269,10 +270,10 @@ Route::middleware([LoginAuth::class])->group(function () {
      Route::get('/attendance', [MonthlyAttendanceController::class, 'showUploadForm'])->name('file-display_view');
 
      Route::post('/attendance-store', [MonthlyAttendanceController::class, 'uploadAttendanceFile'])->name('uploadAttendanceFile');
- 
+
      // Handle the file upload
      Route::post('/attendance', [MonthlyAttendanceController::class, 'uploadFile'])->name('file.upload');
- 
+
 
     Route::get('/add-branch', [BranchController::class, 'create'])->name('add-branch');
     Route::get('/view-branch', [BranchController::class, 'view'])->name('view-branch');
@@ -293,7 +294,7 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::post('/leavetypes/store-or-update/{tax_id?}', [LeaveTypesController::class, 'storeOrUpdate'])->name('leavetypes.storeOrUpdate');
     Route::get('/leavetypes', [LeaveTypesController::class, 'index'])->name('leavetypes.index');
     Route::get('/delete-leavetypes/{leavetypes}', [LeaveTypesController::class, 'destroy'])->name('leavetypes.destroy');
-    
+
     Route::get('/send-greeting-mails', [GreetingMailsController::class, 'index'])->name('emails.index');
     Route::post('/send-greeting-mails/store-or-update/{id?}', [GreetingMailsController::class, 'storeOrUpdate'])->name('emails.storeOrUpdate');
     Route::post('/send-emails', [GreetingMailsController::class, 'sendMails'])->name('emails.shootmails');
@@ -342,14 +343,14 @@ Route::middleware([LoginAuth::class])->group(function () {
 
     Route::get('/leave-register', [AllPdfGenrationForms::class, 'leaveRegister']);
     Route::get('/leave-register-generate/{name}/{branchId}', [AllPdfGenrationForms::class, 'generateleaveRegister']);
-    
+
     Route::get('/child-labour-form-generate/{name}/{branchId}', [AllPdfGenrationForms::class, 'generateChildLabour']);
-    
+
     Route::get('/maternity-form', [AllPdfGenrationForms::class, 'maternityFormData']);
     Route::get('/maternity-form-generate/{name}/{branchId}/{employeeId}/{year}/{month}', [AllPdfGenrationForms::class, 'generatematernitypdf']);
 
 
-    
+
     Route::get('/lwf-monthly-list', [AllPdfGenrationForms::class, 'lwfFormData']);
     Route::get('/lwf-form-generate/{name}/{branchId}/{year}/{month}', [AllPdfGenrationForms::class, 'generatelwfpdf']);
 
@@ -392,7 +393,7 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/get-suspension-details', [SuspensionController::class, 'getSuspensionDetails'])->name('getSuspensionDetails');
 
 
-    
+
     Route::resource(
     'formats1', Format1Controller::class);
     Route::get('/table1-pdf', [Format1Controller::class, 'generateTablePdf']);

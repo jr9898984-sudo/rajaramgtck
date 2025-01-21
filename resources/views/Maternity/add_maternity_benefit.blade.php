@@ -12,14 +12,15 @@
 
         <div class="row">
             <div class="col-sm-12">
-                <div class="card bg-secondary">
-                    <div class="card-header d-flex justify-content-between">
-                        <div class="header-title">
-                        <h4 class="card-title text-white">{{ isset($edit) && $edit ? "Edit Maternity" : "Add Maternity" }}</h4>
+            <div class="card shadow-lg border-0 rounded-lg mt-5">
+                        <!-- Card Header -->
+                        <div class="card-header d-flex justify-content-between">
+                            <h4 class="card-title">
+                                {{ isset($edit) ? 'Edit  ' : 'Add Maternity '}}
+                            </h4>
                         </div>
-                    </div>
 
-                    <div class="card-body bg-primary">
+                    <div class="card-body ">
                         <div class="new-user-info">
                         <form id="leaveForm" 
                             action="{{ isset($maternity) ? route('maternity-form.storeOrUpdate', $maternity->maternity_id) : route('maternity-form.storeOrUpdate') }}" 
@@ -34,6 +35,7 @@
 
                             <div class="row">
                                         <!-- Group Names -->
+                                        <div class="form-floating col-md-4 mb-3">
                                         <x-company_hierarchy_dropdown
                                             label="Group Names"
                                             name="companySelect"
@@ -43,24 +45,27 @@
                                             defaultOption="Select Group Name"
                                             colSize="4"
                                             :oldName="old('company_id', $maternity->company_id ?? '')" 
-                                            :preselect="old('company_id', $_GET['companySelect'] ?? $maternity->company_id ?? '')"   
+                                        :preselect="old('company_id', $_GET['companySelect'] ?? $maternity->company_id ?? '')"
                                         />
+                                    </div>
 
-                                        <!-- Entity Names -->
+                                    <!-- Entity Name Dropdown -->
+                                    <div class="form-floating col-md-4 mb-3">
                                         <x-company_hierarchy_dropdown
                                             label="Entity Names"
                                             name="entitySelect"
-                                            :options="[]" 
+                                            :options="[]"  
                                             valueKey="company_entity_id"
                                             displayKey="entity_name"
                                             defaultOption="Select Entity Name"
                                             :disabled="true"
                                             :oldName="old('company_entity_id', $maternity->company_entity_id ?? '')" 
-                                            :preselect="old('company_entity_id', $_GET['entitySelect'] ?? $maternity->company_entity_id ?? '')" 
+                                            :preselect="old('company_entity_id', $_GET['entitySelect'] ?? $maternity->company_entity_id ?? '')"
                                         />
-                                        <br>
+                                    </div>
 
-                                        <!-- Branch Names -->
+                                    <!-- Branch Name Dropdown -->
+                                    <div class="form-floating col-md-4 mb-3">
                                         <x-company_hierarchy_dropdown
                                             label="Branch Names"
                                             name="branchSelect"
@@ -70,8 +75,9 @@
                                             defaultOption="Select Branch Name"
                                             :disabled="true"
                                             :oldName="old('company_branch_id', $maternity->company_branch_id ?? '')" 
-                                            :preselect="old('company_branch_id', $_GET['branchSelect'] ?? $maternity->company_branch_id ?? '')" 
+                                            :preselect="old('company_branch_id', $_GET['branchSelect'] ?? $maternity->company_branch_id ?? '')"
                                         />
+                                    </div>
 
                                         <!-- Maternity Start Date -->
                                         <div class="form-floating col-md-4 mt-3" style="margin-bottom: 15px;">
@@ -173,10 +179,11 @@
                                 <br>
 
                                 <!-- Submit and Cancel buttons -->
-                                <div class="d-flex justify-content-center">
-                                    <button class="btn btn-dark" type="submit">{{ isset($edit) && $edit ? "Update" : "Save" }}</button>
+                                <div class="form-group col-md-12 text-center"">
+                                    <button class="btn btn-primary bg-dark" type="submit">{{ isset($edit) && $edit ? "Update" : "Save" }}</button>
                                     <a href="{{ route('maternity-form.index') }}" class="btn btn-danger mx-2">Cancel</a>
                                 </div>
+                                
 
                             </form>
                         </div>

@@ -7,8 +7,12 @@
 <!-- Wrapper Start -->
 <div class="wrapper">
     <div class="content-page">
-        <div class="container-fluid">
-
+        <div class="container-fluid px-4">
+            <!-- Welcome Section -->  
+            <h1 class="mt-4">Pay Register </h1>
+            <ol class="breadcrumb mb-4">
+                <li class="breadcrumb-item active">Dashboard/Pay Register </li>
+            </ol>
         @if (session('error'))
                 <div class="alert alert-danger">
                     {{ session('error') }}

@@ -12,36 +12,46 @@
                 <form action="{{ url('compliance-skills-register') }}" method="POST" enctype="multipart/form-data" id="uploadForm">
                     @csrf
                     <div class="row">
-                        <x-company_hierarchy_dropdown
-                            label="Group Names"
-                            name="companySelect"
-                            :options="$companies"
-                            valueKey="company_id"
-                            displayKey="company_name"
-                            defaultOption="Select Group Name"
-                            colSize="4"
-                            :oldName="old('company_id')" 
-                        />
-                        <x-company_hierarchy_dropdown
-                            label="Entity Names"
-                            name="entitySelect"
-                            :options="[]" 
-                            valueKey="company_entity_id"
-                            displayKey="entity_name"
-                            defaultOption="Select Entity Name"
-                            :disabled="true"
-                            :oldName="old('company_entity_id')" 
-                        />
-                        <x-company_hierarchy_dropdown
-                            label="Branch Names"
-                            name="branchSelect"
-                            :options="[]"  
-                            valueKey="company_branch_id"
-                            displayKey="branch_name"
-                            defaultOption="Select Branch Name"
-                            :disabled="true"
-                            :oldName="old('company_branch_id')" 
-                        />
+                      <div class="form-floating col-md-4 mb-3">
+                                        <x-company_hierarchy_dropdown
+                                            label="Group Names"
+                                            name="companySelect"
+                                            :options="$companies"
+                                            valueKey="company_id"
+                                            displayKey="company_name"
+                                            defaultOption="Select Group Name"
+                                            colSize="4"
+                                            :oldName="old('company_id', $childLabour->company_id ?? '')" 
+                                        />
+                                    </div>
+
+                                    <!-- Entity Name Dropdown -->
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <x-company_hierarchy_dropdown
+                                            label="Entity Names"
+                                            name="entitySelect"
+                                            :options="[]"  
+                                            valueKey="company_entity_id"
+                                            displayKey="entity_name"
+                                            defaultOption="Select Entity Name"
+                                            :disabled="true"
+                                            :oldName="old('company_entity_id', $childLabour->company_entity_id ?? '')" 
+                                        />
+                                    </div>
+
+                                    <!-- Branch Name Dropdown -->
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <x-company_hierarchy_dropdown
+                                            label="Branch Names"
+                                            name="branchSelect"
+                                            :options="[]"  
+                                            valueKey="company_branch_id"
+                                            displayKey="branch_name"
+                                            defaultOption="Select Branch Name"
+                                            :disabled="true"
+                                            :oldName="old('company_branch_id', $childLabour->company_branch_id ?? '')" 
+                                        />
+                                    </div>
                         <div class="form-group col-md-6">
                             <label for="fileInput">Upload File:</label>
                             <input type="file" name="file" class="form-control-file @error('file') is-invalid @enderror" id="fileInput" required>

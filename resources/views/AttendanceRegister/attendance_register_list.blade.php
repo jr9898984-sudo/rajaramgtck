@@ -5,8 +5,11 @@
 <!-- Wrapper Start -->
 <div class="wrapper">
     <div class="content-page">
-        <div class="container-fluid">
-
+        <div class="container-fluid px-4">
+        <h1 class="mt-4">Attendance Register </h1>
+            <ol class="breadcrumb mb-4">
+                <li class="breadcrumb-item active">Dashboard/Attendance Register </li>
+            </ol>
         @if (session('error'))
                 <div class="alert alert-danger">
                     {{ session('error') }}
@@ -119,3 +122,9 @@ $(document).ready(function () {
 
 
 </script>
+<!-- Bootstrap CSS -->
+<link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<!-- Bootstrap JS -->
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>

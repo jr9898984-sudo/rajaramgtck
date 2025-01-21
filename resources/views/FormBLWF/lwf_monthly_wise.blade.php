@@ -1,7 +1,11 @@
 <div class="wrapper">
     <div class="content-page">
-        <div class="container-fluid">
-
+    <div class="container-fluid px-4">
+            <!-- Welcome Section -->  
+            <h1 class="mt-4">LWF Monthly Wages </h1>
+            <ol class="breadcrumb mb-4">
+                <li class="breadcrumb-item active">Dashboard/LWF Monthly Wages   </li>
+            </ol>
             <!-- Success and Error Messages -->
             @if (session('success'))
                 <div class="alert alert-success">
@@ -28,19 +32,7 @@
                             </div>
                         </div>
                                                 <div class="card-body">
-                            <!-- <form action="{{ url('/lwf-monthly-list') }}" method="GET">
-                                <div class="form-row">
-                                    @include('CompanyEntityBranch.company_entity_branch')
-
-                                    <br>
-                                    <div class="form-group mb-6">
-                                        <button class="btn btn-primary" type="submit">Search</button>
-                                        @if (request()->has('branchSelect'))
-                                            <a href="{{ url('lwf-monthly-list') }}" class="btn btn-dark ms-2">List All</a>
-                                        @endif
-                                    </div>
-                                </div>
-                            </form> -->
+                            
                             <form action="{{ url('/lwf-monthly-list') }}" method="GET">
                             <div class="row">
 

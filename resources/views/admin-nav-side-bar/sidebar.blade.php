@@ -11,151 +11,179 @@
                         Group of Companies
                     </a>
                     <div class="sb-sidenav-menu-heading">Company Entity</div>
-                            <a class="nav-link {{ Request::is('company-entity') ? 'active' : '' }}" href="{{ url('/company-entity') }}">
-                                <div class="sb-nav-link-icon"><i class="fas fa-users"></i></div> <!-- Changed icon -->
-                                Entity List
-                            </a>
+                    <a class="nav-link {{ Request::is('company-entity') ? 'active' : '' }}"
+                        href="{{ url('/company-entity') }}">
+                        <div class="sb-nav-link-icon"><i class="fas fa-users"></i></div> <!-- Changed icon -->
+                        Entity List
+                    </a>
 
-                            <div class="sb-sidenav-menu-heading">Company Branch</div>
-                            <a class="nav-link {{ Request::is('branch') ? 'active' : '' }}" href="{{ url('/branch') }}">
-                                <div class="sb-nav-link-icon"><i class="fas fa-building"></i></div> <!-- Changed icon -->
-                                Branch List
-                            </a>
+                    <div class="sb-sidenav-menu-heading">Company Branch</div>
+                    <a class="nav-link {{ Request::is('branch') ? 'active' : '' }}" href="{{ url('/branch') }}">
+                        <div class="sb-nav-link-icon"><i class="fas fa-building"></i></div> <!-- Changed icon -->
+                        Branch List
+                    </a>
 
 
                     <div class="sb-sidenav-menu-heading">Masters</div>
-                <a class="nav-link {{ Request::is('zones') ? 'active' : '' }}" href="{{ url('/zones') }}">
-                    <div class="sb-nav-link-icon"><i class="las la-map"></i></div>
-                    Zones
-                </a>
-                <a class="nav-link {{ Request::is('states') ? 'active' : '' }}" href="{{ url('/states') }}">
-                    <div class="sb-nav-link-icon"><i class="las la-flag"></i></div>
-                    States
-                </a>
-                <a class="nav-link {{ Request::is('cities') ? 'active' : '' }}" href="{{ url('/cities') }}">
-                    <div class="sb-nav-link-icon"><i class="las la-city"></i></div>
-                    Cities
-                </a>
-                <a class="nav-link {{ Request::is('company-types') ? 'active' : '' }}" href="{{ url('/company-types') }}">
-                    <div class="sb-nav-link-icon"><i class="lab la-blogger-b"></i></div>
-                    Company Types
-                </a>
-                <a class="nav-link {{ Request::is('service-types') ? 'active' : '' }}" href="{{ url('/service-types') }}">
-                    <div class="sb-nav-link-icon"><i class="las la-cogs"></i></div>
-                    Service Type
-                </a>
-                <a class="nav-link {{ Request::is('business-category') ? 'active' : '' }}" href="{{ url('/business-category') }}">
-                    <div class="sb-nav-link-icon"><i class="las la-briefcase"></i></div>
-                    Business Category
-                </a>
-                <a class="nav-link {{ Request::is('bloodgroup') ? 'active' : '' }}" href="{{ url('/bloodgroup') }}">
-                    <div class="sb-nav-link-icon"><i class="las la-tint"></i></div>
-                    Blood Group
-                </a>
-                <a class="nav-link {{ Request::is('user') ? 'active' : '' }}" href="{{ url('/user') }}">
-                    <div class="sb-nav-link-icon"><i class="las la-user"></i></div>
-                    Users
-                </a>
-                <a class="nav-link {{ Request::is('user-role') ? 'active' : '' }}" href="{{ url('/user-role') }}">
-                    <div class="sb-nav-link-icon"><i class="las la-user-tag"></i></div>
-                    User Role
-                </a>
-                <a class="nav-link {{ Request::is('designations') ? 'active' : '' }}" href="{{ url('/designations') }}">
-                    <div class="sb-nav-link-icon"><i class="las la-user"></i></div>
-                    Designations
-                </a>
-                <a class="nav-link {{ Request::is('departments') ? 'active' : '' }}" href="{{ url('/departments') }}">
-                    <div class="sb-nav-link-icon"><i class="las la-sitemap"></i></div>
-                    Department
-                </a>
+                    <a class="nav-link {{ Request::is('zones') ? 'active' : '' }}" href="{{ url('/zones') }}">
+                        <div class="sb-nav-link-icon"><i class="las la-map"></i></div>
+                        Zones
+                    </a>
+                    <a class="nav-link {{ Request::is('states') ? 'active' : '' }}" href="{{ url('/states') }}">
+                        <div class="sb-nav-link-icon"><i class="las la-flag"></i></div>
+                        States
+                    </a>
+                    <a class="nav-link {{ Request::is('cities') ? 'active' : '' }}" href="{{ url('/cities') }}">
+                        <div class="sb-nav-link-icon"><i class="las la-city"></i></div>
+                        Cities
+                    </a>
+                    <a class="nav-link {{ Request::is('company-types') ? 'active' : '' }}"
+                        href="{{ url('/company-types') }}">
+                        <div class="sb-nav-link-icon"><i class="lab la-blogger-b"></i></div>
+                        Company Types
+                    </a>
+                    <a class="nav-link {{ Request::is('service-types') ? 'active' : '' }}"
+                        href="{{ url('/service-types') }}">
+                        <div class="sb-nav-link-icon"><i class="las la-cogs"></i></div>
+                        Service Type
+                    </a>
+                    <a class="nav-link {{ Request::is('business-category') ? 'active' : '' }}"
+                        href="{{ url('/business-category') }}">
+                        <div class="sb-nav-link-icon"><i class="las la-briefcase"></i></div>
+                        Business Category
+                    </a>
+                    <a class="nav-link {{ Request::is('bloodgroup') ? 'active' : '' }}" href="{{ url('/bloodgroup') }}">
+                        <div class="sb-nav-link-icon"><i class="las la-tint"></i></div>
+                        Blood Group
+                    </a>
+                    <a class="nav-link {{ Request::is('user') ? 'active' : '' }}" href="{{ url('/user') }}">
+                        <div class="sb-nav-link-icon"><i class="las la-user"></i></div>
+                        Users
+                    </a>
+                    <a class="nav-link {{ Request::is('user-role') ? 'active' : '' }}" href="{{ url('/user-role') }}">
+                        <div class="sb-nav-link-icon"><i class="las la-user-tag"></i></div>
+                        User Role
+                    </a>
+                    <a class="nav-link {{ Request::is('designations') ? 'active' : '' }}"
+                        href="{{ url('/designations') }}">
+                        <div class="sb-nav-link-icon"><i class="las la-user"></i></div>
+                        Designations
+                    </a>
+                    <a class="nav-link {{ Request::is('departments') ? 'active' : '' }}"
+                        href="{{ url('/departments') }}">
+                        <div class="sb-nav-link-icon"><i class="las la-sitemap"></i></div>
+                        Department
+                    </a>
 
-                <div class="sb-sidenav-menu-heading">Holiday Master</div>
-                <a class="nav-link {{ Request::is('master-holidays') ? 'active' : '' }}" href="{{ url('/master-holidays') }}">
-                    <div class="sb-nav-link-icon"> <i class="las la-sun"></i></div>
-                    Master Holidays
-                </a>
-                <a class="nav-link {{ Request::is('company-holidays') ? 'active' : '' }}" href="{{ url('/company-holidays') }}">
-                    <div class="sb-nav-link-icon"> <i class="las la-tree"></i></div>
-                    Company Holidays
-                </a>
+                    <div class="sb-sidenav-menu-heading">Holiday Master</div>
+                    <a class="nav-link {{ Request::is('master-holidays') ? 'active' : '' }}"
+                        href="{{ url('/master-holidays') }}">
+                        <div class="sb-nav-link-icon"> <i class="las la-sun"></i></div>
+                        Master Holidays
+                    </a>
+                    <a class="nav-link {{ Request::is('company-holidays') ? 'active' : '' }}"
+                        href="{{ url('/company-holidays') }}">
+                        <div class="sb-nav-link-icon"> <i class="las la-tree"></i></div>
+                        Company Holidays
+                    </a>
 
-                <!-- Register Section Heading -->
-                <div class="sb-sidenav-menu-heading">Register</div>
-                <a class="nav-link {{ Request::is('attendance') ? 'active' : '' }}" href="{{ url('/attendance') }}">
-                    <div class="sb-nav-link-icon"><i class="fas fa-calendar-check"></i></div>
-                    Attendance Register
-                </a>
-                <a class="nav-link {{ Request::is('pay-register') ? 'active' : '' }}" href="{{ url('/pay-register') }}">
-                    <div class="sb-nav-link-icon"><i class="fas fa-money-bill-wave"></i></div>
-                    Pay Register
-                </a>
-                <a class="nav-link {{ Request::is('child-labour') ? 'active' : '' }}" href="{{ url('/child-labour') }}">
-                    <div class="sb-nav-link-icon"><i class="fas fa-child"></i></div>
-                    Child Labour List
-                </a>
-                <a class="nav-link {{ Request::is('suspension') ? 'active' : '' }}" href="{{ url('/suspension') }}">
-                    <div class="sb-nav-link-icon"><i class="fas fa-exclamation-circle"></i></div>
-                    Suspension List
-                </a>
-                <a class="nav-link {{ Request::is('advance-amount') ? 'active' : '' }}" href="{{ url('/advance-amount') }}">
-                    <div class="sb-nav-link-icon"><i class="fas fa-credit-card"></i></div>
-                    Advance Amount
-                </a>
-                <a class="nav-link {{ Request::is('maternity-form') ? 'active' : '' }}" href="{{ url('/maternity-form') }}">
-                    <div class="sb-nav-link-icon"><i class="fas fa-baby"></i></div>
-                    Maternity Benefit
-                </a>
-                <a class="nav-link {{ Request::is('compliance-skills') ? 'active' : '' }}" href="{{ url('/compliance-skills') }}">
-                    <div class="sb-nav-link-icon"><i class="fas fa-cogs"></i></div>
-                    Ease of Compliance Skills
-                </a>
-                <a class="nav-link {{ Request::is('compliance-skills-wages') ? 'active' : '' }}" href="{{ url('/compliance-skills-wages') }}">
-                    <div class="sb-nav-link-icon"><i class="fas fa-dollar-sign"></i></div>
-                    Compliance Skills Wages
-                </a>
+                    <!-- Register Section Heading -->
+                    <div class="sb-sidenav-menu-heading">Register</div>
+                    <a class="nav-link {{ Request::is('attendance') ? 'active' : '' }}" href="{{ url('/attendance') }}">
+                        <div class="sb-nav-link-icon"><i class="fas fa-calendar-check"></i></div>
+                        Attendance Register
+                    </a>
+                    <a class="nav-link {{ Request::is('pay-register') ? 'active' : '' }}"
+                        href="{{ url('/pay-register') }}">
+                        <div class="sb-nav-link-icon"><i class="fas fa-money-bill-wave"></i></div>
+                        Pay Register
+                    </a>
+                    <a class="nav-link {{ Request::is('child-labour') ? 'active' : '' }}"
+                        href="{{ url('/child-labour') }}">
+                        <div class="sb-nav-link-icon"><i class="fas fa-child"></i></div>
+                        Child Labour List
+                    </a>
+                    <a class="nav-link {{ Request::is('suspension') ? 'active' : '' }}" href="{{ url('/suspension') }}">
+                        <div class="sb-nav-link-icon"><i class="fas fa-exclamation-circle"></i></div>
+                        Suspension List
+                    </a>
+                    <a class="nav-link {{ Request::is('advance-amount') ? 'active' : '' }}"
+                        href="{{ url('/advance-amount') }}">
+                        <div class="sb-nav-link-icon"><i class="fas fa-credit-card"></i></div>
+                        Advance Amount
+                    </a>
+                    <a class="nav-link {{ Request::is('maternity-form') ? 'active' : '' }}"
+                        href="{{ url('/maternity-form') }}">
+                        <div class="sb-nav-link-icon"><i class="fas fa-baby"></i></div>
+                        Maternity Benefit
+                    </a>
+                    <a class="nav-link {{ Request::is('compliance-skills') ? 'active' : '' }}"
+                        href="{{ url('/compliance-skills') }}">
+                        <div class="sb-nav-link-icon"><i class="fas fa-cogs"></i></div>
+                        Ease of Compliance Skills
+                    </a>
+                    <a class="nav-link {{ Request::is('compliance-skills-wages') ? 'active' : '' }}"
+                        href="{{ url('/compliance-skills-wages') }}">
+                        <div class="sb-nav-link-icon"><i class="fas fa-dollar-sign"></i></div>
+                        Compliance Skills Wages
+                    </a>
 
-            <!-- PDF Generation Section -->
-            <div class="sb-sidenav-menu-heading">PDF Generation Forms</div>
-            <a class="nav-link {{ Request::is('All-pdf-generation-forms') ? 'active' : '' }}" href="{{ url('/All-pdf-generation-forms') }}">
-                <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
-                Attendance & Payroll List
-            </a>
-            <a class="nav-link {{ Request::is('child-labour-pdf-list') ? 'active' : '' }}" href="{{ url('/child-labour-pdf-list') }}">
-                <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
-                Child Labour PDF List
-            </a>
-            <a class="nav-link {{ Request::is('maternity-list') ? 'active' : '' }}" href="{{ url('/maternity-list') }}">
-                <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
-                Maternity List
-            </a>
-            <a class="nav-link {{ Request::is('form-b-lwf-list') ? 'active' : '' }}" href="{{ url('/form-b-lwf-list') }}">
-                <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
-                Form B LWF Quarterly List
-            </a>
-            <a class="nav-link {{ Request::is('leave-register-list') ? 'active' : '' }}" href="{{ url('/leave-register-list') }}">
-                <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
-                Leave List
-            </a>
-            <a class="nav-link {{ Request::is('advance-register-list') ? 'active' : '' }}" href="{{ url('/advance-register-list') }}">
-                <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
-                Advance Amount List
-            </a>
-            <a class="nav-link {{ Request::is('suspension-register-list') ? 'active' : '' }}" href="{{ url('/suspension-register-list') }}">
-                <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
-                Suspension List
-            </a>
-            <a class="nav-link {{ Request::is('ease-compliance-form') ? 'active' : '' }}" href="{{ url('/ease-compliance-form') }}">
-                <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
-                Ease of Compliance Pdf
-            </a>
+                    <!-- PDF Generation Section -->
+                    <div class="sb-sidenav-menu-heading">PDF Generation Forms</div>
+                    <a class="nav-link {{ Request::is('All-pdf-generation-forms') ? 'active' : '' }}"
+                        href="{{ url('/All-pdf-generation-forms') }}">
+                        <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
+                        Attendance & Payroll List
+                    </a>
+                    <a class="nav-link {{ Request::is('child-labour-pdf-list') ? 'active' : '' }}"
+                        href="{{ url('/child-labour-pdf-list') }}">
+                        <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
+                        Child Labour PDF List
+                    </a>
+                    <a class="nav-link {{ Request::is('maternity-list') ? 'active' : '' }}"
+                        href="{{ url('/maternity-list') }}">
+                        <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
+                        Maternity List
+                    </a>
+                    <a class="nav-link {{ Request::is('form-b-lwf-list') ? 'active' : '' }}"
+                        href="{{ url('/form-b-lwf-list') }}">
+                        <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
+                        Form B LWF Quarterly List
+                    </a>
+                    <a class="nav-link {{ Request::is('leave-register-list') ? 'active' : '' }}"
+                        href="{{ url('/leave-register-list') }}">
+                        <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
+                        Leave List
+                    </a>
+                    <a class="nav-link {{ Request::is('advance-register-list') ? 'active' : '' }}"
+                        href="{{ url('/advance-register-list') }}">
+                        <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
+                        Advance Amount List
+                    </a>
+                    <a class="nav-link {{ Request::is('suspension-register-list') ? 'active' : '' }}"
+                        href="{{ url('/suspension-register-list') }}">
+                        <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
+                        Suspension List
+                    </a>
+                    <a class="nav-link {{ Request::is('ease-compliance-form') ? 'active' : '' }}"
+                        href="{{ url('/ease-compliance-form') }}">
+                        <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
+                        Ease of Compliance Pdf
+                    </a>
+                </div>
+            </div>
+            <div class="sb-sidenav-footer">
+                <div class="small">Logged in as:</div>
+                Start Bootstrap
+            </div>
         </nav>
     </div>
 </div>
 
 <link href="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/style.min.css" rel="stylesheet" />
-        <link href="css/styles.css" rel="stylesheet" />
-        <script src="https://use.fontawesome.com/releases/v6.3.0/js/all.js" crossorigin="anonymous"></script>
-    
+
+<script src="https://use.fontawesome.com/releases/v6.3.0/js/all.js" crossorigin="anonymous"></script>
+
 
 <link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css">
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
@@ -164,10 +192,10 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.mask/1.14.16/jquery.mask.min.js"></script>
 
-<script src="{{ asset('assets/js/company-entity.js') }}"></script>
+<!-- <script src="{{ asset('assets/js/company-entity.js') }}"></script> -->
 
-<script src="{{ asset('assets/js/company-hierarchy.js') }}"></script>
+<!-- <script src="{{ asset('assets/js/company-hierarchy.js') }}"></script>
 <script src="{{ asset('assets/js/leave-policies.min.js') }}"></script>
 <script src="{{ asset('assets/js/leave_manage.js') }}"></script>
 <script src="{{ asset('assets/js/tax_benefits.js') }}"></script>
-<script src="{{ asset('assets/js/leave_type.min.js') }}"></script>
+<script src="{{ asset('assets/js/leave_type.min.js') }}"></script> -->

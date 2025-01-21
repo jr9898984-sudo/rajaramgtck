@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Auth;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
@@ -14,5 +15,11 @@ class DashboardController extends Controller
 
         $data['page']="dashboard";
         return view('admin-main-view')->with($data); // Assuming you have a view called 'dashboard.blade.php'
+    }
+
+    public function logout()
+    {
+        Auth::logout();
+        return redirect('/admin-login');
     }
 }

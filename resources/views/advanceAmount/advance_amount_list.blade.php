@@ -2,7 +2,12 @@
 @include('advanceAmount.view_advance_amount_pop_up')
 <div class="wrapper">
     <div class="content-page">
-        <div class="container-fluid">
+    <div class="container-fluid px-4">
+            <!-- Welcome Section -->  
+            <h1 class="mt-4">Advance amount  </h1>
+            <ol class="breadcrumb mb-4">
+                <li class="breadcrumb-item active">Dashboard/Advance amount  </li>
+            </ol>
             
             <!-- Success and Error Messages -->
             @if (session('success'))
@@ -98,6 +103,7 @@
     </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
 <!-- Bootstrap JS & jQuery (if using Bootstrap 4 or below) -->
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>

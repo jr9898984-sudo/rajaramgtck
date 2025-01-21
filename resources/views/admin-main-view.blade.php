@@ -27,8 +27,8 @@
             <div class="container-fluid px-4">
                 @include($page)
                 </div>
-
             </main>
+            @include('admin-nav-side-bar.footer')
         </div>
     </div>
 
@@ -44,7 +44,7 @@
             const statesandcitiesandzones = @json($statesandcitiesandzones);
         </script>
     @endif
-    <script src="{{ asset('assets/js/company-hierarchy.js') }}"></script>
+    <!-- <script src="{{ asset('assets/js/company-hierarchy.js') }}"></script> -->
 
 
 
@@ -62,7 +62,7 @@
 
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <!-- Include jQuery Mask Plugin -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.mask/1.14.16/jquery.mask.min.js"></script>
+    <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.mask/1.14.16/jquery.mask.min.js"></script> -->
     <!-- jQuery (required for DataTables) -->
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 

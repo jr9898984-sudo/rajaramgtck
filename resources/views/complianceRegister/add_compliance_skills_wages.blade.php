@@ -13,11 +13,14 @@
             <div class="row">
                 <div class="col-sm-12">
                     <div class="card">
+                    <div class="card shadow-lg border-0 rounded-lg mt-5">
+                        <!-- Card Header -->
                         <div class="card-header d-flex justify-content-between">
-                            <div class="header-title">
-                                <h4 class="card-title">{{ isset($edit) && $edit ? "Edit Skills Wages" : "Add Skills Wages" }}</h4>
-                            </div>
+                            <h4 class="card-title">
+                                {{ isset($edit) ? 'Edit  ' : 'Add Compliance Skills '}}
+                            </h4>
                         </div>
+                       
                         <div class="card-body">
                             <div class="new-user-info">
                                 <form action="{{ isset($skills) ? route('new-skills.storeOrUpdate', $skills->new_notification_id) : route('new-skills.storeOrUpdate') }}" method="post">
@@ -97,7 +100,7 @@
                                             <button type="button" onclick="window.history.go(-1); return false;" class="btn btn-secondary">Cancel</button>
                                         </div>
                                     </div>
-
+</div>
                                 </form>
                             </div>
                         </div>
