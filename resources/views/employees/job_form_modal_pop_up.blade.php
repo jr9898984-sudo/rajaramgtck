@@ -18,41 +18,49 @@
                     <input type="hidden" name="emp_company_job_id" value="{{ $job_data['emp_company_job_id'] ?? null }}" >
 
                         <div class="row">
+                                <div class="form-floating col-md-4 mb-3">
+                                        <x-company_hierarchy_dropdown
+                                            label="Group Names"
+                                            name="companySelect"
+                                            :options="$companies"
+                                            valueKey="company_id"
+                                            displayKey="company_name"
+                                            defaultOption="Select Group Name"
+                                            colSize="4"
+                                            :oldName="old('company_id', $job_data->company_id ?? '')" 
+                                            :preselect="old('company_id', $_GET['companySelect'] ?? $job_data->company_id ?? '')"
+                                        />
+                                    </div>
 
+                                    <!-- Entity Name Dropdown -->
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <x-company_hierarchy_dropdown
+                                            label="Entity Names"
+                                            name="entitySelect"
+                                            :options="[]"  
+                                            valueKey="company_entity_id"
+                                            displayKey="entity_name"
+                                            defaultOption="Select Entity Name"
+                                            :disabled="true"
+                                            :oldName="old('company_entity_id', $job_data->company_entity_id ?? '')" 
+                                            :preselect="old('company_entity_id', $_GET['entitySelect'] ?? $job_data->company_entity_id ?? '')"
+                                        />
+                                    </div>
 
-                            <!-- Company List -->
-                                            <x-company_hierarchy_dropdown
-                                                label="Group Names"
-                                                name="companySelect"
-                                                :options="$companies"
-                                                valueKey="company_id"
-                                                displayKey="company_name"
-                                                defaultOption="Select Group Name"
-                                                colSize="4"
-                                                :oldName="old('company_id', isset($job_data) ? $job_data->company_id : '')"
-                                            />
-
-                                                <x-company_hierarchy_dropdown
-                                                    label="Entity Names"
-                                                    name="entitySelect"
-                                                    :options="[]"
-                                                    valueKey="company_entity_id"
-                                                    displayKey="entity_name"
-                                                    defaultOption="Select Entity Name"
-                                                    :disabled="true"
-                                                    :oldName="old('company_entity_id', isset($job_data) ? $job_data->company_entity_id : '')"
-                                                />
-
-                                                <x-company_hierarchy_dropdown
-                                                    label="Branch Names"
-                                                    name="branchSelect"
-                                                    :options="[]"
-                                                    valueKey="company_branch_id"
-                                                    displayKey="branch_name"
-                                                    defaultOption="Select Branch Name"
-                                                    :disabled="true"
-                                                    :oldName="old('company_branch_id', isset($job_data) ? $job_data->company_branch_id : '')"
-                                                />
+                                    <!-- Branch Name Dropdown -->
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <x-company_hierarchy_dropdown
+                                            label="Branch Names"
+                                            name="branchSelect"
+                                            :options="[]"  
+                                            valueKey="company_branch_id"
+                                            displayKey="branch_name"
+                                            defaultOption="Select Branch Name"
+                                            :disabled="true"
+                                            :oldName="old('company_branch_id', $job_data->company_branch_id ?? '')" 
+                                            :preselect="old('company_branch_id', $_GET['branchSelect'] ?? $job_data->company_branch_id ?? '')"
+                                        />
+                                    </div>
                                         <div class="form-group col-md-3">
                                                 <label for="employee_id">Employee ID<span class="requiredClass">*</span>:</label>
                                                 <input type="text" class="form-control @error('employee_id') is-invalid @enderror" id="employee_id" name="employee_id" value="{{ old('employee_id', $job_data->employee_id ?? '') }}"  placeholder="Enter Employee ID"  required>
@@ -320,7 +328,8 @@
 
 
 
- 
+<script src="{{ asset('assets/js/company-entity-branch.js') }}"></script>
+
 <script>
 
 document.addEventListener("DOMContentLoaded", function() {

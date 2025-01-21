@@ -40,11 +40,51 @@
                         
                         <form action="{{ url('/leave-register-list') }}" method="GET">
                                 <div class="row">
-                                    @include('PayRegister.common_ceb_files')
-                                </div>
-                                <div class="form-group mb-4">
+                                <div class="form-floating col-md-4 mb-3">
+                                            <x-company_hierarchy_dropdown
+                                                label="Group Names"
+                                                name="companySelectFilter"
+                                                :options="$companies"
+                                                valueKey="company_id"
+                                                displayKey="company_name"
+                                                defaultOption="Select Group Name"
+                                                colSize="4"
+                                                :oldName="old('company_id', $childLabour->company_id ?? '')" 
+                                                :preselect="old('company_id', $_GET['companySelectFilter'] ?? $childLabour->company_id ?? '')"
+                                            />
+                                        </div>
+
+                                        <!-- Entity Names Dropdown -->
+                                        <div class="form-floating col-md-4 mb-3">
+                                            <x-company_hierarchy_dropdown
+                                                label="Entity Names"
+                                                name="entitySelectFilter"
+                                                :options="[]"  
+                                                valueKey="company_entity_id"
+                                                displayKey="entity_name"
+                                                defaultOption="Select Entity Name"
+                                                :disabled="true"
+                                                :oldName="old('company_entity_id', $childLabour->company_entity_id ?? '')" 
+                                                :preselect="old('company_entity_id', $_GET['entitySelectFilter'] ?? $childLabour->company_entity_id ?? '')" 
+                                            />
+                                        </div>
+
+                                        <!-- Branch Names Dropdown -->
+                                        <div class="form-floating col-md-4 mb-3">
+                                            <x-company_hierarchy_dropdown
+                                                label="Branch Names"
+                                                name="branchSelectFilter"
+                                                :options="[]"  
+                                                valueKey="company_branch_id"
+                                                displayKey="branch_name"
+                                                defaultOption="Select Branch Name"
+                                                :disabled="true"
+                                                :oldName="old('company_branch_id', $childLabour->company_branch_id ?? '')" 
+                                                :preselect="old('company_branch_id', $_GET['branchSelectFilter'] ?? $childLabour->company_branch_id ?? '')"
+                                            />
+                                        </div>                                 <div class="form-group mb-4">
                                     <button class="btn btn-primary" type="submit">Search</button>
-                                    @if (request()->has('branchSelect'))
+                                    @if (request()->has('branchSelectFilter'))
                                         <a href="{{ url('form-b-lwf-list') }}" class="btn btn-dark ms-2">List All</a>
                                     @endif
                                 </div>

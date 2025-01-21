@@ -196,9 +196,9 @@
 
                                     <!-- Email -->
                                     <div class="form-floating col-md-4 mb-3">
-                                        <input type="email" class="form-control @error('email') is-invalid @enderror" id="email" name="email" placeholder="Enter Email" value="{{ old('email', isset($branchData) ? $branchData->email : '') }}">
-                                        <label for="email">Email Address</label>
-                                        @error('email')
+                                        <input type="email" class="form-control @error('Emp_mail') is-invalid @enderror" id="Emp_mail" name="Emp_mail" placeholder="Enter Email" value="{{ old('Emp_mail', isset($branchData) ? $branchData->Emp_mail : '') }}">
+                                        <label for="Emp_mail">Email Address</label>
+                                        @error('Emp_mail')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>

@@ -42,11 +42,52 @@
                             <form action="{{'/advance-amount'}}" method="GET">
                             <div class="row">
 
-                            @include('PayRegister.common_ceb_files')
-                            </div>
+                            <div class="form-floating col-md-4 mb-3">
+                                            <x-company_hierarchy_dropdown
+                                                label="Group Names"
+                                                name="companySelectFilter"
+                                                :options="$companies"
+                                                valueKey="company_id"
+                                                displayKey="company_name"
+                                                defaultOption="Select Group Name"
+                                                colSize="4"
+                                                :oldName="old('company_id', $childLabour->company_id ?? '')" 
+                                                :preselect="old('company_id', $_GET['companySelectFilter'] ?? $childLabour->company_id ?? '')"
+                                            />
+                                        </div>
+
+                                        <!-- Entity Names Dropdown -->
+                                        <div class="form-floating col-md-4 mb-3">
+                                            <x-company_hierarchy_dropdown
+                                                label="Entity Names"
+                                                name="entitySelectFilter"
+                                                :options="[]"  
+                                                valueKey="company_entity_id"
+                                                displayKey="entity_name"
+                                                defaultOption="Select Entity Name"
+                                                :disabled="true"
+                                                :oldName="old('company_entity_id', $childLabour->company_entity_id ?? '')" 
+                                                :preselect="old('company_entity_id', $_GET['entitySelectFilter'] ?? $childLabour->company_entity_id ?? '')" 
+                                            />
+                                        </div>
+
+                                        <!-- Branch Names Dropdown -->
+                                        <div class="form-floating col-md-4 mb-3">
+                                            <x-company_hierarchy_dropdown
+                                                label="Branch Names"
+                                                name="branchSelectFilter"
+                                                :options="[]"  
+                                                valueKey="company_branch_id"
+                                                displayKey="branch_name"
+                                                defaultOption="Select Branch Name"
+                                                :disabled="true"
+                                                :oldName="old('company_branch_id', $childLabour->company_branch_id ?? '')" 
+                                                :preselect="old('company_branch_id', $_GET['branchSelectFilter'] ?? $childLabour->company_branch_id ?? '')"
+                                            />
+                                        </div>                             </div>
                             <div class="form-group mb-4">
                                 <button class="btn btn-primary" type="submit">Search</button>
-                                {!! request()->has('branchSelect') ? '<a href="'.route('advance-amount.index').'" class="btn btn-dark ms-2">List All</a>' : '' !!}
+                                {!! request()->has('branchSelectFilter') ? '<a href="'.route('advance-amount.index').'" class="btn btn-dark ms-2">List All</a>' : '' !!}
                                 </div>
                             </form>
 
@@ -104,6 +145,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="{{ asset('assets/js/company-entity-branch-fliteration.js') }}"></script>
 
 <!-- Bootstrap JS & jQuery (if using Bootstrap 4 or below) -->
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>

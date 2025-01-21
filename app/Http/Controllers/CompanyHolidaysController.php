@@ -62,14 +62,14 @@ class CompanyHolidaysController extends Controller
         ->where('company_holidays_list.is_active', 1);
 
         // Apply search filters
-        if ($request->filled('branchSelect')) {
-            $query->where('company_holidays_list.branch_id', $request->get('branchSelect'));
+        if ($request->filled('branchSelectFilter')) {
+            $query->where('company_holidays_list.branch_id', $request->get('branchSelectFilter'));
         }
-        if ($request->filled('entitySelect')) {
-            $query->where('company_holidays_list.entity_id', $request->get('entitySelect'));
+        if ($request->filled('entitySelectFilter')) {
+            $query->where('company_holidays_list.entity_id', $request->get('entitySelectFilter'));
         }
-        if ($request->filled('companySelect')) {
-            $query->where('company_holidays_list.company_id', $request->get('companySelect'));
+        if ($request->filled('companySelectFilter')) {
+            $query->where('company_holidays_list.company_id', $request->get('companySelectFilter'));
         }
         $data['companyholiday'] = $query->get();
         
