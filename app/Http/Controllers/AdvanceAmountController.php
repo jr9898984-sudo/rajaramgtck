@@ -29,8 +29,8 @@ class AdvanceAmountController extends Controller
             'employee_personal_details.last_name',
             'emp_company_table.employee_id',
         ); // Select employee name along with suspension data
-        if ($request->filled('branchSelect')) {
-            $query->where('advance_amount.branch_entity_id', $request->get('branchSelect'));
+        if ($request->filled('branchSelectFilter')) {
+            $query->where('advance_amount.branch_entity_id', $request->get('branchSelectFilter'));
         }
         $data['advance'] = $query->get();
         

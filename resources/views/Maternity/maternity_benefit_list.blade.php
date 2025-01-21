@@ -39,12 +39,53 @@
                             <form action="{{ url('maternity-form') }}" method="GET">
                             <div class="row">
 
-                            @include('PayRegister.common_ceb_files')
-                            </div>
+                            <div class="form-floating col-md-4 mb-3">
+                                            <x-company_hierarchy_dropdown
+                                                label="Group Names"
+                                                name="companySelectFilter"
+                                                :options="$companies"
+                                                valueKey="company_id"
+                                                displayKey="company_name"
+                                                defaultOption="Select Group Name"
+                                                colSize="4"
+                                                :oldName="old('company_id', $childLabour->company_id ?? '')" 
+                                                :preselect="old('company_id', $_GET['companySelectFilter'] ?? $childLabour->company_id ?? '')"
+                                            />
+                                        </div>
+
+                                        <!-- Entity Names Dropdown -->
+                                        <div class="form-floating col-md-4 mb-3">
+                                            <x-company_hierarchy_dropdown
+                                                label="Entity Names"
+                                                name="entitySelectFilter"
+                                                :options="[]"  
+                                                valueKey="company_entity_id"
+                                                displayKey="entity_name"
+                                                defaultOption="Select Entity Name"
+                                                :disabled="true"
+                                                :oldName="old('company_entity_id', $childLabour->company_entity_id ?? '')" 
+                                                :preselect="old('company_entity_id', $_GET['entitySelectFilter'] ?? $childLabour->company_entity_id ?? '')" 
+                                            />
+                                        </div>
+
+                                        <!-- Branch Names Dropdown -->
+                                        <div class="form-floating col-md-4 mb-3">
+                                            <x-company_hierarchy_dropdown
+                                                label="Branch Names"
+                                                name="branchSelectFilter"
+                                                :options="[]"  
+                                                valueKey="company_branch_id"
+                                                displayKey="branch_name"
+                                                defaultOption="Select Branch Name"
+                                                :disabled="true"
+                                                :oldName="old('company_branch_id', $childLabour->company_branch_id ?? '')" 
+                                                :preselect="old('company_branch_id', $_GET['branchSelectFilter'] ?? $childLabour->company_branch_id ?? '')"
+                                            />
+                                        </div>                            </div>
                             <br>
                             <div class="form-group mb-4">
                                 <button class="btn btn-primary" type="submit">Search</button>
-                                {!! request()->has('branchSelect') ? '<a href="'.url('maternity-form').'" class="btn btn-dark ms-2">List All</a>' : '' !!}
+                                {!! request()->has('branchSelectFilter') ? '<a href="'.url('maternity-form').'" class="btn btn-dark ms-2">List All</a>' : '' !!}
                                 </div>
                             </form>
                          
@@ -119,6 +160,9 @@
         </div>
     </div>
 </div>
+
+<script src="{{ asset('assets/js/company-entity-branch-fliteration.js') }}"></script>
+
 <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
         <script>window.addEventListener('DOMContentLoaded', event => {
     
@@ -131,18 +175,6 @@
 <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.js"></script>
 
-<script>
-$(document).ready(function() {
-    $('#user-list-table').DataTable({
-        "paging": true,
-        "searching": true,
-        "ordering": true,
-        "info": true,
-        "lengthChange": false,
-        "pageLength": 10 // Default number of rows per page
-    });
-});
-</script>
 <script>
     var deletematernityUrl = "{{ url('/delete-maternity')}}";
 

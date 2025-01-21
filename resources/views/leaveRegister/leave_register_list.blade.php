@@ -142,6 +142,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 <!-- <script src="../assets/js/pdf-generate-datepicker.js"></script> -->
+<script src="{{ asset('assets/js/company-entity-branch-fliteration.js') }}"></script>
 
 
 <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
