@@ -1044,7 +1044,6 @@ public function leaveRegisterData(Request $request)
     return $pdf->stream('pdf-generation.pdf');
     }
 
-
     public function suspensionRegisterData(Request $request)
     {
         // Fetch company hierarchy data
@@ -1053,27 +1052,39 @@ public function leaveRegisterData(Request $request)
         // Retrieve inputs from the request
         $companySelect = $request->input('companySelect');
         $entitySelect = $request->input('entitySelect');
-        $branchSelect = $request->input('branchSelect');
+        $branchSelect = $request->input('branchSelectFilter');
         $monthYear = $request->input('month');
     
-        // Initialize current month and year with defaults
+        // Initialize default current month and year
         $currentMonth = now()->month;
         $currentYear = now()->year;
     
         if ($monthYear) {
-            // Ensure the format is 'YYYY-MM'
+            // Parse monthYear into month and year
             $parsedDate = Carbon::createFromFormat('Y-m', $monthYear);
             $currentMonth = $parsedDate->month;
             $currentYear = $parsedDate->year;
         }
     
-        // Fetch suspension data with the current month and year filter
-        $detailsData = SuspensionModel::
-            where('suspension.is_active', 1)
+        // Build the query
+        $query = SuspensionModel::where('suspension.is_active', 1)
             ->select('date_of_suspension', 'branch_entity_id')
-            ->selectRaw('MONTH(date_of_suspension) as month')  // Get the month from date_of_suspension
-            ->groupBy('branch_entity_id', 'month')  // Group by branch_entity_id and month
-            ->get();
+            ->selectRaw('MONTH(date_of_suspension) as month')
+            ->selectRaw('YEAR(date_of_suspension) as year')
+            ->groupBy('branch_entity_id', 'month', 'year'); // Group by branch, month, and year if necessary
+    
+        // Apply filters
+        if ($branchSelect) {
+            $query->where('branch_entity_id', $branchSelect);
+        }
+    
+        if ($monthYear) {
+            $query->whereRaw('MONTH(date_of_suspension) = ?', [$currentMonth])
+                  ->whereRaw('YEAR(date_of_suspension) = ?', [$currentYear]);
+        }
+    
+        // Execute the query
+        $detailsData = $query->get();
     
         // Prepare data to pass to the view
         $data = [
@@ -1086,47 +1097,48 @@ public function leaveRegisterData(Request $request)
         return view('admin-main-view')->with($data);
     }
     
-public function advanceRegisterData(Request $request)
-{
-    // Get the current month and year
-   
-
-    // Fetch company hierarchy data
-    $companies = $this->CompanyHierarchyController->getCompanyHierarchy();
     
-    // Retrieve inputs from the request
-    $companySelect = $request->input('companySelect');
-    $entitySelect = $request->input('entitySelect');
-    $branchSelect = $request->input('branchSelectFilter');
-    $monthYear = $request->input('month');
-
-        $detailsData = AdvanceAmountModel::
-        where('advance_amount.is_active', 1)
-        ->select('month', 'branch_entity_id')
-        ->groupBy('month')  // Group by date_of_suspension and branch_entity_id
-        ->get();
-        // dd($detailsData);
-    // Prepare data to pass to the view
-   
-    if ($branchSelect) {
-        $detailsData->where('company_branch.branch_entity_id', $branchSelect);
+    public function advanceRegisterData(Request $request)
+    {
+        // Get the current month and year
+        $currentMonth = now()->format('Y-m'); // Example: 2025-01
+    
+        // Fetch company hierarchy data
+        $companies = $this->CompanyHierarchyController->getCompanyHierarchy();
+    
+        // Retrieve inputs from the request
+        $companySelect = $request->input('companySelect');
+        $entitySelect = $request->input('entitySelect');
+        $branchSelect = $request->input('branchSelectFilter');
+        $monthYear = $request->input('month');
+    
+        // Build the query
+        $query = AdvanceAmountModel::where('advance_amount.is_active', 1)
+            ->select('month', 'branch_entity_id')
+            ->groupBy('month', 'branch_entity_id'); // Include 'branch_entity_id' in groupBy if needed
+    
+        // Apply filters
+        if ($branchSelect) {
+            $query->where('branch_entity_id', $branchSelect);
+        }
+        if ($monthYear) {
+            $query->where('month', $monthYear);
+        }
+    
+        // Execute the query
+        $detailsData = $query->get();
+    
+        // Prepare data to pass to the view
+        $data = [
+            'detailsData' => $detailsData,
+            'companies' => $companies,
+            'page' => "advanceAmount\advance_pdf_generation",
+        ];
+    
+        // Return view with data
+        return view('admin-main-view')->with($data);
     }
-    if ($monthYear) {
-        $detailsData->where('advance_amount.month', $monthYear);
-    }
-
-   
-    $data = [
-        'detailsData' => $detailsData,
-        'companies' => $companies,
-        'page' => "advanceAmount\advance_pdf_generation",
-    ];
-
-    // Return view with data
-    return view('admin-main-view')->with($data);
-}
-
-
+    
 
     public function childLabourPdfList(Request $request) {
         $data['page'] = "ChildLabourFormA.child_labour_pdf_form_list";
