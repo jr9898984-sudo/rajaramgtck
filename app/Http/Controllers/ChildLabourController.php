@@ -67,6 +67,7 @@ class ChildLabourController extends Controller
             $data['edit'] = false; 
         }
 
+
         $data['page'] = "ChildLabourFormA.add_child_labour_form_a";
         return view('admin-main-view')->with($data);
     }

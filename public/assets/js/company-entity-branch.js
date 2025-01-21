@@ -47,6 +47,7 @@
 
             if (companyId && Array.isArray(companyData)) {
                 const selectedCompany = companyData.find(company => company.company_id == companyId);
+
                 if (selectedCompany && entitySelect) {
                     populateSelect('entitySelect', selectedCompany.entities, 'company_entity_id', 'entity_name', selectedCompany.selected_entity_id);
                 }
@@ -96,7 +97,6 @@
     const preselectEntity = entitySelect?.value || preselectedEntityId || entitySelect?.getAttribute('data-preselect');
     const preselectBranch = document.getElementById('branchSelect')?.value || preselectedBranchId || document.getElementById('branchSelect')?.getAttribute('data-preselect');
 
-    // Trigger change events to populate cascading dropdowns
     if (preselectCompany) {
         companySelect.value = preselectCompany;
         triggerChange('companySelect');
