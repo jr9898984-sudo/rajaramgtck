@@ -158,7 +158,7 @@
                                     <div class="form-floating col-md-4 mb-3">
                                         <input type="text" class="form-control @error('daily_hours_of_work') is-invalid @enderror" id="daily_hours_of_work" name="daily_hours_of_work" value="{{ old('daily_hours_of_work', $childLabour->daily_hours_of_work ?? '') }}" placeholder="Daily Work Hours">
                                       
-                                        <label for="daily_hours_of_work">Daily Hours of Work:</label>
+                                        <label for="daily_hours_of_work">Daily Hours of Work</label>
 
                                         @error('daily_hours_of_work')
                                             <div class="invalid-feedback">{{ $message }}</div>
@@ -170,7 +170,7 @@
                                     <!-- Nature of Work -->
                                     <div class="form-floating col-md-4 mb-3">
                                         <input type="text" class="form-control @error('nature_of_work') is-invalid @enderror" id="nature_of_work" name="nature_of_work" value="{{ old('nature_of_work', $childLabour->nature_of_work ?? '') }}" placeholder="Nature of Work">
-                                        <label for="nature_of_work">Nature of Work Employed:</label>
+                                        <label for="nature_of_work">Nature of Work Employed</label>
 
                                         @error('nature_of_work')
                                             <div class="invalid-feedback">{{ $message }}</div>
@@ -180,7 +180,7 @@
                                     <!-- Intervals of Rest -->
                                     <div class="form-floating col-md-4 mb-3">
                                         <input type="text" class="form-control @error('intervals_of_rest') is-invalid @enderror" id="intervals_of_rest" name="intervals_of_rest" value="{{ old('intervals_of_rest', $childLabour->intervals_of_rest ?? '') }}" placeholder="Intervals of Rest">
-                                        <label for="intervals_of_rest">Intervals of Rest:</label>
+                                        <label for="intervals_of_rest">Intervals of Rest</label>
 
                                         @error('intervals_of_rest')
                                             <div class="invalid-feedback">{{ $message }}</div>
@@ -191,7 +191,7 @@
                                     <div class="form-floating col-md-4 mb-3">
                                         <input type="text" class="form-control @error('wages_paid') is-invalid @enderror" id="wages_paid" name="wages_paid" value="{{ old('wages_paid', $childLabour->wages_paid ?? '') }}" placeholder="Wages Paid">
                                        
-                                        <label for="wages_paid">Wages Paid:</label>
+                                        <label for="wages_paid">Wages Paid</label>
 
                                         @error('wages_paid')
                                             <div class="invalid-feedback">{{ $message }}</div>
@@ -204,7 +204,7 @@
                                     <div class="form-floating col-md-4 mb-3">
                                         <input type="text" class="form-control @error('remarks') is-invalid @enderror" id="remarks" name="remarks" value="{{ old('remarks', $childLabour->remarks ?? '') }}" placeholder="Remarks">
                                       
-                                        <label for="remarks">Remarks:</label>
+                                        <label for="remarks">Remarks</label>
 
                                         @error('remarks')
                                             <div class="invalid-feedback">{{ $message }}</div>
@@ -212,12 +212,7 @@
                                     </div>
 
                                  
-                                        <!-- <div class="form-group col-md-12 text-center">
-                                        <button class="btn btn-primary bg-dark" type="submit">
-                                            {{ isset($edit) ? 'Update' : 'Save' }}
-                                        </button>
-                                        <a href="{{ route('companies.index') }}" class="btn btn-danger">Cancel</a>
-                                    </div> -->
+                                        
                                     <div class="form-group col-md-12 text-center"">
                                     <button class="btn btn-primary bg-dark" type="submit">{{ isset($edit) && $edit ? "Update" : "Save" }}</button>
                                     <a href="{{ route('child_labour.index') }}" class="btn btn-danger mx-2">Cancel</a>

@@ -162,4 +162,9 @@ document.getElementById('identityForm').addEventListener('submit', function(even
 });
 
 
+</script><input type="text" id="phone" />
+<script>
+    $(document).ready(function() {
+        $('#phone').mask('(000) 000-0000'); // Apply phone number mask
+    });
 </script>

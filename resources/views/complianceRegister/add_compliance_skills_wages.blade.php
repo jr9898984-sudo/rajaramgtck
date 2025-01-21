@@ -12,12 +12,12 @@
             @endif
             <div class="row">
                 <div class="col-sm-12">
-                    <div class="card">
+                   
                     <div class="card shadow-lg border-0 rounded-lg mt-5">
                         <!-- Card Header -->
                         <div class="card-header d-flex justify-content-between">
                             <h4 class="card-title">
-                                {{ isset($edit) ? 'Edit  ' : 'Add Compliance Skills '}}
+                                {{ isset($skills) ? 'Edit  ' : 'Add Compliance Skills '}}
                             </h4>
                         </div>
                        
@@ -104,7 +104,7 @@
                                 </form>
                             </div>
                         </div>
-                    </div>
+                    
                 </div>
             </div>
         </div>

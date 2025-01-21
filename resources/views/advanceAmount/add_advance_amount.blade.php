@@ -16,7 +16,7 @@
                         <!-- Card Header -->
                         <div class="card-header d-flex justify-content-between">
                             <h4 class="card-title">
-                                {{ isset($edit) ? 'Edit  ' : 'Add Advance Amount '}}
+                                {{ isset($edit) ? 'Edit Advance Amount ' : 'Add Advance Amount '}}
                             </h4>
                         </div>
 
@@ -81,7 +81,7 @@
                                         <select id="employee_id" class="form-control" name="employee_id">
                                         <option value="{{ old('employee_id', isset($_GET['employee_id']) ? $_GET['employee_id'] : (isset($advance->emp_comapny_job_id) ? $advance->emp_comapny_job_id : '')) }}"
                                             {{ (old('employee_id', isset($_GET['employee_id']) ? $_GET['employee_id'] : (isset($advance->emp_comapny_job_id) ? $advance->emp_comapny_job_id : '')) == (isset($advance->emp_comapny_job_id) ? $advance->emp_comapny_job_id : '')) ? 'selected' : '' }}>
-                                            <label for="employee_id">Employee ID:</label>
+                                            <label for="employee_id"></label>
                                             {{ isset($advance->employee_id) ? $advance->employee_id : 'Select Employee' }}
                                         </option>
                                         </select>
