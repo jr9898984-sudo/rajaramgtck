@@ -4,11 +4,14 @@
                 <div class="card-header blur-shadow p-2 shadow-showcase d-flex justify-content-between align-items-center">
                 <strong >   <h2 >Address Details</h2></strong>
 
-                    <a href="#"  class="card-link bg-primary-light pl-3 pr-3 pt-2 pb-2 rounded d-inline-block"
-                        data-toggle="modal"
-                        data-target="#editAddressModal">
-                        {{ isset($address_data) && !empty($address_data) ? 'Edit' : 'Add' }}
-                    </a>
+                <a href="#" class="card-link bg-primary-light pl-3 pr-3 pt-2 pb-2 rounded d-inline-block"
+                    data-toggle="modal"
+                    data-target="#editAddressModal">
+                    {{ isset($address_data) && !empty($address_data) ? 'Edit' : 'Add' }}
+                </a>
+
+
+
                 </div>
                 <div class="card-body">
                     @if(isset($address_data) && !empty($address_data))

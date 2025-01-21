@@ -1,4 +1,3 @@
-
 <!-- Modal for File Upload -->
 <div class="modal fade" id="uploadModal" tabindex="-1" aria-labelledby="uploadModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg">
@@ -8,7 +7,6 @@
                 <button type="button" class="btn btn-dark" data-bs-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
-
             </div>
             <div class="modal-body">
                 <form action="{{ url('pay-register') }}" method="POST" enctype="multipart/form-data" id="uploadForm">
@@ -17,21 +15,20 @@
                         @include('PayRegister.common_ceb_files')
 
                         <!-- Date Range Input -->
-                        <div class="form-group col-md-4">
-                            <label for="date_range">Select Date Range <span class="requiredClass">*</span>:</label>
+                        <div class="form-floating col-md-4 mb-3">
+                            <label for="date_range"> <span class="requiredClass"></span></label>
                             <div class="input-group">
                                 <div class="input-group-prepend">
                                     <span class="input-group-text bg-white border-right-0" id="date-icon">
-                                        <i class="fas fa-calendar-alt"></i>
+                                        <i class="fas fa-calendar-alt"></i> <!-- Calendar Icon -->
                                     </span>
                                 </div>
-                                <input type="text" 
-                                       class="form-control flatpickr-input @error('date_range') is-invalid @enderror" 
-                                       id="date_range" 
-                                       name="date_range" 
-                                       placeholder="Select Date Range" 
-                                       value="{{ old('date_range', $attendance->date_range ?? '') }}" 
-                                       required>
+                                <input type="text"
+                                    class="form-control flatpickr-input @error('date_range') is-invalid @enderror"
+                                    id="date_range"
+                                    name="date_range"
+                                    placeholder="Select Date Range"
+                                    required>
                             </div>
 
                             @error('date_range')
@@ -60,11 +57,9 @@
                     </a>
                 </form>
             </div>
-                        <div class="modal-footer">
-                            <!-- Updated Cancel Button with correct Bootstrap 5 attribute -->
-                            <button type="button" class="btn btn-dark btn-sm" data-bs-dismiss="modal">Cancel</button>
-                        </div>
-
+            <div class="modal-footer">
+                <button type="button" class="btn btn-dark btn-sm" data-bs-dismiss="modal">Cancel</button>
+            </div>
         </div>
     </div>
 </div>

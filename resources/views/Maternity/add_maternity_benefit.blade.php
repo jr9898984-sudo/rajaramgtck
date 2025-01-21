@@ -87,7 +87,7 @@
                                             <input type="text" class="form-control flatpickr-input @error('maternity_start_date') is-invalid @enderror" 
                                                 id="maternity_start_date" name="maternity_start_date" placeholder="Select Maternity Start Date" 
                                                 value="{{ old('maternity_start_date', $maternity->maternity_start_date ?? '') }}" required>
-                                            <label for="maternity_start_date">Maternity Start Date<span class="requiredClass">*</span>:</label>
+                                            <label for="maternity_start_date">Maternity Start Date<span class="requiredClass"></span></label>
                                             @error('maternity_start_date')
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror
@@ -98,7 +98,7 @@
                                             <input type="text" class="form-control flatpickr-input @error('maternity_end_date') is-invalid @enderror" 
                                                 id="maternity_end_date" name="maternity_end_date" placeholder="Maternity End Date" 
                                                 value="{{ old('maternity_end_date', $maternity->maternity_end_date ?? '') }}" readonly required>
-                                            <label for="maternity_end_date">Maternity End Date<span class="requiredClass">*</span>:</label>
+                                            <label for="maternity_end_date">Maternity End Date<span class="requiredClass"></span></label>
                                             @error('maternity_end_date')
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror
@@ -126,7 +126,7 @@
                                                 <input type="text" class="form-control flatpickr-input @error($field) is-invalid @enderror" 
                                                     id="{{ $field }}" name="{{ $field }}" placeholder="Select {{ $label }}" 
                                                     value="{{ old($field, $maternity->$field ?? '') }}" required>
-                                                <label for="{{ $field }}">{{ $label }}<span class="requiredClass">*</span>:</label>
+                                                <label for="{{ $field }}">{{ $label }}<span class="requiredClass"></span></label>
                                                 @error($field)
                                                     <div class="invalid-feedback">{{ $message }}</div>
                                                 @enderror

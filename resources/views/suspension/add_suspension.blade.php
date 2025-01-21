@@ -149,7 +149,7 @@
                                     </div>
                                     <div class="form-floating col-md-4 mt-3">
                                         <input type="text" class="form-control @error('suspension_remarks') is-invalid @enderror" id="suspension_remarks" name="suspension_remarks" value="{{ old('suspension_remarks', $suspension->suspension_remarks ?? '') }}" placeholder="Remarks" required>
-                                        <label for="suspension_remarks">Remarks:</label>
+                                        <label for="suspension_remarks">Remarks</label>
 
                                         @error('suspension_remarks')
                                             <div class="invalid-feedback">{{ $message }}</div>

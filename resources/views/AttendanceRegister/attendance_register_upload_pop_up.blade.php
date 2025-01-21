@@ -57,7 +57,7 @@
 
                         <!-- Date Range Input -->
                         <div class="form-floating col-md-4 mb-3">
-                            <label for="date_range">Select Date Range <span class="requiredClass">*</span>:</label>
+                            <label for="date_range"> <span class="requiredClass"></span></label>
                             <div class="input-group">
                                 <div class="input-group-prepend">
                                     <span class="input-group-text bg-white border-right-0" id="date-icon">
