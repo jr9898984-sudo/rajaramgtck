@@ -1,6 +1,6 @@
 <!-- Modal for adding/editing holiday information -->
-<div class="modal fade" id="addNewModal" tabindex="-1" role="dialog" aria-labelledby="addNewModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg" role="document">
+<div class="modal fade" id="addNewModal" tabindex="-1" aria-labelledby="addNewModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="addNewModalLabel">Master Holidays Add New</h5>
@@ -80,7 +80,9 @@
 
             <!-- Modal Footer with Cancel Button -->
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" aria-label="Close">Close</button>
+            <a href="{{ url('master-holidays') }}">
+                <button type="button" class="btn btn-danger">Cancel</button>
+            </a>
             </div>
         </div>
     </div>

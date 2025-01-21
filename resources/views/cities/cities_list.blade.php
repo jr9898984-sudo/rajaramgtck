@@ -1,16 +1,16 @@
 <!-- Wrapper Start -->
 <div class="wrapper">
     <div class="content-page">
-        @if (session('success'))
-            <div class="alert alert-success">
-                {{ session('success') }}
-            </div>
-        @endif
         <div class="container-fluid">
         <h1 class="mt-4">Cities</h1>
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/Cities</li>
             </ol>
+            @if (session('success'))
+            <div class="alert alert-success">
+                {{ session('success') }}
+            </div>
+            @endif
             <div class="row">
                 <div class="col-sm-12">
                     <div class="card">
@@ -43,9 +43,9 @@
                                                 <td>{{ $city->state->state_name }}</td> <!-- State Name -->
                                                 <td>{{ $city->city_name }}</td> <!-- City Name -->
                                                 <td>
-                                                    <div class="d-flex justify-content-around">
-                                                    <a class="btn btn-primary btn-sm" href="{{ route('cities.show', $city->id) }}">
-                                                                <i class="ri-pencil-line"></i>Edit City
+                                                    <div>
+                                                    <a class="btn btn-primary btn-sm me-2" href="{{ route('cities.show', $city->id) }}">
+                                                                <i class="ri-pencil-line"></i>Edit
                                                             </a>
                                                         <form action="{{ route('cities.destroy', $city->id) }}" method="POST" style="display:inline-block;">
                                                             @csrf

@@ -1,6 +1,10 @@
 <div class="wrapper">
     <div class="content-page">
         <div class="container-fluid">
+            <h1 class="mt-4">Department</h1>
+            <ol class="breadcrumb mb-4">
+                <li class="breadcrumb-item active">Dashboard/Department</li>
+            </ol>
             @if ($errors->any())
                 <div class="alert alert-danger">
                     <ul>
@@ -10,10 +14,6 @@
                     </ul>
                 </div>
             @endif
-            <h1 class="mt-4">Department</h1>
-            <ol class="breadcrumb mb-4">
-                <li class="breadcrumb-item active">Dashboard/Department</li>
-            </ol>
             <div class="row">
                 <div class="col-sm-12">
                     <div class="card">
@@ -76,7 +76,7 @@
                                             <div class="form-floating col-md-4 position-relative mb-md-3">
                                                 <input type="text" class="form-control @error('department_name') is-invalid @enderror" id="department_name" name="department_name"
                                                     placeholder="Department Name" value="{{ isset($department) ? $department->department_name : old('department_name') }}">
-                                                    <label for="department_name"> Department Name:</label>
+                                                    <label for="department_name"> Department Name</label>
                                             </div>
                                         
                                             

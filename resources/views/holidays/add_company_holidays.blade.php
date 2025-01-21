@@ -2,16 +2,16 @@
 <div class="wrapper">
 
     <div class="content-page">
-        @if (session('success'))
-            <div class="alert alert-success">
-                {{ session('success') }}
-            </div>
-        @endif
         <div class="container-fluid">
         <h1 class="mt-4">Company Holidays</h1>
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/Company Holidays</li>
             </ol>
+            @if (session('success'))
+            <div class="alert alert-success">
+                {{ session('success') }}
+            </div>
+            @endif
             <div class="row">
                 <div class="col-sm-12">
                     <div class="card">
@@ -78,7 +78,7 @@
 
                                                 <div class="table-responsive" id="holiday-table" style="display: none;">
                                                 
-                                                    <table id="user-list-table" class="table table-striped table-bordered mt-4" role="grid">
+                                                    <table id="datatablesSimple" class="table table-striped table-bordered mt-4" role="grid">
                                                         <thead>
                                                             <tr>
                                                                 <th scope="col">S.No</th>
@@ -293,4 +293,17 @@ document.addEventListener('DOMContentLoaded', function () {
 
 
 
+</script>
+
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
+
+<script>window.addEventListener('DOMContentLoaded', event => {
+    
+    const datatablesSimple = document.getElementById('datatablesSimple');
+    if (datatablesSimple) {
+        new simpleDatatables.DataTable(datatablesSimple);
+    }
+});
 </script>

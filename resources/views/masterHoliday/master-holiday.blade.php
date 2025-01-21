@@ -6,7 +6,11 @@
 <div class="wrapper">
     <div class="content-page">
         <div class="container-fluid">
-
+            <h1 class="mt-4">Holiday Master</h1>
+            <ol class="breadcrumb mb-4">
+                <li class="breadcrumb-item active">Dashboard/Holiday Master</li>
+            </ol>
+            
         @if (session('error'))
                 <div class="alert alert-danger">
                     {{ session('error') }}
@@ -30,10 +34,6 @@
                     </ul>
                 </div>
             @endif
-            <h1 class="mt-4">Holiday Master</h1>
-            <ol class="breadcrumb mb-4">
-                <li class="breadcrumb-item active">Dashboard/Holiday Master</li>
-            </ol>
             <div class="row">
                 <div class="col-sm-12">
                     <div class="card">
@@ -125,8 +125,9 @@
 <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
 
+<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.js"></script>
 
-<!-- DataTable Initialization -->
 <script>
 $(document).ready(function () {
     $('#uploadFileButton').on('click', function () {
@@ -187,6 +188,47 @@ function deleteMasterHolidays(holiday_id, holiday_name) {
         }
     });
 }
+$(document).on('click', '#AddNewButton, .EditButton', function () {
+        // Create a new modal instance
+        var myModal = new bootstrap.Modal(document.getElementById('addNewModal'));
+
+        if ($(this).attr('id') === 'AddNewButton') {
+            // Title for Add New
+            $('#addNewModalLabel').text('Add New Master Holiday');
+
+            // Clear all input fields
+            $('#state_id').val('').change();
+            $('#holiday_name').val('');
+            $('#holiday_type').val('');
+            $('#date').val('');
+            $('#holiday_id').val('');  // Clear the hidden holiday ID field
+
+            // Change the button text to "Add"
+            $('#saveButton').text('Add');
+        } else if ($(this).hasClass('EditButton')) {
+            // Title for Edit
+            $('#addNewModalLabel').text('Edit Master Holiday');
+
+            // Populate input fields with data from the clicked button
+            let holidayId = $(this).data('holiday-id'); // Get the holiday ID
+            let stateId = $(this).data('holiday-state-id');
+            let holidayName = $(this).data('holiday-name');
+            let holidayType = $(this).data('holiday-type');
+            let holidayDate = $(this).data('holiday-date');
+
+            $('#holiday_id').val(holidayId); // Set the holiday ID
+            $('#state_id').val(stateId).change(); // Set the state
+            $('#holiday_name').val(holidayName); // Set holiday name
+            $('#holiday_type').val(holidayType); // Set holiday type
+            $('#date').val(holidayDate); // Set holiday date (in YYYY-MM-DD format)
+
+            // Change the button text to "Update"
+            $('#saveButton').text('Update');
+        }
+
+        // Show the modal
+        myModal.show();
+    });
 
 
 </script>

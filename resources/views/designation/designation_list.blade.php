@@ -2,16 +2,16 @@
 <div class="wrapper">
 
     <div class="content-page">
-        @if (session('success'))
-            <div class="alert alert-success">
-                {{ session('success') }}
-            </div>
-        @endif
         <div class="container-fluid">
         <h1 class="mt-4">Desigantion</h1>
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/Designation</li>
             </ol>
+            @if (session('success'))
+            <div class="alert alert-success">
+                {{ session('success') }}
+            </div>
+            @endif
             <div class="row">
                 <div class="col-sm-12">
                     <div class="card">
@@ -49,9 +49,9 @@
                                                 <td>{{ $designation->branch_name }}</td>
                                                 <td>{{ $designation->designation_name }}</td>
                                                 <td>
-                                                <div class="d-flex justify-content-around"> 
-                                                    <a class="btn btn-primary btn-sm"  href="{{'designations/'.$designation['designation_id'].''}}">
-                                                            <i class="ri-pencil-line"></i>Edit Designation
+                                                <div> 
+                                                    <a class="btn btn-primary btn-sm me-2"  href="{{'designations/'.$designation['designation_id'].''}}">
+                                                            <i class="ri-pencil-line"></i>Edit
                                                         </a>
                                                         <form action="{{ route('designations.destroy', $designation->designation_id) }}" method="POST" style="display:inline-block;">
                                                             @csrf

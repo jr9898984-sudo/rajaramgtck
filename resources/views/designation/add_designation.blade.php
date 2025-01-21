@@ -1,6 +1,10 @@
 <div class="wrapper">
     <div class="content-page">
         <div class="container-fluid">
+            <h1 class="mt-4">Desigantion</h1>
+            <ol class="breadcrumb mb-4">
+                <li class="breadcrumb-item active">Dashboard/Designation</li>
+            </ol>
             @if ($errors->any())
                 <div class="alert alert-danger">
                     <ul>
@@ -10,10 +14,6 @@
                     </ul>
                 </div>
             @endif
-            <h1 class="mt-4">Desigantion</h1>
-            <ol class="breadcrumb mb-4">
-                <li class="breadcrumb-item active">Dashboard/Designation</li>
-            </ol>
             <div class="row">
                 <div class="col-sm-12">
                     <div class="card">
@@ -98,5 +98,5 @@
         </div>
     </div>
 </div>
-
+</div>
 

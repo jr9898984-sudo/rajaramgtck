@@ -1,6 +1,12 @@
 <div class="wrapper">
     <div class="content-page">
         <div class="container-fluid">
+            <div class="container-fluid px-4">
+            <!-- Welcome Section -->  
+            <h1 class="mt-4">Company Type</h1>
+            <ol class="breadcrumb mb-4">
+                <li class="breadcrumb-item active">Dashboard/Company Type</li>
+            </ol>
             @if ($errors->any())
                 <div class="alert alert-danger">
                     <ul>
@@ -10,12 +16,6 @@
                     </ul>
                 </div>
             @endif
-            <div class="container-fluid px-4">
-            <!-- Welcome Section -->  
-            <h1 class="mt-4">Company Type</h1>
-            <ol class="breadcrumb mb-4">
-                <li class="breadcrumb-item active">Dashboard/Company Type</li>
-            </ol>
             <div class="row">
                 <div class="col-sm-12">
                     <div class="card">
@@ -34,7 +34,7 @@
                                             <div class="form-floating col-md-6 mb-md-3">
                                                 <input type="text" class="form-control @error('company_type_name') is-invalid @enderror" id="company_type_name" name="company_type_name"
                                                     placeholder="Company Type Name" value="{{ isset($ComapnyTypeData) ? $ComapnyTypeData->company_type_name : old('company_type_name') }}">
-                                                    <label for="company_type_name">Company Type Name:</label>
+                                                    <label for="company_type_name">Company Type Name</label>
                                             </div>
 
                                             
