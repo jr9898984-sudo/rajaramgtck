@@ -144,15 +144,7 @@
     <script src="{{ asset('assets/js/company-hierarchy.js') }}"></script>
 
     <script>
-        $(document).ready(function() {
-            $('#user-list-table').DataTable({
-                paging: true,
-                ordering: true,
-                info: true,
-                lengthChange: true,
-                pageLength: 10,
-            });
-        });
+ 
 
         function deleteBranch(branch_entity_id, branch_name) {
             Swal.fire({
