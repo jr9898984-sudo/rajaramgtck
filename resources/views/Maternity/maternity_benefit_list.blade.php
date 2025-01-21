@@ -1,7 +1,10 @@
 @include('suspension.suspension_view_all_pop_up')
 <div class="wrapper">
     <div class="content-page">
-        <div class="container-fluid">
+    <h1 class="mt-4">Maternity </h1>
+            <ol class="breadcrumb mb-4">
+                <li class="breadcrumb-item active">Dashboard/Maternity </li>
+            </ol>
             
             <!-- Success and Error Messages -->
             @if (session('success'))

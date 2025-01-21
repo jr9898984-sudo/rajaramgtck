@@ -11,27 +11,30 @@
         @endif
 
         <div class="row">
-            <div class="col-sm-12">
-            <div class="card shadow-lg border-0 rounded-lg mt-5">
-                        <!-- Card Header -->
-                        <div class="card-header d-flex justify-content-between">
-                            <h4 class="card-title">
-                                {{ isset($edit) ? 'Edit  ' : 'Add Maternity '}}
-                            </h4>
-                        </div>
+        <div class="col-sm-12">
+    <div class="card shadow-lg border-0 rounded-lg mt-5">
+        <!-- Card Header -->
+        <div class="card-header d-flex justify-content-between">
+            <h4 class="card-title">
+                {{ isset($maternity) ? 'Edit Maternity' : 'Add Maternity' }}
+            </h4>
+        </div>
 
-                    <div class="card-body ">
-                        <div class="new-user-info">
-                        <form id="leaveForm" 
-                            action="{{ isset($maternity) ? route('maternity-form.storeOrUpdate', $maternity->maternity_id) : route('maternity-form.storeOrUpdate') }}" 
-                            method="POST" 
-                            novalidate>
-                            @csrf
-                            <meta name="csrf-token" content="{{ csrf_token() }}">
+        <!-- Card Body -->
+        <div class="card-body">
+            <div class="new-user-info">
+                <form id="leaveForm" action="{{ isset($maternity) ? route('maternity-form.storeOrUpdate', $maternity->maternity_id) : route('maternity-form.storeOrUpdate') }}" method="POST" novalidate>
+                    @csrf
+                    <meta name="csrf-token" content="{{ csrf_token() }}">
 
-                            @if(isset($maternity))
-                                <input type="hidden" name="maternity_id" value="{{ $maternity->maternity_id }}">
-                            @endif
+                    @if(isset($maternity))
+                        <input type="hidden" name="maternity_id" value="{{ $maternity->maternity_id }}">
+                    @endif
+
+                    <!-- Your form fields for maternity go here -->
+
+               
+
 
                             <div class="row">
                                         <!-- Group Names -->
