@@ -1,11 +1,11 @@
 
 <div class="wrapper">
    
-        <div class="container-fluid px-4">
+            <div class="container-fluid px-4">
             <!-- Welcome Section -->  
-            <h1 class="mt-4"> PDF Generation  </h1>
+            <h1 class="mt-4">Maternity </h1>
             <ol class="breadcrumb mb-4">
-                <li class="breadcrumb-item active">Dashboard/ PDF Generation  </li>
+                <li class="breadcrumb-item active">Dashboard/Maternity </li>
             </ol>
 
             <div class="content-page">

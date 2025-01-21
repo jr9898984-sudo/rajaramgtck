@@ -22,6 +22,15 @@
                         <div class="sb-nav-link-icon"><i class="fas fa-building"></i></div> <!-- Changed icon -->
                         Branch List
                     </a>
+                    <div class="sb-sidenav-menu-heading">Employee</div>
+                    <a class="nav-link {{ Request::is('view-employee') ? 'active' : '' }}" href="{{ url('/view-employee') }}">
+                        <div class="sb-nav-link-icon"><i class="fas fa-building"></i></div> <!-- Changed icon -->
+                    View Employee
+                    </a>
+                    <a class="nav-link {{ Request::is('personal-detail') ? 'active' : '' }}" href="{{ url('/personal-detail') }}">
+                        <div class="sb-nav-link-icon"><i class="las la-flag"></i></div>
+                        Add Employee
+                    </a>
 
 
                     <div class="sb-sidenav-menu-heading">Masters</div>
@@ -117,15 +126,20 @@
                         <div class="sb-nav-link-icon"><i class="fas fa-baby"></i></div>
                         Maternity Benefit
                     </a>
-                    <a class="nav-link {{ Request::is('compliance-skills') ? 'active' : '' }}"
-                        href="{{ url('/compliance-skills') }}">
+                    <a class="nav-link {{ Request::is('compliance-lwf') ? 'active' : '' }}"
+                        href="{{ url('/compliance-lwf') }}">
                         <div class="sb-nav-link-icon"><i class="fas fa-cogs"></i></div>
                         Ease of Compliance Skills
                     </a>
-                    <a class="nav-link {{ Request::is('compliance-skills-wages') ? 'active' : '' }}"
-                        href="{{ url('/compliance-skills-wages') }}">
+                    <a class="nav-link {{ Request::is('new-skills-list') ? 'active' : '' }}"
+                        href="{{ url('/new-skills-list') }}">
                         <div class="sb-nav-link-icon"><i class="fas fa-dollar-sign"></i></div>
                         Compliance Skills Wages
+                    </a>
+                    <a class="nav-link {{ Request::is('lwf-monthly-list') ? 'active' : '' }}"
+                        href="{{ url('/lwf-monthly-list') }}">
+                        <div class="sb-nav-link-icon"><i class="fas fa-dollar-sign"></i></div>
+                       LWF Monthly List
                     </a>
 
                     <!-- PDF Generation Section -->
