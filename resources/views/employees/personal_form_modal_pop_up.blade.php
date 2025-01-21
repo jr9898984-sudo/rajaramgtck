@@ -41,7 +41,7 @@
                                     <!-- First Name -->
                                     <div class="form-floating col-md-3 mb-3">
                                         <input type="text" class="form-control @error('first_name') is-invalid @enderror" id="first_name" name="first_name" placeholder="Enter First Name"
-                                               value="{{ old('first_name', $personal_data->first_name ?? '') }}">                                        <label for="first_name">First Name<span class="requiredClass">*</span>:</label>
+                                               value="{{ old('first_name', $personal_data->first_name ?? '') }}">                                     
                                                <label for="first_name">First Name<span class="requiredClass"></span></label>
 
                                         @error('first_name')
@@ -62,7 +62,7 @@
                                     <!-- Last Name -->
                                     <div class="form-floating col-md-3 mb-3">
                                         <input type="text" class="form-control @error('last_name') is-invalid @enderror" id="last_name" name="last_name" placeholder="Enter Last Name"
-                                               value="{{ old('last_name', $personal_data->last_name ?? '') }}">                                        <label for="last_name">Last Name<span class="requiredClass">*</span>:</label>
+                                               value="{{ old('last_name', $personal_data->last_name ?? '') }}">                                       
                                                <label for="last_name">Last Name<span class="requiredClass"></span></label>
                                                 @error('last_name')
                                             <div class="invalid-feedback">{{ $message }}</div>
@@ -72,7 +72,7 @@
                                     <!-- Date of Birth -->
                                     <div class="form-floating col-md-3 mb-3">
                                         <input type="date" class="form-control @error('date_of_birth') is-invalid @enderror" id="date_of_birth" name="date_of_birth"
-                                               value="{{ old('date_of_birth', $personal_data->date_of_birth ?? '') }}">                                        <label for="date_of_birth">Date of Birth<span class="requiredClass">*</span>:</label>
+                                               value="{{ old('date_of_birth', $personal_data->date_of_birth ?? '') }}">                                       
                                                <label for="date_of_birth">Date of Birth<span class="requiredClass"></span></label>
                                         @error('date_of_birth')
                                             <div class="invalid-feedback">{{ $message }}</div>
@@ -96,7 +96,6 @@
                                         @endphp
                                         <select class="form-control @error('gender') is-invalid @enderror" id="gender" name="gender">
                                             <option value="">Select Gender</option>                                     
-                                               <label for="gender">Gender<span class="requiredClass">*</span>:</label>
                                             @foreach($genders as $gender)
                                                 <option value="{{ $gender }}" {{ old('gender', $personal_data->gender ?? '') == $gender ? 'selected' : '' }}>
                                                     {{ ucfirst($gender) }}
@@ -113,7 +112,8 @@
                                     <div class="form-floating col-md-3 mb-3">
                                         <input type="text" class="form-control @error('father_name') is-invalid @enderror" id="father_name" name="father_name" placeholder="Enter Father's Name"
                                                value="{{ old('father_name', $personal_data->father_name ?? '') }}">
-                                               <label for="father_name">Father Name<span class="requiredClass"></span></label>                                       @error('father_name')
+                                               <label for="father_name">Father Name<span class="requiredClass"></span></label>                                
+                                                      @error('father_name')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
@@ -121,7 +121,7 @@
                                     <!-- Mother Name -->
                                     <div class="form-floating col-md-3 mb-3">
                                         <input type="text" class="form-control @error('mother_name') is-invalid @enderror" id="mother_name" name="mother_name" placeholder="Enter Mother's Name"
-                                               value="{{ old('mother_name', $personal_data->mother_name ?? '') }}">                                        <label for="mother_name">Mother Name<span class="requiredClass">*</span>:</label>
+                                               value="{{ old('mother_name', $personal_data->mother_name ?? '') }}">                                     
                                                <label for="mother_name">Mother Name<span class="requiredClass"></span></label>
                                         @error('mother_name')
                                             <div class="invalid-feedback">{{ $message }}</div>
@@ -247,22 +247,19 @@
                                 </div>
 
 
-                        <div class="form-group text-center modal-footer">
-                                <button type="submit" class="btn btn-dark mt-2 mx-4" id="updatepersonalBtn">Update</button>
-                            <button type="button" class="btn btn-danger mt-2" data-dismiss="modal">Cancel</button>
-                        </div>
+                                <div class="form-group text-center modal-footer d-flex justify-content-center align-items-center">
+                                    <button type="submit" class="btn btn-dark mt-2 mx-4" id="updatepersonalBtn">Update</button>
+                                    <button type="button" class="btn btn-danger mt-2" data-dismiss="modal">Cancel</button>
+                                </div>
+
                     </form>
                 </div>
             </div>
         </div>
     </div>
 
-<!-- Add these in the <head> section or before closing </body> -->
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
 
-<script>
+<script>  
 
     
 $(document).ready(function() {

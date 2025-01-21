@@ -4,7 +4,12 @@
             {{ session('success') }}
         </div>
     @endif
-    <div class="container-fluid">
+    <div class="container-fluid px-4">
+            <!-- Welcome Section -->  
+            <h1 class="mt-4">Personal Details </h1>
+            <ol class="breadcrumb mb-4">
+                <li class="breadcrumb-item active">Dashboard/Personal </li>
+            </ol>
         @if ($errors->any())
             <div class="alert alert-danger">
                 <ul>
@@ -17,12 +22,12 @@
         <div class="row">
             <div class="col-sm-12">
                 <!-- Primary Details Card -->
-                <div class="card bg-secondary" id="primaryDetailsCard">
+                <div class="card " id="primaryDetailsCard">
                     <div class="card-header d-flex justify-content-between align-items-center">
-                        <h4 class="card-title text-white">Personal Details</h4>
+                        <h4 class="card-title">Personal Details</h4>
                     </div>
 
-                    <div class="card-body bg-primary">
+                    <div class="card-body ">
                         <div class="new-user-info">
                             <form action="{{ url('/store-personal-info') }}" method="post" id="detailsForm" enctype="multipart/form-data" novalidate>
                                 @csrf
@@ -158,24 +163,21 @@
                             @enderror
                         </div>
 
-                        <div class="form-floating col-md-4 mb-md-3">
-                            @php
-                                $religions = ['Christian', 'Hindu', 'Muslim', 'Sikh']; // Hardcoded array for religions
-                            @endphp
-                            <select class="form-select @error('religion') is-invalid @enderror" 
-                                    id="religion" name="religion" aria-label="Religion">
-                                <option value="" selected disabled>Select Religion</option>
-                                @foreach($religions as $religion)
-                                    <option value="{{ $religion }}" {{ old('religion', $employeeData->religion ?? '') == $religion ? 'selected' : '' }}>
-                                        {{ ucfirst($religion) }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            <label for="religion">Religion<span class="requiredClass">*</span>:</label>
-                            @error('religion')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
+                        <div class="form-floating col-md-4 mb-3">
+                                        <select class="form-control @error('religion') is-invalid @enderror" id="religion" name="religion">
+                                            <option value="">Select Religion</option>
+                                            @foreach ($religions as $religion)
+                                                <option value="{{ $religion->name }}" 
+                                                    {{ old('religion', $personal_data->religion ?? '') == $religion->name ? 'selected' : '' }}>
+                                                    {{ $religion->name }}
+                                                </option>
+                                            @endforeach
+                                        </select>                                  
+                                          <label for="religion">Religion<span class="requiredClass"></span></label>
+                                        @error('religion')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
 
 <!-- Repeat the same for all other fields following the same structure -->
 
@@ -238,7 +240,7 @@
                                 </div>
 
                                 <!-- Handicapped Document Upload -->
-                                <div class="form-floating col-md-4 mb-md-3" id="handicapped_document" style="display: none;">
+                                <div class="form-floating col-md-2 mb-md-1" id="handicapped_document" style="display: none;">
                                     <label for="handicapped_file">Upload Document (PDF/DOC/Images, Max: 2MB):</label>
                                     <input type="file" class="form-control-file @error('handicapped_file') is-invalid @enderror" 
                                         id="handicapped_file" name="handicapped_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
@@ -246,6 +248,7 @@
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
+                                
                                 </div>
 
                                 <!-- Button Group for Primary Details -->

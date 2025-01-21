@@ -1,6 +1,6 @@
 <!-- Modal for Adding/Editing Address -->
 <div class="modal fade" id="editAddressModal" tabindex="-1" role="dialog" aria-labelledby="editAddressModalLabel" aria-hidden="true">
-    <!-- Modal content here -->
+   
 
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">

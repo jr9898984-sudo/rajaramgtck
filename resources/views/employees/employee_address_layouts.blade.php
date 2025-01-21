@@ -9,10 +9,7 @@
                     data-target="#editAddressModal">
                     {{ isset($address_data) && !empty($address_data) ? 'Edit' : 'Add' }}
                 </a>
-
-
-
-                </div>
+              </div>
                 <div class="card-body">
                     @if(isset($address_data) && !empty($address_data))
                         <!-- Present Address -->
@@ -84,3 +81,8 @@
             </div>
         </div> <!-- End of Address Details Card -->
         </div> <!-- End of Address Details Card -->
+        
+<!-- Add these in the <head> section or before closing </body> -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>

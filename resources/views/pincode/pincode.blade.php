@@ -1,5 +1,4 @@
 <div class="form-floating mb-3">
-    <label class="required" for="pincode">Pin Code<span class="requiredClass">*</span>:</label>
     <input
         type="text"
         class="form-control @error('pincode') is-invalid @enderror"
@@ -9,6 +8,7 @@
         maxlength="6"
         placeholder="Enter 6-digit Pincode"
         data-pre-selected="{{ old('pincode') ?? ($companyData->pincode ?? $address_data->current_zip_code ?? '') }}">
+        <label class="required" for="pincode">Pin Code<span class="requiredClass">*</span>:</label>
     @error('pincode')
         <div class="invalid-feedback">{{ $message }}</div>
     @enderror
