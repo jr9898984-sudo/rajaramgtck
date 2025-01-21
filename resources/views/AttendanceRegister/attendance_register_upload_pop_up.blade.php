@@ -15,8 +15,8 @@
                     <div class="row">
 
                         <!-- Group Names Dropdown -->
-                        <div class="form-group col-md-4">
-                            <label for="companySelect">Group Names</label>
+                        <div class="form-floating col-md-4 mb-3"">
+                         
                             <x-company_hierarchy_dropdown
                                 name="companySelect"
                                 :options="$companies"
@@ -28,22 +28,22 @@
                         </div>
 
                         <!-- Entity Names Dropdown -->
-                        <div class="form-group col-md-4">
-                            <label for="entitySelect">Entity Names</label>
-                            <x-company_hierarchy_dropdown
-                                name="entitySelect"
-                                :options="[]"
-                                valueKey="company_entity_id"
-                                displayKey="entity_name"
-                                defaultOption="Select Entity Name"
-                                :disabled="true"
-                                :oldName="old('company_entity_id')"
-                            />
-                        </div>
+                        <div class="form-floating col-md-4 mb-3">
+                                <x-company_hierarchy_dropdown
+                                    
+                                    name="entitySelect"
+                                    :options="[]"
+                                    valueKey="company_entity_id"
+                                    displayKey="entity_name"
+                                    defaultOption="Select Entity Name"
+                                    :disabled="true"
+                                    :oldName="old('company_entity_id')"
+                                />
+                            </div>
+
 
                         <!-- Branch Names Dropdown -->
-                        <div class="form-group col-md-4">
-                            <label for="branchSelect">Branch Names</label>
+                        <div class="form-floating col-md-4 mb-3">
                             <x-company_hierarchy_dropdown
                                 name="branchSelect"
                                 :options="[]"
@@ -56,7 +56,7 @@
                         </div>
 
                         <!-- Date Range Input -->
-                        <div class="form-group col-md-6">
+                        <div class="form-floating col-md-4 mb-3">
                             <label for="date_range">Select Date Range <span class="requiredClass">*</span>:</label>
                             <div class="input-group">
                                 <div class="input-group-prepend">
@@ -78,8 +78,8 @@
                         </div>
 
                         <!-- File Input -->
-                        <div class="form-group col-md-6">
-                            <label for="fileInput">Upload File:</label>
+                        <div class="form-floating col-md-4 mb-3">
+                            <label for="fileInput"></label>
                             <input type="file"
                                    name="file"
                                    class="form-control-file @error('file') is-invalid @enderror"

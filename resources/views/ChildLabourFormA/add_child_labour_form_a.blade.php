@@ -10,24 +10,31 @@
             </div>
         @endif
         <div class="row justify-content-center">
-                <div class="col-sm-12">
-                    <div class="card shadow-lg border-0 rounded-lg mt-5">
-                        <!-- Card Header -->
-                        <div class="card-header d-flex justify-content-between">
-                            <h4 class="card-title">
-                                {{ isset($edit) ? 'Edit ChildLabour ' : 'Add ChildLabour '}}
-                            </h4>
-                        </div>
+               
+                                <div class="col-sm-12">
+    <div class="card shadow-lg border-0 rounded-lg mt-5">
+        <!-- Card Header -->
+        <div class="card-header d-flex justify-content-between">
+            <h4 class="card-title">
+                {{ isset($childLabour) ? 'Edit ChildLabour' : 'Add ChildLabour' }}
+            </h4>
+        </div>
 
-                    <div class="card-body ">
-                        <div class="new-user-info">
-                            <form id="childLabourForm"  action="{{ isset($childLabour) ? route('child_labour.storeOrUpdate', $childLabour->id) : route('child_labour.storeOrUpdate') }}" method="POST" novalidate>
-                                @csrf
-                                <meta name="csrf-token" content="{{ csrf_token() }}">
-                                
-                                @if(isset($childLabour))
-                                    <input type="hidden" name="id" value="{{ $childLabour->id }}">
-                                @endif
+        <!-- Card Body -->
+        <div class="card-body">
+            <div class="new-user-info">
+                <form id="childLabourForm" action="{{ isset($childLabour) ? route('child_labour.storeOrUpdate', $childLabour->id) : route('child_labour.storeOrUpdate') }}" method="POST" novalidate>
+                    @csrf
+                    <meta name="csrf-token" content="{{ csrf_token() }}">
+
+                    @if(isset($maternity))
+                        <input type="hidden" name="id" value="{{ $childLabour->id }}">
+                    @endif
+
+                    <!-- Your form fields for maternity go here -->
+
+              
+
 
                                 <div class="row">
                                     <!-- Group Name Dropdown -->
@@ -205,12 +212,16 @@
                                     </div>
 
                                  
-                                        <div class="form-group col-md-12 text-center">
+                                        <!-- <div class="form-group col-md-12 text-center">
                                         <button class="btn btn-primary bg-dark" type="submit">
                                             {{ isset($edit) ? 'Update' : 'Save' }}
                                         </button>
                                         <a href="{{ route('companies.index') }}" class="btn btn-danger">Cancel</a>
-                                    </div>
+                                    </div> -->
+                                    <div class="form-group col-md-12 text-center"">
+                                    <button class="btn btn-primary bg-dark" type="submit">{{ isset($edit) && $edit ? "Update" : "Save" }}</button>
+                                    <a href="{{ route('child_labour.index') }}" class="btn btn-danger mx-2">Cancel</a>
+                                </div>
                             </form>
                         </div>
                     </div>

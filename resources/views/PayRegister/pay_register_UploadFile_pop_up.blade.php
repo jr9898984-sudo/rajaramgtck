@@ -17,7 +17,7 @@
                         @include('PayRegister.common_ceb_files')
 
                         <!-- Date Range Input -->
-                        <div class="form-group col-md-6">
+                        <div class="form-group col-md-4">
                             <label for="date_range">Select Date Range <span class="requiredClass">*</span>:</label>
                             <div class="input-group">
                                 <div class="input-group-prepend">

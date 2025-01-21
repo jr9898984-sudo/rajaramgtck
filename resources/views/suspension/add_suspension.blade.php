@@ -13,10 +13,9 @@
         <div class="row">
             <div class="col-sm-12">
             <div class="card shadow-lg border-0 rounded-lg mt-5">
-                        <!-- Card Header -->
                         <div class="card-header d-flex justify-content-between">
                             <h4 class="card-title">
-                                {{ isset($edit) ? 'Edit  ChildLabour ' : 'Add ChildLabour '}}
+                                 {{ isset($suspension) ? 'Edit Suspension' : 'Add Suspension' }}
                             </h4>
                         </div>
 
@@ -27,7 +26,8 @@
                                 <meta name="csrf-token" content="{{ csrf_token() }}">
                                 @if(isset($edit))
                                     <input type="hidden" name="suspension_id" value="{{isset($suspension) ? $suspension->suspension_id : '' }}">
-                                @endif
+                                @endif 
+                              
 
                                 <div class="row">
                               
@@ -91,7 +91,7 @@
 
                                     <div class="form-floating col-md-4 mt-3">
                                         <input type="text" class="form-control @error('nature_of_misconduct') is-invalid @enderror" id="nature_of_misconduct" name="nature_of_misconduct" value="{{ old('nature_of_misconduct', $suspension->nature_of_misconduct ?? '') }}" placeholder="Nature of Misconduct" required>
-                                        <label for="nature_of_misconduct">Nature of Misconduct<span class="requiredClass">*</span>:</label>
+                                        <label for="nature_of_misconduct">Nature of Misconduct<span class="requiredClass"></span></label>
 
                                         @error('nature_of_misconduct')
                                             <div class="invalid-feedback">{{ $message }}</div>
@@ -100,7 +100,7 @@
                                              
                                     <div class="form-floating col-md-4 mt-3">
                                         <input type="date" class="form-control @error('date_of_suspension') is-invalid @enderror" id="date_of_suspension" name="date_of_suspension" value="{{ old('date_of_suspension', $suspension->date_of_suspension ?? '') }}" placeholder="Date of Suspension" required>
-                                        <label for="date_of_suspension">Date of Suspension<span class="requiredClass">*</span>:</label>
+                                        <label for="date_of_suspension">Date of Suspension<span class="requiredClass"></span></label>
 
                                         @error('date_of_suspension')
                                             <div class="invalid-feedback">{{ $message }}</div>
@@ -117,7 +117,7 @@
 
                                     <div class="form-floating col-md-4 mt-3">
                                         <input type="date" class="form-control @error('commencement_end_date') is-invalid @enderror" id="commencement_end_date" name="commencement_end_date" value="{{ old('commencement_end_date', $suspension->commencement_end_date ?? '') }}"required>
-                                        <label for="commencement_end_date">Commencement End Date<span class="requiredClass">*</span>:</label>
+                                        <label for="commencement_end_date">Commencement End Date<span class="requiredClass"></span></label>
 
                                         @error('commencement_end_date')
                                             <div class="invalid-feedback">{{ $message }}</div>
@@ -125,7 +125,7 @@
                                     </div>
                                     <div class="form-floating col-md-4 mt-3">
                                         <input type="text" class="form-control @error('result_of_enquiry') is-invalid @enderror" id="result_of_enquiry" name="result_of_enquiry" value="{{ old('result_of_enquiry', $suspension->result_of_enquiry ?? '') }}" placeholder="Enquiry Result" required>
-                                        <label for="result_of_enquiry">Result of Enquiry<span class="requiredClass">*</span>:</label>
+                                        <label for="result_of_enquiry">Result of Enquiry<span class="requiredClass"></span></label>
 
                                         @error('result_of_enquiry')
                                             <div class="invalid-feedback">{{ $message }}</div>
@@ -133,7 +133,7 @@
                                     </div>
                                     <div class="form-floating col-md-4 mt-3">
                                         <input type="text" class="form-control @error('percentage_subsistance_allowance') is-invalid @enderror" id="percentage_subsistance_allowance" name="percentage_subsistance_allowance" value="{{ old('percentage_subsistance_allowance', $suspension->percentage_subsistance_allowance ?? '') }}" placeholder="Percentage of Subsistence Allowance" required>
-                                        <label for="percentage_subsistance_allowance">Percentage of Subsistence Allowance<span class="requiredClass">*</span>:</label>
+                                        <label for="percentage_subsistance_allowance">Percentage of Subsistence Allowance<span class="requiredClass"></span></label>
 
                                         @error('percentage_subsistance_allowance')
                                             <div class="invalid-feedback">{{ $message }}</div>
@@ -141,7 +141,7 @@
                                     </div>
                                     <div class="form-floating col-md-4 mt-3">
                                         <input type="text" class="form-control @error('amount_of_subsistance_allowance_paid') is-invalid @enderror" id="amount_of_subsistance_allowance_paid" name="amount_of_subsistance_allowance_paid" value="{{ old('amount_of_subsistance_allowance_paid', $suspension->amount_of_subsistance_allowance_paid ?? '') }}" placeholder="Amount of Subsistence Allowance Paid" required>
-                                        <label for="amount_of_subsistance_allowance_paid">Amount of Subsistence Allowance Paid<span class="requiredClass">*</span>:</label>
+                                        <label for="amount_of_subsistance_allowance_paid">Amount of Subsistence Allowance Paid<span class="requiredClass"></span></label>
 
                                         @error('amount_of_subsistance_allowance_paid')
                                             <div class="invalid-feedback">{{ $message }}</div>
