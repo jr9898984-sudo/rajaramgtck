@@ -4,14 +4,14 @@
         const select = document.getElementById(selectId);
         if (!select) return; // Safeguard if the select element doesn't exist
 
-        // Check if options is an array
+        // Check if options is an array, if not, convert it
         if (!Array.isArray(options)) {
             console.error('Expected options to be an array, but received:', options);
             options = Object.values(options); // Convert object to array if it's not
         }
 
         // Clear previous options and add the default option
-        select.innerHTML = `<option value="">Select ${selectId.replace('Select', '')}</option>`; 
+        select.innerHTML = `<option value="">Select ${selectId.replace('Select', '')}</option>`;
 
         options.forEach(option => {
             const opt = document.createElement('option');
@@ -45,9 +45,9 @@
             // Enable/Disable entity select based on company selection
             if (entitySelect) entitySelect.disabled = !companyId;
 
+            // Populate entity select if a valid company is selected
             if (companyId && Array.isArray(companyData)) {
                 const selectedCompany = companyData.find(company => company.company_id == companyId);
-
                 if (selectedCompany && entitySelect) {
                     populateSelect('entitySelect', selectedCompany.entities, 'company_entity_id', 'entity_name', selectedCompany.selected_entity_id);
                 }
@@ -72,7 +72,8 @@
             // Enable/Disable branch select based on entity selection
             if (branchSelect) branchSelect.disabled = !entityId;
 
-            if (entityId && companyId) {
+            // Populate branch select if a valid entity and company are selected
+            if (entityId && companyId && Array.isArray(companyData)) {
                 const selectedCompany = companyData.find(company => company.company_id == companyId);
                 if (selectedCompany) {
                     const selectedEntity = selectedCompany.entities.find(entity => entity.company_entity_id == entityId);
@@ -97,18 +98,24 @@
     const preselectEntity = entitySelect?.value || preselectedEntityId || entitySelect?.getAttribute('data-preselect');
     const preselectBranch = document.getElementById('branchSelect')?.value || preselectedBranchId || document.getElementById('branchSelect')?.getAttribute('data-preselect');
 
+    console.log('Preselected Company:', preselectCompany);
+    console.log('Preselected Entity:', preselectEntity);
+    console.log('Preselected Branch:', preselectBranch);
+
+    // Set preselect values for company, entity, and branch
     if (preselectCompany) {
         companySelect.value = preselectCompany;
-        triggerChange('companySelect');
+        triggerChange('companySelect'); // Trigger change to update entity dropdown
     }
 
     if (preselectEntity) {
         entitySelect.value = preselectEntity;
-        triggerChange('entitySelect');
+        triggerChange('entitySelect'); // Trigger change to update branch dropdown
     }
 
     if (preselectBranch) {
         const branchSelect = document.getElementById('branchSelect');
         branchSelect.value = preselectBranch;
+        triggerChange('branchSelect'); // Trigger change if necessary
     }
 })();

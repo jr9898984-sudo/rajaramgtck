@@ -1,4 +1,5 @@
 @props([
+    'id',
     'label', 
     'name', 
     'options', 
@@ -37,3 +38,4 @@
         {{ $message }}
     </div>
 @enderror
+

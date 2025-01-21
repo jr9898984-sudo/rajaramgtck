@@ -34,11 +34,7 @@
 
 
     <!-- company-hierarchy-->
-    @if(isset($companies) && !empty($companies))
-        <script>
-            const companyData = @json($companies);
-        </script>
-    @endif
+ 
     @if(isset($statesandcitiesandzones) && !empty($statesandcitiesandzones))
         <script>
             const statesandcitiesandzones = @json($statesandcitiesandzones);
