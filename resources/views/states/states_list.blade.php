@@ -2,17 +2,17 @@
 <div class="wrapper">
 
     <div class="content-page">
-        @if (session('success'))
-            <div class="alert alert-success">
-                {{ session('success') }}
-            </div>
-        @endif
         <div class="container-fluid">
             <!-- Welcome Section -->  
             <h1 class="mt-4">States</h1>
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/States</li>
             </ol>
+            @if (session('success'))
+            <div class="alert alert-success">
+                {{ session('success') }}
+            </div>
+            @endif
             <div class="row">
                 <div class="col-sm-12">
                     <div class="card">
@@ -44,9 +44,9 @@
                                                 <td>{{ $state->zone->zone_name }}</td> <!-- Zone Name -->
                                                 <td>{{ $state->state_name }}</td> <!-- State Name -->
                                                 <td>
-                                                    <div class="d-flex justify-content-around"> 
-                                                        <a class="btn btn-primary btn-sm" href="{{ route('states.show', $state->id) }}">
-                                                            <i class="ri-pencil-line"></i>Edit State
+                                                    <div> 
+                                                        <a class="btn btn-primary btn-sm me-2" href="{{ route('states.show', $state->id) }}">
+                                                            <i class="ri-pencil-line"></i>Edit
                                                         </a>
                                                         <form action="{{ route('states.destroy', $state->id) }}" method="POST" style="display:inline-block;">
                                                             @csrf

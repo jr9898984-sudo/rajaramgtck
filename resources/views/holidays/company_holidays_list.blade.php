@@ -3,16 +3,16 @@
 <div class="wrapper">
 
     <div class="content-page">
-        @if (session('success'))
-            <div class="alert alert-success">
-                {{ session('success') }}
-            </div>
-        @endif
         <div class="container-fluid">
         <h1 class="mt-4">Company Holiday</h1>
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/Company Holiday</li>
             </ol>
+            @if (session('success'))
+            <div class="alert alert-success">
+                {{ session('success') }}
+            </div>
+            @endif
             <div class="row">
                 <div class="col-sm-12">
                     <div class="card">
@@ -45,7 +45,7 @@
                          
                                             <div class="table-responsive" id="other-table">
                                                 <table id="datatablesSimple"
-                                                    class="table table-striped table-bordered mt-4" role="grid">
+                                                    >
                                                     <thead>
                                                         <tr>
                                                             <th scope="col">S.No</th>
@@ -56,7 +56,6 @@
                                                     </thead>
                                                     <tbody>
                                                         <?php $i = 1; ?>
-                                                        @if (isset($companyholiday) && count($companyholiday) > 0)
                                                             @foreach ($companyholiday as $companyholidays)
                                                                 <tr>
                                                                     <td>{{ $i++ }}</td>
@@ -65,11 +64,7 @@
                                                                     <td>{{\Carbon\Carbon::parse($companyholidays->date)->format('d M, Y') }}</td>
                                                                 </tr>
                                                             @endforeach
-                                                        @else
-                                                            <tr>
-                                                                <td colspan="6" class="text-center">No Data Available</td>
-                                                            </tr>
-                                                        @endif
+                                                       
                                                     </tbody>
                                                 </table>
                                             </div>

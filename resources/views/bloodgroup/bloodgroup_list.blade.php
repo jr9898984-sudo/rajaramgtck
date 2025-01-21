@@ -2,16 +2,16 @@
 <div class="wrapper">
 
     <div class="content-page">
-        @if (session('success'))
-            <div class="alert alert-success">
-                {{ session('success') }}
-            </div>
-        @endif
         <div class="container-fluid">
         <h1 class="mt-4">Blood Group</h1>
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/Blood Group</li>
             </ol>
+            @if (session('success'))
+            <div class="alert alert-success">
+                {{ session('success') }}
+            </div>
+            @endif
             <div class="row">
                 <div class="col-sm-12">
                     <div class="card">
@@ -44,9 +44,9 @@
                                                 <td>{{ $i++ }}</td>
                                                 <td>{{ $group->blood_group_name}}</td>
                                                 <td>
-                                                    <div class="d-flex justify-content-around"> 
-                                                    <a class="btn btn-primary btn-sm"  href="{{'bloodgroup/'.$group['id'].''}}">
-                                                            <i class="ri-pencil-line"></i>Edit Blood Group
+                                                    <div> 
+                                                    <a class="btn btn-primary btn-sm me-2"  href="{{'bloodgroup/'.$group['id'].''}}">
+                                                            <i class="ri-pencil-line"></i>Edit
                                                         </a>
                                                         <form action="{{ route('bloodgroup.destroy', $group->id) }}" method="POST" style="display:inline-block;">
                                                             @csrf

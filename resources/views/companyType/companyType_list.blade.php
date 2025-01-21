@@ -2,16 +2,16 @@
 <div class="wrapper">
 
     <div class="content-page">
-        @if (session('success'))
-            <div class="alert alert-success">
-                {{ session('success') }}
-            </div>
-        @endif
         <div class="container-fluid">
         <h1 class="mt-4">Company Type</h1>
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/Company Type</li>
             </ol>
+            @if (session('success'))
+            <div class="alert alert-success">
+                {{ session('success') }}
+            </div>
+            @endif
             <div class="row">
                 <div class="col-sm-12">
                     <div class="card">
@@ -43,9 +43,9 @@
                                                 <td>{{ $i++ }}</td>
                                                 <td>{{ $type->company_type_name }}</td>
                                                 <td>
-                                                    <div class="d-flex justify-content-around"> 
-                                                    <a class="btn btn-primary btn-sm"  href="{{'company-types/'.$type['company_type_id'].''}}">
-                                                            <i class="ri-pencil-line"></i>Edit Company Type
+                                                    <div> 
+                                                    <a class="btn btn-primary btn-sm me-2"  href="{{'company-types/'.$type['company_type_id'].''}}">
+                                                            <i class="ri-pencil-line"></i>Edit
                                                         </a>
                                                         <form action="{{ route('company-types.destroy', $type->company_type_id) }}" method="POST" style="display:inline-block;">
                                                             @csrf
