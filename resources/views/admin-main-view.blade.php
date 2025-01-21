@@ -44,7 +44,6 @@
             const statesandcitiesandzones = @json($statesandcitiesandzones);
         </script>
     @endif
-    <!-- <script src="{{ asset('assets/js/company-hierarchy.js') }}"></script> -->
 
 
 

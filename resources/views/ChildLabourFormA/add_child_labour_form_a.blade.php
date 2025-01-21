@@ -219,3 +219,5 @@
         </div>
     </div>
 </div>
+
+<script src="{{ asset('assets/js/company-entity-branch.js') }}"></script>
