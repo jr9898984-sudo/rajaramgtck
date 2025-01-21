@@ -2,7 +2,12 @@
 @include('suspension.suspension_view_all_pop_up')
 <div class="wrapper">
     <div class="content-page">
-        <div class="container-fluid">
+    <div class="container-fluid px-4">
+            <!-- Welcome Section -->  
+            <h1 class="mt-4">Suspension </h1>
+            <ol class="breadcrumb mb-4">
+                <li class="breadcrumb-item active">Dashboard/Suspension  </li>
+            </ol>
             
             <!-- Success and Error Messages -->
             @if (session('success'))
