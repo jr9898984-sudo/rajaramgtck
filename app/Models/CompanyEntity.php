@@ -53,4 +53,10 @@ class CompanyEntity extends Model
     {
         return $this->hasMany(BranchEntity::class, 'company_entity_id');  // Adjust foreign key if necessary
     }
+    // CompanyEntity.php
+public function maternityBenefits()
+{
+    return $this->hasMany(Maternity_Benefit::class, 'company_entity_id');
+}
+
 }

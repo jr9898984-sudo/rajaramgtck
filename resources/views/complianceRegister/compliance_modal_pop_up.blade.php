@@ -1,0 +1,85 @@
+<div class="modal fade" id="uploadModal" tabindex="-1" aria-labelledby="uploadModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="uploadModalLabel">Ease of Compliance Upload File</h5>
+                <button type="button" class="btn btn-dark" data-bs-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <!-- File upload form -->
+                <form action="{{ url('compliance-skills-register') }}" method="POST" enctype="multipart/form-data" id="uploadForm">
+                    @csrf
+                    <div class="row">
+                      <div class="form-floating col-md-4 mb-3">
+                                        <x-company_hierarchy_dropdown
+                                            label="Group Names"
+                                            name="companySelect"
+                                            :options="$companies"
+                                            valueKey="company_id"
+                                            displayKey="company_name"
+                                            defaultOption="Select Group Name"
+                                            colSize="4"
+                                            :oldName="old('company_id', $childLabour->company_id ?? '')" 
+                                        />
+                                    </div>
+
+                                    <!-- Entity Name Dropdown -->
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <x-company_hierarchy_dropdown
+                                            label="Entity Names"
+                                            name="entitySelect"
+                                            :options="[]"  
+                                            valueKey="company_entity_id"
+                                            displayKey="entity_name"
+                                            defaultOption="Select Entity Name"
+                                            :disabled="true"
+                                            :oldName="old('company_entity_id', $childLabour->company_entity_id ?? '')" 
+                                        />
+                                    </div>
+
+                                    <!-- Branch Name Dropdown -->
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <x-company_hierarchy_dropdown
+                                            label="Branch Names"
+                                            name="branchSelect"
+                                            :options="[]"  
+                                            valueKey="company_branch_id"
+                                            displayKey="branch_name"
+                                            defaultOption="Select Branch Name"
+                                            :disabled="true"
+                                            :oldName="old('company_branch_id', $childLabour->company_branch_id ?? '')" 
+                                        />
+                                    </div>
+                        <div class="form-group col-md-6">
+                            <label for="fileInput">Upload File:</label>
+                            <input type="file" name="file" class="form-control-file @error('file') is-invalid @enderror" id="fileInput" required>
+                            @error('file')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary mt-3">Upload</button>
+                    <a href="{{ url('download-sample-employee') }}" class="btn btn-danger mt-3" target="_blank">Download Sample</a>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-dark btn-sm" data-bs-dismiss="modal">Cancel</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Include Bootstrap JS (Ensure it's added) -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    $(document).ready(function() {
+        // Open the modal when the 'Upload File' button is clicked
+        $('#uploadFileButton').on('click', function() {
+            $('#uploadModal').modal('show');
+        });
+    });
+</script>

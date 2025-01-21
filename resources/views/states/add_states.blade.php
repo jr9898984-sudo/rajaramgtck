@@ -10,6 +10,13 @@
                     </ul>
                 </div>
             @endif
+
+            <div class="container-fluid px-4">
+            <!-- Welcome Section -->  
+            <h1 class="mt-4">States</h1>
+            <ol class="breadcrumb mb-4">
+                <li class="breadcrumb-item active">Dashboard/Add States</li>
+            </ol>
             <div class="row">
                 <div class="col-sm-12">
                     <div class="card">
@@ -24,8 +31,7 @@
                                 <input type="hidden" name="id" value="{{ isset($stateData) ? $stateData->id : '0' }}">
                                 <div class="row">
                                     <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label for="zone_id">Zone Name:</label>
+                                        <div class="form-floating">
                                             <select id="zone_id" name="zone_id" class="form-control @error('zone_id') is-invalid @enderror">
                                                 <option value="">Select Zone</option>
                                                 @foreach ($zones as $zoneData)
@@ -35,6 +41,7 @@
                                                     </option>
                                                 @endforeach
                                             </select>
+                                            <label for="zone_id">Zone Name:</label>
                                             @error('zone_id')
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror
@@ -42,11 +49,11 @@
                                     </div>
 
                                     <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label for="state_name">State Name:</label>
+                                        <div class="form-floating mb-md-3">
                                             <input type="text" class="form-control @error('state_name') is-invalid @enderror" 
                                                 id="state_name" name="state_name" placeholder="State Name"
                                                 value="{{ isset($stateData) ? $stateData->state_name : old('state_name') }}">
+                                                <label for="state_name">State Name:</label>
                                             @error('state_name')
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror

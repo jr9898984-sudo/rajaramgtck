@@ -9,6 +9,8 @@ class State extends Model
 {
     use HasFactory;
 
+    protected $table = 'states';
+
     protected $fillable = ['zone_id', 'state_name','is_active'];
 
     // Specify the primary key

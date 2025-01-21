@@ -1,136 +1,161 @@
-<div class="content-page">
-    <div class="container-fluid">
-        @if ($errors->any())
-            <div class="alert alert-danger">
-                <ul>
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-        <div class="row">
-            <div class="col-sm-12">
-                <div class="card bg-secondary">
-                    <div class="card-header d-flex justify-content-between">
-                        <div class="header-title">
-                            <h4 class="card-title"> View Entity</h4>
+<div class="wrapper">
+    <div class="content-page">
+        <div class="container-fluid">
+            <!-- Success Message -->
+            @if (session('success'))
+                <div class="alert alert-success">
+                    {{ session('success') }}
+                </div>
+            @endif
+
+            <!-- Error Messages -->
+            @if ($errors->any())
+                <div class="alert alert-danger">
+                    <ul>
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+      
+            <!-- Card Container -->
+            <div class="row justify-content-center">
+                <div class="col-sm-12">
+                    <div class="card shadow-lg border-0 rounded-lg mt-5">
+                        <!-- Card Header -->
+                        <div class="card-header d-flex justify-content-between">
+                            <h4 class="card-title">
+                                View Entity
+                            </h4>
                         </div>
-                    </div>
 
-                    <div class="card-body bg-primary">
-                        <div class="new-user-info">
-                            <form action="{{ '/company-entity' }}" method="post">
-                                <!-- CSRF Token -->
-                                <input type="hidden" name="_token" value="{{ csrf_token() }}">
 
-                                <div class="row">
-                                    <!-- Company List -->
-                                    
-                        
+                        <div class="card-body ">
+                            <div class="new-user-info">
+                                <form action="{{ '/company-entity' }}" method="post">
+                                    <!-- CSRF Token -->
+                                    <input type="hidden" name="_token" value="{{ csrf_token() }}">
 
                                     <div class="row">
-                <!-- Company List -->
-                <div class="form-group col-md-4 position-relative">
-                    <label class="required" for="company_id">Company List:</label>
-                    <input type="text"
-                        class="form-control" id="company_id"
-                        value="{{ isset($companyData) ? $companyData->company_name : 'N/A' }}"
-                        readonly>
-                </div>
+                                        <!-- Company List -->
+                                        
+                            
 
-                <!-- Entity Name -->
-                <div class="form-group col-md-4 position-relative">
-                    <label class="required" for="entity_name">Entity Name:</label>
-                    <input type="text"
-                        class="form-control"
-                        id="entity_name" value="{{ isset($companyData) ? $companyData->entity_name : 'N/A' }}"
-                        readonly>
-                </div>
+                              <div class="row">
+                                    <!-- Company List -->
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <input type="text"
+                                            class="form-control" id="company_id"
+                                            value="{{ isset($companyData) ? $companyData->company_name : 'N/A' }}"
+                                            readonly>
+                                            <label class="required" for="company_id">Group Name:</label>
 
+                                    </div>
 
-                <!-- Entity Type -->
-                <div class="form-group col-md-4 position-relative">
-                    <label class="required" for="entity_type_id">Entity Type:</label>
-                    <input type="text"
-                        class="form-control"
-                        id="entity_type_id" value="{{ isset($companyData) ? $companyData->company_type_name : 'N/A' }}"
-                        readonly>
-                </div>
+                                    <!-- Entity Name -->
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <input type="text"
+                                            class="form-control"
+                                            id="entity_name" value="{{ isset($companyData) ? $companyData->entity_name : 'N/A' }}"
+                                            readonly>
+                                            <label class="required" for="entity_name">Entity Name:</label>
 
-                <!-- State -->
-                <div class="form-group col-md-4 position-relative">
-                    <label class="required" for="entity_state_id">State:</label>
-                    <input type="text"
-                        class="form-control"
-                        id="entity_state_id" value="{{ isset($companyData) ? $companyData->state_name : 'N/A' }}"
-                        readonly>
-                </div>
-
-                <!-- City -->
-                <div class="form-group col-md-4 position-relative">
-                    <label class="required" for="entity_city_id">City:</label>
-                    <input type="text"
-                        class="form-control"
-                        id="entity_city_id" value="{{ isset($companyData) ? $companyData->city_name : 'N/A' }}"
-                        readonly>
-                </div>
-                <div class="form-group col-md-4 position-relative">
-                    <label for="lin_number">LIN #:</label>
-                    <input type="text"
-                        class="form-control"
-                        id="lin_number" value="{{ isset($companyData) ? $companyData->lin_number : 'N/A' }}"
-                        readonly>
-                </div>
-
-                <!-- TAN -->
-                <div class="form-group col-md-4 position-relative">
-                    <label for="tan">TAN:</label>
-                    <input type="text"
-                        class="form-control"
-                        id="tan" value="{{ isset($companyData) ? $companyData->tan : 'N/A' }}"
-                        readonly>
-                </div>
-              
-                <!-- Commencement Date -->
-                <div class="form-group col-md-4 position-relative">
-                    <label for="commencement_date">Commencement Date:</label>
-                    <input type="date"
-                        class="form-control"
-                        id="commencement_date" value="{{ isset($companyData) ? $companyData->commencement_date : 'N/A' }}"
-                        readonly>
-                </div>
-        
-                <div class="form-group col-md-4">
-                    <label for="nature_of_work">Nature of Work:</label>
-                    <input type="text"
-                        class="form-control"
-                        id="nature_of_work"
-                        name="nature_of_work"
-                        placeholder="Nature of Work"
-                        value="{{ isset($companyData) ? $companyData->nature_of_work : old('nature_of_work') }}"
-                        readonly>
-                    @error('nature_of_work')
-                    <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                </div>
+                                    </div>
 
 
+                                    <!-- Entity Type -->
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <input type="text"
+                                            class="form-control"
+                                            id="entity_type_id" value="{{ isset($companyData) ? $companyData->company_type_name : 'N/A' }}"
+                                            readonly>
+                                            <label class="required" for="entity_type_id">Entity Type:</label>
 
-                <!-- Entity Registered Address -->
-                <div class="form-group col-md-4 position-relative">
-                    <label class="required" for="entity_reg_office_address">Entity Registered Address:</label>
-                    <textarea class="form-control" id="entity_reg_office_address"
-                        rows="1" readonly>{{ isset($companyData) ? $companyData->entity_reg_office_address : 'N/A' }}</textarea>
-                </div>
-            </div>
+                                    </div>
+
+                                    <!-- State -->
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <input type="text"
+                                            class="form-control"
+                                            id="entity_state_id" value="{{ isset($companyData) ? $companyData->state_name : 'N/A' }}"
+                                            readonly>
+                                            <label class="required" for="entity_state_id">State:</label>
+
+                                    </div>
+
+                                    <!-- City -->
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <input type="text"
+                                            class="form-control"
+                                            id="entity_city_id" value="{{ isset($companyData) ? $companyData->city_name : 'N/A' }}"
+                                            readonly>
+                                        <label class="required" for="entity_city_id">City:</label>
+
+                                    </div>
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <input type="text"
+                                            class="form-control"
+                                            id="lin_number" value="{{ isset($companyData) ? $companyData->lin_number : 'N/A' }}"
+                                            readonly>
+                                            <label for="lin_number">LIN #:</label>
+
+                                    </div>
+
+                                    <!-- TAN -->
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <input type="text"
+                                            class="form-control"
+                                            id="tan" value="{{ isset($companyData) ? $companyData->tan : 'N/A' }}"
+                                            readonly>
+                                            <label for="tan">TAN:</label>
+
+                                    </div>
+                                
+                                    <!-- Commencement Date -->
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <input type="date"
+                                            class="form-control"
+                                            id="commencement_date" value="{{ isset($companyData) ? $companyData->commencement_date : 'N/A' }}"
+                                            readonly>
+                                            <label for="commencement_date">Commencement Date:</label>
+
+                                    </div>
+                            
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <input type="text"
+                                            class="form-control"
+                                            id="nature_of_work"
+                                            name="nature_of_work"
+                                            placeholder="Nature of Work"
+                                            value="{{ isset($companyData) ? $companyData->nature_of_work : old('nature_of_work') }}"
+                                            readonly>
+                                            <label for="nature_of_work">Nature of Work:</label>
+
+                                        @error('nature_of_work')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
+
+
+                                    <!-- Entity Registered Address -->
+                                <div class="form-floating col-md-4 mb-3">
+                                        <textarea class="form-control" id="entity_reg_office_address"
+                                            rows="1" readonly>{{ isset($companyData) ? $companyData->entity_reg_office_address : 'N/A' }}</textarea>
+
+                                            <label class="required" for="entity_reg_office_address">Entity Registered Address:</label>
+
+                                    </div>
+                                </div>
 
                                 <div class="row">
                                     <!-- GST Number -->
-                                    <div class="col-md-4">
-                                        <label class="required" for="gst_number">GST Number:</label>
+                                <div class="form-floating col-md-4 mb-3">
                                         <input type="text" class="form-control" id="gst_number"
                                         value="{{ isset($companyData) && $companyData->gst_number ? $companyData->gst_number : 'N/A' }}" readonly>
+                                        <label class="required" for="gst_number">GST Number:</label>
+
                                         <div class="text-center mt-2">
                                             @if(isset($companyData['gst_number']) && !empty($companyData['gst_number']))
                                                 <a href="{{ route('downloadEntityGst', ['gst_number' => $companyData['gst_number']]) }}" target="_blank">
@@ -145,12 +170,12 @@
                                     </div>
 
                                     <!-- ESIC Code Number -->
-                                    <div class="col-md-4">
-                                        <label for="esic_number">ESIC Code Number:</label>
+                                <div class="form-floating col-md-4 mb-3">
            
 
                                         <input type="text" class="form-control" id="esic_number"
                                         value="{{ isset($companyData) && $companyData->esic_number ? $companyData->esic_number : 'N/A' }}" readonly>
+                                        <label for="esic_number">ESIC Code Number:</label>
 
                                         <div class="text-center mt-2">
                                             @if(isset($companyData['esic_number']) && !empty($companyData['esic_number']))
@@ -166,10 +191,11 @@
                                     </div>
 
                                     <!-- PF Code Number -->
-                                    <div class="col-md-4">
-                                        <label for="pf_code_number">PF Code Number:</label>
+                                <div class="form-floating col-md-4 mb-3">
                                         <input type="text" class="form-control" id="pf_code_number"
                                         value="{{ isset($companyData) && $companyData->pf_code_number ? $companyData->pf_code_number : 'N/A' }}" readonly>
+                                        <label for="pf_code_number">PF Code Number:</label>
+
                                         <div class="text-center mt-2">
                                             @if(isset($companyData['pf_code_number']) && !empty($companyData['pf_code_number']))
                                                 <a href="{{ route('downloadEntityPf', ['pf_code_number' => $companyData['pf_code_number']]) }}" target="_blank">
@@ -184,10 +210,12 @@
                                     </div>
 
                                     <!-- PAN -->
-                                    <div class="col-md-4">
-                                        <label for="pan">PAN:</label>
+                                <div class="form-floating col-md-4 mb-3">
                                         <input type="text" class="form-control" id="pan"
                                         value="{{ isset($companyData) && $companyData->pan ? $companyData->pan : 'N/A' }}" readonly>
+                                        
+                                        <label for="pan">PAN:</label>
+
                                         <div class="text-center mt-2">
                                             @if(isset($companyData['pan']) && !empty($companyData['pan']))
                                                 <a href="{{ route('downloadEntityPan', ['pan' => $companyData['pan']]) }}" target="_blank">
@@ -202,10 +230,11 @@
                                     </div>
 
                                     <!-- Incorporation Date -->
-                                    <div class="col-md-4">
-                                        <label for="incorporation_date">Incorporation Date:</label>
+                                <div class="form-floating col-md-4 mb-3">
                                         <input type="date" class="form-control" id="incorporation_date"
                                         value="{{ isset($companyData) && $companyData->incorporation_date ? $companyData->incorporation_date : 'N/A' }}" readonly>
+                                        <label for="incorporation_date">Incorporation Date:</label>
+
                                         <div class="text-center mt-2">
                                             @if(isset($companyData->incorporation_certificate_path) && !empty($companyData->incorporation_certificate_path))
                                                 <a href="{{ route('downloadEntityIncorporationDocument', ['entity_name' => $companyData->entity_name]) }}" target="_blank">

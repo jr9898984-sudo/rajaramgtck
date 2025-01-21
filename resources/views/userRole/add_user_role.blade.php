@@ -10,6 +10,10 @@
                     </ul>
                 </div>
             @endif
+            <h1 class="mt-4">User Role</h1>
+            <ol class="breadcrumb mb-4">
+                <li class="breadcrumb-item active">Dashboard/User Role</li>
+            </ol>
             <div class="row">
                 <div class="col-sm-12">
                     <div class="card">
@@ -26,10 +30,10 @@
                                     <input type="hidden" name="user_role_id" value="{{ isset($roleData) ? $roleData->user_role_id : '0' }}">
                                     <div class="row">
                                         <div class="col-md-12">
-                                            <div class="form-group col-md-6 position-relative">
-                                                <label for="user_role_name">User Role Name:</label>
+                                            <div class="form-floating col-md-6 position-relative  mb-md-3">
                                                 <input type="text" class="form-control @error('user_role_name') is-invalid @enderror" id="user_role_name" name="user_role_name"
                                                     placeholder="User Role Name" value="{{ isset($roleData) ? $roleData->user_role_name : old('user_role_name') }}">
+                                                    <label for="user_role_name">User Role Name:</label>
                                             </div>
 
                                             <div class="col-md-12 ">

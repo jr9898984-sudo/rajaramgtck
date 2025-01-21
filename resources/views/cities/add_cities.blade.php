@@ -10,7 +10,12 @@
                     </ul>
                 </div>
             @endif
-
+            <div class="container-fluid px-4">
+            <!-- Welcome Section -->  
+            <h1 class="mt-4">City</h1>
+            <ol class="breadcrumb mb-4">
+                <li class="breadcrumb-item active">Dashboard/City</li>
+            </ol>
             <div class="row">
                 <div class="col-sm-12">
                     <div class="card"> 
@@ -24,10 +29,9 @@
                                 @csrf
                                 <input type="hidden" name="id" value="{{ isset($cityData) ? $cityData->id : '0' }}">
                                 
-                                <div class="row">
+                                <div class="row mb-md-3">
                                     <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label for="state_id">State Name:</label>
+                                        <div class="form-floating">
                                             <select id="state_id" name="state_id" class="form-control @error('state_id') is-invalid @enderror">
                                                 <option value="">Select State</option>
                                                 @foreach ($states as $stateData)
@@ -37,6 +41,7 @@
                                                     </option>
                                                 @endforeach
                                             </select>
+                                            <label for="state_id">State Name:</label>
                                             @error('state_id')
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror
@@ -44,11 +49,11 @@
                                     </div>
 
                                     <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label for="city_name">City Name:</label>
+                                        <div class="form-floating">
                                             <input type="text" class="form-control @error('city_name') is-invalid @enderror" 
                                                 id="city_name" name="city_name" placeholder="City Name"
                                                 value="{{ isset($cityData) ? $cityData->city_name : old('city_name') }}">
+                                                <label for="city_name">City Name:</label>
                                             @error('city_name')
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror

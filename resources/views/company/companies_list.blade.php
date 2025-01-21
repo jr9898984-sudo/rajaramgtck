@@ -1,42 +1,48 @@
 <!-- Wrapper Start -->
 <div class="wrapper">
-    <div class="content-page">
-    @if (session('success'))
-        <div class="alert alert-success">
-            {{ session('success') }}
-        </div>
-    @endif
+   
+        <div class="container-fluid px-4">
+            <!-- Welcome Section -->  
+            <h1 class="mt-4">Group of Companies</h1>
+            <ol class="breadcrumb mb-4">
+                <li class="breadcrumb-item active">Dashboard/Group of Companies</li>
+            </ol>
 
-    @if($errors->any())
-            <div class="alert alert-danger">
-                <ul>
-                    @foreach($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-        <div class="container-fluid">
+            <div class="content-page">
+                @if (session('success'))
+                    <div class="alert alert-success">
+                        {{ session('success') }}
+                    </div>
+                @endif
+
+                
+            @if($errors->any())
+                    <div class="alert alert-danger">
+                        <ul>
+                            @foreach($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
             <div class="row">
                 <div class="col-sm-12">
                     <div class="card">
                         <div class="card-header d-flex justify-content-between">
                             <div class="header-title">
-                                <h2 class="card-title "> Group of Companies</h2>
+                                <h2 class="card-title "> Group of Companies List</h2>
 
                             </div>
                         </div>
-                        <div class="card-body">
-                            <div class="row justify-content-end">
-                                <div class="col-sm-6 col-md-6 text-right">
-                                    <div class="user-list-files d-flex">
-                                        <a class="bg-primary" href="{{ '/companies/create' }}">
-                                            Add New Group 
-                                        </a>
-                                    </div>
+                    <div class = "card-body">
+                        <div class="row justify-content-between">
+                                
+                                <div class="mt-4 mb-2 text-end">
+                                    <div ><a class="btn btn-primary btn-block" href="{{ '/companies/create' }}"> Add New Group</a></div>
                                 </div>
                             </div>
-                            <br>
+
+
                             <div class="table-responsive">
                                 <table id="companyTable" class="table table-striped table-bordered mt-4"
                                     role="grid" aria-describedby="user-list-page-info">
@@ -45,7 +51,7 @@
                                             <th scope="col">S.No</th>
                                             <th scope="col">Group Name</th>
                                             <th scope="col">Registered Address</th>
-                                           
+
                                             <th scope="col">Group Short Name</th>
                                             <th scope="col">Entity Count</th>
                                             <th scope="col">Action</th>
@@ -57,8 +63,8 @@
                                             <tr>
                                                 <td>{{ $i++ }}</td>
                                                 <td>{{ $company['company_name'] }}</td>
-                                                <td>{{ $company['company_address'] }}</td>
-                                               
+                                                <td>{{ $company['company_address'].', '.$company['city']['city_name'].', '.$company['state']['state_name'].' '.$company['pincode'] }}</td>
+
                                                 <td>{{ strtoupper($company['prefix']) }}</td>
                                                 <td>
                                                     <a class="btn btn-primary btn-sm" href="{{ ('company-entity?company_id='.$company->company_id) }}">
@@ -85,6 +91,15 @@
         </div>
     </div>
 </div>
+
+<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.js"></script>
+
+
+
+<!-- Bootstrap JS & jQuery -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"></script>
 
 <script>
     $(document).ready(function() {
@@ -156,4 +171,15 @@ function performDeletion(company_id) {
 }
 
 
+
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
+        <script>window.addEventListener('DOMContentLoaded', event => {
+    
+    const datatablesSimple = document.getElementById('companyTable');
+    if (datatablesSimple) {
+        new simpleDatatables.DataTable(datatablesSimple);
+    }
+});
 </script>

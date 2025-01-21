@@ -61,6 +61,7 @@ class DatabaseSeeder extends Seeder
             AlterCityNamesSeeder::class,
             AddStateNamesSeeder::class,
             AddCityNamesSeeder::class,
+            ContentRegister::class,
         ]);
 
     }

@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\DB; // Add this import
 use Illuminate\Support\Facades\Storage;
 use App\Exports\MismatchedEmployeeExport;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
+use App\Exports\SamplePayRegEmployeeExport;
 
 class PayRegisterController extends Controller
 {
@@ -64,8 +65,9 @@ class PayRegisterController extends Controller
 
           $data['statesandcitiesandzones'] = $this->GeographicEntityController->geographicEntities();
   
-        // Pass the data to the view
-        $data['page'] = "PayRegister.pay_register_list";
+
+
+          $data['page'] = "PayRegister.pay_register_list";
         return view('admin-main-view')->with($data);
     }
 
@@ -299,6 +301,7 @@ if ($startDateCycle && $endDateCycle) {
         if ($mismatchedColumns) {
             return back()->with('error', 'Invalid header format. Mismatched columns: ' . implode(', ', $mismatchedColumns));
         }
+
         
 
         // Fetch employee details from the database
@@ -342,7 +345,7 @@ if ($startDateCycle && $endDateCycle) {
         
         
         foreach ($formattedData as $row) {
-            $employeeId = $row['EMPLOYEE_ID'] ?? null;
+            $employeeId = $row['E_CODE'] ?? null;
             $status = 'EmployeeNotFound';
         
             // Handle duplicates
@@ -361,42 +364,49 @@ if ($startDateCycle && $endDateCycle) {
                 $comparisonResults[] = array_merge($row, ['emp_company_job_id' => $employee->emp_comapny_job_id, 'status' => $status]);
             } else {
                 $comparisonResults[] = array_merge($row, ['status' => $status]);
-                $notFoundEmployees[] = $employeeId ?? 'Unknown';
+                $notFoundEmployees[] = $employeeId;
             }
         }
         
-        $matchedResults = array_filter($comparisonResults, fn($result) => $result['status'] !== 'EmployeeNotFound');
 
- 
-    
-        // Step 2: Handle duplicates and mismatches
+
         if (!empty($duplicateEmployeeIds) || !empty($notFoundEmployees)) {
             // Prepare the combined result for export (duplicates + mismatched)
             $combinedResults = array_merge(
-                $mismatchedResults ?? [],
                 array_map(fn($employeeId) => ['EMPLOYEE_ID' => $employeeId, 'status' => 'Duplicate'], $duplicateEmployeeIds),
                 array_map(fn($employeeId) => ['EMPLOYEE_ID' => $employeeId, 'status' => 'EmployeeNotFound'], $notFoundEmployees)
             );
         
-            // Flash error message if duplicates exist
+            // Filter out entries with 'EMPLOYEE_ID' as 'Unknown' or null
+            $filteredResults = array_filter($combinedResults, fn($result) => $result['EMPLOYEE_ID'] !== 'Unknown' && $result['EMPLOYEE_ID'] !== null);
+        
+            // Flash error message if duplicates or unknowns exist
             if (!empty($duplicateEmployeeIds)) {
-                $duplicateIds = implode(', ', array_unique($duplicateEmployeeIds));
-                session()->flash('error', 'Duplicate employee IDs found ');
+                session()->flash('error', 'Duplicate employee IDs found.');
             }
         
-            // Generate Excel file and download
-            $export = new MismatchedEmployeeExport($combinedResults);
-            return Excel::download($export, 'mismatched_and_duplicates_employees.xlsx');
+            // Generate Excel file and download if filteredResults is not empty
+            if (!empty($filteredResults)) {
+                $export = new MismatchedEmployeeExport($filteredResults);
+                return Excel::download($export, 'mismatched_and_duplicates_employees.xlsx');
+            }
+        
+            // Flash message if nothing is exported
+            session()->flash('info', 'No valid mismatches or duplicates to export.');
+            return back();
         }
-                
-        // Handle employee count mismatch
-        if (count($matchedResults) !== $employees->count()) {
+        
+        $matchedResults = array_filter($comparisonResults, fn($result) => $result['status'] === 'EmployeeFound');
+
+        if (count($matchedResults) != $employees->count()) {
             return back()->with(
                 'error',
                 'Employee(s) count mismatch. Found ' . $employees->count() .
                 ' employees for the Branch, but matched ' . count($matchedResults) . '.'
             );
         }
+
+
 
 
 
@@ -426,7 +436,10 @@ if ($startDateCycle && $endDateCycle) {
 
 
                 }
-             // Step 2: Check for exact match of start and end dates
+
+           
+                
+
 
             $existingData = PayRegister::where('monthly_start_date', $starting_date)
                 ->where('monthly_end_date', $ending_date)
@@ -437,66 +450,21 @@ if ($startDateCycle && $endDateCycle) {
             if ($existingData) {
                 return back()->with('error', "Pay Register {$starting_date} TO {$ending_date} for these dates has already been uploaded.");
             }  else {
-
-
-                $filteredResults = array_map(function ($employee) {
-                    $result = [
-                        'L_O_P' => $employee['L_O_P'],
-                        'TOTAL_WORKED_DAYS' => $employee['TOTAL_WORKED_DAYS'],
-                        'BASIC' => $employee['BASIC'],
-                        'BASIC_ARREARS' => $employee['BASIC_ARREARS'],
-                        'H_R_A' => $employee['H_R_A'],
-                        'H_R_A_ARREARS' => $employee['H_R_A_ARREARS'],
-                        'SPECIAL_ALLOWANCE' => $employee['SPECIAL_ALLOWANCE'],
-                        'SPECIAL_ALLOWANCE_ARREARS' => $employee['SPECIAL_ALLOWANCE_ARREARS'],
-                        'VARIABLE_PAY' => $employee['VARIABLE_PAY'],
-                        'L_T_A' => $employee['L_T_A'],
-                        'L_T_A_ARREARS' => $employee['L_T_A_ARREARS'],
-                        'OTHER_EARNINGS' => $employee['OTHER_EARNINGS'],
-                        'EX_GRATIA' => $employee['EX_GRATIA'],
-                        'GROSS_SALARY' => $employee['GROSS_SALARY'],
-                        'LEAVE_ENCASHMENT' => $employee['LEAVE_ENCASHMENT'],
-                        'GRATUITY' => $employee['GRATUITY'],
-                        'BEAMACS_SAVING_PAYABLE' => $employee['BEAMACS_SAVING_PAYABLE'],
-                        'NOTICE_PERIOD_DAYS' => $employee['NOTICE_PERIOD_DAYS'],
-                        'NOTICE_PERIOD_PAYABLE' => $employee['NOTICE_PERIOD_PAYABLE'],
-                        'ARREAR_GROSS_PAY' => $employee['ARREAR_GROSS_PAY'],
-                        'TOTAL_GROSS' => $employee['TOTAL_GROSS'],
-                        'EPF' => $employee['EPF'],
-                        'EPF_ARREARS' => $employee['EPF_ARREARS'],
-                        'ESIC' => $employee['ESIC'],
-                        'ESIC_ARREARS' => $employee['ESIC_ARREARS'],
-                        'PROF_TAX' => $employee['PROF_TAX'],
-                        'INCOME_TAX' => $employee['INCOME_TAX'],
-                        'OPS_DEDUCTION' => $employee['OPS_DEDUCTION'],
-                        'DEDUCTIONS' => $employee['DEDUCTIONS'],
-                        'NET_SALARY' => $employee['NET_SALARY'],
-                        'PF_WAGES' => $employee['PF_WAGES'],
-                    ];
-                
-                    // Conditionally add 'LAST_WORKING_DAY' only if it's not null or empty
-                    if (!empty($employee['LAST_WORKING_DAY'])) {
-                        $result['LAST_WORKING_DAY'] = $employee['LAST_WORKING_DAY'];
-                    }
-                
-                    return $result;
-                }, $comparisonResults);
-                
-                $employeeId = array_map(function ($employees) {
-                    return [
-                       
-                        'emp_company_job_id' => $employees['emp_company_job_id'],
-                       
-                    ];
-                }, $comparisonResults);
-                
-                // Output the filtered results
+               
+                $mergedresult = array_map(function ($matchedResults) {
+                    unset($matchedResults['status']);
+                    unset($matchedResults['E_CODE']);
+                    unset($matchedResults['NAME_OF_THE_EMPLOYEE']);
+                    unset($matchedResults['emp_company_job_id']);
+                    return $matchedResults; // Return the modified array
+                }, $matchedResults);
                 
 
-                    // Output the filtered results
-                    foreach ($filteredResults as $key => $result) {
+    
+
+                    foreach ($mergedresult as $key => $result) {
                         PayRegister::create([
-                            'employee_id' => $employeeId[$key]['emp_company_job_id'] ?? null,
+                            'employee_id' => $comparisonResults[$key]['emp_company_job_id'] ?? null,
                             'emp_details' => json_encode($result),
                             'monthly_start_date' => $starting_date ?? null,
                             'monthly_end_date' => $ending_date ?? null,
@@ -560,7 +528,6 @@ if ($startDateCycle && $endDateCycle) {
     }
     
 
-
     public function getEmployeeDetails($payRegId)
     {
         // Fetch the pay register details
@@ -576,25 +543,26 @@ if ($startDateCycle && $endDateCycle) {
                 'eb.branch_name'
             )
             ->first();
-
+    
         if ($payRegister) {
             // Extract the required details from the JSON in emp_details
             $empDetails = json_decode($payRegister->emp_details, true);
-
+    
             return response()->json([
                 'employee_id' => $payRegister->employee_id,
                 'branch_name' => $payRegister->branch_name,
-                $empDetails
-            
-                
-
-
-            ]);   
+                'empDetails' => $empDetails // Return empDetails as a property
+            ]);
         }
-
+    
         return response()->json(['error' => 'Employee details not found.'], 404);
     }
-
+    
+    
+    public function downloadSamplePayreg()
+    {
+        return Excel::download(new SamplePayRegEmployeeExport, 'sample_payReg_format.xlsx');
+    }
     
 
 }

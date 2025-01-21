@@ -4,7 +4,12 @@
 
 <div class="wrapper">
     <div class="content-page">
-        <div class="container-fluid">
+    <div class="container-fluid px-4">
+            <!-- Welcome Section -->  
+            <h1 class="mt-4">Employee Details </h1>
+            <ol class="breadcrumb mb-4">
+                <li class="breadcrumb-item active">Dashboard/Employee Details  </li>
+            </ol>
             <div class="row">
                 <div class="col-sm-12">
                     <div class="card">

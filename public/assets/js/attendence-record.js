@@ -5,6 +5,8 @@ document.addEventListener('DOMContentLoaded', function () {
     if (branchSelect) {
         branchSelect.addEventListener('change', function () {
             const branchId = this.value; // Get the selected branch ID
+             const csrfTokenMeta = document.querySelector('meta[name="csrf-token"]');
+
 
             if (branchId) {
                 fetch('/get-employees-by-branch', {

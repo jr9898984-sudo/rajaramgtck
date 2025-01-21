@@ -58,65 +58,6 @@ $(document).on('click', '#viewDirectorsBtn', function() {
 });
 
 
-let entity_pincode = $(this).data('entity_pincode');
-
-$("#entity_pincode").on('blur', function () {
-    var pincode = $(this).val().trim();
-    console.log(pincode);
-
-    // Clear previous errors and reset dropdowns if not already selected
-    $('#errorContainer').html('');
-    if (!$("select[name='StatutoryStateSelect']").val()) {
-        $("select[name='StatutoryStateSelect']").empty().append('<option value="">Select State Name</option>').prop('disabled', true);
-    }
-    if (!$("select[name='StatutoryCitySelect']").val()) {
-        $("select[name='StatutoryCitySelect']").empty().append('<option value="">Select City Name</option>').prop('disabled', true);
-    }
-
-    if (pincode.length === 6 && !isNaN(pincode)) {
-        $.ajax({
-            url: `https://api.postalpincode.in/pincode/${pincode}`,
-            type: "GET",
-            success: function (data) {
-                if (data[0].Status === "Success") {
-                    var postOffices = data[0].PostOffice;
-
-                    if (postOffices.length > 0) {
-                        var state = postOffices[0].State;
-                        var city = postOffices[0].District;
-
-                        // Check and set state dropdown if not already selected
-                        if (!$("select[name='StatutoryStateSelect']").val()) {
-                            $("select[name='StatutoryStateSelect']")
-                                .append(`<option value="${state}" selected>${state}</option>`)
-                                .prop('disabled', false);
-                        }
-
-                        // Check and set city dropdown if not already selected
-                        if (!$("select[name='StatutoryCitySelect']").val()) {
-                            $("select[name='StatutoryCitySelect']")
-                                .append(`<option value="${city}" selected>${city}</option>`)
-                                .prop('disabled', false);
-                        }
-                    }
-                } else {
-                    showError("Invalid Pincode. Please try again.");
-                }
-            },
-            error: function () {
-                showError("Error retrieving data. Please try again.");
-            }
-        });
-    } else {
-        showError("Please enter a valid 6-digit Pincode.");
-    }
-});
-
-// Function to display errors
-function showError(message) {
-    $('#errorContainer').html(`<div class="error-message">${message}</div>`);
-}
-
 
 
 $(document).ready(function() {
@@ -363,11 +304,14 @@ if (updateEsicDocumentField) {
     // Trigger the toggle function initially
     toggleEsicDocumentField();
 });
-
 function toggleTanDocumentField() {
     // Get the TAN Registered dropdown and TAN fields
     const tanRegisteredDropdown = document.getElementById('tan_registered');
     const tanNumberField = document.getElementById('tan_field');
+
+    if (!tanRegisteredDropdown || !tanNumberField) {
+        return;
+    }
 
     // Show or hide the TAN fields based on the selected value
     if (tanRegisteredDropdown.value === 'Yes') {
@@ -378,18 +322,14 @@ function toggleTanDocumentField() {
         tanNumberField.removeAttribute('required'); // Remove TAN number required
     }
 }
-
-// Call the function on page load
-document.addEventListener('DOMContentLoaded', function() {
-    toggleTanDocumentField(); // Check initial state
-});
-
-// Add event listener for changes in the TAN Registered dropdown
-document.getElementById('tan_registered').addEventListener('change', toggleTanDocumentField);
 function toggleLinDocumentField() {
     // Get the LIN Registered dropdown and LIN fields
     const linRegisteredDropdown = document.getElementById('lin_registered');
     const linNumberField = document.getElementById('lin_number_field'); // LIN number field
+
+    if (!linRegisteredDropdown || !linNumberField) {
+        return;
+    }
 
     // Show or hide the LIN fields based on the selected value
     if (linRegisteredDropdown.value === 'Yes') {
@@ -401,34 +341,53 @@ function toggleLinDocumentField() {
     }
 }
 
-// Call the function on page load
-document.addEventListener('DOMContentLoaded', function() {
-    toggleLinDocumentField(); // Check initial state
-});
-
-// Add event listener for changes in the LIN Registered dropdown
-document.getElementById('lin_registered').addEventListener('change', toggleLinDocumentField);
-
-
-function togglepanDocumentField() {
-    // Get the GST Registered dropdown and GST fields
+function togglePanDocumentField() {
+    // Get the PAN Registered dropdown and PAN fields
     const panRegisteredDropdown = document.getElementById('pan_registered');
     const panDocumentField = document.getElementById('pan_file_field');
     const panNumberField = document.getElementById('pan_code_number_field');
-    const panDocumentInput = document.getElementById('pan_file'); // GST Document input field
+    const panDocumentInput = document.getElementById('pan_file');
 
-    // Show or hide the GST fields based on the selected value
+    if (!panRegisteredDropdown || !panDocumentField || !panNumberField || !panDocumentInput) {
+        return;
+    }
+
+    // Show or hide the PAN fields based on the selected value
     if (panRegisteredDropdown.value === 'Yes') {
         panDocumentField.style.display = 'block';
         panNumberField.style.display = 'block';
-    // Set GST number required
+        panDocumentInput.setAttribute('required', 'required'); // Set PAN document required
+        panNumberField.setAttribute('required', 'required'); // Set PAN number required
     } else {
         panDocumentField.style.display = 'none';
         panNumberField.style.display = 'none';
-        panDocumentField.removeAttribute('required'); // Remove document required
-        panNumberField.removeAttribute('required'); // Remove GST number required
+        panDocumentInput.removeAttribute('required'); // Remove document required
+        panNumberField.removeAttribute('required'); // Remove PAN number required
     }
 }
+
+// Add a single DOMContentLoaded listener for all functions
+document.addEventListener('DOMContentLoaded', function () {
+    toggleTanDocumentField(); // Check initial state for TAN
+    toggleLinDocumentField(); // Check initial state for LIN
+    togglePanDocumentField(); // Check initial state for PAN
+
+    // Add event listeners for dropdown changes
+    const tanDropdown = document.getElementById('tan_registered');
+    if (tanDropdown) {
+        tanDropdown.addEventListener('change', toggleTanDocumentField);
+    }
+
+    const linDropdown = document.getElementById('lin_registered');
+    if (linDropdown) {
+        linDropdown.addEventListener('change', toggleLinDocumentField);
+    }
+
+    const panDropdown = document.getElementById('pan_registered');
+    if (panDropdown) {
+        panDropdown.addEventListener('change', togglePanDocumentField);
+    }
+});
 
 // Function to check for GST document after form submission
 function validatepanDocumentOnSubmit(event) {

@@ -21,89 +21,210 @@
                                                 </th>
                                             </tr>
                                             <tr>
-                                                <th colspan="4">Name and address of the Establishment</th>
-                                                <th colspan="12">Granary Wholesale Private Limited,Khatha No. 458/660/ 641/3/1A, Harlur Main Road, Marathahalli, Sub Zone, Mahadevapura Zone, Ward No. 150, Bengaluru - 560103,Khatha No. 458/660/ 641/3/1A, Harlur Main Road, Marathahalli, Sub Zone, Mahadevapura Zone, Ward No. 150, Bengaluru - 560103,
-                                                Karnataka.</th>
-                                                    
+                                                <td colspan="4" class="text-left">Name and address of the Establishment</td>
+                                                <th colspan="12" class="text-left">
+                                                @if (isset($details) && count($details))
+                                                    {{ $details[0]['company_name'] }}, <br>
+                                                    {{ $details[0]['branch_address'] }} - {{ $details[0]['location_code'] }}, {{ $details[0]['state_name'] }}
+                                                @endif
+                                                </th>
                                             </tr>
                                             <tr>
-                                                <th colspan="4">1. Sl. No. in the register of adult / young person</th>
-                                                <th colspan="4">HL1254</th>
-                                                <th colspan="3">3. Name of the person</th>
-                                                <th colspan="5">Krishna A</th>
-                                                                
+                                                <td colspan="4" class="text-left">1. Sl. No. in the register of adult / young person</td>
+                                                <td colspan="4" class="text-left"> @if (isset($details) && count($details))
+                                                    {{ $details[0]['employee_id'] }}<br>
+                                                @endif</td>
+                                                <td colspan="3" class="text-left">3. Name of the person</td>
+                                                <td colspan="5" class="text-left"> @if (isset($details) && count($details))
+                                                    {{ $details[0]['fullname'] }}<br>
+                                                @endif</td>
                                             </tr>
                                             <tr>
-                                                <th colspan="4">2. Date of entry into service</th>
-                                                <th colspan="4">12-NOV-19</th>
-                                                <th colspan="3">4. Father's / Husband's name</th>
-                                                <th colspan="5">Krishna A</th>
-                                                                
+                                                <td colspan="4" class="text-left">2. Date of entry into service</td>
+                                                <td colspan="4" class="text-left"> @if (isset($details) && count($details))
+                                                        {{ \Carbon\Carbon::parse($details[0]['group_date_of_joining'])->format('d M Y') }}<br>
+                                                    @endif
+                                                    </td>
+                                                <td colspan="3" class="text-left">4. Father's / Husband's name</td>
+                                                <td colspan="5" class="text-left">@if (isset($details) && count($details))
+                                                    {{ $details[0]['father_name'] }}<br>
+                                                @endif</td>
                                             </tr>
                                             <tr>
-                                                <th colspan="13">PART-I Earned Leave</th>
-                                                <th colspan="3">PART-II Sick / Accident Leave (with pay)</th>
-                                                
+                                                <td colspan="13" class="center-align">PART-I Earned Leave</td>
+                                                <td colspan="3" class="center-align">PART-II Sick / Accident Leave (with pay)</td>
                                             </tr>
-                                        
+
+                                           
                                         </thead>
                                         <tbody>
                                         
                                                 
+                                           <tr>
+                                                <td rowspan="2">S.No</td>
+                                                <td colspan="3">No. of days worked for the year</td>
+                                                <td rowspan="2">Leave earned</td>
+                                                <td rowspan="2">Leave at credit (including balance, if any, on return from leave on last occasion)</td>
+                                                <td rowspan="2">Date of leave availed</td>
+                                                <td rowspan="2">No. of days</td>
+                                                <td rowspan="2">Earned Leave</td>
+                                                <td rowspan="2">Balance on return from leave</td>
+                                                <td rowspan="2">Date on which wages for leave paid and amount paid</td>
+                                                <td rowspan="2">Year</td>
+                                                <td rowspan="2">of Credit</td>
+                                                <td rowspan="2">Date of leave availed</td>
+                                                <td rowspan="2">Balance at the end of the year</td>
+                                                <td rowspan="2">Remarks</td>
+                                            </tr>
+
                                             <tr>
-                                                    <th rowspan="2">S.No</th>
-                                                    <th colspan="3">No. of days worked for the year</th>
-                                                    <th rowspan="2">Leave
-                                                    earned</th>
-                                                    <th rowspan="2">Leave at credit (including balance, if any, on  return fro  leave on  last  occasion)</th>
-                                                    <th rowspan="2">Date of leave availed</th>
-                                                                        <th rowspan="2">No. of days</th>
-                                                    <th rowspan="2">Earned
-                                                    Leave</th>
-                                                    <th rowspan="2">Balance
-                                                            on return
-                                                            from leave</th>
-                                                    <th rowspan="2" >Date on  which  wages fo  leave pai  and amount  paid</th>
-                                                    <th rowspan="2">Year</th>
-                                                    <th rowspan="2">of Credit</th>
-                                                    <th rowspan="2">Date of leave availed</th>
-                                                    <th   rowspan="2">Balance at the end of the year</th>
-                                                    <th  rowspan="2" >Remarks</th>
-                                                </tr>
-                                            
+                                                <td>From</td>
+                                                <td>To</td>
+                                                <td>Total days worked</td>
+                                            </tr>
+
+                                            <tr>
+                                                <td>[1]</td>
+                                                <td>[2]</td>
+                                                <td>[3]</td>
+                                                <td>[4]</td>
+                                                <td>[5]</td>
+                                                <td>[6]</td>
+                                                <td>[7]</td>
+                                                <td>[8]</td>
+                                                <td>[9]</td>
+                                                <td>[10]</td>
+                                                <td>[11]</td>
+                                                <td>[12]</td>
+                                                <td>[13]</td>
+                                                <td>[14]</td>
+                                                <td>[15]</td>
+                                                <td>[16]</td>
+                                            </tr>
+                                            @php
+                                                // Initialize cumulative totals for summation
+                                                $totalWorkedDaysSum = 0;
+                                                $totalPLDaysSum = 0;
+                                                $totalLeaveEarnedSum = 0;
+                                                $leaveBalancedSum = 0;
+
+                                                // Initialize previous month's balanced leaves to 0
+                                                $previousBalancedLeaves = 0;
+                                                $groupCount = count($details) + 1; // Assuming 3 rows per group
+                                            @endphp
+
+                                            @foreach ($details as $index => $detail)
+                                                @php
+                                                    // Decode employee details from JSON
+                                                    $empDetails = json_decode($detail['emp_details'], true);
+                                                    
+                                                    // Initialize counters
+                                                    $totalDaysWorked = 0;
+                                                    $totalPLDays = 0;
+                                                    $totalLeaveDays = 0;
+                                                    $plDays = [];
+                                                    $leaveDays = [];
+                                                    
+                                                    // Define start and end dates
+                                                    $startDate = new DateTime($detail['monthly_start_date']);
+                                                    $endDate = new DateTime($detail['monthly_end_date']);
+                                                    $joiningDate = new DateTime($detail['group_date_of_joining']);
+                                                    
+                                                    // Get total days in the month
+                                                    $interval = new DateInterval('P1D');
+                                                    $dateRange = new DatePeriod($startDate, $interval, $endDate->modify('+1 day')); // Include the last date
+
+                                                    // Calculate months worked since joining
+                                                    $monthsWorked = max(0, $joiningDate->diff($endDate)->m + 1);
+                                                    $leaveEntitlement = $monthsWorked;
+
+                                                    // Loop through all dates in the range to ensure complete processing
+                                                    foreach ($dateRange as $date) {
+                                                        $formattedDate = $date->format('d-M-y');
+                                                        if (isset($empDetails[$formattedDate])) {
+                                                            $status = $empDetails[$formattedDate];
+                                                            if ($status === "P") {
+                                                                $totalDaysWorked++;
+                                                            } elseif ($status === "PL") {
+                                                                $totalPLDays++;
+                                                                $plDays[] = $date->format('d');
+                                                            } elseif ($status === "CL" || $status === "SL") {
+                                                                $totalLeaveDays++;
+                                                                $leaveDays[] = $date->format('d');
+                                                            }
+                                                        }
+                                                    }
+
+                                                    // Calculate leave earned
+                                                    $leaveEarned = ($totalDaysWorked >= 30) ? 1.5 : (($totalDaysWorked >= 20) ? 1 : 0);
+                                                    $cumulativeEarnedLeave = ($index > 0 ? $details[$index - 1]['cumulative_leave'] : 0) + $leaveEarned;
+
+                                                    // Leave at credit for the current month
+                                                    $leaveAtCredit = $previousBalancedLeaves;
+
+                                                    // Calculate balanced leaves
+                                                    $balancedLeaves = $leaveEarned + $leaveAtCredit - $totalPLDays;
+
+                                                    // Update cumulative totals
+                                                    $totalWorkedDaysSum += $totalDaysWorked;
+                                                    $totalPLDaysSum += $totalPLDays;
+                                                    $totalLeaveEarnedSum += $leaveEarned;
+                                                    $leaveBalancedSum += $balancedLeaves;
+
+                                                    // Store balanced leaves for the next month
+                                                    $previousBalancedLeaves = $balancedLeaves;
+
+                                                    // Update cumulative leave for the current month
+                                                    $details[$index]['cumulative_leave'] = $cumulativeEarnedLeave;
+
+                                                    // Calculate remaining leaves
+                                                    $remainingLeaves = $leaveEntitlement - $totalLeaveDays;
+                                                @endphp
 
                                                 <tr>
-                                                <th >From</th>
-                                                <th >To</th>
-                                                <th>total days worked</th>
-                                                
-                                                                
-                                            </tr>
-                                            
-                                                <tr>
-                                                
-                                                    <th>[1]</th><th>[2]</th>
-                                                    <th>[3]</th><th>[4]</th><th>[5]</th><th>[6]</th><th>[7]</th><th>[8]</th><th>[9]</th>
-                                                    <th>[10]</th><th >[11]</th><th>[12]</th><th>[13]</th><th>[14]</th><th>[15]</th><th>[16]</th>
+                                                    <td>{{ $index + 1 }}</td>
+                                                    <td>{{ \Carbon\Carbon::parse($detail['monthly_start_date'])->format('d-m-Y') }}</td>
+                                                    <td>{{ \Carbon\Carbon::parse($detail['monthly_end_date'])->format('d-m-Y') }}</td>
+                                                    <td>{{ max(0, $totalDaysWorked) }}</td>
+                                                    <td>{{ max(0, $leaveEarned) }}</td>
+                                                    <td>{{ min(45, max(0, $leaveAtCredit)) }}</td>
+                                                    <td>{{ implode(', ', $plDays) }}</td>
+                                                    <td>{{ max(0, $totalPLDays) }}</td>
+                                                    <td>{{ max(0, $leaveEarned) }}</td>
+                                                    <td>{{ max(0, $balancedLeaves) }}</td>
+
+                                                    <!-- Display these only on the first row of a group -->
+                                                    @if($index % 3 == 0)
+                                                        <td rowspan="{{ $groupCount }}">Leave wages paid along with salary</td>
+                                                        <td rowspan="{{ $groupCount }}">{{ \Carbon\Carbon::parse($detail['monthly_start_date'])->format('Y') }}</td>
+                                                        <td rowspan="{{ $groupCount }}">12</td>
+                                                    @endif
+
+                                                    <td>{{ implode(', ', $leaveDays) }}</td>
+                                                    <td>{{ max(0, $remainingLeaves) }}</td>
+                                                    <td>-</td>
                                                 </tr>
+
+                                            @endforeach
+
                                             
 
+                                            <!-- Add a final row for the totals -->
                                             <tr>
-                                                <td>1</td> <td>01-03-2023</td> <td>31-03-2023</td> <td>30.0</td> <td>1.0</td> <td>48.0</td> <td></td> <td></td>  <td>1.0</td> <td>49.0</td> <td rowspan="3">Leave
-                                                wages
-                                                paid
-                                                along
-                                                with
-                                                salary</td> <td rowspan="3"  >2023</td> <td rowspan="3">12</td> <td>27</td><td>11.0</td><td>TF Bengaluru</td>
+                                                <td colspan="4">Total</td>
+                                                <td>{{max(0, $totalLeaveEarnedSum) }}</td>
+                                                <td>-</td>
+                                                <td>-</td>
+                                                <td>{{ max(0, $totalPLDaysSum)}}</td> <!-- For merged columns like PL Days -->
+                                                <td>{{ max(0, $totalLeaveEarnedSum )}}</td> <!-- Leave Earned Again -->
+                                                <td>{{ max(0, $balancedLeaves) }}</td>
+                                                <td>-</td>
+                                                <td>{{ max(0, $remainingLeaves) }}</td>
+                                                <td>-</td>
                                             </tr>
-                                            <tr>
-                                                <td>2</td> <td></td> <td></td> <td></td> <td></td> <td></td> <td></td> <td></td> <td></td> <td></td> <td></td>  <td></td> <td></td>
-                                            </tr>
-                                            <tr>
-                                                <th colspan="4">Total
-                                                </th> <th >1.0</th><th >-</th><th >- </th><th > </th><th >1.0 </th><th >49.0 </th><th >- </th><th >11.0 </th><th >- </th>
-                                            </tr> 
 
+
+                                           
                                         </tbody>
                                     </table>
 
@@ -118,6 +239,13 @@
 </div> <!-- Wrapper -->
 
 <style>
+  
+    .center-align {
+        text-align: center;
+        vertical-align: middle;
+    }
 
-
+    .text-left {
+        text-align: left;
+    }
 </style>

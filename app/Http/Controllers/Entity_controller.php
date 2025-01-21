@@ -124,7 +124,6 @@ public function show(string $id)
 
 
 
-
 public function store(Request $request)
     {
         
@@ -137,8 +136,8 @@ public function store(Request $request)
         $entitycomapringdata = CompanyEntity::where('company_entity_id', $request->entity_id)->first();
           // Validate ESIC document if ESIC number has changed and both are set
              // Validate the document files, including ESIC validation
-             $state = State::where('state_name', $request->StatutoryStateSelect)->first();
-             $city = City::where('city_name', $request->StatutoryCitySelect)->first();
+             $state = State::where('state_name', $request->StateSelect)->first();
+             $city = City::where('city_name', $request->CitySelect)->first();
              
 
 
@@ -316,131 +315,6 @@ public function store(Request $request)
         // Flash success message
         return redirect('/company-entity')->with('success', 'Company Entity successfully created');
     }
-
-            public function validateDocumentFiles($request, $entitycomapringdata)
-        {
-            // GST validation
-            if ($request->form_name_value == '1' && $request->gst_registered === 'Yes') {
-                if (isset($request->gst_number, $entitycomapringdata->gst_number) &&
-                    $request->gst_number !== $entitycomapringdata->gst_number) {
-
-                    if ($request->hasFile('gst_document')) {
-                        $oldDocumentName = $entitycomapringdata->gst_doc_path ? basename($entitycomapringdata->gst_doc_path) : null;
-                        $newDocumentName = $request->file('gst_document')->getClientOriginalName();
-
-                        if ($oldDocumentName && $oldDocumentName !== $newDocumentName) {
-                            return back()->withErrors(['gst_document' => 'GST number has changed. Please upload a new document.'])->withInput();
-                        }
-                    } else {
-                        return back()->withErrors(['gst_number' => 'GST number cannot be changed without updating the document.'])->withInput();
-                    }
-                }
-            } else {
-                if ($request->form_name_value == '0' && $request->gst_registered === 'Yes') {
-                    if (isset($request->gst_number) && !$request->hasFile('gst_document')) {
-                        return back()->withErrors(['gst_document' => 'GST number has been added. Please upload the corresponding document.'])->withInput();
-                    }
-                }
-            }
-
-            // PF validation
-            if ($request->form_name_value == '1' && $request->pf_registered === 'Yes') {
-                if (isset($request->pf_code_number, $entitycomapringdata->pf_code_number) &&
-                    $request->pf_code_number !== $entitycomapringdata->pf_code_number) {
-
-                    if ($request->hasFile('pf_file')) {
-                        $oldDocumentName = $entitycomapringdata->pf_file_path ? basename($entitycomapringdata->pf_file_path) : null;
-                        $newDocumentName = $request->file('pf_file')->getClientOriginalName();
-
-                        if ($oldDocumentName && $oldDocumentName !== $newDocumentName) {
-                            return back()->withErrors(['pf_file' => 'PF number has changed. Please upload a new document.'])->withInput();
-                        }
-                    } else {
-                        return back()->withErrors(['pf_code_number' => 'GST number cannot be changed without updating the document.'])->withInput();
-                    }
-                }
-            } else {
-                if ($request->form_name_value == '0' && $request->pf_registered === 'Yes') {
-                    if (isset($request->pf_code_number) && !$request->hasFile('pf_file')) {
-                        return back()->withErrors(['pf_file' => 'PF number has been added. Please upload the corresponding document.'])->withInput();
-                    }
-                }
-            }
-
-            // Incorporation certificate validation
-            if ($request->form_name_value == '1' && $request->incorp_registered === 'Yes') {
-                if (isset($request->incorporation_date, $entitycomapringdata->incorporation_date) &&
-                    $request->incorporation_date !== $entitycomapringdata->incorporation_date) {
-
-                    if ($request->hasFile('incorp_file')) {
-                        $oldDocumentName = $entitycomapringdata->incorporation_certificate_path ? basename($entitycomapringdata->incorporation_certificate_path) : null;
-                        $newDocumentName = $request->file('incorp_file')->getClientOriginalName();
-
-                        if ($oldDocumentName && $oldDocumentName !== $newDocumentName) {
-                            return back()->withErrors(['incorp_file' => 'Incorpation number has changed. Please upload a new document.'])->withInput();
-                        }
-                    } else {
-                        return back()->withErrors(['incorporation_date' => 'Incorpation number cannot be changed without updating the document.'])->withInput();
-                    }
-                }
-            } else {
-                if ($request->form_name_value == '0' && $request->incorp_registered === 'Yes') {
-                    if (isset($request->incorporation_date) && !$request->hasFile('incorp_file')) {
-                        return back()->withErrors(['incorp_file' => 'Incorpation number has been added. Please upload the corresponding document.'])->withInput();
-                    }
-                }
-            }
-
-            // PAN validation
-            if ($request->form_name_value == '1' && $request->pan_registered === 'Yes') {
-                if (isset($request->pan, $entitycomapringdata->pan) &&
-                    $request->pan !== $entitycomapringdata->pan) {
-
-                    if ($request->hasFile('pan_file')) {
-                        $oldDocumentName = $entitycomapringdata->pan_doc_path ? basename($entitycomapringdata->pan_doc_path) : null;
-                        $newDocumentName = $request->file('pan_file')->getClientOriginalName();
-
-                        if ($oldDocumentName && $oldDocumentName !== $newDocumentName) {
-                            return back()->withErrors(['gst_document' => 'GST number has changed. Please upload a new document.'])->withInput();
-                        }
-                    } else {
-                        return back()->withErrors(['pan' => 'Pan number cannot be changed without updating the document.'])->withInput();
-                    }
-                }
-            } else {
-                if ($request->form_name_value == '0' && $request->pan_registered === 'Yes') {
-                    if (isset($request->pan) && !$request->hasFile('pan_file')) {
-                        return back()->withErrors(['pan_file' => 'Pan number has been added. Please upload the corresponding document.'])->withInput();
-                    }
-                }
-            }
-
-            // ESIC validation
-            if ($request->form_name_value == '1' && $request->esic_registered === 'Yes') {
-                if (isset($request->esic_number, $entitycomapringdata->esic_number) &&
-                    $request->esic_number !== $entitycomapringdata->esic_number) {
-
-                    if ($request->hasFile('esic_document')) {
-                        $oldDocumentName = $entitycomapringdata->esic_doc_path ? basename($entitycomapringdata->esic_doc_path) : null;
-                        $newDocumentName = $request->file('esic_document')->getClientOriginalName();
-
-                        if ($oldDocumentName && $oldDocumentName !== $newDocumentName) {
-                            return back()->withErrors(['esic_document' => 'ESIC number has changed. Please upload a new document.'])->withInput();
-                        }
-                    } else {
-                        return back()->withErrors(['esic_number' => 'ESIC number cannot be changed without updating the document.'])->withInput();
-                    }
-                }
-            } else {
-                if ($request->form_name_value == '0' && $request->esic_registered === 'Yes') {
-                    if (isset($request->esic_number) && !$request->hasFile('esic_document')) {
-                        return back()->withErrors(['esic_document' => 'ESIC number has been added. Please upload the corresponding document.'])->withInput();
-                    }
-                }
-            }
-
-            return null; // No validation errors
-        }
 
 
     public function getImagePath($imagePath)

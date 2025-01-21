@@ -1,5 +1,8 @@
   <!-- Group Names Dropdown -->
-                    <x-company_hierarchy_dropdown
+                 
+  <div class="form-floating col-md-4 mb-3">
+
+  <x-company_hierarchy_dropdown
                             label="Group Names"
                             name="companySelect"
                             :options="$companies"
@@ -10,6 +13,9 @@
                             :oldName="old('company_id', $attendance->company_id ?? '')" 
                             :preselect="old('company_id', $_GET['companySelect'] ?? $attendance->company_id ?? '')"
                         />
+                        </div>
+                        <div class="form-floating col-md-4 mb-3">
+
 
                         <!-- Entity Names Dropdown -->
                         <x-company_hierarchy_dropdown
@@ -24,6 +30,9 @@
                             :preselect="old('company_entity_id', $_GET['entitySelect'] ?? $attendance->company_entity_id ?? '')"
                         />
 
+                        </div>
+                        <div class="form-floating col-md-4 mb-3">
+
                         <!-- Branch Names Dropdown -->
                         <x-company_hierarchy_dropdown
                             label="Branch Names"
@@ -36,3 +45,4 @@
                             :oldName="old('company_branch_id', $attendance->company_branch_id ?? '')" 
                             :preselect="old('company_branch_id', $_GET['branchSelect'] ?? $attendance->company_branch_id ?? '')"
                         />
+                </div>

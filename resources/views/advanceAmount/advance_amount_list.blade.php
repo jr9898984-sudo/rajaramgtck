@@ -1,0 +1,195 @@
+<!-- Wrapper Start -->
+@include('advanceAmount.view_advance_amount_pop_up')
+<div class="wrapper">
+    <div class="content-page">
+    <div class="container-fluid px-4">
+            <!-- Welcome Section -->  
+            <h1 class="mt-4">Advance amount  </h1>
+            <ol class="breadcrumb mb-4">
+                <li class="breadcrumb-item active">Dashboard/Advance amount  </li>
+            </ol>
+            
+            <!-- Success and Error Messages -->
+            @if (session('success'))
+                <div class="alert alert-success">
+                    {{ session('success') }}
+                </div>
+            @endif
+
+            @if ($errors->any())
+                <div class="alert alert-danger">
+                    <ul>
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            <div class="row">
+                <div class="col-sm-12">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between">
+                            <div class="header-title">
+                                <h4 class="card-title">Advance Amount List</h4>
+                            </div>
+                        </div>
+                        
+                        <div class="card-body">
+                            <div class="d-flex justify-content-end gap-3 w-100 mb-4">
+                                <a href="{{ route('advance-amount.create') }}" class="btn btn-primary">Add Advance Amount</a>
+                            </div>
+                            <form action="{{'/advance-amount'}}" method="GET">
+                            <div class="row">
+
+                            @include('PayRegister.common_ceb_files')
+                            </div>
+                            <div class="form-group mb-4">
+                                <button class="btn btn-primary" type="submit">Search</button>
+                                {!! request()->has('branchSelect') ? '<a href="'.route('advance-amount.index').'" class="btn btn-dark ms-2">List All</a>' : '' !!}
+                                </div>
+                            </form>
+
+
+                            <div class="table-responsive">
+                                <table id="user-list-table" class="table table-striped table-bordered mt-4">
+                                    <thead>
+                                        <tr>
+                                            <th>SI No</th>
+                                            <th>Branch Name</th>
+                                            <th>Employee Id</th>
+                                            <th>Employee Name</th>
+                                            <th>Purpose</th>
+                                            <th>Remarks</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                    <?php $i = 1; ?>
+                                            @foreach($advance as $amount)
+                                                <tr>
+                                                <td>{{ $i++ }}</td>
+                                                    <td>
+                                                    {{ optional($amount->branchEntity)->branch_name ?? 'No Branch' }}
+                                                    </td>
+                                                    <td>{{ $amount->employee_id ?? 'N/A' }}</td>
+                                                    <td>{{ $amount->title }} {{ $amount->first_name }} {{ $amount->middle_name }} {{ $amount->last_name }}</td>
+                                                    <td>{{ $amount->advance_purpose ?? 'N/A' }}</td>
+                                                    <td>{{ $amount->remarks ?? 'N/A' }}</td>
+                                                    <td>
+                                                        <button type="button" class="btn btn-primary btn-sm" id="ViewAdvance" data-advance_amount_id="{{ $amount->advance_amount_id }}">
+                                                            View All
+                                                        </button>
+                                                        <!-- Edit button -->
+                                                        <a href="{{ route('advance-amount.create', ['advance_amount_id' => $amount->advance_amount_id]) }}" class="btn btn-warning btn-sm">Edit</a>
+
+                                                        <!-- Delete button -->
+                                                        <button type="button" class="btn btn-danger btn-sm" onclick="deleteAdvanceSalary({{ $amount->advance_amount_id }}, '{{ $amount->employee_id }}')">
+                                                        Delete
+                                                         </button>
+                    
+                                                    </td>
+                                                </tr>
+                                            @endforeach
+                                        
+                                    </tbody>
+                                </table>
+                            </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<!-- Bootstrap JS & jQuery (if using Bootstrap 4 or below) -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+var deleteAvanceUrl = "{{ url('/delete-advance-amount')}}";
+$(document).ready(function() {
+        $('#user-list-table').DataTable({
+            // Optional: You can customize the DataTable options here
+            "paging": true,
+            "ordering": true,
+            "info": true,
+            "lengthChange": true,
+            "pageLength": 10,
+        });
+    });
+
+    function deleteAdvanceSalary(advanceId, employeeId) {
+    // Check if the policy has restrictions (optional - add logic if needed)
+    Swal.fire({
+            title: 'Are you sure?',
+            html: `Do you really want to deactivate the suspension for "<span style="color: red;">${employeeId}</span>"?`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Yes, delete it!',
+            cancelButtonText: 'Cancel'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                window.location.href = `${deleteAvanceUrl}/${advanceId}`;
+
+                
+            }
+        });
+    }
+
+    $(document).on('click', '#ViewAdvance', function () {
+    var advance_amount_id = $(this).data('advance_amount_id'); // Get the advance amount ID
+
+    $.ajax({
+        url: '/get-advance-amount-details', // Backend route to fetch advance details
+        method: 'GET',
+        data: { advance_amount_id: advance_amount_id }, // Send the advance amount ID
+        success: function (response) {
+
+            // Format the dates
+            var postponementDate = new Date(response.postponements_advance_date).toLocaleDateString('en-GB', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric'
+            });
+            var totalDate = new Date(response.date_of_total_amount_repaid).toLocaleDateString('en-GB', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric'
+            });
+            var month = new Date(response.month).toLocaleDateString('en-GB', {
+                month: 'short',
+                year: 'numeric'
+            });
+
+            // Populate the modal fields
+            $('#branch_name').text(response.branch_entity.branch_name);      // Branch Name
+            $('#employee_id').text(response.employee_id);                   // Employee ID
+            $('#employee_name').text(
+                response.first_name + ' ' + 
+                (response.middle_name ? response.middle_name + ' ' : '') + 
+                response.last_name
+            ); // Employee Full Name
+            $('#month').text(month);
+            $('#advance_purpose').text(response.advance_purpose);
+            $('#no_of_advance_installment').text(response.no_of_advance_installment);
+            $('#postponements_advance_date').text(postponementDate);
+            $('#postponements_granted').text(response.postponements_granted);
+            $('#date_of_total_amount_repaid').text(totalDate);
+            $('#remarks').text(response.remarks);
+
+            
+            $('#advanceModal').modal('show');
+        },
+        error: function () {
+            alert('Error loading Advance Amount details');
+        }
+    });
+});
+
+   </script>

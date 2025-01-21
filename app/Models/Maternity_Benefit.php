@@ -1,0 +1,40 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Maternity_Benefit extends Model
+{
+    //
+    protected $table = 'maternity_benefit';
+
+    protected $primaryKey = 'maternity_id';
+
+    // Specify which attributes can be mass-assigned
+    protected $fillable = ['employee_id','company_id','company_entity_id','branch_entity_id','maternity_start_date', 'maternity_end_date', 'days_of_laid_off', 'days_of_not_employed', 
+    'discharge_date','women_notice_date','child_birth_date','proof_of_delivery_date','proof_illness_date','maternit_benefit_paid_date','subsequent_payment_date','bonus_date','wages_paid_date',
+    'leave_granted_date','nominated_person_name','join_benefit_one_name','maternity_remarks','join_benefit_two_name','pregnancy_proof_date','pregnancy_proof_date','date_of_leave_granted'];
+ 
+  
+    // Company relationship
+    public function company()
+    {
+        return $this->belongsTo(CompanyModel::class, 'company_id')->select('company_id', 'company_name');
+    }
+
+    // Company Entity relationship
+    public function companyEntity()
+    {
+        return $this->belongsTo(CompanyEntity::class, 'company_entity_id')->select('company_entity_id', 'entity_name');
+    }
+
+    // Branch Entity relationship
+    public function branchEntity()
+    {
+        return $this->belongsTo(BranchEntity::class, 'branch_entity_id')->select('branch_entity_id', 'branch_name');
+    }
+
+
+}
+

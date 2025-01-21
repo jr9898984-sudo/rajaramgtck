@@ -540,111 +540,123 @@ class EmployeeController extends Controller
 
 
 
-
-
-
-
-
     public function storeAddress(Request $request, $addr_id = null)
-{
-    // Validate the incoming request data
-    $validatedData = $request->validate([
-        'current_city' => 'required|string|max:100',
-        'current_state' => 'required|string|max:100',
-        'current_zip_code' => 'required|string|max:6|min:6',
-        'current_country' => 'required|string|max:100',
-        'current_address_line1' => 'required|string|max:255',
+    {
+        // Validate incoming data
+        $validatedData = $request->validate([
+            'current_city' => 'nullable|exists:cities,id',
+            'current_state' => 'nullable|exists:states,id',
+            'current_zip_code' => 'nullable|string|max:6|min:6|sometimes',
+            'current_country' => 'required|string|max:100',
+            'current_address_line1' => 'required|string|max:255',
+            'permanent_city' => 'nullable|exists:cities,id',
+            'permanent_state' => 'nullable|exists:states,id',
+            'permanent_zip_code' => 'nullable|string|max:6|min:6|sometimes',
+            'permanent_country' => 'required|string|max:100',
+            'permanent_address_line1' => 'required|string|max:255',
+            'emp_personal_details_id' => 'required|integer',
+        ]);
+        
+        // Ensure `current_zip_code` is set
+        $validatedData['current_zip_code'] = $request->pincode ?? $validatedData['current_zip_code'] ?? null;
+        
+        $validatedData['permanent_zip_code'] = $request->Secondpincode ?? $validatedData['permanent_zip_code'] ?? null;
 
-        'permanent_city' => 'required|string|max:100',
-        'permanent_state' => 'required|string|max:100',
-        'permanent_zip_code' => 'required|string|max:6|min:6',
-        'permanent_country' => 'required|string|max:100',
-        'permanent_address_line1' => 'required|string|max:255',
-
-        'emp_personal_details_id' => 'required|integer',
-    ]);
-
-    // Get the user ID from the request
-    $user_id = $request->user()->id;
-    $module = 'AddressDetail'; // Define the module
-    $action = $addr_id ? 'UPDATED' : 'ADDED'; // Determine the action
-
-    try {
-        if ($addr_id) {
-            // Update existing address info
-            $address_data = AddressDetail::findOrFail($addr_id);
-            $oldData = $address_data->getAttributes(); // Get old data for tracking
-            $address_data->update($validatedData); // Update address data
-
-            // Prepare details for tracking
-            $details = [
-                'message' => 'Address details updated',
-                'address_id' => $address_data->addr_id, // Use the updated address ID
-                'updated_by' => $user_id,
-                'old_data' => $oldData,
-                'new_data' => $validatedData,
-                'timestamp' => now()->toString(),
-            ];
-
-            // Log the update action in the Tracker model
-            Tracker::create([
-                'action' => $action,
-                'model' => $module,
-                'record_id' => $address_data->address_id, // Correctly use addr_id
-                'user_id' => $user_id,
-                'details' => json_encode($details),
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-
-            return redirect()->route('employee-all-details', ['employee_id' => $address_data->emp_personal_details_id])
-                             ->with('success', 'Address details updated successfully!');
-        } else {
-            // Create a new address record
-            $address_data = AddressDetail::create($validatedData);
-
-            // Ensure address_data was created successfully
-            if (!$address_data) {
-                throw new \Exception('Failed to create address details.');
+   
+        // Retrieve the state and city for the current address
+        $currentState = State::where('state_name', $request->StateSelect)->first();
+        $currentCity = City::where('city_name', $request->CitySelect)
+                           ->orWhere('alternate_city_name', $request->CitySelect)
+                           ->first();
+    
+        // Log current address details for debugging
+        Log::info('Current Address:', [
+            'state' => $currentState ? $currentState->state_name : null,
+            'city' => $currentCity ? $currentCity->city_name : null,
+        ]);
+    
+        $validatedData['current_state'] = $currentState ? $currentState->id : null;
+        $validatedData['current_city'] = $currentCity ? $currentCity->id : null;
+    
+        // Retrieve the state and city for the permanent address
+        $permanentState = State::where('state_name', $request->SecondStateSelect)->first();
+        $permanentCity = City::where('city_name', $request->SecondCitySelect)
+                             ->orWhere('alternate_city_name', $request->SecondCitySelect)
+                             ->first();
+    
+        // Log permanent address details for debugging
+        Log::info('Permanent Address:', [
+            'state' => $permanentState ? $permanentState->state_name : null,
+            'city' => $permanentCity ? $permanentCity->city_name : null,
+        ]);
+    
+        $validatedData['permanent_state'] = $permanentState ? $permanentState->id : null;
+        $validatedData['permanent_city'] = $permanentCity ? $permanentCity->id : null;
+   
+        // Log the final validated data
+        Log::info('Validated Data:', $validatedData);
+    
+        $user_id = $request->user()->id;
+        $module = 'AddressDetail';
+        $action = $addr_id ? 'UPDATED' : 'ADDED';
+    
+        try {
+            if ($addr_id) {
+                // Update current address
+                $currentAddress = AddressDetail::findOrFail($addr_id);
+                $currentAddress->update($validatedData);
+    
+                // Update permanent address if available
+                if ($request->has('permanent_address_id')) {
+                    $permanentAddress = AddressDetail::findOrFail($request->permanent_address_id);
+                    $permanentAddress->update($validatedData);
+                }
+    
+                // Log the update action
+                Tracker::create([
+                    'action' => $action,
+                    'model' => $module,
+                    'record_id' => $currentAddress->address_id,
+                    'user_id' => $user_id,
+                    'details' => json_encode(['message' => 'Address details updated']),
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+    
+                return redirect()->route('employee-all-details', ['employee_id' => $currentAddress->emp_personal_details_id])
+                                 ->with('success', 'Address details updated successfully!');
+            } else {
+                // Create current address
+                $currentAddress = AddressDetail::create($validatedData);
+    
+                // Create permanent address if available
+                if ($request->has('permanent_address_id')) {
+                    $permanentAddressData = $validatedData;
+                    $permanentAddress = AddressDetail::create($permanentAddressData);
+                }
+    
+                // Log the creation action
+                Tracker::create([
+                    'action' => 'ADDED',
+                    'model' => $module,
+                    'record_id' => $currentAddress->address_id,
+                    'user_id' => $user_id,
+                    'details' => json_encode(['message' => 'Address details added']),
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+    
+                return redirect()->route('employee-all-details', ['employee_id' => $currentAddress->emp_personal_details_id])
+                                 ->with('success', 'Address details added successfully!');
             }
-
-            // Prepare details for tracking
-            $details = [
-                'message' => 'Address details created',
-                'address_id' => $address_data->addr_id, // Use the newly created address ID
-                'created_by' => $user_id,
-                'new_data' => $validatedData,
-                'timestamp' => now()->toString(),
-            ];
-
-            // Log the create action in the Tracker model
-            Tracker::create([
-                'action' => $action,
-                'model' => $module,
-                'record_id' => $address_data->address_id, // Use the newly created address ID
-                'user_id' => $user_id,
-                'details' => json_encode($details),
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-
-            return redirect()->route('employee-all-details', ['employee_id' => $address_data->emp_personal_details_id])
-                             ->with('success', 'Address details stored successfully!');
+        } catch (\Exception $e) {
+            Log::error('Error saving address details:', ['exception' => $e]);
+    
+            return redirect()->route('employee-all-details', ['employee_id' => $request->emp_personal_details_id])
+                             ->with('error', 'Error saving address details!');
         }
-    } catch (QueryException $e) {
-        // Log the error for debugging
-        \Log::error('Error storing address details: ' . $e->getMessage());
-        return redirect()->back()->withInput()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
-    } catch (\Exception $e) {
-        // Log general exceptions
-        \Log::error('General error: ' . $e->getMessage());
-        return redirect()->back()->withInput()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
     }
-}
-
-
-
-
+    
 public function storeIdentityInfo(Request $request, $idef_id = null)
 {
     $updateData = [
@@ -1038,26 +1050,25 @@ public function storeJobInfo(Request $request, $emp_company_job_id = null)
 
             public function view()
             {
-                $emp_personal_details = EmployeePersonalDetail::select(
-                    'emp_job_detail.employee_id',
-                    'employee_personal_details.emp_per_id',
-                    'employee_personal_details.title',
-                    'employee_personal_details.first_name',
-                    'employee_personal_details.middle_name',
-                    'employee_personal_details.last_name',
-                    'emp_contact_info.mobile_number',
-                    'emp_contact_info.personal_email',
-                    'employee_personal_details.date_of_birth',
-                    'company.company_name' // Select the company_name from the company table
-                )
-                ->leftJoin('emp_contact_info', 'employee_personal_details.emp_per_id', '=', 'emp_contact_info.emp_personal_details_id')
-                ->leftJoin('emp_job_detail', 'employee_personal_details.emp_per_id', '=', 'emp_job_detail.emp_personal_details_id') // Join with emp_job_detail
-                ->leftJoin('company', 'emp_job_detail.company_id', '=', 'company.company_id') // Join with company table to fetch company name
-                ->where('employee_personal_details.is_active', 1)
-                ->get();
-
+            $emp_personal_details = EmployeePersonalDetail::select(
+                'emp_company_table.employee_id', 
+                'employee_personal_details.emp_per_id', 
+                'employee_personal_details.title', 
+                'employee_personal_details.first_name', 
+                'employee_personal_details.middle_name',
+                'employee_personal_details.last_name',
+                'emp_contact_info.mobile_number', 
+                'emp_contact_info.personal_email', 
+                'employee_personal_details.date_of_birth', 
+                'company.company_name' 
+            )
+            ->leftJoin('emp_contact_info', 'employee_personal_details.emp_per_id', '=', 'emp_contact_info.emp_personal_details_id')
+            ->leftJoin('emp_job_detail', 'employee_personal_details.emp_per_id', '=', 'emp_job_detail.emp_personal_details_id') // Join with emp_job_detail
+            ->leftJoin('emp_company_table', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id') // Correct Join with emp_company_table
+            ->leftJoin('company', 'emp_company_table.company_id', '=', 'company.company_id') 
+            ->where('employee_personal_details.is_active', 1)
+            ->get();
                 $userDetails = session('user_details');
-
                 $data = [
                     'page' => 'employees.view_employee',
                     'emp_personal_details' => $emp_personal_details,
@@ -1343,102 +1354,102 @@ public function storeEducationInfo(Request $request, $education_id = null)
                 }
             }
 
-
-
- public function storeExperienceInfo(Request $request, $exp_id = null)
-    {
-   
-        // Validate incoming request data
-        $validatedData = $request->validate([
-            'employee_personal_id' => 'required|integer|exists:employee_personal_details,emp_per_id',
-            'company_name' => 'nullable|string|max:255',
-            'job_title' => 'nullable|string|max:255',
-            'date_of_joining' => 'nullable|date|before_or_equal:today',
-            'date_of_relieving' => 'nullable|date|after_or_equal:date_of_joining',
-            'pincode' => 'nullable|string|max:6',
-            'state_id' => 'nullable|string|max:255',
-            'city_id' => 'nullable|string|max:255',
-            'exp_doc_path' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
-        ]);
-
-
-        $validatedData['exp_doc_path'] = null;
-
-        try {
-            // Handle file upload if present
-            if ($request->hasFile('exp_doc_path')) {
-                // Generate a custom filename using the employee personal ID and company name
-                $companyName = $validatedData['company_name'] ?: 'default';
-                $experienceFileName = 'experience_' . $companyName . '.' . $request->file('exp_doc_path')->getClientOriginalExtension();
-                $experienceFilePath = $request->file('exp_doc_path')->storeAs('ExperienceDocs', $experienceFileName);
-                $validatedData['exp_doc_path'] = $experienceFilePath;
-                $expOriginalName = $request->file('exp_doc_path')->getClientOriginalName();
-                $validatedData['exp_doc_image_path'] = $expOriginalName;
-            }
-
-            $user_id = $request->user()->id; // Get the user ID
-            $module = 'Empexperienedetails'; // Define the module
-            $action = $exp_id ? 'UPDATED' : 'ADDED'; // Determine the action
-
-            if ($exp_id) {
-                // Update existing experience info
-                $experienceDetail = Empexperienedetails::findOrFail($exp_id);
-                $oldData = $experienceDetail->getAttributes(); // Get old data for tracking
-                $experienceDetail->update($validatedData);
-
-                // Prepare details for tracking
-                $details = [
-                    'message' => 'Experience info updated',
-                    'exp_id' => $experienceDetail->exp_id,
-                    'updated_by' => $user_id,
-                    'old_data' => $oldData,
-                    'new_data' => $validatedData,
-                    'timestamp' => now()->toString(),
-                ];
-
-                // Log the update action in the Tracker model
-                Tracker::create([
-                    'action' => $action,
-                    'model' => $module,
-                    'record_id' => $experienceDetail->exp_id,
-                    'user_id' => $user_id,
-                    'details' => json_encode($details),
+            public function storeExperienceInfo(Request $request, $exp_id = null)
+            {
+                // Validate incoming request data
+                $validatedData = $request->validate([
+                    'employee_personal_id' => 'required|integer|exists:employee_personal_details,emp_per_id',
+                    'company_name' => 'nullable|string|max:255',
+                    'job_title' => 'nullable|string|max:255',
+                    'date_of_joining' => 'nullable|date|before_or_equal:today',
+                    'date_of_relieving' => 'nullable|date|after_or_equal:date_of_joining',
+                    'pincode' => 'nullable|string|max:6',
+                    'state_id' => 'nullable|string|max:255',
+                    'city_id' => 'nullable|string|max:255',
+                    'exp_doc_path' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
                 ]);
-
-                return redirect()->route('employee-all-details', ['employee_id' => $experienceDetail->employee_personal_id])
-                                ->with('success', 'Experience information updated successfully!');
-            } else {
-                // Create new experience info
-                $experienceDetail = Empexperienedetails::create($validatedData);
-
-                // Prepare details for tracking
-                $details = [
-                    'message' => 'Experience info created',
-                    'experience_id' => $experienceDetail->exp_id,
-                    'created_by' => $user_id,
-                    'new_data' => $validatedData,
-                    'timestamp' => now()->toString(),
-                ];
-
-                // Log the create action in the Tracker model
-                Tracker::create([
-                    'action' => $action,
-                    'model' => $module,
-                    'record_id' => $experienceDetail->exp_id,
-                    'user_id' => $user_id,
-                    'details' => json_encode($details),
-                ]);
-
-                return redirect()->route('employee-all-details', ['employee_id' => $experienceDetail->employee_personal_id])
-                                ->with('success', 'Experience information added successfully!');
+            
+                $validatedData['exp_doc_path'] = null;
+            
+                try {
+                    // Fetch state and city IDs from the database
+                    $state = State::where('state_name', $request->StateSelect)->first();
+                    $city = City::where('city_name', $request->CitySelect)
+                                ->orWhere('alternate_city_name', $request->CitySelect)
+                                ->first();
+            
+                    // Merge the state_id and city_id into the validated data
+                    $validatedData['state_id'] = $state ? $state->id : null;
+                    $validatedData['city_id'] = $city ? $city->id : null;
+            
+                    // Handle file upload if present
+                    if ($request->hasFile('exp_doc_path')) {
+                        $companyName = $validatedData['company_name'] ?: 'default';
+                        $experienceFileName = 'experience_' . $companyName . '.' . $request->file('exp_doc_path')->getClientOriginalExtension();
+                        $experienceFilePath = $request->file('exp_doc_path')->storeAs('ExperienceDocs', $experienceFileName);
+                        $validatedData['exp_doc_path'] = $experienceFilePath;
+                        $validatedData['exp_doc_image_path'] = $request->file('exp_doc_path')->getClientOriginalName();
+                    }
+            
+                    $user_id = $request->user()->id; // Get the user ID
+                    $module = 'Empexperienedetails';
+                    $action = $exp_id ? 'UPDATED' : 'ADDED';
+            
+                    if ($exp_id) {
+                        // Update existing experience info
+                        $experienceDetail = Empexperienedetails::findOrFail($exp_id);
+                        $oldData = $experienceDetail->getAttributes();
+                        $experienceDetail->update($validatedData);
+            
+                        $details = [
+                            'message' => 'Experience info updated',
+                            'exp_id' => $experienceDetail->exp_id,
+                            'updated_by' => $user_id,
+                            'old_data' => $oldData,
+                            'new_data' => $validatedData,
+                            'timestamp' => now()->toString(),
+                        ];
+            
+                        Tracker::create([
+                            'action' => $action,
+                            'model' => $module,
+                            'record_id' => $experienceDetail->exp_id,
+                            'user_id' => $user_id,
+                            'details' => json_encode($details),
+                        ]);
+            
+                        return redirect()->route('employee-all-details', ['employee_id' => $experienceDetail->employee_personal_id])
+                                        ->with('success', 'Experience information updated successfully!');
+                    } else {
+                        // Create new experience info
+                        $experienceDetail = Empexperienedetails::create($validatedData);
+            
+                        $details = [
+                            'message' => 'Experience info created',
+                            'experience_id' => $experienceDetail->exp_id,
+                            'created_by' => $user_id,
+                            'new_data' => $validatedData,
+                            'timestamp' => now()->toString(),
+                        ];
+            
+                        Tracker::create([
+                            'action' => $action,
+                            'model' => $module,
+                            'record_id' => $experienceDetail->exp_id,
+                            'user_id' => $user_id,
+                            'details' => json_encode($details),
+                        ]);
+            
+                        return redirect()->route('employee-all-details', ['employee_id' => $experienceDetail->employee_personal_id])
+                                        ->with('success', 'Experience information added successfully!');
+                    }
+                } catch (QueryException $e) {
+                    return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
+                } catch (\Exception $e) {
+                    return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
+                }
             }
-        } catch (QueryException $e) {
-            return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
-        } catch (\Exception $e) {
-            return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
-        }
-    }
-
+            
 
 
 }

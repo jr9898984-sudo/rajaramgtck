@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Http\Controllers;
+use App\Models\ContentRegister;
 
 use Illuminate\Support\Facades\Storage;
 

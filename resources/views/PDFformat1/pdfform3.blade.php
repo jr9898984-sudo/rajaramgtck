@@ -7,80 +7,123 @@
                         <div class="card-body">
                             <!-- Wage Register Table -->
                             <div class="table-responsive">
-                            <table border="1" style="border-collapse: collapse; width: 100%;text-align: center;">
-                                        <thead>
-                                            <tr>
-                                            <th colspan="7" style="text-align: center; font-weight: bold; font-size: 18px; line-height: 1.5;">
-                                                    <div style="display: inline-block;">
-                                                    FORM B &nbsp; <br>[See Rule 29] <br>
-                                                    Register of Fines Realised and unpaid accumulations for the year 2023 <br>
-                                                    The Karnataka Labour Welfare Fund Rules, 1968
+                                <table border="1" style="border-collapse: collapse; width: 100%;">
+                                    <thead>
+                                        <tr>
+                                            <th colspan="7" class="text-center" style="font-weight: bold; font-size: 18px; line-height: 1.5;">
+                                                <div style="display: inline-block;">
+                                                    <strong>FORM B</strong><br>
+                                                    <span>[See Rule 29]</span><br>
+                                                    Register of Fines Realised and Unpaid Accumulations for the Year
+                                                    <strong>{{ $payRegisterDetails->isNotEmpty() ? $payRegisterDetails->first()->year : 'NIL' }}</strong>,<br>
+                                                    <span>The Karnataka Labour Welfare Fund Rules, 1968</span>
                                                 </div>
-                                                </th>
-                                            </tr>
-                                            <tr>
-                                                <th colspan="4">Name and address of the Establishment</th>
-                                                <th colspan="3">Granary Wholesale Private Limited,Khatha No. <br>458/660/ 641/3/1A, Harlur Main Road, Marathahalli, Sub Zone, Mahadevapura Zone,<br> Ward No. 150, Bengaluru - 560103,Khatha No. 458/660/ 641/3/1A, Harlur Main Road, Marathahalli,<br> Sub Zone, Mahadevapura Zone, Ward No. 150, Bengaluru - 560103,
-                                                Karnataka.</th>
-                                                
-                                            </tr>
-                                            
-                                        </thead>
-                                        <tbody>
-                                        
-                                                
-                                            <tr>
-                                                    <th colspan="1">S.No</th>
-                                                    <th colspan="2">Details of fine and unpaid
-                                                    accumulations</th>
-                                                    <th colspan="1">Quarter ending 31st
-                                                    March</th>
-                                                    <th colspan="1">Quarter ending 30th
-                                                    June</th>
-                                                    <th colspan="1">Quarter ending 30th
-                                                    September</th>
-                                                    <th colspan="1">Quarter ending 31st
-                                                    December</th>               
-                                                </tr>
-                                                <tr>   
-                                                    <th>01</th><th colspan="2">2</th><th colspan="1">3</th><th colspan="1">4</th><th colspan="1">5</th><th>6</th>
-                                                </tr>
+                                            </th>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="4">Name and address of the Establishment</td>
+                                            <th colspan="3">
+                                                {{ $payRegisterDetails->isNotEmpty() ? $payRegisterDetails->first()->company_name : 'NIL' }},<br>
+                                                {{ $payRegisterDetails->isNotEmpty() ? $payRegisterDetails->first()->branch_address : 'NIL' }} -
+                                                {{ $payRegisterDetails->isNotEmpty() ? $payRegisterDetails->first()->location_code : 'NIL' }}<br>
+                                                {{ $payRegisterDetails->isNotEmpty() ? $payRegisterDetails->first()->state_name : 'NIL' }}
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td class="center-align">S.No</td>
+                                            <td colspan="2" class="center-align">Details of fine and unpaid accumulations</td>
+                                            <td class="center-align">Quarter ending 31st March</td>
+                                            <td class="center-align">Quarter ending 30th June</td>
+                                            <td class="center-align">Quarter ending 30th September</td>
+                                            <td class="center-align">Quarter ending 31st December</td>
+                                        </tr>
+                                        <tr class="center-align">
+                                            <td>1</td>
+                                            <td colspan="2">2</td>
+                                            <td>3</td>
+                                            <td>4</td>
+                                            <td>5</td>
+                                            <td>6</td>
+                                        </tr>
+                                        <!-- Fines and unpaid accumulations -->
+                                        <tr class="center-align">
+                                            <td>1</td>
+                                            <td colspan="2" class="text-left">Total realisations under fines</td>
+                                            <td>{{ isset($totals['Quarter_ending_march_LWF']) && $totals['Quarter_ending_march_LWF'] != 0 ? number_format($totals['Quarter_ending_march_LWF'], 2) : 'NIL' }}</td>
+                                            <td>{{ isset($totals['Quarter_ending_june_LWF']) && $totals['Quarter_ending_june_LWF'] != 0 ? number_format($totals['Quarter_ending_june_LWF'], 2) : 'NIL' }}</td>
+                                            <td>{{ isset($totals['Quarter_ending_september_LWF']) && $totals['Quarter_ending_september_LWF'] != 0 ? number_format($totals['Quarter_ending_september_LWF'], 2) : 'NIL' }}</td>
+                                            <td>{{ isset($totals['Quarter_ending_december_LWF']) && $totals['Quarter_ending_december_LWF'] != 0 ? number_format($totals['Quarter_ending_december_LWF'], 2) : 'NIL' }}</td>
+                                        </tr>
+                                        <tr class="center-align">
+                                            <td rowspan="4">2</td>
+                                            <td colspan="2" class="text-left">Total amount becoming "Unpaid accumulations" of</td>
+                                            <td colspan="1">NIL</td>
+                                            <td colspan="1">NIL</td>
+                                            <td colspan="1">NIL</td>
+                                            <td colspan="1">NIL</td>
+                                        </tr>
+                                        <tr class="center-align">
+                                            <td>(i)</td>
+                                            <td class="text-left">Basic Wages</td>
+                                            <td>{{ isset($totals['Quarter_ending_march_total_basic']) && $totals['Quarter_ending_march_total_basic'] != 0 ? number_format($totals['Quarter_ending_march_total_basic'], 2) : 'NIL' }}</td>
+                                            <td>{{ isset($totals['Quarter_ending_june_total_basic']) && $totals['Quarter_ending_june_total_basic'] != 0 ? number_format($totals['Quarter_ending_june_total_basic'], 2) : 'NIL' }}</td>
+                                            <td>{{ isset($totals['Quarter_ending_september_total_basic']) && $totals['Quarter_ending_september_total_basic'] != 0 ? number_format($totals['Quarter_ending_september_total_basic'], 2) : 'NIL' }}</td>
+                                            <td>{{ isset($totals['Quarter_ending_december_total_basic']) && $totals['Quarter_ending_december_total_basic'] != 0 ? number_format($totals['Quarter_ending_december_total_basic'], 2) : 'NIL' }}</td>
+                                        </tr>
+                                        <tr class="center-align">
+                                            <td>(ii)</td>
+                                            <td class="text-left">Overtime</td>
+                                            <td>{{ isset($totals['Quarter_ending_march_OT']) && $totals['Quarter_ending_march_OT'] != 0 ? number_format($totals['Quarter_ending_march_OT'], 2) : 'NIL' }}</td>
+                                            <td>{{ isset($totals['Quarter_ending_june_OT']) && $totals['Quarter_ending_june_OT'] != 0 ? number_format($totals['Quarter_ending_june_OT'], 2) : 'NIL' }}</td>
+                                            <td>{{ isset($totals['Quarter_ending_september_OT']) && $totals['Quarter_ending_september_OT'] != 0 ? number_format($totals['Quarter_ending_september_OT'], 2) : 'NIL' }}</td>
+                                            <td>{{ isset($totals['Quarter_ending_december_OT']) && $totals['Quarter_ending_december_OT'] != 0 ? number_format($totals['Quarter_ending_december_OT'], 2) : 'NIL' }}</td>
+                                        </tr>
+                                        <tr class="center-align">
+                                            <td>(iii)</td>
+                                            <td class="text-left">Dearness allowance and other allowances</td>
+                                            <td>{{ isset($totals['Quarter_ending_march_DA_VDA']) && $totals['Quarter_ending_march_DA_VDA'] != 0 ? number_format($totals['Quarter_ending_march_DA_VDA'], 2) : 'NIL' }}</td>
+                                            <td>{{ isset($totals['Quarter_ending_june_DA_VDA']) && $totals['Quarter_ending_june_DA_VDA'] != 0 ? number_format($totals['Quarter_ending_june_DA_VDA'], 2) : 'NIL' }}</td>
+                                            <td>{{ isset($totals['Quarter_ending_september_DA_VDA']) && $totals['Quarter_ending_september_DA_VDA'] != 0 ? number_format($totals['Quarter_ending_september_DA_VDA'], 2) : 'NIL' }}</td>
+                                            <td>{{ isset($totals['Quarter_ending_december_DA_VDA']) && $totals['Quarter_ending_december_DA_VDA'] != 0 ? number_format($totals['Quarter_ending_december_DA_VDA'], 2) : 'NIL' }}</td>
+                                        </tr>
+                                        <tr class="center-align">
+                                            <td colspan="3">Total of (1) and (2)</td>
+                                            <td>
+                                                {{ (isset($totals['Quarter_ending_march_total_basic'], $totals['Quarter_ending_march_OT'], $totals['Quarter_ending_march_DA_VDA']) && 
+                                                ($totals['Quarter_ending_march_total_basic'] || $totals['Quarter_ending_march_OT'] || $totals['Quarter_ending_march_DA_VDA'])) 
+                                                ? number_format($totals['Quarter_ending_march_total_basic'] + $totals['Quarter_ending_march_OT'] + $totals['Quarter_ending_march_DA_VDA'], 2) 
+                                                : 'NIL' }}
+                                            </td>
+                                            <td>
+                                                {{ (isset($totals['Quarter_ending_june_total_basic'], $totals['Quarter_ending_june_OT'], $totals['Quarter_ending_june_DA_VDA']) && 
+                                                ($totals['Quarter_ending_june_total_basic'] || $totals['Quarter_ending_june_OT'] || $totals['Quarter_ending_june_DA_VDA'])) 
+                                                ? number_format($totals['Quarter_ending_june_total_basic'] + $totals['Quarter_ending_june_OT'] + $totals['Quarter_ending_june_DA_VDA'], 2) 
+                                                : 'NIL' }}
+                                            </td>
+                                            <td>
+                                                {{ (isset($totals['Quarter_ending_september_total_basic'], $totals['Quarter_ending_september_OT'], $totals['Quarter_ending_september_DA_VDA']) && 
+                                                ($totals['Quarter_ending_september_total_basic'] || $totals['Quarter_ending_september_OT'] || $totals['Quarter_ending_september_DA_VDA'])) 
+                                                ? number_format($totals['Quarter_ending_september_total_basic'] + $totals['Quarter_ending_september_OT'] + $totals['Quarter_ending_september_DA_VDA'], 2) 
+                                                : 'NIL' }}
+                                            </td>
+                                            <td>
+                                                {{ (isset($totals['Quarter_ending_december_total_basic'], $totals['Quarter_ending_december_OT'], $totals['Quarter_ending_december_DA_VDA']) && 
+                                                ($totals['Quarter_ending_december_total_basic'] || $totals['Quarter_ending_december_OT'] || $totals['Quarter_ending_december_DA_VDA'])) 
+                                                ? number_format($totals['Quarter_ending_december_total_basic'] + $totals['Quarter_ending_december_OT'] + $totals['Quarter_ending_december_DA_VDA'], 2) 
+                                                : 'NIL' }}
+                                            </td>
+                                        </tr>
 
-                                                <tr>
-                                                    <th>1</th> <th colspan="2">Total realisations under fines</th> <th>NIL</th> <th>NIL</th> <th></th> <th></th>
-                                                </tr>
-                                                
-                                                <tr >
-                                                    <th rowspan="4">2</th> <th colspan="2">Total amount becoming "Unpaid
-                                                    accumulations" of</th> <th colspan="1">NIL</th> <th colspan="1">NIL</th> <th colspan="1"></th> <th colspan="1"></th>
-                                                </tr>
-                                                <tr>
-                                                    <th>(i)</th> <th>Basic Wages</th> <th>NIL</th> <th>NIL</th> <th></th> <th></th>
-                                                </tr>
-                                                <tr>
-                                                    <th>(ii)</th> <th>Overtime</th> <th>NIL</th> <th>NIL</th> <th></th> <th></th>
-                                                </tr>
-                                                <tr>
-                                                    <th>(iii)</th> <th>Dearness allowance and
-                                                    other allowances</th> <th>NIL</th> <th>NIL</th> <th></th> <th></th>
-                                                </tr>
-                                                <tr>
-                                                    <th colspan="3">Total of (1) and (2)</th> <th>NIL</th> <th>NIL</th> <th></th> <th></th> 
-                                                </tr>
-                                        </tbody>
-                                    </table>
-
-
-                                </div> <!-- Table Responsive -->
-                        </div> <!-- Card Body -->
-                    </div> <!-- Card -->
-                </div> <!-- Column -->
-            </div> <!-- Row -->
-        </div> <!-- Container -->
-    </div> <!-- Content Page -->
-</div> <!-- Wrapper -->
-
-<style>
-
-
-</style>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <!-- End Wage Register Table -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

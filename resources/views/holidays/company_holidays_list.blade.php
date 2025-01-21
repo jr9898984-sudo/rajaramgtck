@@ -9,6 +9,10 @@
             </div>
         @endif
         <div class="container-fluid">
+        <h1 class="mt-4">Company Holiday</h1>
+            <ol class="breadcrumb mb-4">
+                <li class="breadcrumb-item active">Dashboard/Company Holiday</li>
+            </ol>
             <div class="row">
                 <div class="col-sm-12">
                     <div class="card">
@@ -21,56 +25,15 @@
                             <div class="row justify-content-between">
                                 <div class="col-sm-8 col-md-12">
                                     <div id="user_list_datatable_info" class="dataTables_filter">
-                                        <div class="col-sm-12 col-md-12">
-
-                                            <div class="user-list-files d-flex">
-
-                                                <a class="bg-primary" href="{{ route('company-holidays.create') }}">
-
-                                                    Add/Update company Holiday
-
-                                                </a>
-
-                                            </div>
-
+                                        
+                                        <div class="mt-4 mb-2 text-end">
+                                            <div ><a class="btn btn-primary btn-block" href="{{ route('company-holidays.create') }}">Add/Update company Holiday</a></div>
                                         </div>
                                         <form action="{{'/company-holidays'}}" method="GET">
                                           
-                                            <div class="form-row">
+                                            <div class="row">
 
-                                            <x-company_hierarchy_dropdown
-                                                        label="Group Names"
-                                                        name="companySelect"
-                                                        :options="$companies"
-                                                        valueKey="company_id"
-                                                        displayKey="company_name"
-                                                        defaultOption="Select Group Name"
-                                                        colSize="4"
-                                                        :oldName="old('companySelect', isset($holidayData) ? $holidayData->company_id : '')"  
-                                                    />
-
-                                                    <x-company_hierarchy_dropdown
-                                                        label="Entity Names"
-                                                        name="entitySelect"
-                                                        :options="[]" 
-                                                        valueKey="company_entity_id"
-                                                        displayKey="entity_name"
-                                                        defaultOption="Select Entity Name"
-                                                        :disabled="true"
-                                                        :oldName="old('entitySelect', isset($holidayData) ? $holidayData->entity_id : '')"  
-                                                    />
-
-                                                    <x-company_hierarchy_dropdown
-                                                        label="Branch Names"
-                                                        name="branchSelect"
-                                                        :options="[]"  
-                                                        valueKey="company_branch_id"
-                                                        displayKey="branch_name"
-                                                        defaultOption="Select Branch Name"
-                                                        :disabled="true"
-                                                        :oldName="old('branchSelect', isset($holidayData) ? $holidayData->branch_id : '')" 
-                                                    />
-
+                                            @include('PayRegister.common_ceb_files')
 
                                             </div>
                                             <div class="form-group mb-0">
@@ -81,7 +44,7 @@
                                         </form>
                          
                                             <div class="table-responsive" id="other-table">
-                                                <table id="user-list-table"
+                                                <table id="datatablesSimple"
                                                     class="table table-striped table-bordered mt-4" role="grid">
                                                     <thead>
                                                         <tr>
@@ -212,4 +175,15 @@
             }
         });
     }
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
+
+<script>window.addEventListener('DOMContentLoaded', event => {
+    
+    const datatablesSimple = document.getElementById('datatablesSimple');
+    if (datatablesSimple) {
+        new simpleDatatables.DataTable(datatablesSimple);
+    }
+});
 </script>

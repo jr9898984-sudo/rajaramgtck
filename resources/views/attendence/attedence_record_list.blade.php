@@ -105,7 +105,7 @@
                                                     </div>
 
                                                 <!-- Right-aligned button -->
-                                                <a href="{{ route('attendence-record.create') }}" class="btn btn-primary ms-auto">Add New Attendence</a>
+                                                <!-- <a href="{{ route('attendence-record.create') }}" class="btn btn-primary ms-auto">Add New Attendence</a> -->
                                             </div>
 
                                         </div>
@@ -115,18 +115,6 @@
                             </div><br>
 
                             <!-- Buttons for Print, Excel, and PDF -->
-
-                            <div class="user-list-files d-flex">
-                                <a class="bg-primary" href="javascript:void();" id="printBtn">
-                                    Print
-                                </a>
-                                <a class="bg-primary" href="javascript:void();" id="excelBtn">
-                                    Excel
-                                </a>
-                                <a class="bg-primary" href="javascript:void();" id="pdfBtn">
-                                    Pdf
-                                </a>
-                            </div>
                             <div class="card-body">
                                 <!-- DataTable -->
                                 <div class="table-responsive">
@@ -172,45 +160,3 @@
 
 <!-- Include Custom JavaScript -->
 <script src="{{ asset('assets/js/attendence-record.js') }}"></script>
-
-<script>
-    // Print function
-    document.getElementById("printBtn").addEventListener("click", function() {
-        window.print();
-    });
-
-    // Excel function using SheetJS
-    document.getElementById("excelBtn").addEventListener("click", function() {
-        var wb = XLSX.utils.table_to_book(document.getElementById("user-list-table"), {sheet: "Attendance"});
-        XLSX.writeFile(wb, "attendance.xlsx");
-    });
-
-    // PDF function using jsPDF
-    document.getElementById("pdfBtn").addEventListener("click", function() {
-        const { jsPDF } = window.jspdf;
-        const doc = new jsPDF();
-
-        // Get table data
-        var table = document.getElementById("user-list-table");
-        var rows = table.rows;
-
-        var data = [];
-        for (var i = 1; i < rows.length; i++) { // Skip the header row
-            var row = rows[i].cells;
-            var rowData = [];
-            for (var j = 0; j < row.length; j++) {
-                rowData.push(row[j].innerText);
-            }
-            data.push(rowData);
-        }
-
-        // Add table to PDF
-        doc.autoTable({
-            head: [["SI No", "Employee ID", "Date", "Check In", "Check Out", "Status", "Action"]],
-            body: data
-        });
-
-        // Save the PDF
-        doc.save("attendance.pdf");
-    });
-</script>

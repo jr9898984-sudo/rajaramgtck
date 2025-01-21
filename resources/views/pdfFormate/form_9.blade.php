@@ -20,47 +20,65 @@
                                     </tr>
                                     <tr>
                                         <td colspan="4" >Name and Address of Establishment</td>
-                                        <td colspan="17" style="font-weight: bold;">Grammy Wholesale Private Limited, 
-                                            <br>Katha No. 456654 6473/A4, Barhama Main Road, Marathahalli, Sub Zone, Mahadevapura Zone, Ward No. 158, Bangalore - 560068, Karnataka</td>
-
+                                        <td colspan="17" style="font-weight: bold;"> @if (isset($details) && count($details))
+                                                    {{ $details[0]['company_name'] }}, <br>
+                                                    {{ $details[0]['branch_address'] }} - {{ $details[0]['location_code'] }}, {{ $details[0]['state_name'] }}
+                                                @endif
                                     </tr>
                                     <tr>
                                         <td colspan="4">For the month of</td>
-                                        <td colspan="17">June-2023</td>
+                                        <td colspan="17">@if (isset($details) && count($details))
+                                                    {{ \Carbon\Carbon::parse($details[0]['monthly_start_date'])->format('F-Y') }}
+
+                                                @endif</td>
                                     </tr>
                                     
                                    
                                     <tr style="text-align: center;">
-                                        <th rowspan="2">SL No</th>
-                                        <th rowspan="2" >Name of the Employee</th>
-                                        <th rowspan="2">Ticket no. and badge no.</th>
-                                        <th rowspan="2">Occupation</th>
-                                        <th colspan="5">Amount payable during the month</th>
-                                        <th colspan="3">Amount deducted during the month</th>
-                                        <th colspan="5">Amount actually paid during the month</th>
-                                        <th colspan="4">Balance due to the employee</th>
+                                        <td rowspan="2">SL No</td>
+                                        <td rowspan="2">Name of the Employee</td>
+                                        <td rowspan="2">Ticket no. and badge no.</td>
+                                        <td rowspan="2">Occupation</td>
+                                        <td colspan="5">Amount payable during the month</td>
+                                        <td colspan="3">Amount deducted during the month</td>
+                                        <td colspan="5">Amount actually paid during the month</td>
+                                        <td colspan="4">Balance due to the employee</td>
                                     </tr>
-                                    
+
                                     <!-- Deductions Columns -->
                                     <tr style="text-align: center;">
-                                        <th>Basic wages</th>
-                                        <th>Over Time</th>
-                                        <th>D.A. and other allowances</th>
-                                        <th>Bonus</th>
-                                        <th>Total Amount payable</th>
-                                        <th>Fines</th>
-                                        <th>Other Deductions</th>
-                                        <th>Total Amount deducted</th>
-                                        <th>Basic wages</th>
-                                        <th>Over Time</th>
-                                        <th>D.A. and other allowances</th>
-                                        <th>Bonus</th>
-                                        <th>Total Amount paid</th>
-                                        <th>Basic wages</th>
-                                        <th>Over Time</th>
-                                        <th>Bonus</th>
-                                        <th>D.A. and other allowances</th>
+                                        <td>Basic wages</td>
+                                        <td>Over Time</td>
+                                        <td>D.A. and other allowances</td>
+                                        <td>Bonus</td>
+                                        <td>Total Amount payable</td>
+                                        <td>Fines</td>
+                                        <td>Other Deductions</td>
+                                        <td>Total Amount deducted</td>
+                                        <td>Basic wages</td>
+                                        <td>Over Time</td>
+                                        <td>D.A. and other allowances</td>
+                                        <td>Bonus</td>
+                                        <td>Total Amount paid</td>
+                                        <td>Basic wages</td>
+                                        <td>Over Time</td>
+                                        <td>Bonus</td>
+                                        <td>D.A. and other allowances</td>
                                     </tr>
+
+                                    @if (isset($details) && count($details))
+                                            @foreach ($details as $index => $item)
+                                            <tr>
+                                                <td>{{ $loop->iteration }}</td>
+                                                <td>{{ $item['employee_id'] }}</td>
+                                                <td>{{ $item['fullname'] }}</td>
+
+                                                <!-- Access the decoded emp_details properties correctly -->
+                                                
+                                                <td></td>
+                                            </tr>
+                                            @endforeach
+                                        @endif
 
                                 </thead>
                                 <tbody>

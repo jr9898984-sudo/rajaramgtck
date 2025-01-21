@@ -12,6 +12,9 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use App\Exports\MismatchedEmployeeExport;
+use App\Exports\SampleEmployeeExport;
+
+
 use PhpOffice\PhpSpreadsheet\Shared\Date;
 
 class MonthlyAttendanceController extends Controller
@@ -25,7 +28,10 @@ class MonthlyAttendanceController extends Controller
     }
     public function showUploadForm()
     {
+        // Setting the page for the view
         $data['page'] = "AttendanceRegister.attendance_register_list";
+    
+        // Fetching company hierarchy data
         $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
     
         // Fetching employee data from the database
@@ -43,67 +49,70 @@ class MonthlyAttendanceController extends Controller
             )
             ->get();
     
-        // Map over the employees to decode and add payable_days
+        // Iterate over the employees to decode 'emp_details' and add 'NO_OF_PAYABLE_DAYS'
         foreach ($employees as $employee) {
-            // Decode the 'emp_details' field into an associative array
-            $empDetails = json_decode($employee->emp_details, true); 
+            // Decode the 'emp_details' JSON string if it exists
+            $empDetails = isset($employee->emp_details) ? json_decode($employee->emp_details, true) : null;
     
-            // Check if 'emp_details' is a valid array and contains 'PAYABLE_DAYS'
-            if (is_array($empDetails) && isset($empDetails['PAYABLE_DAYS']) && is_array($empDetails['PAYABLE_DAYS'])) {
-                // Assign the first value of 'PAYABLE_DAYS' (assuming it's an array) to the employee record
-                $employee->payable_days = $empDetails['PAYABLE_DAYS'][0];  
+            // Check if 'NO_OF_PAYABLE_DAYS' exists in the decoded data, else assign 'N/A'
+            if ($empDetails && isset($empDetails['NO_OF_PAYABLE_DAYS'])) {
+                $employee->NO_OF_PAYABLE_DAYS = is_array($empDetails['NO_OF_PAYABLE_DAYS']) 
+                    ? $empDetails['NO_OF_PAYABLE_DAYS'] 
+                    : $empDetails['NO_OF_PAYABLE_DAYS'];
             } else {
-                // If 'PAYABLE_DAYS' does not exist, set it to 'N/A'
-                $employee->payable_days = 'N/A';
+                $employee->NO_OF_PAYABLE_DAYS = 'N/A';
             }
         }
     
-        // Pass the mapped data to the view
+        // Pass the data to the view
         $data['attendance'] = $employees;
+
     
-        // Include any additional popup files
+        // Include any additional popup files for the view
         $data['modelPopFiles'] = ['AttendanceRegister.attendance_register_upload_pop_up'];
     
-        // Return the view with the data
+        // Return the view with the populated data
         return view('admin-main-view')->with($data);
     }
     
 
     public function attendanceregisterdetails($attendanceRegId)
     {
-        // Retrieve the attendance record by ID, along with the branch name using the joins
+       
+    
         $attendanceDetails = DB::table('attendance_register')
-        ->join('emp_company_table', 'attendance_register.employee_id', '=', 'emp_company_table.emp_comapny_job_id') // Join with emp_company_table
-        ->join('company_branch', 'emp_company_table.company_branch_id', '=', 'company_branch.branch_entity_id') // Join with company_branch
-        ->join('employee_personal_details as ep', 'emp_company_table.employee_personal_id', '=', 'ep.emp_per_id') // Join with employee personal details to get the name fields
-        ->leftJoin('designation', 'designation.company_branch_id', '=', 'company_branch.branch_entity_id') // Join with designation
+        ->join('emp_company_table as ect', 'attendance_register.employee_id', '=', 'ect.emp_comapny_job_id') // Join with emp_company_table using alias 'ect'
+        ->join('company_branch', 'ect.company_branch_id', '=', 'company_branch.branch_entity_id') // Join with company_branch
+        ->join('employee_personal_details as ep', 'ect.employee_personal_id', '=', 'ep.emp_per_id') // Join with employee personal details to get the name fields
+        ->leftJoin('emp_jobs_dept_detail as ejd', 'ejd.emp_comapny_job_id', '=', 'ect.emp_comapny_job_id') // Join with emp_jobs_dept_detail using alias 'ejd'
+        ->leftJoin('designation', 'designation.designation_id', '=', 'ejd.designation') // Join with designation table based on emp_jobs_dept_detail
         ->where('attendance_register.attendance_reg_id', $attendanceRegId)  // Filter by attendance register ID
         ->where('attendance_register.is_active', 1)  // Ensure the record is active
         ->select(
-            'attendance_register.attendance_reg_id',  // Attendance register ID
-            'attendance_register.emp_details',       // Employee details
-            'emp_company_table.employee_id',         // Employee ID
-            'company_branch.branch_name',            // Branch name
-            DB::raw('COALESCE(designation.designation_name, "No Designation") as designation_name'), // Designation name with fallback
-            DB::raw('CONCAT(COALESCE(ep.first_name, ""), " ", COALESCE(ep.middle_name, ""), " ", COALESCE(ep.last_name, "")) as full_name')
-            )
+            'attendance_register.attendance_reg_id',  
+            'attendance_register.emp_details',        
+            'ect.employee_id',                    
+            'company_branch.branch_name',             // Branch name
+            'designation.designation_name',           // Display the designation name
+            DB::raw('CONCAT(COALESCE(ep.first_name, ""), " ", COALESCE(ep.middle_name, ""), " ", COALESCE(ep.last_name, "")) as full_name')  // Full name of employee
+        )
         ->first(); // Retrieve the first matching record
     
+ // Retrieve the first matching record
     
     
     
         // Check if attendance details are found
         if ($attendanceDetails) {
-            // Decode the emp_details JSON into an array (assuming emp_details is a JSON field)
            
             // Prepare data for the view
             $data['userDetails'] = session('user_details');
             $data['attendanceDetails'] = $attendanceDetails;
             $data['empDetails'] = json_decode($attendanceDetails->emp_details); // Add decoded employee details to the data array
-            
+            // dd( $data['empDetails']);
             // Set the view page (this will be used to render the details view)
             $data['page'] = "AttendanceRegister.attendance_register_view_all";
-            
+           
             // Return the view with the attendance details
             return view('admin-main-view')->with($data);
         } else {
@@ -217,9 +226,13 @@ class MonthlyAttendanceController extends Controller
 
     // Convert and categorize uploaded file headers
     $convertedHeaders = $convertAndCategorizeHeaders($headers);
-    $dateColumnsExcel = array_filter($convertedHeaders, fn($header) => preg_match('/^\d{2}-\d{2}-\d{4}$/', $header));
-    $nonDateColumnsExcel = array_diff($convertedHeaders, $dateColumnsExcel);
 
+    // Extract date columns using updated regex for 'DD-MMM-YY'
+    $dateColumnsExcel = array_filter($convertedHeaders, fn($header) => preg_match('/^\d{2}-[a-zA-Z]{3}-\d{2}$/', $header));
+    
+    // Get non-date columns
+    $nonDateColumnsExcel = array_diff($convertedHeaders, $dateColumnsExcel);
+    
 
     $totalHeaders = array_merge($nonDateColumnsExcel,$dateColumnsExcel);
 
@@ -297,10 +310,14 @@ class MonthlyAttendanceController extends Controller
     
         return back()->with('error', 'The provided Excel dates contain duplicates. Please recheck the uploaded file. Duplicate Dates: ' . $duplicateDatesList);
     }
+    $startDateCycleNormalized = Carbon::parse($startDateCycle)->format('Y-m-d');
+    $endDateCycleNormalized = Carbon::parse($endDateCycle)->format('Y-m-d');
+    $startDateExcelNormalized = Carbon::parse($startDateExcel)->format('Y-m-d');
+    $endDateExcelNormalized = Carbon::parse($endDateExcel)->format('Y-m-d');
     
-    // Compare the cycle dates with the Excel dates
-    if ($startDateCycle !== $startDateExcel || $endDateCycle !== $endDateExcel) {
-        return back()->with('error', 'Selected Dates Range do not match the Provided Excel dates. ( Cycle Dates: ' . $startDateCycle . ' - ' . $endDateCycle . ', Excel Dates: ' . $startDateExcel . ' - ' . $endDateExcel.')');
+    // Compare the normalized dates
+    if ($startDateCycleNormalized !== $startDateExcelNormalized || $endDateCycleNormalized !== $endDateExcelNormalized) {
+        return back()->with('error', 'Selected Dates Range do not match the Provided Excel dates. ( Cycle Dates: ' . $startDateCycle . ' - ' . $endDateCycle . ', Excel Dates: ' . $startDateExcel . ' - ' . $endDateExcel . ')');
     }
                 // Fetch employee details from the database
         $employees = DB::table('emp_company_table as ec')
@@ -331,7 +348,9 @@ class MonthlyAttendanceController extends Controller
 
         if ($employees->isEmpty()) {
         return back()->with('error', 'No employees found for Branch.');
-        }
+        }       
+        
+
 
         // Format data rows
         $formattedData = [];
@@ -339,29 +358,25 @@ class MonthlyAttendanceController extends Controller
             // Combine the headers with the row data
             $formattedRow = array_combine($headers, $row);
 
+
             // Unset the specified keys from each row
             unset($formattedRow['EMPLOYEE_ID']);
             unset($formattedRow['EMPLOYEE_NAME']);
-            unset($formattedRow['DESIGNATION']);
-            unset($formattedRow['LOCATION']);
-            unset($formattedRow['DEPARTMENT']);
-            unset($formattedRow['D_O_J']);
-            unset($formattedRow['STATUS']);
-            unset($formattedRow['L_W_D']);
+            unset($formattedRow['ESI_NO']);
+            unset($formattedRow['PF_NO']);
+            unset($formattedRow['EAGES_fIXED_iNCLUDING_VDA']);
             unset($formattedRow['ABSENT']);
-            unset($formattedRow['SL/PL/CL']);
+            unset($formattedRow['LEAVES']);
             unset($formattedRow['PRESENT']);
             unset($formattedRow['HD']);
-            unset($formattedRow['PAYABLE_DAYS']);
-            unset($formattedRow['DAYS_IN_MONTH']);
+            unset($formattedRow['NO_OF_PAYABLE_DAYS']);
+            unset($formattedRow['TOTAL_OT_HOURS_WORKED']);
 
             // Add the formatted row to the final formatted data array
             $formattedData[] = $formattedRow;
         }
 
-        // Assuming $attendance is an array of attendance codes for multiple employees
-        // and $dates is an array of corresponding dates
-        // Initialize an empty array to accumulate the merged data
+
         $combinedArrayValues = []; 
         $combinedArrayValues1 = []; 
 
@@ -451,6 +466,7 @@ class MonthlyAttendanceController extends Controller
 
  
         
+
         // Step 2: Handle duplicates and mismatches
         if (!empty($duplicateEmployeeIds) || !empty($notFoundEmployees)) {
             // Prepare the combined result for export (duplicates + mismatched)
@@ -514,21 +530,25 @@ class MonthlyAttendanceController extends Controller
                 return back()->with('error', "Attendance Register from {$starting_date} to {$ending_date} for this branch has already been uploaded.");
             } else {
 
-       
-     
-                $mergedResults = [];
-                foreach ($filteredData as $key => $value) {
-                    // Ensuring that both values are arrays before merging
-                    $payableDays = is_array($comparisonResults[$key]['PAYABLE_DAYS']) ? $comparisonResults[$key]['PAYABLE_DAYS'] : [$comparisonResults[$key]['PAYABLE_DAYS'] ?? []];
-                    $daysInMonth = is_array($comparisonResults[$key]['DAYS_IN_MONTH']) ? $comparisonResults[$key]['DAYS_IN_MONTH'] : [$comparisonResults[$key]['DAYS_IN_MONTH'] ?? []];
-                    
-                    // Merging the arrays
-                    $mergedResults[] = array_merge($value, ['PAYABLE_DAYS' => $payableDays, 'DAYS_IN_MONTH' => $daysInMonth]);
-                }
+                $mergedresult = array_map(function ($matchedResults) {
+                    unset($matchedResults['status']);
+                    unset($matchedResults['EMPLOYEE_ID']);
+                    unset($matchedResults['EMPLOYEE_NAME']);
+                    unset($matchedResults['ABSENT']);
+                    unset($matchedResults['PRESENT']);
+                    unset($matchedResults['LEAVES']);
+                    unset($matchedResults['emp_company_job_id']);
+
+
+
+
+
+                    return $matchedResults; // Return the modified array
+                }, $matchedResults);
                 
                 
-                 
-                foreach ($mergedResults as $key => $result) {
+
+                foreach ($mergedresult as $key => $result) {
                     // Ensure $key is being correctly used for reference in $comparisonResults
                     AttendanceRegister::create([
                         'employee_id' => $comparisonResults[$key]['emp_company_job_id'] ?? null,
@@ -551,6 +571,10 @@ class MonthlyAttendanceController extends Controller
 
 
 
-
+    public function downloadSampleEmployee()
+    {
+        return Excel::download(new SampleEmployeeExport, 'sample_employees_format.xlsx');
+    }
+    
 
 }

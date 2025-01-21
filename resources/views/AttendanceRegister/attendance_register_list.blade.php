@@ -5,8 +5,11 @@
 <!-- Wrapper Start -->
 <div class="wrapper">
     <div class="content-page">
-        <div class="container-fluid">
-
+        <div class="container-fluid px-4">
+        <h1 class="mt-4">Attendance Register </h1>
+            <ol class="breadcrumb mb-4">
+                <li class="breadcrumb-item active">Dashboard/Attendance Register </li>
+            </ol>
         @if (session('error'))
                 <div class="alert alert-danger">
                     {{ session('error') }}
@@ -43,11 +46,12 @@
                             <div class="row justify-content-between">
                                 <!-- Action Buttons -->
                                 <div class="col-sm-12">
-                                <div class="user-list-files d-flex">
+                                <div class="mt-4 mb-2 text-end">
                                     <!-- Button to Trigger Upload File Modal with spacing on the right -->
-                                    <button class="btn bg-primary me-2" id="uploadFileButton">
+                                    <button class="btn bg-primary me-2" id="uploadFileButton" data-toggle="modal" data-target="#uploadModal">
                                         Upload File
                                     </button>
+
                                 </div>
 
                                 </div>
@@ -55,7 +59,7 @@
 
                             <!-- DataTable -->
                             <div class="table-responsive">
-                                <table id="user-list-table" class="table table-striped table-bordered mt-4">
+                                <table id="datatablesSimple" class="table table-striped table-bordered mt-4">
                                     <thead>
                                         <tr>
                                             <th>SI No</th>
@@ -72,7 +76,7 @@
                                                 <td>{{ $i++ }}</td>
                                                 <td>{{ $regAttendance->branch_name }}</td>
                                                 <td>{{ $regAttendance->employee_id }}</td>
-                                                <td>{{ $regAttendance->payable_days }}</td>
+                                                <td>{{ $regAttendance->NO_OF_PAYABLE_DAYS }}</td>
                                                 <td>
                                                 <div class="d-flex justify-content-around"> 
                                                 <a class="btn btn-primary btn-sm" href="{{ route('atten-reg-view-all', $regAttendance->attendance_reg_id) }}">
@@ -100,19 +104,27 @@
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
 
-<!-- DataTable Initialization -->
+<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
 <script>
-$(document).ready(function() {
-    $('#user-list-table').DataTable({
-        "paging": true,
-        "searching": true,
-        "ordering": true,
-        "info": true,
-        "lengthChange": false,
-        "pageLength": 10 // Default number of rows per page
+window.addEventListener('DOMContentLoaded', event => {
+    
+    const datatablesSimple = document.getElementById('datatablesSimple');
+    if (datatablesSimple) {
+        new simpleDatatables.DataTable(datatablesSimple);
+    }
+});
+
+$(document).ready(function () {
+    $('#uploadFileButton').on('click', function () {
+        $('#uploadModal').modal('show');
     });
 });
 
+
 </script>
-
-
+<!-- Bootstrap CSS -->
+<link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<!-- Bootstrap JS -->
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>

@@ -21,50 +21,57 @@
                                     </tr>
                                     <tr>
                                         <td colspan="3">Name of Factory/Industrial Establishment</td>
-                                        <td colspan="9" style="font-weight: bold;">Grammy Wholesale Private Limited, 
-                                            <br>Katha No. 456654 6473/A4, Barhama Main Road, Marathahalli, Sub Zone, Mahadevapura Zone, Ward No. 158, Bangalore - 560068, Karnataka</td>
+                                        <td colspan="9"style="font-weight: bold;" >@if (isset($details) && count($details))
+                                                    {{ $details[0]['company_name'] }}, <br>
+                                                    {{ $details[0]['branch_address'] }} - {{ $details[0]['location_code'] }}, {{ $details[0]['state_name'] }}
+                                                @endif</td>
 
                                     </tr>
                                     <tr>
                                         <td colspan="3">Month</td>
-                                        <td colspan="9">June 2023</td>
+                                        <td colspan="9">@if (isset($details) && count($details))
+                                                    {{ \Carbon\Carbon::parse($details[0]['date_of_suspension'])->format('F-Y') }}
+
+                                                @endif</td>
                                     </tr>
                                     
                                     
                                     <tr style="text-align: center;">
-                                        <th>SL No</th>
-                                        <th>Employee Code</th>
-                                        <th>Name</th>
-                                        <th>Father's or husband's nmae</th>
-                                        <th>Department</th>
-                                        <th>Amount of, and date on which, advance made</th>
-
-                                        <th>Purpose(s) for which advance made</th>
-                                        <th>No. of instalments which advance to be repaid</th>
-                                        <th>Postponements by which advance to be repaid</th>
-                                        <th>Postponements grannted</th>
-                                        <th>Date on which total amount repaid</th>
-                                        <th>Remarks</th>
+                                        <td>SL No</td>
+                                        <td>Employee Code</td>
+                                        <td>Name</td>
+                                        <td>Father's or husband's name</td>
+                                        <td>Department</td>
+                                        <td>Amount of, and date on which, advance made</td>
+                                        <td>Purpose(s) for which advance made</td>
+                                        <td>No. of instalments which advance to be repaid</td>
+                                        <td>Postponements by which advance to be repaid</td>
+                                        <td>Postponements granted</td>
+                                        <td>Date on which total amount repaid</td>
+                                        <td>Remarks</td>
                                     </tr>
+
 
 
                                 </thead>
                                 <tbody>
-                                    
-                                    <tr style="text-align: center;">
-                                        <td>(1)</td>
-                                        <td>(1(a))</td>
-                                        <td>(2)</td>
-                                        <td>(3)</td>
-                                        <td>(4)</td>
-                                        <td>(5)</td>
-                                        <td>(6)</td>
-                                        <td>(7)</td>
-                                        <td>(8)</td>
-                                        <td>(9)</td>
-                                        <td>(10)</td>
-                                        <td>(11)</td>                  
-                                    </tr> 
+                                <?php $i=1; ?>  
+                                @foreach($details as $detail)
+                                        <tr style="text-align: center;">
+                                            <td>{{ $i++ }}</td>
+                                            <td>{{ $detail->employee_id }}</td>
+                                            <td>{{ $detail->fullname }}</td>
+                                            <td>{{ $detail->father_name }}</td>
+                                            <td>{{ $detail->department_name }}</td>
+                                            <td>{{ $detail->advance_amount_paid }} and {{ \Carbon\Carbon::parse($detail->advance_amount_date)->format('d M, Y') }}</td>
+                                            <td>{{ $detail->advance_purpose }}</td>
+                                            <td>{{ $detail->no_of_advance_installment }}</td>
+                                            <td>{{ \Carbon\Carbon::parse($detail->postponements_advance_date)->format('d M, Y') }}</td>
+                                            <td>{{ $detail->postponements_granted }}</td>
+                                            <td>{{ \Carbon\Carbon::parse($detail->date_of_total_amount_repaid)->format('d M, Y') }}</td>
+                                            <td>{{ $detail->remarks }}</td>
+                                        </tr>
+                                    @endforeach   
                                 </tbody>
                             </table>
 

@@ -10,6 +10,10 @@
                     </ul>
                 </div>
             @endif
+            <h1 class="mt-4">Blood Group</h1>
+            <ol class="breadcrumb mb-4">
+                <li class="breadcrumb-item active">Dashboard/Blood Group</li>
+            </ol>
             <div class="row">
                 <div class="col-sm-12">
                     <div class="card">
@@ -25,10 +29,10 @@
                                     <input type="hidden" name="id" value="{{ isset($bloodgroupData) ? $bloodgroupData->id : '0' }}">
                                     <div class="row">
                                         <div class="col-md-12">
-                                            <div class="form-group col-md-6 position-relative">
-                                                <label for="blood_group_name">Blood Group Name:</label>
+                                            <div class="form-floating col-md-6 position-relative mb-md-3">
                                                 <input type="text" class="form-control @error('blood_group_name') is-invalid @enderror" id="blood_group_name" name="blood_group_name"
                                                     placeholder="Blood Group Name" value="{{ isset($bloodgroupData) ? $bloodgroupData->blood_group_name : old('blood_group_name') }}">
+                                                    <label for="blood_group_name">Blood Group Name:</label>
                                             </div>
 
                                             

@@ -24,6 +24,10 @@ class BranchEntity extends Model
         'commencement_date',
         'branch_category_id',
         'location_code',
+        'reg_no',
+        'emp_name',
+        'mobile_number',
+        'Emp_mail',
         // 'no_of_on_roll_employees',
         // 'no_of_off_roll_employees',
         'is_active',
@@ -35,4 +39,10 @@ class BranchEntity extends Model
     {
         return $this->hasMany(BranchEntity::class, 'company_entity_id');
     }
+    // CompanyBranch.php
+public function maternityBenefits()
+{
+    return $this->hasMany(Maternity_Benefit::class, 'company_branch_id');
+}
+
 }

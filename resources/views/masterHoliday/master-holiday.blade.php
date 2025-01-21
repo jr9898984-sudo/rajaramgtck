@@ -30,7 +30,10 @@
                     </ul>
                 </div>
             @endif
-
+            <h1 class="mt-4">Holiday Master</h1>
+            <ol class="breadcrumb mb-4">
+                <li class="breadcrumb-item active">Dashboard/Holiday Master</li>
+            </ol>
             <div class="row">
                 <div class="col-sm-12">
                     <div class="card">
@@ -41,27 +44,25 @@
                         </div>
                         <div class="card-body">
                             <div class="row justify-content-between">
-                                <!-- Action Buttons -->
-                                <div class="col-sm-12">
-                                <div class="user-list-files d-flex">
-                                    <!-- Button to Trigger Upload File Modal with spacing on the right -->
-                                    <button class="btn bg-primary me-2" id="uploadFileButton">
+                            <div class="mt-4 mb-2 text-end">
+                            <button class="btn bg-primary me-2" id="uploadFileButton">
                                         Upload File
                                     </button>
                                             &nbsp    &nbsp    &nbsp    &nbsp
                                     <!-- Button for Add New with spacing on the left -->
                                     <button class="btn bg-success" id="AddNewButton">
                                         Add New
-                                    </button>
-
-                                </div>
+                                    </button>                                </div>
+                                <!-- Action Buttons -->
+                                <div class="col-sm-12">
+                               
 
                                 </div>
                             </div><br>
 
                             <!-- DataTable -->
                             <div class="table-responsive">
-                                <table id="user-list-table" class="table table-striped table-bordered mt-4">
+                                <table id="datatablesSimple" class="table table-striped table-bordered mt-4">
                                     <thead>
                                         <tr>
                                             <th>Sno</th>
@@ -75,7 +76,6 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        @if (isset($insertedData) && count($insertedData) > 0)
                                             @foreach ($insertedData as $index => $item)
                                                 <tr>
                                                     <td>{{ $loop->iteration }}</td>
@@ -105,11 +105,7 @@
                                             </td>
                                                 </tr>
                                             @endforeach
-                                        @else
-                                            <tr>
-                                                <td colspan="7" class="text-center bg-dark">No Data Available</td>
-                                            </tr>
-                                        @endif
+                                       
                                     </tbody>
                                  
                                 </table>
@@ -125,23 +121,26 @@
 <!-- Wrapper End -->
 
 <!-- DataTables JS and CSS -->
-<link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css">
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
 
 <!-- DataTable Initialization -->
 <script>
-$(document).ready(function() {
-    $('#user-list-table').DataTable({
-        "paging": true,
-        "searching": true,
-        "ordering": true,
-        "info": true,
-        "lengthChange": false,
-        "pageLength": 10 // Default number of rows per page
+$(document).ready(function () {
+    $('#uploadFileButton').on('click', function () {
+        $('#uploadModal').modal('show');
     });
+    
 });
-// SweetAlert2 Delete Confirmation
+$(document).ready(function () {
+    $('#AddNewButton').on('click', function () {
+        $('#addNewModal').modal('show');
+    });
+    
+});
+
 function deleteMasterHolidays(holiday_id, holiday_name) {
     console.log('Triggered delete for:', holiday_id, holiday_name); // Debugging
 
@@ -191,5 +190,14 @@ function deleteMasterHolidays(holiday_id, holiday_name) {
 
 
 </script>
+<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
 
+<script>window.addEventListener('DOMContentLoaded', event => {
+    
+    const datatablesSimple = document.getElementById('datatablesSimple');
+    if (datatablesSimple) {
+        new simpleDatatables.DataTable(datatablesSimple);
+    }
+});
+</script>
 

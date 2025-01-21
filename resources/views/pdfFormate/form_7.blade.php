@@ -19,36 +19,40 @@
                                     </tr>
                                     <tr>
                                         <td colspan="8">Name and Address of Establishment</td>
-                                        <td colspan="5" style="font-weight: bold;">Grammy Wholesale Private Limited, 
-                                            <br>Katha No. 456654 6473/A4, Barhama Main Road, Marathahalli, Sub Zone, Mahadevapura Zone, Ward No. 158, Bangalore - 560068, Karnataka</td>
+                                        <td colspan="5" style="font-weight: bold;">@if (isset($details) && count($details))
+                                                    {{ $details[0]['company_name'] }}, <br>
+                                                    {{ $details[0]['branch_address'] }} - {{ $details[0]['location_code'] }}, {{ $details[0]['state_name'] }}
+                                                @endif</td>
 
                                     </tr>
                                     <tr>
                                         <td colspan="8">Month</td>
-                                        <td colspan="5">June 2023</td>
+                                        <td colspan="5">@if (isset($details) && count($details))
+                                                    {{ \Carbon\Carbon::parse($details[0]['date_of_suspension'])->format('F-Y') }}
+
+                                                @endif</td>
                                     </tr>
                                     
                                     
                                     <tr style="text-align: center;">
-                                        <th rowspan="2">SL No</th>
-                                        <th rowspan="2" >Employee Code</th>
-                                        <th rowspan="2">Emp. Name</th>
-                                        <th rowspan="2">Emp. Designation</th>
-                                        <th rowspan="2">Monthly wages paid to the employee</th>
-                                        <th rowspan="2">Nature of misconduct and date of suspension</th>
+                                    <td rowspan="2">SL No</td>
+                                    <td rowspan="2">Employee Code</td>
+                                    <td rowspan="2">Emp. Name</td>
+                                    <td rowspan="2">Emp. Designation</td>
+                                    <td rowspan="2">Monthly wages paid to the employee</td>
+                                    <td rowspan="2">Nature of misconduct and date of suspension</td>
+                                    <td colspan="2">Date of enquiry</td>
+                                    <td rowspan="2">Result of enquiry</td>
+                                    <td rowspan="2">Percentage of subsistence allowance</td>
+                                    <td rowspan="2">Amount of subsistence allowance paid</td>
+                                    <td rowspan="2">Signature of the employee with date</td>
+                                    <td rowspan="2">Remarks</td>
+                                </tr>
 
-                                        <th colspan="2">Date of enquiry</th>
-                                        <th rowspan="2">Result of enquiry</th>
-                                        <th rowspan="2" >Percentage of subsistence allowance</th>
-                                        <th rowspan="2">Amount of subsistence allowance paid</th>
-                                        <th rowspan="2">Signature of the employee with date</th>
-                                        <th rowspan="2">Remarks</th>
-                                    </tr>
-                                    
                                     <!-- Deductions Columns -->
                                     <tr style="text-align: center;">
-                                        <th>Commencement</th>
-                                        <th>Commencement</th>
+                                        <td>Commencement</td>
+                                        <td>Commencement</td>
                                         
                                     </tr>
 
@@ -56,21 +60,24 @@
                                 </thead>
                                 <tbody>
                                     
-                                    <tr style="text-align: center;">
-                                        <td>1</td>
-                                        <td>2</td>
-                                        <td>3</td>
-                                        <td>4</td>
-                                        <td>5</td>
-                                        <td>6</td>
-                                        <td>7(a)</td>
-                                        <td>7(b)</td>
-                                        <td>8</td>
-                                        <td>9</td>
-                                        <td>10</td>
-                                        <td>11</td>
-                                        <td>12</td>         
-                                    </tr>                                   
+                                    <?php $i=1; ?>  
+                                    @foreach($details as $detail)
+                                        <tr style="text-align: center;">
+                                            <td>{{ $i++ }}</td>
+                                            <td>{{ $detail->employee_id }}</td>
+                                            <td>{{ $detail->fullname }}</td>
+                                            <td>{{ $detail->designation_name }}</td>
+                                            <td>{{ $detail->BASIC }}</td>
+                                            <td>{{ $detail->nature_of_misconduct }} and {{ \Carbon\Carbon::parse($detail->date_of_suspension)->format('d M, Y') }}</td>
+                                            <td>{{ \Carbon\Carbon::parse($detail->commencement_start_date)->format('d M, Y') }}</td>
+                                            <td>{{ \Carbon\Carbon::parse($detail->commencement_end_date)->format('d M, Y') }}</td>
+                                            <td>{{ $detail->result_of_enquiry }}</td>
+                                            <td>{{ $detail->percentage_subsistance_allowance }}</td>
+                                            <td>{{ $detail->amount_of_subsistance_allowance_paid }}</td>
+                                            <td></td>
+                                            <td>{{ $detail->suspension_remarks }}</td>
+                                        </tr>
+                                    @endforeach    
                                 </tbody>
                             </table>
 
