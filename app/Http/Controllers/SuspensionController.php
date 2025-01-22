@@ -28,8 +28,8 @@ class SuspensionController extends Controller
             'employee_personal_details.last_name',
             'emp_company_table.employee_id',
         ); // Select employee name along with suspension data
-        if ($request->filled('branchSelect')) {
-            $query->where('suspension.branch_entity_id', $request->get('branchSelect'));
+        if ($request->filled('branchSelectFilter')) {
+            $query->where('suspension.branch_entity_id', $request->get('branchSelectFilter'));
         }
         $data['suspension'] = $query->get();
         

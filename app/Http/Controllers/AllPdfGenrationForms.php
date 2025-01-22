@@ -675,7 +675,7 @@ public function supensionData($branchSelect, $supensionDate = null) {
             $data['page'] = "FormBLWF.form_b_lwf_list";
         
             // Fetch the branchSelect parameter from the request or default to null
-            $branchSelect = $request->query('branchSelect', null);
+            $branchSelectFilter = $request->query('branchSelectFilter', null);
         
             // Fetch company hierarchy
             $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
@@ -685,8 +685,8 @@ public function supensionData($branchSelect, $supensionDate = null) {
                 ->where('pay_register.is_active', 1);
         
             // Apply branch filter if branchSelect is provided
-            if ($branchSelect) {
-                $query->where('pay_register.branch_entity_id', $branchSelect);
+            if ($branchSelectFilter) {
+                $query->where('pay_register.branch_entity_id', $branchSelectFilter);
             }
         
             // Execute the query to get pay register details
@@ -914,7 +914,7 @@ public function leaveRegisterData(Request $request)
     $companies = $this->CompanyHierarchyController->getCompanyHierarchy();
     $companySelect = $request->input('companySelect');
     $entitySelect = $request->input('entitySelect');
-    $branchSelect = $request->input('branchSelect');
+    $branchSelect = $request->input('branchSelectFilter');
 
     // Build the base query
     $query = AttendanceRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
@@ -1044,7 +1044,6 @@ public function leaveRegisterData(Request $request)
     return $pdf->stream('pdf-generation.pdf');
     }
 
-
     public function suspensionRegisterData(Request $request)
     {
         // Fetch company hierarchy data
@@ -1053,29 +1052,39 @@ public function leaveRegisterData(Request $request)
         // Retrieve inputs from the request
         $companySelect = $request->input('companySelect');
         $entitySelect = $request->input('entitySelect');
-        $branchSelect = $request->input('branchSelect');
+        $branchSelect = $request->input('branchSelectFilter');
         $monthYear = $request->input('month');
     
-        // Initialize current month and year with defaults
+        // Initialize default current month and year
         $currentMonth = now()->month;
         $currentYear = now()->year;
     
         if ($monthYear) {
-            // Ensure the format is 'YYYY-MM'
+            // Parse monthYear into month and year
             $parsedDate = Carbon::createFromFormat('Y-m', $monthYear);
             $currentMonth = $parsedDate->month;
             $currentYear = $parsedDate->year;
         }
     
-        // Fetch suspension data with the current month and year filter
-        $detailsData = SuspensionModel::where('branch_entity_id', $branchSelect)
-            ->where('suspension.is_active', 1)
-            ->whereMonth('date_of_suspension', $currentMonth)  // Filter by the current month
-            ->whereYear('date_of_suspension', $currentYear)  // Filter by the current year
+        // Build the query
+        $query = SuspensionModel::where('suspension.is_active', 1)
             ->select('date_of_suspension', 'branch_entity_id')
-            ->selectRaw('MONTH(date_of_suspension) as month')  // Get the month from date_of_suspension
-            ->groupBy('branch_entity_id', 'month')  // Group by branch_entity_id and month
-            ->get();
+            ->selectRaw('MONTH(date_of_suspension) as month')
+            ->selectRaw('YEAR(date_of_suspension) as year')
+            ->groupBy('branch_entity_id', 'month', 'year'); // Group by branch, month, and year if necessary
+    
+        // Apply filters
+        if ($branchSelect) {
+            $query->where('branch_entity_id', $branchSelect);
+        }
+    
+        if ($monthYear) {
+            $query->whereRaw('MONTH(date_of_suspension) = ?', [$currentMonth])
+                  ->whereRaw('YEAR(date_of_suspension) = ?', [$currentYear]);
+        }
+    
+        // Execute the query
+        $detailsData = $query->get();
     
         // Prepare data to pass to the view
         $data = [
@@ -1088,46 +1097,54 @@ public function leaveRegisterData(Request $request)
         return view('admin-main-view')->with($data);
     }
     
-public function advanceRegisterData(Request $request)
-{
-    // Get the current month and year
-   
-
-    // Fetch company hierarchy data
-    $companies = $this->CompanyHierarchyController->getCompanyHierarchy();
     
-    // Retrieve inputs from the request
-    $companySelect = $request->input('companySelect');
-    $entitySelect = $request->input('entitySelect');
-    $branchSelect = $request->input('branchSelect');
-    $monthYear = $request->input('month');
-
+    public function advanceRegisterData(Request $request)
+    {
+        // Get the current month and year
+        $currentMonth = now()->format('Y-m'); // Example: 2025-01
     
-        $detailsData = AdvanceAmountModel::where('branch_entity_id', $branchSelect)
-        ->where('month', $monthYear)
-        ->where('advance_amount.is_active', 1)
-        ->select('month', 'branch_entity_id')
-        ->groupBy('month')  // Group by date_of_suspension and branch_entity_id
-        ->get();
-        // dd($detailsData);
-    // Prepare data to pass to the view
-    $data = [
-        'detailsData' => $detailsData,
-        'companies' => $companies,
-        'page' => "advanceAmount\advance_pdf_generation",
-    ];
-
-    // Return view with data
-    return view('admin-main-view')->with($data);
-}
-
-
+        // Fetch company hierarchy data
+        $companies = $this->CompanyHierarchyController->getCompanyHierarchy();
+    
+        // Retrieve inputs from the request
+        $companySelect = $request->input('companySelect');
+        $entitySelect = $request->input('entitySelect');
+        $branchSelect = $request->input('branchSelectFilter');
+        $monthYear = $request->input('month');
+    
+        // Build the query
+        $query = AdvanceAmountModel::where('advance_amount.is_active', 1)
+            ->select('month', 'branch_entity_id')
+            ->groupBy('month', 'branch_entity_id'); // Include 'branch_entity_id' in groupBy if needed
+    
+        // Apply filters
+        if ($branchSelect) {
+            $query->where('branch_entity_id', $branchSelect);
+        }
+        if ($monthYear) {
+            $query->where('month', $monthYear);
+        }
+    
+        // Execute the query
+        $detailsData = $query->get();
+    
+        // Prepare data to pass to the view
+        $data = [
+            'detailsData' => $detailsData,
+            'companies' => $companies,
+            'page' => "advanceAmount\advance_pdf_generation",
+        ];
+    
+        // Return view with data
+        return view('admin-main-view')->with($data);
+    }
+    
 
     public function childLabourPdfList(Request $request) {
         $data['page'] = "ChildLabourFormA.child_labour_pdf_form_list";
     
         // Fetch the branchSelect parameter from the request or default to null
-        $branchSelect = $request->query('branchSelect', null);
+        $branchSelectFilter = $request->query('branchSelectFilter', null);
     
         // Fetch company hierarchy
         $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
@@ -1151,8 +1168,8 @@ public function advanceRegisterData(Request $request)
             );
     
         // Apply branch filter if branchSelect is provided
-        if ($branchSelect) {
-            $query->where('child_labour.branch_entity_id', $branchSelect);
+        if ($branchSelectFilter) {
+            $query->where('child_labour.branch_entity_id', $branchSelectFilter);
         }
     
         // Execute the query to get child labour details
@@ -1270,7 +1287,7 @@ public function lwflist(Request $request) {
     $data['page'] = "FormBLWF.lwf_monthly_wise";
 
     // Fetch the branchSelect parameter from the request or default to null
-    $branchSelect = $request->query('branchSelect', null);
+    $branchSelectFilter = $request->query('branchSelectFilter', null);
 
     // Fetch company hierarchy
     $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
@@ -1293,8 +1310,8 @@ public function lwflist(Request $request) {
         );
 
     // Apply branch filter if branchSelect is provided
-    if ($branchSelect) {
-        $query->where('pay_register.branch_entity_id', $branchSelect);
+    if ($branchSelectFilter) {
+        $query->where('pay_register.branch_entity_id', $branchSelectFilter);
     }
 
     // Execute the query and fetch the results

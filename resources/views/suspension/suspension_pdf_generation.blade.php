@@ -99,7 +99,7 @@
                                         <div class="form-group mb-4">
                                             <button class="btn btn-primary" type="submit">Search</button>
                                             @if (request()->has('branchSelectFilter'))
-                                                <a href="{{ url('form-b-lwf-list') }}" class="btn btn-dark ms-2">List All</a>
+                                                <a href="{{ url('suspension-register-list') }}" class="btn btn-dark ms-2">List All</a>
                                             @endif
                                         </div>
                                         

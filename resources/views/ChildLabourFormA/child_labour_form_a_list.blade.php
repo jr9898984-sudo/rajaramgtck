@@ -228,16 +228,6 @@
 
 <script>
     var deleteChildLabourUrl = "{{ url('/child-labour') }}";
-
-    $(document).ready(function() {
-        $('#user-list-table').DataTable({
-            "paging": true,
-            "ordering": true,
-            "info": true,
-            "lengthChange": true,
-            "pageLength": 10,
-        });
-    });
     function deleteChildLabour(id, child_name, branch_name) {
     Swal.fire({
         title: 'Are you sure?',
