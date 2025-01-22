@@ -36,7 +36,7 @@ use  App\Http\Controllers\CompanyHierarchyController;
 use  App\Http\Controllers\GeographicEntityController;
 
 use App\Http\Controllers\LeavePolicyController;
-
+use App\Http\Controllers\EmployeesUploadController;
 use App\Http\Controllers\AllPdfGenrationForms;
 
 use App\Http\Controllers\UserController;
@@ -528,6 +528,7 @@ Route::get('/get-all-company-entities', [EmployeeController::class, 'getAllEntit
 Route::get('/view-employee', [EmployeeController::class, 'view'])->name('view-employee');
 
 Route::get('/employees/create', [EmployeeController::class, 'create'])->name('employees.create'); // Route to show the form for creating a new employee
+Route::post('/employees-store', [EmployeesUploadController::class, 'uploadEmployeeFile'])->name('uploadEmployeeFile');
 
 Route::post('/employees/store', [EmployeeController::class, 'store'])->name('employees.store'); // Route to store the new employee data
 // Personal Details

@@ -10,33 +10,19 @@
                 </a>
 
                <!-- Company Section -->
-                    <a class="nav-link collapsed" href="#" data-bs-toggle="collapse" data-bs-target="#collapseCompany" aria-expanded="false" aria-controls="collapseCompany">
-                        <div class="sb-nav-link-icon"><i class="fas fa-columns"></i></div>
-                        Company
-                        <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
-                    </a>
-                    <div class="collapse" id="collapseCompany" aria-labelledby="headingOne" data-bs-parent="#sidenavAccordion">
+                    <div class="sb-sidenav-menu-heading">Group of Companies</div>
                         <a class="nav-link {{ Request::is('companies') ? 'active' : '' }}" href="{{ url('/companies') }}">
                             <div class="sb-nav-link-icon"><i class="fas fa-building"></i></div>
                             Group of Companies
                         </a>
-                    </div>
 
                     <!-- Company Entity Section -->
-                    <a class="nav-link collapsed" href="#" data-bs-toggle="collapse" data-bs-target="#collapseEntity" aria-expanded="false" aria-controls="collapseEntity">
-                        <div class="sb-nav-link-icon"><i class="fas fa-columns"></i></div>
-                        Company Entity
-                        <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
-                    </a>
-                    <div class="collapse" id="collapseEntity" aria-labelledby="headingOne" data-bs-parent="#sidenavAccordion">
+                    <div class="sb-sidenav-menu-heading">Company Entity</div>
                         <a class="nav-link {{ Request::is('company-entity') ? 'active' : '' }}" href="{{ url('/company-entity') }}">
                             <div class="sb-nav-link-icon"><i class="fas fa-users"></i></div> <!-- Changed icon -->
                             Entity List
                         </a>
-                    </div>
-
-
-                    <div class="sb-sidenav-menu-heading">Company Branch</div>
+                        <div class="sb-sidenav-menu-heading">Branch Entity</div>    
                     <a class="nav-link {{ Request::is('branch') ? 'active' : '' }}" href="{{ url('/branch') }}">
                         <div class="sb-nav-link-icon"><i class="fas fa-building"></i></div> <!-- Changed icon -->
                         Branch List
