@@ -9,18 +9,19 @@
                 </ul>
             </div>
         @endif
-        <div class="row justify-conten                           <div class="col-sm-12">
-                    <div class="card shadow-lg border-0 rounded-lg mt-5">
-                        <!-- Card Header -->
-                        <div class="card-header d-flex justify-content-between">
-                            <h4 class="card-title">
-                                {{ isset($childLabour) ? 'Edit ChildLabour ' : 'Add ChildLabour '}}
-                            </h4>
-                        </div>
+        <div class="row justify-content-center">
+            <div class="col-sm-12">
+                <div class="card shadow-lg border-0 rounded-lg mt-5">
+                    <!-- Card Header -->
+                    <div class="card-header d-flex justify-content-between">
+                        <h4 class="card-title">
+                            {{ isset($childLabour) ? 'Edit Child Labour' : 'Add Child Labour' }}
+                        </h4>
+                    </div>
 
-                    <div class="card-body ">
+                    <div class="card-body">
                         <div class="new-user-info">
-                            <form id="childLabourForm"  action="{{ isset($childLabour) ? route('child_labour.storeOrUpdate', $childLabour->id) : route('child_labour.storeOrUpdate') }}" method="POST" novalidate>
+                            <form id="childLabourForm" action="{{ isset($childLabour) ? route('child_labour.storeOrUpdate', $childLabour->id) : route('child_labour.storeOrUpdate') }}" method="POST" novalidate>
                                 @csrf
                                 <meta name="csrf-token" content="{{ csrf_token() }}">
                                 
@@ -29,54 +30,37 @@
                                 @endif
 
                                 <div class="row">
-                                    <!-- Group Name Dropdown -->
                                     <div class="form-floating col-md-4 mb-3">
-                                        <x-company_hierarchy_dropdown
-                                            label="Group Names"
-                                            name="companySelect"
-                                            :options="$companies"
-                                            valueKey="company_id"
-                                            displayKey="company_name"
-                                            defaultOption="Select Group Name"
-                                            colSize="4"
-                                            :oldName="old('company_id', $childLabour->company_id ?? '')" 
-                                            :preselect="old('company_id', $_GET['companySelect'] ?? $childLabour->company_id ?? '')"
-                                        />
+                                        <select id="company" name="company" class="form-control @error('company') is-invalid @enderror" onchange="updateEntityDropdown()">
+                                            <option value="">Select Group</option>
+                                            <!-- Company options will be populated by JavaScript -->
+                                        </select>
+                                        <label for="company">Group Name</label>
+                                        @error('company')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
                                     </div>
 
-
-
                                     <div class="form-floating col-md-4 mb-3">
-                                        <x-company_hierarchy_dropdown
-                                            id="entitySelect"
-                                            label="Entity Names"
-                                            name="entitySelect"
-                                            :options="[]"  
-                                            valueKey="company_entity_id"
-                                            displayKey="entity_name"
-                                            defaultOption="Select Entity Name"
-                                            :disabled="true"
-                                            :oldName="old('company_entity_id', $childLabour->company_entity_id ?? '')" 
-                                            :preselect="old('company_entity_id', $_GET['entitySelect'] ?? $childLabour->company_entity_id ?? '')"
-
-                                            />
+                                        <select id="entity" name="entity" class="form-control @error('entity') is-invalid @enderror" onchange="updateBranchDropdown()">
+                                            <option value="">Select Entity</option>
+                                            <!-- Entity options will be populated based on selected company -->
+                                        </select>
+                                        <label for="entity">Entity Name</label>
+                                        @error('entity')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
                                     </div>
 
-                                    <!-- Branch Name Dropdown -->
                                     <div class="form-floating col-md-4 mb-3">
-                                        <x-company_hierarchy_dropdown
-                                        id="branchSelect"
-   
-                                        label="Branch Names"
-                                            name="branchSelect"
-                                            :options="[]"  
-                                            valueKey="company_branch_id"
-                                            displayKey="branch_name"
-                                            defaultOption="Select Branch Name"
-                                            :disabled="true"
-                                            :oldName="old('company_branch_id', $childLabour->company_branch_id ?? '')" 
-                                            :preselect="old('company_branch_id', $_GET['branchSelect'] ?? $childLabour->company_branch_id ?? '')"
-                                        />
+                                        <select id="branch" name="branch" class="form-control @error('branch') is-invalid @enderror">
+                                            <option value="">Select Branch</option>
+                                            <!-- Branch options will be populated based on selected entity -->
+                                        </select>
+                                        <label for="branch">Branch Name</label>
+                                        @error('branch')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
                                     </div>
                                 </div>
 
@@ -97,8 +81,8 @@
 
                                     <!-- Name of the Child -->
                                     <div class="form-floating col-md-4 mb-3">
-                                        <input type="text" class="form-control @error('child_name') is-invalid @enderror" id="child_name" name="child_name" value="{{ old('child_name', $childLabour->child_name ?? '') }}" placeholder="Name of the Child" required>
-                                        <label for="child_name" class="ps-4">Name of the Child </label>
+                                        <input type="text" class="form-control @error('child_name') is-invalid @enderror" id="child_name" name="child_name" value="{{ old('child_name', $childLabour->child_name ?? '') }}" placeholder="Name of the Child"  required>
+                                        <label for="child_name"  style=" left: 10px;">Name of the Child </label>
 
                                         @error('child_name')
                                             <div class="invalid-feedback">{{ $message }}</div>
@@ -142,8 +126,7 @@
                                             class="form-control @error('date_of_joining') is-invalid @enderror" 
                                             id="date_of_joining" 
                                             name="date_of_joining" 
-                                            value="{{ old('date_of_joining', \Carbon\Carbon::parse($childLabour->date_of_joining ?? '')->format('Y-m-d')) }}"
-                                        >
+                                            value="{{ old('date_of_joining', \Carbon\Carbon::parse($childLabour->date_of_joining ?? '')->format('Y-m-d')) }}">
                                         <label for="date_of_joining" class="ps-4">Date of Joining in the Establishment:</label>
 
                                         @error('date_of_joining')
@@ -207,25 +190,22 @@
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
+                                </div>
 
-                                 
-                                        <div class="form-group col-md-12 text-center">
-                                        <button class="btn btn-primary bg-dark" type="submit">
-                                            {{ isset($edit) ? 'Update' : 'Save' }}
-                                        </button>
-                                        <a href="/child-labour" class="btn btn-danger">Cancel</a>
-                                    </div>
-                              </button>
-                             </div>
+                                <div class="form-group col-md-12 text-center">
+                                    <button class="btn btn-primary bg-dark" type="submit">
+                                        {{ isset($edit) ? 'Update' : 'Submit' }}
+                                    </button>
+                                    <a href="/child-labour" class="btn btn-danger">Cancel</a>
+
+                                </div>
+                            </form>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 </div>
-@if(isset($companies) && !empty($companies))
-        <script>
-            const companyData = @json($companies);
-        </script>
-    @endif
-<script src="{{ asset('assets/js/company-entity-branch.js') }}"></script>
+
+@include('company.select_company_details')
