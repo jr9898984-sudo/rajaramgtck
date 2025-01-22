@@ -43,9 +43,9 @@ class AllPdfGenrationForms extends Controller
     public function SetgeneratePdforms(Request $request)
     {
         // Extract inputs
-        $companySelect = $request->input('companySelect');
-        $entitySelect = $request->input('entitySelect');
-        $branchSelect = $request->input('branchSelect');
+        $companySelect = $request->input('company');
+        $entitySelect = $request->input('entity');
+        $branchSelect = $request->input('branch');
 
         // Check if attendance and pay registers exist
         [$attendanceRegExists, $payRegExists] = $this->checkDataExists($branchSelect);
@@ -675,7 +675,7 @@ public function supensionData($branchSelect, $supensionDate = null) {
             $data['page'] = "FormBLWF.form_b_lwf_list";
         
             // Fetch the branchSelect parameter from the request or default to null
-            $branchSelectFilter = $request->query('branchSelectFilter', null);
+            $branch = $request->query('branch', null);
         
             // Fetch company hierarchy
             $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
@@ -685,8 +685,8 @@ public function supensionData($branchSelect, $supensionDate = null) {
                 ->where('pay_register.is_active', 1);
         
             // Apply branch filter if branchSelect is provided
-            if ($branchSelectFilter) {
-                $query->where('pay_register.branch_entity_id', $branchSelectFilter);
+            if ($branch) {
+                $query->where('pay_register.branch_entity_id', $branch);
             }
         
             // Execute the query to get pay register details
@@ -884,16 +884,16 @@ public function maternitylist(Request $request)
         );
 
     // Apply filters based on the request
-    if ($request->filled('branchSelect')) {
-        $query->where('company_branch.branch_entity_id', $request->get('branchSelect'));
+    if ($request->filled('branch')) {
+        $query->where('company_branch.branch_entity_id', $request->get('branch'));
     }
 
-    if ($request->filled('entitySelect')) {
-        $query->where('company_entity.company_entity_id', $request->get('entitySelect'));
+    if ($request->filled('entity')) {
+        $query->where('company_entity.company_entity_id', $request->get('entity'));
     }
 
-    if ($request->filled('companySelect')) {
-        $query->where('emp_company_table.company_id', $request->get('companySelect'));
+    if ($request->filled('company')) {
+        $query->where('emp_company_table.company_id', $request->get('company'));
     }
 
     // Filter by year
@@ -912,9 +912,9 @@ public function maternitylist(Request $request)
 public function leaveRegisterData(Request $request)
 {
     $companies = $this->CompanyHierarchyController->getCompanyHierarchy();
-    $companySelect = $request->input('companySelect');
-    $entitySelect = $request->input('entitySelect');
-    $branchSelect = $request->input('branchSelectFilter');
+    $companySelect = $request->input('company');
+    $entitySelect = $request->input('entity');
+    $branchSelect = $request->input('branch');
 
     // Build the base query
     $query = AttendanceRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
@@ -1050,9 +1050,9 @@ public function leaveRegisterData(Request $request)
         $companies = $this->CompanyHierarchyController->getCompanyHierarchy();
     
         // Retrieve inputs from the request
-        $companySelect = $request->input('companySelect');
-        $entitySelect = $request->input('entitySelect');
-        $branchSelect = $request->input('branchSelectFilter');
+        $companySelect = $request->input('company');
+        $entitySelect = $request->input('entity');
+        $branchSelect = $request->input('branch');
         $monthYear = $request->input('month');
     
         // Initialize default current month and year
@@ -1107,9 +1107,9 @@ public function leaveRegisterData(Request $request)
         $companies = $this->CompanyHierarchyController->getCompanyHierarchy();
     
         // Retrieve inputs from the request
-        $companySelect = $request->input('companySelect');
-        $entitySelect = $request->input('entitySelect');
-        $branchSelect = $request->input('branchSelectFilter');
+        $companySelect = $request->input('company');
+        $entitySelect = $request->input('entity');
+        $branchSelect = $request->input('branch');
         $monthYear = $request->input('month');
     
         // Build the query
@@ -1144,7 +1144,7 @@ public function leaveRegisterData(Request $request)
         $data['page'] = "ChildLabourFormA.child_labour_pdf_form_list";
     
         // Fetch the branchSelect parameter from the request or default to null
-        $branchSelectFilter = $request->query('branchSelectFilter', null);
+        $branch = $request->query('branch', null);
     
         // Fetch company hierarchy
         $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
@@ -1168,8 +1168,8 @@ public function leaveRegisterData(Request $request)
             );
     
         // Apply branch filter if branchSelect is provided
-        if ($branchSelectFilter) {
-            $query->where('child_labour.branch_entity_id', $branchSelectFilter);
+        if ($branch) {
+            $query->where('child_labour.branch_entity_id', $branch);
         }
     
         // Execute the query to get child labour details

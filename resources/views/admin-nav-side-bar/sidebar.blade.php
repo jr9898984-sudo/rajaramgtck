@@ -141,11 +141,7 @@
                         <div class="sb-nav-link-icon"><i class="fas fa-dollar-sign"></i></div>
                         Compliance Skills Wages
                     </a>
-                    <a class="nav-link {{ Request::is('lwf-monthly-list') ? 'active' : '' }}"
-                        href="{{ url('/lwf-monthly-list') }}">
-                        <div class="sb-nav-link-icon"><i class="fas fa-dollar-sign"></i></div>
-                       LWF Monthly List
-                    </a>
+                   
 
                     <!-- PDF Generation Section -->
                     <div class="sb-sidenav-menu-heading">PDF Generation Forms</div>
@@ -188,6 +184,11 @@
                         href="{{ url('/ease-compliance-form') }}">
                         <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
                         Ease of Compliance Pdf
+                    </a>
+                    <a class="nav-link {{ Request::is('lwf-monthly-list') ? 'active' : '' }}"
+                        href="{{ url('/lwf-monthly-list') }}">
+                        <div class="sb-nav-link-icon"><i class="fas fa-dollar-sign"></i></div>
+                       LWF Monthly List
                     </a>
                 </div>
             </div>

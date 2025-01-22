@@ -45,35 +45,35 @@
                                 <div class="row">
                                 <div class="form-floating col-md-4 mb-3">
                                 <div class="row">
-                                    <div class="form-floating col-md-4 mb-3">
-                                        <select id="companySelect" name="companySelect" class="form-control @error('companySelect') is-invalid @enderror" onchange="updateEntityDropdown()">
+                                <div class="form-floating col-md-4 mb-3">
+                                        <select id="company" name="company" class="form-control @error('company') is-invalid @enderror" onchange="updateEntityDropdown()">
                                             <option value="">Select Group</option>
                                             <!-- Company options will be populated by JavaScript -->
                                         </select>
-                                        <label for="companySelect">Group Name</label>
-                                        @error('companySelect')
+                                        <label for="company">Group Name</label>
+                                        @error('company')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
 
                                     <div class="form-floating col-md-4 mb-3">
-                                        <select id="entitySelect" name="entitySelect" class="form-control @error('entitySelect') is-invalid @enderror" onchange="updateBranchDropdown()">
+                                        <select id="entity" name="entity" class="form-control @error('entity') is-invalid @enderror" onchange="updateBranchDropdown()">
                                             <option value="">Select Entity</option>
                                             <!-- Entity options will be populated based on selected company -->
                                         </select>
-                                        <label for="entitySelect">Entity Name</label>
-                                        @error('entitySelect')
+                                        <label for="entity">Entity Name</label>
+                                        @error('entity')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
 
                                     <div class="form-floating col-md-4 mb-3">
-                                        <select id="branchSelect" name="branchSelect" class="form-control @error('branchSelect') is-invalid @enderror">
+                                        <select id="branch" name="branch" class="form-control @error('branch') is-invalid @enderror">
                                             <option value="">Select Branch</option>
                                             <!-- Branch options will be populated based on selected entity -->
                                         </select>
-                                        <label for="branchSelect">Branch Name</label>
-                                        @error('branchSelect')
+                                        <label for="branch">Branch Name</label>
+                                        @error('branch')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
@@ -186,6 +186,24 @@
     </div>
 </div>
 
+<!-- Pass PHP variables to JavaScript -->
+@if(isset($companies) && !empty($companies))
+    <script>
+        const companyData = @json($companies);
+    </script>
+@endif
+
+<!-- Include JavaScript File for Dropdown Logic -->
+<script>
+// Pre-selected values
+let selectedCompanyId = @json(old('company', isset($childLabour) ? $childLabour->company_id : ''));
+let selectedEntityId = @json(old('entity', isset($childLabour) ? $childLabour->company_entity_id : ''));
+let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->branch_entity_id : ''));
+
+
+</script>
+
+<script src="{{ asset('assets/js/select-compines.js') }}"></script>
 <!-- Bootstrap JS & jQuery -->
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"></script>
