@@ -26,7 +26,7 @@
                                 <div class="form-floating col-md-6 mb-3">
                                     <input type="text" class="form-control @error('aadhaar_card_number') is-invalid @enderror" id="aadhaar_card_number" name="aadhaar_card_number" placeholder="Enter Aadhaar Card Number"
                                         value="{{ isset($identity_data) ? $identity_data->aadhaar_card_number : old('aadhaar_card_number') }}" minlength="14" maxlength="14" required>
-                                    <label for="aadhaar_card_number">Aadhaar Number<span class="requiredClass">*</span></label>
+                                    <label for="aadhaar_card_number" class="ps-4">Aadhaar Number<span class="requiredClass">*</span></label>
                                     <div class="invalid-feedback">Please provide a 12 digits Aadhaar Number.</div>
                                 </div>
 
@@ -34,13 +34,13 @@
                                 <div class="form-floating col-md-6 mb-3">
                                     <input type="text" class="form-control @error('pan_card_number') is-invalid @enderror" id="pan_card_number" name="pan_card_number" placeholder="Enter PAN Card Number"
                                         minlength="10" maxlength="10" value="{{ isset($identity_data) ? $identity_data->pan_card_number : old('pan_card_number') }}" pattern="[A-Z]{5}[0-9]{4}[A-Z]{1}" required>
-                                    <label for="pan_card_number">PAN Number<span class="requiredClass">*</span></label>
+                                    <label for="pan_card_number" class="ps-4">PAN Number<span class="requiredClass">*</span></label>
                                     <div class="invalid-feedback">Please provide PAN number in this format: ABCDE1234F.</div>
                                 </div>
                                 
                                 <div class="form-floating col-md-6 mb-3">
                                     <input type="file" class="form-control @error('aadhaar_edit_file') is-invalid @enderror" id="aadhaar_edit_file" name="aadhaar_edit_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
-                                    <br><label for="aadhaar_edit_file">Upload Aadhaar Document (PDF/DOC/Images, Max: 2MB)<span class="requiredClass">*</span></label>
+                                    <br><label for="aadhaar_edit_file" class="ps-4">Upload Aadhaar Document (PDF/DOC/Images, Max: 2MB)<span class="requiredClass">*</span></label>
                                     <div class="invalid-feedback">Please upload a valid Aadhar document.</div>
                                 </div> 
                                 
@@ -49,7 +49,7 @@
                                 <!-- PAN Number -->
                                 <div class="form-floating col-md-6 mb-3">
                                     <input type="file" class="form-control @error('pan_edit_file') is-invalid @enderror" id="pan_edit_file" name="pan_edit_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
-                                    <label for="pan_edit_file">Upload PAN Document (PDF/DOC/Images, Max: 2MB)<span class="requiredClass">*</span></label>
+                                    <label for="pan_edit_file" class="ps-4">Upload PAN Document (PDF/DOC/Images, Max: 2MB)<span class="requiredClass">*</span></label>
                                     <div class="invalid-feedback">Please upload a valid PAN document.</div>
                                 </div> 
 

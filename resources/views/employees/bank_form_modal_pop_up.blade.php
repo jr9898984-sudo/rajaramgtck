@@ -18,52 +18,52 @@
 
                 <div class="modal-body">
                 <div class="row">
-    <div class="form-floating col-md-6 mb-3">
-        <input type="text" class="form-control @error('bank_name') is-invalid @enderror" id="bank_name" name="bank_name" placeholder="Enter Bank Name" value="{{ isset($payment_data['bank_name']) ? $payment_data['bank_name'] : '' }}" required>
-        <label for="bank_name">Bank Name<span class="requiredClass">*</span></label>
-        <div class="invalid-feedback">Please provide Bank Name.</div>
-    </div>
-    
-    <div class="form-floating col-md-6 mb-3">
-        <input type="text" class="form-control @error('account_holder_name') is-invalid @enderror" id="account_holder_name" name="account_holder_name" placeholder="Enter Account Holder Name" value="{{ isset($payment_data['account_holder_name']) ? $payment_data['account_holder_name'] : '' }}" required>
-        <label for="account_holder_name">A/C Holder Name<span class="requiredClass">*</span></label>
-        <div class="invalid-feedback">Please provide Account Holder Name.</div>
-    </div>
-    
-    <div class="form-floating col-md-6 mb-3">
-        <input type="tel" class="form-control @error('bank_account_number') is-invalid @enderror" id="bank_account_number" name="bank_account_number" placeholder="Enter Account Number" maxlength="18" minlength="10" value="{{ isset($payment_data['bank_account_number']) ? $payment_data['bank_account_number'] : '' }}" required>
-        <label for="bank_account_number">Bank A/C Number<span class="requiredClass">*</span></label>
-        <div class="invalid-feedback">Please provide a 10 to 18 digits Account Number.</div>
-        <div id="accountError" class="text-dark" style="display: none;">Invalid Account number format. Account Number should be min 9 to max 18 digits.</div>
-    </div>
+                    <div class="form-floating col-md-6 mb-3">
+                        <input type="text" class="form-control @error('bank_name') is-invalid @enderror" id="bank_name" name="bank_name" placeholder="Enter Bank Name" value="{{ isset($payment_data['bank_name']) ? $payment_data['bank_name'] : '' }}" required>
+                        <label for="bank_name" class="ps-4">Bank Name<span class="requiredClass">*</span></label>
+                        <div class="invalid-feedback">Please provide Bank Name.</div>
+                    </div>
+                    
+                    <div class="form-floating col-md-6 mb-3">
+                        <input type="text" class="form-control @error('account_holder_name') is-invalid @enderror" id="account_holder_name" name="account_holder_name" placeholder="Enter Account Holder Name" value="{{ isset($payment_data['account_holder_name']) ? $payment_data['account_holder_name'] : '' }}" required>
+                        <label for="account_holder_name">A/C Holder Name<span class="requiredClass">*</span></label>
+                        <div class="invalid-feedback">Please provide Account Holder Name.</div>
+                    </div>
+                    
+                    <div class="form-floating col-md-6 mb-3">
+                        <input type="tel" class="form-control @error('bank_account_number') is-invalid @enderror" id="bank_account_number" name="bank_account_number" placeholder="Enter Account Number" maxlength="18" minlength="10" value="{{ isset($payment_data['bank_account_number']) ? $payment_data['bank_account_number'] : '' }}" required>
+                        <label for="bank_account_number" class="ps-4">Bank A/C Number<span class="requiredClass">*</span></label>
+                        <div class="invalid-feedback">Please provide a 10 to 18 digits Account Number.</div>
+                        <div id="accountError" class="text-dark" style="display: none;">Invalid Account number format. Account Number should be min 9 to max 18 digits.</div>
+                    </div>
 
-    <div class="form-floating col-md-6 mb-3">
-        <input type="text" class="form-control @error('ifsc_code_input') is-invalid @enderror" id="ifsc_code_input" name="ifsc_code" placeholder="Enter IFSC Code" maxlength="11" value="{{ isset($payment_data['ifsc_code']) ? $payment_data['ifsc_code'] : '' }}" pattern="[A-Z]{4}0[0-9]{6}" required>
-        <label for="ifsc_code_input">IFSC Code<span class="requiredClass">*</span></label>
-        <div class="invalid-feedback">Please provide a valid IFSC Code.</div>
-    </div>
+                    <div class="form-floating col-md-6 mb-3">
+                        <input type="text" class="form-control @error('ifsc_code_input') is-invalid @enderror" id="ifsc_code_input" name="ifsc_code" placeholder="Enter IFSC Code" maxlength="11" value="{{ isset($payment_data['ifsc_code']) ? $payment_data['ifsc_code'] : '' }}" pattern="[A-Z]{4}0[0-9]{6}" required>
+                        <label for="ifsc_code_input" class="ps-4">IFSC Code<span class="requiredClass">*</span></label>
+                        <div class="invalid-feedback">Please provide a valid IFSC Code.</div>
+                    </div>
 
-    <div class="form-floating col-md-6 mb-3">
-        <input type="file" class="form-control-file @error('bank_file') is-invalid @enderror" id="bank_file" name="bank_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
-        <label for="bank_file">Upload Bank Document (PDF/DOC/Images, Max: 2MB)<span style="color: red;">*</span></label>
-        <div class="invalid-feedback">Please upload a valid document.</div>
-    </div>
+                    <div class="form-floating col-md-6 mb-3">
+                        <input type="file" class="form-control-file @error('bank_file') is-invalid @enderror" id="bank_file" name="bank_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+                        <label for="bank_file" class="ps-4">Upload Bank Document (PDF/DOC/Images, Max: 2MB)<span style="color: red;">*</span></label>
+                        <div class="invalid-feedback">Please upload a valid document.</div>
+                    </div>
 
-    @if(isset($payment_data['bank_id']))
-    <div class="form-group col-md-6" style="height: 200px; bottom: 20px;">
-        <div class="card-body image-thumb">
-            <label class="mb-4 text-center" for="ifsc_code" style="margin-left: 60px;">Bank Document Uploaded <i class="las la-check text-success" style="font-size: 50px;"></i></label>
+                    @if(isset($payment_data['bank_id']))
+                    <div class="form-group col-md-6" style="height: 200px; bottom: 20px;">
+                        <div class="card-body image-thumb">
+                            <label class="mb-4 text-center" class="ps-4" style="margin-left: 60px;">Bank Document Uploaded <i class="las la-check text-success" style="font-size: 50px;"></i></label>
 
-            <div class="mb-4 text-center p-3 rounded iq-thumb">
-                <a href="{{ route('downloadBankFile', ['bank_account_number' => $payment_data['bank_account_number']]) }}" target="_blank">
-                    <img src="{{ $bank_img_path ?? '../assets/images/layouts/page-7/default.png' }}" class="img-fluid" alt="Bank Image" />
-                    <h6>{{ 'bank_' . ($payment_data['bank_account_number'] ?? 'N/A') }}</h6>
-                </a>
-            </div>
-        </div>
-    </div>
-    @endif
-</div>
+                            <div class="mb-4 text-center p-3 rounded iq-thumb">
+                                <a href="{{ route('downloadBankFile', ['bank_account_number' => $payment_data['bank_account_number']]) }}" target="_blank">
+                                    <img src="{{ $bank_img_path ?? '../assets/images/layouts/page-7/default.png' }}" class="img-fluid" alt="Bank Image" />
+                                    <h6>{{ 'bank_' . ($payment_data['bank_account_number'] ?? 'N/A') }}</h6>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    @endif
+                </div>
 
                 </div>
 

@@ -1,4 +1,4 @@
-<div class="col-md-16 col-sm-12"> <!-- Personal Details Card -->
+<div class="col-md-16 col-sm-12" style="margin: 20px;"> <!-- Personal Details Card -->
     <div class="card">
         <div class="card-header blur-shadow p-2 shadow-showcase d-flex justify-content-between align-items-center">
 

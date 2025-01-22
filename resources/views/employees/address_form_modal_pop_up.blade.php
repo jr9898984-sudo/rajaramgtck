@@ -36,7 +36,7 @@
                                     value="{{ old('current_address.line1', $address_data->current_address_line1 ?? '') }}" 
                                     required
                                 />
-                                <label for="current_address_line1">Street Address<span class="requiredClass">*</span>:</label>
+                                <label for="current_address_line1" class="ps-4">Street Address<span class="requiredClass">*</span>:</label>
                                 @error('current_address.line1')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
@@ -60,7 +60,7 @@
                                         </option>
                                     @endforeach
                                 </select>
-                                <label for="current_country">Country<span class="requiredClass">*</span>:</label>
+                                <label for="current_country" class="ps-4">Country<span class="requiredClass">*</span>:</label>
                                 @error('current_address.country')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
@@ -97,7 +97,7 @@
                                     value="{{ old('permanent_address.line1', $address_data->permanent_address_line1 ?? '') }}" 
                                     required 
                                 />
-                                <label for="permanent_address_line1">Street Address<span class="requiredClass">*</span>:</label>
+                                <label for="permanent_address_line1" class="ps-4">Street Address<span class="requiredClass">*</span>:</label>
                                 @error('permanent_address.line1')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
@@ -119,7 +119,7 @@
                                         </option>
                                     @endforeach
                                 </select>
-                                <label for="permanent_country">Permanent Country<span class="requiredClass">*</span>:</label>
+                                <label for="permanent_country" class="ps-4">Permanent Country<span class="requiredClass">*</span>:</label>
                                 @error('permanent_address.country')
                                     <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
