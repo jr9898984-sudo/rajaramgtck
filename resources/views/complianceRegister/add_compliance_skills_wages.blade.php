@@ -17,7 +17,7 @@
                         <!-- Card Header -->
                         <div class="card-header d-flex justify-content-between">
                             <h4 class="card-title">
-                                {{ isset($skills) ? 'Edit  ' : 'Add Compliance Skills '}}
+                                {{ isset($skills) ? 'Edit Compliance Skills  ' : 'Add Compliance Skills '}}
                             </h4>
                         </div>
                        
@@ -56,51 +56,43 @@
 
                                         <!-- Highly Skilled Wages -->
                                         <div class="form-floating col-md-4 mb-3">
-                                            <input type="text" class="form-control @error('highly_skilled') is-invalid @enderror" id="highly_skilled"
-                                                name="highly_skilled" value="{{ isset($skills) ? $skills->highly_skilled : old('highly_skilled') }}">
-                                            <label for="highly_skilled">Highly Skilled Wages</label>
-                                            @error('highly_skilled')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
-                                        </div>
-
-                                        <!-- Skilled Wages -->
-                                        <div class="form-floating col-md-4 mb-3">
-                                            <input type="text" class="form-control @error('skilled') is-invalid @enderror" id="skilled"
-                                                name="skilled" value="{{ isset($skills) ? $skills->skilled : old('skilled') }}">
-                                            <label for="skilled">Skilled Wages</label>
-                                            @error('skilled')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
-                                        </div>
-
-                                        <!-- Semi Skilled Wages -->
-                                        <div class="form-floating col-md-4 mb-3">
-                                            <input type="text" class="form-control @error('semi_skilled') is-invalid @enderror" id="semi_skilled"
-                                                name="semi_skilled" value="{{ isset($skills) ? $skills->semi_skilled : old('semi_skilled') }}">
-                                            <label for="semi_skilled">Semi Skilled Wages</label>
-                                            @error('semi_skilled')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
-                                        </div>
-
-                                        <!-- Unskilled Wages -->
-                                        <div class="form-floating col-md-4 mb-3">
-                                            <input type="text" class="form-control @error('unskilled') is-invalid @enderror" id="unskilled"
-                                                name="unskilled" value="{{ isset($skills) ? $skills->unskilled : old('unskilled') }}">
-                                            <label for="unskilled">UnSkilled Wages</label>
-                                            @error('unskilled')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
-                                        </div>
-
-                                        <!-- Submit and Cancel Buttons -->
-                                        <div class="col-md-12">
-                                            <button type="submit" class="btn btn-primary">{{ isset($edit) && $edit ? "Update" : "Save" }}</button>
-                                            <button type="button" onclick="window.history.go(-1); return false;" class="btn btn-secondary">Cancel</button>
-                                        </div>
+                                        <input type="text" class="form-control @error('highly_skilled') is-invalid @enderror" id="highly_skilled" name="highly_skilled" value="{{ old('highly_skilled', $skills->highly_skilled ?? '') }}" placeholder="Highly Skiled" required>
+                                        <label for="highly_skilled">Highly skilled Wages<span class="requiredClass"></span></label>
+                                        @error('highly_skilled')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
                                     </div>
-</div>
+                                     
+
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <input type="text" class="form-control @error('skilled') is-invalid @enderror" id="skilled" name="skilled" value="{{ old('skilled', $skills->skilled ?? '') }}" placeholder=" Skilled" required>
+                                        <label for="skilled"> Skilled Wages<span class="requiredClass"></span></label>
+                                        @error('skilled')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <input type="text" class="form-control @error('semi_skilled') is-invalid @enderror" id="semi_skilled" name="semi_skilled" value="{{ old('semi_skilled', $skills->semi_skilled ?? '') }}" placeholder=" Semi Skiled" required>
+                                        <label for="semi_skilled">Semi Skilled Wages<span class="requiredClass"></span></label>
+                                        @error('semi_skilled')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <input type="text" class="form-control @error('unskilled') is-invalid @enderror" id="unskilled" name="unskilled" value="{{ old('unskilled', $skills->unskilled ?? '') }}" placeholder="  UnSkiled" required>
+                                        <label for="semi_skilled">Unskilled Wages<span class="requiredClass"></span></label>
+                                        @error('semi_skilled')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                    
+                                    <div class="col-md-12 d-flex justify-content-center gap-3">
+                                        <button type="submit" class="btn btn-primary">{{ isset($edit) && $edit ? "Update" : "Save" }}</button>
+                                        <button type="button" onclick="window.history.go(-1); return false;" class="btn btn-secondary">Cancel</button>
+                                    </div>
+
+                                    </div>
+                                    </div>
                                 </form>
                             </div>
                         </div>
@@ -110,3 +102,5 @@
         </div>
     </div>
 </div>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
