@@ -1,7 +1,7 @@
 
 
 <div class="row"> <!-- Start of row for layout -->
-        <div class="col-md-6 col-sm-12"> <!-- Payment Information Card -->
+        <div class="col-md-6 col-sm-12"  style="margin-top: 20px ;"> <!-- Payment Information Card -->
         <div class="card">
             <div class="card-header blur-shadow p-2 shadow-showcase d-flex justify-content-between align-items-center">
                 <strong >   <h2 >Bank Details</h2></strong>

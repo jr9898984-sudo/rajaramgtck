@@ -94,7 +94,7 @@
                                             <input type="text" class="form-control flatpickr-input @error('maternity_start_date') is-invalid @enderror" 
                                                 id="maternity_start_date" name="maternity_start_date" placeholder="Select Maternity Start Date" 
                                                 value="{{ old('maternity_start_date', $maternity->maternity_start_date ?? '') }}" required>
-                                            <label for="maternity_start_date">Maternity Start Date<span class="requiredClass"></span></label>
+                                            <label for="maternity_start_date" class="ps-4">Maternity Start Date<span class="requiredClass"></span></label>
                                             @error('maternity_start_date')
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror
@@ -105,7 +105,7 @@
                                             <input type="text" class="form-control flatpickr-input @error('maternity_end_date') is-invalid @enderror" 
                                                 id="maternity_end_date" name="maternity_end_date" placeholder="Maternity End Date" 
                                                 value="{{ old('maternity_end_date', $maternity->maternity_end_date ?? '') }}" readonly required>
-                                            <label for="maternity_end_date">Maternity End Date<span class="requiredClass"></span></label>
+                                            <label for="maternity_end_date" class="ps-4">Maternity End Date<span class="requiredClass"></span></label>
                                             @error('maternity_end_date')
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror
@@ -133,7 +133,7 @@
                                                 <input type="text" class="form-control flatpickr-input @error($field) is-invalid @enderror" 
                                                     id="{{ $field }}" name="{{ $field }}" placeholder="Select {{ $label }}" 
                                                     value="{{ old($field, $maternity->$field ?? '') }}" required>
-                                                <label for="{{ $field }}">{{ $label }}<span class="requiredClass"></span></label>
+                                                <label for="{{ $field }}" class="ps-4">{{ $label }}<span class="requiredClass"></span></label>
                                                 @error($field)
                                                     <div class="invalid-feedback">{{ $message }}</div>
                                                 @enderror
@@ -145,7 +145,7 @@
                                             <input type="text" class="form-control @error('nominated_person_name') is-invalid @enderror" 
                                                 id="nominated_person_name" name="nominated_person_name" placeholder="Enter Nominated Person Name"
                                                 value="{{ old('nominated_person_name', $maternity->nominated_person_name ?? '') }}">
-                                            <label for="nominated_person_name">Nominated Person Name</label>
+                                            <label for="nominated_person_name" class="ps-4">Nominated Person Name</label>
                                             @error('nominated_person_name')
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror
@@ -156,7 +156,7 @@
                                             <input type="text" class="form-control @error('join_benefit_one_name') is-invalid @enderror" 
                                                 id="join_benefit_one_name" name="join_benefit_one_name" placeholder="Enter Join Benefit One Name"
                                                 value="{{ old('join_benefit_one_name', $maternity->join_benefit_one_name ?? '') }}">
-                                            <label for="join_benefit_one_name">If Women Dies, Maternity Benefit Paid To</label>
+                                            <label for="join_benefit_one_name" class="ps-4">If Women Dies, Maternity Benefit Paid To</label>
                                             @error('join_benefit_one_name')
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror
@@ -167,7 +167,7 @@
                                             <input type="text" class="form-control @error('maternity_remarks') is-invalid @enderror" 
                                                 id="maternity_remarks" name="maternity_remarks" placeholder="Enter Maternity Remarks"
                                                 value="{{ old('maternity_remarks', $maternity->maternity_remarks ?? '') }}">
-                                            <label for="maternity_remarks">Maternity Remarks</label>
+                                            <label for="maternity_remarks" class="ps-4">Maternity Remarks</label>
                                             @error('maternity_remarks')
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror
@@ -178,7 +178,7 @@
                                             <input type="text" class="form-control @error('join_benefit_two_name') is-invalid @enderror" 
                                                 id="join_benefit_two_name" name="join_benefit_two_name" placeholder="Enter Join Benefit Two Name"
                                                 value="{{ old('join_benefit_two_name', $maternity->join_benefit_two_name ?? '') }}">
-                                            <label for="join_benefit_two_name">If Women Dies, Maternity Benefit Paid To</label>
+                                            <label for="join_benefit_two_name" class="ps-4">If Women Dies, Maternity Benefit Paid To</label>
                                             @error('join_benefit_two_name')
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror
@@ -189,7 +189,7 @@
                                 <br>
 
                                 <!-- Submit and Cancel buttons -->
-                                <div class="form-group col-md-12 text-center"">
+                                <div class="form-group col-md-12 text-center">
                                     <button class="btn btn-primary bg-dark" type="submit">{{ isset($edit) && $edit ? "Update" : "Save" }}</button>
                                     <a href="{{ route('maternity-form.index') }}" class="btn btn-danger mx-2">Cancel</a>
                                 </div>

@@ -527,7 +527,6 @@ if ($startDateCycle && $endDateCycle) {
         }
     }
     
-
     public function getEmployeeDetails($payRegId)
     {
         // Fetch the pay register details
@@ -544,20 +543,15 @@ if ($startDateCycle && $endDateCycle) {
             )
             ->first();
     
+        // Check if data was found and return the result
         if ($payRegister) {
-            // Extract the required details from the JSON in emp_details
-            $empDetails = json_decode($payRegister->emp_details, true);
-    
-            return response()->json([
-                'employee_id' => $payRegister->employee_id,
-                'branch_name' => $payRegister->branch_name,
-                'empDetails' => $empDetails // Return empDetails as a property
-            ]);
+            return response()->json($payRegister); // Return the full result
+        } else {
+            return response()->json(['error' => 'Employee details not found.'], 404);
         }
-    
-        return response()->json(['error' => 'Employee details not found.'], 404);
     }
     
+
     
     public function downloadSamplePayreg()
     {

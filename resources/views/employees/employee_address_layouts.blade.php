@@ -1,5 +1,5 @@
 
-<div class="col-md-6 col-sm-12"> <!-- Address Details Card -->
+<div class="col-md-6 col-sm-12"  style="margin-top: 20px ;"> <!-- Address Details Card -->
             <div class="card">
                 <div class="card-header blur-shadow p-2 shadow-showcase d-flex justify-content-between align-items-center">
                 <strong >   <h2 >Address Details</h2></strong>

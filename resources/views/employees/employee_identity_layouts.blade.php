@@ -5,7 +5,7 @@
 
 
 
-<div class="col-md-6 col-sm-12"> <!-- Identity Information Card -->
+<div class="col-md-6 col-sm-12"  style="margin-top: 20px ;"> <!-- Identity Information Card -->
     <div class="card">
         <div class="card-header blur-shadow p-2 shadow-showcase d-flex justify-content-between align-items-center">
             <strong><h2>Identity Information</h2></strong>
