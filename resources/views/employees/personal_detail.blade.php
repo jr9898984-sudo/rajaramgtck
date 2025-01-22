@@ -1,3 +1,4 @@
+
 <div class="content-page">
     @if (session('success'))
         <div class="alert alert-success">
@@ -19,6 +20,12 @@
                 </ul>
             </div>
         @endif
+        <div class="d-flex justify-content-end">
+            <button class="btn bg-primary me-2 mb-2" id="uploadFileButton" data-bs-toggle="modal" data-bs-target="#uploadModal">
+                Upload File
+            </button>
+        </div>
+
         <div class="row">
             <div class="col-sm-12">
                 <!-- Primary Details Card -->
@@ -299,3 +306,9 @@ function toggleHandicappedFileGroup() {
         toggleHandicappedFileGroup();
     });
 </script>
+@foreach($modelPopFiles as $file)
+    @include($file)
+@endforeach
+
+
+

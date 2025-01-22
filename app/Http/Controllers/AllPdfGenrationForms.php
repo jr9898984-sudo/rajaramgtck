@@ -1012,7 +1012,7 @@ public function leaveRegisterData(Request $request)
         'is_pdf' => true,
         ];
     // Generate the PDF using DomPDF
-    $pdf = PDF::loadView($data['page'], $data)->setPaper('a2', 'landscape');
+    $pdf = PDF::loadView($data['page'], $data)->setPaper('a4', 'landscape');
 
     // Return the PDF as a stream
     return $pdf->stream('pdf-generation.pdf');
