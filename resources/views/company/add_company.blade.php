@@ -50,7 +50,7 @@
                                                 name="company"
                                                 placeholder="Group Name"
                                                 value="{{ old('company', $companyData->company_name ?? '') }}">
-                                            <label for="company" class="ps-4">Group Name <span class="requiredClass">*</span></label>
+                                            <label for="company" class="ps-4">Group Name <span class="requiredClass"></span></label>
                                             @error('company')
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror
@@ -62,12 +62,12 @@
                                                 class="form-control @error('prefix') is-invalid @enderror"
                                                 id="prefix"
                                                 name="prefix"
-                                                placeholder="Short Name"
+                                                placeholder="WXYZ"
                                                 minlength="4"
                                                 maxlength="4"
                                                 value="{{ old('prefix', isset($companyData) ? strtoupper($companyData->prefix) : '') }}"
                                                 {{ isset($companyData) ? 'readonly' : '' }}>
-                                            <label for="prefix" class="ps-4">Group Short Name <span class="requiredClass">*</span></label>
+                                            <label for="prefix" class="ps-4">Group Short Name : (WXYZ) <span class="requiredClass"></span></label>
                                             @error('prefix')
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror
