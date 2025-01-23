@@ -105,58 +105,10 @@
                                             @enderror
                                         </div>
 
-                                   <!-- Row 2 -->
-                                <!-- Pin Code -->
-                                <div class="form-floating col-md-4 mb-3">
-                                    <input type="text"
-                                        class="form-control @error('pincode') is-invalid @enderror"
-                                        id="pincode"
-                                        name="pincode"
-                                        maxlength="6"
-                                        placeholder="Enter 6-digit Pincode"
-                                        value="{{ old('pincode', $companyData->pincode ?? '') }}"
-                                        :preselect="old('pincode', $_GET['pincode'] ?? $companyData->pincode ?? '')">
-                                    <label for="pincode">Pincode</label>
+                               
 
-                                    @error('pincode')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
-
-                                <!-- State Dropdown -->
-                                <div class="form-floating col-md-4 mb-3">
-                                    <x-company_hierarchy_dropdown
-                                        name="StateSelect"
-                                        :options="[]"
-                                        valueKey="state_id"
-                                        displayKey="state_name"
-                                        defaultOption="Select State Name"
-                                        :disabled="true"
-                                        :oldName="old('StateSelect', $companyData->state_id ?? '')"
-                                        :preselect="old('state_id', $_GET['state_id'] ?? $companyData->state_id ?? '')">
-                                        <x-slot:label>
-                                            State <span class="requiredClass">*</span>
-                                        </x-slot:label>
-                                    </x-company_hierarchy_dropdown>
-                                </div>
-
-                                <!-- City Dropdown -->
-                                <div class="form-floating col-md-4 mb-3">
-                                    <x-company_hierarchy_dropdown
-                                        name="CitySelect"
-                                        :options="[]"
-                                        valueKey="city_id"
-                                        displayKey="city_name"
-                                        defaultOption="Select City Name"
-                                        :disabled="false"
-                                        :oldName="old('CitySelect', $companyData->city_id ?? '')"
-                                        :preselect="old('city_id', $_GET['city_id'] ?? $companyData->city_id ?? '')">
-                                        <x-slot:label>
-                                            City <span class="requiredClass">*</span>
-                                        </x-slot:label>
-                                    </x-company_hierarchy_dropdown>
-                                </div>
-                                            
+                                      @include('pincode.pincode')
+                                   
 
  
                                         <!-- TAN Registration -->
