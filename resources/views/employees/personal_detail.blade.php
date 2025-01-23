@@ -1,16 +1,16 @@
 
 <div class="content-page">
-    @if (session('success'))
-        <div class="alert alert-success">
-            {{ session('success') }}
-        </div>
-    @endif
     <div class="container-fluid px-4">
             <!-- Welcome Section -->  
             <h1 class="mt-4">Personal Details </h1>
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/Personal </li>
             </ol>
+            @if (session('success'))
+        <div class="alert alert-success">
+            {{ session('success') }}
+        </div>
+        @endif
         @if ($errors->any())
             <div class="alert alert-danger">
                 <ul>

@@ -50,7 +50,7 @@
                                                 name="company"
                                                 placeholder="Group Name"
                                                 value="{{ old('company', $companyData->company_name ?? '') }}">
-                                            <label for="company">Group Name <span class="requiredClass">*</span></label>
+                                            <label for="company" class="ps-4">Group Name <span class="requiredClass">*</span></label>
                                             @error('company')
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror
@@ -67,7 +67,7 @@
                                                 maxlength="4"
                                                 value="{{ old('prefix', isset($companyData) ? strtoupper($companyData->prefix) : '') }}"
                                                 {{ isset($companyData) ? 'readonly' : '' }}>
-                                            <label for="prefix">Group Short Name <span class="requiredClass">*</span></label>
+                                            <label for="prefix" class="ps-4">Group Short Name <span class="requiredClass">*</span></label>
                                             @error('prefix')
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror
@@ -81,7 +81,7 @@
                                                 name="company_address"
                                                 placeholder="Registered Address"
                                                 value="{{ old('company_address', $companyData->company_address ?? '') }}">
-                                            <label for="company_address">Group Registered Address</label>
+                                            <label for="company_address" class="ps-4">Group Registered Address</label>
                                             @error('company_address')
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror
@@ -100,7 +100,7 @@
                                         placeholder="Enter 6-digit Pincode"
                                         value="{{ old('pincode', $companyData->pincode ?? '') }}"
                                         :preselect="old('pincode', $_GET['pincode'] ?? $companyData->pincode ?? '')">
-                                    <label for="pincode">Pincode</label>
+                                    <label for="pincode" class="ps-4">Pincode</label>
 
                                     @error('pincode')
                                     <div class="invalid-feedback">{{ $message }}</div>
