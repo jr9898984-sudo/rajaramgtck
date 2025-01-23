@@ -510,3 +510,4 @@
     </div>
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="{{ asset('assets/js/pincode-apicall.js') }}"></script>
+    <script src="{{ asset('assets/js/company-entity.js') }}"></script>

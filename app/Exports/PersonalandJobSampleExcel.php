@@ -16,14 +16,13 @@ class PersonalandJobSampleExcel implements FromCollection
             ->where('is_active', '1')
             ->first();
         
+
         if ($contentRegister) {
             // Convert model to array and store values
             foreach ($contentRegister->toArray() as $key => $value) {
                 $contentRegisterValues[] = $value;
             }
         }
-    
-
         
         $decodedContents = [];
         
@@ -32,7 +31,6 @@ class PersonalandJobSampleExcel implements FromCollection
             $decodedContent = json_decode($content, true);
             $decodedContents[] = $decodedContent;
         }
-        
         $decodedOneContents = [];
         
         // Process the third entry from decoded contents (assuming it's a multidimensional array)
@@ -50,6 +48,8 @@ class PersonalandJobSampleExcel implements FromCollection
             $decodedContentsValues[] = $value; // Store the entire row of values
         }
 
+
+
          
         // Separate keys and values for better handling
         $separatedValues = [];
@@ -57,7 +57,7 @@ class PersonalandJobSampleExcel implements FromCollection
         foreach ($decodedContentsValues as $entry) {
             $separatedValues[] = array_values($entry); // Get the values for that entry
         }
-        
+        dd($separatedValues);
     
         // Return an empty collection if no data is found
         return collect($separatedValues);
@@ -111,7 +111,7 @@ class PersonalandJobSampleExcel implements FromCollection
         foreach ($decodedContentsValues as $entry) {
             $separatedKeys[] = array_keys($entry);   // Get the keys (headers)
         }
-
+        
         
         // Return an empty array if no headers are found
         return $separatedKeys[0];
