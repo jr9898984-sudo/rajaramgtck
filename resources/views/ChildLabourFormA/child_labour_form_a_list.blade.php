@@ -7,9 +7,9 @@
    
         <div class="container-fluid px-4">
             <!-- Welcome Section -->  
-            <h1 class="mt-4">ChildLabour </h1>
+            <h1 class="mt-4">Child Labour </h1>
             <ol class="breadcrumb mb-4">
-                <li class="breadcrumb-item active">Dashboard/ChildLabour </li>
+                <li class="breadcrumb-item active">Dashboard/Child Labour </li>
             </ol>
 
             <div class="content-page">
@@ -34,7 +34,7 @@
                     <div class="card">
                         <div class="card-header d-flex justify-content-between">
                             <div class="header-title">
-                                <h2 class="card-title ">  ChildLabour List</h2>
+                                <h2 class="card-title ">  Child Labour List</h2>
 
                             </div>
                         </div>

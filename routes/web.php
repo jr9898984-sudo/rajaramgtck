@@ -305,6 +305,11 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/generate-report', [FormTAttendanceController::class, 'generateTablePdf']);
 
 
+
+    Route::get('/State-wise-form-generation', [AllPdfGenrationForms::class, 'StateWiseFormGeneration'])->name('State-wise-form-generation');
+    Route::post('/State-wise-form-generation-list', [AllPdfGenrationForms::class, 'SetStateWiseFormGeneration']);
+
+
     Route::get('/All-pdf-generation-forms', [AllPdfGenrationForms::class, 'generatePdforms'])->name('pdf-generation-forms');
 
     Route::post('/All-pdf-generation-forms-list', [AllPdfGenrationForms::class, 'setgeneratePdforms']);

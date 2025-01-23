@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+
+use App\Models\State;
 use App\Models\AdvanceAmountModel;
 use App\Models\PayRegister;
 use App\Models\AttendanceRegister;
@@ -39,6 +41,44 @@ class AllPdfGenrationForms extends Controller
 
         return view('admin-main-view')->with($data);
     }
+
+
+
+    
+    public function StateWiseFormGeneration(Request $request)
+    {
+
+        $data['page'] = "ALLPdfGenForm.state_wise_form_genration";
+                
+        $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
+
+
+
+        return view('admin-main-view')->with($data);
+    }
+
+    
+    public function SetStateWiseFormGeneration(Request $request)
+    {
+        dd($request);
+
+        // Extract inputs
+        $companySelect = $request->input('company');
+        $entitySelect = $request->input('entity');
+        $branchSelect = $request->input('branch');
+        $state_id = $request->input('state_id');
+
+        [$attendanceRegExists, $payRegExists] = $this->checkDataExists($branchSelect);
+
+
+        // Return the view with the data
+        return view('admin-main-view')->with($data);
+    }
+
+    
+
+
+
 
     public function SetgeneratePdforms(Request $request)
     {
