@@ -529,6 +529,7 @@ Route::get('/view-employee', [EmployeeController::class, 'view'])->name('view-em
 
 Route::get('/employees/create', [EmployeeController::class, 'create'])->name('employees.create'); // Route to show the form for creating a new employee
 Route::post('/employees-store', [EmployeesUploadController::class, 'uploadEmployeeFile'])->name('uploadEmployeeFile');
+Route::get('/download-sample-personal-job', [EmployeesUploadController::class, 'PersonalandJobSampleExcel'])->name('PersonalandJobSampleExcel');
 
 Route::post('/employees/store', [EmployeeController::class, 'store'])->name('employees.store'); // Route to store the new employee data
 // Personal Details
