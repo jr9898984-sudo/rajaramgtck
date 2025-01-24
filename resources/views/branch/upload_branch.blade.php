@@ -9,16 +9,17 @@
                 </ul>
             </div>
         @endif
-        <div class="row">
-            <div class="col-sm-12">
-                <div class="card bg-secondary">
-                    <div class="card-header d-flex justify-content-between">
-                        <div class="header-title">
-                            <h4 class="card-title">{{isset($edit) ? "Edit Entity" : "Upload Branch File"}}</h4>
+        <!-- Card Container -->
+        <div class="row justify-content-center">
+                <div class="col-sm-12">
+                    <div class="card shadow-lg border-0 rounded-lg mt-5">
+                        <!-- Card Header -->
+                        <div class="card-header d-flex justify-content-between">
+                            <h4 class="card-title">
+                                {{ isset($edit) ? 'Edit Branch File' : 'Add Branch File' }}
+                            </h4>
                         </div>
-                    </div>
-
-                    <div class="card-body bg-primary">
+                    <div class="card-body">                        
                         <div class="new-user-info">
                         <form action="{{ route('file.upload') }}" method="post" enctype="multipart/form-data">
                         <!-- CSRF Token -->
@@ -26,34 +27,26 @@
 
                                 <div class="row">
                                     <!-- Company List -->
-                                    <div class="form-group col-md-4">
-                                        <label class="" for="company_id">Company List:</label>
-                                        <select class="form-control @error('company_id') is-invalid @enderror"
-                                            id="company_id" name="company_id">
-                                            <option value="">Select company</option>
-                                            @foreach ($companies as $company)
-                                                <option value="{{ $company->company_id }}" {{ isset($branchData) && $branchData->company_id == $company->company_id ? 'selected' : old('company_entity_id') }}>
-                                                    {{ $company->company_name }}
-                                                </option>
-                                            @endforeach
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <select id="company" name="company" class="form-control @error('company') is-invalid @enderror" onchange="updateEntityDropdown()">
+                                            <option value="">Select Group</option>
+                                            <!-- Company options will be populated by JavaScript -->
                                         </select>
+                                        <label for="company"  class="ps-4">Group Name</label>
+                                        @error('company')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
                                     </div>
 
-                                    <!-- Entity Name -->
-                                    <div class="form-group col-md-4">
-                                        <label class="" for="company_entity_id">Entity List:</label>
-                                        <select class="form-control @error('company_entity_id') is-invalid @enderror"
-                                            id="company_entity_id" name="company_entity_id">
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <select id="entity" name="entity" class="form-control @error('entity') is-invalid @enderror" onchange="updateBranchDropdown()">
                                             <option value="">Select Entity</option>
-                                            @if(isset($entities))
-                                                @foreach($entities as $entity)
-                                                    <option value="{{$entity->company_entity_id}}" {{ $entity->company_entity_id == $branchData->company_entity_id ? 'Selected' : ''}}>
-                                                        {{$entity->entity_name}}</option>
-                                                @endforeach
-                                            @endif
-                                            <!-- AJAX populated options will appear here -->
-
+                                            <!-- Entity options will be populated based on selected company -->
                                         </select>
+                                        <label for="entity"  class="ps-4" >Entity Name</label>
+                                        @error('entity')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
                                     </div>
 
                                     <div class="form-group col-md-4">
@@ -74,3 +67,20 @@
         </div>
     </div>
 </div>
+
+@if(isset($companies) && !empty($companies))
+    <script>
+        const companyData = @json($companies);
+    </script>
+@endif
+ <!-- Include JavaScript File for Dropdown Logic -->
+<script>
+// Pre-selected values
+let selectedCompanyId = @json(old('company', isset($childLabour) ? $childLabour->company_id : ''));
+let selectedEntityId = @json(old('entity', isset($childLabour) ? $childLabour->company_entity_id : ''));
+let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->branch_entity_id : ''));
+
+
+</script>
+
+<script src="{{ asset('assets/js/select-compines.js') }}"></script>
