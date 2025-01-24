@@ -71,67 +71,67 @@
                                     </tr>
                                                
                                     
-                           
-    <tr style="text-align: center;">
-    <td></td>
-    <td>Months</td> 
-    <td>No. of days employed</td>
-    <td>No. of days laid off</td>
-    <td>No. of days not employed</td>
-    <td>Remarks</td>
-</tr>
+                                                                    
+                                                <tr style="text-align: center;">
+                                                <td></td>
+                                                <td>Months</td> 
+                                                <td>No. of days employed</td>
+                                                <td>No. of days laid off</td>
+                                                <td>No. of days not employed</td>
+                                                <td>Remarks</td>
+                                            </tr>
 
-                                    @php
-    // Get employee details from JSON if available
-    $empDetails = isset($details['emp_details']) ? json_decode($details['emp_details'], true) : [];
+                                                                                @php
+                                                // Get employee details from JSON if available
+                                                $empDetails = isset($details['emp_details']) ? json_decode($details['emp_details'], true) : [];
 
-    // Check if 'maternity_start_date' exists and is not empty
-    if (isset($details[0]['maternity_start_date']) && !empty($details[0]['maternity_start_date'])) {
-        // Get year and month from maternity start date
-        $maternityStartDate = $details[0]['maternity_start_date'];
-        $startYear = \Carbon\Carbon::parse($maternityStartDate)->format('Y');
-        $startMonth = \Carbon\Carbon::parse($maternityStartDate)->format('m'); // Start month (numeric format)
+                                                // Check if 'maternity_start_date' exists and is not empty
+                                                if (isset($details[0]['maternity_start_date']) && !empty($details[0]['maternity_start_date'])) {
+                                                    // Get year and month from maternity start date
+                                                    $maternityStartDate = $details[0]['maternity_start_date'];
+                                                    $startYear = \Carbon\Carbon::parse($maternityStartDate)->format('Y');
+                                                    $startMonth = \Carbon\Carbon::parse($maternityStartDate)->format('m'); // Start month (numeric format)
 
-        // Loop through all 12 months to display month-year and data for each month
-        for ($i = 0; $i < 12; $i++) {
-            // Calculate the month and year to display
-            $month = \Carbon\Carbon::parse("$startYear-01-01")->addMonths($i); // Starting from January of that year
-            $monthName = $month->format('F'); // Month name (e.g., January)
-            $year = $month->format('Y'); // Year remains the same for all months of the year
+                                                    // Loop through all 12 months to display month-year and data for each month
+                                                    for ($i = 0; $i < 12; $i++) {
+                                                        // Calculate the month and year to display
+                                                        $month = \Carbon\Carbon::parse("$startYear-01-01")->addMonths($i); // Starting from January of that year
+                                                        $monthName = $month->format('F'); // Month name (e.g., January)
+                                                        $year = $month->format('Y'); // Year remains the same for all months of the year
 
-            // Check if the current month is the same as the maternity start month
-            $isSameMonth = $month->format('m') == $startMonth;
-@endphp
+                                                        // Check if the current month is the same as the maternity start month
+                                                        $isSameMonth = $month->format('m') == $startMonth;
+                                            @endphp
 
-<tr style="text-align: center;">
-    <!-- Display the month-year in the "Months" column -->
-    <td></td>
-    <td>{{ $monthName }} - {{ $year }}</td>
+                                            <tr style="text-align: center;">
+                                                <!-- Display the month-year in the "Months" column -->
+                                                <td></td>
+                                                <td>{{ $monthName }} - {{ $year }}</td>
 
-    <!-- Conditionally display data only for the start month -->
-    @php
-        // Display the laidOffDays and loCount for the same month as maternity start date
-        if ($isSameMonth) {
-            $laidOffDays = isset($details[0]['laid_off_days']) ? $details[0]['laid_off_days'] : 0;
-            $loCount = isset($details[0]['lo_count']) ? $details[0]['lo_count'] : 0;
-        } else {
-            // For other months, set the values to 0 or leave them empty
-            $laidOffDays = 0;
-            $loCount = 0;
-        }
-    @endphp
+                                                <!-- Conditionally display data only for the start month -->
+                                                @php
+                                                    // Display the laidOffDays and loCount for the same month as maternity start date
+                                                    if ($isSameMonth) {
+                                                        $laidOffDays = isset($details[0]['laid_off_days']) ? $details[0]['laid_off_days'] : 0;
+                                                        $loCount = isset($details[0]['lo_count']) ? $details[0]['lo_count'] : 0;
+                                                    } else {
+                                                        // For other months, set the values to 0 or leave them empty
+                                                        $laidOffDays = 0;
+                                                        $loCount = 0;
+                                                    }
+                                                @endphp
 
-    <!-- Display the days -->
-    <td>{{ $laidOffDays > 0 ? $laidOffDays : 'NIL' }}</td>
-    <td>{{ $loCount > 0 ? $loCount : 'NIL' }}</td>
-    <td>NIL</td>
-    <td></td>
-</tr>
+                                                <!-- Display the days -->
+                                                <td>{{ $laidOffDays > 0 ? $laidOffDays : 'NIL' }}</td>
+                                                <td>{{ $loCount > 0 ? $loCount : 'NIL' }}</td>
+                                                <td>NIL</td>
+                                                <td></td>
+                                            </tr>
 
-@php
-        }
-    }
-@endphp
+                                            @php
+                                                    }
+                                                }
+                                            @endphp
 
 
 

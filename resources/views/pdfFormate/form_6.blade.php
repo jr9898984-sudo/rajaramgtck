@@ -25,12 +25,13 @@
                                         <th colspan="6"></th>
                                     </tr>
                                     <tr>
-                                        <th colspan="2"></th>
-                                        <th colspan="6">Highly Skilled</th>
-                                        <th colspan="7">Skilled</th>
-                                        <th colspan="7">Semi-Skilled</th>
-                                        <th colspan="6">Unskilled</th>
+                                        <th colspan="2" style="text-align: left;"></th>
+                                        <th colspan="6" style="text-align: left;">Highly Skilled</th>
+                                        <th colspan="7" style="text-align: left;">Skilled</th>
+                                        <th colspan="7" style="text-align: left;">Semi-Skilled</th>
+                                        <th colspan="6" style="text-align: left;">Unskilled</th>
                                     </tr>
+
                                     <tr>
                                         <th colspan="2">Minimum Basic</th>
                                         <td colspan="6"> @if (isset($details) && count($details))
@@ -54,12 +55,14 @@
                                         <td colspan="6"></td>
                                     </tr>
                                     <tr>
-                                        <th colspan="2">Overtime</th>
-                                        <th colspan="6">Double the wages</th>
-                                        <th colspan="7">Double the wages</th>
-                                        <th colspan="7">Double the wages</th>
-                                        <th colspan="6">Double the wages</th>
+                                        <th colspan="2" style="text-align: left;">Overtime</th>
+                                        <th colspan="6" style="text-align: left;">Double the wages</th>
+                                        <th colspan="7" style="text-align: left;">Double the wages</th>
+                                        <th colspan="7" style="text-align: left;">Double the wages</th>
+                                        <th colspan="6" style="text-align: left;">Double the wages</th>
                                     </tr>
+
+
                                     <tr>
                                         <th colspan="2">A </th>
                                         <th colspan="6"></th>
@@ -146,7 +149,7 @@
                                                 <td>{{ $item['emp_details']['BASIC'] }}</td>
                                                 <td>{{ $item['emp_details']['SPL_ALL'] }}</td>
                                                 <td>{{ $item['emp_details']['DA_VDA'] }}</td>
-                                                <td></td>
+                                                <td></td>                                            
                                                 <td>{{ $item['emp_details']['H_R_A'] }}</td>
                                                 <td>{{ $item['emp_details']['CONV.'] }}</td>
                                                 <td>{{ $item['emp_details']['SPL_ALL'] }}</td>
