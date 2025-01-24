@@ -45,7 +45,7 @@
                                         <div class="row">
                                        
                                         <div class="form-floating col-md-4 mb-3">
-                                            <select class="form-control @error('state') is-invalid @enderror" id="state" name="state">
+                                            <select class="form-control @error('state') is-invalid @enderror" id="state" name="state" onchange="populateCompanyDropdown()">
                                                 <option value="">Select State</option>
                                                 
                                             </select>
@@ -67,7 +67,7 @@
                                     </div>
 
                                     <div class="form-floating col-md-4 mb-3">
-                                        <select id="company" name="company" class="form-control @error('company') is-invalid @enderror" onchange="updateBranchDropdown()">
+                                        <select id="entity" name="entity" class="form-control @error('company') is-invalid @enderror"  onchange="updateBranchDropdown()">
                                             <option value="">Select Entity</option>
                                             <!-- Entity options will be populated based on selected company -->
                                         </select>
@@ -78,7 +78,7 @@
                                     </div>
 
                                     <div class="form-floating col-md-4 mb-3">
-                                        <select id="branch" name="branch" class="form-control @error('branch') is-invalid @enderror">
+                                        <select id="branch" name="branch" class="form-control @error('branch') is-invalid @enderror" >
                                             <option value="">Select Branch</option>
                                             <!-- Branch options will be populated based on selected company -->
                                         </select>
@@ -91,11 +91,8 @@
                                     <div class="form-floating col-md-4 mb-3">
                                     <button type="submit" class="btn btn-primary mt-2">Search</button>
 
-                                    </div>
-
-                                           
-                                            
-                                        </div>
+                                    </div>       
+                                     </div>
                                     </form>
                                     </div>
 
@@ -108,124 +105,5 @@
         </div>
     </div>
 </div>
-@if(isset($StatesData) && !empty($StatesData))
-    <script>
-        const StateDetails = @json($StatesData);
-    </script>
-@endif
 
-<script>
-
-    
-function updateEntityDropdown() {
-    const companyId = document.getElementById('state').value;
-    const companyDropdown = document.getElementById('comapny');
-    companyDropdown.innerHTML = '<option value="">Select comapny</option>'; 
-
-    const selectedCompany = StateDetails.find(company => company.company_id == companyId);
-    if (selectedCompany) {
-        selectedCompany.company.forEach(company => {
-            const option = document.createElement('option');
-            option.value = company.company_company_id;
-            option.textContent = company.company_name;
-            if (company.company_company_id == selectedEntityId) {
-                option.selected = true;
-            }
-            companyDropdown.appendChild(option);
-        });
-    }
-    updateBranchDropdown();
-}
-
-
-
-
-    function populateCompanyDropdown() {
-    const companyDropdown = document.getElementById('company');
-    StateDetails.forEach(company => {
-        const option = document.createElement('option');
-        option.value = company.company_id;
-        option.textContent = company.company_name;
-        if (company.company_id == selectedCompanyId) {
-            option.selected = true;
-        }
-        companyDropdown.appendChild(option);
-    });
-
-    updateEntityDropdown();
-}
-
-
-function updateEntityDropdown() {
-    const companyId = document.getElementById('company').value;
-    const companyDropdown = document.getElementById('company');
-    companyDropdown.innerHTML = '<option value="">Select Entity</option>'; 
-
-    const selectedCompany = StateDetails.find(company => company.company_id == companyId);
-    if (selectedCompany) {
-        selectedCompany.entities.forEach(company => {
-            const option = document.createElement('option');
-            option.value = company.company_company_id;
-            option.textContent = company.company_name;
-            if (company.company_company_id == selectedEntityId) {
-                option.selected = true;
-            }
-            companyDropdown.appendChild(option);
-        });
-    }
-    updateBranchDropdown();
-}
-
-
-
-function updateEntityDropdown() {
-    const companyId = document.getElementById('company').value;
-    const companyDropdown = document.getElementById('company');
-    companyDropdown.innerHTML = '<option value="">Select Entity</option>'; 
-
-    const selectedCompany = StateDetails.find(company => company.company_id == companyId);
-    if (selectedCompany) {
-        selectedCompany.entities.forEach(company => {
-            const option = document.createElement('option');
-            option.value = company.company_company_id;
-            option.textContent = company.company_name;
-            if (company.company_company_id == selectedEntityId) {
-                option.selected = true;
-            }
-            companyDropdown.appendChild(option);
-        });
-    }
-    updateBranchDropdown();
-}
-
-function updateBranchDropdown() {
-    const companyId = document.getElementById('company').value;
-    const branchDropdown = document.getElementById('branch');
-    branchDropdown.innerHTML = '<option value="">Select Branch</option>'; 
-
-    const selectedCompany = StateDetails.find(company => company.company_id == document.getElementById('company').value);
-    if (selectedCompany) {
-        const selectedEntity = selectedCompany.entities.find(company => company.company_company_id == companyId);
-        if (selectedEntity) {
-            selectedEntity.branches.forEach(branch => {
-                const option = document.createElement('option');
-                option.value = branch.company_branch_id;
-                option.textContent = branch.branch_name;
-                if (branch.company_branch_id == selectedBranchId) {
-                    option.selected = true;
-                }
-                branchDropdown.appendChild(option);
-            });
-        }
-    }
-}
-
-// Initialize the dropdowns on page load
-window.onload = function() {
-    populateCompanyDropdown(); // Populate the company dropdown on load
-};
-
-
-
-
-</script>
+@include('states.select_state_wise_company_details')
