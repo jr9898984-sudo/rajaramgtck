@@ -42,7 +42,7 @@
 
                                     <form action="{{ url('/State-wise-form-generation-list') }}" method="POST">
                                     @csrf <!-- CSRF token for protection -->
-                                        <div class="row">
+                                        <div class="row"> 
                                        
                                         <div class="form-floating col-md-4 mb-3">
                                             <select class="form-control @error('state') is-invalid @enderror" id="state" name="state" onchange="populateCompanyDropdown()">

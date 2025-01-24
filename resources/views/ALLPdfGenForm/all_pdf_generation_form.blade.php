@@ -35,7 +35,7 @@
                                 <h4 class="card-title"> Attendance & Payroll  PDF Generation </h4>
                             </div>
                         </div>
-                        <div class="card-body">
+                        <div class="card-body"> 
                             <div class="row justify-content-between">
                                 <div class="col-sm-8 col-md-12">
                                     <div id="user_list_datatable_info" class="dataTables_filter">
