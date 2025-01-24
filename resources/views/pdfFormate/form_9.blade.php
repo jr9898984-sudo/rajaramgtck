@@ -65,30 +65,6 @@
                                         <td>Bonus</td>
                                         <td>D.A. and other allowances</td>
                                     </tr>
-
-                                    @if (isset($details) && count($details))
-                                            @foreach ($details as $index => $item)
-                                            <tr>
-                                                <td>{{ $loop->iteration }}</td>
-                                                <td>{{ $item['employee_id'] }}</td>
-                                                <td>{{ $item['fullname'] }}</td>
-
-                                                <!-- Access the decoded emp_details properties correctly -->
-                                                
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                            </tr>
-                                            @endforeach
-                                        @endif
-
-                                </thead>
-                                <tbody>
-                                    
                                     <tr style="text-align: center;">
                                         <td>1</td>
                                         <td>2</td>
@@ -112,9 +88,65 @@
                                         <td>20</td>
                                         <td>21</td>
                                     </tr>
-                                    
-                                    
-                                </tbody>
+                                    @php
+                                        $totalDeductionsMinusAllowance = 0;
+                                    @endphp
+                                    @if (isset($details) && count($details))
+                                            @foreach ($details as $index => $item)
+                                            
+                                            @php
+                                                $allowance = $item['da_vda'] + $item['others'] + $item['hra'] + $item['conv'] + $item['med_allow'] + $item['attendance_bonus'] + $item['spl_all'] + $item['ot'] + $item['nft'] + $item['maternity_benefit'] + $item['subsistence_allow'];
+                                            @endphp      
+                                            <tr style="text-align: center;">                                         
+                                                 <td>{{ $loop->iteration }}</td>
+                                                <td>{{ $item['fullname'] }}</td>
+                                                <td>{{ $item['employee_id'] }}</td>
+                                                <td>{{ $item['designation_name'] }}</td>
+                                                <td>{{ $item['total_basic'] }}</td>
+                                                <td>{{ $item['ot'] }}</td>
+                                                <td>{{ $allowance}}</td>
+                                                <td>0</td>
+                                                <td>{{ $item['earned_wages_total'] }}</td>
+                                                <td>{{ $item['fines'] }}</td>
+                                                <td>0</td>
+                                                <td>{{ $item['deductions_total'] }}</td>
+                                                <td>{{ $item['total_basic'] }}</td>
+                                                <td>{{ $item['ot'] }}</td>
+                                                <td>{{ $item['deductions_total']-$allowance}}</td>
+                                                <td>0</td>
+                                                <td>{{ $item['net_payable']}}</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                </tr>
+                                            @endforeach
+                                        
+                                        <tr style="height: 80px;">
+                                            <th colspan="4">Total</th>
+                                            <th>{{ $details->sum('total_basic') }}</th>
+                                            <th>{{ $details->sum('ot') }}</th>
+                                            <th>{{ $details->sum('total_allowance') }}</th>
+                                            <th>0</th>
+                                            <th>{{ $details->sum('earned_wages_total') }}</th>
+                                            <th></th>
+                                            <th>0</th>
+                                            <th>{{ $details->sum('deductions_total') }}</th>
+                                            <th>{{ $details->sum('total_basic') }}</th>
+                                            <th>{{ $details->sum('ot') }}</th>
+                                            <th>{{ $details->sum('total_deduction_sum') }}</th>
+                                            <th>0</th>
+                                            <th>{{ $details->sum('net_payable') }}</th>
+                                            
+                                            <th></th>
+                                            <th></th>
+                                            <th>-</th> <!-- Empty cell for any additional column if needed -->
+                                            <th></th> <!-- Empty cell for any additional column if needed -->
+                                        </tr>
+                                        @endif
+
+                                </thead>
+                               
                             </table>
 
 
