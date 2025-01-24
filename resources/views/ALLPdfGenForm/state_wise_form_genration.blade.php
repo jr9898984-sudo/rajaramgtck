@@ -89,6 +89,21 @@
                                     </div>
 
                                     <div class="form-floating col-md-4 mb-3">
+                                        <input 
+                                            type="month" 
+                                            class="form-control @error('month') is-invalid @enderror" 
+                                            id="month" 
+                                            name="month" 
+                                            placeholder="Month" 
+                                            required>
+                                        <label for="month" class="ps-4">Month<span class="requiredClass"></span></label>
+                                        @error('month')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
+
+                                    <div class="form-floating col-md-4 mb-3">
                                     <button type="submit" class="btn btn-primary mt-2">Search</button>
 
                                     </div>       

@@ -52,29 +52,44 @@ class AllPdfGenrationForms extends Controller
                 
         $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
 
-
-
         return view('admin-main-view')->with($data);
     }
 
-    
     public function SetStateWiseFormGeneration(Request $request)
     {
-        dd($request);
-
         // Extract inputs
         $companySelect = $request->input('company');
         $entitySelect = $request->input('entity');
         $branchSelect = $request->input('branch');
-        $state_id = $request->input('state_id');
+        $state_id = $request->input('state');
+        $month_data = $request->input('month');
+    
+        // Parse the month data to get the year and month
+        $date = Carbon::parse($month_data);
+        $year = $date->year;
+        $month = $date->month;
+        $states = State::where('id', $state_id)
+        ->where('is_active', 1)
+        ->select('id', 'state_name')
+        ->get();
 
-        [$attendanceRegExists, $payRegExists] = $this->checkDataExists($branchSelect);
-
+        $registers = $this->StateWisecheckDataExists($branchSelect,$year, $month );
+    
+        $data = [
+            'state' => $states,
+            'attendanceRegister' => $registers['attendanceRegister'],
+            'payRegister' => $registers['payRegister'],
+            'suspensionRegister' => $registers['suspensionRegister'],
+            'childLabourRegister' => $registers['childLabourRegister'],
+            'advanceAmountRegister' => $registers['advanceAmountRegister'],
+            'maternityRegister' => $registers['maternityRegister'],
+        ];
+    
+        $data['page'] = "ALLPdfGenForm.state_wise_pdf_generation_list";
 
         // Return the view with the data
         return view('admin-main-view')->with($data);
     }
-
     
 
 
@@ -1404,6 +1419,84 @@ public function generatelwfpdf($name, $branchId, $year, $month)
 
     // Return the PDF as a stream
     return $pdf->stream('pdf-generation.pdf');
+}
+private function StateWisecheckDataExists($branchSelect, $year, $month)
+{
+    // Common query parameters for Attendance Register
+    $attendanceRegister = AttendanceRegister::join('company_branch', 'attendance_register.branch_entity_id', '=', 'company_branch.branch_entity_id')
+        ->where('attendance_register.branch_entity_id', $branchSelect)
+        ->where('attendance_register.is_active', 1)
+        ->whereYear('attendance_register.monthly_start_date', $year)
+        ->whereMonth('attendance_register.monthly_start_date', $month)
+        ->select(
+            'attendance_register.monthly_start_date',
+            'attendance_register.monthly_end_date',
+            'attendance_register.branch_entity_id',
+            'company_branch.branch_name' // Joining company_branch to fetch branch_name
+        )
+        ->groupBy('company_branch.branch_name', 'attendance_register.monthly_start_date', 'attendance_register.monthly_end_date', 'attendance_register.branch_entity_id')
+        ->get();
+
+    // Common query parameters for Pay Register
+    $payRegister = PayRegister::join('company_branch', 'pay_register.branch_entity_id', '=', 'company_branch.branch_entity_id')
+        ->where('pay_register.branch_entity_id', $branchSelect)
+        ->where('pay_register.is_active', 1)
+        ->whereYear('pay_register.monthly_start_date', $year)
+        ->whereMonth('pay_register.monthly_start_date', $month)
+        ->select(
+            'pay_register.monthly_start_date',
+            'pay_register.monthly_end_date',
+            'pay_register.branch_entity_id',
+            'company_branch.branch_name' 
+        )
+        ->groupBy('company_branch.branch_name', 'pay_register.monthly_start_date', 'pay_register.monthly_end_date', 'pay_register.branch_entity_id')
+        ->get();
+
+    // Suspension Register
+    $suspensionRegister = SuspensionModel::join('company_branch', 'suspension.branch_entity_id', '=', 'company_branch.branch_entity_id')
+        ->where('suspension.branch_entity_id', $branchSelect)
+        ->where('suspension.is_active', 1)
+        ->whereYear('suspension.date_of_suspension', $year)
+        ->whereMonth('suspension.date_of_suspension', $month)
+        ->select('suspension.date_of_suspension', 'suspension.branch_entity_id', 'company_branch.branch_name') // Joining company_branch to fetch branch_name
+        ->get();
+
+    // Child Labour Register
+    $childLabourRegister = ChildLabour::join('company_branch', 'child_labour.branch_entity_id', '=', 'company_branch.branch_entity_id')
+        ->where('child_labour.branch_entity_id', $branchSelect)
+        ->where('child_labour.is_active', 1)
+        ->whereYear('child_labour.month_year', $year)
+        ->whereMonth('child_labour.month_year', $month)
+        ->select('child_labour.month_year', 'child_labour.branch_entity_id', 'company_branch.branch_name') // Joining company_branch to fetch branch_name
+        ->get();
+
+    // Advance Amount Register
+    $advanceAmountRegister = AdvanceAmountModel::join('company_branch', 'advance_amount.branch_entity_id', '=', 'company_branch.branch_entity_id')
+        ->where('advance_amount.branch_entity_id', $branchSelect)
+        ->where('advance_amount.is_active', 1)
+        ->whereYear('advance_amount.month', $year)
+        ->whereMonth('advance_amount.month', $month)
+        ->select('advance_amount.month', 'advance_amount.branch_entity_id', 'company_branch.branch_name') // Joining company_branch to fetch branch_name
+        ->get();
+
+    // Maternity Benefit Register
+    $maternityRegister = Maternity_Benefit::join('company_branch', 'maternity_benefit.branch_entity_id', '=', 'company_branch.branch_entity_id')
+        ->where('maternity_benefit.branch_entity_id', $branchSelect)
+        ->where('maternity_benefit.is_active', 1)
+        ->whereYear('maternity_benefit.maternity_start_date', $year)
+        ->whereMonth('maternity_benefit.maternity_start_date', $month)
+        ->select('maternity_benefit.maternity_start_date', 'maternity_benefit.branch_entity_id', 'company_branch.branch_name') // Joining company_branch to fetch branch_name
+        ->get();
+
+    // Return the fetched data as an array
+    return [
+        'attendanceRegister' => $attendanceRegister->isEmpty() ? null : $attendanceRegister,
+        'payRegister' => $payRegister->isEmpty() ? null : $payRegister,
+        'suspensionRegister' => $suspensionRegister->isEmpty() ? null : $suspensionRegister,
+        'childLabourRegister' => $childLabourRegister->isEmpty() ? null : $childLabourRegister,
+        'advanceAmountRegister' => $advanceAmountRegister->isEmpty() ? null : $advanceAmountRegister,
+        'maternityRegister' => $maternityRegister->isEmpty() ? null : $maternityRegister,
+    ];
 }
 
 }
