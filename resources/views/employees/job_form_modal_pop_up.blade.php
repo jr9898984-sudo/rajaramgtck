@@ -18,50 +18,38 @@
                     <input type="hidden" name="emp_company_job_id" value="{{ $job_data['emp_company_job_id'] ?? null }}" >
 
                         <div class="row">
-                                <div class="form-floating col-md-4 mb-3">
-                                        <x-company_hierarchy_dropdown
-                                            label="Group Names"
-                                            name="companySelect"
-                                            :options="$companies"
-                                            valueKey="company_id"
-                                            displayKey="company_name"
-                                            defaultOption="Select Group Name"
-                                            colSize="4"
-                                            :oldName="old('company_id', $job_data->company_id ?? '')" 
-                                            :preselect="old('company_id', $_GET['companySelect'] ?? $job_data->company_id ?? '')"
-                                        />
+                                     <div class="form-floating col-md-4 mb-3">
+                                        <select id="company" name="company" class="form-control @error('company') is-invalid @enderror" onchange="updateEntityDropdown()">
+                                            <option value="" >Select Group</option>
+                                            <!-- Company options will be populated by JavaScript -->
+                                        </select>
+                                        <label for="company" class="ps-4">Group Name</label>
+                                        @error('company')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
                                     </div>
 
-                                    <!-- Entity Name Dropdown -->
                                     <div class="form-floating col-md-4 mb-3">
-                                        <x-company_hierarchy_dropdown
-                                            label="Entity Names"
-                                            name="entitySelect"
-                                            :options="[]"  
-                                            valueKey="company_entity_id"
-                                            displayKey="entity_name"
-                                            defaultOption="Select Entity Name"
-                                            :disabled="true"
-                                            :oldName="old('company_entity_id', $job_data->company_entity_id ?? '')" 
-                                            :preselect="old('company_entity_id', $_GET['entitySelect'] ?? $job_data->company_entity_id ?? '')"
-                                        />
+                                        <select id="entity" name="entity" class="form-control @error('entity') is-invalid @enderror" onchange="updateBranchDropdown()">
+                                            <option value="" class="ps-4">Select Entity</option>
+                                            <!-- Entity options will be populated based on selected company -->
+                                        </select>
+                                        <label for="entity" class="ps-4">Entity Name</label>
+                                        @error('entity')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
                                     </div>
 
-                                    <!-- Branch Name Dropdown -->
                                     <div class="form-floating col-md-4 mb-3">
-                                        <x-company_hierarchy_dropdown
-                                            label="Branch Names"
-                                            name="branchSelect"
-                                            :options="[]"  
-                                            valueKey="company_branch_id"
-                                            displayKey="branch_name"
-                                            defaultOption="Select Branch Name"
-                                            :disabled="true"
-                                            :oldName="old('company_branch_id', $job_data->company_branch_id ?? '')" 
-                                            :preselect="old('company_branch_id', $_GET['branchSelect'] ?? $job_data->company_branch_id ?? '')"
-                                        />
-                                    </div>
-                                        <div class="form-floating col-md-4 mb-3">
+                                        <select id="branch" name="branch" class="form-control @error('branch') is-invalid @enderror">
+                                            <option value="">Select Branch</option>
+                                            <!-- Branch options will be populated based on selected entity -->
+                                        </select>
+                                        <label for="branch" class="ps-4">Branch Name</label>
+                                        @error('branch')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>                                        <div class="form-floating col-md-4 mb-3">
                                                 <input type="text" class="form-control @error('employee_id') is-invalid @enderror" id="employee_id" name="employee_id" value="{{ old('employee_id', $job_data->employee_id ?? '') }}"  placeholder="Enter Employee ID"  required>
                                                 <label for="employee_id">Employee ID<span class="requiredClass"></span></label>
                                                 @error('employee_id')
@@ -335,7 +323,23 @@
 
 
 <script src="{{ asset('assets/js/company-entity-branch.js') }}"></script>
+<script src="{{ asset('assets/js/payroll.js') }}"></script>
 
+
+<script>
+// Pre-selected values
+let selectedCompanyId = @json(old('company',isset($job_data) ? $job_data->company_id : '',));
+let selectedEntityId = @json(old('entity', isset($job_data) ? $job_data->company_entity_id : ''));
+let selectedBranchId = @json(old('branch', isset($job_data) ? $job_data->branch_entity_id : ''));
+
+
+</script>
+    
+    
+    @include('company.select_company_details')
+
+<!-- Link to the custom JS for the maternity date picker -->
+<script src="../assets/js/maternity_datepicker.js"></scrip
 <script>
 
 document.addEventListener("DOMContentLoaded", function() {

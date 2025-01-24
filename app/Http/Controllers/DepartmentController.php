@@ -55,9 +55,9 @@ class DepartmentController extends Controller
     {
         // Validate the incoming request data
         $validated = $request->merge([
-            'company_id' => $request->input('companySelect'),
-            'company_entity_id' => $request->input('entitySelect'),
-            'company_branch_id' => $request->input('branchSelect'),
+            'company_id' => $request->input('company'),
+            'company_entity_id' => $request->input('entity'),
+            'company_branch_id' => $request->input('branch'),
         ])->validate([
             'company_id' => 'required|integer',
             'company_entity_id' => 'required|integer',

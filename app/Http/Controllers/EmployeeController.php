@@ -780,9 +780,9 @@ public function storeJobInfo(Request $request, $emp_company_job_id = null)
     // Start by validating the request data
     try {
         $validated = $request->merge([
-            'company_id' => $request->input('companySelect'),
-            'company_entity_id' => $request->input('entitySelect'),
-            'company_branch_id' => $request->input('branchSelect'),
+            'company_id' => $request->input('company'),
+            'company_entity_id' => $request->input('entity'),
+            'company_branch_id' => $request->input('branch'),
 
             'working_zone' => $request->input('workingZoneSelect'),
             'working_state' => $request->input('workingStateSelect'),

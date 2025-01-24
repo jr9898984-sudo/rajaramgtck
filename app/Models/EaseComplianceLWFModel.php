@@ -15,5 +15,6 @@ class EaseComplianceLWFModel extends Model
     protected $fillable = ['employee_id',
      'branch_entity_id',
      'category',
+     'ease_compliance_date',
      'is_active'];
 }

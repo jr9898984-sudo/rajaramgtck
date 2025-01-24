@@ -90,6 +90,7 @@
                                  <thead>
                                     <tr>
                                         <th>SI No</th>
+                                        <th>Branch Name</td>
                                         <th>Form Name</th>
                                         <th>Periodic Cycle</th>
                                         <th>Action</th>
@@ -100,6 +101,7 @@
                                     @foreach($compliance as $lwf)
                                         <tr>
                                             <td>{{ $i++ }}</td>
+                                            <td>{{$lwf->branch_name}}</td>
                                             <td>Ease of Compliance to Maintain Registers under various Labour Laws</td>
                                             <td>{{$lwf->monthly_start_date}}</td>
                                             <td>

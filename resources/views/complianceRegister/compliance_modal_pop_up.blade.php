@@ -55,6 +55,17 @@
                             :preselect="old('branch_entity_id', $childLabour->branch_entity_id ?? '')"
                         />
                     </div>
+                    <div class="form-group col-md-4">
+                            <label for="ease_compliance_date">Select Month <span class="requiredClass">*</span>:</label>
+                            <input type="date" class="form-control @error('ease_compliance_date') is-invalid @enderror" 
+                                id="ease_compliance_date" 
+                                name="ease_compliance_date" 
+                                value="{{ old('ease_compliance_date', $childLabour->ease_compliance_date ?? '') }}" 
+                                required>
+                            @error('ease_compliance_date')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
                         <div class="form-group col-md-6">
                             <label for="fileInput">Upload File:</label>
                             <input type="file" name="file" class="form-control-file @error('file') is-invalid @enderror" id="fileInput" required>
