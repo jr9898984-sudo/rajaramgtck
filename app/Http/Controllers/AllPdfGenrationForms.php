@@ -67,7 +67,7 @@ class AllPdfGenrationForms extends Controller
         // Parse the month data to get the year and month
         $date = Carbon::parse($month_data);
         $year = $date->year;
-        $month = $date->month;
+        $month = $date->month; 
         $states = State::where('id', $state_id)
         ->where('is_active', 1)
         ->select('id', 'state_name')

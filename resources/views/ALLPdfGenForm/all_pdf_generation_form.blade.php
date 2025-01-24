@@ -8,7 +8,7 @@
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/ PDF Generation  </li>
             </ol>
-
+ 
             <div class="content-page">
                 @if (session('success'))
                     <div class="alert alert-success">

@@ -91,7 +91,7 @@
                                                                             </td>
                                                                         </tr>
                                                                     @endforeach
-                                                                @endif 
+                                                                @endif  
 
                                                                 @if(!empty($suspensionRegister))
                                                                 @foreach($suspensionRegister as $suspension)

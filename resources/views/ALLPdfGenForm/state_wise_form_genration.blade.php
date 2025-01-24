@@ -7,7 +7,7 @@
             <h1 class="mt-4"> PDF Generation  </h1>
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/ PDF Generation  </li>
-            </ol>
+            </ol> 
 
             <div class="content-page">
                 @if (session('success'))
