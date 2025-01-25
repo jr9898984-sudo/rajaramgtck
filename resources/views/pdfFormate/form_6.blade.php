@@ -144,7 +144,7 @@
 
                                                 <!-- Access the decoded emp_details properties correctly -->
                                                 <td>{{ $item['emp_details']['BASIC'] }}</td>
-                                                <td></td>
+                                                <td>{{ $item['p_count'] }}</td>
                                                 <td>{{ $item['emp_details']['OT'] }}</td>
                                                 <td>{{ $item['emp_details']['BASIC'] }}</td>
                                                 <td>{{ $item['emp_details']['SPL_ALL'] }}</td>
@@ -162,11 +162,11 @@
                                                 <td>{{ $item['emp_details']['PT'] }}</td>
                                                 <td>{{ $item['emp_details']['INSURANCE'] }}</td>
                                                 <td></td>
-                                                <td>{{ $item['emp_details']['DAMAGES_LOSS'] }}</td>
+                                                <td></td>
                                                 <td>{{ $item['emp_details']['DEDUCTIONS_TOTAL'] }}</td>
                                                 <td>{{ $item['emp_details']['NET_PAYABLE'] }}</td>
                                                 <td></td>
-                                                <td>{{ $item['emp_details']['MODE_OF_PAYMENT_CASH_CHEQUE_NO'] }}</td>
+                                                <td>{{ $item['emp_details']['MODE_OF_PAYMENT_CASH_CHEQUE_NO'] }}</td>  
                                                 <td></td>
                                                 <td></td>
                                             </tr>
@@ -175,20 +175,34 @@
 
                                     <tr>
                                         <td colspan="2">Total</td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td><td></td><td></td><td></td><td></td><td></td><td></td>
-                                        <td></td><td></td><td></td><td></td><td></td><td></td><td></td>
+                                        <th>{{ $details->sum('total_basic') }}</th>
+                                        <th>{{ $details->sum('p_count') }}</th>
+                                        <th>{{ $details->sum('ot') }}</th>
+                                            <th>{{ $details->sum('total_basic') }}</th>
+                                            <td>-</td> 
+                                            <th>{{ $details->sum('da_vda') }}</th>
+                                            <td></td>
+                                            <th>{{ $details->sum('hra') }}</th>
+                                            <th>{{ $details->sum('con') }}</th>
+                                            <th>{{ $details->sum('spl_all') }}</th>
+                                            <th>{{ $details->sum('others') }}</th>
+                                            <th>{{ $details->sum('earned_wages_total') }}</th>
+                                            <th>{{ $details->sum('pf') }}</th>
+                                            <th>{{ $details->sum('esi') }}</th>
+                                            <th>-</th>
+                                            <th>{{ $details->sum('') }}</th>
+                                            <th>{{ $details->sum('pt') }}</th>
+                                            <th>{{ $details->sum('') }}</th>
+                                            <th>{{ $details->sum('others') }}</th>
+                                            <th></th>
+
+                                            <th>{{ $details->sum('deductions_total') }}</th>
+                                            <th>{{ $details->sum('net_payable') }}</th>                                                <td></td>
+                                                <td>{{ $item['emp_details']['MODE_OF_PAYMENT_CASH_CHEQUE_NO'] }}</td>  
+                                                <td></td>
+                                                <td></td>
+                                           
+                                            
                                         
                                     </tr>
 
