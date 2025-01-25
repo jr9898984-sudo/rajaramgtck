@@ -29,8 +29,8 @@ class AdvanceAmountController extends Controller
             'employee_personal_details.last_name',
             'emp_company_table.employee_id',
         ); // Select employee name along with suspension data
-        if ($request->filled('branchSelectFilter')) {
-            $query->where('advance_amount.branch_entity_id', $request->get('branchSelectFilter'));
+        if ($request->filled('branch')) {
+            $query->where('advance_amount.branch_entity_id', $request->get('branch'));
         }
         $data['advance'] = $query->get();
         
@@ -71,9 +71,9 @@ class AdvanceAmountController extends Controller
     public function storeOrUpdate(Request $request, $advance_amount_id = null)
     {
         $validated = $request->merge([
-            'company_id' => $request->input('companySelect'),
-            'company_entity_id' => $request->input('entitySelect'),
-            'branch_entity_id' => $request->input('branchSelect'),
+            'company_id' => $request->input('company'),
+            'company_entity_id' => $request->input('entity'),
+            'branch_entity_id' => $request->input('branch'),
         ])->validate([
             'employee_id' => 'required|exists:emp_company_table,emp_comapny_job_id',
             'company_id' => 'required',

@@ -35,8 +35,8 @@ class MaternitybenefitController extends Controller
              ->leftJoin('company_branch', 'maternity_benefit.branch_entity_id', '=', 'company_branch.branch_entity_id')
              ->leftJoin('attendance_register', 'maternity_benefit.employee_id', '=', 'attendance_register.employee_id')
             ->where('maternity_benefit.is_active', 1); // Select employee name along with suspension data
-        if ($request->filled('branchSelectFilter')) {
-            $query->where('maternity_benefit.branch_entity_id', $request->get('branchSelectFilter'));
+        if ($request->filled('branch')) {
+            $query->where('maternity_benefit.branch_entity_id', $request->get('branch'));
         }
         $data['maternity'] = $query->get();
         
@@ -101,12 +101,12 @@ class MaternitybenefitController extends Controller
        
     public function storeOrUpdate(Request $request, $maternity_id = null)
     {
-        
+       
         // Merge additional fields into the request
         $validated = $request->merge([
-            'company_id' => $request->input('companySelect'),
-            'company_entity_id' => $request->input('entitySelect'),
-            'branch_entity_id' => $request->input('branchSelect'),
+            'company_id' => $request->input('company'),
+            'company_entity_id' => $request->input('entity'),
+            'branch_entity_id' => $request->input('branch'),
         ])->validate([
             'employee_id' => 'required',
             'company_id' => 'required',
@@ -133,7 +133,7 @@ class MaternitybenefitController extends Controller
             'pregnancy_proof_date' => 'nullable|date',
             'date_of_leave_granted' => 'nullable|date',
         ]);
-        
+       
         if ($maternity_id) {
             // Update the maternity record if maternity_id is provided
             $maternity = Maternity_Benefit::findOrFail($maternity_id);  // Ensure this is fetching a single record

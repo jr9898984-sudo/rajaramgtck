@@ -76,6 +76,12 @@
                                                 <!-- Access the decoded emp_details properties correctly -->
                                                 
                                                 <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
                                             </tr>
                                             @endforeach
                                         @endif

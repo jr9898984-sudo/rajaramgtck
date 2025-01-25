@@ -33,8 +33,8 @@ class ChildLabourController extends Controller
         ->where('child_labour.is_active', 1); 
 
     // Apply additional filter for branch select if it is filled
-    if ($request->filled('branchSelectFilter')) {
-        $query->where('child_labour.branch_entity_id', $request->get('branchSelectFilter'));
+    if ($request->filled('branch')) {
+        $query->where('child_labour.branch_entity_id', $request->get('branch'));
     }
 
     // Get the filtered records

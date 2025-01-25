@@ -91,7 +91,6 @@
         </div>
     </div>
 </div>
-
 <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.js"></script>
 
@@ -101,7 +100,7 @@
 
 <script>
   
-    function deleteCompany(company_id, group_name, entity_count) {
+  function deleteCompany(company_id, group_name, entity_count) {
     if (entity_count !== 0) {
         // Alert with only a Cancel button when there are entities
         Swal.fire({
@@ -157,8 +156,6 @@ function performDeletion(company_id) {
         }
     });
 }
-
-
 
 </script>
 

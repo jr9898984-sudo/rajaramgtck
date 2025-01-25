@@ -60,4 +60,71 @@ class CompanyHierarchyController extends Controller
         // Return the structured companies data
         return $data['companies']; // You can either return this directly or pass to a view
     }
+
+    public function getStateWiseCompanyHierarchy()
+    {
+        $data['StatesData'] = DB::table('states')
+            // Join company table with states, company_entity, and company_branch tables
+            ->leftJoin('company', 'company.state_id', '=', 'states.id')
+            ->leftJoin('company_entity', 'company.company_id', '=', 'company_entity.company_id')
+            ->leftJoin('company_branch', 'company_entity.company_entity_id', '=', 'company_branch.company_entity_id')
+            ->select(
+                'states.id', // Corrected the field name to match with the 'states' table
+                'states.state_name', // Select state_name from the states table
+                'company.company_id',
+                'company_entity.company_entity_id',
+                'company_branch.branch_entity_id',
+                'company.is_active as company_isactive',
+                'company.company_name',
+                'company_entity.entity_name',
+                'company_branch.branch_name',
+                'company_entity.is_active as entity_isactive',
+                'company_branch.is_active as branch_isactive'
+            )
+            ->where('states.is_active', 1) // Fix syntax here
+            ->where('company.is_active', 1)
+            ->get()
+            ->groupBy('id') // Group by state_id to structure the hierarchy
+            ->map(function ($stateGroup) {
+                // Access first item in the stateGroup (it's an array of items)
+                $firstState = $stateGroup->first();
+    
+                return [
+                    'state_id' => $firstState->id,
+                    'state_name' => $firstState->state_name,
+                    'companies' => $stateGroup->groupBy('company_id')->map(function ($companyGroup) {
+                        // Access first item in the companyGroup
+                        $firstCompany = $companyGroup->first();
+    
+                        return [
+                            'company_id' => $firstCompany->company_id,
+                            'company_name' => $firstCompany->company_name,
+                            'company_isactive' => $firstCompany->company_isactive,
+                            'entities' => $companyGroup->groupBy('company_entity_id')->map(function ($entityGroup) {
+                                // Access first item in the entityGroup
+                                $firstEntity = $entityGroup->first();
+    
+                                return [
+                                    'company_entity_id' => $firstEntity->company_entity_id,
+                                    'entity_name' => $firstEntity->entity_name,
+                                    'entity_isactive' => $firstEntity->entity_isactive,
+                                    'branches' => $entityGroup->map(function ($branch) {
+                                        return [
+                                            'company_branch_id' => $branch->branch_entity_id,
+                                            'branch_name' => $branch->branch_name,
+                                            'branch_isactive' => $branch->branch_isactive,
+                                            'state_name' => $branch->state_name, // Include state_name for each branch
+                                        ];
+                                    })->unique()->values()->toArray(),
+                                ];
+                            })->values()->toArray(),
+                        ];
+                    })->values()->toArray(),
+                ];
+            })->values()->toArray();
+    
+        return $data['StatesData']; // Corrected return statement
+    }
+    
+
 }

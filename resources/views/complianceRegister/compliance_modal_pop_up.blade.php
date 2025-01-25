@@ -13,48 +13,59 @@
                     @csrf
                     <div class="row">
                     <div class="form-floating col-md-4 mb-3">
-                                <!-- Company Dropdown -->
-                                <x-company_hierarchy_dropdown
-                                    label="Group Names"
-                                    name="companySelect"
-                                    :options="$companies"
-                                    valueKey="company_id"
-                                    displayKey="company_name"
-                                    defaultOption="Select Group Name"
-                                    :oldName="old('company_id', $maternity->company_id ?? '')"
-                                    :preselect="old('company_id', $_GET['companySelect'] ?? $maternity->company_id ?? '')"
-                                />
-                            </div>
+                        <!-- Company Dropdown -->
+                        <x-company_hierarchy_dropdown
+                            label="Group Names"
+                            name="companySelect"
+                            :options="$companies"
+                            valueKey="company_id"
+                            displayKey="company_name"
+                            defaultOption="Select Group Name"
+                            :oldName="old('company_id', $childLabour->company_id ?? '')"
+                            :preselect="old('company_id', $_GET['companySelect'] ?? $childLabour->company_id ?? '')"
+                        />
+                    </div>
 
-                            <div class="form-floating col-md-4 mb-3">
-                                <!-- Entity Dropdown -->
-                                <x-company_hierarchy_dropdown
-                                    label="Entity Names"
-                                    name="entitySelect"
-                                    :options="[]"  
-                                    valueKey="company_entity_id"
-                                    displayKey="entity_name"
-                                    defaultOption="Select Entity Name"
-                                    :disabled="true"
-                                    :oldName="old('company_entity_id', $maternity->company_entity_id ?? '')"
-                                    :preselect="old('company_entity_id', $maternity->company_entity_id ?? '')"
-                                />
-                            </div>
+                    <div class="form-floating col-md-4 mb-3">
+                        <!-- Entity Dropdown -->
+                        <x-company_hierarchy_dropdown
+                            label="Entity Names"
+                            name="entitySelect"
+                            :options="[]"  
+                            valueKey="company_entity_id"
+                            displayKey="entity_name"
+                            defaultOption="Select Entity Name"
+                            :disabled="true"
+                            :oldName="old('company_entity_id', $childLabour->company_entity_id ?? '')"
+                            :preselect="old('company_entity_id', $childLabour->company_entity_id ?? '')"
+                        />
+                    </div>
 
-                            <div class="form-floating col-md-4 mb-3">
-                                <!-- Branch Dropdown -->
-                                <x-company_hierarchy_dropdown
-                                    label="Branch Names"
-                                    name="branchSelect"
-                                    :options="[]" 
-                                    valueKey="branch_entity_id"
-                                    displayKey="branch_name"
-                                    defaultOption="Select Branch Name"
-                                    :disabled="true"
-                                    :oldName="old('branch_entity_id', $maternity->branch_entity_id ?? '')"
-                                    :preselect="old('branch_entity_id', $maternity->branch_entity_id ?? '')"
-                                />
-                            </div>
+                    <div class="form-floating col-md-4 mb-3">
+                        <!-- Branch Dropdown -->
+                        <x-company_hierarchy_dropdown
+                            label="Branch Names"
+                            name="branchSelect"
+                            :options="[]" 
+                            valueKey="branch_entity_id"
+                            displayKey="branch_name"
+                            defaultOption="Select Branch Name"
+                            :disabled="true"
+                            :oldName="old('branch_entity_id', $childLabour->branch_entity_id ?? '')"
+                            :preselect="old('branch_entity_id', $childLabour->branch_entity_id ?? '')"
+                        />
+                    </div>
+                    <div class="form-group col-md-4">
+                            <label for="ease_compliance_date">Select Month <span class="requiredClass">*</span>:</label>
+                            <input type="date" class="form-control @error('ease_compliance_date') is-invalid @enderror" 
+                                id="ease_compliance_date" 
+                                name="ease_compliance_date" 
+                                value="{{ old('ease_compliance_date', $childLabour->ease_compliance_date ?? '') }}" 
+                                required>
+                            @error('ease_compliance_date')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
                         <div class="form-group col-md-6">
                             <label for="fileInput">Upload File:</label>
                             <input type="file" name="file" class="form-control-file @error('file') is-invalid @enderror" id="fileInput" required>
@@ -78,7 +89,7 @@
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.0/dist/js/bootstrap.bundle.min.js"></script>
 <script src="{{ asset('assets/js/company-entity-branch.js') }}"></script>
-
+@include('company.select_company_details')
 <script>
     $(document).ready(function() {
         // Open the modal when the 'Upload File' button is clicked
