@@ -21,10 +21,11 @@
             </div>
         @endif
         <div class="d-flex justify-content-end">
-            <button class="btn bg-primary me-2 mb-2" id="uploadFileButton" data-bs-toggle="modal" data-bs-target="#uploadModal">
-                Employee Details Upload File
+            <button class="btn bg-primary text-white mb-2" id="uploadFileButton" data-bs-toggle="modal" data-bs-target="#uploadModal">
+                Personal & Job Details Upload File
             </button>
         </div>
+
 
         <div class="row">
             <div class="col-sm-12">

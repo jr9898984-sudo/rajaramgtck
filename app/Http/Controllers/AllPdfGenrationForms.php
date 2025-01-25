@@ -1271,7 +1271,9 @@ public function leaveRegisterData(Request $request)
         ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
         ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
         ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
-        ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
+        ->join('emp_jobs_dept_detail as ej', 'emp_company_table.employee_personal_id', '=', 'ej.employee_personal_id')
+        ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')            
+        ->leftJoin('designation', 'designation.designation_id', '=', 'ej.designation')
         ->where('pay_register.branch_entity_id', $branchSelect)
         ->where('emp_company_table.is_active', 1)
         ->whereYear('pay_register.monthly_start_date', $year)
@@ -1291,13 +1293,26 @@ public function leaveRegisterData(Request $request)
             'states.state_name',
             'company_branch.branch_address',
             'company_branch.emp_name',
-            'pay_register.monthly_start_date'
+            'pay_register.monthly_start_date',
+            'designation.designation_name'
         )
         ->groupBy('emp_company_table.employee_id')
         ->get();
-        dd( $payRegisterDetails );
         return $payRegisterDetails->map(function ($item) use ( $branchSelect, $year, $month) {
             $empDetails = json_decode($item->emp_details, true);
+            $totalAllowance = $empDetails['DA_VDA']
+            + $empDetails['OTHERS'] 
+            + $empDetails['H_R_A']
+            + $empDetails['CONV.']
+            + $empDetails['MED_ALLOW']
+            + $empDetails['ATTENDANCE_BONUS']
+            + $empDetails['SPL_ALL']
+            + $empDetails['OT']
+            + $empDetails['NFT']
+            + $empDetails['MATERNITY_BENEFIT']
+            + $empDetails['SUSBSITENCE_ALLOWANCE_IF_ANY'];
+            $totalDeduction = $empDetails['DEDUCTIONS_TOTAL']
+            -$totalAllowance;
             return [      
                 'branchSelect' => $branchSelect,
                 'employee_id' => $item->employee_id,
@@ -1334,6 +1349,9 @@ public function leaveRegisterData(Request $request)
                 'monthly_start_date' => $item->monthly_start_date,
                 'location_code' => $item->location_code,
                 'state_name' => $item->state_name,
+                'designation_name'=> $item->designation_name,
+                'total_allowance'=> $totalAllowance,
+                'total_deduction_sum'=> $totalDeduction,
             ];
         });
 }
@@ -1361,9 +1379,11 @@ public function lwflist(Request $request) {
             'pay_register.*',
             'pay_register.branch_entity_id',
             'pay_register.emp_details',
-            'emp_company_table.employee_id'
-        );
-
+            'emp_company_table.employee_id',
+            'company_branch.branch_name'
+        )
+        ->groupBy('pay_register.monthly_start_date','pay_register.branch_entity_id') ;
+        
     // Apply branch filter if branchSelect is provided
     if ($branchSelectFilter) {
         $query->where('pay_register.branch_entity_id', $branchSelectFilter);
@@ -1372,14 +1392,8 @@ public function lwflist(Request $request) {
     // Execute the query and fetch the results
     $payRecords = $query->get();
 
-    // Filter unique records by `monthly_start_date` and `monthly_end_date`
-    $uniquePayRecords = $payRecords->unique(function ($item) {
-        return $item->monthly_start_date . '-' . $item->monthly_end_date;
-    });
-
     // Convert the unique collection back to a simple collection
-    $data['lwfwages'] = $uniquePayRecords->values();
-
+    $data['lwfwages'] = $payRecords;
     // Return the view with the data
     return view('admin-main-view', $data);
 }
@@ -1387,13 +1401,12 @@ public function lwflist(Request $request) {
 
 
 public function generatelwfpdf($name, $branchId, $year, $month)
-{   
+{  
     $companies = $this->CompanyHierarchyController->getCompanyHierarchy();
 
     // Fetching data based on form name (attendance or pay)
     if ($name === 'lwfwages') {
-        $detailsData = $this->childLabour($branchId,$year,$month);
-
+        $detailsData = $this->lwfFormData($branchId,$year,$month);
     } else {
         return back()->withErrors(['error' => 'Invalid form name specified.']);
     }

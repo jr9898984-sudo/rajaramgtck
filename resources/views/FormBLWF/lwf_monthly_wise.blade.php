@@ -72,7 +72,7 @@
                             
                             <div class="form-group mb-4">
                                 <button class="btn btn-primary" type="submit">Search</button>
-                                {!! request()->has('branchSelectFilter') ? '<a href="'.url('lwf-monthly-list').'" class="btn btn-dark ms-2">List All</a>' : '' !!}
+                                {!! request()->has('branch') ? '<a href="'.url('lwf-monthly-list').'" class="btn btn-dark ms-2">List All</a>' : '' !!}
                                 </div>
                             </form>
                          
@@ -83,6 +83,7 @@
                                     <thead>
                                         <tr>
                                             <th>SI No</th>
+                                            <th>Branch Nmae</th>
                                             <th>Form Name</th>
                                             <th>Year</th>
                                             <th>Action</th>
@@ -93,8 +94,9 @@
                                         @foreach($lwfwages as $lwf)
                                             <tr>
                                                 <td>{{ $i++ }}</td>
+                                                <td>{{ $lwf->branch_name }}</td>
                                                 <td>LWF Wages</td>
-                                                <td>{{ $lwf->monthly_start_date ? \Carbon\Carbon::parse($lwf->monthly_start_date)->format('Y') : 'N/A' }}</td>
+                                                <td>{{ \Carbon\Carbon::parse($lwf->monthly_start_date)->format('F Y') }}</td>
                                                 <td>
                                                     <a class="btn btn-primary btn-sm" href="{{ url('lwf-form-generate/lwfwages/' . $lwf->branch_entity_id . '/' . \Carbon\Carbon::parse($lwf->monthly_start_date)->year . '/' . \Carbon\Carbon::parse($lwf->monthly_start_date)->month) }}">
                                                         Download
