@@ -1285,19 +1285,22 @@ public function leaveRegisterData(Request $request)
         ->get();
         return $payRegisterDetails->map(function ($item) use ( $branchSelect, $year, $month) {
             $empDetails = json_decode($item->emp_details, true);
-            $totalAllowance = $empDetails['DA_VDA']
-            + $empDetails['OTHERS'] 
-            + $empDetails['H_R_A']
-            + $empDetails['CONV.']
-            + $empDetails['MED_ALLOW']
-            + $empDetails['ATTENDANCE_BONUS']
-            + $empDetails['SPL_ALL']
-            + $empDetails['OT']
-            + $empDetails['NFT']
-            + $empDetails['MATERNITY_BENEFIT']
-            + $empDetails['SUSBSITENCE_ALLOWANCE_IF_ANY'];
-            $totalDeduction = $empDetails['DEDUCTIONS_TOTAL']
-            -$totalAllowance;
+            $totalAllowance = $empDetails['DA_VDA']+ $empDetails['OTHERS'] + $empDetails['H_R_A']+ $empDetails['CONV.']
+            + $empDetails['MED_ALLOW']+ $empDetails['ATTENDANCE_BONUS']+ $empDetails['SPL_ALL']
+            + $empDetails['OT']+ $empDetails['NFT']+ $empDetails['MATERNITY_BENEFIT']+ $empDetails['SUSBSITENCE_ALLOWANCE_IF_ANY'];
+
+            $totalDeduction = $empDetails['DEDUCTIONS_TOTAL']-$totalAllowance;
+            if($empDetails['NET_PAYABLE'] == 0){
+                $basicwagesbalance=$empDetails['BASIC'];
+                $otbalance=$empDetails['OT'];
+                $bonusbalance=0;
+                $daVdabalance=$totalAllowance;
+            }else{
+                $basicwagesbalance='Nil';
+                $otbalance='Nil';
+                $bonusbalance='Nil';
+                $daVdabalance='Nil';
+            }
             return [      
                 'branchSelect' => $branchSelect,
                 'employee_id' => $item->employee_id,
@@ -1337,6 +1340,10 @@ public function leaveRegisterData(Request $request)
                 'designation_name'=> $item->designation_name,
                 'total_allowance'=> $totalAllowance,
                 'total_deduction_sum'=> $totalDeduction,
+                'basicwagesbalance'=> $basicwagesbalance,
+                'otbalance'=> $otbalance,
+                'bonusbalance'=> $bonusbalance,
+                'daVdabalance'=> $daVdabalance,
             ];
         });
 }

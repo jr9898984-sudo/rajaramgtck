@@ -115,10 +115,10 @@
                                                 <td>{{ $item['deductions_total']-$allowance}}</td>
                                                 <td>0</td>
                                                 <td>{{ $item['net_payable']}}</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
+                                                <td>{{ $item['basicwagesbalance']}}</td>
+                                                <td>{{ $item['otbalance']}}</td>
+                                                <td>{{ $item['bonusbalance']}}</td>
+                                                <td>{{ $item['daVdabalance']}}</td>
                                                 </tr>
                                             @endforeach
                                         
@@ -129,7 +129,8 @@
                                             <th>{{ $details->sum('total_allowance') }}</th>
                                             <th>0</th>
                                             <th>{{ $details->sum('earned_wages_total') }}</th>
-                                            <th></th>
+                                            <th>{{ $details->sum(function ($item) {
+                                                return is_numeric($item['fines']) ? $item['fines'] : 0;}) }}</th>
                                             <th>0</th>
                                             <th>{{ $details->sum('deductions_total') }}</th>
                                             <th>{{ $details->sum('total_basic') }}</th>
@@ -138,11 +139,15 @@
                                             <th>0</th>
                                             <th>{{ $details->sum('net_payable') }}</th>
                                             
-                                            <th></th>
-                                            <th></th>
-                                            <th>-</th> <!-- Empty cell for any additional column if needed -->
-                                            <th></th> <!-- Empty cell for any additional column if needed -->
-                                        </tr>
+                                            <th>{{ $details->sum(function ($item) {
+                                                return is_numeric($item['basicwagesbalance']) ? $item['basicwagesbalance'] : 0;}) }}</th>
+                                            <th>{{ $details->sum(function ($item) {
+                                                return is_numeric($item['otbalance']) ? $item['otbalance'] : 0;}) }}</th>
+                                            <th>{{ $details->sum(function ($item) {
+                                                return is_numeric($item['bonusbalance']) ? $item['bonusbalance'] : 0;}) }}</th>
+                                            <th>{{ $details->sum(function ($item) {
+                                                return is_numeric($item['daVdabalance']) ? $item['daVdabalance'] : 0;}) }}</th>                                       
+                                             </tr>
                                         @endif
 
                                 </thead>
