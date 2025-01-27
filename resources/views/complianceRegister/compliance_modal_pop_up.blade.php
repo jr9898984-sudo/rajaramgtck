@@ -75,7 +75,7 @@
                         </div>
                     </div>
                     <button type="submit" class="btn btn-primary mt-3">Upload</button>
-                    <a href="{{ url('download-sample-employee') }}" class="btn btn-danger mt-3" target="_blank">Download Sample</a>
+                    <a href="{{ url('download-sample-compliance-lwf') }}" class="btn btn-danger mt-3" target="_blank">Download Sample</a>
                 </form>
             </div>
             <div class="modal-footer">

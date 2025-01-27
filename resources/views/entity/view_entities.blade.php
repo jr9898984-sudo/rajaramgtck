@@ -49,7 +49,7 @@
                                             class="form-control" id="company_id"
                                             value="{{ isset($companyData) ? $companyData->company_name : 'N/A' }}"
                                             readonly>
-                                            <label class="required" for="company_id">Group Name:</label>
+                                            <label class="required ps-4" for="company_id">Group Name:</label>
 
                                     </div>
 
@@ -59,7 +59,7 @@
                                             class="form-control"
                                             id="entity_name" value="{{ isset($companyData) ? $companyData->entity_name : 'N/A' }}"
                                             readonly>
-                                            <label class="required" for="entity_name">Entity Name:</label>
+                                            <label class="required ps-4" for="entity_name">Entity Name:</label>
 
                                     </div>
 
@@ -70,7 +70,7 @@
                                             class="form-control"
                                             id="entity_type_id" value="{{ isset($companyData) ? $companyData->company_type_name : 'N/A' }}"
                                             readonly>
-                                            <label class="required" for="entity_type_id">Entity Type:</label>
+                                            <label class="required ps-4" for="entity_type_id">Entity Type:</label>
 
                                     </div>
 
@@ -80,7 +80,7 @@
                                             class="form-control"
                                             id="entity_state_id" value="{{ isset($companyData) ? $companyData->state_name : 'N/A' }}"
                                             readonly>
-                                            <label class="required" for="entity_state_id">State:</label>
+                                            <label class="required ps-4" for="entity_state_id">State:</label>
 
                                     </div>
 
@@ -90,7 +90,7 @@
                                             class="form-control"
                                             id="entity_city_id" value="{{ isset($companyData) ? $companyData->city_name : 'N/A' }}"
                                             readonly>
-                                        <label class="required" for="entity_city_id">City:</label>
+                                        <label class="required ps-4" for="entity_city_id">City:</label>
 
                                     </div>
                                     <div class="form-floating col-md-4 mb-3">
@@ -98,7 +98,7 @@
                                             class="form-control"
                                             id="lin_number" value="{{ isset($companyData) ? $companyData->lin_number : 'N/A' }}"
                                             readonly>
-                                            <label for="lin_number">LIN #:</label>
+                                            <label for="lin_number" class="ps-4">LIN #:</label>
 
                                     </div>
 
@@ -108,7 +108,7 @@
                                             class="form-control"
                                             id="tan" value="{{ isset($companyData) ? $companyData->tan : 'N/A' }}"
                                             readonly>
-                                            <label for="tan">TAN:</label>
+                                            <label for="tan" class="ps-4">TAN:</label>
 
                                     </div>
                                 
@@ -118,7 +118,7 @@
                                             class="form-control"
                                             id="commencement_date" value="{{ isset($companyData) ? $companyData->commencement_date : 'N/A' }}"
                                             readonly>
-                                            <label for="commencement_date">Commencement Date:</label>
+                                            <label for="commencement_date" class="ps-4">Commencement Date:</label>
 
                                     </div>
                             
@@ -130,7 +130,7 @@
                                             placeholder="Nature of Work"
                                             value="{{ isset($companyData) ? $companyData->nature_of_work : old('nature_of_work') }}"
                                             readonly>
-                                            <label for="nature_of_work">Nature of Work:</label>
+                                            <label for="nature_of_work" class="ps-4">Nature of Work:</label>
 
                                         @error('nature_of_work')
                                         <div class="invalid-feedback">{{ $message }}</div>
@@ -144,7 +144,7 @@
                                         <textarea class="form-control" id="entity_reg_office_address"
                                             rows="1" readonly>{{ isset($companyData) ? $companyData->entity_reg_office_address : 'N/A' }}</textarea>
 
-                                            <label class="required" for="entity_reg_office_address">Entity Registered Address:</label>
+                                            <label class="required ps-4" for="entity_reg_office_address">Entity Registered Address:</label>
 
                                     </div>
                                 </div>
@@ -154,7 +154,7 @@
                                 <div class="form-floating col-md-4 mb-3">
                                         <input type="text" class="form-control" id="gst_number"
                                         value="{{ isset($companyData) && $companyData->gst_number ? $companyData->gst_number : 'N/A' }}" readonly>
-                                        <label class="required" for="gst_number">GST Number:</label>
+                                        <label class="required ps-4" for="gst_number">GST Number:</label>
 
                                         <div class="text-center mt-2">
                                             @if(isset($companyData['gst_number']) && !empty($companyData['gst_number']))
@@ -175,7 +175,7 @@
 
                                         <input type="text" class="form-control" id="esic_number"
                                         value="{{ isset($companyData) && $companyData->esic_number ? $companyData->esic_number : 'N/A' }}" readonly>
-                                        <label for="esic_number">ESIC Code Number:</label>
+                                        <label for="esic_number" class="ps-4">ESIC Code Number:</label>
 
                                         <div class="text-center mt-2">
                                             @if(isset($companyData['esic_number']) && !empty($companyData['esic_number']))
@@ -194,7 +194,7 @@
                                 <div class="form-floating col-md-4 mb-3">
                                         <input type="text" class="form-control" id="pf_code_number"
                                         value="{{ isset($companyData) && $companyData->pf_code_number ? $companyData->pf_code_number : 'N/A' }}" readonly>
-                                        <label for="pf_code_number">PF Code Number:</label>
+                                        <label for="pf_code_number" class="ps-4">PF Code Number:</label>
 
                                         <div class="text-center mt-2">
                                             @if(isset($companyData['pf_code_number']) && !empty($companyData['pf_code_number']))
@@ -214,7 +214,7 @@
                                         <input type="text" class="form-control" id="pan"
                                         value="{{ isset($companyData) && $companyData->pan ? $companyData->pan : 'N/A' }}" readonly>
                                         
-                                        <label for="pan">PAN:</label>
+                                        <label for="pan" class="ps-4">PAN:</label>
 
                                         <div class="text-center mt-2">
                                             @if(isset($companyData['pan']) && !empty($companyData['pan']))
@@ -233,7 +233,7 @@
                                 <div class="form-floating col-md-4 mb-3">
                                         <input type="date" class="form-control" id="incorporation_date"
                                         value="{{ isset($companyData) && $companyData->incorporation_date ? $companyData->incorporation_date : 'N/A' }}" readonly>
-                                        <label for="incorporation_date">Incorporation Date:</label>
+                                        <label for="incorporation_date" class="ps-4">Incorporation Date:</label>
 
                                         <div class="text-center mt-2">
                                             @if(isset($companyData->incorporation_certificate_path) && !empty($companyData->incorporation_certificate_path))

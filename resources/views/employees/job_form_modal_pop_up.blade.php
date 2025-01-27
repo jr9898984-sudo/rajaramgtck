@@ -51,7 +51,7 @@
                                         @enderror
                                     </div>                                        <div class="form-floating col-md-4 mb-3">
                                                 <input type="text" class="form-control @error('employee_id') is-invalid @enderror" id="employee_id" name="employee_id" value="{{ old('employee_id', $job_data->employee_id ?? '') }}"  placeholder="Enter Employee ID"  required>
-                                                <label for="employee_id">Employee ID<span class="requiredClass"></span></label>
+                                                <label for="employee_id" class="ps-4">Employee ID<span class="requiredClass"></span></label>
                                                 @error('employee_id')
                                                     <span class="invalid-feedback">{{ $message }}</span>
                                                 @enderror
@@ -60,7 +60,7 @@
                                             <!-- Business Unit -->
                                             <div class="form-floating col-md-4 mb-3">
                                                 <input type="text" class="form-control @error('business_unit') is-invalid @enderror" id="business_unit" name="business_unit" value="{{ old('business_unit', $job_data->business_unit ?? '') }}" placeholder="Business Unit">
-                                                <label for="business_unit">Business Unit:</label>
+                                                <label for="business_unit" class="ps-4">Business Unit:</label>
                                                 @error('business_unit')
                                                     <span class="invalid-feedback">{{ $message }}</span>
                                                 @enderror
@@ -106,7 +106,7 @@
                                                     <!-- Grade -->
                                                     <div class="form-floating col-md-4 mb-3">
                                                         <input type="text" class="form-control @error('grade') is-invalid @enderror" id="grade" name="grade" value="{{ old('grade', $job_data->grade ?? '') }}" placeholder="Grade" required>
-                                                        <label for="grade">Grade<span class="requiredClass"></span></label>
+                                                        <label for="grade" class="ps-4">Grade<span class="requiredClass"></span></label>
                                                         @error('grade')
                                                             <span class="invalid-feedback">{{ $message }}</span>
                                                         @enderror
@@ -115,7 +115,7 @@
                                                     <!-- Band -->
                                                     <div class="form-floating col-md-4 mb-3">
                                                         <input type="text" class="form-control @error('band') is-invalid @enderror" id="band" name="band" value="{{ old('band', $job_data->band ?? '') }}" placeholder="Band" required>
-                                                        <label for="band">Band<span class="requiredClass"></span></label>
+                                                        <label for="band" class="ps-4">Band<span class="requiredClass"></span></label>
                                                         @error('band')
                                                             <span class="invalid-feedback">{{ $message }}</span>
                                                         @enderror
@@ -125,7 +125,7 @@
                                                     <!-- Reporting Manager Name -->
                                                     <div class="form-floating col-md-4 mb-3">
                                                     <input type="text" class="form-control @error('reporting_manager_name') is-invalid @enderror" id="reporting_manager_name" name="reporting_manager_name" value="{{ old('reporting_manager_name', $job_data->reporting_manager_name ?? '') }}" placeholder="Reporting Manager Name" required>
-                                                    <label for="reporting_manager_name">Reporting Manager Name<span class="requiredClass"></span></label>
+                                                    <label for="reporting_manager_name" class="ps-4">Reporting Manager Name<span class="requiredClass"></span></label>
                                                     @error('reporting_manager_name')
                                                         <span class="invalid-feedback">{{ $message }}</span>
                                                     @enderror
@@ -133,7 +133,7 @@
 
                                                 <div class="form-floating col-md-4 mb-3" id="entity_date_of_joining_field">
                                                             <input type="date" class="form-control @error('entity_date_of_joining') is-invalid @enderror" id="entity_date_of_joining" name="entity_date_of_joining" value="{{ old('entity_date_of_joining', $job_data->entity_date_of_joining ?? '') }}" onchange="syncGroupDate()" required>
-                                                            <label for="entity_date_of_joining">Entity Date of Joining:</label>
+                                                            <label for="entity_date_of_joining" class="ps-4">Entity Date of Joining:</label>
                                                             @error('entity_date_of_joining')
                                                                 <span class="invalid-feedback">{{ $message }}</span>
                                                             @enderror
@@ -141,7 +141,7 @@
 
                                                         <div class="form-floating col-md-4 mb-3" id="group_date_of_joining_field">
                                                             <input type="date" class="form-control @error('group_date_of_joining') is-invalid @enderror" id="group_date_of_joining" name="group_date_of_joining" value="{{ old('group_date_of_joining', $job_data->group_date_of_joining ?? '') }}" required>
-                                                            <label for="group_date_of_joining">Group Date of Joining:</label>
+                                                            <label for="group_date_of_joining" class="ps-4">Group Date of Joining:</label>
                                                             @error('group_date_of_joining')
                                                                 <span class="invalid-feedback">{{ $message }}</span>
                                                             @enderror
@@ -156,7 +156,7 @@
                                                                 <option value="part_time" {{ (old('employment_type', $job_data->employment_type ?? '') == 'part_time') ? 'selected' : '' }}>Part Time</option>
                                                                 <option value="internship" {{ (old('employment_type', $job_data->employment_type ?? '') == 'internship') ? 'selected' : '' }}>Internship</option>
                                                             </select>
-                                                            <label for="employment_type"></label>
+                                                            <label for="employment_type" class="ps-4"></label>
                                                             @error('employment_type')
                                                                 <span class="invalid-feedback">{{ $message }}</span>
                                                             @enderror
@@ -167,7 +167,7 @@
                                                         <!-- Start Date and End Date (Visible for Contract, Part Time, Internship) -->
                                                         <div class="form-floating col-md-4 mb-3" id="position_start_date_field" style="display: none;">
                                                             <input type="date" class="form-control @error('position_start_date') is-invalid @enderror" id="position_start_date" name="position_start_date" value="{{ old('position_start_date', $job_data->position_start_date ?? '') }}">
-                                                            <label for="position_start_date"></label>
+                                                            <label for="position_start_date" class="ps-4"></label>
                                                             @error('position_start_date')
                                                                 <span class="invalid-feedback">{{ $message }}</span>
                                                             @enderror
@@ -175,7 +175,7 @@
 
                                                         <div class="form-floating col-md-4 mb-3" id="position_end_date_field" style="display: none;">
                                                             <input type="date" class="form-control @error('position_end_date') is-invalid @enderror" id="position_end_date" name="position_end_date" value="{{ old('position_end_date', $job_data->position_end_date ?? '') }}">
-                                                            <label for="position_end_date"></label>
+                                                            <label for="position_end_date" class="ps-4"></label>
                                                             @error('position_end_date')
                                                                 <span class="invalid-feedback">{{ $message }}</span>
                                                             @enderror
@@ -187,7 +187,7 @@
                                                             id="working_location_code"
                                                             name="working_location_code"
                                                             placeholder="Enter Work Location Code" value="{{ old('working_location_code', $job_data->working_location_code ?? '') }}" required>
-                                                            <label for="working_location_code">Working Location Code<span class="requiredClass"></span></label>
+                                                            <label for="working_location_code" class="ps-4">Working Location Code<span class="requiredClass"></span></label>
                                                         @error('working_location_code')
                                                             <div class="invalid-feedback">{{ $message }}</div>
                                                         @enderror
@@ -198,7 +198,7 @@
                                                         <!-- Working Location Name -->
                                                         <div class="form-floating col-md-4 mb-3">
                                                             <input type="text" class="form-control @error('working_location_name') is-invalid @enderror" id="working_location_name" name="working_location_name" value="{{ old('working_location_name', $job_data->working_location_name ?? '') }}" placeholder="Working Location Name" required>
-                                                            <label for="working_location_name">Working Location Name<span class="requiredClass"></span></label>
+                                                            <label for="working_location_name" class="ps-4">Working Location Name<span class="requiredClass"></span></label>
                                                             @error('working_location_name')
                                                                 <span class="invalid-feedback">{{ $message }}</span>
                                                             @enderror
@@ -251,6 +251,7 @@
                                                                 placeholder="Enter Statutory Location Code"
 
                                                                 value="{{ old('statutory_location_code', $job_data->statutory_location_code ?? '') }}" required>
+                                                                <label for="statutory_location_code" class="ps-4">Statutory Location Code<span class="requiredClass"></span></label>
                                                             @error('statutory_location_code')
                                                                 <div class="invalid-feedback">{{ $message }}</div>
                                                             @enderror
@@ -261,7 +262,7 @@
                                                         <!-- Statutory Location Name -->
                                                         <div class="form-floating col-md-4 mb-3">
                                                             <input type="text" class="form-control @error('statutory_location_name') is-invalid @enderror" id="statutory_location_name" name="statutory_location_name" value="{{ old('statutory_location_name', $job_data->statutory_location_name ?? '') }}" placeholder="Statutory Location Name" required>
-                                                            <label for="statutory_location_name">Statutory Location Name<span class="requiredClass"></span></label>
+                                                            <label for="statutory_location_name" class="ps-4">Statutory Location Name<span class="requiredClass"></span></label>
                                                             @error('statutory_location_name')
                                                                 <span class="invalid-feedback">{{ $message }}</span>
                                                             @enderror
@@ -330,7 +331,7 @@
 // Pre-selected values
 let selectedCompanyId = @json(old('company',isset($job_data) ? $job_data->company_id : '',));
 let selectedEntityId = @json(old('entity', isset($job_data) ? $job_data->company_entity_id : ''));
-let selectedBranchId = @json(old('branch', isset($job_data) ? $job_data->branch_entity_id : ''));
+let selectedBranchId = @json(old('branch', isset($job_data) ? $job_data->company_branch_id : ''));
 
 
 </script>

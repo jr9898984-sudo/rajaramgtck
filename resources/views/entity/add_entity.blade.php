@@ -44,18 +44,15 @@
                                     <div class="row">
                                         <!-- Group Name -->
                                         <div class="form-floating col-md-4 mb-3">
-
-                                        <x-company_hierarchy_dropdown
-                                                label="Group Names"
-                                                name="companySelect"
-                                                :options="$companies"
-                                                valueKey="company_id"
-                                                displayKey="company_name"
-                                                defaultOption="Select Group Name"
-                                                colSize="4"
-                                                :oldName="old('company_id', isset($companyData) ? $companyData->company_id : '')"
-                                            />
-                                        </div>
+                                        <select id="company" name="company" class="form-control @error('company') is-invalid @enderror" onchange="updateEntityDropdown()">
+                                            <option value="">Select Group</option>
+                                            <!-- Company options will be populated by JavaScript -->
+                                        </select>
+                                        <label for="company"  class="ps-4">Group Name</label>
+                                        @error('company')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
                                         <div class="form-floating col-md-4 mb-3 inline-center">
                                             <input type="text" class="form-control @error('entity_name') is-invalid @enderror" id="entity_name" name="entity_name" placeholder="Entity Name"
                                                 value="{{ isset($companyData) ? $companyData->entity_name : old('entity_name') }}">
@@ -459,7 +456,23 @@
                 </div>
             </div>
         </div>
-    </div>
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="{{ asset('assets/js/pincode-apicall.js') }}"></script>
     <script src="{{ asset('assets/js/company-entity.js') }}"></script>
+
+    @if(isset($companies) && !empty($companies))
+    <script>
+        const companyData = @json($companies);
+    </script>
+@endif
+ <!-- Include JavaScript File for Dropdown Logic -->
+<script>
+// Pre-selected values
+let selectedCompanyId = @json(old('company', isset($companyData) ? $companyData->company_id : ''));
+let selectedEntityId = @json(old('entity', isset($branchData) ? $branchData->company_entity_id : ''));
+let selectedBranchId = @json(old('branch', isset($branchData) ? $branchData->branch_entity_id : ''));
+
+
+</script>
+
+<script src="{{ asset('assets/js/select-compines.js') }}"></script>

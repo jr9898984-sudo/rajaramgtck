@@ -369,6 +369,7 @@ Route::middleware([LoginAuth::class])->group(function () {
 
     Route::get('/ease-compliance-form', [EaseCompliancePdfController::class, 'easeComplianceData']);
     Route::get('/ease-compliance-form-generate/{name}/{branchId}/{complianceDate}', [EaseCompliancePdfController::class, 'generateCompliancePdf']);
+    Route::get('/download-sample-compliance-lwf', [EaseOfComplianceLWFController::class, 'downloadSampleCompliance'])->name('downloadSampleCompliance');
 
 
     Route::get('/childlabour-formA', [AllPdfGenrationForms::class, 'childlabour']);
