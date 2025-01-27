@@ -26,6 +26,8 @@
         colSize="3"
         :oldName="old('company_entity_id')"
     />
+
+    
     </div>
 
     <div class="form-floating col-md-4 mb-3">

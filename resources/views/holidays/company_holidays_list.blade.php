@@ -3,16 +3,16 @@
 <div class="wrapper">
 
     <div class="content-page">
-        @if (session('success'))
-            <div class="alert alert-success">
-                {{ session('success') }}
-            </div>
-        @endif
         <div class="container-fluid">
         <h1 class="mt-4">Company Holiday</h1>
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/Company Holiday</li>
             </ol>
+            @if (session('success'))
+            <div class="alert alert-success">
+                {{ session('success') }}
+            </div>
+            @endif
             <div class="row">
                 <div class="col-sm-12">
                     <div class="card">
@@ -33,19 +33,50 @@
                                           
                                             <div class="row">
 
-                                            @include('PayRegister.common_ceb_files')
+                                            <div class="form-floating col-md-4 mb-3">
+                                        <select id="company" name="company" class="form-control @error('company') is-invalid @enderror" onchange="updateEntityDropdown()">
+                                            <option value="">Select Group</option>
+                                            <!-- Company options will be populated by JavaScript -->
+                                        </select>
+                                        <label for="company">Group Name</label>
+                                        @error('company')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <select id="entity" name="entity" class="form-control @error('entity') is-invalid @enderror" onchange="updateBranchDropdown()">
+                                            <option value="">Select Entity</option>
+                                            <!-- Entity options will be populated based on selected company -->
+                                        </select>
+                                        <label for="entity">Entity Name</label>
+                                        @error('entity')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <select id="branch" name="branch" class="form-control @error('branch') is-invalid @enderror">
+                                            <option value="">Select Branch</option>
+                                            <!-- Branch options will be populated based on selected entity -->
+                                        </select>
+                                        <label for="branch">Branch Name</label>
+                                        @error('branch')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>    
 
                                             </div>
                                             <div class="form-group mb-0">
                                             <button class="btn btn-primary" type="submit">Search</button>
-                                            {!! request()->has('branchSelect') ? '<a href="'.route('company-holidays.index').'" class="btn btn-dark ms-2">List All</a>' : '' !!}
+                                            {!! request()->has('branchSelectFilter') ? '<a href="'.route('company-holidays.index').'" class="btn btn-dark ms-2">List All</a>' : '' !!}
                                             </div>
 
                                         </form>
                          
                                             <div class="table-responsive" id="other-table">
                                                 <table id="datatablesSimple"
-                                                    class="table table-striped table-bordered mt-4" role="grid">
+                                                    >
                                                     <thead>
                                                         <tr>
                                                             <th scope="col">S.No</th>
@@ -56,7 +87,6 @@
                                                     </thead>
                                                     <tbody>
                                                         <?php $i = 1; ?>
-                                                        @if (isset($companyholiday) && count($companyholiday) > 0)
                                                             @foreach ($companyholiday as $companyholidays)
                                                                 <tr>
                                                                     <td>{{ $i++ }}</td>
@@ -65,11 +95,7 @@
                                                                     <td>{{\Carbon\Carbon::parse($companyholidays->date)->format('d M, Y') }}</td>
                                                                 </tr>
                                                             @endforeach
-                                                        @else
-                                                            <tr>
-                                                                <td colspan="6" class="text-center">No Data Available</td>
-                                                            </tr>
-                                                        @endif
+                                                       
                                                     </tbody>
                                                 </table>
                                             </div>
@@ -85,6 +111,26 @@
         </div>
     </div>
 </div>
+
+<!-- Pass PHP variables to JavaScript -->
+@if(isset($companies) && !empty($companies))
+    <script>
+        const companyData = @json($companies);
+    </script>
+@endif
+
+<!-- Include JavaScript File for Dropdown Logic -->
+<script>
+// Pre-selected values
+let selectedCompanyId = @json(old('company', isset($childLabour) ? $childLabour->company_id : ''));
+let selectedEntityId = @json(old('entity', isset($childLabour) ? $childLabour->company_entity_id : ''));
+let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->branch_entity_id : ''));
+
+
+</script>
+
+<script src="{{ asset('assets/js/select-compines.js') }}"></script>
+<script src="{{ asset('assets/js/company-entity-branch-fliteration.js') }}"></script>
 
 <script>
     function showEntity(companies) {

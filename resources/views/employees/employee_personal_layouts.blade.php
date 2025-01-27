@@ -1,4 +1,4 @@
-<div class="col-md-16 col-sm-12"> <!-- Personal Details Card -->
+<div class="col-md-16 col-sm-12" style="margin: 20px;"> <!-- Personal Details Card -->
     <div class="card">
         <div class="card-header blur-shadow p-2 shadow-showcase d-flex justify-content-between align-items-center">
 
@@ -8,10 +8,9 @@
             <a href="#" class="card-link bg-primary-light pl-3 pr-3 pt-2 pb-2 rounded d-inline-block"
             data-toggle="modal"
             data-target="#editPersonalDetailsModal">
-                Edit
-           
-
+            Edit
             </a>
+
             @else
             <a href="#"  class="card-link bg-primary-light pl-3 pr-3 pt-2 pb-2 rounded d-inline-block"
             data-toggle="modal"
@@ -45,11 +44,6 @@
                     </blockquote>
                     <p class="text-muted">{{ isset($personal_data['father_name']) ? $personal_data['father_name'] : 'Not set' }}</p>
                 </div>
-
-
-
-
-
             </div>
 
             <div class="row mt-2">
@@ -111,20 +105,24 @@
                 </div>
             </div>
             @if(isset($personal_data['emp_per_id']) && (isset($handicapped_img_path) && !empty($handicapped_img_path)) || (old('handicapped_img_path') && !empty(old('handicapped_img_path'))))
-                <div class="form-group col-md-6" style="height: 200px; bottom: 20px; padding-left: 6px; right: 70px;">
-                    <div class="card-body image-thumb">
-                        <label class="mb-4 text-center" for="ifsc_code" style="margin-left: 60px;">
-                            Physical Handicapped Document Uploaded
-                            <i class="las la-check text-success" style="font-size: 50px;"></i>
-                        </label>
-                        <div class="mb-4 text-center p-3 rounded iq-thumb" style="padding-left: 6px; right: 70px; margin-bottom: 4px; bottom: 30px;">
-                            <a href="{{ $handicapped_img_path ? route('downloadHandicappedFile', ['emp_per_id' => $personal_data['emp_per_id']]) : '#' }}" target="_blank">
-                                <img src="{{ $handicapped_img_path ?? '../assets/images/layouts/page-7/default.png' }}" class="img-fluid" alt="Handicapped Image" />
-                                <h6>{{ 'handicapped_' . ($personal_data['first_name'] ?? 'N/A') }}</h6>
-                            </a>
-                        </div>
+            <div class="col-md-6" style="height: 200px; bottom: 20px; padding-left: 6px; right: 70px;">
+                <div class="card-body image-thumb">
+                    <label class="mb-4 text-center" for="ifsc_code" style="margin-left: 60px;">
+                        Physical Handicapped Document Uploaded
+                        <i class="las la-check text-success" style="font-size: 20px;"></i>
+                    </label>
+                    <div class="mb-4 text-center p-3 rounded iq-thumb" style="padding-left: 6px; right: 70px; margin-bottom: 4px; bottom: 30px;">
+                        <a href="{{ $handicapped_img_path ? route('downloadHandicappedFile', ['emp_per_id' => $personal_data['emp_per_id']]) : '#' }}" target="_blank">
+                            <img src="{{ $handicapped_img_path ?? '../assets/images/layouts/page-7/default.png' }}" 
+                                class="img-fluid" 
+                                alt="Handicapped Image" 
+                                style="max-width: 100px; height: auto;" />
+                            <h6>{{ 'handicapped_' . ($personal_data['first_name'] ?? 'N/A') }}</h6>
+                        </a>
                     </div>
                 </div>
+            </div>
+
             @endif
 
 

@@ -50,8 +50,8 @@ class BranchController extends Controller
             return $query->where('company_branch.company_entity_id', $companyEntityId);
         });
         // Apply filters based on request parameters
-        if ($request->has('companySelect') && !empty($request->companySelect)) {
-            $branchQuery->where('company_entity.company_id', $request->companySelect);
+        if ($request->has('company') && !empty($request->company)) {
+            $branchQuery->where('company_entity.company_id', $request->company);
     
             // Update entities dropdown based on selected company
             $data['entities'] = CompanyEntity::select('company_entity_id', 'entity_name')

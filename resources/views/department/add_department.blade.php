@@ -1,6 +1,10 @@
 <div class="wrapper">
     <div class="content-page">
         <div class="container-fluid">
+            <h1 class="mt-4">Department</h1>
+            <ol class="breadcrumb mb-4">
+                <li class="breadcrumb-item active">Dashboard/Department</li>
+            </ol>
             @if ($errors->any())
                 <div class="alert alert-danger">
                     <ul>
@@ -10,10 +14,6 @@
                     </ul>
                 </div>
             @endif
-            <h1 class="mt-4">Department</h1>
-            <ol class="breadcrumb mb-4">
-                <li class="breadcrumb-item active">Dashboard/Department</li>
-            </ol>
             <div class="row">
                 <div class="col-sm-12">
                     <div class="card">
@@ -32,51 +32,41 @@
                                     <div class="row">
                                         
                                     <div class="form-floating col-md-4 mb-3">
+                                        <select id="company" name="company" class="form-control @error('company') is-invalid @enderror" onchange="updateEntityDropdown()">
+                                            <option value="" >Select Group</option>
+                                            <!-- Company options will be populated by JavaScript -->
+                                        </select>
+                                        <label for="company" class="ps-4">Group Name</label>
+                                        @error('company')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
 
-                                        <x-company_hierarchy_dropdown
-                                                label="Group Names"
-                                                name="companySelect"
-                                                :options="$companies"
-                                                valueKey="company_id"
-                                                displayKey="company_name"
-                                                defaultOption="Select Group Name"
-                                                colSize="3"
-                                                :oldName="old('company_id')"
-                                            />
-                                        </div>
-                                            <div class="form-floating col-md-4 mb-3">
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <select id="entity" name="entity" class="form-control @error('entity') is-invalid @enderror" onchange="updateBranchDropdown()">
+                                            <option value="" class="ps-4">Select Entity</option>
+                                            <!-- Entity options will be populated based on selected company -->
+                                        </select>
+                                        <label for="entity" class="ps-4">Entity Name</label>
+                                        @error('entity')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
 
-                                        <x-company_hierarchy_dropdown
-                                                label="Entity Names"
-                                                name="entitySelect"
-                                                :options="[]"
-                                                valueKey="company_entity_id"
-                                                displayKey="entity_name"
-                                                defaultOption="Select Entity Name"
-                                                :disabled="true"
-                                                colSize="3"
-                                                :oldName="old('company_entity_id')"
-                                            />
-                                            </div>
-
-                                            <div class="form-floating col-md-4 mb-3">
-
-                                        <x-company_hierarchy_dropdown
-                                                label="Branch Names"
-                                                name="branchSelect"
-                                                :options="[]"
-                                                valueKey="company_branch_id"
-                                                displayKey="branch_name"
-                                                defaultOption="Select Branch Name"
-                                                :disabled="true"
-                                                colSize="3"
-                                                :oldName="old('company_branch_id')"
-                                            />
-                                            </div>
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <select id="branch" name="branch" class="form-control @error('branch') is-invalid @enderror">
+                                            <option value="">Select Branch</option>
+                                            <!-- Branch options will be populated based on selected entity -->
+                                        </select>
+                                        <label for="branch" class="ps-4">Branch Name</label>
+                                        @error('branch')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
                                             <div class="form-floating col-md-4 position-relative mb-md-3">
                                                 <input type="text" class="form-control @error('department_name') is-invalid @enderror" id="department_name" name="department_name"
                                                     placeholder="Department Name" value="{{ isset($department) ? $department->department_name : old('department_name') }}">
-                                                    <label for="department_name"> Department Name:</label>
+                                                    <label for="department_name"> Department Name</label>
                                             </div>
                                         
                                             
@@ -98,3 +88,16 @@
 
 
 <script src="{{ asset('assets/js/company-hierarchy.js') }}"></script>
+<script src="{{ asset('assets/js/company-entity-branch.js') }}"></script>
+
+<script>
+// Pre-selected values
+let selectedCompanyId = @json(old('company',isset($department) ? $department->company_id : '',));
+let selectedEntityId = @json(old('entity', isset($department) ? $department->company_entity_id : ''));
+let selectedBranchId = @json(old('branch', isset($department) ? $department->branch_entity_id : ''));
+
+
+</script>
+    
+    
+    @include('company.select_company_details')

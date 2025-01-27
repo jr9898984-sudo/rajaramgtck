@@ -10,7 +10,6 @@ use Carbon\Carbon;
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Facades\DB;
 use App\Exports\MismatchedEmployeeExport;
-
 class EaseOfComplianceLWFController extends Controller
 {
     protected $CompanyHierarchyController;
@@ -19,35 +18,53 @@ class EaseOfComplianceLWFController extends Controller
     {
         $this->CompanyHierarchyController = $CompanyHierarchyController;
     }
+    
 
-    public function index()
-    {
-        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
-        $data['compliance']= EaseComplianceLWFModel::
-        join('emp_company_table', 'ease_compliance_lwf.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
-        ->select('ease_compliance_lwf.*','emp_company_table.employee_id') // Explicitly select 'state_name' from the 'states' table
-        ->where('ease_compliance_lwf.is_active', 1) // Specify the table for 'is_active'
-        ->get();
-        $data['page'] = 'complianceRegister.compliance_lwf';
-        return view('admin-main-view')->with($data);
+    public function index(Request $request)
+{
+    // Fetch company hierarchy
+    $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+
+    // Build the compliance query
+    $query = EaseComplianceLWFModel::join('emp_company_table', 'ease_compliance_lwf.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
+        ->join('company_branch', 'ease_compliance_lwf.branch_entity_id', '=', 'company_branch.branch_entity_id')
+        ->select(
+            'ease_compliance_lwf.*',
+            'emp_company_table.employee_id',
+            'company_branch.branch_name'
+        )
+        ->where('ease_compliance_lwf.is_active', 1);
+
+    // Apply branch filter if the request has a branch parameter
+    if ($request->filled('branch')) {
+        $query->where('ease_compliance_lwf.branch_entity_id', $request->get('branch'));
     }
 
-    public function uploadFile(Request $request)
+    // Get the filtered results
+    $data['compliance'] = $query->get();
+
+    // Specify the page for rendering
+    $data['page'] = 'complianceRegister.compliance_lwf';
+
+    // Return the view with data
+    return view('admin-main-view')->with($data);
+}
+public function uploadFile(Request $request)
 {
-    // Validate if the file is uploaded
+    // Validate file and form inputs
     $request->validate([
         'file' => 'required|mimes:csv,xlsx,xls|max:2048',
         'companySelect' => 'required',
         'entitySelect' => 'required',
         'branchSelect' => 'required',
+        'ease_compliance_date' => 'required',
     ]);
 
-    // Extract company, entity, and branch from the form
     $companyId = $request->input('companySelect');
     $entityId = $request->input('entitySelect');
     $branchId = $request->input('branchSelect');
+    $ease_compliance_date = $request->input('ease_compliance_date');
 
-    // Check if file is uploaded
     if (!$request->hasFile('file')) {
         return back()->with('error', 'No file selected.');
     }
@@ -57,132 +74,132 @@ class EaseOfComplianceLWFController extends Controller
     $filePath = $file->storeAs('uploads/PayRegister/', $fileName, 'public');
     $fullPath = storage_path('app/public/uploads/PayRegister/' . $fileName);
 
-    // Load Excel data
     $rows = Excel::toArray([], $fullPath);
-    $sheet = $rows[0] ?? []; // Assuming single sheet
+    $sheet = $rows[0] ?? [];
 
-    // Validate sheet content
     if (count($sheet) < 2) {
         return back()->with('error', 'The file must contain a header row and at least one data row.');
     }
 
-    // Extract headers
     $headers = array_map('trim', $sheet[0]);
-
-    // Convert and categorize the headers into date and non-date columns
-    $dateColumns = [];
-    $nonDateColumns = [];
-
-    foreach ($headers as $header) {
-        if (preg_match('/^\d{2}-\d{2}-\d{4}$/', $header)) {
-            $dateColumns[] = $header;
-        } else {
-            $nonDateColumns[] = $header;
-        }
-    }
-
-    // Merge headers: non-date first, followed by date columns
-    $totalHeaders = array_merge($nonDateColumns, $dateColumns);
-
-    // Fetch the ContentRegister model for 'pay-register'
-    $contentRegisterValues = [];
-    $contentRegister = ContentRegister::where('page_name', 'ease-compliance-lwf')
-        ->where('is_active', '1')
-        ->first();
-
-    if ($contentRegister) {
-        // Convert model to array and store values
-        foreach ($contentRegister->toArray() as $key => $value) {
-            $contentRegisterValues[] = $value;
-        }
-    }
-
-    $decodedContents = [];
-
-    // Decode JSON content and store in the array
-    foreach ($contentRegisterValues as $content) {
-        $decodedContent = json_decode($content, true);
-        $decodedContents[] = $decodedContent;
-    }
-
-    $decodedOneContents = [];
-
-    // Process the third entry from decoded contents (assuming it's a multidimensional array)
-    foreach ($decodedContents[2] as $contentOne) {
-        $decodedOneContents[] = $contentOne;
-    }
-
-    $decodedContentsValues = [];
-    $decodedHeaders = [];
-
-    // Loop through the decoded content and extract headers and values
-    foreach ($decodedOneContents as $index => $value) {
-        if ($index === 0) {
-            $decodedHeaders = array_keys($value); // Get the headers (keys)
-        }
-        $decodedContentsValues[] = $value; // Store the entire row of values
-    }
-
-    // Separate keys and values for better handling
-    $separatedKeys = [];
-    $separatedValues = [];
-
-    foreach ($decodedContentsValues as $entry) {
-        $separatedKeys[] = array_keys($entry);   // Get the keys (headers)
-        $separatedValues[] = array_values($entry); // Get the values for that entry
-    }
-
-    // Ensure decoded headers are not empty
-    if (empty($decodedHeaders)) {
-        return back()->with('error', 'No headers found in the sample file.');
-    }
-
-    // Check for mismatched columns between the Excel data and the decoded content
-    $mismatchedColumns = array_diff($nonDateColumns, $decodedHeaders);
-    if ($mismatchedColumns) {
-        return back()->with('error', 'Invalid header format. Mismatched columns: ' . implode(', ', $mismatchedColumns));
-    }
-
-    // Fetch employee details from the database
-    $employees = DB::table('emp_company_table as ec')
-        ->join('employee_personal_details as ep', 'ec.employee_personal_id', '=', 'ep.emp_per_id')
-        ->join('company_branch as cb', 'ec.company_branch_id', '=', 'cb.branch_entity_id')
-        ->join('emp_jobs_dept_detail as ej', 'ec.employee_personal_id', '=', 'ej.employee_personal_id')
-        ->join('emp_work_location as ewk', 'ec.employee_personal_id', '=', 'ewk.employee_personal_id')
-        ->where([
-            ['ec.company_id', $request->companySelect],
-            ['ec.company_entity_id', $request->entitySelect],
-            ['ec.company_branch_id', $request->branchSelect],
-        ])
-        ->select(
-            'ec.emp_comapny_job_id',
-            'ec.employee_id',
-            'ec.company_branch_id',
-            'cb.branch_name',
-        )
-        ->get()
-        ->keyBy('employee_id');
-    
-    $comparisonResults = [];
-    $notFoundEmployees = [];
-    $duplicateEmployeeIds = [];
-    $processedEmployeeIds = [];
-
-    // Format data rows
     $formattedData = [];
     foreach (array_slice($sheet, 1) as $row) {
         $formattedData[] = array_combine($headers, $row);
     }
 
+    // Fetch employees from the database
+    $employees = DB::table('emp_company_table as ec')
+        ->join('employee_personal_details as ep', 'ec.employee_personal_id', '=', 'ep.emp_per_id')
+        ->join('company_branch as cb', 'ec.company_branch_id', '=', 'cb.branch_entity_id')
+        ->where([
+            ['ec.company_id', $companyId],
+            ['ec.company_entity_id', $entityId],
+            ['ec.company_branch_id', $branchId],
+        ])
+        ->select('ec.employee_id', 'cb.branch_state_id')
+        ->get()
+        ->keyBy('employee_id');
+
+    $comparisonResults = [];
+    $errors = [];
+    $processedEmployeeIds = [];
+
     foreach ($formattedData as $row) {
         $employeeId = $row['EMP_CODE'] ?? null;
-        $status = 'EmployeeNotFound';
+        $category = $row['CATEGORY'] ?? null;
+
+        if ($employeeId && in_array($employeeId, $processedEmployeeIds)) {
+            $errors[] = "Duplicate employee ID: $employeeId";
+            continue;
+        }
+
+        $processedEmployeeIds[] = $employeeId;
+
+        if ($employeeId && isset($employees[$employeeId])) {
+            $employee = $employees[$employeeId];
+            $stateId = $employee->branch_state_id;
+
+            // Fetch pay register JSON data
+            $payRegister = DB::table('pay_register')
+                ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
+                ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
+                ->where('emp_company_table.employee_id', $employeeId)
+                ->select('pay_register.emp_details','emp_company_table.employee_personal_id')
+                ->first();
+
+            $empDetails = json_decode($payRegister->emp_details ?? '{}', true);
+            $empBasicWages = $empDetails['BASIC'] ?? 0;
+
+            // Fetch minimum wages for the category
+            $minWages = DB::table('new_notification_skilled_wages')
+                ->where('state_id', $stateId)
+                ->select($category)
+                ->first();
+                $minWageValue = $minWages->{$category} ?? 0;
+                
+            if ($empBasicWages < $minWageValue) {
+                $errors[] = "Employee ID {$employeeId} has wages lower than required for category '{$category}'. 
+                , Pay Register Basic Wages: {$empBasicWages}, Minimum Wages: {$minWageValue}.";
+                continue;
+            }
+
+            $comparisonResults[] = array_merge($row, ['status' => 'Valid']);
+        } else {
+            $errors[] = "Employee ID {$employeeId} not found in the database.";
+        }
+    }
+
+    // If there are errors, return without proceeding further
+    if (!empty($errors)) {
+        session()->flash('error', implode('<br>', $errors));
+        return back();
+    }
+
+    // Save valid data to the database
+    foreach ($comparisonResults as $result) {
+        // Fetch the employee data from the pay_register table
+        $payRegister = DB::table('pay_register')
+            ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
+            ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
+            ->select('emp_company_table.employee_personal_id','emp_company_table.emp_comapny_job_id')
+            ->where('emp_company_table.employee_id', $result['EMP_CODE'])
+            ->first();
+    
+        // Check if the employee exists in the pay_register table
+        if ($payRegister) {
+            EaseComplianceLWFModel::create([
+                'employee_id' => $payRegister->emp_comapny_job_id,
+                'category' => $result['CATEGORY'],
+                'branch_entity_id' => $branchId,
+                'ease_compliance_date' => $ease_compliance_date,
+            ]);
+        } else {
+            // Handle cases where the employee is not found in the pay_register table
+            session()->flash('error', "Employee ID {$result['EMP_CODE']} not found in pay_register.");
+        }
+    }
+    
+    return back()->with('success', 'Data successfully uploaded.');
+}
+
+private function processEmployeeData($data, $employees)
+{
+    $comparisonResults = [];
+    $duplicates = [];
+    $notFound = [];
+    $processedEmployeeIds = [];
+
+    foreach ($data as $row) {
+        $employeeId = $row['EMP_CODE'] ?? null;
+        $basicWages = $row['BASIC'] ?? 0; // Ensure the field is correctly referenced
+        $category = $row['CATEGORY'] ?? null;
+
 
         // Handle duplicates
         if ($employeeId) {
             if (in_array($employeeId, $processedEmployeeIds)) {
-                $duplicateEmployeeIds[] = $employeeId;  // Track duplicate IDs
-                continue;  // Skip further processing for this row
+                $duplicates[] = $employeeId;
+                continue;
             }
             $processedEmployeeIds[] = $employeeId;
         }
@@ -190,67 +207,61 @@ class EaseOfComplianceLWFController extends Controller
         // Check if employee exists
         if ($employeeId && isset($employees[$employeeId])) {
             $employee = $employees[$employeeId];
-            $status = 'EmployeeFound';
-            $comparisonResults[] = array_merge($row, ['emp_company_job_id' => $employee->emp_comapny_job_id, 'status' => $status]);
-        } else {
-            $comparisonResults[] = array_merge($row, ['status' => $status]);
-            $notFoundEmployees[] = $employeeId;
-        }
-    }
 
-    if (!empty($duplicateEmployeeIds) || !empty($notFoundEmployees)) {
-        // Prepare the combined result for export (duplicates + mismatched)
-        $combinedResults = array_merge(
-            array_map(fn($employeeId) => ['EMP_CODE' => $employeeId, 'status' => 'Duplicate'], $duplicateEmployeeIds),
-            array_map(fn($employeeId) => ['EMP_CODE' => $employeeId, 'status' => 'EmployeeNotFound'], $notFoundEmployees)
-        );
+            // Check if BASIC wages are valid
+            if ($basicWages == 0) {
+                $notFound[] = "Employee ID {$employeeId} has no Basic Wages provided.";
+                continue;
+            }
 
-        // Filter out entries with 'EMPLOYEE_ID' as 'Unknown' or null
-        $filteredResults = array_filter($combinedResults, fn($result) => $result['EMP_CODE'] !== 'Unknown' && $result['EMPLOYEE_ID'] !== null);
+            // Validate wages
+            $isValidWage = $this->validateWages($employee, $category, $basicWages);
+            if (!$isValidWage) {
+                $employeeState = $employee->branch_state_id;
+                $minWages = DB::table('new_notification_skilled_wages')
+                    ->where('state_id', $employeeState)
+                    ->select($category)
+                    ->first();
+                $minWageValue = $minWages->{$category} ?? 'not defined';
+                $errorMessage = "Employee ID {$employeeId} has a wage mismatch for category '{$category}'. Basic wages ({$basicWages}) are below the minimum threshold ({$minWageValue}).";
 
-        // Flash error message if duplicates or unknowns exist
-        if (!empty($duplicateEmployeeIds)) {
-            session()->flash('error', 'Duplicate employee IDs found.');
-        }
+                return back()->with('error', $errorMessage); // Stop upload and return error
+            }
 
-        // Generate Excel file and download if filteredResults is not empty
-        if (!empty($filteredResults)) {
-            $export = new MismatchedEmployeeExport($filteredResults);
-            return Excel::download($export, 'mismatched_and_duplicates_employees.xlsx');
-        }
-
-        // Flash message if nothing is exported
-        session()->flash('info', 'No valid mismatches or duplicates to export.');
-        return back();
-    }
-
-    $matchedResults = array_filter($comparisonResults, fn($result) => $result['status'] === 'EmployeeFound');
-
-    if (count($matchedResults) != $employees->count()) {
-        return back()->with(
-            'error',
-            'Employee(s) count mismatch. Found ' . $employees->count() .
-            ' employees for the Branch, but matched ' . count($matchedResults) . '.'
-        );
-    }
-
-    $branchEntityId = $employees->first()->company_branch_id ?? null;  // Assuming all employees in the branch have the same branch_entity_id
-    $branch_name_value = $employees->first()->branch_name ?? null;  // Assuming all employees in the branch have the same branch_entity_id
-
-    if ($branchEntityId) {
-        // Iterate through comparisonResults to store data
-        foreach ($comparisonResults as $key => $result) {
-            EaseComplianceLWFModel::create([
-                'employee_id' => $result['emp_company_job_id'] ?? null,
-                'category' => $result['CATEGORY'] ?? null,
-                'branch_entity_id' => $branchEntityId ?? null,
+            $comparisonResults[] = array_merge($row, [
+                'emp_company_job_id' => $employee->emp_comapny_job_id,
+                'status' => 'Valid',
             ]);
+        } else {
+            $notFound[] = $employeeId;
         }
-
-        return back()->with('success', 'Data successfully uploaded.');
-    } else {
-        return back()->with('error', 'Data not uploaded.');
     }
+
+    return [$comparisonResults, $duplicates, $notFound];
 }
 
-}
+private function validateWages($employee, $category, $basicWages)
+{
+    $wageThresholds = DB::table('new_notification_skilled_wages')
+        ->where('state_id', $employee->branch_state_id)
+        ->select('highly_skilled', 'skilled', 'semi_skilled', 'unskilled')
+        ->first();
+
+    if (!$wageThresholds) {
+        return false;
+    }
+
+    switch ($category) {
+        case 'highly_skilled':
+            return $basicWages >= $wageThresholds->highly_skilled;
+        case 'skilled':
+            return $basicWages <= $wageThresholds->skilled;
+        case 'semi_skilled':
+            return $basicWages <= $wageThresholds->semi_skilled;
+        case 'unskilled':
+            return $basicWages <= $wageThresholds->unskilled;
+        default:
+            return false;
+    }
+}}
+

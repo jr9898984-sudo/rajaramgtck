@@ -1,11 +1,11 @@
 
 <div class="wrapper">
    
-        <div class="container-fluid px-4">
+            <div class="container-fluid px-4">
             <!-- Welcome Section -->  
-            <h1 class="mt-4"> PDF Generation  </h1>
+            <h1 class="mt-4">Maternity </h1>
             <ol class="breadcrumb mb-4">
-                <li class="breadcrumb-item active">Dashboard/ PDF Generation  </li>
+                <li class="breadcrumb-item active">Dashboard/Maternity </li>
             </ol>
 
             <div class="content-page">
@@ -39,13 +39,43 @@
                         <div class="card-body">
                             
                             <form action="{{ url('/maternity-list') }}" method="GET">
-                                <div class="form-row">
+                                <div class="row">
                                     <!-- Include company entity and branch selection -->
-                                    @include('CompanyEntityBranch.company_entity_branch')
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <select id="company" name="company" class="form-control @error('company') is-invalid @enderror" onchange="updateEntityDropdown()">
+                                            <option value="">Select Group</option>
+                                            <!-- Company options will be populated by JavaScript -->
+                                        </select>
+                                        <label for="company"  class="ps-4">Group Name</label>
+                                        @error('company')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
 
                                     <div class="form-floating col-md-4 mb-3">
+                                        <select id="entity" name="entity" class="form-control @error('entity') is-invalid @enderror" onchange="updateBranchDropdown()">
+                                            <option value="">Select Entity</option>
+                                            <!-- Entity options will be populated based on selected company -->
+                                        </select>
+                                        <label for="entity"  class="ps-4">Entity Name</label>
+                                        @error('entity')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <select id="branch" name="branch" class="form-control @error('branch') is-invalid @enderror">
+                                            <option value="">Select Branch</option>
+                                            <!-- Branch options will be populated based on selected entity -->
+                                        </select>
+                                        <label for="branch"  class="ps-4">Branch Name</label>
+                                        @error('branch')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>             
+                                    <div class="form-floating col-md-4 mb-3">
                                         <input type="text" id="yearPicker" name="year" class="form-control" placeholder="Select Year" value="{{ request('year') }}">
-                                        <label for="year">Year:</label>
+                                        <label for="year"  class="ps-4">Year:</label>
 
                                         @error('year')
                                             <div class="invalid-feedback">{{ $message }}</div>
@@ -107,7 +137,26 @@
         </div>
     </div>
 </div>
+<script src="{{ asset('assets/js/company-entity-branch-fliteration.js') }}"></script>
 
+<!-- Pass PHP variables to JavaScript -->
+@if(isset($companies) && !empty($companies))
+    <script>
+        const companyData = @json($companies);
+    </script>
+@endif
+
+<!-- Include JavaScript File for Dropdown Logic -->
+<script>
+// Pre-selected values
+let selectedCompanyId = @json(old('company', isset($childLabour) ? $childLabour->company_id : ''));
+let selectedEntityId = @json(old('entity', isset($childLabour) ? $childLabour->company_entity_id : ''));
+let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->branch_entity_id : ''));
+
+
+</script>
+
+<script src="{{ asset('assets/js/select-compines.js') }}"></script>
 
 
 <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>

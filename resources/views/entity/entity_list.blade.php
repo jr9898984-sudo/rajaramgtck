@@ -149,24 +149,11 @@
 
 
 
+<script src="{{ asset('assets/js/block-code.js') }}"></script>
 <!-- Bootstrap JS & jQuery -->
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0-beta3/dist/js/bootstrap.bundle.min.js"></script>
 
-
-<!-- DataTable Initialization -->
-<script>
-$(document).ready(function() {
-    $('#user-list-table').DataTable({
-        "paging": true,
-        "searching": true,
-        "ordering": true,
-        "info": true,
-        "lengthChange": false,
-        "pageLength": 10 // Default number of rows per page
-    });
-});
-</script>
 
 <script>
 function deleteCompanyEntity(company_entity_id, entity_name, branches_count) {

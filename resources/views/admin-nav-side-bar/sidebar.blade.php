@@ -4,23 +4,37 @@
         <nav class="sb-sidenav accordion sb-sidenav-dark" id="sidenavAccordion">
             <div class="sb-sidenav-menu">
                 <div class="nav">
-                    <!-- Company Section Heading -->
-                    <div class="sb-sidenav-menu-heading">Company</div>
-                    <a class="nav-link {{ Request::is('companies') ? 'active' : '' }}" href="{{ url('/companies') }}">
-                        <div class="sb-nav-link-icon"><i class="fas fa-building"></i></div>
-                        Group of Companies
-                    </a>
-                    <div class="sb-sidenav-menu-heading">Company Entity</div>
-                    <a class="nav-link {{ Request::is('company-entity') ? 'active' : '' }}"
-                        href="{{ url('/company-entity') }}">
-                        <div class="sb-nav-link-icon"><i class="fas fa-users"></i></div> <!-- Changed icon -->
-                        Entity List
-                    </a>
+                <a class="nav-link" href="index.html" style="font-weight: bold; color: white;">
+                    <div class="sb-nav-link-icon"><i class="fas fa-tachometer-alt"></i></div>
+                    Dashboard
+                </a>
 
-                    <div class="sb-sidenav-menu-heading">Company Branch</div>
+               <!-- Company Section -->
+                    <div class="sb-sidenav-menu-heading">Group of Companies</div>
+                        <a class="nav-link {{ Request::is('companies') ? 'active' : '' }}" href="{{ url('/companies') }}">
+                            <div class="sb-nav-link-icon"><i class="fas fa-building"></i></div>
+                            Group of Companies
+                        </a>
+
+                    <!-- Company Entity Section -->
+                    <div class="sb-sidenav-menu-heading">Company Entity</div>
+                        <a class="nav-link {{ Request::is('company-entity') ? 'active' : '' }}" href="{{ url('/company-entity') }}">
+                            <div class="sb-nav-link-icon"><i class="fas fa-users"></i></div> <!-- Changed icon -->
+                            Entity List
+                        </a>
+                        <div class="sb-sidenav-menu-heading">Branch Entity</div>    
                     <a class="nav-link {{ Request::is('branch') ? 'active' : '' }}" href="{{ url('/branch') }}">
                         <div class="sb-nav-link-icon"><i class="fas fa-building"></i></div> <!-- Changed icon -->
                         Branch List
+                    </a>
+                    <div class="sb-sidenav-menu-heading">Employee</div>
+                    <a class="nav-link {{ Request::is('view-employee') ? 'active' : '' }}" href="{{ url('/view-employee') }}">
+                        <div class="sb-nav-link-icon"><i class="fas fa-building"></i></div> <!-- Changed icon -->
+                    View Employee
+                    </a>
+                    <a class="nav-link {{ Request::is('personal-detail') ? 'active' : '' }}" href="{{ url('/personal-detail') }}">
+                        <div class="sb-nav-link-icon"><i class="las la-flag"></i></div>
+                        Add Employee
                     </a>
 
 
@@ -117,19 +131,26 @@
                         <div class="sb-nav-link-icon"><i class="fas fa-baby"></i></div>
                         Maternity Benefit
                     </a>
-                    <a class="nav-link {{ Request::is('compliance-skills') ? 'active' : '' }}"
-                        href="{{ url('/compliance-skills') }}">
+                    <a class="nav-link {{ Request::is('compliance-lwf') ? 'active' : '' }}"
+                        href="{{ url('/compliance-lwf') }}">
                         <div class="sb-nav-link-icon"><i class="fas fa-cogs"></i></div>
                         Ease of Compliance Skills
                     </a>
-                    <a class="nav-link {{ Request::is('compliance-skills-wages') ? 'active' : '' }}"
-                        href="{{ url('/compliance-skills-wages') }}">
+                    <a class="nav-link {{ Request::is('new-skills-list') ? 'active' : '' }}"
+                        href="{{ url('/new-skills-list') }}">
                         <div class="sb-nav-link-icon"><i class="fas fa-dollar-sign"></i></div>
                         Compliance Skills Wages
                     </a>
+                   
 
                     <!-- PDF Generation Section -->
                     <div class="sb-sidenav-menu-heading">PDF Generation Forms</div>
+                    <a class="nav-link {{ Request::is('State-wise-form-generation') ? 'active' : '' }}"
+                        href="{{ url('/State-wise-form-generation') }}">
+                        <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
+                        State Wise PDF Generation
+                    </a>
+ 
                     <a class="nav-link {{ Request::is('All-pdf-generation-forms') ? 'active' : '' }}"
                         href="{{ url('/All-pdf-generation-forms') }}">
                         <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
@@ -170,11 +191,16 @@
                         <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
                         Ease of Compliance Pdf
                     </a>
+                    <a class="nav-link {{ Request::is('lwf-monthly-list') ? 'active' : '' }}"
+                        href="{{ url('/lwf-monthly-list') }}">
+                        <div class="sb-nav-link-icon"><i class="fas fa-dollar-sign"></i></div>
+                       LWF Monthly List
+                    </a>
                 </div>
             </div>
             <div class="sb-sidenav-footer">
-                <div class="small">Logged in as:</div>
-                Start Bootstrap
+                <div class="small"></div>
+                
             </div>
         </nav>
     </div>

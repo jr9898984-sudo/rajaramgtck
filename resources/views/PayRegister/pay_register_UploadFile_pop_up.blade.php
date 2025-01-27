@@ -1,4 +1,3 @@
-
 <!-- Modal for File Upload -->
 <div class="modal fade" id="uploadModal" tabindex="-1" aria-labelledby="uploadModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg">
@@ -8,30 +7,70 @@
                 <button type="button" class="btn btn-dark" data-bs-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
-
             </div>
             <div class="modal-body">
                 <form action="{{ url('pay-register') }}" method="POST" enctype="multipart/form-data" id="uploadForm">
                     @csrf
                     <div class="row">
-                        @include('PayRegister.common_ceb_files')
+                    <div class="form-floating col-md-4 mb-3">
+                        <!-- Company Dropdown -->
+                        <x-company_hierarchy_dropdown
+                            label="Group Names"
+                            name="companySelect"
+                            :options="$companies"
+                            valueKey="company_id"
+                            displayKey="company_name"
+                            defaultOption="Select Group Name"
+                            :oldName="old('company_id', $childLabour->company_id ?? '')"
+                            :preselect="old('company_id', $_GET['companySelect'] ?? $childLabour->company_id ?? '')"
+                        />
+                    </div>
+
+                    <div class="form-floating col-md-4 mb-3">
+                        <!-- Entity Dropdown -->
+                        <x-company_hierarchy_dropdown
+                            label="Entity Names"
+                            name="entitySelect"
+                            :options="[]"  
+                            valueKey="company_entity_id"
+                            displayKey="entity_name"
+                            defaultOption="Select Entity Name"
+                            :disabled="true"
+                            :oldName="old('company_entity_id', $childLabour->company_entity_id ?? '')"
+                            :preselect="old('company_entity_id', $childLabour->company_entity_id ?? '')"
+                        />
+                    </div>
+
+                    <div class="form-floating col-md-4 mb-3">
+                        <!-- Branch Dropdown -->
+                        <x-company_hierarchy_dropdown
+                            label="Branch Names"
+                            name="branchSelect"
+                            :options="[]" 
+                            valueKey="branch_entity_id"
+                            displayKey="branch_name"
+                            defaultOption="Select Branch Name"
+                            :disabled="true"
+                            :oldName="old('branch_entity_id', $childLabour->branch_entity_id ?? '')"
+                            :preselect="old('branch_entity_id', $childLabour->branch_entity_id ?? '')"
+                        />
+                    </div>
 
                         <!-- Date Range Input -->
-                        <div class="form-group col-md-6">
-                            <label for="date_range">Select Date Range <span class="requiredClass">*</span>:</label>
+                        <div class="form-floating col-md-4 mb-3">
+                            <label for="date_range"> <span class="requiredClass"></span></label>
                             <div class="input-group">
                                 <div class="input-group-prepend">
                                     <span class="input-group-text bg-white border-right-0" id="date-icon">
-                                        <i class="fas fa-calendar-alt"></i>
+                                        <i class="fas fa-calendar-alt"></i> <!-- Calendar Icon -->
                                     </span>
                                 </div>
-                                <input type="text" 
-                                       class="form-control flatpickr-input @error('date_range') is-invalid @enderror" 
-                                       id="date_range" 
-                                       name="date_range" 
-                                       placeholder="Select Date Range" 
-                                       value="{{ old('date_range', $attendance->date_range ?? '') }}" 
-                                       required>
+                                <input type="text"
+                                    class="form-control flatpickr-input @error('date_range') is-invalid @enderror"
+                                    id="date_range"
+                                    name="date_range"
+                                    placeholder="Select Date Range"
+                                    required>
                             </div>
 
                             @error('date_range')
@@ -60,11 +99,9 @@
                     </a>
                 </form>
             </div>
-                        <div class="modal-footer">
-                            <!-- Updated Cancel Button with correct Bootstrap 5 attribute -->
-                            <button type="button" class="btn btn-dark btn-sm" data-bs-dismiss="modal">Cancel</button>
-                        </div>
-
+            <div class="modal-footer">
+                <button type="button" class="btn btn-dark btn-sm" data-bs-dismiss="modal">Cancel</button>
+            </div>
         </div>
     </div>
 </div>
@@ -76,6 +113,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 <script src="../assets/js/datepicker.js"></script>
+<script src="{{ asset('assets/js/company-entity-branch.js') }}"></script>
+@include('company.select_company_details')
 
 <script>
     // jQuery to open modal on button click

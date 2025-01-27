@@ -1,5 +1,5 @@
 <div class="row"> <!-- Parent Row for side by side cards -->
-    <div class="col-md-6 col-sm-12">
+    <div class="col-md-6 col-sm-12"  style="margin-top: 20px ;">
         <!-- Job Details Card -->
         <div class="card">
             <div class="card-header blur-shadow p-2 shadow-showcase d-flex justify-content-between align-items-center">

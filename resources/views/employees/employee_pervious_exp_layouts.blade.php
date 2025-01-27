@@ -1,5 +1,5 @@
 
-<div class="col-md-6 col-sm-12"> <!-- Previous Experience Section -->
+<div class="col-md-6 col-sm-12"  style="margin-top: 20px ;"> <!-- Previous Experience Section -->
     <div class="card">
         <div class="card-header blur-shadow p-2 shadow-showcase d-flex justify-content-between align-items-center">
             <h2 >Previous Experience</h2>

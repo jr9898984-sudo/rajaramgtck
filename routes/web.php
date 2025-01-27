@@ -36,7 +36,7 @@ use  App\Http\Controllers\CompanyHierarchyController;
 use  App\Http\Controllers\GeographicEntityController;
 
 use App\Http\Controllers\LeavePolicyController;
-
+use App\Http\Controllers\EmployeesUploadController;
 use App\Http\Controllers\AllPdfGenrationForms;
 
 use App\Http\Controllers\UserController;
@@ -305,6 +305,11 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/generate-report', [FormTAttendanceController::class, 'generateTablePdf']);
 
 
+ 
+    Route::get('/State-wise-form-generation', [AllPdfGenrationForms::class, 'StateWiseFormGeneration'])->name('State-wise-form-generation');
+    Route::post('/State-wise-form-generation-list', [AllPdfGenrationForms::class, 'SetStateWiseFormGeneration']);
+
+
     Route::get('/All-pdf-generation-forms', [AllPdfGenrationForms::class, 'generatePdforms'])->name('pdf-generation-forms');
 
     Route::post('/All-pdf-generation-forms-list', [AllPdfGenrationForms::class, 'setgeneratePdforms']);
@@ -528,6 +533,8 @@ Route::get('/get-all-company-entities', [EmployeeController::class, 'getAllEntit
 Route::get('/view-employee', [EmployeeController::class, 'view'])->name('view-employee');
 
 Route::get('/employees/create', [EmployeeController::class, 'create'])->name('employees.create'); // Route to show the form for creating a new employee
+Route::post('/employees-store', [EmployeesUploadController::class, 'uploadEmployeeFile'])->name('uploadEmployeeFile');
+Route::get('/download-sample-personal-job', [EmployeesUploadController::class, 'PersonalandJobSampleExcel'])->name('PersonalandJobSampleExcel');
 
 Route::post('/employees/store', [EmployeeController::class, 'store'])->name('employees.store'); // Route to store the new employee data
 // Personal Details

@@ -326,6 +326,9 @@ class EmployeeController extends Controller
 
     public function personal()
     {
+        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+        $data['modelPopFiles'] = ['employees.employees_upload_modal_pop_up'];
+
         $data['page'] = "employees.personal_detail";
         $data['bloodgroup'] = BloodGroup::where('is_active', 1)->get(['blood_group_name', 'id']);
         $data['nationalities'] = Nationality::orderBy('nationality_name', 'asc')->get();
@@ -777,9 +780,9 @@ public function storeJobInfo(Request $request, $emp_company_job_id = null)
     // Start by validating the request data
     try {
         $validated = $request->merge([
-            'company_id' => $request->input('companySelect'),
-            'company_entity_id' => $request->input('entitySelect'),
-            'company_branch_id' => $request->input('branchSelect'),
+            'company_id' => $request->input('company'),
+            'company_entity_id' => $request->input('entity'),
+            'company_branch_id' => $request->input('branch'),
 
             'working_zone' => $request->input('workingZoneSelect'),
             'working_state' => $request->input('workingStateSelect'),

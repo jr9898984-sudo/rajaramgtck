@@ -1,0 +1,262 @@
+<?php
+
+namespace App\Http\Controllers;
+use Maatwebsite\Excel\Facades\Excel;
+use Illuminate\Http\Request;
+use App\Exports\PersonalandJobSampleExcel;
+use Illuminate\Support\Facades\DB;
+use App\Models\ContentRegister;
+use Carbon\Carbon;
+use App\Exports\MismatchedEmployeeExport;
+
+class EmployeesUploadController extends Controller
+{
+    protected $CompanyHierarchyController;
+
+    public function __construct(CompanyHierarchyController $CompanyHierarchyController)
+    {
+        $this->CompanyHierarchyController = $CompanyHierarchyController;
+    }
+
+    public function uploadEmployeeFile(Request $request)
+{
+    $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+    
+    // Validate the request
+    $request->validate([
+        'file' => 'required|mimes:csv,xlsx,xls|max:2048',
+        'companySelect' => 'required',
+        'entitySelect' => 'required',
+        'branchSelect' => 'required',
+    ]);
+    
+    // Extract company, entity, and branch from the form
+    $companyId = $request->input('companySelect');
+    $entityId = $request->input('entitySelect');
+    $branchId = $request->input('branchSelect');
+    
+    // Check if the file is uploaded
+    if (!$request->hasFile('file')) {
+        return back()->with('error', 'No file selected.');
+    }
+    
+    // Get the uploaded file and its details
+    $file = $request->file('file');
+    $fileName = $file->getClientOriginalName();
+    $extension = $file->getClientOriginalExtension();
+    
+    // Store the uploaded file
+    $filePath = $file->storeAs('uploads', $fileName, 'public');
+    $fullPath = storage_path('app/public/uploads/' . $fileName);
+    // Load the Excel file into an array
+    $rows = Excel::toArray([], $file);
+    $sheet = $rows[0] ?? []; // Assuming single sheet
+    // Validate sheet content
+    if (count($sheet) < 2) {
+        return back()->with('error', 'The file must contain a header row and at least one data row.');
+    }
+    
+    // Extract headers (First row)
+    $headers = array_map('trim', $sheet[1]);
+
+    // Check the Content Register for the expected headers
+    $ContentRegister = ContentRegister::where('page_name', 'employee-details')
+        ->where('is_active', '1')
+        ->first();
+    if (!$ContentRegister) {
+        return back()->with('error', 'Content register not found or inactive for the page "employee-details".');
+    }
+
+    // Convert the Content Register model to an array
+    $expectedHeaders = array_map('trim', explode(',', $ContentRegister->expected_headers)); // Assuming it's stored as a CSV of expected headers
+
+$duplicateEmployeeIds = []; // To track duplicate employee IDs in the file
+$combinedResults = []; // Store duplicate results for the Excel file
+
+try {
+    foreach (array_slice($sheet, 2) as $row) {
+        $rowData = array_combine($headers, $row); // Combine headers with row data
+        $employeeId = $rowData['EMPLOYEE_ID'] ?? null;
+
+        // Check for missing required fields
+        $requiredFields = [
+            'EMPLOYEE_ID', 'DEPARTMENT', 'DESIGNATION', 'GRADE', 'BAND',
+            'EMPLOYMENT_TYPE', 'WORKING_STATE', 'WORKING_CITY', 'WORKING_ZONE',
+            'STATUATORY_LOCATION_CODE', 'STATUATORY_LOCATION_NAME',
+            'STATUATORY_STATE', 'STATUATORY_CITY', 'STATUATORY_ZONE',
+            'TITLE', 'FIRST_NAME', 'LAST_NAME', 'DATE_OF_BIRTH',
+            'GENDER', 'FATHER_NAME', 'MOTHER_NAME', 'NATIONALITY',
+            'PHYSICAL_HANDICAPPED', 'RELIGION'
+        ];
+
+        $missingFields = array_filter($requiredFields, function ($field) use ($rowData) {
+            return empty($rowData[$field]);
+        });
+
+        if (!empty($missingFields)) {
+            return redirect()->back()->withErrors([
+                'error' => 'The following fields are required and cannot be null: ' . implode(', ', $missingFields)
+            ]);
+        }
+
+        // Check for duplicates within the file
+        if (in_array($employeeId, $duplicateEmployeeIds)) {
+            $combinedResults[] = ['EMPLOYEE_ID' => $employeeId, 'status' => 'Duplicate in file'];
+            continue;
+        }
+
+        $duplicateEmployeeIds[] = $employeeId;
+
+        // Check for duplicates in emp_company_table
+        $existingEmployee = DB::table('emp_company_table')
+            ->where('employee_id', $employeeId)
+            ->exists();
+
+        if ($existingEmployee) {
+            $combinedResults[] = ['EMPLOYEE_ID' => $employeeId, 'status' => 'Duplicate Employees Found'];
+            continue;
+        }
+
+        // Step 1: Insert into employee_personal_details
+        $emp_personal_details = [
+            'title' => $rowData['TITLE'],
+            'first_name' => $rowData['FIRST_NAME'],
+            'middle_name' => $rowData['MIDDLE_NAME'] ?? null,
+            'last_name' => $rowData['LAST_NAME'],
+            'date_of_birth' => isset($rowData['DATE_OF_BIRTH'])
+                ? Carbon::createFromFormat('Y-m-d', date('Y-m-d', strtotime('1899-12-30') + ($rowData['DATE_OF_BIRTH'] * 86400)))->format('Y-m-d')
+                : null,
+            'gender' => $rowData['GENDER'],
+            'father_name' => $rowData['FATHER_NAME'],
+            'mother_name' => $rowData['MOTHER_NAME'],
+            'nationality' => $rowData['NATIONALITY'],
+            'physical_handicapped' => $rowData['PHYSICAL_HANDICAPPED'],
+            'religion' => $rowData['RELIGION']
+        ];
+
+        $emp_personal_id = DB::table('employee_personal_details')->insertGetId($emp_personal_details);
+
+        if (!$emp_personal_id) {
+            $combinedResults[] = ['EMPLOYEE_ID' => $employeeId, 'status' => 'Failed to insert personal details'];
+            continue;
+        }
+
+        // Step 2: Insert into emp_company_table
+        $emp_company_table = [
+            'employee_id' => $employeeId,
+            'employee_personal_id' => $emp_personal_id,
+            'company_id' => $companyId,
+            'company_entity_id' => $entityId,
+            'company_branch_id' => $branchId,
+        ];
+
+        $SavedDataCompany = DB::table('emp_company_table')->insertGetId($emp_company_table);
+
+        $departmentId = DB::table('department')
+        ->where('department_name', $rowData['DEPARTMENT'])
+        ->value('department_id'); // Replace 'name' and 'id' with your actual column names in the departments table
+
+        $designationId = DB::table('designation')
+        ->where('designation_name', $rowData['DESIGNATION'])
+        ->value('designation_id');
+        // Step 3: Insert or update job and department-related data
+        $emp_jobs_dept_detail = [
+            'emp_comapny_job_id' => $SavedDataCompany,
+            'employee_personal_id' => $emp_personal_id,
+            'department' => $departmentId,
+            'grade' => $rowData['GRADE'],
+            'band' => $rowData['BAND'],
+            'designation' => $designationId,
+            'business_unit' => $rowData['BUSSINESS_UNIT'],
+            'reporting_manager_name' => $rowData['REPORTING_MANAGER_NAME'],
+            'employment_type' => $rowData['EMPLOYMENT_TYPE'],
+            'entity_date_of_joining' => Carbon::createFromFormat('Y-m-d', date('Y-m-d', strtotime('1899-12-30') + ($rowData['ENTITY_DATE_OF_JOINING'] * 86400)))->format('Y-m-d'),
+            'group_date_of_joining' => Carbon::createFromFormat('Y-m-d', date('Y-m-d', strtotime('1899-12-30') + ($rowData['GROUP_DATE_OF_JOINING'] * 86400)))->format('Y-m-d'),
+            'position_start_date' => Carbon::createFromFormat('Y-m-d', date('Y-m-d', strtotime('1899-12-30') + ($rowData['POSITION_START_DATE'] * 86400)))->format('Y-m-d'),
+            'position_end_date' => Carbon::createFromFormat('Y-m-d', date('Y-m-d', strtotime('1899-12-30') + ($rowData['POSITION_END_DATE'] * 86400)))->format('Y-m-d'),
+        ];
+
+        // Update or insert job and department data
+        DB::table('emp_jobs_dept_detail')->updateOrInsert(
+            ['emp_comapny_job_id' => $SavedDataCompany],
+            $emp_jobs_dept_detail
+        );
+
+        // Step 4: Insert or update emp_work_location
+        $workingStateId = DB::table('states')->where('state_name', $rowData['WORKING_STATE'])->value('id');
+        $workingCityId = DB::table('cityes')->where('city_name', $rowData['WORKING_CITY'])->value('id');
+        $workingZoneId = DB::table('zones')->where('zone_name', $rowData['WORKING_ZONE'])->value('id');
+
+        $workingStateId = DB::table('states')
+        ->where('state_name', $rowData['WORKING_STATE'])
+        ->value('id'); // Replace 'name' and 'id' with the actual column names in your states table
+
+        $workingCityId = DB::table('cityes')
+        ->where('city_name', $rowData['WORKING_CITY'])
+        ->value('id'); // Replace 'name' and 'id' with the actual column names in your cities table
+
+        $workingZoneId = DB::table('zones')
+        ->where('zone_name', $rowData['WORKING_ZONE'])
+        ->value('id');
+        $statutoryStateId = DB::table('states')
+        ->where('state_name', $rowData['STATUATORY_STATE'])
+        ->value('id'); // Replace 'name' and 'id' with the actual column names in your states table
+
+        $statutoryCityId = DB::table('cityes')
+        ->where('city_name', $rowData['STATUATORY_CITY'])
+        ->value('id'); // Replace 'name' and 'id' with the actual column names in your cities table
+
+        $statutoryZoneId = DB::table('zones')
+        ->where('zone_name', $rowData['STATUATORY_ZONE'])
+        ->value('id');
+        // Step 4: Insert or update work location data
+        $emp_work_location = [
+            'emp_comapny_job_id' => $SavedDataCompany,
+            'employee_personal_id' => $emp_personal_id,
+            'working_location_code' => $rowData['WORKING_LOCATION_CODE'],
+            'working_location_name' => $rowData['WORKING_LOCATION_NAME'],
+            'working_state' => $workingStateId,
+            'working_city' => $workingCityId ,
+            'working_zone' => $workingZoneId,
+            'statutory_location_code' => $rowData['STATUATORY_LOCATION_CODE'],
+            'statutory_location_name' => $rowData['STATUATORY_LOCATION_NAME'],
+            'statutory_state' => $statutoryStateId,
+            'statutory_city' => $statutoryCityId ,
+            'statutory_zone' => $statutoryZoneId,
+        ];
+
+        // Update or insert work location data
+        DB::table('emp_work_location')->updateOrInsert(
+            ['emp_comapny_job_id' => $SavedDataCompany],
+            $emp_work_location
+        );
+
+    }
+
+    // Flash error message if duplicates exist
+    if (!empty($combinedResults)) {
+        session()->flash('error', 'Duplicate employee IDs found. Please check the report.');
+    }
+    if (!empty($combinedResults)) {
+        $export = new MismatchedEmployeeExport($combinedResults);
+        return Excel::download($export, 'duplicate_employees.xlsx');
+    }
+
+    // Redirect with success message if no duplicates exist
+    return redirect()->route('view-employee')
+    ->with('success', 'Personal and Job Information saved successfully!');
+
+    } catch (\Exception $e) {
+        Log::error('Error during processing: ' . $e->getMessage());
+        return redirect()->back()->withErrors(['error' => 'An unexpected error occurred. Please try again later.']);
+    }
+}
+         public function PersonalandJobSampleExcel()
+    {
+        return Excel::download(new PersonalandJobSampleExcel, 'sample_Personal_Job_format.xlsx');
+    }
+} 
+        
+
+
+

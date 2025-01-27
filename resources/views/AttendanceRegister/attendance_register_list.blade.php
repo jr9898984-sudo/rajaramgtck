@@ -5,11 +5,16 @@
 <!-- Wrapper Start -->
 <div class="wrapper">
     <div class="content-page">
-        <div class="container-fluid px-4">
-        <h1 class="mt-4">Attendance Register </h1>
-            <ol class="breadcrumb mb-4">
-                <li class="breadcrumb-item active">Dashboard/Attendance Register </li>
-            </ol>
+    <div class="container-fluid px-4">
+    <!-- Welcome Section -->  
+    <h1 class="mt-4">Attendance Register</h1>
+    <ol class=" mb-4" style="padding-left: 0;">
+        <li class="breadcrumb-item active">Dashboard/Attendance Register</li>
+    </ol>
+
+
+
+
         @if (session('error'))
                 <div class="alert alert-danger">
                     {{ session('error') }}

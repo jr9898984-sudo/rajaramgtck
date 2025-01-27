@@ -94,9 +94,10 @@
 
                                                     <td>{{ json_decode($item->emp_details)->{'NET_PAYABLE'} }}</td>
                                                     <td>
-                                                    <button class="btn bg-primary" id="ViewAllButton" data-pay_reg_id-id="{{ $item->pay_reg_id }}">
-                                                        View All
-                                                    </button>
+                                                    <button class="btn bg-primary" id="ViewAllButton" data-pay_reg_id="{{ $item->pay_reg_id }}">
+                                                    View All
+                                                </button>
+
                                                    
                                                     </td>
                                                 </tr>
@@ -118,7 +119,9 @@
 <!-- Wrapper End -->
 
 <!-- DataTables JS and CSS -->
- 
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
 <link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css">
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
@@ -132,100 +135,62 @@
     }
 });
 </script>
-<!-- DataTable Initialization -->
 <script>
-$(document).ready(function() {
-    $('#user-list-table').DataTable({
-        "paging": true,
-        "searching": true,
-        "ordering": true,
-        "info": true,
-        "lengthChange": false,
-        "pageLength": 10 // Default number of rows per page
-    });
-});
 $(document).ready(function () {
-    $('#user-list-table').on('click', '#ViewAllButton', function () {
-        const payRegId = $(this).data('pay_reg_id-id');
+    $(document).on('click', '#ViewAllButton', function () {
+        const payRegId = $(this).data('pay_reg_id'); // Get PayRegId from the button
         const modal = $('#viewAllModal');
-        
-        console.log("PayRegId: ", payRegId);  // Debug log
 
+        // Log for debugging
+        console.log("PayRegId: ", payRegId);
+
+        // Make AJAX request
         $.ajax({
             url: `/getEmployeeDetails/${payRegId}`,
             method: 'GET',
             success: function (response) {
-                console.log("AJAX Response: ", response);  // Debug log
-                
+                console.log("Response: ", response);
+
                 if (!response || !response.branch_name) {
-                    alert('Invalid data received. Please check the server response.');
+                    alert('No data found for the selected record.');
                     return;
                 }
 
-                // Update modal title with dynamic data
-                $('#viewAllModalLabel').html(`<strong>${response.branch_name || 'Unknown'}</strong> - Employee Details for <strong>(${response.employee_id || 'Unknown'})</strong>`);
+                // Update modal title
+                $('#viewAllModalLabel').html(`<strong>${response.branch_name}</strong> - Employee Details`);
 
-                const empDetails = response.empDetails || {};  // Make sure empDetails is retrieved from response
-                const defaultText = 'N/A';
-
-                // Define columns to exclude (with trimmed keys)
-                const excludedColumns = ['EMPLOYEE_ID', 'emp_comapny_job_id', 'status'];  // Columns you want to exclude
-
-                // Clear existing table rows
-                const tableBody = modal.find('table tbody');
-                tableBody.empty();
-
-                // Variables to track rows and columns
-                let rowContent = '';
-                let colCount = 0;
-
-                // Loop through the employee details and create rows with 5 columns per row
-                for (const key in empDetails) {
-                    if (Object.hasOwnProperty.call(empDetails, key)) {
-                        // Trim the key to ensure no leading/trailing spaces when checking
-                        const trimmedKey = key.trim();
-
-                        // Skip the excluded columns
-                        if (excludedColumns.includes(trimmedKey)) {
-                            continue;
-                        }
-
-                        // Apply logic: Replace only null or undefined with 'N/A', keep 0 intact
-                        const value = (empDetails[key] === null || empDetails[key] === undefined) ? defaultText : empDetails[key];
-
-                        colCount++;
-
-                        // Add the key-value pair as a table cell
-                        rowContent += `
-                            <td>
-                                ${key.replace(/_/g, ' ')}: 
-                                <br><strong>${(Array.isArray(value) || typeof value === 'object') ? JSON.stringify(value) : value}</strong>
-                            </td>
-                        `;
-
-                        // If 5 columns are added, create a new row
-                        if (colCount % 5 === 0) {
-                            tableBody.append(`<tr>${rowContent}</tr>`);
-                            rowContent = ''; // Reset row content
-                        }
-                    }
+                // Parse emp_details JSON string
+                let empDetails = {};
+                try {
+                    empDetails = JSON.parse(response.emp_details);
+                } catch (e) {
+                    console.error("Failed to parse emp_details:", e);
+                    empDetails = { error: "Invalid data format" };
                 }
 
-                // If there are remaining columns (less than 5), append them as well
-                if (rowContent) {
-                    tableBody.append(`<tr>${rowContent}</tr>`);
+                // Clear existing table content
+                $('#detailsTable').empty();
+
+                // Prepare rows with 3 columns per row
+                const fields = Object.entries(empDetails); // Convert JSON object to an array of [key, value]
+                for (let i = 0; i < fields.length; i += 3) {
+                    const row = `
+                        <tr>
+                            <td>${fields[i] ? `${fields[i][0].replace(/_/g, ' ')}: <strong>${fields[i][1]}</strong>` : ''}</td>
+                            <td>${fields[i + 1] ? `${fields[i + 1][0].replace(/_/g, ' ')}: <strong>${fields[i + 1][1]}</strong>` : ''}</td>
+                            <td>${fields[i + 2] ? `${fields[i + 2][0].replace(/_/g, ' ')}: <strong>${fields[i + 2][1]}</strong>` : ''}</td>
+                        </tr>
+                    `;
+                    $('#detailsTable').append(row);
                 }
 
                 // Show the modal
                 modal.modal('show');
             },
             error: function () {
-                alert('Error fetching employee details.');
-            },
+                alert('Failed to fetch details. Please try again.');
+            }
         });
     });
 });
-
 </script>
-
-

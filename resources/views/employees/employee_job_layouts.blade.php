@@ -1,9 +1,9 @@
 <div class="tab-pane fade show" id="contact-three" role="tabpanel" aria-labelledby="contact-tab-three">
-    <div class="col-md-12 col-sm-12">
+    <div class="col-md-12 col-sm-12"  style="margin-top: 20px ;">
         <!-- Job Details Card -->
         <div class="card">
             <div class="card-header blur-shadow p-2 shadow-showcase d-flex justify-content-between align-items-center">
-                <h2 class="font-weight-bold mb-0">Job Details</h2>
+                <h2 class="font-weight-bold mb-0" >Job Details</h2>
                 <a href="#" 
                    class="card-link bg-primary-light pl-3 pr-3 pt-2 pb-2 rounded d-inline-block" 
                    data-toggle="modal" 
@@ -17,17 +17,18 @@
                     <table class="table table-bordered">
                         <thead>
                             <tr>
-                                <th colspan="3" class="text-dark text-center" style="font-size: 1.25rem; white-space: nowrap;">
-                                    <div class="d-flex justify-content-between align-items-center">
-                                        <span>
-                                            {{ $personal_data->title ?? '' }} {{ $personal_data->first_name ?? '' }} 
-                                            {{ $personal_data->middle_name ?? '' }} {{ $personal_data->last_name ?? '' }}
-                                            ({{ $job_data->employee_id ?? 'Not Set' }}) 
-                                            ({{ $job_data->entity_name ?? 'Not Set' }}) 
-                                            ({{ isset($job_data->entity_date_of_joining) ? \Carbon\Carbon::parse($job_data->entity_date_of_joining)->format('d M Y') : 'Not Set' }})
-                                        </span>
-                                    </div>
-                                </th>
+                            <th colspan="3" class="text-dark text-center text-truncate" style="font-size: 1.1rem; white-space: normal;">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center">
+        <span>
+            {{ $personal_data->title ?? '' }} {{ $personal_data->first_name ?? '' }} 
+            {{ $personal_data->middle_name ?? '' }} {{ $personal_data->last_name ?? '' }}
+            ({{ $job_data->employee_id ?? 'Not Set' }}) 
+            ({{ $job_data->entity_name ?? 'Not Set' }}) 
+            ({{ isset($job_data->entity_date_of_joining) ? \Carbon\Carbon::parse($job_data->entity_date_of_joining)->format('d M Y') : 'Not Set' }})
+        </span>
+    </div>
+</th>
+
                             </tr>
                         </thead>
                     </table>

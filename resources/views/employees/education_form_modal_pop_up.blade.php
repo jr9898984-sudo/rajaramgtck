@@ -18,73 +18,73 @@
                     <input type="hidden" name="employee_personal_id" value="{{ $personal_data['emp_per_id'] ?? '' }}">
 
                     <div class="row">
-    <div class="form-floating col-md-6 mb-3">
-        <input type="text" class="form-control @error('degree_name') is-invalid @enderror" id="degree_name" name="degree_name" placeholder="Enter Degree" required value="{{ isset($education_data['degree_name']) ? $education_data['degree_name'] : '' }}">
-        <label for="degree_name">Degree<span class="requiredClass">*</span>:</label>
-        <div class="invalid-feedback">This field is required.</div>
-    </div>
+                            <div class="form-floating col-md-6 mb-3">
+                                <input type="text" class="form-control @error('degree_name') is-invalid @enderror" id="degree_name" name="degree_name" placeholder="Enter Degree" required value="{{ isset($education_data['degree_name']) ? $education_data['degree_name'] : '' }}">
+                                <label for="degree_name" class="ps-4">Degree<span class="requiredClass"></span></label>
+                                <div class="invalid-feedback">This field is required.</div>
+                            </div>
 
-    <div class="form-floating col-md-6 mb-3">
-        <input type="text" class="form-control @error('college_name') is-invalid @enderror" id="college_name" name="college_name" placeholder="Enter College Name" value="{{ isset($education_data['college_name']) ? $education_data['college_name'] : '' }}">
-        <label for="college_name">College:</label>
-    </div>
+                            <div class="form-floating col-md-6 mb-3">
+                                <input type="text" class="form-control @error('college_name') is-invalid @enderror" id="college_name" name="college_name" placeholder="Enter College Name" value="{{ isset($education_data['college_name']) ? $education_data['college_name'] : '' }}">
+                                <label for="college_name" class="ps-4">College</label>
+                            </div>
 
-    <div class="form-floating col-md-6 mb-3">
-        <input type="text" class="form-control @error('branch_name') is-invalid @enderror" id="branch_name" name="branch_name" placeholder="Enter branch" required value="{{ isset($education_data['branch_name']) ? $education_data['branch_name'] : '' }}">
-        <label for="branch_name">Branch:</label>
-        <div class="invalid-feedback">This field is required.</div>
-    </div>
+                            <div class="form-floating col-md-6 mb-3">
+                                <input type="text" class="form-control @error('branch_name') is-invalid @enderror" id="branch_name" name="branch_name" placeholder="Enter branch" required value="{{ isset($education_data['branch_name']) ? $education_data['branch_name'] : '' }}">
+                                <label for="branch_name" class="ps-4">Branch</label>
+                                <div class="invalid-feedback" class="ps-4">This field is required.</div>
+                            </div>
 
-    <div class="form-floating col-md-6 mb-3">
-        <input type="date" class="form-control @error('degree_joining_date') is-invalid @enderror" id="degree_joining_date" name="degree_joining_date" placeholder="" required value="{{ isset($education_data['degree_joining_date']) ? $education_data['degree_joining_date'] : '' }}">
-        <label for="degree_joining_date">Degree Joining date<span class="requiredClass">*</span>:</label>
-        <div class="invalid-feedback">This field is required.</div>
-    </div>
+                            <div class="form-floating col-md-6 mb-3">
+                                <input type="date" class="form-control @error('degree_joining_date') is-invalid @enderror" id="degree_joining_date" name="degree_joining_date" placeholder="" required value="{{ isset($education_data['degree_joining_date']) ? $education_data['degree_joining_date'] : '' }}">
+                                <label for="degree_joining_date" class="ps-4">Degree Joining date<span class="requiredClass"></span></label>
+                                <div class="invalid-feedback" class="ps-4">This field is required.</div>
+                            </div>
 
-    <div class="form-floating col-md-6 mb-3">
-        <select class="form-control @error('degree_status') is-invalid @enderror" id="degree_status" name="degree_status" required>
-            <option value="">Select Status</option>
-            <option value="completed" {{ old('degree_status', isset($education_data->first()->degree_ending_date) && $education_data->first()->degree_ending_date ? 'selected' : '') }}>Completed</option>
-            <option value="pursuing" {{ old('degree_status', isset($education_data->first()->degree_ending_date) && $education_data->first()->degree_ending_date == null) ? 'selected' : '' }}>Pursuing</option>
-        </select>
-        <label for="degree_status">Degree Status<span class="requiredClass">*</span>:</label>
-        <div class="invalid-feedback">This field is required.</div>
-    </div>
+                            <div class="form-floating col-md-6 mb-3">
+                                <select class="form-control @error('degree_status') is-invalid @enderror" id="degree_status" name="degree_status" required>
+                                    <option value="">Select Status</option>
+                                    <option value="completed" {{ old('degree_status', isset($education_data->first()->degree_ending_date) && $education_data->first()->degree_ending_date ? 'selected' : '') }}>Completed</option>
+                                    <option value="pursuing" {{ old('degree_status', isset($education_data->first()->degree_ending_date) && $education_data->first()->degree_ending_date == null) ? 'selected' : '' }}>Pursuing</option>
+                                </select>
+                                <label  class="ps-4" for="degree_status">Degree Status<span class="requiredClass"></span></label>
+                                <div class="invalid-feedback">This field is required.</div>
+                            </div>
 
-    <div class="form-floating col-md-6 mb-3" id="degree_ending_date_field" style="{{ old('degree_status', (isset($education_data->first()->degree_ending_date) && $education_data->first()->degree_ending_date) ? 'completed' : '') == 'completed' ? '' : 'display:none;' }}">
-        <input type="date" class="form-control" id="degree_ending_date" name="degree_ending_date" value="">
-        <label for="degree_ending_date">Degree Ending Date:</label>
-        <div class="invalid-feedback">Please provide a valid date.</div>
-    </div>
+                            <div class="form-floating col-md-6 mb-3" id="degree_ending_date_field" style="{{ old('degree_status', (isset($education_data->first()->degree_ending_date) && $education_data->first()->degree_ending_date) ? 'completed' : '') == 'completed' ? '' : 'display:none;' }}">
+                                <input type="date" class="form-control" id="degree_ending_date" name="degree_ending_date" value="">
+                                <label for="degree_ending_date" class="ps-4">Degree Ending Date:</label>
+                                <div class="invalid-feedback">Please provide a valid date.</div>
+                            </div>
 
-    <div class="form-floating col-md-6 mb-3">
-        <input type="text" class="form-control @error('cgpa') is-invalid @enderror" id="cgpa" name="cgpa" placeholder="Enter CGPA" value="{{ isset($education_data['cgpa']) ? $education_data['cgpa'] : '' }}">
-        <label for="cgpa">CGPA:</label>
-    </div>
-    <div class="row">
-    <div class="form-floating col-md-6 mb-3">
-        <input type="file" class="form-control-file" id="education_file" name="education_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
-        <label for="education_file"></label>
-    </div>
-</div>
-<div class="row">
-    <div class="col-md-6 mb-3">
-    Upload certificates (PDF/DOC/Images, Max: 2MB)    </div>
-</div>
+                            <div class="form-floating col-md-6 mb-3">
+                                <input type="text" class="form-control @error('cgpa') is-invalid @enderror" id="cgpa" name="cgpa" placeholder="Enter CGPA" value="{{ isset($education_data['cgpa']) ? $education_data['cgpa'] : '' }}">
+                                <label for="cgpa" class="ps-4">CGPA</label>
+                            </div>
+                            <div class="row">
+                            <div class="form-floating col-md-6 mb-3">
+                                <input type="file" class="form-control-file" id="education_file" name="education_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+                                <label for="education_file"></label>
+                            </div>
+                        </div>
+                            <!-- <div class="row">
+                                <div class="col-md-6 mb-3">
+                                </div>
+                            </div> -->
 
-    <div class="form-floating col-md-6 mb-3">
-        <div class="card-body image-thumb">
-            <div class="mb-4 text-center p-3 rounded iq-thumb">
-                @if(isset($education_data['education_id']))
-                    <a href="{{ route('downloadEducationFile', ['education_id' => $education_data['education_id']]) }}" target="_blank">
-                    <img src="{{ $education_img_path ?? '../assets/images/layouts/page-7/default.png' }}" class="img-fluid" alt="Education Image" />
-                        <h5 class="mt-2">{{ 'education_' . $education_data['degree_name'] }}</h5>
-                    </a>
-                @endif
-            </div>
-        </div>
-    </div>
-</div>
+                            <div class="form-floating col-md-6 mb-3" >
+                                <div class="card-body image-thumb">
+                                    <div class="mb-4 text-center p-3 rounded iq-thumb">
+                                        @if(isset($education_data['education_id']))
+                                            <a href="{{ route('downloadEducationFile', ['education_id' => $education_data['education_id']]) }}" target="_blank">
+                                            <img src="{{ $education_img_path ?? '../assets/images/layouts/page-7/default.png' }}" class="img-fluid" alt="Education Image" />
+                                                <h5 class="mt-2">{{ 'education_' . $education_data['degree_name'] }}</h5>
+                                            </a>
+                                        @endif
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
 
 
                     <!-- Button Group for Contact Details -->

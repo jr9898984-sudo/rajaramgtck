@@ -1,14 +1,15 @@
 <!-- Wrapper Start -->
 @include('ChildLabourFormA.child_labour_modal_pop_up')
 @include('ChildLabourFormA.child_labour_upload_pop_up')
+@include('company.select_company_details')
 
 <div class="wrapper">
    
         <div class="container-fluid px-4">
             <!-- Welcome Section -->  
-            <h1 class="mt-4">ChildLabour </h1>
+            <h1 class="mt-4">Child Labour </h1>
             <ol class="breadcrumb mb-4">
-                <li class="breadcrumb-item active">Dashboard/ChildLabour </li>
+                <li class="breadcrumb-item active">Dashboard/Child Labour </li>
             </ol>
 
             <div class="content-page">
@@ -33,7 +34,7 @@
                     <div class="card">
                         <div class="card-header d-flex justify-content-between">
                             <div class="header-title">
-                                <h2 class="card-title ">  ChildLabour List</h2>
+                                <h2 class="card-title ">  Child Labour List</h2>
 
                             </div>
                         </div>
@@ -52,16 +53,51 @@
                                         </a>
                                     </div>
 
-
-                            <form action="{{ route('child_labour.index') }}" method="GET">
+                                    <script src="{{ asset('assets/js/company-entity-branch-fliteration.js') }}"></script>
+                                <form action="{{ route('child_labour.index') }}" method="GET">
                                 <div class="row">
-                                    @include('PayRegister.common_ceb_files')
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <select id="company" name="company" class="form-control @error('company') is-invalid @enderror" onchange="updateEntityDropdown()">
+                                            <option value="">Select Group</option>
+                                            <!-- Company options will be populated by JavaScript -->
+                                        </select>
+                                        <label for="company"  class="ps-4">Group Name</label>
+                                        @error('company')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <select id="entity" name="entity" class="form-control @error('entity') is-invalid @enderror" onchange="updateBranchDropdown()">
+                                            <option value="">Select Entity</option>
+                                            <!-- Entity options will be populated based on selected company -->
+                                        </select>
+                                        <label for="entity"  class="ps-4">Entity Name</label>
+                                        @error('entity')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <select id="branch" name="branch" class="form-control @error('branch') is-invalid @enderror">
+                                            <option value="">Select Branch</option>
+                                            <!-- Branch options will be populated based on selected entity -->
+                                        </select>
+                                        <label for="branch"  class="ps-4">Branch Name</label>
+                                        @error('branch')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
                                 </div>
-                                <div class="form-group mb-4">
-                                    <button class="btn btn-primary" type="submit">Search</button>
-                                    {!! request()->has('branchSelect') ? '<a href="'.route('child_labour.index').'" class="btn btn-dark ms-2">List All</a>' : '' !!}
-                                </div>
-                            </form>
+
+
+                                    <div class="form-group mb-4">
+                                        <button class="btn btn-primary" type="submit">Search</button>
+                                        <!-- Display List All button only if branchSelectFilter is present in the query -->
+                                        {!! request()->has('branchSelectFilter') ? '<a href="'.route('child_labour.index').'" class="btn btn-dark ms-2">List All</a>' : '' !!}
+                                    </div>
+                                </form>
+
 
                             <div class="table-responsive">
                                 <table   id="childLabourTable"   id="user-list-table" class="table table-striped table-bordered mt-4">
@@ -167,7 +203,28 @@
             </div>
         </div>
     </div>
-</div>
+</div>  
+
+
+<!-- Pass PHP variables to JavaScript -->
+@if(isset($companies) && !empty($companies))
+    <script>
+        const companyData = @json($companies);
+    </script>
+@endif
+
+<!-- Include JavaScript File for Dropdown Logic -->
+<script>
+// Pre-selected values
+let selectedCompanyId = @json(old('company', isset($childLabour) ? $childLabour->company_id : ''));
+let selectedEntityId = @json(old('entity', isset($childLabour) ? $childLabour->company_entity_id : ''));
+let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->branch_entity_id : ''));
+
+
+</script>
+
+<script src="{{ asset('assets/js/select-compines.js') }}"></script>
+
 
 
 
@@ -182,16 +239,6 @@
 
 <script>
     var deleteChildLabourUrl = "{{ url('/child-labour') }}";
-
-    $(document).ready(function() {
-        $('#user-list-table').DataTable({
-            "paging": true,
-            "ordering": true,
-            "info": true,
-            "lengthChange": true,
-            "pageLength": 10,
-        });
-    });
     function deleteChildLabour(id, child_name, branch_name) {
     Swal.fire({
         title: 'Are you sure?',
