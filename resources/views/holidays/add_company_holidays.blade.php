@@ -121,7 +121,7 @@ let selectedBranchId = @json(old('branch', isset($holidayData) ? $holidayData->b
 
 
 document.addEventListener('DOMContentLoaded', function () {
-    const companyBranchSelect = document.getElementById('branchSelect');
+    const companyBranchSelect = document.getElementById('branch');
     if (companyBranchSelect) {
         companyBranchSelect.addEventListener('change', function () {
             const holidayTable = document.getElementById('holiday-table');
@@ -219,7 +219,7 @@ function showEntity(companies) {
     });
 }
 document.addEventListener('DOMContentLoaded', function () {
-    const branchDropdown = document.getElementById('branchSelect');
+    const branchDropdown = document.getElementById('branch');
     if (branchDropdown) {
         branchDropdown.addEventListener('change', function () {
             const branchId = this.value;

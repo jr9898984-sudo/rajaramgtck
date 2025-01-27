@@ -57,7 +57,7 @@
                                     </option>
                                 @endforeach
                             </select>
-                            <label for="title">Title<span class="requiredClass">*</span>:</label>
+                            <label for="title" class="ps-4">Title<span class="requiredClass">*</span>:</label>
                             @error('title')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
@@ -67,7 +67,7 @@
                             <input type="text" class="form-control @error('first_name') is-invalid @enderror" 
                                 id="first_name" name="first_name" placeholder="Enter First Name" 
                                 value="{{ old('first_name', $employeeData->first_name ?? '') }}">
-                            <label for="first_name">First Name<span class="requiredClass">*</span>:</label>
+                            <label for="first_name" class="ps-4">First Name<span class="requiredClass">*</span>:</label>
                             @error('first_name')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
@@ -77,7 +77,7 @@
                             <input type="text" class="form-control @error('middle_name') is-invalid @enderror" 
                                 id="middle_name" name="middle_name" placeholder="Enter Middle Name" 
                                 value="{{ old('middle_name', $employeeData->middle_name ?? '') }}">
-                            <label for="middle_name">Middle Name:</label>
+                            <label for="middle_name" class="ps-4">Middle Name:</label>
                             @error('middle_name')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
@@ -87,7 +87,7 @@
                             <input type="text" class="form-control @error('last_name') is-invalid @enderror" 
                                 id="last_name" name="last_name" placeholder="Enter Last Name" 
                                 value="{{ old('last_name', $employeeData->last_name ?? '') }}">
-                            <label for="last_name">Last Name<span class="requiredClass">*</span>:</label>
+                            <label for="last_name" class="ps-4">Last Name<span class="requiredClass">*</span>:</label>
                             @error('last_name')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
@@ -97,7 +97,7 @@
                             <input type="date" class="form-control @error('date_of_birth') is-invalid @enderror" 
                                 id="date_of_birth" name="date_of_birth" 
                                 value="{{ old('date_of_birth', $employeeData->date_of_birth ?? '') }}">
-                            <label for="date_of_birth">Date of Birth<span class="requiredClass">*</span>:</label>
+                            <label for="date_of_birth" class="ps-4">Date of Birth<span class="requiredClass">*</span>:</label>
                             @error('date_of_birth')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
@@ -107,7 +107,7 @@
                             <input type="text" class="form-control @error('place_of_birth') is-invalid @enderror" 
                                 id="place_of_birth" name="place_of_birth" placeholder="Enter Place of Birth" 
                                 value="{{ old('place_of_birth', $employeeData->place_of_birth ?? '') }}">
-                            <label for="place_of_birth">Place of Birth:</label>
+                            <label for="place_of_birth" class="ps-4">Place of Birth:</label>
                             @error('place_of_birth')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
@@ -126,7 +126,7 @@
                                     </option>
                                 @endforeach
                             </select>
-                            <label for="gender">Gender<span class="requiredClass">*</span>:</label>
+                            <label for="gender" class="ps-4">Gender<span class="requiredClass">*</span>:</label>
                             @error('gender')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
@@ -136,7 +136,7 @@
                             <input type="text" class="form-control @error('father_name') is-invalid @enderror" 
                                 id="father_name" name="father_name" placeholder="Enter Father's Name" 
                                 value="{{ old('father_name', $employeeData->father_name ?? '') }}">
-                            <label for="father_name">Father Name<span class="requiredClass">*</span>:</label>
+                            <label for="father_name" class="ps-4">Father Name<span class="requiredClass">*</span>:</label>
                             @error('father_name')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
@@ -146,7 +146,7 @@
                             <input type="text" class="form-control @error('mother_name') is-invalid @enderror" 
                                 id="mother_name" name="mother_name" placeholder="Enter Mother's Name" 
                                 value="{{ old('mother_name', $employeeData->mother_name ?? '') }}">
-                            <label for="mother_name">Mother Name<span class="requiredClass">*</span>:</label>
+                            <label for="mother_name" class="ps-4">Mother Name<span class="requiredClass">*</span>:</label>
                             @error('mother_name')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
@@ -165,7 +165,7 @@
                                     </option>
                                 @endforeach
                             </select>
-                            <label for="marital_status">Marital Status:</label>
+                            <label for="marital_status" class="ps-4">Marital Status:</label>
                             @error('marital_status')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
@@ -181,7 +181,7 @@
                                                 </option>
                                             @endforeach
                                         </select>                                  
-                                          <label for="religion">Religion<span class="requiredClass"></span></label>
+                                          <label for="religion" class="ps-4">Religion<span class="requiredClass"></span></label>
                                         @error('religion')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -202,7 +202,7 @@
                                             </option>
                                         @endforeach
                                     </select>
-                                    <label for="nationality">Nationality<span class="requiredClass">*</span>:</label>
+                                    <label for="nationality" class="ps-4">Nationality<span class="requiredClass">*</span>:</label>
                                     @error('nationality')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
@@ -219,7 +219,7 @@
                                             </option>
                                         @endforeach
                                     </select>
-                                    <label for="blood_group">Blood Group:</label>
+                                    <label for="blood_group" class="ps-4">Blood Group:</label>
                                     @error('blood_group')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
@@ -241,14 +241,14 @@
                                             </option>
                                         @endforeach
                                     </select>
-                                    <label for="physical_handicapped">Physical Handicapped<span class="requiredClass">*</span>:</label>
+                                    <label for="physical_handicapped" class="ps-4">Physical Handicapped<span class="requiredClass">*</span>:</label>
                                     @error('physical_handicapped')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
 
                                 <!-- Handicapped Document Upload -->
-                                <div class="form-floating col-md-2 mb-md-1" id="handicapped_document" style="display: none;">
+                                <div class="form-form col-md-4 mb-md-1" id="handicapped_document" style="display: none;">
                                     <label for="handicapped_file">Upload Document (PDF/DOC/Images, Max: 2MB):</label>
                                     <input type="file" class="form-control-file @error('handicapped_file') is-invalid @enderror" 
                                         id="handicapped_file" name="handicapped_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">

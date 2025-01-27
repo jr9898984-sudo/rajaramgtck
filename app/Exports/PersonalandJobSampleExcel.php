@@ -113,7 +113,7 @@ class PersonalandJobSampleExcel implements FromCollection
         
         
         // Return an empty array if no headers are found
-        return $separatedKeys[0];
+        return $separatedKeys[1];
 
     }
 }
