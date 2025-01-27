@@ -79,15 +79,15 @@
                                         
                                         <tr>
                                             <td style="text-align: left; border: 1px solid black;"colspan="3">No of days</td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2">10</td>
-                                            <td style="text-align: center; border: 1px solid black;"colspan="2">10</td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2">20</td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="2">16304</td>
+                                            <td style="text-align: center; border: 1px solid black;"colspan="2">3708</td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="2">20012</td>
                                         </tr>
                                         <tr>
                                             <td style="text-align: left; border: 1px solid black;" colspan="3">No of man hours worked during the year	</td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2"></td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2"></td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2"></td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="2">130432</td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="2">45968</td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="2">176400</td>
                                         </tr>
                                         <tr>
                                             <td style="text-align: left; border: 1px solid black;" colspan="3">No of hours worked including OT during the year	</td>
@@ -364,10 +364,10 @@
                                         <tr>
                                         <td style="text-align: center; border: 1px solid black;" colspan="1">i)</td>
                                             <td style="text-align: left; border: 1px solid black;" colspan="1">Men</td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="1"></td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2"></td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2"></td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2"></td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="1">1</td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="2">1</td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="2">1</td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="2">600</td>
 
                                         </tr>
                                         <tr>
@@ -520,10 +520,10 @@
                                         </tr>
                                         <tr>
                                             <td style="text-align: left; border: 1px solid black;" colspan="1">Medical Bonus</td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2"></td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2"></td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2"></td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2"></td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="2">1</td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="2">180</td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="2">0</td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="2">142122</td>
 
                                         </tr>
                                         <tr>
