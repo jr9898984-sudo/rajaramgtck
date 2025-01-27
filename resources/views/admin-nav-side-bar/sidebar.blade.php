@@ -145,6 +145,12 @@
 
                     <!-- PDF Generation Section -->
                     <div class="sb-sidenav-menu-heading">PDF Generation Forms</div>
+                    <a class="nav-link {{ Request::is('State-wise-form-generation') ? 'active' : '' }}"
+                        href="{{ url('/State-wise-form-generation') }}">
+                        <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
+                        State Wise PDF Generation
+                    </a>
+ 
                     <a class="nav-link {{ Request::is('All-pdf-generation-forms') ? 'active' : '' }}"
                         href="{{ url('/All-pdf-generation-forms') }}">
                         <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
