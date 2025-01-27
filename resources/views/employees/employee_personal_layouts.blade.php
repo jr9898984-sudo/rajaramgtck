@@ -106,13 +106,13 @@
                 </div>
             </div>
             @if(isset($personal_data['emp_per_id']) && (isset($handicapped_img_path) && !empty($handicapped_img_path)) || (old('handicapped_img_path') && !empty(old('handicapped_img_path'))))
-            <div class="col-md-6" style="height: 200px; bottom: 20px; padding-left: 6px; right: 70px;">
+            <div class="col-md-4" style="height: 200px; bottom: 20px; padding-left: 6px; right: 70px;">
                 <div class="card-body image-thumb">
                     <label class="mb-4 text-center" for="ifsc_code" style="margin-left: 60px;">
                         Physical Handicapped Document Uploaded
                         <i class="las la-check text-success" style="font-size: 20px;"></i>
                     </label>
-                    <div class="mb-4 text-center p-3 rounded iq-thumb" style="padding-left: 6px; right: 70px; margin-bottom: 4px; bottom: 30px;">
+                    <div class="mb-4 text-center rounded iq-thumb" style="padding-left: 6px; right: 20px; margin-bottom: 4px; bottom: 30px;">
                         <a href="{{ $handicapped_img_path ? route('downloadHandicappedFile', ['emp_per_id' => $personal_data['emp_per_id']]) : '#' }}" target="_blank">
                             <img src="{{ $handicapped_img_path ?? '../assets/images/layouts/page-7/default.png' }}" 
                                 class="img-fluid" 

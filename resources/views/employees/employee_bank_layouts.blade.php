@@ -48,7 +48,7 @@
 
 
                     <div class="row mt-2">
-                        <div class="col-sm-12">
+                        <div class="col-sm-6">
                             <blockquote class="blockquote">
                                 <h5>
                                     Bank Document Uploaded      {{ isset($payment_data) && !empty($payment_data) ? 'Edit' : 'Add' }}                                                                        <i class="las la-check  text-success" style="font-size: 30px;"></i>
@@ -58,7 +58,7 @@
                             <div class="card-body image-thumb">
                                 <div class="mb-4 text-center p-3 rounded iq-thumb"style="padding-left: 6px;right: 200px;margin-bottom: 4px;bottom: 30px;"  >
                                     <a href="{{ route('downloadBankFile', ['bank_account_number' => $payment_data['bank_account_number']]) }}" target= '_blank'>
-                                    <img src="{{ $bank_img_path ?? '../assets/images/layouts/page-7/default.png' }}" class="img-fluid" alt="Bank Image" />
+                                    <img src="{{ $bank_img_path ?? '../assets/images/layouts/page-7/default.png' }}" class="img-fluid" alt="Bank Image"  style="width: 80px; height: 80px;"/>
                                     <h6>
                                             {{ 'bank_' . ($payment_data['bank_account_number'] ?? 'N/A') }}
                                         </h6>

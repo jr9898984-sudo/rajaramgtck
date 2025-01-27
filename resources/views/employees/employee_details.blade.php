@@ -1,6 +1,3 @@
-@foreach ($modalFiles as $modalFile)
-    @include($modalFile)
-@endforeach
 
 <div class="wrapper">
     <div class="content-page">
@@ -59,3 +56,6 @@
     </div>
 </div>
 
+@foreach ($modalFiles as $modalFile)
+    @include($modalFile)
+@endforeach

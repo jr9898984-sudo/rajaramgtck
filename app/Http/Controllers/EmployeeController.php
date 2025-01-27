@@ -366,11 +366,8 @@ class EmployeeController extends Controller
         $validatedData['age'] = $age;
 
         // $validatedData['handicapped_file_path'] = null;
-        if ($validatedData['physical_handicapped'] === 'no') {
-            $validatedData['handicapped_doc_image_path'] = null;
-        } else {
-            $validatedData['handicapped_doc_image_path'] = $validatedData['handicapped_file'] ?? null;
-        }
+       
+        
         try {
             if ($request->hasFile('handicapped_file') && $validatedData['physical_handicapped'] === 'yes') {
                 // Generate a custom filename using the account number
