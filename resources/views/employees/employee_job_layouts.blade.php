@@ -18,16 +18,16 @@
                         <thead>
                             <tr>
                             <th colspan="3" class="text-dark text-center text-truncate" style="font-size: 1.1rem; white-space: normal;">
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center">
-        <span>
-            {{ $personal_data->title ?? '' }} {{ $personal_data->first_name ?? '' }} 
-            {{ $personal_data->middle_name ?? '' }} {{ $personal_data->last_name ?? '' }}
-            ({{ $job_data->employee_id ?? 'Not Set' }}) 
-            ({{ $job_data->entity_name ?? 'Not Set' }}) 
-            ({{ isset($job_data->entity_date_of_joining) ? \Carbon\Carbon::parse($job_data->entity_date_of_joining)->format('d M Y') : 'Not Set' }})
-        </span>
-    </div>
-</th>
+                                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center">
+                                        <span>
+                                            {{ $personal_data->title ?? '' }} {{ $personal_data->first_name ?? '' }} 
+                                            {{ $personal_data->middle_name ?? '' }} {{ $personal_data->last_name ?? '' }}
+                                            ({{ $job_data->employee_id ?? 'Not Set' }}) 
+                                            ({{ $job_data->entity_name ?? 'Not Set' }}) 
+                                            ({{ isset($job_data->entity_date_of_joining) ? \Carbon\Carbon::parse($job_data->entity_date_of_joining)->format('d M Y') : 'Not Set' }})
+                                        </span>
+                                    </div>
+                                </th>
 
                             </tr>
                         </thead>

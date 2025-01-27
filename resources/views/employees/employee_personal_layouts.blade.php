@@ -1,5 +1,6 @@
-<div class="col-md-16 col-sm-12" style="margin: 20px;"> <!-- Personal Details Card -->
-    <div class="card">
+<div class="tab-pane fade show" id="contact-three" role="tabpanel" aria-labelledby="contact-tab-three">
+    <div class="col-md-12 col-sm-12"  style="margin-top: 20px ;">
+        <div class="card">
         <div class="card-header blur-shadow p-2 shadow-showcase d-flex justify-content-between align-items-center">
 
         <strong >   <h2 >Personal Details</h2></strong>

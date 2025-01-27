@@ -148,7 +148,7 @@
                     <a class="nav-link {{ Request::is('State-wise-form-generation') ? 'active' : '' }}"
                         href="{{ url('/State-wise-form-generation') }}">
                         <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
-                        State Wise PDF Generation
+                        State Wise  All PDF Generation
                     </a>
  
                     <a class="nav-link {{ Request::is('All-pdf-generation-forms') ? 'active' : '' }}"

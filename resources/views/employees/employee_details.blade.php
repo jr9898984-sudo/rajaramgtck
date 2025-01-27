@@ -46,6 +46,8 @@
                                     <a class="nav-link" id="contact-tab-three" data-toggle="tab" href="#contact-three" role="tab" aria-controls="contact" aria-selected="false">Job</a>
                                 </li>
                             </ul>
+
+                       
                             <!-- Include the form for employee details -->
                             @include('employees.employee_all_form_cards')
                         </div>
