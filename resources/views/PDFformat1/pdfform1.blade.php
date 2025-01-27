@@ -50,11 +50,11 @@
                                             <td colspan="5">Month and Year</td>
                                             <td colspan="38"> @if (isset($details) && count($details))
                                             {{ \Carbon\Carbon::parse(
-    optional($details[0]->first())->monthly_start_date ?? 
-    optional($details[0][0])->monthly_start_date ?? 
-    'No Date available'
-)->format('F-Y') }}
-                                            @endif</td>
+                                            optional($details[0]->first())->monthly_start_date ?? 
+                                            optional($details[0][0])->monthly_start_date ?? 
+                                            'No Date available'
+                                        )->format('F-Y') }}
+                                         @endif</td>
                                         </tr>
                                         <tr>
                                             <td>1</td>

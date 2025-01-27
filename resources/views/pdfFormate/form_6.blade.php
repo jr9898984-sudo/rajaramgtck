@@ -33,7 +33,7 @@
                                     </tr>
 
                                     <tr>
-                                        <th colspan="2">Minimum Basic</th>
+                                        <th colspan="2" style="text-align: left;">Minimum Basic</th>
                                         <td colspan="6"> @if (isset($details) && count($details))
                                                     {{ $details[0]['highly_skilled'] }} <br>
                                                 @endif</td>
@@ -48,7 +48,7 @@
                                                 @endif</td>
                                     </tr>
                                     <tr>
-                                        <th colspan="2">DA</th>
+                                        <th colspan="2" style="text-align: left;">DA</th>
                                         <td colspan="6"></td>
                                         <td colspan="7"></td>
                                         <td colspan="7"></td>
@@ -64,7 +64,7 @@
 
 
                                     <tr>
-                                        <th colspan="2">A </th>
+                                        <th colspan="2" style="text-align: left;">A </th>
                                         <th colspan="6"></th>
                                         <th colspan="7"></th>
                                         <th colspan="7"></th>
@@ -138,7 +138,7 @@
                                     
                                 @if (isset($details) && count($details))
                                             @foreach ($details as $index => $item)
-                                            <tr>
+                                            <tr style="text-align: center;">
                                                 <td>{{ $item['employee_id'] }}</td>
                                                 <td>{{ $item['fullname'] }}</td>
 
