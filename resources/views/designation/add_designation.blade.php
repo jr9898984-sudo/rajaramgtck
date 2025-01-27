@@ -69,7 +69,7 @@
                                             class="form-control @error('designation_name') is-invalid @enderror"
                                             id="designation_name" name="designation_name" placeholder="Designation  Name"
                                             value="{{ isset($designations) ? $designations->designation_name : old('designation_name') }}"  >
-                                            <label class="" for="designation_name">Designation Name<span class="requiredClass">*</span></label>
+                                            <label for="designation_name" class="ps-4">Designation Name<span class="requiredClass">*</span></label>
                                     </div>
 
                                             
@@ -95,7 +95,7 @@
 // Pre-selected values
 let selectedCompanyId = @json(old('company',isset($designations) ? $designations->company_id : '',));
 let selectedEntityId = @json(old('entity', isset($designations) ? $designations->company_entity_id : ''));
-let selectedBranchId = @json(old('branch', isset($designations) ? $designations->branch_entity_id : ''));
+let selectedBranchId = @json(old('branch', isset($designations) ? $designations->company_branch_id : ''));
 
 
 </script>

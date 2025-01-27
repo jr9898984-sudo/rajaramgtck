@@ -66,7 +66,7 @@
                                             <div class="form-floating col-md-4 position-relative mb-md-3">
                                                 <input type="text" class="form-control @error('department_name') is-invalid @enderror" id="department_name" name="department_name"
                                                     placeholder="Department Name" value="{{ isset($department) ? $department->department_name : old('department_name') }}">
-                                                    <label for="department_name"> Department Name</label>
+                                                    <label for="department_name" class="ps-4"> Department Name</label>
                                             </div>
                                         
                                             
@@ -94,7 +94,7 @@
 // Pre-selected values
 let selectedCompanyId = @json(old('company',isset($department) ? $department->company_id : '',));
 let selectedEntityId = @json(old('entity', isset($department) ? $department->company_entity_id : ''));
-let selectedBranchId = @json(old('branch', isset($department) ? $department->branch_entity_id : ''));
+let selectedBranchId = @json(old('branch', isset($department) ? $department->company_branch_id : ''));
 
 
 </script>

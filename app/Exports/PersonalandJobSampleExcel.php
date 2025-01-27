@@ -57,7 +57,6 @@ class PersonalandJobSampleExcel implements FromCollection
         foreach ($decodedContentsValues as $entry) {
             $separatedValues[] = array_values($entry); // Get the values for that entry
         }
-        dd($separatedValues);
     
         // Return an empty collection if no data is found
         return collect($separatedValues);
@@ -114,7 +113,7 @@ class PersonalandJobSampleExcel implements FromCollection
         
         
         // Return an empty array if no headers are found
-        return $separatedKeys[0];
+        return $separatedKeys[1];
 
     }
 }

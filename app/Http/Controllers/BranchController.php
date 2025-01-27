@@ -55,21 +55,21 @@ class BranchController extends Controller
     
             // Update entities dropdown based on selected company
             $data['entities'] = CompanyEntity::select('company_entity_id', 'entity_name')
-                ->where('company_id', $request->companySelect)
+                ->where('company_id', $request->company)
                 ->where('is_active', 1)
                 ->get();
         }
     
-        if ($request->has('entitySelect') && !empty($request->entitySelect)) {
-            $branchQuery->where('company_branch.company_entity_id', $request->entitySelect);
+        if ($request->has('entity') && !empty($request->entity)) {
+            $branchQuery->where('company_branch.company_entity_id', $request->entity);
         }
     
         // Execute the query and get branch entities
         $data['brachentity'] = $branchQuery->get();
     
         // Preserve selected company and entity for dropdowns
-        $data['selectedCompany'] = $request->companySelect ?? null;
-        $data['selectedEntity'] = $request->entitySelect ?? null;
+        $data['selectedCompany'] = $request->company ?? null;
+        $data['selectedEntity'] = $request->entity ?? null;
     
         return view('admin-main-view')->with($data);
     }
@@ -116,8 +116,8 @@ class BranchController extends Controller
             // Validate the incoming request
            
             $validated = $request->merge([
-                'company_id' => $request->input('companySelect'),
-                'company_entity_id' => $request->input('entitySelect'),
+                'company_id' => $request->input('company'),
+                'company_entity_id' => $request->input('entity'),
                
             ])->validate([
                 'company_id' => 'required|integer',

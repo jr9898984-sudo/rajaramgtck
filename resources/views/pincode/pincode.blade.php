@@ -8,7 +8,7 @@
                 maxlength="6"
                 placeholder="Enter 6-digit Pincode"
                 data-pre-selected="{{ old('pincode') ?? ($companyData->pincode ?? $address_data->current_zip_code ?? '') }}">
-                <label class="required" for="pincode">Pin Code<span class="requiredClass">*</span>:</label>
+                <label class="required ps-4" for="pincode">Pin Code<span class="requiredClass">*</span>:</label>
             @error('pincode')
                 <div class="invalid-feedback">{{ $message }}</div>
             @enderror
@@ -27,7 +27,7 @@
                 </option>
             @endif
         </select>
-        <label for="StateSelect" class="required">State <span class="requiredClass">*</span></label>
+        <label for="StateSelect" class="required ps-4">State <span class="requiredClass">*</span></label>
 
     </div>
 
@@ -44,7 +44,7 @@
                 </option>
             @endif
         </select>
-        <label for="CitySelect" class="required">City <span class="requiredClass">*</span></label>
+        <label for="CitySelect" class="required ps-4">City <span class="requiredClass">*</span></label>
 
     </div>
 

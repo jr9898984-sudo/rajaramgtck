@@ -37,10 +37,10 @@
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
+                                    <div class="form-floating col-md-4">
+                                        <input type="file" class="form-control @error('upload') is-invalid @enderror" id="file" name="file" accept=".xls,.xlsx">
+                                        <label class="form-label ps-4 pt-2" for="file">Upload File:</label>
 
-                                    <div class="form-form col-md-4">
-                                        <label class="form-label" for="file">Upload File:</label>
-                                        <input type="file" class="@error('upload') is-invalid @enderror" id="file" name="file" accept=".xls,.xlsx">
                                     </div>
 
                                 </div>

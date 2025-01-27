@@ -75,7 +75,7 @@
 
                                     <div class="form-group mb-4">
                                     <button class="btn btn-primary" type="submit">Search</button>
-                                    {!! request()->has('entitySelect') ? '<a href="branch" class="btn btn-dark ms-2">List All</a>' : '' !!}
+                                    {!! request()->has('entity') ? '<a href="branch" class="btn btn-dark ms-2">List All</a>' : '' !!}
                                 </div>
                                 </div>
                             </form>
@@ -146,9 +146,9 @@
  <!-- Include JavaScript File for Dropdown Logic -->
 <script>
 // Pre-selected values
-let selectedCompanyId = @json(old('company', isset($childLabour) ? $childLabour->company_id : ''));
-let selectedEntityId = @json(old('entity', isset($childLabour) ? $childLabour->company_entity_id : ''));
-let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->branch_entity_id : ''));
+let selectedCompanyId = @json(old('company', isset($branchQuery) ? $branchQuery->company_id : ''));
+let selectedEntityId = @json(old('entity', isset($branchData) ? $branchData->company_entity_id : ''));
+let selectedBranchId = @json(old('branch', isset($branchData) ? $branchData->branch_entity_id : ''));
 
 
 </script>

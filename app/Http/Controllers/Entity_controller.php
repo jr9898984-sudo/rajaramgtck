@@ -127,7 +127,6 @@ public function show(string $id)
 public function store(Request $request)
     {
         
-        
         $data['userDetails'] = session('user_details');
         // Validate the input data
         $entityCount=CompanyEntity::all()->where('company_id',$request->company_id)->count();
@@ -142,7 +141,7 @@ public function store(Request $request)
 
 
              $validatedData = $request->merge([
-                'company_id' => $request->input('companySelect'),
+                'company_id' => $request->input('company'),
                 'entity_state_id' => $state ? $state->id : null, // Assign the state ID
                 'entity_city_id' => $city ? $city->id : null,    // Assign the city ID
             ])->validate([
