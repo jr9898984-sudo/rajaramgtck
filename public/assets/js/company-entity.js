@@ -28,14 +28,14 @@ $(document).on('click', '#viewDirectorsBtn', function() {
             console.log("AJAX Response:", response);
 
             // Check if response.success is true and directors data is available
-            if (response.success && response.directors && response.directors.length > 0) {
+            if (response.message && response.directors && response.directors.length > 0) {
                 var formHtml = '<table class="table table-bordered"><thead><tr><th>S.No</th><th>Director Name</th><th>Action</th></tr></thead><tbody>';
 
                 // Loop through the directors in the response and generate rows
                 $.each(response.directors, function(index, director) {
                     formHtml += '<tr>';
                     formHtml += '<td>' + (index + 1) + '</td>';
-                    formHtml += '<td>' + director.name + '</td>';
+                    formHtml += '<td>' + director.director_names + '</td>';
                     formHtml += '<td><button class="btn btn-primary btn-sm">Edit</button></td>';
                     formHtml += '</tr>';
                 });

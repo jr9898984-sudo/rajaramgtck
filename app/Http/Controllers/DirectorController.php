@@ -130,12 +130,8 @@ class DirectorController extends Controller
     public function getDirectors($company_entity_id)
     {
         try {
-            // Fetch directors for the given company_entity_id
-            $directors = Directors::where('company_entity_id', $company_entity_id)->get(['id', 'name']);
+            $directors = Directors::where('company_entity_id', $company_entity_id)->get(['director_id', 'director_names','dir_date_of_joining','dir_last_working_date']);
 
-         
-
-            // Check if directors exist
             if ($directors->isEmpty()) {
                 return response()->json([
                     'message' => 'No directors found for this company.',
@@ -143,7 +139,6 @@ class DirectorController extends Controller
                 ], 404);
             }
 
-            // Return directors in JSON format
             return response()->json([
                 'message' => 'Directors retrieved successfully.',
                 'directors' => $directors
