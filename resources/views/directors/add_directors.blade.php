@@ -97,7 +97,7 @@
                                         <!-- Director Name -->
                                         <div class="form-floating col-md-4 mb-3">
                                             <input type="text" id="director_names1" name="director_names[1]" class="form-control" placeholder="Enter Director Name" value="{{ old('director_names.1') }}">
-                                            <label for="director_names1" class="form-label">Director Name</label>
+                                            <label for="director_names1" class="form-label ps-4">Director Name</label>
 
                                             @error('director_names.*')
                                                 <div class="invalid-feedback">{{ $message }}</div>
@@ -108,7 +108,7 @@
                                         <div class="form-floating col-md-4 mb-3">
                                             <input type="date" id="dir_date_of_joining1" name="dir_date_of_joining[1]" class="form-control" value="{{ old('dir_date_of_joining.1') }}">
                                          
-                                            <label for="dir_date_of_joining1" class="form-label">Date of Joining</label>
+                                            <label for="dir_date_of_joining1" class="form-label ps-4">Date of Joining</label>
 
                                             @error('dir_date_of_joining.*')
                                                 <div class="invalid-feedback">{{ $message }}</div>
@@ -160,14 +160,14 @@ $(document).ready(function () {
                 <div class="form-floating col-md-4 mb-3">
                     <input type="text" id="director_names${counter}" name="director_names[${counter}]" class="form-control" placeholder="Enter Director Name">
                  
-                    <label for="director_names${counter}" class="form-label">Director Name</label>
+                    <label for="director_names${counter}" class="form-label ps-4">Director Name</label>
 
                     <div class="invalid-feedback"></div>
                 </div>
 
                 <div class="form-floating col-md-4 mb-3">
                     <input type="date" id="dir_date_of_joining${counter}" name="dir_date_of_joining[${counter}]" class="form-control">
-                     <label for="dir_date_of_joining${counter}" class="form-label">Date of Joining</label>
+                     <label for="dir_date_of_joining${counter}" class="form-label ps-4">Date of Joining</label>
 
                    <div class="invalid-feedback"></div>
                 </div>

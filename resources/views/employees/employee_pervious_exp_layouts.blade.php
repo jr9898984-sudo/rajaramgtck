@@ -32,26 +32,26 @@
                                 </div>
                             </th>
                             </tr>
-                    </thead>
-                        <tbody>
-                            <tr>
-                               
-                            <td>
-                            <td>
-                            <strong>Duration</strong><br>
-                            {{ isset($experience->date_of_joining) ? \Carbon\Carbon::parse($experience->date_of_joining)->format('d M Y') : 'N/A' }}
-                            <strong>TO</strong>
-                            {{ isset($experience->date_of_relieving) ? \Carbon\Carbon::parse($experience->date_of_relieving)->format('d M Y') : 'Present' }}
-                        </td>
+                                </thead>
+                                    <tbody>
+                                        <tr>
+                                        
+                                        <td>
+                                        <td>
+                                        <strong>Duration</strong><br>
+                                        {{ isset($experience->date_of_joining) ? \Carbon\Carbon::parse($experience->date_of_joining)->format('d M Y') : 'N/A' }}
+                                        <strong>TO</strong>
+                                        {{ isset($experience->date_of_relieving) ? \Carbon\Carbon::parse($experience->date_of_relieving)->format('d M Y') : 'Present' }}
+                                    </td>
 
 
 
-                            <td><strong>Pincode</strong><br>{{ $experience->pincode ?? 'N/A' }}</td>
-                            <td><strong>State </strong><br>{{ $experience->state_name ?? 'N/A' }}</td>
-                            <td><strong>city </strong><br>{{ $experience->city_name ?? 'N/A' }}</td>
-        </tr>
-                        </tbody>
-                    </table>
+                                        <td><strong>Pincode</strong><br>{{ $experience->pincode ?? 'N/A' }}</td>
+                                        <td><strong>State </strong><br>{{ $experience->state_name ?? 'N/A' }}</td>
+                                        <td><strong>city </strong><br>{{ $experience->city_name ?? 'N/A' }}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
 
                    
 
@@ -64,6 +64,7 @@
         </div>
     </div>
 </div>
+
 
 </div> <!-- End of ROW  -->
 </div> <!-- End of ROW  -->

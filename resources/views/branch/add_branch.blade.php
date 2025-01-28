@@ -26,7 +26,7 @@
                         <!-- Card Header -->
                         <div class="card-header d-flex justify-content-between">
                             <h4 class="card-title">
-                                {{ isset($edit) ? 'Edit Branch ' : 'Add Branch' }}
+                                {{ isset($branchData) ? 'Edit Branch ' : 'Add Branch' }}
                             </h4>
                         </div>
                     <div class="card-body ">
@@ -42,30 +42,25 @@
                                 <div class="row">
                                     <!-- Group Names Dropdown -->
                                     <div class="form-floating col-md-4 mb-3">
-                                        <x-company_hierarchy_dropdown
-                                            label="Group Names"
-                                            name="companySelect"
-                                            :options="$companies"
-                                            valueKey="company_id"
-                                            displayKey="company_name"
-                                            defaultOption="Select Group Name"
-                                            colSize="4"
-                                            :oldName="old('company_id', isset($branchData) ? $branchData->company_id : '')"
-                                        />
+                                        <select id="company" name="company" class="form-control @error('company') is-invalid @enderror" onchange="updateEntityDropdown()">
+                                            <option value="">Select Group</option>
+                                            <!-- Company options will be populated by JavaScript -->
+                                        </select>
+                                        <label for="company"  class="ps-4">Group Name</label>
+                                        @error('company')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
                                     </div>
 
-                                    <!-- Entity Names Dropdown -->
                                     <div class="form-floating col-md-4 mb-3">
-                                        <x-company_hierarchy_dropdown
-                                            label="Entity Names"
-                                            name="entitySelect"
-                                            :options="[]"
-                                            valueKey="company_entity_id"
-                                            displayKey="entity_name"
-                                            defaultOption="Select Entity Name"
-                                            :disabled="true"
-                                            :oldName="old('company_entity_id', isset($branchData) ? $branchData->company_entity_id : '')"
-                                        />
+                                        <select id="entity" name="entity" class="form-control @error('entity') is-invalid @enderror" onchange="updateBranchDropdown()">
+                                            <option value="">Select Entity</option>
+                                            <!-- Entity options will be populated based on selected company -->
+                                        </select>
+                                        <label for="entity"  class="ps-4" >Entity Name</label>
+                                        @error('entity')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
                                     </div>
 
                                     <!-- Location Code -->
@@ -221,7 +216,22 @@
         </div>
     </div>
 </div>
+@if(isset($companies) && !empty($companies))
+    <script>
+        const companyData = @json($companies);
+    </script>
+@endif
+ <!-- Include JavaScript File for Dropdown Logic -->
+<script>
+// Pre-selected values
+let selectedCompanyId = @json(old('company', isset($branchData) ? $branchData->company_id : ''));
+let selectedEntityId = @json(old('entity', isset($branchData) ? $branchData->company_entity_id : ''));
+let selectedBranchId = @json(old('branch', isset($branchData) ? $branchData->branch_entity_id : ''));
 
+
+</script>
+
+<script src="{{ asset('assets/js/select-compines.js') }}"></script>
 <script>
     // Example of populating entity dropdown based on group selected
     $(document).ready(function() {

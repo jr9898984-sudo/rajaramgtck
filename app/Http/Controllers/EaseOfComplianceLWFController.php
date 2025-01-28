@@ -10,6 +10,8 @@ use Carbon\Carbon;
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Facades\DB;
 use App\Exports\MismatchedEmployeeExport;
+use App\Exports\EaseComplianceSampleExcel;
+
 class EaseOfComplianceLWFController extends Controller
 {
     protected $CompanyHierarchyController;
@@ -263,5 +265,11 @@ private function validateWages($employee, $category, $basicWages)
         default:
             return false;
     }
-}}
+}
+
+public function downloadSampleCompliance()
+{
+    return Excel::download(new EaseComplianceSampleExcel, 'Ease_compliance_lwf.xlsx');
+}
+}
 

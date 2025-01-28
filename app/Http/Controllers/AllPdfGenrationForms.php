@@ -1187,7 +1187,7 @@ public function leaveRegisterData(Request $request)
         $data = [
             'detailsData' => $detailsData,
             'companies' => $companies,
-            'page' => "advanceAmount\advance_pdf_generation",
+            'page' => "advanceAmount.advance_pdf_generation",
         ];
     
         // Return view with data

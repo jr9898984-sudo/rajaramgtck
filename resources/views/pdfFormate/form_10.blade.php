@@ -8,7 +8,7 @@
                             <!-- Wage Register Table -->
                             <div class="table-responsive">
                             <table border="1" style="border-collapse: collapse; width: 100%; font-size: 12px;">
-                                <thead>
+                              
                                     <tr>
                                         <th colspan="6" style="text-align: center; font-weight: bold; font-size: 18px; line-height: 1.5;">
                                             FORM 'A' <br>&nbsp; (See Rule 3) <br>
@@ -19,7 +19,7 @@
                                         </th>
                                     </tr>
                                     
-                                </thead>
+                              
                                 <tbody>
                                     <tr>
                                         <td colspan="3" >Name and Address of Establishment</td>

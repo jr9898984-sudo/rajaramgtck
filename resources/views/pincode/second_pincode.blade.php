@@ -1,5 +1,5 @@
-<div class="form-floating mb-3">
-    <label class="required" for="Secondpincode">Pin Code<span class="requiredClass">*</span>:</label>
+<div class="form-floating col-md-4 mb-3">
+<label class="required" for="Secondpincode">Pin Code<span class="requiredClass">*</span>:</label>
     <input
         type="text"
         class="form-control @error('Secondpincode') is-invalid @enderror"
@@ -16,6 +16,7 @@
 
 
 
+<div class="form-floating col-md-4 mb-3">
 
     <x-company_hierarchy_dropdown
         label="State"
@@ -24,10 +25,12 @@
         valueKey="state_id"
         displayKey="state_name"
         defaultOption="Select State Name"
-        colSize="4"
         :disabled="true"
         :oldName="old('SecondStateSelect', isset($companyData) ? $companyData->entity_state_id : '')"
-    /><br>
+    />
+</div>
+<div class="form-floating col-md-4 mb-3">
+
     <x-company_hierarchy_dropdown
         label="City"
         name="SecondCitySelect"
@@ -39,4 +42,5 @@
         :disabled="true"
         :oldName="old('SecondCitySelect', isset($companyData) ? $companyData->entity_city_id : '')"
     />
+</div>
     <script src="../assets/js/pincode-apicall.js"></script>

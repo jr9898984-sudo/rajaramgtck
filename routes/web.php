@@ -59,6 +59,7 @@ use App\Http\Controllers\Form8Controller;
 use App\Http\Controllers\Form9Controller;
 use App\Http\Controllers\FormateController;
 use App\Http\Controllers\FormTAttendanceController;
+use App\Http\Controllers\FormUController;
 use App\Http\Controllers\GreetingMailsController;
 use App\Http\Controllers\HolidaysController;
 use App\Http\Controllers\leave_management;
@@ -368,6 +369,7 @@ Route::middleware([LoginAuth::class])->group(function () {
 
     Route::get('/ease-compliance-form', [EaseCompliancePdfController::class, 'easeComplianceData']);
     Route::get('/ease-compliance-form-generate/{name}/{branchId}/{complianceDate}', [EaseCompliancePdfController::class, 'generateCompliancePdf']);
+    Route::get('/download-sample-compliance-lwf', [EaseOfComplianceLWFController::class, 'downloadSampleCompliance'])->name('downloadSampleCompliance');
 
 
     Route::get('/childlabour-formA', [AllPdfGenrationForms::class, 'childlabour']);
@@ -510,6 +512,7 @@ Route::post('/get-employees-by-company', [MaternitybenefitController::class, 'ge
 Route::get('/maternity-view-all/{maternityId}', [MaternitybenefitController::class, 'maternitydetails'])->name('maternity-view-all');
 Route::post('/get-female-employees-by-branch', [MaternitybenefitController::class, 'getEmployeesByBranch'])->name('get.employees.by.branch');
 
+Route::resource('formU', FormUController::class);
 
  Route::resource('form6', Form6Controller::class);
  Route::resource('form7', Form7Controller::class);

@@ -26,7 +26,7 @@
                     
                     <div class="form-floating col-md-6 mb-3">
                         <input type="text" class="form-control @error('account_holder_name') is-invalid @enderror" id="account_holder_name" name="account_holder_name" placeholder="Enter Account Holder Name" value="{{ isset($payment_data['account_holder_name']) ? $payment_data['account_holder_name'] : '' }}" required>
-                        <label for="account_holder_name">A/C Holder Name<span class="requiredClass">*</span></label>
+                        <label for="account_holder_name" class="ps-4">A/C Holder Name<span class="requiredClass">*</span></label>
                         <div class="invalid-feedback">Please provide Account Holder Name.</div>
                     </div>
                     
@@ -163,7 +163,6 @@ document.getElementById('identityForm').addEventListener('submit', function(even
 });
 
 
-</script><input type="text" id="phone" />
 <script>
     $(document).ready(function() {
         $('#phone').mask('(000) 000-0000'); // Apply phone number mask
