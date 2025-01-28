@@ -350,8 +350,6 @@ $(document).on('click', '.saveDirectorBtn', function () {
     var newJoiningDate = $row.find('.joining-date-input').val();
     var newLastWorkingDate = $row.find('.last-working-date-input').val();
 
-
-    // Save updated details via AJAX
     saveDirectorDetails($row, directorId, newDirectorName, newJoiningDate, newLastWorkingDate);
 });
 
