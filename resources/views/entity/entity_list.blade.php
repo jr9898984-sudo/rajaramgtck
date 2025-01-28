@@ -217,8 +217,7 @@ $(document).on('click', '#viewDirectorsBtn', function () {
     var company_entity_id = $(this).data('company_entity_id');
     var entity_name = $(this).data('entity_name');
 
-    console.log("Company Entity ID:", company_entity_id);
-    console.log("Entity Name:", entity_name);
+
 
     // Set the modal title dynamically based on the entity_name
     $('#editDirectorModal .modal-title').text('Edit Directors for ' + entity_name);
@@ -292,7 +291,6 @@ $(document).on('click', '.editDirectorBtn', function () {
     var $row = $(this).closest('tr');
     var directorId = $row.data('director-id');
 
-    console.log("Editing director with ID:", directorId);
 
     // Store original values in data attributes
     $row.data('original-name', $row.find('.director-name').text().trim());
@@ -316,7 +314,7 @@ function enableEditMode($row) {
     // Replace Edit button with Save and Cancel buttons
     $row.find('.editDirectorBtn').replaceWith(`
         <button class="btn btn-success btn-sm saveDirectorBtn">Save</button>
-        <button class="btn btn-secondary btn-sm cancelEditBtn">Cancel</button>
+        <button class="btn btn-dark btn-sm cancelEditBtn">Cancel</button>
     `);
 }
 
@@ -352,7 +350,6 @@ $(document).on('click', '.saveDirectorBtn', function () {
     var newJoiningDate = $row.find('.joining-date-input').val();
     var newLastWorkingDate = $row.find('.last-working-date-input').val();
 
-    console.log("Saving changes for director ID:", directorId);
 
     // Save updated details via AJAX
     saveDirectorDetails($row, directorId, newDirectorName, newJoiningDate, newLastWorkingDate);
