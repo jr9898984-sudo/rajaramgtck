@@ -92,7 +92,7 @@
                 <form id="addressForm" method="POST" action="{{ isset($address_data['address_id']) ? route('storeAddress', $address_data['address_id']) : route('storeAddress') }}" novalidate>
                     @csrf
                     <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0' }}">
-                    <input type="hidden" name="employee_personal_id" value="{{ isset($personal_data['emp_per_id']) ? $personal_data['emp_per_id'] : '' }}">
+                    <input type="hidden" name="emp_personal_details_id" value="{{ isset($personal_data['emp_per_id']) ? $personal_data['emp_per_id'] : '' }}">
 
                     <div class="modal-body">
                         <!-- Present Address -->
@@ -209,4 +209,91 @@
             $(this).find('.modal-title').text(modalTitle);
         });
     });
+</script>
+
+
+<script>
+    
+document.addEventListener('DOMContentLoaded', function () {
+    const copyAddressCheckbox = document.getElementById('copyAddress');
+    const currentPincode = document.getElementById('pincode');
+    const permanentPincode = document.getElementById('Secondpincode');
+    const currentStateSelect = document.getElementById('StateSelect');
+    const permanentStateSelect = document.getElementById('SecondStateSelect');
+    const currentCitySelect = document.getElementById('CitySelect');
+    const permanentCitySelect = document.getElementById('SecondCitySelect');
+    const currentStreetAddress = document.getElementById('current_address_line1');
+    const permanentStreetAddress = document.getElementById('permanent_address_line1');
+    const currentCountrySelect = document.getElementById('current_country');
+    const permanentCountrySelect = document.getElementById('permanent_country');
+
+    // Function to copy address details from current to permanent address
+    function copyAddressDetails() {
+        // Copying street address and country
+        permanentStreetAddress.value = currentStreetAddress.value;
+        permanentCountrySelect.value = currentCountrySelect.value;
+        
+        permanentPincode.value = currentPincode.value;
+        
+        // Call AJAX to get state and city based on pincode
+        $.ajax({
+            url: `https://api.postalpincode.in/pincode/${currentPincode.value}`,
+            type: "GET",
+            success: function (data) {
+                if (data[0].Status === "Success") {
+                    var postOffices = data[0].PostOffice;
+
+                    if (postOffices.length > 0) {
+                        var state = postOffices[0].State;
+                        var city = postOffices[0].District;
+                        console.log(state);
+                        // Set state and city values for the permanent address
+                        permanentStateSelect.value = state;
+                        permanentCitySelect.value = city;
+                    }
+                } else {
+                    // If pincode is invalid or no data, clear the fields
+                    permanentStateSelect.value = '';
+                    permanentCitySelect.value = '';
+                }
+            },
+            error: function () {
+                alert("Error fetching data. Please try again later.");
+            }
+        });
+    }
+
+    // Function to enable or disable the permanent address fields
+    function togglePermanentAddressFields(enable) {
+        permanentStateSelect.disabled = !enable;
+        permanentCitySelect.disabled = !enable;
+        permanentPincode.disabled = !enable;
+        permanentStreetAddress.disabled = !enable;
+        permanentCountrySelect.disabled = !enable;
+    }
+
+    // Event listener for checkbox to copy or reset permanent address fields
+    copyAddressCheckbox.addEventListener('change', function () {
+        if (this.checked) {
+            copyAddressDetails(); // Copy current address details to permanent
+            togglePermanentAddressFields(true); // Enable the fields
+        } else {
+            // Clear permanent address fields and disable them
+            permanentPincode.value = '';
+            permanentStateSelect.value = '';
+            permanentCitySelect.value = '';
+            permanentStreetAddress.value = '';
+            permanentCountrySelect.value = '';
+            togglePermanentAddressFields(false); // Disable the fields
+        }
+    });
+
+    currentPincode.addEventListener('input', function () {
+        if (copyAddressCheckbox.checked) {
+            permanentPincode.value = this.value;
+            copyAddressDetails(); // Call the function to update state and city based on pincode
+        }
+    });
+});
+
 </script>

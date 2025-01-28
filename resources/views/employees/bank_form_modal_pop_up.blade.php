@@ -56,7 +56,7 @@
 
                             <div class="mb-4 text-center p-3 rounded iq-thumb">
                                 <a href="{{ route('downloadBankFile', ['bank_account_number' => $payment_data['bank_account_number']]) }}" target="_blank">
-                                    <img src="{{ $bank_img_path ?? '../assets/images/layouts/page-7/default.png' }}" class="img-fluid" alt="Bank Image" />
+                                    <img src="{{ $bank_img_path ?? '../assets/images/layouts/page-7/default.png' }}" class="img-fluid" alt="Bank Image" style="width: 100px; height: 100px;"/>
                                     <h6>{{ 'bank_' . ($payment_data['bank_account_number'] ?? 'N/A') }}</h6>
                                 </a>
                             </div>
@@ -163,7 +163,6 @@ document.getElementById('identityForm').addEventListener('submit', function(even
 });
 
 
-<script>
     $(document).ready(function() {
         $('#phone').mask('(000) 000-0000'); // Apply phone number mask
     });
