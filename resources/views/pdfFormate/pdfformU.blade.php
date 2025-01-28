@@ -8,7 +8,7 @@
                             <!-- Wage Register Table -->
                             <div class="table-responsive">
                                 <table border="1" style="border-collapse: collapse; width: 100%; font-size: 12px;">
-                                    <thead>
+                                 
                                         <tr>
                                             <th colspan="9" style="text-align: center; font-weight: bold; font-size: 18px; line-height: 1.5;">
                                                 FORM U <br>&nbsp;  COMBINED ANNUAL RETURN							
@@ -48,7 +48,7 @@
                                             </td>
                                         </tr>
 
-                                    </thead>
+                                    
                                     <tbody>
                                         <tr>
                                             <th style="text-align: left; border: 1px solid black;" colspan="3">Day in a Year 2024</th>
