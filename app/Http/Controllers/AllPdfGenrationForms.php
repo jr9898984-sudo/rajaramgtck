@@ -1519,29 +1519,25 @@ private function StateWisecheckDataExists($branchSelect, $year, $month)
     ];
 }
 
-public function generateformUpdf($name, $branchId, $year, $month, $State)
+public function generateformUpdf($name, $branchId, $year, $State)
 { 
     // Dump the value of $State to check what it contains
-    $companies = $this->CompanyHierarchyController->getCompanyHierarchy();
-
-    // Fetching data based on form name (attendance or pay)
-    if ($name === 'formu') {
-        $detailsData = $this->formUData($branchId, $year, $month, $State);
-    } else {
-        return back()->withErrors(['error' => 'Invalid form name specified.']);
-    }
+    // if ($name === 'formu') {
+    //     $detailsData = $this->formUData($State,$branchId, $year);
+    // } else {
+    //     return back()->withErrors(['error' => 'Invalid form name specified.']);
+    // }
 
     // Convert the $detailsData array to a collection
-    $detailsData = collect($detailsData);  // This will make it a collection if it's an array
+    // $detailsData = collect($detailsData);  // This will make it a collection if it's an array
 
-    // Check if $detailsData is empty
-    if ($detailsData->isEmpty()) {
-        return back()->withErrors(['error' => 'No records found for the given date range.']);
-    }
+    // // Check if $detailsData is empty
+    // if ($detailsData->isEmpty()) {
+    //     return back()->withErrors(['error' => 'No records found for the given date range.']);
+    // }
     // Prepare the data for the PDF view
     $data = [
-        'details' => $detailsData,
-        'companies' => $companies,
+        // 'details' => $detailsData,
         'page' => 'pdfformate.pdfformU',
         'is_pdf' => true,
     ];
@@ -1554,28 +1550,57 @@ public function generateformUpdf($name, $branchId, $year, $month, $State)
 }
 
 
-public function formUData($branchSelect, $year,$month,$State)
-{ 
-    
-    $payRegisterDetails = AttendanceRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
-    ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
-    ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
-    ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
-    ->join('company_entity', 'company_entity.company_entity_id', '=', 'company_branch.company_entity_id')
-    ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
-    ->join('pay_register', 'pay_register.branch_entity_id', '=', 'company_branch.branch_entity_id') // Join pay_register table
-    ->join('attendance_register as attendance_register_branch', 'attendance_register_branch.branch_entity_id', '=', 'pay_register.branch_entity_id')
-    ->join('company_branch as company_branch2', 'company_branch2.branch_entity_id', '=', 'pay_register.branch_entity_id') // Alias for 
-    ->join('maternity_benefit', function ($join) {
-        $join->on('maternity_benefit.employee_id', '=', 'pay_register.employee_id')
-             ->on('maternity_benefit.branch_entity_id', '=', 'pay_register.branch_entity_id'); // Ensures both match
+    public function formUData($State, $branchId, $year)
+    { 
+        $query = AttendanceRegister::join('pay_register', 'pay_register.branch_entity_id', '=', 'attendance_register.branch_entity_id')
+        ->join('maternity_benefit', 'maternity_benefit.branch_entity_id', '=', 'pay_register.branch_entity_id')
+        ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
+        ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
+        ->join('company_branch', 'company_branch.branch_entity_id', '=', 'pay_register.branch_entity_id')
+        ->join('company_entity', 'company_entity.company_entity_id', '=', 'company_branch.company_entity_id')
+        ->join('company', 'company.company_id', '=', 'company_entity.company_id')
+        ->where('company_branch.branch_state_id', $State)
+        ->where('pay_register.branch_entity_id', $branchId)
+        ->whereYear('attendance_register.monthly_start_date', $year)
+        ->whereRaw('YEAR(pay_register.monthly_start_date) = YEAR(attendance_register.monthly_start_date)')
+        ->where('attendance_register.is_active', 1)
+        ->whereNotNull('pay_register.monthly_start_date')
+        ->select([
+            'attendance_register.*',
+            'pay_register.*',
+            'maternity_benefit.*',
+            'emp_company_table.*',
+            'employee_personal_details.*',
+            'company_branch.*',
+            'company_entity.*',
+            'company.*'
+        ])
+        ->groupBy('attendance_register.attendance_reg_id'); 
+
+    $data = $query->get(); 
+
+    $mappedData = $data->map(function ($item) {
+        return [
+            'employee_id' => $item->employee_id,
+            'employee_name' => $item->emp_per_name ?? '', 
+            'branch_name' => $item->branch_name ?? '', 
+            'company_name' => $item->company_name ?? '', 
+            'monthly_start_date' => $item->monthly_start_date ?? '',
+            'gender' => $item->gender ?? '',
+
+        ];
     });
-dd($payRegisterDetails);
+
+
+
+
+    $payRegisterDetails = AttendanceRegister::join('pay_register', 'pay_register.branch_entity_id', '=', 'attendance_register.branch_entity_id');
+    
         
     $totalPCount = 0;
 
     // Map and process the fetched data
-    return $payRegisterDetails->map(function ($item) use ($branchSelect, $year,$month, &$totalPCount) {
+    return $payRegisterDetails->map(function ($item) use ($branchSelect, $year, &$totalPCount) {
         // Decode the JSON into an associative array for pay_register
         $empDetails = json_decode($item->emp_details, true);
 

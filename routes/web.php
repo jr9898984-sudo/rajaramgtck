@@ -361,7 +361,7 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/lwf-form-generate/{name}/{branchId}/{year}/{month}', [AllPdfGenrationForms::class, 'generatelwfpdf']);
 
     Route::get('/formU-list', [FormUController::class, 'formUData']);
-    Route::get('/formU-form-generate/{name}/{branchId}/{year}/{month}/{State}', [AllPdfGenrationForms::class, 'generateformUpdf']);
+    Route::get('/formU-form-generate/{name}/{branchId}/{year}/{State}', [AllPdfGenrationForms::class, 'generateformUpdf']);
 
     Route::get('/suspension-form', [AllPdfGenrationForms::class, 'supensionData']);
     Route::get('/suspension-form-generate/{name}/{branchId}/{supensionDate}', [AllPdfGenrationForms::class, 'generateSuspesion']);
