@@ -47,8 +47,8 @@
                                             <td colspan="7" style="text-align: left; border: 1px solid black;">
                                             </td>
                                         </tr>
-                                        <tr>
-                                            <td style="border: 1px solid black;" colspan="2">  Full Postal Address
+                                         <tr>
+                                            <td style="border: 1px solid black;" colspan="2">  Name of the Establishment
                                             </td>
                                             <td colspan="7" style="text-align: left; border: 1px solid black;">
                                             </td>
@@ -72,7 +72,7 @@
                                     </tr>
 
                                         <tr>
-                                        <th style=""></th>
+                                        <th style="" colspan="9"></th>
                                         </tr>
                                        
                                         <tr>
@@ -108,7 +108,7 @@
                                             <td style="text-align: center; border: 1px solid black;"colspan="2"></td>
                                         </tr>
                                         <tr>
-                                            <td style=""></td>
+                                            <td style="" colspan="9"></td>
                                         </tr>
                                         
                                         
@@ -131,7 +131,7 @@
                                             <td style="text-align: center; border: 1px solid black;"colspan="2">20</td>
                                         </tr>
                                         <tr>
-                                        <th style="text-align: center; border: 1px solid black;"></th>
+                                        <th style="text-align: center; border: 1px solid black;" colspan="9"></th>
                                         </tr>
                                         <tr>
                                             <th style="text-align: left; border: 1px solid black;">Months	</th>
@@ -318,7 +318,7 @@
                                             <td style="text-align: center; border: 1px solid black;">142122</td>
                                         </tr>
                                         <tr>
-                                            <td style=""></td>
+                                            <td style="" colspan="9"></td>
                                         </tr>
                                        
                                         <tr>
@@ -352,7 +352,7 @@
                                             <td style="text-align: center; border: 1px solid black;" colspan="2"></td>
                                         </tr>
                                         <tr>
-                                            <td style=""></td>
+                                            <td style="" colspan="9"></td>
                                         </tr>	
                                         <tr>
                                         <th style="text-align: left; border: 1px solid black;"  colspan="9">Particulars of Earned Leave with Wages :</th>
@@ -386,7 +386,7 @@
 
                                         </tr>
                                         <tr>
-                                            <td style=""></td>
+                                            <td style="" colspan="9"></td>
                                         </tr>	
                                         <tr>
                                         <th style="text-align: left; border: 1px solid black;"  colspan="9">Whether the following Welfare Measures are provided ? </th>
@@ -412,7 +412,7 @@
                                            
                                         </tr>
                                         <tr>
-                                            <td style=""></td>
+                                            <td style="" colspan="9"></td>
                                         </tr>	
                                         <tr>
                                         <th style="text-align: left; border: 1px solid black;"  colspan="9">Maternity Benefits : 9-A) Particulars of Maternity Benefits : </th>
@@ -438,23 +438,20 @@
                                            
                                         </tr>
                                         <tr>
-                                            <td style="text-align: center; border: 1px solid black;"  colspan="1">4 </td>
-                                            <th style="text-align: left; border: 1px solid black;" colspan="2" rowspan="2">NUmber od womens Died	</th>
-                                            <th style="text-align: left; border: 1px solid black;" colspan="2">a.Before Delivery</th>
-                                            <td style="text-align: left; border: 1px solid black;" colspan="4"></th>
-
-                                           
+                                            <td style="text-align: center; border: 1px solid black;" colspan="1">4</td>
+                                            <th style="text-align: left; border: 1px solid black;" colspan="2" rowspan="2">Number of Women Died</th>
+                                            <th style="text-align: left; border: 1px solid black;" colspan="2">a. Before Delivery</th>
+                                            <td style="text-align: left; border: 1px solid black;" colspan="4"></td>
                                         </tr>
                                         <tr>
-                                            <th style="text-align: center; border: 1px solid black;"  colspan="1"> </th>
-                                            <th style="text-align: left; border: 1px solid black;" colspan="2"> b.After Deliverry</th>
-                                            <td style="text-align: left; border: 1px solid black;" colspan="6"> </td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="1"></td>
+                                            <th style="text-align: left; border: 1px solid black;" colspan="2">b. After Delivery</th>
+                                            <td style="text-align: left; border: 1px solid black;" colspan="4"></td>
+                                        </tr>
 
-
-                                           
                                         </tr>
                                         <tr>
-                                            <td style=""></td>
+                                            <td style="" colspan="9"></td>
                                         </tr>
                                        
                                         <tr>
@@ -475,15 +472,9 @@
                                             <td style="text-align: center; border: 1px solid black;" colspan="2"></td>
                                             <td style="text-align: center; border: 1px solid black;" colspan="2"></td>
                                         </tr>
-                                        <tr>
-                                            <td style="text-align: left; border: 1px solid black;" colspan="1">Illness (Additional Leave under Sec 10)</td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="4"></td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2"></td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2"></td>
-                                        </tr>
                                        
                                         <tr>
-                                            <td style=""></td>
+                                            <td style="" colspan="9"></td>
                                         </tr>
                                        
                                         <tr>
@@ -533,7 +524,7 @@
 
                                         </tr>
                                         <tr>
-                                            <td style=""></td>
+                                            <td style="" colspan="9"></td>
                                         </tr>
                                        
                                         <tr>
@@ -583,7 +574,7 @@
                                            
                                         </tr>
                                         <tr>
-                                            <td style=""></td>
+                                            <td style="" colspan="9"></td>
                                         </tr>
                                        
                                         <tr>
