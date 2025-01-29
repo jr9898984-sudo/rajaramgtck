@@ -542,14 +542,29 @@ class EmployeeController extends Controller
 
     public function storeAddress(Request $request, $addr_id = null)
     {
+        $state = State::where('state_name', $request->StateSelect)->first();
+        $city = City::where('city_name', $request->CitySelect)
+                    ->orWhere('alternate_city_name', $request->CitySelect)
+                    ->first();
+        $permanentstate = State::where('state_name', $request->SecondStateSelect)->first();
+        $permanentcity = City::where('city_name', $request->SecondCitySelect)
+        ->orWhere('alternate_city_name', $request->SecondCitySelect)->first();
         // Validate incoming data
-        $validatedData = $request->validate([
-            'current_city' => 'nullable|exists:cities,id',
+        $validatedData = $request->merge([
+            'current_zip_code' => $request->input('pincode'),
+            'current_state' => $state ? $state->id : null,
+            'current_city' => $city ? $city->id : null,
+            'permanent_zip_code' => $request->input('Secondpincode'),
+            'permanent_state' => $permanentstate ? $permanentstate->id : null,
+            'permanent_city' => $permanentcity ? $permanentcity->id : null,
+
+        ])->validate([
+            'current_city' => 'nullable|exists:cityes,id',
             'current_state' => 'nullable|exists:states,id',
             'current_zip_code' => 'nullable|string|max:6|min:6|sometimes',
             'current_country' => 'required|string|max:100',
             'current_address_line1' => 'required|string|max:255',
-            'permanent_city' => 'nullable|exists:cities,id',
+            'permanent_city' => 'nullable|exists:cityes,id',
             'permanent_state' => 'nullable|exists:states,id',
             'permanent_zip_code' => 'nullable|string|max:6|min:6|sometimes',
             'permanent_country' => 'required|string|max:100',
@@ -557,45 +572,6 @@ class EmployeeController extends Controller
             'emp_personal_details_id' => 'required|integer',
         ]);
         
-        // Ensure `current_zip_code` is set
-        $validatedData['current_zip_code'] = $request->pincode ?? $validatedData['current_zip_code'] ?? null;
-        
-        $validatedData['permanent_zip_code'] = $request->Secondpincode ?? $validatedData['permanent_zip_code'] ?? null;
-
-   
-        // Retrieve the state and city for the current address
-        $currentState = State::where('state_name', $request->StateSelect)->first();
-        $currentCity = City::where('city_name', $request->CitySelect)
-                           ->orWhere('alternate_city_name', $request->CitySelect)
-                           ->first();
-    
-        // Log current address details for debugging
-        Log::info('Current Address:', [
-            'state' => $currentState ? $currentState->state_name : null,
-            'city' => $currentCity ? $currentCity->city_name : null,
-        ]);
-    
-        $validatedData['current_state'] = $currentState ? $currentState->id : null;
-        $validatedData['current_city'] = $currentCity ? $currentCity->id : null;
-    
-        // Retrieve the state and city for the permanent address
-        $permanentState = State::where('state_name', $request->SecondStateSelect)->first();
-        $permanentCity = City::where('city_name', $request->SecondCitySelect)
-                             ->orWhere('alternate_city_name', $request->SecondCitySelect)
-                             ->first();
-    
-        // Log permanent address details for debugging
-        Log::info('Permanent Address:', [
-            'state' => $permanentState ? $permanentState->state_name : null,
-            'city' => $permanentCity ? $permanentCity->city_name : null,
-        ]);
-    
-        $validatedData['permanent_state'] = $permanentState ? $permanentState->id : null;
-        $validatedData['permanent_city'] = $permanentCity ? $permanentCity->id : null;
-   
-        // Log the final validated data
-        Log::info('Validated Data:', $validatedData);
-    
         $user_id = $request->user()->id;
         $module = 'AddressDetail';
         $action = $addr_id ? 'UPDATED' : 'ADDED';

@@ -340,7 +340,7 @@ let selectedBranchId = @json(old('branch', isset($job_data) ? $job_data->company
     @include('company.select_company_details')
 
 <!-- Link to the custom JS for the maternity date picker -->
-<script src="../assets/js/maternity_datepicker.js"></scrip
+<script src="../assets/js/maternity_datepicker.js"></script>
 <script>
 
 document.addEventListener("DOMContentLoaded", function() {
@@ -354,7 +354,7 @@ document.addEventListener("DOMContentLoaded", function() {
     function toggleEmploymentFields() {
         const selectedType = employmentType.value;
 
-if (['full_time','contract', 'part_time', 'internship'].includes(selectedType)) {
+if (['contract', 'part_time', 'internship'].includes(selectedType)) {
             // Show start and end date fields
             startDateField.style.display = 'block';
             endDateField.style.display = 'block';
