@@ -103,7 +103,7 @@
     function setEducationData(education = {}) {
         const educationForm = $('#EducationForm');
         const modalTitle = $('#editEducationModalLabel');
-        const submitButton = $('#updateEducationBtn');
+        const submitButton = $('#updateEducationtBtn');
 
         // Populate form fields or reset
         const fields = [

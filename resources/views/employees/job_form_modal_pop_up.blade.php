@@ -68,7 +68,6 @@
 
 
                                             <div class="form-floating col-md-4 mb-3">
-                                                <label for="department"><span class="requiredClass"></span></label>
                                                 <select class="form-control @error('department') is-invalid @enderror" id="department" name="department" required>
                                                     <option value="">Select Department</option>
                                                     @foreach($department as $dept)
@@ -79,6 +78,7 @@
                                                         </option>
                                                     @endforeach
                                                 </select>
+                                                <label for="department" class="ps-4"><span class="requiredClass">Department</span></label>
                                                 @error('department')
                                                     <div class="invalid-feedback">{{ $message }}</div>
                                                 @enderror
@@ -86,7 +86,6 @@
 
 
                                                 <div class="form-floating col-md-4 mb-3">
-                                                    <label for="designation"><span class="requiredClass"></span></label>
                                                     <select class="form-control @error('designation') is-invalid @enderror" id="designation" name="designation" required>
                                                         <option value="">Select Designation</option>
                                                         @foreach($designations as $designation)
@@ -97,6 +96,7 @@
                                                             </option>
                                                         @endforeach
                                                     </select>
+                                                    <label for="designation" class="ps-4"><span class="requiredClass">Designation</span></label>
                                                     @error('designation')
                                                         <span class="invalid-feedback">{{ $message }}</span>
                                                     @enderror
@@ -156,7 +156,7 @@
                                                                 <option value="part_time" {{ (old('employment_type', $job_data->employment_type ?? '') == 'part_time') ? 'selected' : '' }}>Part Time</option>
                                                                 <option value="internship" {{ (old('employment_type', $job_data->employment_type ?? '') == 'internship') ? 'selected' : '' }}>Internship</option>
                                                             </select>
-                                                            <label for="employment_type" class="ps-4"></label>
+                                                            <label for="employment_type" class="ps-4">Employment Type</label>
                                                             @error('employment_type')
                                                                 <span class="invalid-feedback">{{ $message }}</span>
                                                             @enderror
@@ -431,9 +431,9 @@ if (['contract', 'part_time', 'internship'].includes(selectedType)) {
     });
 });
 </script>
-<!-- <script>
+<script>
     // Assuming $statesandcitiesandzones is an array in PHP
     const statesandcitiesandzones = @json($statesandcitiesandzones);
     console.log(statesandcitiesandzones); // Verify the structure
-</script> -->
+</script>
 <script src="{{ asset('assets/js/company-hierarchy.js') }}"></script>

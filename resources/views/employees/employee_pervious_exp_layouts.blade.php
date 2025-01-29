@@ -18,7 +18,7 @@
                     <table class="table table-bordered">
                     <thead>
                             <tr>
-                            <th colspan="3" class="text-dark text-center" style="font-size: 1.25rem; white-space: nowrap;">
+                            <th colspan="5" class="text-dark text-center" style="font-size: 1.25rem; white-space: nowrap;">
                                 <div class="d-flex justify-content-between align-items-center">
                                     <span class="mx-auto">
                                         {{ $experience->company_name ?? 'N/A' }} ( {{ $experience['job_title'] ?? 'Not Set' }} )
