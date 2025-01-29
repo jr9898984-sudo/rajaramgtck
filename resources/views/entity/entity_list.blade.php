@@ -218,6 +218,7 @@ $(document).on('click', '#viewDirectorsBtn', function () {
     var entity_name = $(this).data('entity_name');
 
 
+    
 
     // Set the modal title dynamically based on the entity_name
     $('#editDirectorModal .modal-title').text('Edit Directors for ' + entity_name);
@@ -225,6 +226,9 @@ $(document).on('click', '#viewDirectorsBtn', function () {
     // Show the modal
     $('#editDirectorModal').modal('show');
 
+    if (company_entity_id) {
+        $('#popAddDirector').attr('href', '/directors/' + company_entity_id);
+    }
     // Fetch directors via AJAX
     fetchDirectors(company_entity_id);
 });

@@ -41,8 +41,8 @@
                     </table>
                     <div class="modal-footer">
                         <!-- Button for 'Add Directors' with the same size -->
-                        <a class="btn btn-primary btn-sm" href="">
-                            <i class="ri-eye-line"></i> Add Directors
+                        <a  id ="popAddDirector" class="btn btn-primary btn-sm" href="">
+                        <i class="ri-eye-line"></i> Add Directors
                         </a>
                         
                         <!-- Button for 'Cancel' with the same size -->
