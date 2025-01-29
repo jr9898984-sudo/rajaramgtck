@@ -78,8 +78,7 @@ class FormUController extends Controller
             $query->where('company_branch.branch_state_id', $state_id);
         }
         if ($month_data) {
-            $query->whereYear('attendance_register.monthly_start_date', $year)
-                  ->whereMonth('attendance_register.monthly_start_date', $month);
+            $query->whereYear('attendance_register.monthly_start_date', $year);
         }
         
         // Execute the query and fetch the results
