@@ -4,7 +4,7 @@
    
         <div class="container-fluid px-4">
             <!-- Welcome Section -->  
-            <h1 class="mt-4"> Form U  </h1>
+            <h1 class="mt-4"> Form U  Pdf Generation</h1>
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/ Form U  </li>
             </ol> 
@@ -86,13 +86,27 @@
                                                 @enderror
                                             </div>
 
+                                             @php
+                                                $currentYear = date('Y');
+                                                $startYear = 1900;
+                                                $endYear = $currentYear + 10; // Allows selection of future years
+                                            @endphp
+
                                             <div class="form-floating col-md-4 mb-3">
-                                                <input type="month" class="form-control @error('month') is-invalid @enderror" id="month" name="month" placeholder="Month" required>
-                                                <label for="month" class="ps-4">Month<span class="requiredClass"></span></label>
-                                                @error('month')
+                                                <select class="form-control @error('year') is-invalid @enderror" id="year" name="year" required>
+                                                    <option value="">Select Year</option>
+                                                    @for ($year = $startYear; $year <= $endYear; $year++)
+                                                        <option value="{{ $year }}">{{ $year }}</option>
+                                                    @endfor
+                                                </select>
+                                                <label for="year" class="ps-4">Year<span class="requiredClass"></span></label>
+                                                @error('year')
                                                     <div class="invalid-feedback">{{ $message }}</div>
                                                 @enderror
                                             </div>
+
+
+
 
                                             <div class="form-floating col-md-4 mb-3">
                                                 <button type="submit" class="btn btn-primary mt-2">Search</button>
@@ -105,8 +119,8 @@
                                     <thead>
                                         <tr>
                                             <th>SI No</th>
-                                            <th>Branch Name</th>
                                             <th>state name</th>
+                                            <th>Branch Name</th>
                                             <th>Form Name</th>
                                             <th>Year</th>
                                             <th>Action</th>
@@ -122,7 +136,7 @@
                                                 
                                                 
                                                 <td>Form U</td>
-                                                <td>{{ \Carbon\Carbon::parse($form->monthly_start_date)->format('F Y') }}</td>
+                                                <td>{{ \Carbon\Carbon::parse($form->monthly_start_date)->format(' Y') }}</td>
                                                 <td>
                                                 <a class="btn btn-primary btn-sm" href="{{ url('formU-form-generate/formu/' . $form->branch_entity_id . '/' . \Carbon\Carbon::parse($form->monthly_start_date)->year . '/' . \Carbon\Carbon::parse($form->monthly_start_date)->month . '/' . $form->id) }}">
                                                 Download

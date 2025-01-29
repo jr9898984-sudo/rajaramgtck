@@ -1557,55 +1557,21 @@ public function generateformUpdf($name, $branchId, $year, $month, $State)
 public function formUData($branchSelect, $year,$month,$State)
 { 
     
-    $payRegisterDetails = PayRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
+    $payRegisterDetails = AttendanceRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
     ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
     ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
     ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
-     ->join('company_entity', 'company_entity.company_entity_id', '=', 'company_branch.company_entity_id')
+    ->join('company_entity', 'company_entity.company_entity_id', '=', 'company_branch.company_entity_id')
     ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
-     ->join('attendance_register as attendance_register_branch', 'attendance_register_branch.branch_entity_id', '=', 'pay_register.branch_entity_id') 
-    ->join('company_branch as company_branch2', 'company_branch2.branch_entity_id', '=', 'attendance_register_branch.branch_entity_id') // Alias for second join on company_branch
-     ->where('states.id', $State)
-    ->where('pay_register.branch_entity_id', $branchSelect)
-     ->whereYear('pay_register.monthly_start_date', $year)
-     ->whereMonth('pay_register.monthly_start_date', $month)
-    ->where('emp_company_table.is_active', 1)
-    ->select(
-        DB::raw("CONCAT(
-                    IFNULL(employee_personal_details.first_name, ''), ' ', 
-                    IFNULL(employee_personal_details.middle_name, ''), ' ', 
-                    IFNULL(employee_personal_details.last_name, '')
-                ) as fullname"),
-        'emp_company_table.employee_id',
-        'pay_register.pay_reg_id',
-        'pay_register.emp_details',
-        'company.company_name',
-        'company_branch.location_code',
-        'states.state_name',
-        'states.id',
-
-        'company_branch.branch_address',
-        'company_branch.emp_name',
-         'company_entity.lin_number',
-        'pay_register.monthly_start_date',
-
-         'attendance_register_branch.emp_details as attendance_emp_details' // Add attendance_emp_details
-    )
-    ->groupBy(
-        'emp_company_table.employee_id',
-        'pay_register.pay_reg_id',
-        'pay_register.emp_details',
-        'company.company_name',
-        'company_branch.location_code',
-        'states.state_name',
-        'states.id',
-        'company_branch.branch_address',
-        'company_branch.emp_name',
-        'company_entity.lin_number',
-        'pay_register.monthly_start_date',
-        'attendance_register_branch.emp_details'
-    )
-    ->get();
+    ->join('pay_register', 'pay_register.branch_entity_id', '=', 'company_branch.branch_entity_id') // Join pay_register table
+    ->join('attendance_register as attendance_register_branch', 'attendance_register_branch.branch_entity_id', '=', 'pay_register.branch_entity_id')
+    ->join('company_branch as company_branch2', 'company_branch2.branch_entity_id', '=', 'pay_register.branch_entity_id') // Alias for 
+    ->join('maternity_benefit', function ($join) {
+        $join->on('maternity_benefit.employee_id', '=', 'pay_register.employee_id')
+             ->on('maternity_benefit.branch_entity_id', '=', 'pay_register.branch_entity_id'); // Ensures both match
+    });
+dd($payRegisterDetails);
+        
     $totalPCount = 0;
 
     // Map and process the fetched data
