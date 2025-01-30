@@ -41,9 +41,16 @@ class FormUController extends Controller
         $month = $date->month;
     
         // Start the query with the necessary joins and initial filters
-        $query = AttendanceRegister::join('company_branch', 'company_branch.branch_entity_id', '=', 'attendance_register.branch_entity_id')
+        $query = AttendanceRegister::join('pay_register', 'pay_register.branch_entity_id', '=', 'attendance_register.branch_entity_id')   
+                                    ->join('contract_labour', 'contract_labour.branch_entity_id', '=', 'company_branch.branch_entity_id') // Join with states table
+                                    ->join('maternity_benefit', 'contract_labour.branch_entity_id', '=', 'company_branch.branch_entity_id') // Join with states table
+
+                                     ->join('company_branch', 'company_branch.branch_entity_id', '=', 'pay_register.branch_entity_id')
+
             ->join('states', 'states.id', '=', 'company_branch.branch_state_id') // Join with states table
             ->where('attendance_register.is_active', 1)  // Correctly chain where method
+            ->whereYear('attendance_register.is_active', 1)  // Correctly chain where method
+
             ->select(
                 'states.state_name',   // Select state_name from the states table
                 'states.id as state_id',  // Select id as state_id (in case you want to use it in your result)

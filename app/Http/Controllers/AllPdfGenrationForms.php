@@ -1552,6 +1552,29 @@ public function generateformUpdf($name, $branchId, $year, $State)
 
     public function formUData($State, $branchId, $year)
     { 
+
+        $query = AttendanceRegister::join('company_branch', 'company_branch.branch_entity_id', '=', 'attendance_register.branch_entity_id')
+        ->join('states', 'states.id', '=', 'company_branch.branch_state_id') // Join with states table
+        ->where('attendance_register.is_active', 1)  // Correctly chain where method
+        ->where('attendance_register.branch_entity_id', $branchId)
+        ->whereYear('attendance_register.monthly_start_date', $year)
+
+        ->select(
+            'states.state_name',  
+            'states.id as state_id',  
+            'company_branch.branch_name',  
+            'attendance_register.branch_entity_id',  
+            'attendance_register.monthly_start_date'  
+        );
+       
+        
+        $data = $query->get(); 
+
+
+
+
+
+
         $query = AttendanceRegister::join('pay_register', 'pay_register.branch_entity_id', '=', 'attendance_register.branch_entity_id')
         ->join('maternity_benefit', 'maternity_benefit.branch_entity_id', '=', 'pay_register.branch_entity_id')
         ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
@@ -1590,7 +1613,6 @@ public function generateformUpdf($name, $branchId, $year, $State)
 
         ];
     });
-
 
 
 
