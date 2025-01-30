@@ -136,7 +136,7 @@
                                                 <td>Form U</td>
                                                 <td>{{ \Carbon\Carbon::parse($form->monthly_start_date)->format(' Y') }}</td>
                                                 <td>
-                                                <a class="btn btn-primary btn-sm" href="{{ url('formU-form-generate/formu/' . $form->branch_entity_id . '/' . \Carbon\Carbon::parse($form->monthly_start_date)->year .  '/' . $form->branch_state_id) }}">
+                                                <a class="btn btn-primary btn-sm" href="{{ url('formU-form-generate/formu/' . $form->branch_entity_id . '/' . \Carbon\Carbon::parse($form->monthly_start_date)->year .  '/' . $form->state_id) }}">
                                                 Download
                                                     </a>
                                                 </td>
