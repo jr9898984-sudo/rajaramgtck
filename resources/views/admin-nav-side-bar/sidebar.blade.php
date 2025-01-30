@@ -141,7 +141,11 @@
                         <div class="sb-nav-link-icon"><i class="fas fa-dollar-sign"></i></div>
                         Compliance Skills Wages
                     </a>
-                   
+                    <a class="nav-link {{ Request::is('contract-labour') ? 'active' : '' }}"
+                        href="{{ url('/contract-labour') }}">
+                        <div class="sb-nav-link-icon"><i class="fas fa-handshake"></i></div>
+                        Contract Labours
+                    </a>
 
                     <!-- PDF Generation Section -->
                     <div class="sb-sidenav-menu-heading">PDF Generation Forms</div>

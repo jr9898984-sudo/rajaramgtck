@@ -29,7 +29,7 @@ use App\Http\Controllers\MasterHolidaysController;
 use App\Http\Controllers\PayRegisterController;
 use App\Http\Controllers\FormTpayrollController;
 use App\Http\Controllers\ChildLabourController;
-
+use App\Http\Controllers\ContractLabourController;
 
 
 use  App\Http\Controllers\CompanyHierarchyController;
@@ -401,6 +401,10 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/delete-new-skills/{skillswages}', [NewNotificationSkilledController::class, 'destroy'])->name('new-skills.destroy');
     Route::get('/get-suspension-details', [SuspensionController::class, 'getSuspensionDetails'])->name('getSuspensionDetails');
 
+    Route::get('/contract-labour/create', [ContractLabourController::class, 'create'])->name('contract-labour.create');
+    Route::post('/contract-labour/store-or-update/{contract_labour_id?}', [ContractLabourController::class, 'storeOrUpdate'])->name('contract-labour.storeOrUpdate');
+    Route::get('/contract-labour', [ContractLabourController::class, 'index'])->name('contract-labour.index');
+    Route::get('/delete-contract-labour/{labour}', [ContractLabourController::class, 'destroy'])->name('contract-labour.destroy');
 
 
     Route::resource(
