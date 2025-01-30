@@ -196,6 +196,11 @@
                         <div class="sb-nav-link-icon"><i class="fas fa-dollar-sign"></i></div>
                        LWF Monthly List
                     </a>
+                    <a class="nav-link {{ Request::is('formU-list') ? 'active' : '' }}"
+                        href="{{ url('/formU-list') }}">
+                        <div class="sb-nav-link-icon"><i class="fas fa-dollar-sign"></i></div>
+                        Form U List
+                    </a>
                 </div>
             </div>
             <div class="sb-sidenav-footer">
