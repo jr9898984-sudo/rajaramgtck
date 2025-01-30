@@ -23,7 +23,7 @@
         <!-- Card Body -->
         <div class="card-body">
             <div class="new-user-info">
-                <form id="leaveForm" action="{{ isset($maternity) ? route('maternity-form.storeOrUpdate', $maternity->maternity_id) : route('maternity-form.storeOrUpdate') }}" method="POST" novalidate>
+                <form id="leaveForm" action="{{ isset($maternity) ? route('maternity-form.storepaidorupdate', $maternity->maternity_id) : route('maternity-form.storepaidorupdate') }}" method="POST" novalidate>
                     @csrf
                     <meta name="csrf-token" content="{{ csrf_token() }}">
 
@@ -78,44 +78,84 @@
                                         </select>
                                  <label for="employee_id" class="ps-4">Employee Id:</label>
                                     </div>
-                                    <div class="form-floating col-md-4 mb-3">
-                                        <select class="form-control @error('maternity_benefit_paid') is-invalid @enderror" id="maternity_benefit_paid" name="maternity_benefit_paid" required>
-                                            <option value="">Select Maternity Paid</option>
-                                            <option value="confinemnt" {{ (old('maternity_benefit_paid', $maternity->maternity_benefit_paid ?? '') == 'Confinement') ? 'selected' : '' }}>Confinement</option>
-                                            <option value="miscarriage" {{ (old('maternity_benefit_paid', $maternity->maternity_benefit_paid ?? '') == 'Miscarriage') ? 'selected' : '' }}>Contract</option>
-                                            <option value="illness" {{ (old('maternity_benefit_paid', $maternity->maternity_benefit_paid ?? '') == 'Illness') ? 'selected' : '' }}>Illness</option>
-                                        </select>
-                                        <label for="maternity_benefit_paid" class="ps-4"></label>
-                                        @error('maternity_benefit_paid')
-                                            <span class="invalid-feedback">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                        <!-- Maternity Start Date -->
-                                        <div class="form-floating col-md-4 mt-3" style="margin-bottom: 15px;">
-                                            <input type="text" class="form-control flatpickr-input @error('maternity_paid_start_date') is-invalid @enderror" 
-                                                id="maternity_paid_start_date" name="maternity_paid_start_date" placeholder="Select Maternity Start Date" 
-                                                value="{{ old('maternity_paid_start_date', $maternity->maternity_paid_start_date ?? '') }}" required>
-                                            <label for="maternity_paid_start_date" class="ps-4">Maternity paid Start Date<span class="requiredClass"></span></label>
-                                            @error('maternity_paid_start_date')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
-                                        </div>
+                                  
+                                                                                                        
+                                <!-- Confinement Taken -->
+                                <div class="form-floating col-md-4 mt-3">
+                                    <select class="form-control" id="confinement_taken" name="confinement_taken" required>
+                                        <option value="">Select</option>
+                                        <option value="yes" {{ old('confinement_taken', $maternity->confinement_taken ?? '') == 'yes' ? 'selected' : '' }}>Yes</option>
+                                        <option value="no" {{ old('confinement_taken', $maternity->confinement_taken ?? '') == 'no' ? 'selected' : '' }}>No</option>
+                                    </select>
+                                    <label for="confinement_taken"  class="ps-4">Did Take Confinement?<span class="requiredClass"></span></label>
+                                </div>
 
-                                        <!-- Maternity End Date -->
-                                        <div class="form-floating col-md-4 mt-3" style="margin-bottom: 15px;">
-                                            <input type="text" class="form-control flatpickr-input @error('maternity_paid_end_date') is-invalid @enderror" 
-                                                id="maternity_paid_end_date" name="maternity_paid_end_date" placeholder="Maternity End Date" 
-                                                value="{{ old('maternity_paid_end_date', $maternity->maternity_paid_end_date ?? '') }}" readonly required>
-                                            <label for="maternity_paid_end_date" class="ps-4">Maternity  Paid End Date<span class="requiredClass"></span></label>
-                                            @error('maternity_paid_end_date')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
-                                        </div>
+                                <!-- Confinement Date Fields -->
+                                <div class="form-floating col-md-4 mt-3" id="confinement_dates">
+                                    <input type="text" class="form-control flatpickr-input @error('confinement_start_date') is-invalid @enderror" 
+                                        id="confinement_start_date" name="confinement_start_date" placeholder="Select Confinement Start Date"
+                                        value="{{ old('confinement_start_date', $maternity->confinement_start_date ?? '') }}">
+                                    <label for="confinement_start_date" class="ps-4">Confinement Start Date<span class="requiredClass"></span></label>
+                                </div>
 
-                                      
-                                    </div>
+                                <div class="form-floating col-md-4 mt-3" id="confinement_end_dates" style="display: none;">
+                                    <input type="text" class="form-control flatpickr-input @error('confinement_end_date') is-invalid @enderror" 
+                                        id="confinement_end_date" name="confinement_end_date" placeholder="Confinement End Date"
+                                        value="{{ old('confinement_end_date', $maternity->confinement_end_date ?? '') }}" readonly>
+                                    <label for="confinement_end_date" class="ps-4">Confinement End Date<span class="requiredClass"></span></label>
+                                </div>
 
+                                <!-- Miscarriage Taken -->
+                                <div class="form-floating col-md-4 mt-3">
+                                    <select class="form-control" id="miscarriage_taken" name="miscarriage_taken" required>
+                                        <option value="">Select</option>
+                                        <option value="yes" {{ old('miscarriage_taken', $maternity->miscarriage_taken ?? '') == 'yes' ? 'selected' : '' }}>Yes</option>
+                                        <option value="no" {{ old('miscarriage_taken', $maternity->miscarriage_taken ?? '') == 'no' ? 'selected' : '' }}>No</option>
+                                    </select>
+                                    <label for="miscarriage_taken"  class="ps-4">Did Take Miscarriage?<span class="requiredClass"></span></label>
+                                </div>
 
+                                <!-- Miscarriage Date Fields -->
+                                <div class="form-floating col-md-4 mt-3" id="miscarriage_dates">
+                                    <input type="text" class="form-control flatpickr-input @error('miscarriage_start_date') is-invalid @enderror" 
+                                        id="miscarriage_start_date" name="miscarriage_start_date" placeholder="Select Miscarriage Start Date"
+                                        value="{{ old('miscarriage_start_date', $maternity->miscarriage_start_date ?? '') }}">
+                                    <label for="miscarriage_start_date" class="ps-4">Miscarriage Start Date<span class="requiredClass"></span></label>
+                                </div>
+
+                                <div class="form-floating col-md-4 mt-3" id="miscarriage_end_dates" style="display: none;">
+                                    <input type="text" class="form-control flatpickr-input @error('miscarriage_end_date') is-invalid @enderror" 
+                                        id="miscarriage_end_date" name="miscarriage_end_date" placeholder="Miscarriage End Date"
+                                        value="{{ old('miscarriage_end_date', $maternity->miscarriage_end_date ?? '') }}" readonly>
+                                    <label for="miscarriage_end_date" class="ps-4">Miscarriage End Date<span class="requiredClass"></span></label>
+                                </div>
+
+                                <!-- Illness Taken -->
+                                <div class="form-floating col-md-4 mt-3">
+                                    <select class="form-control" id="illness_taken" name="illness_taken" required>
+                                        <option value="">Select</option>
+                                        <option value="yes" {{ old('illness_taken', $maternity->illness_taken ?? '') == 'yes' ? 'selected' : '' }}>Yes</option>
+                                        <option value="no" {{ old('illness_taken', $maternity->illness_taken ?? '') == 'no' ? 'selected' : '' }}>No</option>
+                                    </select>
+                                    <label for="illness_taken"  class="ps-4">Did Take Illness?<span class="requiredClass"></span></label>
+                                </div>
+
+                                <!-- Illness Date Fields -->
+                                <div class="form-floating col-md-4 mt-3" id="illness_dates">
+                                    <input type="text" class="form-control flatpickr-input @error('illness_start_date') is-invalid @enderror" 
+                                        id="illness_start_date" name="illness_start_date" placeholder="Select Illness Start Date"
+                                        value="{{ old('illness_start_date', $maternity->illness_start_date ?? '') }}">
+                                    <label for="illness_start_date" class="ps-4">Illness Start Date<span class="requiredClass"></span></label>
+                                </div>
+
+                                <div class="form-floating col-md-4 mt-3" id="illness_end_dates" style="display: none;">
+                                    <input type="text" class="form-control flatpickr-input @error('illness_end_date') is-invalid @enderror" 
+                                        id="illness_end_date" name="illness_end_date" placeholder="Illness End Date"
+                                        value="{{ old('illness_end_date', $maternity->illness_end_date ?? '') }}" readonly>
+                                    <label for="illness_end_date" class="ps-4">Illness End Date<span class="requiredClass"></span></label>
+                                </div>
+
+                                <br>
                                 <br>
 
                                 <!-- Submit and Cancel buttons -->
@@ -124,9 +164,10 @@
                                     <a href="{{ route('maternity-form.index') }}" class="btn btn-danger mx-2">Cancel</a>
                                 </div>
                                 
-
+                            </div>
                             </form>
                         </div>
+                     
                     </div>
                 </div>
             </div>
@@ -172,52 +213,56 @@ let selectedBranchId = @json(old('branch', isset($maternity) ? $maternity->branc
     
 </script>
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        // Initialize Flatpickr for all input fields except maternity-specific fields
-        document.querySelectorAll('.flatpickr-input:not(#maternity_start_date):not(#maternity_end_date)').forEach(function (element) {
-            flatpickr(element, {
-                dateFormat: "Y-m-d", // Display format: day/month/year
-                allowInput: true,   // Allow manual input
-                disableMobile: true // Disable mobile-specific Flatpickr UI
-            });
-        });
+document.addEventListener("DOMContentLoaded", function() {
+    function toggleFields(select, fields, endDateFields) {
+        // Hide the date fields initially if no option is selected
+        if (select.value === '') {
+            fields.style.display = 'none';
+            endDateFields.style.display = 'none';
+            fields.querySelectorAll('input').forEach(input => input.removeAttribute('required'));
+            endDateFields.querySelectorAll('input').forEach(input => input.removeAttribute('required'));
+        } else if (select.value === 'yes') {
+            fields.style.display = 'block';
+            endDateFields.style.display = 'block';
+            fields.querySelectorAll('input').forEach(input => input.setAttribute('required', 'required'));
+            endDateFields.querySelectorAll('input').forEach(input => input.setAttribute('required', 'required'));
+        } else {
+            fields.style.display = 'none';
+            endDateFields.style.display = 'none';
+            fields.querySelectorAll('input').forEach(input => input.removeAttribute('required'));
+            endDateFields.querySelectorAll('input').forEach(input => input.removeAttribute('required'));
+        }
+    }
 
-        // Initialize Flatpickr for maternity start and end dates with specific logic
-        const startDatePicker = flatpickr("#maternity_start_date", {
-            dateFormat: "Y-m-d", // Internal format
-            altInput: true,      // Display alternative input
-            altFormat: "F j, Y", // User-friendly display format
-            allowInput: true,    // Allow manual input
-            disableMobile: true, // Disable mobile-specific view
-            minDate: "1900-01-01",
-            onChange: function (selectedDates) {
-                if (selectedDates.length === 1) {
-                    const startDate = selectedDates[0];
-                    const endDate = new Date(startDate);
-                    endDate.setDate(endDate.getDate() + 182); // 26 weeks = 182 days
+    let confinementSelect = document.getElementById('confinement_taken');
+    let confinementDates = document.getElementById('confinement_dates');
+    let confinementEndDates = document.getElementById('confinement_end_dates');
 
-                    endDatePicker.setDate(endDate, true);
-                    endDatePicker.set("maxDate", endDate);
-                }
-            }
-        });
+    let miscarriageSelect = document.getElementById('miscarriage_taken');
+    let miscarriageDates = document.getElementById('miscarriage_dates');
+    let miscarriageEndDates = document.getElementById('miscarriage_end_dates');
 
-        const endDatePicker = flatpickr("#maternity_end_date", {
-            dateFormat: "Y-m-d",
-            altInput: true,
-            altFormat: "F j, Y",
-            allowInput: true,
-            disableMobile: true,
-            minDate: "1900-01-01",
-            maxDate: null
-        });
+    let illnessSelect = document.getElementById('illness_taken');
+    let illnessDates = document.getElementById('illness_dates');
+    let illnessEndDates = document.getElementById('illness_end_dates');
 
-        // Add event listeners for calendar icons
-        document.getElementById("start-date-icon").addEventListener("click", function () {
-            startDatePicker.open();
-        });
-        document.getElementById("end-date-icon").addEventListener("click", function () {
-            endDatePicker.open();
-        });
+    // Run on page load to check pre-selected values
+    toggleFields(confinementSelect, confinementDates, confinementEndDates);
+    toggleFields(miscarriageSelect, miscarriageDates, miscarriageEndDates);
+    toggleFields(illnessSelect, illnessDates, illnessEndDates);
+
+    // Listen for changes to toggle the visibility of start and end date fields
+    confinementSelect.addEventListener('change', function() {
+        toggleFields(confinementSelect, confinementDates, confinementEndDates);
     });
+
+    miscarriageSelect.addEventListener('change', function() {
+        toggleFields(miscarriageSelect, miscarriageDates, miscarriageEndDates);
+    });
+
+    illnessSelect.addEventListener('change', function() {
+        toggleFields(illnessSelect, illnessDates, illnessEndDates);
+    });
+});
+
 </script>

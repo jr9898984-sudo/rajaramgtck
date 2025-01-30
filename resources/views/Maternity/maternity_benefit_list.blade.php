@@ -35,7 +35,7 @@
                         <div class="card-body">
                             <div class="d-flex justify-content-end gap-3 w-100 mb-4">
                             <a href="{{ route('maternity-form.create') }}" class="btn btn-primary">Add Maternity</a>
-                            <a href="{{ route('maternity-form.maternitypaid') }}" class="btn btn-primary">Add Maternity Paid</a>
+                            <a href="{{ route('maternity-form.maternitypaid') }}" class="btn btn-primary"> Maternity Benefit Paid</a>
 
                             </div>
                             <form action="{{ url('maternity-form') }}" method="GET">

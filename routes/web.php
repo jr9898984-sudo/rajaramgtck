@@ -514,7 +514,7 @@ Route::get('/formU-list', [FormUController::class, 'formU']);
 // Custom routes for handling specific actions like create, store, update, and delete
 Route::get('/maternity-form/create', [MaternitybenefitController::class, 'create'])->name('maternity-form.create');
 Route::get('/maternity-form/maternitypaid', [MaternitybenefitController::class, 'maternitypaid'])->name('maternity-form.maternitypaid');
-
+Route::post('/maternity-form/storepaid-or-update/{maternity_id?}', [MaternitybenefitController::class, 'storepaidorupdate'])->name('maternity-form.storepaidorupdate');
 Route::post('/maternity-form/store-or-update/{maternity_id?}', [MaternitybenefitController::class, 'storeOrUpdate'])->name('maternity-form.storeOrUpdate');
 Route::get('/maternity-form', [MaternitybenefitController::class, 'index'])->name('maternity-form.index');
 Route::get('/delete-maternity/{maternity}', [MaternitybenefitController::class, 'destroy'])->name('maternity-form.destroy');

@@ -135,8 +135,8 @@ class MaternitybenefitController extends Controller
             'company_id' => 'required',
             'company_entity_id' => 'required',
             'branch_entity_id' => 'required',
-            'maternity_start_date' => 'required|date',
-            'maternity_end_date' => 'required|date',
+            'maternity_start_date' => 'nullable|date',
+            'maternity_end_date' => 'nullable|date',
             'days_of_laid_off' => 'nullable|integer',
             'days_of_not_employed' => 'nullable|integer',
             'discharge_date' => 'nullable|date',
@@ -170,7 +170,51 @@ class MaternitybenefitController extends Controller
     
         return redirect()->route('maternity-form.index')->with('success', $message);
     }
+        public function storepaidorupdate(Request $request)
+        {
+            // Validate only the required fields and the fields that need updating
+            $validated = $request->validate([
+                'employee_id' => 'required',
+                'confinement_start_date' => 'required|date',
+                'confinement_end_date' => 'required|date',
+                'miscarriage_start_date' => 'required|date',
+                'miscarriage_end_date' => 'required|date',
+                'illness_start_date' => 'required|date',
+                'illness_end_date' => 'required|date',
+            ]);
+
+            // Merge additional fields into the request
+            $validatedData = array_merge($validated, [
+                'company_id' => $request->input('company'),
+                'company_entity_id' => $request->input('entity'),
+                'branch_entity_id' => $request->input('branch'),
+            ]);
+
+            // Check if the employee's maternity record already exists
+            $maternity = Maternity_Benefit::where('employee_id', $request->employee_id)->first();
+
+            if ($maternity) {
+                // Update only the specified fields if the maternity record exists
+                $maternity->update([
+                    'confinement_start_date' => $validatedData['confinement_start_date'],
+                    'confinement_end_date' => $validatedData['confinement_end_date'],
+                    'miscarriage_start_date' => $validatedData['miscarriage_start_date'],
+                    'miscarriage_end_date' => $validatedData['miscarriage_end_date'],
+                    'illness_start_date' => $validatedData['illness_start_date'],
+                    'illness_end_date' => $validatedData['illness_end_date'],
+                ]);
+                $message = 'Maternity details updated successfully!';
+            } else {
+                // No action is taken if the record doesn't exist. You can add an optional message here if needed
+                $message = 'No existing maternity record found for this employee!';
+            }
+
+            // Redirect with a success message
+            return redirect()->route('maternity-form.index')->with('success', $message);
+        }
+
         
+    
     
     public function destroy($maternity)
     {
