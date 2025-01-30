@@ -1522,11 +1522,11 @@ private function StateWisecheckDataExists($branchSelect, $year, $month)
 public function generateformUpdf($name, $branchId, $year, $State)
 { 
     // Dump the value of $State to check what it contains
-    // if ($name === 'formu') {
-    //     $detailsData = $this->formUData($State,$branchId, $year);
-    // } else {
-    //     return back()->withErrors(['error' => 'Invalid form name specified.']);
-    // }
+    if ($name === 'formu') {
+        $detailsData = $this->formUData($State,$branchId, $year);
+    } else {
+        return back()->withErrors(['error' => 'Invalid form name specified.']);
+    }
 
     // Convert the $detailsData array to a collection
     // $detailsData = collect($detailsData);  // This will make it a collection if it's an array
@@ -1548,27 +1548,41 @@ public function generateformUpdf($name, $branchId, $year, $State)
     // Return the PDF as a stream
     return $pdf->stream('pdf-generation.pdf');
 }
+public function formUData($State, $branchId, $year)
+{ 
+
+    $attendanceData = AttendanceRegister::join('company_branch', 'company_branch.branch_entity_id', '=', 'attendance_register.branch_entity_id')
+    ->join('states', 'states.id', '=', 'company_branch.branch_state_id')
+    ->where('attendance_register.is_active', 1)
+    ->where('attendance_register.branch_entity_id', $branchId)
+    ->whereYear('attendance_register.monthly_start_date', $year)
+    ->where('company_branch.branch_state_id', $State)
+    ->select(
+        'attendance_register.*',
+        'company_branch.branch_name',
+        'states.state_name',
+        'states.id as state_id'
+    )
+    ->get();
+
+// Fetch Payroll Data
+    $payrollData = PayRegister::join('company_branch', 'company_branch.branch_entity_id', '=', 'pay_register.branch_entity_id')
+    ->join('states', 'states.id', '=', 'company_branch.branch_state_id')
+    ->where('pay_register.is_active', 1)
+    ->where('pay_register.branch_entity_id', $branchId)
+    ->whereYear('pay_register.monthly_start_date', $year)
+    ->where('company_branch.branch_state_id', $State)
+    ->select(
+        'pay_register.*',
+        'company_branch.branch_name',
+        'states.state_name',
+        'states.id as state_id'
+    )
+    ->get();
 
 
-    public function formUData($State, $branchId, $year)
-    { 
 
-        $query = AttendanceRegister::join('company_branch', 'company_branch.branch_entity_id', '=', 'attendance_register.branch_entity_id')
-        ->join('states', 'states.id', '=', 'company_branch.branch_state_id') // Join with states table
-        ->where('attendance_register.is_active', 1)  // Correctly chain where method
-        ->where('attendance_register.branch_entity_id', $branchId)
-        ->whereYear('attendance_register.monthly_start_date', $year)
 
-        ->select(
-            'states.state_name',  
-            'states.id as state_id',  
-            'company_branch.branch_name',  
-            'attendance_register.branch_entity_id',  
-            'attendance_register.monthly_start_date'  
-        );
-       
-        
-        $data = $query->get(); 
 
 
 
