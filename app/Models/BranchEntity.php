@@ -26,6 +26,7 @@ class BranchEntity extends Model
         'location_code',
         'reg_no',
         'emp_name',
+        'branch_manager',
         'mobile_number',
         'Emp_mail',
         // 'no_of_on_roll_employees',

@@ -13,7 +13,6 @@ return new class extends Migration
     {
         Schema::table('maternity_benefit', function (Blueprint $table) {
             //
-
             $table->date('confinement_start_date')->nullable();
             $table->date('confinement_end_date')->nullable();
             $table->date('miscarriage_start_date')->nullable();
