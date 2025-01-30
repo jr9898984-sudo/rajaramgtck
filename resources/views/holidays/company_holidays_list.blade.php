@@ -69,7 +69,7 @@
                                             </div>
                                             <div class="form-group mb-0">
                                             <button class="btn btn-primary" type="submit">Search</button>
-                                            {!! request()->has('branchSelectFilter') ? '<a href="'.route('company-holidays.index').'" class="btn btn-dark ms-2">List All</a>' : '' !!}
+                                            {!! request()->has('branch') ? '<a href="'.route('company-holidays.index').'" class="btn btn-dark ms-2">List All</a>' : '' !!}
                                             </div>
 
                                         </form>
