@@ -18,7 +18,7 @@
                     </ul>
                 </div>
             @endif
-
+         
             <!-- Card Container -->
             <div class="row justify-content-center">
                 <div class="col-sm-12">
@@ -121,34 +121,37 @@
 
 
                                         <!-- TAN Field -->
-                                        <div class="form-floating col-md-4 mb-3" id="tan_field" style="display: {{ isset($companyData) && $companyData->tan_registered == 'Yes' ? 'block' : (old('tan_registered') == 'Yes' ? 'block' : 'none') }};">
-                                            <input type="text" class="form-control @error('tan') is-invalid @enderror" id="tan" name="tan" placeholder="ABCD12345E"
-                                                value="{{ isset($companyData) ? $companyData->tan : old('tan') }}">
-                                                <label for="tan">TAN</label>
-
-                                                <div class="invalid-feedback">Please provide a valid TAN Number.</div>
+                                        <div class="form-floating col-md-4 mb-3" id="tan_field" 
+                                            style="display: {{ isset($companyData) && $companyData->tan_registered == 'Yes' ? 'block' : (old('tan_registered') == 'Yes' ? 'block' : 'none') }};">
+                                            <input type="text" class="form-control @error('tan') is-invalid @enderror" 
+                                                id="tan" name="tan" placeholder="ABCD12345E"
+                                                value="{{ isset($companyData) ? $companyData->tan : old('tan') }}"
+                                                pattern="[A-Z]{4}[0-9]{5}[A-Z]{1}" maxlength="10" required>
+                                            <label for="tan" class="ps-4">TAN</label>
+                                            <div class="invalid-feedback">Please provide a valid TAN Number.</div>
                                         </div>
+
+
 
 
 
                                         <div class="form-floating col-md-4 mb-3">
-
                                             <select class="form-control" id="lin_registered" name="lin_registered" onchange="toggleLinDocumentField()">
-                                            <option value="{{old('lin_registered')}}" disabled {{ !isset($companyData) && old('lin_registered') === null ? 'selected' : '' }}> Do you have a LIN ?</option>
-                                            <option value="Yes" {{ (isset($companyData) && $companyData->lin_number) || old('lin_number') ? 'selected' : '' }}>Yes</option>
-                                            <option value="No" {{ old('lin_registered', isset($companyData) && !$companyData->tan ? 'No' : null) === 'No' ? 'selected' : '' }}>No</option>
+                                                <option value="" disabled {{ !isset($companyData) && old('lin_registered') === null ? 'selected' : '' }}>Do you have a LIN?</option>
+                                                <option value="Yes" {{ (isset($companyData) && $companyData->lin_registered == 'Yes') || old('lin_registered') == 'Yes' ? 'selected' : '' }}>Yes</option>
+                                                <option value="No" {{ old('lin_registered', isset($companyData) && !$companyData->lin_registered ? 'No' : '') === 'No' ? 'selected' : '' }}>No</option>
                                             </select>
                                         </div>
 
-
-                                            <div class="form-floating col-md-4 mb-3" id="lin_number_field" style="display: {{ (isset($companyData) && $companyData->lin_registered == 'Yes') || old('lin_registered') == 'Yes' ? 'block' : 'none' }};">
-                                                <input type="text" class="form-control @error('lin_number') is-invalid @enderror" id="lin_number" name="lin_number" placeholder="L1234567"
-                                                    value="{{ isset($companyData) ? $companyData->lin_number : old('lin_number') }}">
-                                                    <div class="invalid-feedback">Please provide a valid LIN Number.</div>
-                                                    <label for="lin_number">LIN</label>
-
-                                            </div>
-
+                                        <div class="form-floating col-md-4 mb-3" id="lin_number_field" 
+                                            style="display: {{ (isset($companyData) && $companyData->lin_registered == 'Yes') || old('lin_registered') == 'Yes' ? 'block' : 'none' }};">
+                                            <input type="text" class="form-control @error('lin_number') is-invalid @enderror" 
+                                                id="lin_number" name="lin_number" placeholder="L1234567"
+                                                value="{{ isset($companyData) ? $companyData->lin_number : old('lin_number') }}"
+                                                pattern="^[A-Z]{1}[0-9]{7}$" maxlength="8" required>
+                                            <label for="lin_number" class="ps-4">LIN</label>
+                                            <div class="invalid-feedback">Please provide a valid LIN Number (e.g., L1234567).</div>
+                                        </div>
 
 
 
@@ -204,20 +207,28 @@
                                             </div>
 
                                             <!-- GST Number Field -->
-                                            <div class="form-floating col-md-4 mb-3" id="gst_number_field"
-                                                style="display: {{ isset($companyData) && $companyData->gst_registered === 'Yes' ? 'block' : (old('gst_registered') === 'Yes' ? 'block' : 'none') }};">
-                                                <input type="text" class="form-control @error('gst_number') is-invalid @enderror" id="gst_number" name="gst_number"
-                                                    placeholder="GST Number" value="{{ isset($companyData) ? $companyData->gst_number : old('gst_number') }}">
-                                                <input type="hidden" id="original_gst_number" value="{{ isset($companyData) ? $companyData->gst_number : '' }}">
-                                                
-                                                <label for="gst_number"  class="ps-4">GST Number</label>
-                                                <div class="invalid-feedback">Please provide a valid GST Number.</div>
-                                            </div>
+                                            <!-- <div class="form-floating col-md-4 mb-3" id="gst_number_field" style="display: {{ isset($companyData) && $companyData->gst_registered == 'Yes' ? 'block' : (old('gst_registered') == 'Yes' ? 'block' : 'none') }};">
+                                                <input type="text" class="form-control @error('gst_number') is-invalid @enderror" id="gst_number" name="gst_number" placeholder="GG999999999999999"
+                                                    value="{{ isset($companyData) ? $companyData->gst_number : old('esic_number') }}">
+                                                    <div class="invalid-feedback">Please provide a valid ESIC Number.</div>
+                                                    <input type="hidden" id="original_esic_number" value="{{ isset($companyData) ? $companyData->gst_number : '' }}">
+                                                    <label for="gst_number"  class="ps-4">ESIC Number</label>
+
+                                                </div> -->
+                                                <div class="form-floating col-md-4 mb-3" id="gst_number_field" 
+                                            style="display: {{ (isset($companyData) && $companyData->gst_registered == 'Yes') || old('gst_registered') == 'Yes' ? 'block' : 'none' }};">
+                                            <input type="text" class="form-control @error('gst_number') is-invalid @enderror" 
+                                                id="gst_number" name="gst_number" placeholder="L1234567"
+                                                value="{{ isset($companyData) ? $companyData->gst_number : old('gst_number') }}"
+                                                pattern="^[0-9]{2}[A-Z]{4}[0-9]{4}[A-Z]{1}[1-9]{1}[A-Z]{1}[0-9]{1}$" maxlength="8" required>
+                                            <label for="gst_number" class="ps-4">GST</label>
+                                            <div class="invalid-feedback">Please provide a valid GST Number (e.g., GG999999999999999).</div>
+                                        </div>
 
                                             <!-- GST Document Upload -->
                                             <div class="form-floating col-md-4 mb-3" id="gst_document_field"
                                                 style="display: {{ isset($companyData) && $companyData->gst_registered === 'Yes' ? 'block' : (old('gst_registered') === 'Yes' ? 'block' : 'none') }};">
-                                                <input type="file" class="form-control-file @error('gst_document') is-invalid @enderror" id="gst_document" name="gst_document">
+                                                <input type="file" class="form-control @error('gst_document') is-invalid @enderror" id="gst_document" name="gst_document">
 
                                                 <div class="invalid-feedback">Please upload the document.</div>
 
@@ -259,13 +270,13 @@
                                                     value="{{ isset($companyData) ? $companyData->esic_number : old('esic_number') }}">
                                                     <div class="invalid-feedback">Please provide a valid ESIC Number.</div>
                                                     <input type="hidden" id="original_esic_number" value="{{ isset($companyData) ? $companyData->esic_number : '' }}">
-                                                    <label for="esic_number">ESIC Number</label>
+                                                    <label for="esic_number"  class="ps-4">ESIC Number</label>
 
                                                 </div>
 
                                             <!-- ESIC Document Upload -->
                                             <div class="form-floating col-md-4 mb-3" id="esic_document_field" style="display: {{ isset($companyData) && $companyData->esic_registered == 'Yes' ? 'block' : (old('esic_registered') == 'Yes' ? 'block' : 'none') }};">
-                                                <input type="file" class="form-control-file"  class="form-control @error('esic_document') is-invalid @enderror" id="esic_document" name="esic_document">
+                                                <input type="file" class="form-control"  class="form-control @error('esic_document') is-invalid @enderror" id="esic_document" name="esic_document">
                                                 <div class="invalid-feedback">Please upload the document.</div>
                                                 @error('esic_document')
                                                     <div class="invalid-feedback">{{ $message }}</div>
@@ -308,12 +319,13 @@
                                                     </div>
 
                                                     <div class="form-floating col-md-4 mb-3" id="pf_code_number_field" style="display: {{ isset($companyData) && $companyData->pf_registered == 'Yes' ? 'block' : (old('pf_registered') == 'Yes' ? 'block' : 'none') }};">
-                                                        <label for="pf_code_number">PF Code Number</label>
                                                         <input type="text" class="form-control @error('pf_code_number') is-invalid @enderror" id="pf_code_number" name="pf_code_number" placeholder="AAABC1234567X1"
                                                             value="{{ isset($companyData) ? $companyData->pf_code_number : old('pf_code_number') }}">
                                                         <div id="pfCodeError" class="text-dark" style="display: none;">Invalid PF Code format. Correct format: AAABC1234567X1</div>
                                                         <div class="invalid-feedback">Please provide valid PF Number.</div>
                                                         <input type="hidden" id="original_pf_number" value="{{ isset($companyData) ? $companyData->pf_code_number : '' }}">
+                                                        <label for="pf_code_number"  class="ps-4">PF Code Number</label>
+
                                                         <div class="invalid-feedback">Please provide a valid PF code Number.</div>
                                                     </div>
 
@@ -350,18 +362,19 @@
                                                         </div>
 
                                                         <div class="form-floating col-md-4 mb-3" id="pan_code_number_field" style="display: {{ isset($companyData) && $companyData->pan_registered == 'Yes' ? 'block' : (old('pan_registered') == 'Yes' ? 'block' : 'none') }};">
-                                                            <label for="pan">PAN Card Number</label>
                                                             <input type="text" class="form-control @error('pan') is-invalid @enderror" id="pan" name="pan" placeholder="PAN Code Number"
                                                                 value="{{ isset($companyData) ? $companyData->pan : old('pan') }}">
                                                             <div id="panCodeError" class="text-dark" style="display: none;">Invalid PAN Code format. Correct format: AAAAA1234A</div>
                                                             <div class="invalid-feedback">Please provide valid pan Number.</div>
                                                             <input type="hidden" id="original_pan_number" value="{{ isset($companyData) ? $companyData->pan : '' }}">
+                                                            <label for="pan" class="ps-4">PAN Card Number</label>
+
 
                                                         </div>
 
 
                                                         <div class="form-floating col-md-4 mb-3" id="pan_file_field" style="display: {{ isset($companyData) && $companyData->pan_registered == 'Yes' ? 'block' : (old('pan_registered') == 'Yes' ? 'block' : 'none') }};">
-                                                            <input type="file"  class="form-control-file" class="form-control-file" id="pan_file" name="pan_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+                                                            <input type="file"  class="form-control" class="form-control-file" id="pan_file" name="pan_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
                                                             <div class="invalid-feedback">Please upload the document.</div>
                                                             @if(isset($companyData) && $companyData->pan_file)
                                                                 <div class="mt-2">
@@ -407,7 +420,7 @@
 
                                                     <!-- Incorporation Document Upload -->
                                                     <div class="form-floating col-md-4 mb-3" id="incorp_file_field">
-                                                        <input type="file" class="form-control-file @error('incorp_file') is-invalid @enderror" 
+                                                        <input type="file" class="form-control @error('incorp_file') is-invalid @enderror" 
                                                             id="incorp_file" name="incorp_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" 
                                                             onchange="validateFileSize(this)">
                                                         
@@ -447,8 +460,11 @@
                                                    <a href="/company-entity"> <button type="button" class="btn btn-danger">Cancel</button></a>
                                                 </div>
                                             </div>
+                                            
                                         </form>
                                     </div>
+                                    <script src="{{ asset('assets/js/company-entity.js') }}"></script>
+
                                 </div>
                             </div>
                         </div>
@@ -456,10 +472,13 @@
                 </div>
             </div>
         </div>
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="{{ asset('assets/js/pincode-apicall.js') }}"></script>
-    <script src="{{ asset('assets/js/company-entity.js') }}"></script>
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.inputmask/5.0.6/jquery.inputmask.min.js"></script>
 
+    <!-- <script src="{{ asset('assets/js/company-entity.js') }}"></script> 
+
+    <script src="{{ asset('assets/js/pincode-apicall.js') }}"></script>
+   
     @if(isset($companies) && !empty($companies))
     <script>
         const companyData = @json($companies);
@@ -476,3 +495,98 @@ let selectedBranchId = @json(old('branch', isset($branchData) ? $branchData->bra
 </script>
 
 <script src="{{ asset('assets/js/select-compines.js') }}"></script>
+<script>document.addEventListener("DOMContentLoaded", function () {
+    let tanInput = document.getElementById("tan");
+
+    if (tanInput) {
+        tanInput.addEventListener("input", function () {
+            this.value = this.value.toUpperCase(); // Convert to uppercase
+            
+            // Allow only the correct pattern while typing
+            let regex = /^[A-Z]{0,4}[0-9]{0,5}[A-Z]{0,1}$/;
+
+            if (!regex.test(this.value)) {
+                this.value = this.value.slice(0, -1); // Remove last invalid character
+            }
+        });
+
+        // Prevent invalid submission
+        tanInput.addEventListener("blur", function () {
+            let regexFull = /^[A-Z]{4}[0-9]{5}[A-Z]{1}$/;
+            if (!regexFull.test(this.value)) {
+                this.setCustomValidity("Please enter a valid TAN (e.g., ABCD12345E).");
+            } else {
+                this.setCustomValidity(""); // Reset error
+            }
+        });
+    }
+});
+document.addEventListener("DOMContentLoaded", function () {
+    // Function to toggle LIN field visibility based on selection
+    function toggleLinDocumentField() {
+        const linRegistered = document.getElementById("lin_registered").value;
+        const linNumberField = document.getElementById("lin_number_field");
+
+        if (linRegistered === "Yes") {
+            linNumberField.style.display = "block";  // Show LIN number field
+        } else {
+            linNumberField.style.display = "none";  // Hide LIN number field
+        }
+    }
+
+    // Call the function on page load to set the initial state based on the value
+    toggleLinDocumentField();
+
+    // LIN Number Input: Convert to uppercase and apply regex validation
+    let linInput = document.getElementById("lin_number");
+
+    if (linInput) {
+        linInput.addEventListener("input", function () {
+            this.value = this.value.toUpperCase(); // Convert to uppercase
+            
+            // Allow only the correct pattern while typing
+            let regex = /^[A-Z]{0,1}[0-9]{0,7}$/;
+
+            if (!regex.test(this.value)) {
+                this.value = this.value.slice(0, -1); // Remove last invalid character
+            }
+        });
+
+        // Prevent invalid submission
+        linInput.addEventListener("blur", function () {
+            let regexFull = /^[A-Z]{1}[0-9]{7}$/;
+            if (!regexFull.test(this.value)) {
+                this.setCustomValidity("Please enter a valid LIN (e.g., L1234567).");
+            } else {
+                this.setCustomValidity(""); // Reset error
+            }
+        });
+    }
+});
+document.addEventListener("DOMContentLoaded", function () {
+    let gstInput = document.getElementById("gst_number");
+
+    if (gstInput) {
+        gstInput.addEventListener("input", function () {
+            this.value = this.value.toUpperCase(); // Convert to uppercase
+            
+            // Allow only the correct pattern while typing
+            let regex =  /^[0-9]{0,2}[A-Z]{0,4}[0-9]{0,4}[A-Z]{0,1}[1-9]{0,1}[A-Z]{0,1}[0-9]{0,1}$/;
+
+            if (!regex.test(this.value)) {
+                this.value = this.value.slice(0, -1); // Remove last invalid character
+            }
+        });
+
+        // Prevent invalid submission
+        gstInput.addEventListener("blur", function () {
+            let regexFull = /^[0-9]{0,2}[A-Z]{0,4}[0-9]{0,4}[A-Z]{0,1}[1-9]{0,1}[A-Z]{0,1}[0-9]{0,1}$/;
+            if (!regexFull.test(this.value)) {
+                this.setCustomValidity("Please enter a valid TAN (e.g., GG999999999999999).");
+            } else {
+                this.setCustomValidity(""); // Reset error
+            }
+        });
+    }
+});
+</script>
