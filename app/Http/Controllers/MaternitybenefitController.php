@@ -43,7 +43,7 @@ class MaternitybenefitController extends Controller
         $data['page'] = "Maternity.maternity_benefit_list";
         return view('admin-main-view')->with($data);
     }
-    
+   
     
 
     
@@ -69,6 +69,29 @@ class MaternitybenefitController extends Controller
         }
  
         $data['page'] = "Maternity.add_maternity_benefit";
+        return view('admin-main-view')->with($data);
+    }
+    public function maternitypaid(Request $request)
+    {
+        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+        $maternity_id = $request->query('maternity_id');
+    
+        if ($maternity_id) {
+            $query = Maternity_Benefit::select(
+                'maternity_benefit.*',
+                'emp_company_table.*'
+            )
+            ->leftJoin('emp_company_table', 'maternity_benefit.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
+            ->where('maternity_benefit.maternity_id', $maternity_id); // Use maternity_id instead of id
+    
+            $data['maternity'] = $query->first(); // Fetch the record or null
+            $data['edit'] = true;
+        } else {
+            $data['maternity'] = null; // Default to null if no maternity_id is provided
+            $data['edit'] = false;
+        }
+ 
+        $data['page'] = "Maternity.add_maternity_benefit_paid";
         return view('admin-main-view')->with($data);
     }
     
