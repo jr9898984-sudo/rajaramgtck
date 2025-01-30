@@ -14,7 +14,12 @@ class Maternity_Benefit extends Model
     // Specify which attributes can be mass-assigned
     protected $fillable = ['employee_id','company_id','company_entity_id','branch_entity_id','maternity_start_date', 'maternity_end_date', 'days_of_laid_off', 'days_of_not_employed', 
     'discharge_date','women_notice_date','child_birth_date','proof_of_delivery_date','proof_illness_date','maternit_benefit_paid_date','subsequent_payment_date','bonus_date','wages_paid_date',
-    'leave_granted_date','nominated_person_name','join_benefit_one_name','maternity_remarks','join_benefit_two_name','pregnancy_proof_date','pregnancy_proof_date','date_of_leave_granted'];
+    'leave_granted_date','nominated_person_name','join_benefit_one_name','maternity_remarks','join_benefit_two_name','pregnancy_proof_date','pregnancy_proof_date','date_of_leave_granted', 'confinement_start_date',
+    'confinement_end_date',
+    'miscarriage_start_date',
+    'miscarriage_end_date',
+   'illness_start_date',
+    'illness_end_date'];
  
   
     // Company relationship
