@@ -88,7 +88,13 @@
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
-
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <input type="text" class="form-control @error('branch_manager') is-invalid @enderror" id="branch_manager" name="branch_manager" placeholder="Branch Manager" value="{{ old('branch_manager', isset($branchData) ? $branchData->branch_manager : '') }}">
+                                        <label for="branch_manager"  class="ps-4">Name of Branch Manager</label>
+                                        @error('branch_manager')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
                                     <!-- Branch State -->
                                     <div class="form-floating col-md-4 mb-3 ">
                                         <select class="form-control @error('branch_state_id') is-invalid @enderror"

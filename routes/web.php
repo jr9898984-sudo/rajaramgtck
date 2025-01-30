@@ -74,6 +74,7 @@ use App\Http\Controllers\PayrollController;
 use App\Http\Controllers\PayrollUploadFileController;
 use App\Http\Controllers\SalaryComponentController;
 use App\Http\Controllers\SuspensionController;
+use App\Http\Controllers\TNAttendancePdfFormController;
 use App\Http\Controllers\WebsiteController;
 use App\Http\Middleware\LoginAuth;
 use App\Models\BranchEntity;
@@ -523,7 +524,7 @@ Route::get('/maternity-view-all/{maternityId}', [MaternitybenefitController::cla
 Route::post('/get-female-employees-by-branch', [MaternitybenefitController::class, 'getEmployeesByBranch'])->name('get.employees.by.branch');
 
 Route::resource('formU', FormUController::class);
-
+Route::resource('tnattendanceform', TNAttendancePdfFormController::class);
  Route::resource('form6', Form6Controller::class);
  Route::resource('form7', Form7Controller::class);
  Route::resource('form8', Form8Controller::class);

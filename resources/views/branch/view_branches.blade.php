@@ -80,6 +80,14 @@
                                         <label for="branch_name" class="ps-4">Branch Name:</label>
 
                                 </div>
+                                <div class="form-floating col-md-4 mb-3">
+                                    <input type="text"
+                                        class="form-control"
+                                        id="branch_manager" value="{{ isset($branchData) ? $branchData->branch_manager : 'N/A' }}"
+                                        readonly>
+                                        <label for="branch_manager" class="ps-4">Name of Branch Manager :</label>
+
+                                </div>
                         
                             
                             
