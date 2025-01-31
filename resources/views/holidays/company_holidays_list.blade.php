@@ -75,7 +75,7 @@
                                         </form>
                          
                                             <div class="table-responsive" id="other-table">
-                                                <table id="datatablesSimple"
+                                                <table id="datatablesSimple" class="table table-striped table-bordered mt-4"
                                                     >
                                                     <thead>
                                                         <tr>

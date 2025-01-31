@@ -187,6 +187,14 @@
                                         @enderror
                                     </div>
 
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <input type="date" class="form-control @error('registration_date') is-invalid @enderror" id="registration_date" name="registration_date" placeholder="Registration Number" value="{{ old('registration_date', isset($branchData) ? $branchData->registration_date : '') }}">
+                                        <label for="registration_date"  class="ps-4">Registration Date</label>
+                                        @error('registration_date')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
                                     <!-- Mobile Number -->
                                     <div class="form-floating col-md-4 mb-3">
                                         <input type="text" class="form-control @error('mobile_number') is-invalid @enderror" id="mobile_number" name="mobile_number" placeholder="Enter Mobile Number" minlength="10" maxlength="10" pattern="[0-9]{10}" value="{{ old('mobile_number', isset($branchData) ? $branchData->mobile_number : '') }}">

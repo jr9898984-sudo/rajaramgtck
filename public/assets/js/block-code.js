@@ -46,11 +46,9 @@ $(document).ready(function () {
             $('#holiday_name').val('');
             $('#holiday_type').val('');
             $('#date').val('');
-            $('#nfh_approved_date').val('');
             $('#holiday_id').val('');  // Clear the hidden holiday ID field
     
-            // Hide NFH Approved Date field initially
-            $('#nfh_date_field').hide();
+           
     
             // Change the button text to "Add"
             $('#saveButton').text('Add');
@@ -64,21 +62,13 @@ $(document).ready(function () {
             let holidayName = $(this).data('holiday-name');
             let holidayType = $(this).data('holiday-type');
             let holidayDate = $(this).data('holiday-date');
-            let nfhapprovedDate = $(this).data('nfh-approved-date');
     
             $('#holiday_id').val(holidayId); // Set the holiday ID
             $('#state_id').val(stateId).change(); // Set the state
             $('#holiday_name').val(holidayName); // Set holiday name
             $('#holiday_type').val(holidayType).change(); // Set holiday type
             $('#date').val(holidayDate); // Set holiday date (in YYYY-MM-DD format)
-            $('#nfh_approved_date').val(nfhapprovedDate);
     
-            // Show NFH Approved Date field only if holiday type is "National"
-            if (holidayType === "National") {
-                $('#nfh_date_field').show();
-            } else {
-                $('#nfh_date_field').hide();
-            }
     
             // Change the button text to "Update"
             $('#saveButton').text('Update');
@@ -88,14 +78,6 @@ $(document).ready(function () {
         myModal.show();
     });
     
-    // Show/Hide NFH Approved Date field dynamically when selecting Holiday Type
-    $('#holiday_type').on('change', function () {
-        if ($(this).val() === "National") {
-            $('#nfh_date_field').show();
-        } else {
-            $('#nfh_date_field').hide();
-        }
-    });
     
 
 

@@ -1,3 +1,6 @@
+@foreach($modelPopFiles as $file)
+    @include($file)
+@endforeach
 <div class="wrapper">
     <div class="content-page">
     <h1 class="mt-4">Contract Labours </h1>
@@ -12,13 +15,9 @@
                 </div>
             @endif
 
-            @if ($errors->any())
+            @if(session('error'))
                 <div class="alert alert-danger">
-                    <ul>
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
+                    {{ session('error') }}
                 </div>
             @endif
 
@@ -34,7 +33,9 @@
                         <div class="card-body">
                             <div class="d-flex justify-content-end gap-3 w-100 mb-4">
                             <a href="{{ route('contract-labour.create') }}" class="btn btn-primary">Add Contract Labours</a>
-
+                            <button class="btn bg-primary text-white" id="uploadFileButton" data-toggle="modal" data-target="#uploadContractButton">
+                                        Upload File
+                                    </button>
                             </div>
                             <form action="{{ url('contract-labour') }}" method="GET">
                             <div class="row">
