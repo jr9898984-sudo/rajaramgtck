@@ -54,23 +54,22 @@
                                             </td>
                                         </tr>
 
-                                    
                                     <tbody>
                                         <tr>
-                                            <th style="text-align: left; border: 1px solid black;" colspan="3">Day in a Year 2024</th>
+                                            <th style="text-align: left; border: 1px solid black;" colspan="3">    Day in a Year {{ isset($year) ? $year : 'Year not set' }}    </th>
                                             <th style="text-align: center; border: 1px solid black;"  colspan="1">Sunday</th>
                                             <th style="text-align: center; border: 1px solid black;"  colspan="2">Saturday</th>
                                             <th style="text-align: center; border: 1px solid black;"  colspan="1">Holiday</th>
                                             <th style="text-align: center; border: 1px solid black;"  colspan="2">Total days during the Year</th>
                                         </tr>
                                         <tr>
-                                        <td style="text-align: center; border: 1px solid black;" colspan="3">366</td>
-                                        <td style="text-align: center; border: 1px solid black;" colspan="1">52</td>
-                                        <td style="text-align: center; border: 1px solid black;" colspan="2">52</td>
-                                        <td style="text-align: center; border: 1px solid black;" colspan="1">10</td>
-                                        <td style="text-align: center; border: 1px solid black;" colspan="2">252</td>
+                                        <td style="text-align: center; border: 1px solid black;" colspan="3">{{ isset($totalDays) ? $totalDays : ' not set' }} </td>
+                                        <td style="text-align: center; border: 1px solid black;" colspan="1">{{ isset($totalSundays) ? $totalSundays : ' not set' }} </td>
+                                        <td style="text-align: center; border: 1px solid black;" colspan="2">{{ isset($totalSaturdays) ? $totalSaturdays : ' not set' }} </td>
+                                        <td style="text-align: center; border: 1px solid black;" colspan="1">{{ isset($year) ? $year : ' not set' }} </td>
+                                        <td style="text-align: center; border: 1px solid black;" colspan="2">{{ isset($totalWorkingDays) ? $totalWorkingDays : ' not set' }} </td>
                                     </tr>
-
+                
                                         <tr>
                                         <th style="" colspan="9"></th>
                                         </tr>

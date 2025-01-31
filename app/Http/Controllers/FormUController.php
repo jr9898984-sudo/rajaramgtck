@@ -40,7 +40,11 @@ class FormUController extends Controller
         $year = $date->year;
         $month = $date->month;
     
-        $query = AttendanceRegister::join('pay_register', 'pay_register.branch_entity_id', '=', 'attendance_register.branch_entity_id')
+        // Build Query
+        $query = AttendanceRegister::join('pay_register', function ($join) {
+            $join->on('pay_register.branch_entity_id', '=', 'attendance_register.branch_entity_id')
+                 ->whereRaw('YEAR(pay_register.monthly_start_date) = YEAR(attendance_register.monthly_start_date)'); // Ensure both are in the same year
+        })
         ->join('company_branch', 'company_branch.branch_entity_id', '=', 'pay_register.branch_entity_id')
         ->join('states', 'states.id', '=', 'company_branch.branch_state_id')
         ->where('attendance_register.is_active', 1)
@@ -60,10 +64,13 @@ class FormUController extends Controller
             'attendance_register.branch_entity_id',
             \DB::raw('YEAR(attendance_register.monthly_start_date)'),
             \DB::raw('YEAR(pay_register.monthly_start_date)')
-        );
+        )
+        ->orderBy('states.state_name')
+        ->orderBy('attendance_year', 'desc')
+        ->orderBy('company_branch.branch_name');
     
     
-        // Apply filters based on the request
+        // **Apply Filters BEFORE `get()`**
         if ($branchSelect) {
             $query->where('company_branch.branch_entity_id', $branchSelect); // Filter by branch_entity_id
         }
@@ -73,14 +80,13 @@ class FormUController extends Controller
         if ($month_data) {
             $query->whereYear('attendance_register.monthly_start_date', $year); // Filter by the year of monthly_start_date
             $query->whereYear('pay_register.monthly_start_date', $year); // Filter by the year of monthly_start_date
-
         }
     
-        // Execute the query and fetch the results
-        $data['formu'] = $query->get();
-
+        // **Now fetch results**
+        $data['formu'] = $query->get(); 
     
         // Return the view with the data
         return view('admin-main-view', $data);
     }
-}    
+}
+    

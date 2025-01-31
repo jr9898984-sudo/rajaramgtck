@@ -228,12 +228,11 @@ class MonthlyAttendanceController extends Controller
     $convertedHeaders = $convertAndCategorizeHeaders($headers);
 
     // Extract date columns using updated regex for 'DD-MMM-YY'
-    $dateColumnsExcel = array_filter($convertedHeaders, fn($header) => preg_match('/^\d{2}-[a-zA-Z]{3}-\d{2}$/', $header));
+    $dateColumnsExcel = array_filter($convertedHeaders, fn($header) => preg_match('/^\d{2}-\d{2}-\d{4}$/', $header));
     
     // Get non-date columns
     $nonDateColumnsExcel = array_diff($convertedHeaders, $dateColumnsExcel);
     
-
     $totalHeaders = array_merge($nonDateColumnsExcel,$dateColumnsExcel);
 
   
@@ -277,10 +276,14 @@ class MonthlyAttendanceController extends Controller
     $convertedSampleHeaders = $convertAndCategorizeHeaders($decodedHeaders);
     
     // Filter date columns by regex (assuming the date format is dd-mm-yyyy)
-    $dateColumnsSampleExcel = array_filter($convertedSampleHeaders, fn($header) => preg_match('/^\d{2}-[A-Za-z]{3}-\d{2}$/', $header));
+    $dateColumnsSampleExcel = array_filter($convertedSampleHeaders, fn($header) => preg_match('/^\d{2}-\d{2}-\d{4}$/', $header));
     
+
+
     // Get non-date columns by removing date columns from the headers
     $nonDateColumnsSampleExcel = array_diff($convertedSampleHeaders, $dateColumnsSampleExcel);
+
+
     // Check if the non-date columns match
     $mismatchedColumns = array_diff($nonDateColumnsExcel, $nonDateColumnsSampleExcel);
     
