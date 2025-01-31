@@ -36,6 +36,7 @@ use  App\Http\Controllers\CompanyHierarchyController;
 use  App\Http\Controllers\GeographicEntityController;
 
 use App\Http\Controllers\LeavePolicyController;
+use App\Http\Controllers\TnPayRegisterPdfFormController;
 use App\Http\Controllers\EmployeesUploadController;
 use App\Http\Controllers\AllPdfGenrationForms;
 
@@ -75,6 +76,10 @@ use App\Http\Controllers\PayrollUploadFileController;
 use App\Http\Controllers\SalaryComponentController;
 use App\Http\Controllers\SuspensionController;
 use App\Http\Controllers\TNAttendancePdfFormController;
+use App\Http\Controllers\FormXLeaveRegisterPdfFormController;
+use App\Http\Controllers\TnFormBLwfPdfFormController;
+use App\Http\Controllers\formOverTimeRegisterPdfFormController;
+
 use App\Http\Controllers\WebsiteController;
 use App\Http\Middleware\LoginAuth;
 use App\Models\BranchEntity;
@@ -525,6 +530,14 @@ Route::post('/get-female-employees-by-branch', [MaternitybenefitController::clas
 
 Route::resource('formU', FormUController::class);
 Route::resource('tnattendanceform', TNAttendancePdfFormController::class);
+Route::resource('tnpayregisterform', TnPayRegisterPdfFormController::class);
+Route::resource('tnformblwfform', TnFormBLwfPdfFormController::class);
+Route::resource('tnformxleaveform', FormXLeaveRegisterPdfFormController::class);
+Route::resource('tnformovertimeform', formOverTimeRegisterPdfFormController::class);
+
+
+
+
  Route::resource('form6', Form6Controller::class);
  Route::resource('form7', Form7Controller::class);
  Route::resource('form8', Form8Controller::class);
