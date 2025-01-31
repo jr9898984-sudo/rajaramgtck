@@ -406,6 +406,9 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::post('/contract-labour/store-or-update/{contract_labour_id?}', [ContractLabourController::class, 'storeOrUpdate'])->name('contract-labour.storeOrUpdate');
     Route::get('/contract-labour', [ContractLabourController::class, 'index'])->name('contract-labour.index');
     Route::get('/delete-contract-labour/{labour}', [ContractLabourController::class, 'destroy'])->name('contract-labour.destroy');
+    Route::get('/download-contract-labour', [ContractLabourController::class, 'downloadContractLabour'])->name('downloadContractLabour');
+    Route::post('/contract-labour-upload', [ContractLabourController::class, 'uploadContractFile'])->name('file.upload');
+
 
 
     Route::resource(
@@ -522,6 +525,9 @@ Route::get('/delete-maternity/{maternity}', [MaternitybenefitController::class, 
 Route::post('/get-employees-by-company', [MaternitybenefitController::class, 'getEmployeesByCompany'])->name('get.employees.by.company');
 Route::get('/maternity-view-all/{maternityId}', [MaternitybenefitController::class, 'maternitydetails'])->name('maternity-view-all');
 Route::post('/get-female-employees-by-branch', [MaternitybenefitController::class, 'getEmployeesByBranch'])->name('get.employees.by.branch');
+Route::get('/download-maternity-labour', [MaternitybenefitController::class, 'downloadMaternitySample'])->name('downloadMaternitySample');
+Route::post('/maternity-benefit-upload', [MaternitybenefitController::class, 'uploadMaternityFile'])->name('file.upload');
+
 
 Route::resource('formU', FormUController::class);
 

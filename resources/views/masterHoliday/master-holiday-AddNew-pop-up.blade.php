@@ -68,11 +68,6 @@
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
-                        <div class="form-floating col-md-6 mb-md-3" id="nfh_date_field" style="display: none;">
-                            <input type="date" class="form-control" id="nfh_approved_date" name="nfh_approved_date" value="{{ old('nfh_approved_date') }}">
-                            <label for="nfh_approved_date">NFH Approved Date:</label>
-                        </div>
-                        <!-- Date -->
                         
                     </div>
 
@@ -108,22 +103,5 @@
         }
     });
 
-     document.addEventListener("DOMContentLoaded", function() {
-        let holidayType = document.getElementById("holiday_type");
-        let nfhDateField = document.getElementById("nfh_date_field");
-
-        function toggleNfhDateField() {
-            if (holidayType.value === "National") {
-                nfhDateField.style.display = "block";
-            } else {
-                nfhDateField.style.display = "none";
-            }
-        }
-
-        // Run on page load (in case of form repopulation)
-        toggleNfhDateField();
-
-        // Listen for dropdown changes
-        holidayType.addEventListener("change", toggleNfhDateField);
-    });
+     
 </script>

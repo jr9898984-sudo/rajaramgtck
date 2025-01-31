@@ -28,6 +28,7 @@ class BranchEntity extends Model
         'emp_name',
         'mobile_number',
         'Emp_mail',
+        'registration_date',
         // 'no_of_on_roll_employees',
         // 'no_of_off_roll_employees',
         'is_active',

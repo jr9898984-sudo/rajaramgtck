@@ -133,8 +133,8 @@ class BranchController extends Controller
                 'emp_name'=>'required|string',
                 'mobile_number'=>'required|string',
                 'Emp_mail'=>'required|string',
+                'registration_date'=>'required|date',
             ]);
-
           
             try {
 

@@ -1,5 +1,6 @@
-@include('suspension.suspension_view_all_pop_up')
-<div class="wrapper">
+@foreach($modelPopFiles as $file)
+    @include($file)
+@endforeach<div class="wrapper">
     <div class="content-page">
     <h1 class="mt-4">Maternity </h1>
             <ol class="breadcrumb mb-4">
@@ -13,13 +14,9 @@
                 </div>
             @endif
 
-            @if ($errors->any())
+            @if(session('error'))
                 <div class="alert alert-danger">
-                    <ul>
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
+                    {{ session('error') }}
                 </div>
             @endif
 
@@ -37,6 +34,11 @@
                             <a href="{{ route('maternity-form.create') }}" class="btn btn-primary">Add Maternity</a>
                             <a href="{{ route('maternity-form.maternitypaid') }}" class="btn btn-primary">Add Maternity Paid</a>
 
+                            </div>
+                            <div class="d-flex justify-content-end gap-3 w-100 mb-4">
+                            <button class="btn bg-primary text-white" id="uploadFileButton" data-toggle="modal" data-target="#uploadMaternityButton">
+                                        Upload Maternity File
+                                    </button>
                             </div>
                             <form action="{{ url('maternity-form') }}" method="GET">
                             <div class="row">

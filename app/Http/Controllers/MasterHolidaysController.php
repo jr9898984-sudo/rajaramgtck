@@ -26,7 +26,6 @@ class MasterHolidaysController extends Controller
             'holiday_name' => 'required|string|max:255',
             'holiday_type' => 'required|string|max:50',
             'date' => 'required|date|', // Ensure date is unique per state
-            'nfh_approved_date' => 'nullable|date', 
         ]);
         try {
             $holidayId = $request->holiday_id;
@@ -49,7 +48,6 @@ class MasterHolidaysController extends Controller
                     'state_id' => $request->input('state_id'),
                     'holiday_name' => $request->input('holiday_name'),
                     'holiday_type' => $request->input('holiday_type'),
-                    'nfh_approved_date' => $request->input('nfh_approved_date'),
                     'date' => $request->input('date'),
                     'created_at' => now(),
                     'updated_at' => now(),
@@ -121,38 +119,77 @@ class MasterHolidaysController extends Controller
     }
     
     // Extract headers (First row)
-    $headers = array_map('trim', $sheet[0]);
+    $headers = array_map('trim', $sheet[0]);     
+        
+     // Filter date and non-date columns
+     $dateColumnsExcel = array_filter($headers, fn($header) => preg_match('/^\d{2}-\d{2}-\d{4}$/', $header));
+     $nonDateColumnsExcel = array_diff($headers, $dateColumnsExcel);
+     
+     // Merge headers: non-date first, followed by date columns
+     $totalHeaders = array_merge($nonDateColumnsExcel, $dateColumnsExcel);
+    $contentRegisterValues = [];
+        $contentRegister = ContentRegister::where('page_name', 'master-holidays')
+            ->where('is_active', '1')
+            ->first();
+        
+        if ($contentRegister) {
+            // Convert model to array and store values
+            foreach ($contentRegister->toArray() as $key => $value) {
+                $contentRegisterValues[] = $value;
+            }
+        }
+        
+        $decodedContents = [];
+        
+        // Decode JSON content and store in the array
+        foreach ($contentRegisterValues as $content) {
+            $decodedContent = json_decode($content, true);
+            $decodedContents[] = $decodedContent;
+        }
+        
+        $decodedOneContents = [];
+        
+        // Process the third entry from decoded contents (assuming it's a multidimensional array)
+        foreach ($decodedContents[2] as $contentOne) {
+            $decodedOneContents[] = $contentOne;
+        }
+        
+        $decodedContentsValues = [];
+        $decodedHeaders = [];
+        
+        // Loop through the decoded content and extract headers and values
+        foreach ($decodedOneContents as $index => $value) {
+            if ($index === 0) {
+                $decodedHeaders = array_keys($value); // Get the headers (keys)
+            }
+            $decodedContentsValues[] = $value; // Store the entire row of values
+        }
+        
+        // Separate keys and values for better handling
+        $separatedKeys = [];
+        $separatedValues = [];
+        
+        foreach ($decodedContentsValues as $entry) {
+            $separatedKeys[] = array_keys($entry);   // Get the keys (headers)
+            $separatedValues[] = array_values($entry); // Get the values for that entry
+        }
+        
+        // Ensure decoded headers are not empty
+        if (empty($decodedHeaders)) {
+            return back()->with('error', 'No headers found in the sample file.');
+        }
+        
+        $mismatchedColumns = array_diff($nonDateColumnsExcel, $decodedHeaders);
+        $mismatchedColumns = array_filter($mismatchedColumns, function($value) {
+            return !empty($value);
+        });
 
-    //Check the Content Register for the expected headers
-    $ContentRegister = ContentRegister::where('page_name', 'master-holidays')
-        ->where('is_active', '1')
-        ->first();
+        if ($mismatchedColumns) {
+            return back()->with('error', 'Invalid header format. Mismatched columns: ' . implode(',', $mismatchedColumns));
+        }
 
-    if (!$ContentRegister) {
-        return back()->with('error', 'Content register not found or inactive for the page "master-holidays".');
-    }
-
-    // Convert the Content Register model to an array (assuming JSON format)
-    $expectedHeadersData = json_decode($ContentRegister->expected_headers, true);
-
-    if (!$expectedHeadersData) {
-        return back()->with('error', 'Invalid expected headers format in the content register.');
-    }
-
-    // Extract column names (keys from the first holiday entry)
-    $expectedHeaderNames = array_keys($expectedHeadersData[0]);
-
-    // Compare expected headers with the Excel headers
-    $missingHeaders = array_diff($expectedHeaderNames, $headers);
-    $extraHeaders = array_diff($headers, $expectedHeaderNames);
-
-    if (count($missingHeaders) > 0) {
-        return back()->with('error', 'Missing expected headers: ' . implode(', ', $missingHeaders));
-    }
-
-    if (count($extraHeaders) > 0) {
-        return back()->with('error', 'Extra unexpected headers: ' . implode(', ', $extraHeaders));
-    }
+   
+    
 
     try {
         foreach (array_slice($sheet, 1) as $row) {
@@ -162,14 +199,8 @@ class MasterHolidaysController extends Controller
                 ->where('state_name', $rowData['STATE'])
                 ->value('id');
 
-            // Check if 'holiday_type' is 'national' and validate if 'nfh_approved_date' exists
-            if (strtolower($rowData['TYPE']) === 'national' && empty($rowData['NFH_APPROVED_DATE'])) {
-                return back()->with('error', 'NFH Approved Date is required for National holidays.');
-            }
-
-            // Convert DATE and NFH_APPROVED_DATE to Y-m-d format using Carbon
+            
             $date = isset($rowData['DATE']) ? Carbon::parse($rowData['DATE'])->format('Y-m-d') : null;
-            $nfhApprovedDate = isset($rowData['NFH_APPROVED_DATE']) ? Carbon::parse($rowData['NFH_APPROVED_DATE'])->format('Y-m-d') : null;
 
             // Prepare data for insertion or updating
             $master_holiday_details = [
@@ -177,9 +208,7 @@ class MasterHolidaysController extends Controller
                 'holiday_name' => $rowData['HOLIDAY'],
                 'date' => $date, // Date converted to Y-m-d format
                 'holiday_type' => $rowData['TYPE'],
-                'nfh_approved_date' => $nfhApprovedDate ?? null, // If it's not provided, set as null
             ];
-
             // Check if record exists and update, otherwise insert
             $exists = DB::table('master_holidays')
                 ->where('state_id', $holidayState)
