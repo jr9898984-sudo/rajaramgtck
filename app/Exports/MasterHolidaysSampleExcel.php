@@ -15,7 +15,6 @@ class MasterHolidaysSampleExcel implements FromCollection, WithHeadings
         $contentRegister = ContentRegister::where('page_name', 'master-holidays')
             ->where('is_active', '1')
             ->first();
-        
         if ($contentRegister) {
             // Convert model to array and store values
             foreach ($contentRegister->toArray() as $key => $value) {

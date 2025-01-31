@@ -66,7 +66,7 @@
                                         <td style="text-align: center; border: 1px solid black;" colspan="3">{{ isset($totalDays) ? $totalDays : ' not set' }} </td>
                                         <td style="text-align: center; border: 1px solid black;" colspan="1">{{ isset($totalSundays) ? $totalSundays : ' not set' }} </td>
                                         <td style="text-align: center; border: 1px solid black;" colspan="2">{{ isset($totalSaturdays) ? $totalSaturdays : ' not set' }} </td>
-                                        <td style="text-align: center; border: 1px solid black;" colspan="1">{{ isset($year) ? $year : ' not set' }} </td>
+                                        <td style="text-align: center; border: 1px solid black;" colspan="1">{{ isset($totalHolidays) ? $totalHolidays : ' not set' }} </td>
                                         <td style="text-align: center; border: 1px solid black;" colspan="2">{{ isset($totalWorkingDays) ? $totalWorkingDays : ' not set' }} </td>
                                     </tr>
                 

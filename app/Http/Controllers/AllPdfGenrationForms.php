@@ -1520,7 +1520,6 @@ private function StateWisecheckDataExists($branchSelect, $year, $month)
         'maternityRegister' => $maternityRegister->isEmpty() ? null : $maternityRegister,
     ];
 }
-
 public function generateformUpdf($name, $branchId, $year, $State)
 {
     // Validate form name
@@ -1530,20 +1529,25 @@ public function generateformUpdf($name, $branchId, $year, $State)
         return back()->withErrors(['error' => 'Invalid form name specified.']);
     }
 
-    $totalSundays = 0;
-    $totalSaturdays = 0;
-    $sundays = []; // To store actual Sunday dates
-    $saturdays = []; // To store actual Saturday dates
-    $holidays = ['2025-01-01', '2025-08-15']; // Example of holidays in 'Y-m-d' format (add your actual holidays)
+    // Get the count of holidays for the specified year and branch
+    $holidayCount = DB::table('company_holidays_list')
+        ->join('master_holidays', 'master_holidays.holiday_id', '=', 'company_holidays_list.holiday_id')
+        ->where('company_holidays_list.branch_id', $branchId)
+        ->where('company_holidays_list.is_active', 1)
+        ->whereYear('master_holidays.date', $year) // Filter holidays by the specified year
+        ->count(); // Just count the number of holidays
 
-    // Convert holidays to Carbon instances
-    $holidayDates = collect($holidays)->map(function($holiday) {
-        return Carbon::createFromFormat('Y-m-d', $holiday);
-    });
+    $totalHolidays =  $holidayCount;
 
     // Check if the year is a leap year (366 days) or common year (365 days)
     $isLeapYear = Carbon::createFromDate($year, 1, 1)->isLeapYear();
     $totalDays = $isLeapYear ? 366 : 365;
+
+    // Initialize counters for weekends
+    $totalSundays = 0;
+    $totalSaturdays = 0;
+    $sundays = [];
+    $saturdays = [];
 
     // Loop through all the days of the year
     for ($month = 1; $month <= 12; $month++) {
@@ -1564,30 +1568,43 @@ public function generateformUpdf($name, $branchId, $year, $State)
         }
     }
 
+    // Get the holiday dates for the year from the database
+    $holidayDates = DB::table('company_holidays_list')
+        ->join('master_holidays', 'master_holidays.holiday_id', '=', 'company_holidays_list.holiday_id')
+        ->where('company_holidays_list.branch_id', $branchId)
+        ->where('company_holidays_list.is_active', 1)
+        ->whereYear('master_holidays.date', $year)
+        ->pluck('master_holidays.date')
+        ->map(function ($date) {
+            return Carbon::parse($date)->toDateString(); // Convert to 'Y-m-d' format
+        })
+        ->toArray();
+
     // Calculate working days excluding weekends and holidays
     $workingDays = [];
-    foreach (range(1, $totalDays) as $dayNumber) {
-        $date = Carbon::createFromDate($year, 1, 1)->addDays($dayNumber - 1);
+    for ($dayNumber = 0; $dayNumber < $totalDays; $dayNumber++) {
+        $date = Carbon::createFromDate($year, 1, 1)->addDays($dayNumber);
 
-        // Skip weekends and holidays
-        if (!$holidayDates->contains($date) && !$date->isWeekend()) {
+        // Skip weekends (Saturday and Sunday) and holidays
+        if (!in_array($date->toDateString(), $holidayDates) && !$date->isWeekend()) {
             $workingDays[] = $date->format('Y-m-d');
         }
     }
 
     $totalWorkingDays = count($workingDays);
+    $totalNonWorkingDays = $totalDays - $totalWorkingDays; // This includes weekends and holidays
 
+    // Prepare the data for the PDF
     $data = [
-        
         'details' => $collectedData,
         'year' => $year,
         'totalDays' => $totalDays, // Total days (365 or 366)
         'totalSundays' => $totalSundays,
         'totalSaturdays' => $totalSaturdays,
         'totalWorkingDays' => $totalWorkingDays,
+        'totalHolidays' => $totalHolidays, // Added the total holidays count
         'page' => 'pdfformate.pdfformU',
         'is_pdf' => true,
-       
     ];
 
     // Generate the PDF using DomPDF
@@ -1596,6 +1613,8 @@ public function generateformUpdf($name, $branchId, $year, $State)
     // Return the PDF as a stream
     return $pdf->stream('pdf-generation.pdf');
 }
+
+
 
 public function formUData($State, $branchId, $year)
 {

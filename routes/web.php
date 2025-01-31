@@ -255,7 +255,6 @@ Route::middleware([LoginAuth::class])->group(function () {
     // Route for deleting a master holiday
     Route::get('/delete-master-holiday/{holiday_id}', [MasterHolidaysController::class, 'deactivateHoliday'])->name('deleteHoliday');
 
-    // Route::get('/download-sample', [FileUploadController::class, 'downloadSample'])->name('download.sample');
 
     Route::get('/payroll', [PayrollUploadFileController::class, 'showUploadForm'])->name('file-display_view');
 
