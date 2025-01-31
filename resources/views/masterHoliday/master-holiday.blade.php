@@ -93,6 +93,7 @@
                                                             data-holiday-state-id="{{ $item->state_id }}"
                                                             data-holiday-name="{{ $item->holiday_name }}"
                                                             data-holiday-type="{{ $item->holiday_type }}"
+                                                            data-nfh-approved-date="{{ \Carbon\Carbon::parse($item->nfh_approved_date)->format('Y-m-d') }}"
                                                             data-holiday-date="{{ \Carbon\Carbon::parse($item->date)->format('Y-m-d') }}">
                                                             <i class="ri-pencil-line"></i> Edit
                                                         </button>

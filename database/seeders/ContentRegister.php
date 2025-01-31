@@ -359,6 +359,34 @@ class ContentRegister extends Seeder
             'created_at' => Carbon::now(),
             'updated_at' => Carbon::now(),
         ]);
-                
+           
+        DB::table('content_register')->insert([
+            'page_name' => 'master-holidays',
+            'header_details' => json_encode([
+                [
+                    'STATE' => 'Karnataka',
+                    'HOLIDAY' => 'Sankranthi',
+                    'DATE' => '20-06-2023',
+                    'TYPE' => 'National',
+                    'NFH_APPROVED_DATE' => '28-07-2023',
+                ],
+                [
+                    'STATE' => 'Haryana',
+                    'HOLIDAY' => 'Diwali',
+                    'DATE' => '20-06-2023',
+                    'TYPE' => 'Regional',
+                    'NFH_APPROVED_DATE' => '-',
+                ],
+                [
+                    'STATE' => 'Uttarakhand',
+                    'HOLIDAY' => 'Navarathri',
+                    'DATE' => '20-06-2023',
+                    'TYPE' => 'Optional',
+                    'NFH_APPROVED_DATE' => '-',
+                ]
+            ]),
+            'created_at' => Carbon::now(),
+            'updated_at' => Carbon::now(),
+        ]);
     }
   }

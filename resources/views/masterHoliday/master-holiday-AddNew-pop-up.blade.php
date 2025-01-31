@@ -42,10 +42,18 @@
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
-                    </div>
+                        <div class="form-floating col-md-6 mb-md-3">
+                            <input type="date" class="form-control @error('date') is-invalid @enderror"
+                                   id="date" name="date" value="{{ old('date') }}" required>
+                                   <label for="date">Holiday Date<span class="requiredClass">*</span>:</label>
+                            @error('date')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+                    
 
                     <!-- Holiday Type and Date in the Same Row -->
-                    <div class="form-row">
+                    
                         <!-- Holiday Type -->
                         <div class="form-floating col-md-6 mb-md-3">
                             <select class="form-control @error('holiday_type') is-invalid @enderror" id="holiday_type" name="holiday_type" required>
@@ -60,15 +68,12 @@
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
-                        <!-- Date -->
-                        <div class="form-floating col-md-6 mb-md-3">
-                            <input type="date" class="form-control @error('date') is-invalid @enderror"
-                                   id="date" name="date" value="{{ old('date') }}" required>
-                                   <label for="date">Date<span class="requiredClass">*</span>:</label>
-                            @error('date')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
+                        <div class="form-floating col-md-6 mb-md-3" id="nfh_date_field" style="display: none;">
+                            <input type="date" class="form-control" id="nfh_approved_date" name="nfh_approved_date" value="{{ old('nfh_approved_date') }}">
+                            <label for="nfh_approved_date">NFH Approved Date:</label>
                         </div>
+                        <!-- Date -->
+                        
                     </div>
 
                   
@@ -87,6 +92,7 @@
         </div>
     </div>
 </div>
+<script src="{{ asset('assets/js/block-code.js') }}"></script>
 
 <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
 <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
@@ -100,5 +106,24 @@
             event.stopPropagation();
             form.classList.add('was-validated');
         }
+    });
+
+     document.addEventListener("DOMContentLoaded", function() {
+        let holidayType = document.getElementById("holiday_type");
+        let nfhDateField = document.getElementById("nfh_date_field");
+
+        function toggleNfhDateField() {
+            if (holidayType.value === "National") {
+                nfhDateField.style.display = "block";
+            } else {
+                nfhDateField.style.display = "none";
+            }
+        }
+
+        // Run on page load (in case of form repopulation)
+        toggleNfhDateField();
+
+        // Listen for dropdown changes
+        holidayType.addEventListener("change", toggleNfhDateField);
     });
 </script>

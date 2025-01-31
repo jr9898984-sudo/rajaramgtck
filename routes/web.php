@@ -245,6 +245,7 @@ Route::middleware([LoginAuth::class])->group(function () {
 
     // Display the file upload form
     Route::get('/master-holidays', [MasterHolidaysController::class, 'showUploadForm'])->name('file-display_view');
+    Route::get('/download-sample', [MasterHolidaysController::class, 'downloadHolidayMaster'])->name('downloadHolidayMaster');
 
     Route::post('/master-store-holidays', [MasterHolidaysController::class, 'storeHolidays'])->name('storeHolidays');
 
@@ -254,7 +255,7 @@ Route::middleware([LoginAuth::class])->group(function () {
     // Route for deleting a master holiday
     Route::get('/delete-master-holiday/{holiday_id}', [MasterHolidaysController::class, 'deactivateHoliday'])->name('deleteHoliday');
 
-    Route::get('/download-sample', [FileUploadController::class, 'downloadSample'])->name('download.sample');
+    // Route::get('/download-sample', [FileUploadController::class, 'downloadSample'])->name('download.sample');
 
     Route::get('/payroll', [PayrollUploadFileController::class, 'showUploadForm'])->name('file-display_view');
 
