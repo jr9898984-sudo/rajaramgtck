@@ -29,20 +29,20 @@
                                     </tr>
                                  
                                     <tr>
-                                        <th  colspan="2">Name of Establishment</th>
-                                        <td colspan="9">Granary Wholesale Private Limited,<br>
+                                        <th  colspan="2"style="text-align: left;">Name of Establishment</th>
+                                        <td colspan="9"style="text-align: left;">Granary Wholesale Private Limited,<br>
                                         No.7/1 A and 7/1 B, Athivakkam Village, Thiruvallar District Puzal Chennai, Chennai - 600052, Tamil Nadu </td>
                                       
                                     </tr>
                                     <tr>
-                                        <th  colspan="2">      Name and full postal address of the Employer</th>
-                                        <td colspan="9">Mr. Tarun Mangal<br>
+                                        <th  colspan="2" style="text-align: left;">      Name and full postal address of the Employer</th>
+                                        <td colspan="9" style="text-align: left;">Mr. Tarun Mangal<br>
                                         Khatha No. 458/660/ 641/3/1A, Harlur Main Road, Marathahalli, Sub Zone, Mahadevapura Zone, Ward No. 150, Bengaluru, Karnataka, 560103</td>
                                     </tr>
                                   
                                     <tr>
-                                        <th  colspan="2">Month & Year</th>
-                                        <td colspan="9">June 2023 </td>
+                                        <th  colspan="2"style="text-align: left;">Month & Year</th>
+                                        <td colspan="9"style="text-align: left;">June 2023 </td>
                                       
                                     </tr>
                                     
@@ -52,40 +52,33 @@
                                 
                                     
                                     <tr style="text-align: center;">
-                                        <td colspan="1" >SL No.</td>
-                                        <td  colspan="1">Name of the child and residentail address</td>
-                                      
-                                        <td >Father's  Name</td>
-                                        <td >Date of Birth and age at the time of first empoyment*</td>
-                                        <td >Date of Joining in the establishment</td>
-                                        <td >Nature of work employed</td>
-                                        <td >Daily hours of work</td>
-                                        <td>Intervals
-                                        of rest </td>
-                                        <td >Wages  paid
-                                        </td>
-                                        <td >Age as per the Certificate of age issued by Medical Authority*</td>
-                                       
-                                        <td >Remarks </td>
-                                        
+                                        <th colspan="1">SL No.</th>
+                                        <th colspan="1">Name of the child and residential address</th>
+                                        <th>Father's Name</th>
+                                        <th>Date of Birth and age at the time of first employment*</th>
+                                        <th>Date of Joining in the establishment</th>
+                                        <th>Nature of work employed</th>
+                                        <th>Daily hours of work</th>
+                                        <th>Intervals of rest</th>
+                                        <th>Wages paid</th>
+                                        <th>Age as per the Certificate of age issued by Medical Authority*</th>
+                                        <th>Remarks</th>
                                     </tr>
-                                  <tr style="text-align: center;">
-                                        <td colspan="1" >1</td>
-                                       
-                                        <td >2</td>
-                                        <td >3</td>
-                                        <td >4</td>
-                                        <td >5</td>
-                                        <td >6</td>
-                                        <td >7</td>
-                                        <td >8 </td>
-                                        <td >9
-                                        </td>
-                                        <td >10 </td>
-                                        <td >11</td>
-                                        
-                                        
-                                    </tr> 
+
+                                    <tr style="text-align: center;">
+                                        <th colspan="1">1</th>
+                                        <th>2</th>
+                                        <th>3</th>
+                                        <th>4</th>
+                                        <th>5</th>
+                                        <th>6</th>
+                                        <th>7</th>
+                                        <th>8</th>
+                                        <th>9</th>
+                                        <th>10</th>
+                                        <th>11</th>
+                                    </tr>
+
                                     <tr style="text-align: center;">
                                         <td colspan="1" >NIL</td>
                                         <td  colspan="1">NIL</td>

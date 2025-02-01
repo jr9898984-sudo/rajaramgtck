@@ -157,21 +157,47 @@
                                                 <td style="border: 1px solid black;">13</td>
                                             </tr>
 
-                                            <tr>
+                                            
+
+                                       
+
+                                    </tbody>
+                                    <tbody>
+                                    <tr>
+                                                <td style="border: 1px solid black;" >NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+
+                                             <td style="border: 1px solid black;">NIL</td>
                                                 <td style="border: 1px solid black;">NIL</td>
                                                 <td style="border: 1px solid black;">NIL</td>
                                                 <td style="border: 1px solid black;">NIL</td>
                                                 <td style="border: 1px solid black;">NIL</td>
                                                 <td style="border: 1px solid black;">NIL</td>
                                                 <td style="border: 1px solid black;">NIL</td>
-                                                
-                                                <!-- Generating 31 NIL values for each day (without colspan) -->
-                                                <?php for ($i = 1; $i <= 31; $i++) { ?>
-                                                    <td style="border: 1px solid black; text-align: center; padding: 10px; min-width: 40px; font-weight: bold;">
-                                                        NIL
-                                                    </td>
-                                                <?php } ?>
-                                                
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td> 
+
                                                 <td style="border: 1px solid black;">NIL</td>
                                                 <td style="border: 1px solid black;">NIL</td>
                                                 <td style="border: 1px solid black;">NIL</td>
@@ -179,21 +205,51 @@
                                                 <td style="border: 1px solid black;">NIL</td>
                                                 <td style="border: 1px solid black;">NIL</td>
                                             </tr>
-
-
-                                        <tr style="height: 80px;">
-                                            <th colspan="6" style="border: 1px solid black;">Total</th>
-                                            <th style="border: 1px solid black;" colspan="31"></th>
-                                            <th style="border: 1px solid black;"></th>
-                                            <th style="border: 1px solid black;"></th>
-                                            <th style="border: 1px solid black;"></th>
-                                            <th style="border: 1px solid black;"></th>
-                                            <th style="border: 1px solid black;"></th>
-                                            <th style="border: 1px solid black;"></th>
-                                        </tr>
-
+                                    <tr>
+                                                <th style="border: 1px solid black;" colspan="6">Total</th>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                               
+                                                
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                            </tr>
                                     </tbody>
                                 </table>
+                               Holiday List:  15/06/2023 - Yma Day /Raja Sankranti, 29/06/2023 - Bakrid (Idul Azha), 30/06/2023 - Hui Diwas/Id-Ul-Zuha/Remna Ni
                                 </div> <!-- Table Responsive -->
                             </div> <!-- Card Body -->
                         </div> <!-- Card -->
