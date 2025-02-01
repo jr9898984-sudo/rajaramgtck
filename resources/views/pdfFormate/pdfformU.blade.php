@@ -143,6 +143,13 @@
                                             <th style="text-align: center; border: 1px solid black;">Female Gross</th>
                                             <th style="text-align: center; border: 1px solid black;">Maternity</th>
                                         </tr>
+                                        <?php
+                                        foreach($details as $attPayDetails){ 
+                                            
+                                          
+                                        }
+
+                                        ?>
                                         <tr>
                                             <th style="text-align: left; border: 1px solid black;">Jan-24</th>
                                             <td style="text-align: center; border: 1px solid black;">31</td>

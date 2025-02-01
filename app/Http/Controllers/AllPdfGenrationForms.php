@@ -1522,24 +1522,24 @@ private function StateWisecheckDataExists($branchSelect, $year, $month)
 }
 public function generateformUpdf($name, $branchId, $year, $State)
 {
-    // Validate form name
+
+
     if ($name === 'formu') {
         $collectedData = $this->formUData($State, $branchId, $year);
     } else {
         return back()->withErrors(['error' => 'Invalid form name specified.']);
     }
 
-    // Get the count of holidays for the specified year and branch
+
     $holidayCount = DB::table('company_holidays_list')
         ->join('master_holidays', 'master_holidays.holiday_id', '=', 'company_holidays_list.holiday_id')
         ->where('company_holidays_list.branch_id', $branchId)
         ->where('company_holidays_list.is_active', 1)
-        ->whereYear('master_holidays.date', $year) // Filter holidays by the specified year
-        ->count(); // Just count the number of holidays
-
+        ->whereYear('master_holidays.date', $year)
+        ->count(); 
     $totalHolidays =  $holidayCount;
 
-    // Check if the year is a leap year (366 days) or common year (365 days)
+
     $isLeapYear = Carbon::createFromDate($year, 1, 1)->isLeapYear();
     $totalDays = $isLeapYear ? 366 : 365;
 
