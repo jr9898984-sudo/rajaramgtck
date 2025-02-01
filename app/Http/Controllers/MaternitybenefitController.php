@@ -14,6 +14,7 @@ use Maatwebsite\Excel\Facades\Excel;
 use App\Models\ContentRegister;
 use Carbon\Carbon;
 use App\Exports\MismatchedEmployeeExport;
+use Illuminate\Support\Facades\Log;
 
 class MaternitybenefitController extends Controller
 {
@@ -453,24 +454,34 @@ class MaternitybenefitController extends Controller
     }
                 
     
-    // $startdate = isset($rowData['CONTRACT_START_DATE']) ? Carbon::parse($rowData['CONTRACT_START_DATE'])->format('Y-m-d') : null;
-    //         $enddDate = isset($rowData['CONTRACT_END_DATE']) ? Carbon::parse($rowData['CONTRACT_END_DATE'])->format('Y-m-d') : null;
-    //         // Prepare data for insertion or updating
-    //         $contract_labour_details = [
-    //             'company_id' => $companyId,
-    //             'company_entity_id' => $entityId,
-    //            'branch_entity_id' => $branchId,
-    //             'contract_labour_name' => $rowData['CONTRACT_LABOUR_NAME'],
-    //             'contract_labour_address' => $rowData['CONTRACT_LABOUR_ADDRESS'],
-    //             'contract_start_date' => $startdate,
-    //             'contract_end_date' => $enddDate,
-    //             'nature_of_work' => $rowData['NATURE_OF_WORK'],
-    //             'no_of_contract_workmen_employed' => $rowData['NO_OF_CONTRACT_WORKMEN_EMPLOYED'],
-    //             'no_of_days_worked' => $rowData['NO_OF_DAYS_WORKED'],
-    //             'no_of_mandays_worked' => $rowData['NO_OF_MANDAYS_WORKED'],
-    //         ];
-    //         // Check if record exists and update, otherwise insert
-    //         DB::table('contract_labour')->insert($contract_labour_details);
+            
+            // Prepare data for insertion or updating
+            $maternity_details = [
+            'employee_id' => $employees[$rowData['EMPLOYEE_ID']]->emp_comapny_job_id ?? null,
+            'company_id' => $companyId,
+            'company_entity_id' => $entityId,
+            'branch_entity_id' => $branchId,
+            'maternity_start_date' => isset($rowData['MATERNITY_START_DATE']) ? Carbon::parse($rowData['MATERNITY_START_DATE'])->format('Y-m-d') : null,
+            'maternity_end_date' => isset($rowData['MATERNITY_END_DATE']) ? Carbon::parse($rowData['MATERNITY_END_DATE'])->format('Y-m-d') : null,
+            'discharge_date' => isset($rowData['DISCHARGE_DATE']) ? Carbon::parse($rowData['DISCHARGE_DATE'])->format('Y-m-d') : null,
+            'women_notice_date' => isset($rowData['WOMEN_NOTICE_DATE']) ? Carbon::parse($rowData['WOMEN_NOTICE_DATE'])->format('Y-m-d') : null,
+            'child_birth_date' => isset($rowData['CHILD_BIRTH_DATE']) ? Carbon::parse($rowData['CHILD_BIRTH_DATE'])->format('Y-m-d') : null,
+            'proof_of_delivery_date' => isset($rowData['PROOF_OF_DELIVERY_DATE']) ? Carbon::parse($rowData['PROOF_OF_DELIVERY_DATE'])->format('Y-m-d') : null,
+            'proof_illness_date' => isset($rowData['PROOF_ILLNESS_DATE']) ? Carbon::parse($rowData['PROOF_ILLNESS_DATE'])->format('Y-m-d') : null,
+            'maternit_benefit_paid_date' => isset($rowData['MATERNITY_BENEFIT_PAID_DATE']) ? Carbon::parse($rowData['MATERNITY_BENEFIT_PAID_DATE'])->format('Y-m-d') : null,
+            'subsequent_payment_date' => isset($rowData['SUBSEQUENT_PAYMENT_DATE']) ? Carbon::parse($rowData['SUBSEQUENT_PAYMENT_DATE'])->format('Y-m-d') : null,
+            'bonus_date' => isset($rowData['BONUS_DATE']) ? Carbon::parse($rowData['BONUS_DATE'])->format('Y-m-d') : null,
+            'wages_paid_date' => isset($rowData['WAGES_PAID_DATE']) ? Carbon::parse($rowData['WAGES_PAID_DATE'])->format('Y-m-d') : null,
+            'leave_granted_date' => isset($rowData['LEAVE_GRANTED_DATE']) ? Carbon::parse($rowData['LEAVE_GRANTED_DATE'])->format('Y-m-d') : null,
+            'nominated_person_name' => $rowData['NOMINATED_PERSON_NAME'],
+            'join_benefit_one_name' => $rowData['IF_WOMEN_DIES_MATERNITY_BENEFIT_PAID_TO_PERSON_ONE'],
+            'maternity_remarks' => $rowData['MATERNITY_REMARKS'],
+            'join_benefit_two_name' => $rowData['IF_WOMEN_DIES_MATERNITY_BENEFIT_PAID_TO_PERSON_TWO'],
+            'pregnancy_proof_date' => isset($rowData['PREGNANCY_PROOF_DATE']) ? Carbon::parse($rowData['PREGNANCY_PROOF_DATE'])->format('Y-m-d') : null,
+            'date_of_leave_granted' => isset($rowData['DATE_OF_LEAVE_GRANTED']) ? Carbon::parse($rowData['DATE_OF_LEAVE_GRANTED'])->format('Y-m-d') : null,
+            ];
+            // Check if record exists and update, otherwise insert
+            DB::table('maternity_benefit')->insert($maternity_details);
 
             
         
