@@ -144,140 +144,128 @@
                                             <th style="text-align: center; border: 1px solid black;">Maternity</th>
                                         </tr>
                                         @php
-    // Calculate the total number of days in the year (365 or 366)
-    $totalDaysInYear = \Carbon\Carbon::createFromDate($year, 1, 1)->isLeapYear() ? 366 : 365;
-@endphp
+                                            // Calculate total days in the year
+                                            $totalDaysInYear = \Carbon\Carbon::createFromDate($year, 1, 1)->isLeapYear() ? 366 : 365;
 
-@for ($month = 1; $month <= 12; $month++)
-    <tr>
-        <!-- Month Column -->
-        <th style="text-align: left; border: 1px solid black;">
-            {{ \Carbon\Carbon::createFromDate($year, $month, 1)->format('M-y') }}
-        </th>
+                                            // Initialize overall total counters
+                                            $totalMalecount = 0;
+                                            $totalFeMalecount = 0;
+                                            $totalMaleDays = 0;
+                                            $totalFemaleDays = 0;
+                                            $totalMaleGross = 0;
+                                            $totalFemaleGross = 0;
+                                            $totalMaternitySum = 0;
 
-        <!-- Days in Month Column -->
-        <td style="text-align: center; border: 1px solid black;">
-            @php
-                $monthnumber = \Carbon\Carbon::createFromDate($year, $month, 1)->daysInMonth;
-            @endphp
-            {{ $monthnumber }}
-        </td>
+                                        @endphp
 
-        <!-- Initialize counters for each month -->
-        @php
-            $totalMalecount = 0;
-            $totalFeMalecount = 0;
-            $totalMaleDays = 0;
-            $totalFemaleDays = 0;
-            $totalMaleGross = 0;
-            $totalFemaleGross = 0;
-        @endphp
+                                        @for ($month = 1; $month <= 12; $month++)
+                                            <tr>
+                                                <!-- Month Column -->
+                                                <th style="text-align: left; border: 1px solid black;">
+                                                    {{ \Carbon\Carbon::createFromDate($year, $month, 1)->format('M-y') }}
+                                                </th>
 
-        <!-- Check if there's data for the current month -->
-        @php
-            $attPayDetails = $mergedData["$year-" . str_pad($month, 2, '0', STR_PAD_LEFT)] ?? [];
-        @endphp
+                                                <!-- Days in Month Column -->
+                                                @php
+                                                    $monthnumber = \Carbon\Carbon::createFromDate($year, $month, 1)->daysInMonth;
+                                                @endphp
+                                                <td style="text-align: center; border: 1px solid black;">{{ $monthnumber }}</td>
 
-        @if($attPayDetails)
-            @foreach ($attPayDetails as $dayKey => $details)
-                <!-- Display Male Count -->
-                @php
-                    $totalMalecount += $details['total_male_count'] ;
-                @endphp
+                                                <!-- Monthly Counters -->
+                                                @php
+                                                    $monthlyMaternitySum = 0;
+                                                    $monthlyMaleCount = 0;
+                                                    $monthlyFemaleCount = 0;
+                                                    $monthlyMaleDays = 0;
+                                                    $monthlyFemaleDays = 0;
+                                                    $monthlyMaleGross = 0;
+                                                    $monthlyFemaleGross = 0;
+                                                @endphp
 
-                <td style="text-align: center; border: 1px solid black;">
-                    {{ $details['total_male_count'] ?? '-' }}
-                </td>
+                                                @php
+                                                    $attPayDetails = $mergedData["$year-" . str_pad($month, 2, '0', STR_PAD_LEFT)] ?? [];
+                                                @endphp
 
-                <!-- Calculate Male Days -->
-                @php
-                    $totalMaleDays += $details['total_male_count'] * $monthnumber;
-                @endphp
-                <td style="text-align: center; border: 1px solid black;">{{ $monthnumber * $details['total_male_count'] }}</td>
+                                                @if($attPayDetails)
+                                                    @foreach ($attPayDetails as $details)
+                                                        <!-- Male Count -->
+                                                        @php
+                                                            $monthlyMaleCount += $details['total_male_count'] ?? 0;
+                                                            $monthlyMaleDays += ($details['total_male_count'] ?? 0) * $monthnumber;
+                                                            $monthlyMaleGross += $details['total_male_earned_wages'] ?? 0;
+                                                        @endphp
+                                                        <td style="text-align: center; border: 1px solid black;">{{ $details['total_male_count'] ?? '-' }}</td>
+                                                        <td style="text-align: center; border: 1px solid black;">{{ $monthlyMaleDays }}</td>
 
-                <!-- Display Female Count -->
-                @php
-                    $totalFeMalecount += $details['total_female_count'] ;
-                @endphp
+                                                        <!-- Female Count -->
+                                                        @php
+                                                            $monthlyFemaleCount += $details['total_female_count'] ?? 0;
+                                                            $monthlyFemaleDays += ($details['total_female_count'] ?? 0) * $monthnumber;
+                                                            $monthlyFemaleGross += $details['total_female_earned_wages'] ?? 0;
+                                                            $monthlyMaternitySum += $details['maternity_sum'] ?? 0;
 
-                <td style="text-align: center; border: 1px solid black;">
-                    {{ $details['total_female_count'] ?? '-' }}
-                </td>
+                                                        @endphp
+                                                        <td style="text-align: center; border: 1px solid black;">{{ $details['total_female_count'] ?? '-' }}</td>
+                                                        <td style="text-align: center; border: 1px solid black;">{{ $monthlyFemaleDays }}</td>
 
-                <!-- Calculate Female Days -->
-                @php
-                    $totalFemaleDays += $details['total_female_count'] * $monthnumber;
-                @endphp
-                <td style="text-align: center; border: 1px solid black;">{{ $monthnumber * $details['total_female_count'] }}</td>
+                                                        <!-- Male Gross Wages -->
+                                                        <td style="text-align: center; border: 1px solid black;">{{ $details['total_male_earned_wages'] ?? '-' }}</td>
 
-                <!-- Calculate Male Earned Gross Wages -->
-                @php
-                    $totalMaleGross += $details['total_male_earned_wages'] ?? 0;
-                @endphp
-                <td style="text-align: center; border: 1px solid black;">
-                    {{ $details['total_male_earned_wages'] ?? '-' }}
-                </td>
+                                                        <!-- Female Gross Wages -->
+                                                        <td style="text-align: center; border: 1px solid black;">{{ $details['total_female_earned_wages'] ?? '-' }}</td>
 
-                <!-- Calculate Female Earned Gross Wages -->
-                @php
-                    $totalFemaleGross += $details['total_female_earned_wages'] ?? 0;
-                @endphp
-                <td style="text-align: center; border: 1px solid black;">
-                    {{ $details['total_female_earned_wages'] ?? '-' }}
-                </td>
+                                                        <!-- Empty TD for spacing -->
+                                                        <td style="text-align: center; border: 1px solid black;">{{ $details['maternity_sum'] ?? '-' }}</td>
+                                                    @endforeach
+                                                @else
+                                                    <!-- No Data for the Month -->
+                                                    <td style="text-align: center; border: 1px solid black;">-</td>
+                                                    <td style="text-align: center; border: 1px solid black;">-</td>
+                                                    <td style="text-align: center; border: 1px solid black;">-</td>
+                                                    <td style="text-align: center; border: 1px solid black;">-</td>
+                                                    <td style="text-align: center; border: 1px solid black;">-</td>
+                                                    <td style="text-align: center; border: 1px solid black;">-</td>
+                                                    <td style="text-align: center; border: 1px solid black;">-</td>
+                                                @endif
 
-                <!-- Empty TD for spacing -->
-                <td style="text-align: center; border: 1px solid black;">-</td>
-            @endforeach
-        @else
-            <!-- If no data for the current month, show '-' for all columns -->
-            <td colspan="1" style="text-align: center; border: 1px solid black;">-</td>
-            <td colspan="1" style="text-align: center; border: 1px solid black;">-</td>
-            <td colspan="1" style="text-align: center; border: 1px solid black;">-</td>
-            <td colspan="1" style="text-align: center; border: 1px solid black;">-</td>
-            <td colspan="1" style="text-align: center; border: 1px solid black;">-</td>
-            <td colspan="1" style="text-align: center; border: 1px solid black;">-</td>
-            <td colspan="1" style="text-align: center; border: 1px solid black;">-</td>
-        @endif
-    </tr>
-@endfor
+                                                <!-- Add Monthly Totals to Overall Totals -->
+                                                @php
+                                                    $totalMalecount += $monthlyMaleCount;
+                                                    $totalFeMalecount += $monthlyFemaleCount;
+                                                    $totalMaleDays += $monthlyMaleDays;
+                                                    $totalFemaleDays += $monthlyFemaleDays;
+                                                    $totalMaleGross += $monthlyMaleGross;
+                                                    $totalFemaleGross += $monthlyFemaleGross;
+                                                    $totalMaternitySum  +=  $monthlyMaternitySum;
+                                                @endphp
+                                            </tr>
+                                        @endfor
 
-<!-- Total Row for the Year -->
-<tr>
-    <th style="text-align: left; border: 1px solid black;">Total</th>
+                                        <!-- Total Row for the Year -->
+                                        <tr>
+                                            <th style="text-align: left; border: 1px solid black;">Total</th>
 
-    <td style="text-align: center; border: 1px solid black;">{{ $totalDaysInYear }}</td>
+                                            <td style="text-align: center; border: 1px solid black;">{{ $totalDaysInYear }}</td>
 
-    <td style="text-align: center; border: 1px solid black;">{{ $totalMalecount }}</td>
+                                            <td style="text-align: center; border: 1px solid black;">{{ $totalMalecount }}</td>
 
-    <!-- Total Male Days -->
-    <td style="text-align: center; border: 1px solid black;">
-        {{ $totalMaleDays }}
-    </td>
-    
-    <td style="text-align: center; border: 1px solid black;">
-        {{ $totalFeMalecount }}
-    </td>
+                                            <!-- Total Male Days -->
+                                            <td style="text-align: center; border: 1px solid black;">{{ $totalMaleDays }}</td>
+                                            
+                                            <td style="text-align: center; border: 1px solid black;">{{ $totalFeMalecount }}</td>
 
-    <!-- Total Female Days -->
-    <td style="text-align: center; border: 1px solid black;">
-        {{ $totalFemaleDays }}
-    </td>
+                                            <!-- Total Female Days -->
+                                            <td style="text-align: center; border: 1px solid black;">{{ $totalFemaleDays }}</td>
 
-    <!-- Total Male Gross Wages -->
-    <td style="text-align: center; border: 1px solid black;">
-        {{ $totalMaleGross }}
-    </td>
+                                            <!-- Total Male Gross Wages -->
+                                            <td style="text-align: center; border: 1px solid black;">{{ $totalMaleGross }}</td>
 
-    <!-- Total Female Gross Wages -->
-    <td style="text-align: center; border: 1px solid black;">
-        {{ $totalFemaleGross }}
-    </td>
+                                            <!-- Total Female Gross Wages -->
+                                            <td style="text-align: center; border: 1px solid black;">{{ $totalFemaleGross }}</td>
 
-    <!-- Maternity (Placeholder or Actual Calculation) -->
-    <td style="text-align: center; border: 1px solid black;">0</td> <!-- Adjust this if you have maternity data -->
-</tr>
-
+                                            <!-- Maternity (Placeholder or Actual Calculation) -->
+                                            <td style="text-align: center; border: 1px solid black;">{{ $totalMaternitySum}}</td>
+                                        </tr>
 
 
                                         <tr>
