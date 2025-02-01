@@ -19,209 +19,186 @@
                             <br>
                             <!-- Wage Register Table -->
                             <div class="table-responsive">
-                                <table border="1" style="border-collapse: collapse; width: 100%;text-align: center;">
+                            <table style="border-collapse: collapse; width: 100%; text-align: center; border: 1px solid black;">
                                     <thead>
                                         <tr>
-                                            <th colspan="43" style="text-align: center; font-weight: bold; font-size: 18px; line-height: 1.5;">
+                                            <th colspan="43" style="text-align: center; font-weight: bold; font-size: 18px; line-height: 1.5; border: 1px solid black;">
                                                 <div style="display: inline-block;">
-                                                Form - V <br>
-                                                (See sub-rule (1) of Rule 16) <br>
-                                                Register of Employment
-                                                    <br>The Tamil Nadu Shops and Establishment Rules,2022
-                                                    <!-- <br>[part I]</br> -->
+                                                    Form - V <br>
+                                                    (See sub-rule (1) of Rule 16) <br>
+                                                    Register of Employment <br>
+                                                    The Tamil Nadu Shops and Establishment Rules, 2022
                                                 </div>
                                             </th>
+
                                         </tr>
-                                        <tr style="text-align: left;">
-                                            <td colspan="5">Name and Address of the Establishment</td>
-                                            <td colspan="10" style="font-weight: bold;">
-                                                @if (isset($details) && count($details))
-                                                {{ $details[0]['company_name'] ?? ($details[0][0]['company_name'] ?? 'No company name available') }},<br>
-                                                {{ $details[0]['branch_address'] ?? ($details[0][0]['branch_address'] ?? 'No branch name available') }} - {{ $details[0]['location_code'] ?? ($details[0][0]['location_code'] ?? 'No location code available') }}, {{ $details[0]['state_name'] ?? ($details[0][0]['state_name'] ?? 'No State available')}}
-                                                @endif
+                                      
+                                        <tr>
+                                        <td style="border: 1px solid black; text-align: left;"   colspan="43"> <strong>For the period </strong> From: 01-06-2023 To:30-06-2023</td>
+                                    
+                                    
+                                            </tr>
+                                        <tr>
+                                        <th style="border: 1px solid black; text-align: left;"   colspan="4">Name and Address of the Establishment:</th>
+                                        <td style="border: 1px solid black; text-align: left;" colspan="40">
+                                        Granary Wholesale Private Limited,<br>
+                                        No.7/1 A and 7/1 B, Athivakkam Village, Thiruvallar District Puzal Chennai, Chennai - 600052, Tamil Nadu.
+                                        </td>
+                                            </tr>
+                                            <tr>
+                                            <tr>
+                                            <!-- Name and Address of the Employer -->
+                                            <th style="border: 1px solid black; text-align: left;" rowspan="3" colspan="4">
+                                                Name and Address of the Employer:
+                                            </th>
+                                            <td style="border: 1px solid black; text-align: left;" rowspan="3" colspan="15">
+                                                Mr. Tarun Mangal
+                                                Khatha No. 458/660/64/31/A, Harlur Main Road, Marathahalli, Sub Zone, Mahadevapura Zone, Ward No. 150,
+                                                Bengaluru, Karnataka, 560103
                                             </td>
-                                            <td colspan="10">Name and Address of the Employer</td>
-                                            <td colspan="18">@if (isset($details) && count($details))
-                                                {{ $details[0]['emp_name'] ?? ($details[0][0]['emp_name'] ?? 'No Employer name available') }}, Director <br>
-                                                {{ $details[0]['branch_address'] ?? ($details[0][0]['branch_address'] ?? 'No branch name available') }} - {{ $details[0]['location_code'] ?? ($details[0][0]['location_code'] ?? 'No location code available') }}, {{ $details[0]['state_name'] ?? ($details[0][0]['state_name'] ?? 'No State available')}}
-                                            @endif</td>
+
+                                            <!-- Festival Holidays Approval -->
+                                            <th style="border: 1px solid black; text-align: left;" colspan="3">
+                                                Festival Holidays Approval Proceedings No. and Date:
+                                            </th>
+                                            <td style="border: 1px solid black; text-align: left;" colspan="21">
+                                                TNAIL/7CBENFSH468-21-00182 and 24-11-2021
+                                            </td>
                                         </tr>
-                                        <tr style="text-align: left;">
-                                            <td colspan="5">Month and Year</td>
-                                            <td colspan="38"> @if (isset($details) && count($details))
-                                            {{ \Carbon\Carbon::parse(
-                                            optional($details[0]->first())->monthly_start_date ?? 
-                                            optional($details[0][0])->monthly_start_date ?? 
-                                            'No Date available'
-                                        )->format('F-Y') }}
-                                         @endif</td>
-                                        </tr>
+
                                         <tr>
-                                            <td>1</td>
-                                            <td colspan="42" style="text-align: left;">Forms I and II of Rule 22(4); Form IV of Rule 28(2); Forms V & VII of Rule 29(1) and (5) of the Karnataka Minimum Wages Rules, 1958</td>
+                                            <!-- Approved Festival Holidays -->
+                                            <th style="border: 1px solid black; text-align: left;" colspan="3" rowspan="2">
+                                                Approved Festival Holidays:
+                                            </th>
+
+                                            <!-- Holiday Headers -->
+                                            <th style="border: 1px solid black; text-align: center;" colspan="5">(1)</th>
+                                            <th style="border: 1px solid black; text-align: center;" colspan="4">(2)</th>
+                                            <th style="border: 1px solid black; text-align: center;" colspan="4">(3)</th>
+                                            <th style="border: 1px solid black; text-align: center;" colspan="4">(4)</th>
+                                            <th style="border: 1px solid black; text-align: center;" colspan="4">(5)</th>
                                         </tr>
+
                                         <tr>
-                                            <td>2</td>
-                                            <td colspan="42" style="text-align: left;">Form I of Rule 3(1) of the Karnataka Payment of Wages Rules, 1963</th>
+                                            <!-- Holiday Date Details -->
+                                            <td style="border: 1px solid black; text-align: center;" colspan="5">
+                                                25-12-2023 - Christmas (Sun, Asht.)
+                                            </td>
+                                            <td style="border: 1px solid black; text-align: center;" colspan="4">-</td>
+                                            <td style="border: 1px solid black; text-align: center;" colspan="4">-</td>
+                                            <td style="border: 1px solid black; text-align: center;" colspan="4">-</td>
+                                            <td style="border: 1px solid black; text-align: center;" colspan="4">-</td>
                                         </tr>
-                                        <tr>
-                                            <td>3</td>
-                                            <td colspan="42" style="text-align: left;">Form XIII of Rule 75; Forms XV, XVII, XX, XXI, XXII and XXIII of Rule 78(1)(a)(i), (ii) and (iii) of the Contract Labour (Regulation & Abolition) (Karnataka) Rules, 1974</td>
-                                        </tr>
-                                        <tr>
-                                            <td>4</td>
-                                            <td colspan="42" style="text-align: left;">Form XIII of Rule 43; Forms XVII, XVIII, XIX, XX, XXI, XXII of Rule 46(2)(a), (c) and (d) of the Inter-State Migrant Workmen (Regulation of Employment and Conditions of Service) Karnataka Rules, 1981</td>
+
+                                                                                                        
+                                    <tr>
+                                        <th style="border: 1px solid black; text-align: left;"   colspan="4"> Name of the Manager/In charge:</th>
+                                        <td style="border: 1px solid black; text-align: left;" colspan="39">
+                                        Mr. Sanjay R Nambeesan
+                                        </td>
+                                            </tr>
+                                            <tr>
+                                        <th style="border: 1px solid black; text-align: left;"   colspan="4"> Registration Cerificate No :</th>
+                                        <td style="border: 1px solid black; text-align: left;" colspan="39">
+                                        TN/AIL7CBE/NFSH/68-21-00182
+                                        </td>
+                                            </tr>
+                                            <tr>
+                                        <th style="border: 1px solid black; text-align: left;"   colspan="43">H-Weekly Holiday, FH - Festival Holiday, NH - National Holiday, EL - Earned Leave, ML - Medical Leave, HW - Holidays with Wages, MBL - Maternity Leave,
+                                            SH - Substituted Holidays, SP - Suspension, LOP - Loss of Pay</th>
+                                            </tr>
+                                                                    
+                                           <tr>
+                                            <th style="border: 1px solid black;" rowspan="2">Serial Number</th>
+                                            <th style="border: 1px solid black;" rowspan="2">ame of the Employee</th>
+                                            <th style="border: 1px solid black;" rowspan="2">Employee Identifycation No.</th>
+                                            <th style="border: 1px solid black;" rowspan="2">Time at which work commences</th>
+                                            <th style="border: 1px solid black;" rowspan="2">Rest  Interval</th>
+                                            <th style="border: 1px solid black;" rowspan="2">Time at which work ends</th>
+                                            
+                                            <th colspan="31" rowspan="2" style="border: 1px solid black;">ADaily Hours of work including overtime (if any)*</th>
+
+                                            <th style="border: 1px solid black;" rowspan="2">Total Days Worked</th>
+                                            <th style="border: 1px solid black;" rowspan="2">Total OT Hours Worked</th>
+                                            <th style="border: 1px solid black;" rowspan="2">Number of days on Loss of Pay</th>
+                                            <th style="border: 1px solid black;" rowspan="2">days on Loss of Pay 11 Benefit availed for working on National Holiday</th>
+                                            <th style="border: 1px solid black;" rowspan="2">Benefit availed for working on Festival Holiday</th>
+                                            <th style="border: 1px solid black;" rowspan="2">Remarks</th>
+
+                                             <tr>
+                                           
+                                            
+                                            </tr>
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <tr>
-                                            <td rowspan="3">S.No</td>
-                                            <td rowspan="3">E. Code</td>
-                                            <td rowspan="3">Name of the Employee</td>
-                                            <td rowspan="3">Father/Husband Name</td>
-                                            <td rowspan="3">Male/Female</td>
-                                            <td rowspan="3">Designation/Department</td>
-                                            <td rowspan="3">Date of Joining</td>
-                                            <td rowspan="3">ESI No.</td>
-                                            <td rowspan="3">PF No.</td>
-                                            <td rowspan="3">Wages Fixed Including VDA</td>
-                                            <td colspan="31">Attendance <br>(please mention the date of suspension of employees, if any)</td>
-                                            <td rowspan="3">No. of Payable Days</td>
-                                            <td rowspan="3">Total OT Hours Worked</td>
+                                       
+                                    <tr>
+                                                <td style="border: 1px solid black;">1</td>
+                                                <td style="border: 1px solid black;">2</td>
+                                                <td style="border: 1px solid black;">3</td>
+                                                <td style="border: 1px solid black;">4</td>
+                                                <td style="border: 1px solid black;">5</td>
+                                                <td style="border: 1px solid black;">6</td>
+                                                
+                                                <!-- Creating individual <td> elements for each day (1 to 31) -->
+                                                <?php for ($i = 1; $i <= 31; $i++) { ?>
+                                                    <td style="border: 1px solid black; text-align: center; padding: 10px; min-width: 40px;">
+                                                        <?php echo $i; ?>
+                                                    </td>
+                                                <?php } ?>
+                                                
+                                                <td style="border: 1px solid black;">8</td>
+                                                <td style="border: 1px solid black;">9</td>
+                                                <td style="border: 1px solid black;">10</td>
+                                                <td style="border: 1px solid black;">11</td>
+                                                <td style="border: 1px solid black;">12</td>
+                                                <td style="border: 1px solid black;">13</td>
+                                            </tr>
+
+                                            <tr>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                
+                                                <!-- Generating 31 NIL values for each day (without colspan) -->
+                                                <?php for ($i = 1; $i <= 31; $i++) { ?>
+                                                    <td style="border: 1px solid black; text-align: center; padding: 10px; min-width: 40px; font-weight: bold;">
+                                                        NIL
+                                                    </td>
+                                                <?php } ?>
+                                                
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                            </tr>
+
+
+                                        <tr style="height: 80px;">
+                                            <th colspan="6" style="border: 1px solid black;">Total</th>
+                                            <th style="border: 1px solid black;" colspan="31"></th>
+                                            <th style="border: 1px solid black;"></th>
+                                            <th style="border: 1px solid black;"></th>
+                                            <th style="border: 1px solid black;"></th>
+                                            <th style="border: 1px solid black;"></th>
+                                            <th style="border: 1px solid black;"></th>
+                                            <th style="border: 1px solid black;"></th>
                                         </tr>
 
-                                        <tr>
-                                            @foreach($dates as $date)
-                                                <td>{{ \Carbon\Carbon::parse($date)->format('d') }}</td> <!-- Show the day for each date -->
-                                            @endforeach
-
-                                            @if (count($dates) < 31) 
-                                                <td></td> <!-- Add extra space for months with 30 days -->
-                                            @endif
-                                        </tr>
-
-
-
-                                        <tr>
-                                            @foreach($dates as $date)
-                                                <td>{{ \Carbon\Carbon::parse($date)->format('D') }}</td> <!-- Show the short form of the weekday -->
-                                            @endforeach
-
-                                            @if (count($dates) < 31)
-                                                <td></td> <!-- Add extra space for months with 30 days -->
-                                            @endif
-                                        </tr>
-
-
-                                                <?php $i=1; ?>
-                                                @php
-                                        // Initialize variables for totals
-                                        $eagesFixedTotal = 0;  // Sum of EAGES_fIXED_INCLUDING_VDA
-                                        $payableDaysTotal = 0; // Sum of NO_OF_PAYABLE_DAYS
-                                        $overallPresentCounts = []; // To store P count per day for all employees
-                                    @endphp
-
-                                    @foreach($details as $detail)
-                                        @php
-                                            // Check if the $detail is an object and has 'emp_details' property
-                                            if (is_object($detail) && isset($detail->emp_details)) {
-                                                // Decode the JSON data into an associative array
-                                                $attendance = json_decode($detail->emp_details, true);
-
-                                                // Sum up the EAGES_fIXED_INCLUDING_VDA
-                                                $eagesFixedTotal += isset($attendance['EAGES_fIXED_INCLUDING_VDA']) ? $attendance['EAGES_fIXED_INCLUDING_VDA'] : 0;
-
-                                                // Sum up the NO_OF_PAYABLE_DAYS
-                                                $payableDaysTotal += isset($attendance['NO_OF_PAYABLE_DAYS']) ? $attendance['NO_OF_PAYABLE_DAYS'] : 0;
-
-                                                // Count 'P' (present) for each day
-                                                foreach ($attendance as $date => $status) {
-                                                    if (preg_match('/^\d{2}-\w{3}-\d{2}$/', $date)) {  // Match date format like '01-Dec-24'
-                                                        // Initialize the date with 0 if not set
-                                                        if (!isset($overallPresentCounts[$date])) {
-                                                            $overallPresentCounts[$date] = 0;
-                                                        }
-                                                        if ($status === 'P') {
-                                                            // Increment the count of 'P' for the specific date
-                                                            $overallPresentCounts[$date]++;
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        @endphp
-                                    @endforeach
-
-                                    <!-- Display Employee Data (optional) -->
-                                    @foreach($details as $detail)
-                                        @php
-                                            if (is_object($detail) && isset($detail->emp_details)) {
-                                                $attendance = json_decode($detail->emp_details, true);
-                                            }
-                                        @endphp
-                                        <tr>
-                                            <td>{{ $i++ }}</td>
-                                            <td>{{ $detail->employee_id }}</td>
-                                            <td>{{ $detail->fullname }}</td>
-                                            <td>{{ $detail->father_name }}</td>
-                                            <td>{{ $detail->gender }}</td>
-                                            <td>{{ $detail->designation_name }}</td>
-                                            <td>{{ \Carbon\Carbon::parse($detail->group_date_of_joining)->format('d M, Y') }}</td>
-                                            <td>{{ $attendance['ESI_NO'] ?? '-' }}</td>
-                                            <td>{{ $attendance['PF_NO'] ?? '-' }}</td>
-                                            <td>{{ isset($attendance['EAGES_fIXED_INCLUDING_VDA']) ? $attendance['EAGES_fIXED_INCLUDING_VDA'] : '-' }}</td>
-
-                                            @php $dateCount = 0; @endphp
-                                            @foreach ($attendance as $date => $status)
-                                                @if (preg_match('/^\d{2}-\w{3}-\d{2}$/', $date)) <!-- Check if the key is a date -->
-                                                    <td>{{ $status }}</td>
-                                                    @php $dateCount++; @endphp
-                                                @endif
-                                            @endforeach
-
-                                            @if ($dateCount < 31)
-                                                @for ($i = $dateCount; $i < 31; $i++)
-                                                    <td></td> <!-- Add extra blank cells for missing days -->
-                                                @endfor
-                                            @endif
-
-                                            <td>{{ isset($attendance['NO_OF_PAYABLE_DAYS']) ? $attendance['NO_OF_PAYABLE_DAYS'] : '-' }}</td>
-                                            <td>{{ $attendance['TOTAL_OT_HOURS_WORKED'] ?? '-' }}</td>
-                                        </tr>
-
-                                                                            @endforeach
-
-                                                                            <!-- Display Totals Row -->
-                                                                            <tr style="height: 80px;">
-                                            <th colspan="9">Total</th>
-                                            <th>{{ $eagesFixedTotal }}</th> <!-- Total of EAGES_fIXED_INCLUDING_VDA -->
-
-                                            <!-- Loop to display the count of 'P' for each date -->
-                                            @php $dateCount = 0; @endphp
-                                            @foreach ($overallPresentCounts as $date => $count)
-                                                <th>{{ $count }}</th>
-                                                @php $dateCount++; @endphp
-                                            @endforeach
-
-                                            <!-- Add blank cells for the remaining days if less than 31 -->
-                                            @if ($dateCount < 31)
-                                                @for ($i = $dateCount; $i < 31; $i++)
-                                                    <th></th>
-                                                @endfor
-                                            @endif
-
-                                            <th>{{ $payableDaysTotal }}</th> <!-- Total of NO_OF_PAYABLE_DAYS -->
-                                            <th>{{ $attendance['TOTAL_OT_HOURS_WORKED'] ?? '-' }}</th> <!-- OT Hours -->
-                                        </tr>
-
-
-                                            
                                     </tbody>
                                 </table>
-                            </div> <!-- Table Responsive -->
-                        </div> <!-- Card Body -->
-                    </div> <!-- Card -->
-                </div> <!-- Column -->
-            </div> <!-- Row -->
-        </div> <!-- Container -->
-    </div> <!-- Content Page -->
-</div> <!-- Wrapper -->
+                                </div> <!-- Table Responsive -->
+                            </div> <!-- Card Body -->
+                        </div> <!-- Card -->
+                    </div> <!-- Column -->
+                </div> <!-- Row -->
+            </div> <!-- Container -->
+        </div> <!-- Content Page -->
+    </div> <!-- Wrapper -->
