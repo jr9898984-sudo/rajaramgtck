@@ -1,6 +1,8 @@
 @foreach($modelPopFiles as $file)
     @include($file)
-@endforeach<div class="wrapper">
+@endforeach
+@include('Maternity.maternity_paid_uploadFile_pop_up');
+<div class="wrapper">
     <div class="content-page">
     <h1 class="mt-4">Maternity </h1>
             <ol class="breadcrumb mb-4">
@@ -32,12 +34,14 @@
                         <div class="card-body">
                             <div class="d-flex justify-content-end gap-3 w-100 mb-4">
                             <a href="{{ route('maternity-form.create') }}" class="btn btn-primary">Add Maternity</a>
-                            <a href="{{ route('maternity-form.maternitypaid') }}" class="btn btn-primary"> Maternity Benefit Paid</a>
-
+                            <button class="btn bg-success text-white" id="uploadFileButton" data-toggle="modal" data-target="#uploadMaternityButton">
+                                        Upload Maternity File
+                                    </button>
                             </div>
                             <div class="d-flex justify-content-end gap-3 w-100 mb-4">
-                            <button class="btn bg-primary text-white" id="uploadFileButton" data-toggle="modal" data-target="#uploadMaternityButton">
-                                        Upload Maternity File
+                            <a href="{{ route('maternity-form.maternitypaid') }}" class="btn btn-primary">Add Maternity Paid</a>
+                            <button class="btn bg-success text-white" id="uploadFileMaternity" data-toggle="modal" data-target="#uploadMaternityPaidButton">
+                                        Upload Maternity Paid File
                                     </button>
                             </div>
                             <form action="{{ url('maternity-form') }}" method="GET">

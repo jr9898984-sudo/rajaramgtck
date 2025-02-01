@@ -71,7 +71,7 @@
 
                     <!-- Submit and Download Buttons -->
                     <button type="submit" class="btn btn-primary mt-3">Upload</button>
-                    <a href="{{ url('download-maternity-labour') }}" class="btn btn-danger mt-3" target="_blank">
+                    <a href="{{ url('download-maternity') }}" class="btn btn-danger mt-3" target="_blank">
                         Download Sample
                     </a>
                 </form>
@@ -90,8 +90,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 <script src="../assets/js/datepicker.js"></script>
-<script src="{{ asset('assets/js/company-entity-branch.js') }}"></script>
-@include('company.select_company_details')
+
 
 <script>
     // jQuery to open modal on button click
