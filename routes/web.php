@@ -79,6 +79,9 @@ use App\Http\Controllers\TNAttendancePdfFormController;
 use App\Http\Controllers\FormXLeaveRegisterPdfFormController;
 use App\Http\Controllers\TnFormBLwfPdfFormController;
 use App\Http\Controllers\formOverTimeRegisterPdfFormController;
+use App\Http\Controllers\TnChildLabourRegisterPdfFormController;
+use App\Http\Controllers\TnSuspensionPdfFormController;
+
 
 use App\Http\Controllers\WebsiteController;
 use App\Http\Middleware\LoginAuth;
@@ -534,6 +537,12 @@ Route::resource('tnpayregisterform', TnPayRegisterPdfFormController::class);
 Route::resource('tnformblwfform', TnFormBLwfPdfFormController::class);
 Route::resource('tnformxleaveform', FormXLeaveRegisterPdfFormController::class);
 Route::resource('tnformovertimeform', formOverTimeRegisterPdfFormController::class);
+Route::resource('tnchildlabourform', TnChildLabourRegisterPdfFormController::class);
+Route::resource('tnsuspensionform', TnSuspensionPdfFormController::class);
+
+
+
+
 
 
 
