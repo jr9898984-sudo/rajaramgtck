@@ -1520,99 +1520,144 @@ private function StateWisecheckDataExists($branchSelect, $year, $month)
         'maternityRegister' => $maternityRegister->isEmpty() ? null : $maternityRegister,
     ];
 }
+
+
+
+
 public function generateformUpdf($name, $branchId, $year, $State)
 {
-
-
     if ($name === 'formu') {
         $collectedData = $this->formUData($State, $branchId, $year);
     } else {
         return back()->withErrors(['error' => 'Invalid form name specified.']);
     }
 
-
+    // Fetch holiday and weekend data
     $holidayCount = DB::table('company_holidays_list')
         ->join('master_holidays', 'master_holidays.holiday_id', '=', 'company_holidays_list.holiday_id')
         ->where('company_holidays_list.branch_id', $branchId)
         ->where('company_holidays_list.is_active', 1)
         ->whereYear('master_holidays.date', $year)
-        ->count(); 
-    $totalHolidays =  $holidayCount;
+        ->count();
 
-
+    $totalHolidays = $holidayCount;
     $isLeapYear = Carbon::createFromDate($year, 1, 1)->isLeapYear();
     $totalDays = $isLeapYear ? 366 : 365;
 
-    // Initialize counters for weekends
+    // Counting weekends (Sundays & Saturdays)
     $totalSundays = 0;
     $totalSaturdays = 0;
     $sundays = [];
     $saturdays = [];
 
-    // Loop through all the days of the year
     for ($month = 1; $month <= 12; $month++) {
         $daysInMonth = cal_days_in_month(CAL_GREGORIAN, $month, $year);
 
         for ($day = 1; $day <= $daysInMonth; $day++) {
             $date = Carbon::createFromDate($year, $month, $day);
-            $dayName = $date->format('l'); // Get the name of the day
+            $dayName = $date->format('l');
 
-            // Check if it's a Sunday or Saturday
             if ($dayName == 'Sunday') {
                 $totalSundays++;
-                $sundays[] = $date->format('Y-m-d'); // Store the actual Sunday date
+                $sundays[] = $date->format('Y-m-d');
             } elseif ($dayName == 'Saturday') {
                 $totalSaturdays++;
-                $saturdays[] = $date->format('Y-m-d'); // Store the actual Saturday date
+                $saturdays[] = $date->format('Y-m-d');
             }
         }
     }
 
-    // Get the holiday dates for the year from the database
+    // Fetch all holiday dates for the given branch and year
     $holidayDates = DB::table('company_holidays_list')
         ->join('master_holidays', 'master_holidays.holiday_id', '=', 'company_holidays_list.holiday_id')
         ->where('company_holidays_list.branch_id', $branchId)
         ->where('company_holidays_list.is_active', 1)
         ->whereYear('master_holidays.date', $year)
         ->pluck('master_holidays.date')
-        ->map(function ($date) {
-            return Carbon::parse($date)->toDateString(); // Convert to 'Y-m-d' format
-        })
+        ->map(fn($date) => Carbon::parse($date)->toDateString())
         ->toArray();
 
-    // Calculate working days excluding weekends and holidays
+    // Calculate working days (excluding weekends and holidays)
     $workingDays = [];
     for ($dayNumber = 0; $dayNumber < $totalDays; $dayNumber++) {
         $date = Carbon::createFromDate($year, 1, 1)->addDays($dayNumber);
 
-        // Skip weekends (Saturday and Sunday) and holidays
         if (!in_array($date->toDateString(), $holidayDates) && !$date->isWeekend()) {
             $workingDays[] = $date->format('Y-m-d');
         }
     }
 
     $totalWorkingDays = count($workingDays);
-    $totalNonWorkingDays = $totalDays - $totalWorkingDays; // This includes weekends and holidays
+    $totalNonWorkingDays = $totalDays - $totalWorkingDays;
 
-    // Prepare the data for the PDF
+    // Merging Payroll and Attendance Data
+    $mergedData = [];
+
+    foreach ($collectedData['payrollData'] as $month => $monthData) {
+        foreach ($monthData as $day => $payroll) {
+            $attendance = $collectedData['attendanceData'][$month][$day] ?? null;
+            
+            // Access maternity sum using month, not day
+            $maternityBenefitmGSSum = $collectedData['maternityBenefitmGSSum'][$month] ?? 0;
+            
+            // Merge Payroll, Attendance, and Maternity Data
+            $mergedData[$month][$day] = [
+                'total_male_count' => $payroll['total_male_count'] ?? 0,
+                'total_female_count' => $payroll['total_female_count'] ?? 0,
+                'total_male_earned_wages' => $payroll['total_male_earned_wages'] ?? 0,
+                'total_female_earned_wages' => $payroll['total_female_earned_wages'] ?? 0,
+                'total_attendance_male' => $attendance['total_male_count'] ?? 0,
+                'total_attendance_female' => $attendance['total_female_count'] ?? 0,
+                'total_attendance_records' => $attendance['total_records'] ?? 0,
+                'total_payroll_records' => $payroll['total_records'] ?? 0,
+                'maternity_sum' => $maternityBenefitmGSSum, // Corrected the assignment of maternity sum
+                'details' => $payroll['details'] ?? collect(),
+            ];
+        }
+    }
+    
+
+    // Ensure Attendance records not in Payroll are included
+    foreach ($collectedData['attendanceData'] as $month => $monthData) {
+        foreach ($monthData as $day => $attendance) {
+            if (!isset($mergedData[$month][$day])) {
+                $mergedData[$month][$day] = [
+                    'total_male_count' => 0,
+                    'total_female_count' => 0,
+                    'total_male_earned_wages' => 0,
+                    'total_female_earned_wages' => 0,
+                    'total_attendance_male' => $attendance['total_male_count'] ?? 0,
+                    'total_attendance_female' => $attendance['total_female_count'] ?? 0,
+                    'total_attendance_records' => $attendance['total_records'] ?? 0,
+                    'total_payroll_records' => 0,
+                    'maternity_sum' => 0,  // Ensure maternity sum is 0 for days without payroll data
+                    'details' => $attendance['details'] ?? collect(),
+                ];
+            }
+        }
+    }
+
+    // Prepare data for PDF generation
     $data = [
-        'details' => $collectedData,
+        'mergedData' => $mergedData, // Correctly merged data
         'year' => $year,
-        'totalDays' => $totalDays, // Total days (365 or 366)
+        'totalDays' => $totalDays,
         'totalSundays' => $totalSundays,
         'totalSaturdays' => $totalSaturdays,
         'totalWorkingDays' => $totalWorkingDays,
-        'totalHolidays' => $totalHolidays, // Added the total holidays count
+        'totalHolidays' => $totalHolidays,
         'page' => 'pdfformate.pdfformU',
         'is_pdf' => true,
     ];
 
-    // Generate the PDF using DomPDF
+
+    // Generate the PDF
     $pdf = PDF::loadView($data['page'], $data)->setPaper('a4', 'landscape');
 
-    // Return the PDF as a stream
     return $pdf->stream('pdf-generation.pdf');
 }
+
+
 
 
 
@@ -1657,14 +1702,47 @@ public function formUData($State, $branchId, $year)
     // Initialize Maternity and Contractor Labour Data (ensure they exist even if no data)
     $maternityData = collect();
     $contractorLabourData = collect();
-
     if (!$attendanceData->isEmpty() && !$payrollData->isEmpty()) {
-        // Fetch Maternity Benefit Data
-        $maternityData = Maternity_Benefit::where('is_active', 1)
+
+        // Fetch Maternity Employee IDs
+        $maternityEmployeeIds = Maternity_Benefit::where('is_active', 1)
             ->where('branch_entity_id', $branchId)
             ->whereYear('maternity_start_date', $year)
-            ->select('*')
-            ->get();
+            ->pluck('employee_id')
+            ->toArray();  // Make sure it's an array for easier comparison
+    
+        // Filter Payroll Data for Maternity Employees
+        $filteredPayrollData = $payrollData->filter(function ($pay) use ($maternityEmployeeIds) {
+            return in_array($pay->employee_id, $maternityEmployeeIds);
+        });
+    
+        // Summarize Payroll Data by Month (monthly-wise total)
+        $monthlyGrossSalary = $filteredPayrollData->mapToGroups(function ($item) {
+            // Group by Year-Month (e.g., 2024-01, 2024-02)
+            $monthKey = \Carbon\Carbon::parse($item->monthly_start_date)->format('Y-m');
+    
+            // Parse employee details JSON and get the earned wages (gross salary)
+            $empDetails = json_decode($item->emp_details, true);
+            $earnedWagesTotal = $empDetails['EARNED_WAGES_TOTAL'] ?? 0;
+    
+            return [$monthKey => $earnedWagesTotal]; // Group each month with its gross salary
+        });
+    
+        // Calculate Monthly-wise Gross Salary (Sum of Gross Salary for each month)
+        $monthlyGrossSalarySum = $monthlyGrossSalary->map(function ($grossSalaries) {
+            // Sum all gross salaries within the same month
+            return $grossSalaries->sum();
+        });
+    
+        // Calculate the Total Yearly Gross Salary (Sum of all months)
+        $totalYearlyGross = $monthlyGrossSalarySum->sum();
+    
+        // Display Monthly-wise and Yearly Total
+   
+    
+    
+
+    
 
         // Fetch Contractor Labour Data
         $contractorLabourData = ContractorLabour::where('is_active', 1)
@@ -1764,8 +1842,9 @@ public function formUData($State, $branchId, $year)
     return [
         'payrollData' => $finalGroupedDataPay,
         'attendanceData' => $finalGroupedDataAttendance,
-        'maternityData' => $maternityData,
+        'maternityBenefitmGSSum' => $monthlyGrossSalarySum,
         'contractorLabourData' => $contractorLabourData,
+
     ];
 }
 

@@ -399,12 +399,17 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/suspension', [SuspensionController::class, 'index'])->name('suspension.index');
     Route::get('/delete-suspension/{suspension}', [SuspensionController::class, 'destroy'])->name('suspension.destroy');
     Route::get('/get-suspension-details', [SuspensionController::class, 'getSuspensionDetails'])->name('getSuspensionDetails');
+    Route::get('/ download-suspension', [SuspensionController::class, 'downloadSuspensionSample'])->name('downloadSuspensionSample');
+    Route::post('/suspension-upload-file', [SuspensionController::class, 'uploadSuspensionFile'])->name('file.upload');
 
+   
     Route::get('/advance-amount/create', [AdvanceAmountController::class, 'create'])->name('advance-amount.create');
     Route::post('/advance-amount/store-or-update/{advance_amount_id?}', [AdvanceAmountController::class, 'storeOrUpdate'])->name('advance-amount.storeOrUpdate');
     Route::get('/advance-amount', [AdvanceAmountController::class, 'index'])->name('advance-amount.index');
     Route::get('/delete-advance-amount/{advance}', [AdvanceAmountController::class, 'destroy'])->name('advance-amount.destroy');
     Route::get('/get-advance-amount-details', [AdvanceAmountController::class, 'getAdvanceDetails'])->name('getAdvanceDetails');
+    Route::get('/download-advance-amount', [AdvanceAmountController::class, 'downloadAdvanceAmountSample'])->name('downloadAdvanceAmountSample');
+    Route::post('/advance-amount-upload', [AdvanceAmountController::class, 'uploadAdvanceFile'])->name('file.upload');
 
     Route::get('/leave-register-list', [AllPdfGenrationForms::class, 'leaveRegisterData']);
     Route::get('/leave-register-formf-generate/{name}/{branchId}/{employeeId}/{date}', [AllPdfGenrationForms::class, 'generateLeaveRegisterFormF']);
@@ -418,6 +423,9 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/new-skills-list', [NewNotificationSkilledController::class, 'index'])->name('new-skills.index');
     Route::get('/delete-new-skills/{skillswages}', [NewNotificationSkilledController::class, 'destroy'])->name('new-skills.destroy');
     Route::get('/get-suspension-details', [SuspensionController::class, 'getSuspensionDetails'])->name('getSuspensionDetails');
+    Route::get('/download-skill-wages', [NewNotificationSkilledController::class, 'downloadSkillsSample'])->name('downloadSkillsSample');
+    Route::post('/skill-wages-upload-file', [NewNotificationSkilledController::class, 'uploadSkillsFile'])->name('file.upload');
+
 
     Route::get('/contract-labour/create', [ContractLabourController::class, 'create'])->name('contract-labour.create');
     Route::post('/contract-labour/store-or-update/{contract_labour_id?}', [ContractLabourController::class, 'storeOrUpdate'])->name('contract-labour.storeOrUpdate');
@@ -542,8 +550,10 @@ Route::get('/delete-maternity/{maternity}', [MaternitybenefitController::class, 
 Route::post('/get-employees-by-company', [MaternitybenefitController::class, 'getEmployeesByCompany'])->name('get.employees.by.company');
 Route::get('/maternity-view-all/{maternityId}', [MaternitybenefitController::class, 'maternitydetails'])->name('maternity-view-all');
 Route::post('/get-female-employees-by-branch', [MaternitybenefitController::class, 'getEmployeesByBranch'])->name('get.employees.by.branch');
-Route::get('/download-maternity-labour', [MaternitybenefitController::class, 'downloadMaternitySample'])->name('downloadMaternitySample');
+Route::get('/download-maternity', [MaternitybenefitController::class, 'downloadMaternitySample'])->name('downloadMaternitySample');
 Route::post('/maternity-benefit-upload', [MaternitybenefitController::class, 'uploadMaternityFile'])->name('file.upload');
+Route::get('/download-maternity-paid', [MaternitybenefitController::class, 'downloadMaternityPaidSample'])->name('downloadMaternityPaidSample');
+Route::post('/maternity-paid-upload', [MaternitybenefitController::class, 'uploadMaternityPaidFile'])->name('file.upload');
 
 
 Route::resource('formU', FormUController::class);

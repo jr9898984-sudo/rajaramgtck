@@ -33,7 +33,7 @@
                         <div class="card-body">
                             <div class="d-flex justify-content-end gap-3 w-100 mb-4">
                             <a href="{{ route('contract-labour.create') }}" class="btn btn-primary">Add Contract Labours</a>
-                            <button class="btn bg-primary text-white" id="uploadFileButton" data-toggle="modal" data-target="#uploadContractButton">
+                            <button class="btn bg-success text-white" id="uploadFileButton" data-toggle="modal" data-target="#uploadContractButton">
                                         Upload File
                                     </button>
                             </div>

@@ -143,156 +143,131 @@
                                             <th style="text-align: center; border: 1px solid black;">Female Gross</th>
                                             <th style="text-align: center; border: 1px solid black;">Maternity</th>
                                         </tr>
-                                        <?php
-                                        foreach($details as $attPayDetails){ 
-                                            
-                                          
-                                        }
+                                        @php
+                                            // Calculate total days in the year
+                                            $totalDaysInYear = \Carbon\Carbon::createFromDate($year, 1, 1)->isLeapYear() ? 366 : 365;
 
-                                        ?>
-                                        <tr>
-                                            <th style="text-align: left; border: 1px solid black;">Jan-24</th>
-                                            <td style="text-align: center; border: 1px solid black;">31</td>
-                                            <td style="text-align: center; border: 1px solid black;">10</td>
-                                            <td style="text-align: center; border: 1px solid black;">310</td>
-                                            <td style="text-align: center; border: 1px solid black;">10</td>
-                                            <td style="text-align: center; border: 1px solid black;">310</td>
-                                            <td style="text-align: center; border: 1px solid black;">310</td>
-                                            <td style="text-align: center; border: 1px solid black;">10</td>
-                                            <td style="text-align: center; border: 1px solid black;">310</td>
-                                        </tr>
-                                        <tr>
-                                            <th style="text-align: left; border: 1px solid black;">Feb-24</th>
-                                            <td style="text-align: center; border: 1px solid black;">29</td>
-                                            <td style="text-align: center; border: 1px solid black;">10</td>
-                                            <td style="text-align: center; border: 1px solid black;">290</td>
-                                            <td style="text-align: center; border: 1px solid black;">10</td>
-                                            <td style="text-align: center; border: 1px solid black;">290</td>
-                                            <td style="text-align: center; border: 1px solid black;">310</td>
-                                            <td style="text-align: center; border: 1px solid black;">10</td>
-                                            <td style="text-align: center; border: 1px solid black;">310</td>
-                                        </tr>
-                                        <tr>
-                                            <th style="text-align: left; border: 1px solid black;">Mar-24</th>
-                                            <td style="text-align: center; border: 1px solid black;">31</td>
-                                            <td style="text-align: center; border: 1px solid black;">10</td>
-                                            <td style="text-align: center; border: 1px solid black;">310</td>
-                                            <td style="text-align: center; border: 1px solid black;">10</td>
-                                            <td style="text-align: center; border: 1px solid black;">310</td>
-                                            <td style="text-align: center; border: 1px solid black;">310</td>
-                                            <td style="text-align: center; border: 1px solid black;">10</td>
-                                            <td style="text-align: center; border: 1px solid black;">310</td>
-                                        </tr>
-                                        <tr>
-                                            <th style="text-align: left; border: 1px solid black;">Apr-24</th>
-                                            <td style="text-align: center; border: 1px solid black;">30</td>
-                                            <td style="text-align: center; border: 1px solid black;">10</td>
-                                            <td style="text-align: center; border: 1px solid black;">300</td>
-                                            <td style="text-align: center; border: 1px solid black;">10</td>
-                                            <td style="text-align: center; border: 1px solid black;">300</td>
-                                            <td style="text-align: center; border: 1px solid black;">310</td>
-                                            <td style="text-align: center; border: 1px solid black;">10</td>
-                                            <td style="text-align: center; border: 1px solid black;">310</td>
-                                        </tr>
-                                        <tr>
-                                            <th style="text-align: left; border: 1px solid black;">May-24</th>
-                                            <td style="text-align: center; border: 1px solid black;">31</td>
-                                            <td style="text-align: center; border: 1px solid black;">10</td>
-                                            <td style="text-align: center; border: 1px solid black;">310</td>
-                                            <td style="text-align: center; border: 1px solid black;">10</td>
-                                            <td style="text-align: center; border: 1px solid black;">310</td>
-                                            <td style="text-align: center; border: 1px solid black;">310</td>
-                                            <td style="text-align: center; border: 1px solid black;">10</td>
-                                            <td style="text-align: center; border: 1px solid black;">310</td>
-                                        </tr>
-                                        <tr>
-                                            <th style="text-align: left; border: 1px solid black;">Jun-24</th>
-                                            <td style="text-align: center; border: 1px solid black;">30</td>
-                                            <td style="text-align: center; border: 1px solid black;">10</td>
-                                            <td style="text-align: center; border: 1px solid black;">300</td>
-                                            <td style="text-align: center; border: 1px solid black;">10</td>
-                                            <td style="text-align: center; border: 1px solid black;">300</td>
-                                            <td style="text-align: center; border: 1px solid black;">310</td>
-                                            <td style="text-align: center; border: 1px solid black;">10</td>
-                                            <td style="text-align: center; border: 1px solid black;">310</td>
-                                        </tr>
-                                        <tr>
-                                            <th style="text-align: left; border: 1px solid black;">July-24</th>
-                                            <td style="text-align: center; border: 1px solid black;">31</td>
-                                            <td style="text-align: center; border: 1px solid black;">10</td>
-                                            <td style="text-align: center; border: 1px solid black;">310</td>
-                                            <td style="text-align: center; border: 1px solid black;">10</td>
-                                            <td style="text-align: center; border: 1px solid black;">310</td>
-                                            <td style="text-align: center; border: 1px solid black;">310</td>
-                                            <td style="text-align: center; border: 1px solid black;">10</td>
-                                            <td style="text-align: center; border: 1px solid black;">310</td>
-                                        </tr>
-                                        <tr>
-                                            <th style="text-align: left; border: 1px solid black;">Aug-24</th>
-                                            <td style="text-align: center; border: 1px solid black;">31</td>
-                                            <td style="text-align: center; border: 1px solid black;">10</td>
-                                            <td style="text-align: center; border: 1px solid black;">310</td>
-                                            <td style="text-align: center; border: 1px solid black;">10</td>
-                                            <td style="text-align: center; border: 1px solid black;">310</td>
-                                            <td style="text-align: center; border: 1px solid black;">310</td>
-                                            <td style="text-align: center; border: 1px solid black;">10</td>
-                                            <td style="text-align: center; border: 1px solid black;">310</td>
-                                        </tr>
-                                        <tr>
-                                            <th style="text-align: left; border: 1px solid black;">Sep-24</th>
-                                            <td style="text-align: center; border: 1px solid black;">30</td>
-                                            <td style="text-align: center; border: 1px solid black;">10</td>
-                                            <td style="text-align: center; border: 1px solid black;">300</td>
-                                            <td style="text-align: center; border: 1px solid black;">10</td>
-                                            <td style="text-align: center; border: 1px solid black;">300</td>
-                                            <td style="text-align: center; border: 1px solid black;">310</td>
-                                            <td style="text-align: center; border: 1px solid black;">10</td>
-                                            <td style="text-align: center; border: 1px solid black;">310</td>
-                                        </tr>
-                                        <tr>
-                                            <th style="text-align: left; border: 1px solid black;">Oct-24</th>
-                                            <td style="text-align: center; border: 1px solid black;">31</td>
-                                            <td style="text-align: center; border: 1px solid black;">10</td>
-                                            <td style="text-align: center; border: 1px solid black;">310</td>
-                                            <td style="text-align: center; border: 1px solid black;">10</td>
-                                            <td style="text-align: center; border: 1px solid black;">310</td>
-                                            <td style="text-align: center; border: 1px solid black;">310</td>
-                                            <td style="text-align: center; border: 1px solid black;">10</td>
-                                            <td style="text-align: center; border: 1px solid black;">310</td>
-                                        </tr>
-                                        <tr>
-                                            <th style="text-align: left; border: 1px solid black;">Nov-24</th>
-                                            <td style="text-align: center; border: 1px solid black;">30</td>
-                                            <td style="text-align: center; border: 1px solid black;">10</td>
-                                            <td style="text-align: center; border: 1px solid black;">300</td>
-                                            <td style="text-align: center; border: 1px solid black;">10</td>
-                                            <td style="text-align: center; border: 1px solid black;">300</td>
-                                            <td style="text-align: center; border: 1px solid black;">310</td>
-                                            <td style="text-align: center; border: 1px solid black;">10</td>
-                                            <td style="text-align: center; border: 1px solid black;">310</td>
-                                        </tr>
-                                        <tr>
-                                            <th style="text-align: left; border: 1px solid black;">Dec-24</th>
-                                            <td style="text-align: center; border: 1px solid black;">31</td>
-                                            <td style="text-align: center; border: 1px solid black;">10</td>
-                                            <td style="text-align: center; border: 1px solid black;">310</td>
-                                            <td style="text-align: center; border: 1px solid black;">10</td>
-                                            <td style="text-align: center; border: 1px solid black;">310</td>
-                                            <td style="text-align: center; border: 1px solid black;">310</td>
-                                            <td style="text-align: center; border: 1px solid black;">10</td>
-                                            <td style="text-align: center; border: 1px solid black;">310</td>
-                                        </tr>
+                                            // Initialize overall total counters
+                                            $totalMalecount = 0;
+                                            $totalFeMalecount = 0;
+                                            $totalMaleDays = 0;
+                                            $totalFemaleDays = 0;
+                                            $totalMaleGross = 0;
+                                            $totalFemaleGross = 0;
+                                            $totalMaternitySum = 0;
+
+                                        @endphp
+
+                                        @for ($month = 1; $month <= 12; $month++)
+                                            <tr>
+                                                <!-- Month Column -->
+                                                <th style="text-align: left; border: 1px solid black;">
+                                                    {{ \Carbon\Carbon::createFromDate($year, $month, 1)->format('M-y') }}
+                                                </th>
+
+                                                <!-- Days in Month Column -->
+                                                @php
+                                                    $monthnumber = \Carbon\Carbon::createFromDate($year, $month, 1)->daysInMonth;
+                                                @endphp
+                                                <td style="text-align: center; border: 1px solid black;">{{ $monthnumber }}</td>
+
+                                                <!-- Monthly Counters -->
+                                                @php
+                                                    $monthlyMaternitySum = 0;
+                                                    $monthlyMaleCount = 0;
+                                                    $monthlyFemaleCount = 0;
+                                                    $monthlyMaleDays = 0;
+                                                    $monthlyFemaleDays = 0;
+                                                    $monthlyMaleGross = 0;
+                                                    $monthlyFemaleGross = 0;
+                                                @endphp
+
+                                                @php
+                                                    $attPayDetails = $mergedData["$year-" . str_pad($month, 2, '0', STR_PAD_LEFT)] ?? [];
+                                                @endphp
+
+                                                @if($attPayDetails)
+                                                    @foreach ($attPayDetails as $details)
+                                                        <!-- Male Count -->
+                                                        @php
+                                                            $monthlyMaleCount += $details['total_male_count'] ?? 0;
+                                                            $monthlyMaleDays += ($details['total_male_count'] ?? 0) * $monthnumber;
+                                                            $monthlyMaleGross += $details['total_male_earned_wages'] ?? 0;
+                                                        @endphp
+                                                        <td style="text-align: center; border: 1px solid black;">{{ $details['total_male_count'] ?? '-' }}</td>
+                                                        <td style="text-align: center; border: 1px solid black;">{{ $monthlyMaleDays }}</td>
+
+                                                        <!-- Female Count -->
+                                                        @php
+                                                            $monthlyFemaleCount += $details['total_female_count'] ?? 0;
+                                                            $monthlyFemaleDays += ($details['total_female_count'] ?? 0) * $monthnumber;
+                                                            $monthlyFemaleGross += $details['total_female_earned_wages'] ?? 0;
+                                                            $monthlyMaternitySum += $details['maternity_sum'] ?? 0;
+
+                                                        @endphp
+                                                        <td style="text-align: center; border: 1px solid black;">{{ $details['total_female_count'] ?? '-' }}</td>
+                                                        <td style="text-align: center; border: 1px solid black;">{{ $monthlyFemaleDays }}</td>
+
+                                                        <!-- Male Gross Wages -->
+                                                        <td style="text-align: center; border: 1px solid black;">{{ $details['total_male_earned_wages'] ?? '-' }}</td>
+
+                                                        <!-- Female Gross Wages -->
+                                                        <td style="text-align: center; border: 1px solid black;">{{ $details['total_female_earned_wages'] ?? '-' }}</td>
+
+                                                        <!-- Empty TD for spacing -->
+                                                        <td style="text-align: center; border: 1px solid black;">{{ $details['maternity_sum'] ?? '-' }}</td>
+                                                    @endforeach
+                                                @else
+                                                    <!-- No Data for the Month -->
+                                                    <td style="text-align: center; border: 1px solid black;">-</td>
+                                                    <td style="text-align: center; border: 1px solid black;">-</td>
+                                                    <td style="text-align: center; border: 1px solid black;">-</td>
+                                                    <td style="text-align: center; border: 1px solid black;">-</td>
+                                                    <td style="text-align: center; border: 1px solid black;">-</td>
+                                                    <td style="text-align: center; border: 1px solid black;">-</td>
+                                                    <td style="text-align: center; border: 1px solid black;">-</td>
+                                                @endif
+
+                                                <!-- Add Monthly Totals to Overall Totals -->
+                                                @php
+                                                    $totalMalecount += $monthlyMaleCount;
+                                                    $totalFeMalecount += $monthlyFemaleCount;
+                                                    $totalMaleDays += $monthlyMaleDays;
+                                                    $totalFemaleDays += $monthlyFemaleDays;
+                                                    $totalMaleGross += $monthlyMaleGross;
+                                                    $totalFemaleGross += $monthlyFemaleGross;
+                                                    $totalMaternitySum  +=  $monthlyMaternitySum;
+                                                @endphp
+                                            </tr>
+                                        @endfor
+
+                                        <!-- Total Row for the Year -->
                                         <tr>
                                             <th style="text-align: left; border: 1px solid black;">Total</th>
-                                            <td style="text-align: center; border: 1px solid black;">366</td>
-                                            <td style="text-align: center; border: 1px solid black;">120</td>
-                                            <td style="text-align: center; border: 1px solid black;">3660</td>
-                                            <td style="text-align: center; border: 1px solid black;">10</td>
-                                            <td style="text-align: center; border: 1px solid black;">3660</td>
-                                            <td style="text-align: center; border: 1px solid black;">310</td>
-                                            <td style="text-align: center; border: 1px solid black;">10</td>
-                                            <td style="text-align: center; border: 1px solid black;">310</td>
+
+                                            <td style="text-align: center; border: 1px solid black;">{{ $totalDaysInYear }}</td>
+
+                                            <td style="text-align: center; border: 1px solid black;">{{ $totalMalecount }}</td>
+
+                                            <!-- Total Male Days -->
+                                            <td style="text-align: center; border: 1px solid black;">{{ $totalMaleDays }}</td>
+                                            
+                                            <td style="text-align: center; border: 1px solid black;">{{ $totalFeMalecount }}</td>
+
+                                            <!-- Total Female Days -->
+                                            <td style="text-align: center; border: 1px solid black;">{{ $totalFemaleDays }}</td>
+
+                                            <!-- Total Male Gross Wages -->
+                                            <td style="text-align: center; border: 1px solid black;">{{ $totalMaleGross }}</td>
+
+                                            <!-- Total Female Gross Wages -->
+                                            <td style="text-align: center; border: 1px solid black;">{{ $totalFemaleGross }}</td>
+
+                                            <!-- Maternity (Placeholder or Actual Calculation) -->
+                                            <td style="text-align: center; border: 1px solid black;">{{ $totalMaternitySum}}</td>
                                         </tr>
+
+
                                         <tr>
                                             <th style="text-align: left; border: 1px solid black;" colspan="2"></th>
                                             <th style="text-align: center; border: 1px solid black;">Holidays & Sunday</th>
@@ -323,6 +298,11 @@
                                             <td style="text-align: center; border: 1px solid black;"></td>
                                             <td style="text-align: center; border: 1px solid black;">142122</td>
                                         </tr>
+                                   
+
+
+
+
                                         <tr>
                                             <td style="" colspan="9"></td>
                                         </tr>

@@ -15,6 +15,8 @@ use App\Models\ContentRegister;
 use Carbon\Carbon;
 use App\Exports\MismatchedEmployeeExport;
 use Illuminate\Support\Facades\Log;
+use PhpOffice\PhpSpreadsheet\Shared\Date;
+use App\Exports\PaidMaternitySampleExcel;
 
 class MaternitybenefitController extends Controller
 {
@@ -29,7 +31,7 @@ class MaternitybenefitController extends Controller
     public function index(Request $request)
     {
         $data['modelPopFiles'] = [
-            'Maternity.maternity_uploadFile_pop_up',
+            'Maternity.maternity_uploadFile_pop_up'
         ];
         $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
         $query = DB::table('maternity_benefit')
@@ -144,8 +146,8 @@ class MaternitybenefitController extends Controller
             'company_id' => 'required',
             'company_entity_id' => 'required',
             'branch_entity_id' => 'required',
-            'maternity_start_date' => 'nullable|date',
-            'maternity_end_date' => 'nullable|date',
+            'maternity_start_date' => 'required|date',
+            'maternity_end_date' => 'required|date',
             'days_of_laid_off' => 'nullable|integer',
             'days_of_not_employed' => 'nullable|integer',
             'discharge_date' => 'nullable|date',
@@ -179,51 +181,7 @@ class MaternitybenefitController extends Controller
     
         return redirect()->route('maternity-form.index')->with('success', $message);
     }
-        public function storepaidorupdate(Request $request)
-        {
-            // Validate only the required fields and the fields that need updating
-            $validated = $request->validate([
-                'employee_id' => 'required',
-                'confinement_start_date' => 'required|date',
-                'confinement_end_date' => 'required|date',
-                'miscarriage_start_date' => 'required|date',
-                'miscarriage_end_date' => 'required|date',
-                'illness_start_date' => 'required|date',
-                'illness_end_date' => 'required|date',
-            ]);
-
-            // Merge additional fields into the request
-            $validatedData = array_merge($validated, [
-                'company_id' => $request->input('company'),
-                'company_entity_id' => $request->input('entity'),
-                'branch_entity_id' => $request->input('branch'),
-            ]);
-
-            // Check if the employee's maternity record already exists
-            $maternity = Maternity_Benefit::where('employee_id', $request->employee_id)->first();
-
-            if ($maternity) {
-                // Update only the specified fields if the maternity record exists
-                $maternity->update([
-                    'confinement_start_date' => $validatedData['confinement_start_date'],
-                    'confinement_end_date' => $validatedData['confinement_end_date'],
-                    'miscarriage_start_date' => $validatedData['miscarriage_start_date'],
-                    'miscarriage_end_date' => $validatedData['miscarriage_end_date'],
-                    'illness_start_date' => $validatedData['illness_start_date'],
-                    'illness_end_date' => $validatedData['illness_end_date'],
-                ]);
-                $message = 'Maternity details updated successfully!';
-            } else {
-                // No action is taken if the record doesn't exist. You can add an optional message here if needed
-                $message = 'No existing maternity record found for this employee!';
-            }
-
-            // Redirect with a success message
-            return redirect()->route('maternity-form.index')->with('success', $message);
-        }
-
         
-    
     
     public function destroy($maternity)
     {
@@ -452,34 +410,58 @@ class MaternitybenefitController extends Controller
         session()->flash('error', 'Duplicate or missing employees found.');
         return Excel::download(new MismatchedEmployeeExport($combinedResults), 'mismatched_employees.xlsx');
     }
-                
-    
+                            
             
-            // Prepare data for insertion or updating
             $maternity_details = [
-            'employee_id' => $employees[$rowData['EMPLOYEE_ID']]->emp_comapny_job_id ?? null,
-            'company_id' => $companyId,
-            'company_entity_id' => $entityId,
-            'branch_entity_id' => $branchId,
-            'maternity_start_date' => isset($rowData['MATERNITY_START_DATE']) ? Carbon::parse($rowData['MATERNITY_START_DATE'])->format('Y-m-d') : null,
-            'maternity_end_date' => isset($rowData['MATERNITY_END_DATE']) ? Carbon::parse($rowData['MATERNITY_END_DATE'])->format('Y-m-d') : null,
-            'discharge_date' => isset($rowData['DISCHARGE_DATE']) ? Carbon::parse($rowData['DISCHARGE_DATE'])->format('Y-m-d') : null,
-            'women_notice_date' => isset($rowData['WOMEN_NOTICE_DATE']) ? Carbon::parse($rowData['WOMEN_NOTICE_DATE'])->format('Y-m-d') : null,
-            'child_birth_date' => isset($rowData['CHILD_BIRTH_DATE']) ? Carbon::parse($rowData['CHILD_BIRTH_DATE'])->format('Y-m-d') : null,
-            'proof_of_delivery_date' => isset($rowData['PROOF_OF_DELIVERY_DATE']) ? Carbon::parse($rowData['PROOF_OF_DELIVERY_DATE'])->format('Y-m-d') : null,
-            'proof_illness_date' => isset($rowData['PROOF_ILLNESS_DATE']) ? Carbon::parse($rowData['PROOF_ILLNESS_DATE'])->format('Y-m-d') : null,
-            'maternit_benefit_paid_date' => isset($rowData['MATERNITY_BENEFIT_PAID_DATE']) ? Carbon::parse($rowData['MATERNITY_BENEFIT_PAID_DATE'])->format('Y-m-d') : null,
-            'subsequent_payment_date' => isset($rowData['SUBSEQUENT_PAYMENT_DATE']) ? Carbon::parse($rowData['SUBSEQUENT_PAYMENT_DATE'])->format('Y-m-d') : null,
-            'bonus_date' => isset($rowData['BONUS_DATE']) ? Carbon::parse($rowData['BONUS_DATE'])->format('Y-m-d') : null,
-            'wages_paid_date' => isset($rowData['WAGES_PAID_DATE']) ? Carbon::parse($rowData['WAGES_PAID_DATE'])->format('Y-m-d') : null,
-            'leave_granted_date' => isset($rowData['LEAVE_GRANTED_DATE']) ? Carbon::parse($rowData['LEAVE_GRANTED_DATE'])->format('Y-m-d') : null,
-            'nominated_person_name' => $rowData['NOMINATED_PERSON_NAME'],
-            'join_benefit_one_name' => $rowData['IF_WOMEN_DIES_MATERNITY_BENEFIT_PAID_TO_PERSON_ONE'],
-            'maternity_remarks' => $rowData['MATERNITY_REMARKS'],
-            'join_benefit_two_name' => $rowData['IF_WOMEN_DIES_MATERNITY_BENEFIT_PAID_TO_PERSON_TWO'],
-            'pregnancy_proof_date' => isset($rowData['PREGNANCY_PROOF_DATE']) ? Carbon::parse($rowData['PREGNANCY_PROOF_DATE'])->format('Y-m-d') : null,
-            'date_of_leave_granted' => isset($rowData['DATE_OF_LEAVE_GRANTED']) ? Carbon::parse($rowData['DATE_OF_LEAVE_GRANTED'])->format('Y-m-d') : null,
+                'employee_id' => $employees[$rowData['EMPLOYEE_ID']]->emp_comapny_job_id ?? null,
+                'company_id' => $companyId,
+                'company_entity_id' => $entityId,
+                'branch_entity_id' => $branchId,
             ];
+            
+            $dateFields = [
+                'MATERNITY_START_DATE' => 'maternity_start_date',
+                'MATERNITY_END_DATE' => 'maternity_end_date',
+                'DISCHARGE_DATE' => 'discharge_date',
+                'WOMEN_NOTICE_DATE' => 'women_notice_date',
+                'CHILD_BIRTH_DATE' => 'child_birth_date',
+                'PROOF_OF_DELIVERY_DATE' => 'proof_of_delivery_date',
+                'PROOF_ILLNESS_DATE' => 'proof_illness_date',
+                'MATERNITY_BENEFIT_PAID_DATE' => 'maternit_benefit_paid_date',
+                'SUBSEQUENT_PAYMENT_DATE' => 'subsequent_payment_date',
+                'BONUS_DATE' => 'bonus_date',
+                'WAGES_PAID_DATE' => 'wages_paid_date',
+                'LEAVE_GRANTED_DATE' => 'leave_granted_date',
+                'PREGNANCY_PROOF_DATE' => 'pregnancy_proof_date',
+                'DATE_OF_LEAVE_GRANTED' => 'date_of_leave_granted',
+            ];
+            
+            foreach ($dateFields as $excelColumn => $arrayKey) {
+                if (!empty($rowData[$excelColumn])) {
+                    if (is_numeric($rowData[$excelColumn])) {
+                        // Excel stores dates as numbers, convert them properly
+                        $maternity_details[$arrayKey] = Date::excelToDateTimeObject($rowData[$excelColumn])->format('Y-m-d');
+                    } else {
+                        // Try parsing as a string date
+                        $maternity_details[$arrayKey] = Carbon::parse($rowData[$excelColumn])->format('Y-m-d');
+                    }
+                } else {
+                    $maternity_details[$arrayKey] = null;
+                }
+            }
+            
+            // Non-date fields
+            $maternity_details['nominated_person_name'] = $rowData['NOMINATED_PERSON_NAME'] ?? null;
+            $maternity_details['join_benefit_one_name'] = $rowData['IF_WOMEN_DIES_MATERNITY_BENEFIT_PAID_TO_PERSON_ONE'] ?? null;
+            $maternity_details['maternity_remarks'] = $rowData['MATERNITY_REMARKS'] ?? null;
+            $maternity_details['join_benefit_two_name'] = $rowData['IF_WOMEN_DIES_MATERNITY_BENEFIT_PAID_TO_PERSON_TWO'] ?? null;
+            
+            foreach ($maternity_details as $key => $value) {
+                if (strpos($key, 'date') !== false && !is_null($value)) {
+                    $maternity_details[$key] = Carbon::parse($value)->format('Y-m-d');
+                }
+            }
+            
             // Check if record exists and update, otherwise insert
             DB::table('maternity_benefit')->insert($maternity_details);
 
@@ -501,6 +483,235 @@ class MaternitybenefitController extends Controller
         return Excel::download(new MaternitySampleExcel, 'sample_maternity_format.xlsx');
     }
 
+    public function downloadMaternityPaidSample()
+    {
+        return Excel::download(new PaidMaternitySampleExcel, 'sample_maternity_paid_format.xlsx');
+    }
+
+    public function uploadMaternityPaidFile(Request $request)
+{
+    $request->validate([
+        'file' => 'required|mimes:csv,xlsx,xls|max:2048',
+        'companySelect' => 'required',
+        'entitySelect' => 'required',
+        'branchSelect' => 'required',
+    ]);
+
+    // Extract company, entity, and branch from the form
+    $companyId = $request->input('companySelect');
+    $entityId = $request->input('entitySelect');
+    $branchId = $request->input('branchSelect');
+
+    // Check if the file is uploaded
+    if (!$request->hasFile('file')) {
+        return back()->with('error', 'No file selected.');
+    }
+
+    // Get the uploaded file and its details
+    $file = $request->file('file');
+    $fileName = $file->getClientOriginalName();
+    $extension = $file->getClientOriginalExtension();
+
+    // Store the uploaded file
+    $filePath = $file->storeAs('uploads', $fileName, 'public');
+    $fullPath = storage_path('app/public/uploads/' . $fileName);
+
+    // Load the Excel file into an array
+    $rows = Excel::toArray([], $file);
+    $sheet = $rows[0] ?? []; // Assuming single sheet
+    
+    // Validate sheet content
+    if (count($sheet) < 2) {
+        return back()->with('error', 'The file must contain a header row and at least one data row.');
+    }
+    
+    // Extract headers (First row)
+    $headers = array_map('trim', $sheet[0]);     
+     // Filter date and non-date columns
+     $dateColumnsExcel = array_filter($headers, fn($header) => preg_match('/^\d{2}-\d{2}-\d{4}$/', $header));
+     $nonDateColumnsExcel = array_diff($headers, $dateColumnsExcel);
+     
+     // Merge headers: non-date first, followed by date columns
+     $totalHeaders = array_merge($nonDateColumnsExcel, $dateColumnsExcel);
+
+        $contentRegisterValues = [];
+        $contentRegister = ContentRegister::where('page_name', 'maternity-benefit-paid')
+            ->where('is_active', '1')
+            ->first();
+
+        if ($contentRegister) {
+            // Convert model to array and store values
+            foreach ($contentRegister->toArray() as $key => $value) {
+                $contentRegisterValues[] = $value;
+            }
+        }
+        
+        $decodedContents = [];
+        
+        // Decode JSON content and store in the array
+        foreach ($contentRegisterValues as $content) {
+            $decodedContent = json_decode($content, true);
+            $decodedContents[] = $decodedContent;
+        }
+
+        $decodedOneContents = [];
+        
+        // Process the third entry from decoded contents (assuming it's a multidimensional array)
+        foreach ($decodedContents[2] as $contentOne) {
+            $decodedOneContents[] = $contentOne;
+        }
+
+        $decodedContentsValues = [];
+        $decodedHeaders = [];
+        
+        // Loop through the decoded content and extract headers and values
+        foreach ($decodedOneContents as $index => $value) {
+            if ($index === 0) {
+                $decodedHeaders = array_keys($value); // Get the headers (keys)
+            }
+            $decodedContentsValues[] = $value; // Store the entire row of values
+        }
+          
+
+        // Separate keys and values for better handling
+        $separatedKeys = [];
+        $separatedValues = [];
+        
+        foreach ($decodedContentsValues as $entry) {
+            $separatedKeys[] = array_keys($entry);   // Get the keys (headers)
+            $separatedValues[] = array_values($entry); // Get the values for that entry
+        }
+        
+        // Ensure decoded headers are not empty
+        if (empty($decodedHeaders)) {
+            return back()->with('error', 'No headers found in the sample file.');
+        }
+        
+        // Check for mismatched columns between the Excel data and the decoded content
+        $mismatchedColumns = array_diff($nonDateColumnsExcel, $decodedHeaders);
+        $mismatchedColumns = array_filter($mismatchedColumns, function($value) {
+            return !empty($value);
+        });
+
+        if ($mismatchedColumns) {
+            return back()->with('error', 'Invalid header format. Mismatched columns: ' . implode(',', $mismatchedColumns));
+        }
+
+              // Fetch employee details from the database
+              $employees = DB::table('emp_company_table as ec')
+              ->join('employee_personal_details as ep', 'ec.employee_personal_id', '=', 'ep.emp_per_id')
+              ->join('company_branch as cb', 'ec.company_branch_id', '=', 'cb.branch_entity_id')
+              ->join('emp_jobs_dept_detail as ej', 'ec.employee_personal_id', '=', 'ej.employee_personal_id')
+              ->join('emp_work_location as ewk', 'ec.employee_personal_id', '=', 'ewk.employee_personal_id')
+              ->where([
+                  ['ec.company_id', $companyId],
+                  ['ec.company_entity_id', $entityId],
+                  ['ec.company_branch_id', $branchId],
+              ])
+              ->select(
+                  'ec.emp_comapny_job_id',
+                  'ec.employee_id',
+                  'ec.company_branch_id',
+                  'cb.branch_name',
+              )
+              ->get()
+              ->keyBy('employee_id');
+              if ($employees->isEmpty()) {
+              return back()->with('error', 'No employees found for Branch.');
+              }     
+    
+
+    try {
+        $processedEmployeeIds = [];
+        $duplicateEmployeeIds = [];
+        $notFoundEmployees = [];
+        $comparisonResults = [];
+
+    foreach (array_slice($sheet, 1) as $row) {
+        $rowData = array_combine($headers, $row);
+        $employeeId = $rowData['EMPLOYEE_ID'] ?? null;
+        $status = 'EmployeeNotFound';
+
+        if ($employeeId) {
+            if (in_array($employeeId, $processedEmployeeIds)) {
+                $duplicateEmployeeIds[] = $employeeId;
+                continue;
+            }
+            $processedEmployeeIds[] = $employeeId;
+        }
+
+        if ($employeeId && isset($employees[$employeeId])) {
+            $employee = $employees[$employeeId];
+            $status = 'EmployeeFound';
+            $comparisonResults[] = array_merge($rowData, ['emp_company_job_id' => $employee->emp_comapny_job_id, 'status' => $status]);
+        } else {
+            $comparisonResults[] = array_merge($rowData, ['status' => $status]);
+            $notFoundEmployees[] = $employeeId ?? 'Unknown';
+        }
+    }
+
+    if (!empty($duplicateEmployeeIds) || !empty($notFoundEmployees)) {
+        $combinedResults = array_merge(
+            array_map(fn($id) => ['EMPLOYEE_ID' => $id, 'status' => 'Duplicate'], $duplicateEmployeeIds),
+            array_map(fn($id) => ['EMPLOYEE_ID' => $id, 'status' => 'EmployeeNotFound'], $notFoundEmployees)
+        );
+        session()->flash('error', 'Duplicate or missing employees found.');
+        return Excel::download(new MismatchedEmployeeExport($combinedResults), 'mismatched_employees.xlsx');
+    }
+            
+            $dateFields = [
+                
+                    'CONFINEMENT_START_DATE' => 'confinement_start_date',
+                    'CONFINEMENT_END_DATE' => 'confinement_end_date',
+                    'MISCARRIAGE_START_DATE' => 'miscarriage_start_date',
+                    'MISCARRIAGE_END_DATE' => 'miscarriage_end_date',
+                    'ILLNESS_START_DATE' => 'illness_start_date',
+                    'ILLNESS_END_DATE' => 'illness_end_date',
+                ];
+          
+            
+            foreach ($dateFields as $excelColumn => $arrayKey) {
+                if (!empty($rowData[$excelColumn])) {
+                    if (is_numeric($rowData[$excelColumn])) {
+                        // Excel stores dates as numbers, convert them properly
+                        $maternity_details[$arrayKey] = Date::excelToDateTimeObject($rowData[$excelColumn])->format('Y-m-d');
+                    } else {
+                        // Try parsing as a string date
+                        $maternity_details[$arrayKey] = Carbon::parse($rowData[$excelColumn])->format('Y-m-d');
+                    }
+                } else {
+                    $maternity_details[$arrayKey] = null;
+                }
+            }
+          
+            foreach ($maternity_details as $key => $value) {
+                if (strpos($key, 'date') !== false && !is_null($value)) {
+                    $maternity_details[$key] = Carbon::parse($value)->format('Y-m-d');
+                }
+            }
+            
+            $maternity = DB::table('maternity_benefit')
+                ->where('employee_id', $employees[$rowData['EMPLOYEE_ID']]->emp_comapny_job_id ?? null)
+                ->first();
+            if ($maternity) {
+                // Update existing record
+                DB::table('maternity_benefit')
+                    ->where('employee_id', $maternity->employee_id)
+                    ->update($maternity_details);
+            } else {
+                // Insert new record
+                DB::table('maternity_benefit')->insert($maternity_details);
+            }
+
+        // Redirect with success message
+        return redirect()->back()->with('success', 'File uploaded and processed successfully.');
+
+    } catch (\Exception $e) {
+        Log::error('Error during processing: ' . $e->getMessage());
+        return redirect()->back()->withErrors(['error' => 'An unexpected error occurred. Please try again later.']);
+    }
+
+}
     
 
 }
