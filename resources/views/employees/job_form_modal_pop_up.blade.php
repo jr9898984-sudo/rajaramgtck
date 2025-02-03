@@ -203,45 +203,41 @@
                                                                 <span class="invalid-feedback">{{ $message }}</span>
                                                             @enderror
                                                         </div>
-                                                        <div class="form-floating col-md-4 mb-3">
-                                                        <x-company_hierarchy_dropdown
-                                                            label="Working Zone"
-                                                            name="workingZoneSelect"
-                                                            :options="$statesandcitiesandzones"
-                                                            valueKey="zone_id"
-                                                            displayKey="zone_name"
-                                                            defaultOption="Select Zone Name"
-                                                            colSize="3"
-                                                            :oldName="old('workingZoneSelect', isset($job_data) ? $job_data->working_zone : '')"
-                                                        />
-                                                        </div>
-                                                        <div class="form-floating col-md-4 mb-3">
-                                                        <x-company_hierarchy_dropdown
-                                                            label="Working State"
-                                                            name="workingStateSelect"
-                                                            :options="[]"  
-                                                            valueKey="state_id"
-                                                            displayKey="state_name"
-                                                            defaultOption="Select State Name"
-                                                            colSize="3"
-                                                            :disabled="true"
-                                                            :oldName="old('workingStateSelect', isset($job_data) ? $job_data->working_state : '')"
-                                                        />
-                                                        </div>
-                                                        <div class="form-floating col-md-4 mb-3">
-                                                        <x-company_hierarchy_dropdown
-                                                            label="Working City"
-                                                            name="workingCitySelect"
-                                                            :options="[]"  
-                                                            valueKey="city_id"
-                                                            displayKey="city_name"
-                                                            defaultOption="Select City Name"
-                                                            colSize="3"
-                                                            :disabled="true"
-                                                            :oldName="old('workingCitySelect', isset($job_data) ? $job_data->working_city : '')"
-                                                        />
-                                                        </div>
 
+
+                                                        <div class="form-floating col-md-4 mb-3">
+                                        <select id="workingZoneSelect" name="workingZoneSelect" class="form-control @error('workingZoneSelect') is-invalid @enderror" onchange="updateStateDropdown()">
+                                            <option value="" >Select Zone</option>
+                                            <!-- Company options will be populated by JavaScript -->
+                                        </select>
+                                        <label for="workingZoneSelect" class="ps-4">Zone Name</label>
+                                        @error('workingZoneSelect')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <select id="workingStateSelect" name="workingStateSelect" class="form-control @error('workingStateSelect') is-invalid @enderror" onchange="updateCityDropdown()">
+                                            <option value="" class="ps-4">Select State</option>
+                                            <!-- Entity options will be populated based on selected company -->
+                                        </select>
+                                        <label for="workingStateSelect" class="ps-4">State Name</label>
+                                        @error('workingStateSelect')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <select id="workingCitySelect" name="workingCitySelect" class="form-control @error('workingCitySelect') is-invalid @enderror">
+                                            <option value="">Select City</option>
+                                            <!-- Branch options will be populated based on selected entity -->
+                                        </select>
+                                        <label for="workingCitySelect" class="ps-4">City Nmae</label>
+                                        @error('workingCitySelect')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>      
+                                                       
 
                                                         <div class="form-floating col-md-4 mb-3">
                                                             <input type="text"
@@ -268,45 +264,39 @@
                                                             @enderror
                                                         </div>
                                                         <div class="form-floating col-md-4 mb-3">
-                                                        <x-company_hierarchy_dropdown
-                                                                label="Statutory Zone"
-                                                                name="StatutoryZoneSelect"
-                                                                :options="$statesandcitiesandzones"
-                                                                valueKey="zone_id"
-                                                                displayKey="zone_name"
-                                                                defaultOption="Select Zone Name"
-                                                                colSize="3"
-                                                                :oldName="old('zone_id')"
-                                                                :oldName="old('StatutoryZoneSelect', isset($job_data) ? $job_data->statutory_zone : '')"
+                                                        
 
-                                                            />
-                                                        </div>
-                                                        <div class="form-floating col-md-4 mb-3">
-                                                            <x-company_hierarchy_dropdown
-                                                                label="Statutory State"
-                                                                name="StatutoryStateSelect"
-                                                                :options="[]"  
-                                                                valueKey="state_id"
-                                                                displayKey="state_name"
-                                                                defaultOption="Select State Name"
-                                                                colSize="3"
-                                                                :disabled="true"
-                                                                :oldName="old('StatutoryStateSelect', isset($job_data) ? $job_data->statutory_state : '')"
-                                                            />
-                                                        </div>
-                                                        <div class="form-floating col-md-4 mb-3">
-                                                            <x-company_hierarchy_dropdown
-                                                                label="Statutory City"
-                                                                name="StatutoryCitySelect"
-                                                                :options="[]"  
-                                                                valueKey="city_id"
-                                                                displayKey="city_name"
-                                                                defaultOption="Select City Name"
-                                                                colSize="3"
-                                                                :disabled="true"
-                                                                :oldName="old('StatutoryCitySelect', isset($job_data) ? $job_data->statutory_city : '')"
-                                                            />
-                                                        </div>
+                                                        <select id="StatutoryZoneSelect" name="StatutoryZoneSelect" class="form-control @error('StatutoryZoneSelect') is-invalid @enderror" onchange="updateStatutoryStateDropdown()">
+                                            <option value="" >Select Zone</option>
+                                            <!-- Company options will be populated by JavaScript -->
+                                        </select>
+                                        <label for="StatutoryZoneSelect" class="ps-4">Zone Name</label>
+                                        @error('StatutoryZoneSelect')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <select id="StatutoryStateSelect" name="StatutoryStateSelect" class="form-control @error('StatutoryStateSelect') is-invalid @enderror" onchange="updateStatutoryCityDropdown()">
+                                            <option value="" class="ps-4">Select State</option>
+                                            <!-- Entity options will be populated based on selected company -->
+                                        </select>
+                                        <label for="StatutoryStateSelect" class="ps-4">State Name</label>
+                                        @error('workingStateSelect')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <select id="StatutoryCitySelect" name="StatutoryCitySelect" class="form-control @error('StatutoryCitySelect') is-invalid @enderror">
+                                            <option value="">Select City</option>
+                                            <!-- Branch options will be populated based on selected entity -->
+                                        </select>
+                                        <label for="StatutoryCitySelect" class="ps-4">City Nmae</label>
+                                        @error('workingCitySelect')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div> 
 
                                                             </div>
 
@@ -326,6 +316,8 @@
 <script src="{{ asset('assets/js/company-entity-branch.js') }}"></script>
 <script src="{{ asset('assets/js/payroll.js') }}"></script>
 
+<script src="{{ asset('assets/js/zone-state-city.js') }}"></script>
+<script src="{{ asset('assets/js/statuatory-zone-state-city.js') }}"></script>
 
 <script>
 // Pre-selected values
@@ -338,9 +330,9 @@ let selectedBranchId = @json(old('branch', isset($job_data) ? $job_data->company
     
     
     @include('company.select_company_details')
+    <script src="../assets/js/maternity_datepicker.js"></script>
 
 <!-- Link to the custom JS for the maternity date picker -->
-<script src="../assets/js/maternity_datepicker.js"></script>
 <script>
 
 document.addEventListener("DOMContentLoaded", function() {
@@ -436,4 +428,4 @@ if (['contract', 'part_time', 'internship'].includes(selectedType)) {
     const statesandcitiesandzones = @json($statesandcitiesandzones);
     console.log(statesandcitiesandzones); // Verify the structure
 </script>
-<script src="{{ asset('assets/js/company-hierarchy.js') }}"></script>
+

@@ -38,7 +38,7 @@
                                             <option value="" >Select Group</option>
                                             <!-- Company options will be populated by JavaScript -->
                                         </select>
-                                        <label for="company" class="ps-4">Group Name</label>
+                                        <label for="company" class="ps-4">Group Name<span class="requiredClass">*</span></label>
                                         @error('company')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -49,7 +49,7 @@
                                             <option value="" class="ps-4">Select Entity</option>
                                             <!-- Entity options will be populated based on selected company -->
                                         </select>
-                                        <label for="entity" class="ps-4">Entity Name</label>
+                                        <label for="entity" class="ps-4">Entity Name<span class="requiredClass">*</span></label>
                                         @error('entity')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -60,7 +60,7 @@
                                             <option value="">Select Branch</option>
                                             <!-- Branch options will be populated based on selected entity -->
                                         </select>
-                                        <label for="branch" class="ps-4">Branch Name</label>
+                                        <label for="branch" class="ps-4">Branch Name<span class="requiredClass">*</span></label>
                                         @error('branch')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -74,12 +74,13 @@
                                             {{ isset($advance->employee_id) ? $advance->employee_id : 'Select Employee' }}
                                         </option>
                                         </select>
+                                        <label for="employee_id">Employee ID<span class="requiredClass">*</span></label>
                                     </div>
 
 
                                     <div class="form-floating col-md-4 mb-3">
                                         <input type="month" class="form-control @error('month') is-invalid @enderror" id="month" name="month" value="{{ old('month', $advance->month ?? '') }}" placeholder="Month" required>
-                                        <label for="month" class="ps-4">Month<span class="requiredClass"></span></label>
+                                        <label for="month" class="ps-4">Month<span class="requiredClass">*</span></label>
                                         @error('month')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -87,28 +88,28 @@
 
                                     <div class="form-floating col-md-4 mb-3">
                                         <input type="text" class="form-control @error('advance_purpose') is-invalid @enderror" id="advance_purpose" name="advance_purpose" value="{{ old('advance_purpose', $advance->advance_purpose ?? '') }}" placeholder="Advance purpose" required>
-                                        <label for="advance_purpose" class="ps-4">Advance Purpose<span class="requiredClass"></span></label>
+                                        <label for="advance_purpose" class="ps-4">Advance Purpose<span class="requiredClass">*</span></label>
                                         @error('advance_purpose')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
                                     <div class="form-floating col-md-4 mb-3">
                                         <input type="text" class="form-control @error('advance_amount_paid') is-invalid @enderror" id="advance_amount_paid" name="advance_amount_paid" value="{{ old('advance_amount_paid', $advance->advance_amount_paid ?? '') }}" placeholder="Advance Amount" required>
-                                        <label for="advance_amount_paid" class="ps-4">Advance Amount<span class="requiredClass"></span></label>
+                                        <label for="advance_amount_paid" class="ps-4">Advance Amount<span class="requiredClass">*</span></label>
                                         @error('advance_amount_paid')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
                                     <div class="form-floating col-md-4 mb-3">
                                         <input type="date" class="form-control @error('advance_amount_date') is-invalid @enderror" id="advance_amount_date" name="advance_amount_date" value="{{ old('advance_amount_date', $advance->advance_amount_date ?? '') }}"required>
-                                        <label for="advance_amount_date" class="ps-4">Advance Amount Paid Date<span class="requiredClass"></span></label>
+                                        <label for="advance_amount_date" class="ps-4">Advance Amount Paid Date<span class="requiredClass">*</span></label>
                                         @error('advance_amount_date')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>   
                                     <div class="form-floating col-md-4 mb-3">
                                         <input type="text" class="form-control @error('no_of_advance_installment') is-invalid @enderror" id="no_of_advance_installment" name="no_of_advance_installment" value="{{ old('no_of_advance_installment', $advance->no_of_advance_installment ?? '') }}" placeholder="No of installment" required>
-                                        <label for="no_of_advance_installment" class="ps-4">No. of instalments which advance to be repaid<span class="requiredClass"></span></label>
+                                        <label for="no_of_advance_installment" class="ps-4">No. of instalments which advance to be repaid</label>
                                         @error('no_of_advance_installment')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -135,7 +136,7 @@
 
                                     <div class="form-floating col-md-4 mb-3">
                                         <input type="date" class="form-control @error('date_of_total_amount_repaid') is-invalid @enderror" id="date_of_total_amount_repaid" name="date_of_total_amount_repaid" value="{{ old('date_of_total_amount_repaid', $advance->date_of_total_amount_repaid ?? '') }}" placeholder="Enquiry Result" required>
-                                        <label for="date_of_total_amount_repaid" class="ps-4">Date of total amount repaid<span class="requiredClass"></span></label>
+                                        <label for="date_of_total_amount_repaid" class="ps-4">Date of total amount repaid<span class="requiredClass">*</span></label>
                                         @error('date_of_total_amount_repaid')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -168,7 +169,11 @@
         </div>
     </div>
 </div>
-
+<style>
+.requiredClass{
+    color: red;
+}
+</style>
 
     <script src="{{ asset('assets/js/payroll.js') }}"></script>
     <script src="{{ asset('assets/js/company-entity-branch.js') }}"></script>

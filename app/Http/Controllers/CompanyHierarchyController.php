@@ -125,6 +125,51 @@ class CompanyHierarchyController extends Controller
     
         return $data['StatesData']; // Corrected return statement
     }
+
+    public function getZoneHierarchy()
+{
+    $data['ZoneData'] = DB::table('zones')
+        ->join('states', 'zones.id', '=', 'states.zone_id')
+        ->join('cityes', 'states.id', '=', 'cityes.state_id')
+        ->select(
+            'zones.id as zone_id',
+            'zones.zone_name',
+            'states.id as state_id',
+            'states.state_name',
+            'cityes.id as city_id',
+            'cityes.city_name'
+        )
+        ->where('zones.is_active', 1)
+        ->where('states.is_active', 1)
+        ->where('cityes.is_active', 1)
+        ->get()
+        ->groupBy('zone_id')
+        ->map(function ($zoneGroup) {
+            $firstZone = $zoneGroup->first();
+
+            return [
+                'zone_id' => $firstZone->zone_id,
+                'zone_name' => $firstZone->zone_name,
+                'states' => $zoneGroup->groupBy('state_id')->map(function ($stateGroup) {
+                    $firstState = $stateGroup->first();
+
+                    return [
+                        'state_id' => $firstState->state_id,
+                        'state_name' => $firstState->state_name,
+                        'cities' => $stateGroup->map(function ($city) {
+                            return [
+                                'city_id' => $city->city_id,
+                                'city_name' => $city->city_name,
+                            ];
+                        })->unique()->values()->toArray(),
+                    ];
+                })->values()->toArray(),
+            ];
+        })->values()->toArray();
+    return $data['ZoneData'];
+}
+
+
     
 
 }

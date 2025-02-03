@@ -33,7 +33,7 @@
                                             <div class="form-floating col-md-6 position-relative  mb-md-3">
                                                 <input type="text" class="form-control @error('user_role_name') is-invalid @enderror" id="user_role_name" name="user_role_name"
                                                     placeholder="User Role Name" value="{{ isset($roleData) ? $roleData->user_role_name : old('user_role_name') }}">
-                                                    <label for="user_role_name">User Role Name</label>
+                                                    <label for="user_role_name">User Role Name<span class="requiredClass">*</span></label>
                                             </div>
 
                                             <div class="col-md-12 ">
@@ -51,3 +51,9 @@
         </div>
     </div>
 </div>
+
+<style>
+.requiredClass{
+    color: red;
+}
+</style>

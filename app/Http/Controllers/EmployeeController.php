@@ -52,7 +52,6 @@ class EmployeeController extends Controller
 
     protected $CompanyHierarchyController;
     protected $GeographicEntityController;
-
     // Single constructor that injects both controllers
     public function __construct(GeographicEntityController $GeographicEntityController, CompanyHierarchyController $CompanyHierarchyController)
     {
@@ -107,8 +106,8 @@ class EmployeeController extends Controller
             'employees.employee_pervious_exp_layouts',
             'employees.employee_job_layouts',
         ];
-
-
+        $data['ZoneData'] = $this->CompanyHierarchyController->getZoneHierarchy();
+        
         $data['modalFiles'] = [
             'employees.job_form_modal_pop_up',
             'employees.identity_form_modal_pop_up',
@@ -181,6 +180,12 @@ class EmployeeController extends Controller
                 'company_entity.entity_name as entity_name', // Company entity name
                 'company_branch.branch_name as branch_name', // Branch name
                 'company.company_name as company_name', // Company name
+                'working_zone.id as working_zone_id',
+                'working_states.id as working_state_id',
+                'working_cityes.id as working_city_id',
+                'statutory_zone.id as statutory_zone_id', 
+                'statutory_states.id as statutory_state_id', // Statutory state
+                'statutory_cityes.id as statutory_city_id',
                 'statutory_zone.zone_name as statutory_zone_name', // Statutory zone
                 'working_zone.zone_name as working_zone_name', // Working zone
                 'working_states.state_name as working_state_name', // Working state

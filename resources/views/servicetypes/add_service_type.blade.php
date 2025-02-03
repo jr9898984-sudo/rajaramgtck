@@ -32,7 +32,7 @@
                                             <div class="form-floating col-md-6 position-relative mb-md-3">
                                                 <input type="text" class="form-control @error('service_type_name') is-invalid @enderror" id="service_type_name" name="service_type_name"
                                                     placeholder="Service Type Name" value="{{ isset($serviceData) ? $serviceData->service_type_name : old('service_type_name') }}">
-                                                    <label for="service_type_name">Service Type Name</label>
+                                                    <label for="service_type_name">Service Type Name<span class="requiredClass">*</span></label>
                                             </div>
 
                                             
@@ -51,3 +51,9 @@
         </div>
     </div>
 </div>
+
+<style>
+.requiredClass{
+    color: red;
+}
+</style>

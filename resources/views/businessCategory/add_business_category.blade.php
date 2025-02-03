@@ -32,7 +32,7 @@
                                             <div class="form-floating col-md-6 mb-md-3">
                                                 <input type="text" class="form-control @error('category_name') is-invalid @enderror" id="category_name" name="category_name"
                                                     placeholder="Bussiness Category Name" value="{{ isset($businessData) ? $businessData->category_name : old('category_name') }}">
-                                                    <label for="category_name">Bussiness Category Name</label>
+                                                    <label for="category_name">Bussiness Category Name<span class="requiredClass">*</span></label>
                                             </div>
 
                                             
@@ -51,3 +51,9 @@
         </div>
     </div>
 </div>
+
+<style>
+.requiredClass{
+    color: red;
+}
+</style>

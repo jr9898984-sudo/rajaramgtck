@@ -62,7 +62,7 @@
                                 <option value="Regional" {{ old('holiday_type') == 'Regional' ? 'selected' : '' }}>Regional</option>
                                 <option value="Optional" {{ old('holiday_type') == 'Optional' ? 'selected' : '' }}>Optional</option>
                             </select>
-                            <label for="holiday_type">Holiday Type<span class="requiredClass">*</span>:</label>
+                            <label for="holiday_type">Holiday Type<span class="requiredClass">*</span:</label>
 
                             @error('holiday_type')
                                 <div class="invalid-feedback">{{ $message }}</div>
@@ -87,6 +87,11 @@
         </div>
     </div>
 </div>
+<style>
+.requiredClass{
+    color: red;
+}
+</style>
 <script src="{{ asset('assets/js/block-code.js') }}"></script>
 
 <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">

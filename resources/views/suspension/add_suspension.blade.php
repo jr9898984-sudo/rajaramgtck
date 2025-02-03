@@ -36,7 +36,7 @@
                                             <option value="" >Select Group</option>
                                             <!-- Company options will be populated by JavaScript -->
                                         </select>
-                                        <label for="company" class="ps-4">Group Name</label>
+                                        <label for="company" class="ps-4">Group Name<span class="requiredClass">*</span></label>
                                         @error('company')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -47,7 +47,7 @@
                                             <option value="" class="ps-4">Select Entity</option>
                                             <!-- Entity options will be populated based on selected company -->
                                         </select>
-                                        <label for="entity" class="ps-4">Entity Name</label>
+                                        <label for="entity" class="ps-4">Entity Name<span class="requiredClass">*</span></label>
                                         @error('entity')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -58,7 +58,7 @@
                                             <option value="">Select Branch</option>
                                             <!-- Branch options will be populated based on selected entity -->
                                         </select>
-                                        <label for="branch" class="ps-4">Branch Name</label>
+                                        <label for="branch" class="ps-4">Branch Name<span class="requiredClass">*</span></label>
                                         @error('branch')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -67,18 +67,19 @@
                                         <select id="employee_id" class="form-control" name="employee_id">
                                         <option value="{{ old('employee_id', isset($_GET['employee_id']) ? $_GET['employee_id'] : (isset($suspension->emp_comapny_job_id) ? $suspension->emp_comapny_job_id : '')) }}"
                                             {{ (old('employee_id', isset($_GET['employee_id']) ? $_GET['employee_id'] : (isset($suspension->emp_comapny_job_id) ? $suspension->emp_comapny_job_id : '')) == (isset($suspension->emp_comapny_job_id) ? $suspension->emp_comapny_job_id : '')) ? 'selected' : '' }}>
-                                            <label for="employee_id">Employee ID:</label>
+                                            <label for="employee_id">Employee ID</label>
 
                                             {{ isset($suspension->employee_id) ? $suspension->employee_id : 'Select Employee' }}
                                         </option>
                                         </select>
+                                        <label for="employee_id" class="ps-4">Employee ID<span class="requiredClass">*</span></label>
                                     </div>
 
 
 
                                     <div class="form-floating col-md-4 mt-3">
                                         <input type="text" class="form-control @error('nature_of_misconduct') is-invalid @enderror" id="nature_of_misconduct" name="nature_of_misconduct" value="{{ old('nature_of_misconduct', $suspension->nature_of_misconduct ?? '') }}" placeholder="Nature of Misconduct" required>
-                                        <label for="nature_of_misconduct" class="ps-4">Nature of Misconduct<span class="requiredClass"></span></label>
+                                        <label for="nature_of_misconduct" class="ps-4">Nature of Misconduct<span class="requiredClass">*</span></label>
 
                                         @error('nature_of_misconduct')
                                             <div class="invalid-feedback">{{ $message }}</div>
@@ -87,7 +88,7 @@
                                              
                                     <div class="form-floating col-md-4 mt-3">
                                         <input type="date" class="form-control @error('date_of_suspension') is-invalid @enderror" id="date_of_suspension" name="date_of_suspension" value="{{ old('date_of_suspension', $suspension->date_of_suspension ?? '') }}" placeholder="Date of Suspension" required>
-                                        <label for="date_of_suspension" class="ps-4">Date of Suspension<span class="requiredClass"></span></label>
+                                        <label for="date_of_suspension" class="ps-4">Date of Suspension<span class="requiredClass">*</span></label>
 
                                         @error('date_of_suspension')
                                             <div class="invalid-feedback">{{ $message }}</div>
@@ -95,7 +96,7 @@
                                     </div>
                                     <div class="form-floating col-md-4 mt-3">
                                         <input type="date" class="form-control @error('commencement_start_date') is-invalid @enderror" id="commencement_start_date" name="commencement_start_date" value="{{ old('commencement_start_date', $suspension->commencement_start_date ?? '') }}" required>
-                                        <label for="commencement_start_date" class="ps-4">Commencement Start Date</label>
+                                        <label for="commencement_start_date" class="ps-4">Commencement Start Date<span class="requiredClass">*</span></label>
 
                                         @error('commencement_start_date')
                                             <div class="invalid-feedback">{{ $message }}</div>
@@ -104,7 +105,7 @@
 
                                     <div class="form-floating col-md-4 mt-3">
                                         <input type="date" class="form-control @error('commencement_end_date') is-invalid @enderror" id="commencement_end_date" name="commencement_end_date" value="{{ old('commencement_end_date', $suspension->commencement_end_date ?? '') }}"required>
-                                        <label for="commencement_end_date" class="ps-4">Commencement End Date<span class="requiredClass"></span></label>
+                                        <label for="commencement_end_date" class="ps-4">Commencement End Date<span class="requiredClass">*</span></label>
 
                                         @error('commencement_end_date')
                                             <div class="invalid-feedback">{{ $message }}</div>
@@ -112,7 +113,7 @@
                                     </div>
                                     <div class="form-floating col-md-4 mt-3">
                                         <input type="text" class="form-control @error('result_of_enquiry') is-invalid @enderror" id="result_of_enquiry" name="result_of_enquiry" value="{{ old('result_of_enquiry', $suspension->result_of_enquiry ?? '') }}" placeholder="Enquiry Result" required>
-                                        <label for="result_of_enquiry" class="ps-4">Result of Enquiry<span class="requiredClass"></span></label>
+                                        <label for="result_of_enquiry" class="ps-4">Result of Enquiry<span class="requiredClass">*</span></label>
 
                                         @error('result_of_enquiry')
                                             <div class="invalid-feedback">{{ $message }}</div>
@@ -162,7 +163,11 @@
         </div>
     </div>
 </div>
-
+<style>
+.requiredClass{
+    color: red;
+}
+</style>
 <script>
 // Pre-selected values
 let selectedCompanyId = @json(old('company',isset($suspension) ? $suspension->company_id : '',));

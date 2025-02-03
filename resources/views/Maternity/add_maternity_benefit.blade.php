@@ -42,7 +42,7 @@
                                             <option value="" >Select Group</option>
                                             <!-- Company options will be populated by JavaScript -->
                                         </select>
-                                        <label for="company" class="ps-4">Group Name</label>
+                                        <label for="company" class="ps-4">Group Name<span class="requiredClass">*</span></label>
                                         @error('company')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -53,7 +53,7 @@
                                             <option value="" class="ps-4">Select Entity</option>
                                             <!-- Entity options will be populated based on selected company -->
                                         </select>
-                                        <label for="entity" class="ps-4">Entity Name</label>
+                                        <label for="entity" class="ps-4">Entity Name<span class="requiredClass">*</span></label>
                                         @error('entity')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -64,7 +64,7 @@
                                             <option value="">Select Branch</option>
                                             <!-- Branch options will be populated based on selected entity -->
                                         </select>
-                                        <label for="branch" class="ps-4">Branch Name</label>
+                                        <label for="branch" class="ps-4">Branch Name<span class="requiredClass">*</span></label>
                                         @error('branch')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -76,14 +76,14 @@
                                             {{ isset($maternity->employee_id) ? $maternity->employee_id : 'Select Employee' }}
                                         </option>
                                         </select>
-                                 <label for="employee_id" class="ps-4">Employee ID:</label>
+                                 <label for="employee_id" class="ps-4">Employee ID<span class="requiredClass">*</span></label>
                                     </div>
                                         <!-- Maternity Start Date -->
                                         <div class="form-floating col-md-4 mt-3" style="margin-bottom: 15px;">
                                             <input type="text" class="form-control flatpickr-input @error('maternity_start_date') is-invalid @enderror" 
                                                 id="maternity_start_date" name="maternity_start_date" placeholder="Select Maternity Start Date" 
                                                 value="{{ old('maternity_start_date', $maternity->maternity_start_date ?? '') }}" required>
-                                            <label for="maternity_start_date" class="ps-4">Maternity Start Date<span class="requiredClass"></span></label>
+                                            <label for="maternity_start_date" class="ps-4">Maternity Start Date<span class="requiredClass">*</span></label>
                                             @error('maternity_start_date')
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror
@@ -94,7 +94,7 @@
                                             <input type="text" class="form-control flatpickr-input @error('maternity_end_date') is-invalid @enderror" 
                                                 id="maternity_end_date" name="maternity_end_date" placeholder="Maternity End Date" 
                                                 value="{{ old('maternity_end_date', $maternity->maternity_end_date ?? '') }}" readonly required>
-                                            <label for="maternity_end_date" class="ps-4">Maternity End Date<span class="requiredClass"></span></label>
+                                            <label for="maternity_end_date" class="ps-4">Maternity End Date<span class="requiredClass">*</span></label>
                                             @error('maternity_end_date')
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror
@@ -192,6 +192,11 @@
         </div>
     </div>
 </div>
+<style>
+.requiredClass{
+    color: red;
+}
+</style>
 <script src="{{ asset('assets/js/maternity.js') }}"></script>
 <link href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
