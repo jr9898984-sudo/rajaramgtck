@@ -417,7 +417,7 @@ class ContentRegister extends Seeder
             'header_details' => json_encode([
                 [
                     'EMPLOYEE_ID' => 'CI0062',
-                    'EMPLOYEE_NAME' => 'Dilip Dhara',
+                    'EMPLOYEE_NAME' => 'Deepthi',
                     'MATERNITY_START_DATE' => '15-02-2024',
                     'MATERNITY_END_DATE' => '15-08-2024',
                     'DISCHARGE_DATE' => '06-08-2024',
@@ -464,5 +464,126 @@ class ContentRegister extends Seeder
             'created_at' => Carbon::now(),
             'updated_at' => Carbon::now(),
         ]);
+
+        DB::table('content_register')->insert([
+            'page_name' => 'maternity-benefit-paid',
+            'header_details' => json_encode([
+                [
+                    'EMPLOYEE_ID' => 'CI0062',
+                    'EMPLOYEE_NAME' => 'Deepthi',
+                    'CONFINEMENT_START_DATE' => '15-02-2024',
+                    'CONFINEMENT_END_DATE' => '15-08-2024',
+                    'MISCARRIAGE_START_DATE' => '06-08-2024',
+                    'MISCARRIAGE_END_DATE' => '06-08-2024',
+                    'ILLNESS_START_DATE' => '06-08-2024',
+                    'ILLNESS_END_DATE' => '06-08-2024',
+                ],
+                [
+                    'EMPLOYEE_ID' => 'CI0063',
+                    'EMPLOYEE_NAME' => 'Anita Sharma',
+                    'CONFINEMENT_START_DATE' => '15-02-2024',
+                    'CONFINEMENT_END_DATE' => '10-09-2024',
+                    'MISCARRIAGE_START_DATE' => '06-08-2024',
+                    'MISCARRIAGE_END_DATE' => '10-09-2024',
+                    'ILLNESS_START_DATE' => '06-08-2024',
+                    'ILLNESS_END_DATE' => '10-09-2024',
+                ]
+                
+            ]),
+            'created_at' => Carbon::now(),
+            'updated_at' => Carbon::now(),
+        ]);
+
+        DB::table('content_register')->insert([
+            'page_name' => 'advance-amount',
+            'header_details' => json_encode([
+                [
+                    'EMPLOYEE_ID' => 'CI0062',
+                    'EMPLOYEE_NAME' => 'Deepthi',
+                    'ADVANCE_MONTH' => '06-08-2024',
+                    'ADVANCE_PURPOSE' => 'EMI',
+                    'ADVANCE_AMOUNT' => '10000',
+                    'ADVANCE_AMOUNT_PAID_DATE' => '06-08-2024',
+                    'NO_OF_INSTALLMENT' => 2,
+                    'POSTPONEMENT_GRANTED' => 'Yes',
+                    'POSTPONEMENT_DATE' => '06-08-2024',
+                    'DATE_OF_TOTAL_AMOUNT_PAID' => '06-08-2024',
+                    'REMARKS' => '',
+                ],
+                [
+                    'EMPLOYEE_ID' => 'CI0063',
+                    'EMPLOYEE_NAME' => 'Anita Sharma',
+                    'ADVANCE_MONTH' => '06-10-2024',
+                    'ADVANCE_PURPOSE' => 'EMI',
+                    'ADVANCE_AMOUNT' => '15000',
+                    'ADVANCE_AMOUNT_PAID_DATE' => '06-08-2024',
+                    'NO_OF_INSTALLMENT' => 0,
+                    'POSTPONEMENT_GRANTED' => 'No',
+                    'POSTPONEMENT_DATE' => '',
+                    'DATE_OF_TOTAL_AMOUNT_PAID' => '06-08-2024',
+                    'REMARKS' => '',
+                ]
+                
+            ]),
+            'created_at' => Carbon::now(),
+            'updated_at' => Carbon::now(),
+        ]);
+
+        DB::table('content_register')->insert([
+            'page_name' => 'suspension',
+            'header_details' => json_encode([
+                [
+                    'EMPLOYEE_ID' => 'CI0005',
+                    'EMPLOYEE_NAME' => 'Deepthi',
+                    'NATURE_MISCONDUCT' => 'damaging company property.',
+                    'DATE_OF_SUSPENSION' => '2021-02-12',
+                    'COMMENCEMENT_START_DATE' => '2021-02-12',
+                    'COMMENCEMENT_END_DATE' => '2021-02-17',
+                    'RESULT_OF_ENQUIRY' => 'solve the problem',
+                    'PERCENTAGE_SUBSISTANCE_ALLOWANCE' => 2,
+                    'AMOUNT_OF_SUBSISTANCE_ALLOWANCE_PAID' => 2000,
+                    'REMARKS' => '',
+                ],
+                [
+                    'EMPLOYEE_ID' => 'CI0062',
+                    'EMPLOYEE_NAME' => 'Raj Kumar',
+                    'NATURE_MISCONDUCT' => 'damaging company property.',
+                    'DATE_OF_SUSPENSION' => '2021-05-02',
+                    'COMMENCEMENT_START_DATE' => '2021-05-12',
+                    'COMMENCEMENT_END_DATE' => '2021-07-20',
+                    'RESULT_OF_ENQUIRY' => 'solve the problem',
+                    'PERCENTAGE_SUBSISTANCE_ALLOWANCE' => 4,
+                    'AMOUNT_OF_SUBSISTANCE_ALLOWANCE_PAID' => 1000,
+                    'REMARKS' => '',
+                ]
+            ]),
+            'created_at' => Carbon::now(),
+            'updated_at' => Carbon::now(),
+        ]);
+
+        
+        DB::table('content_register')->insert([
+            'page_name' => 'compliance-skill-wages-range',
+            'header_details' => json_encode([
+                [
+                    'STATE' => 'Karnakata',
+                    'NOTIFICATION_DATE' => '2021-05-02',
+                    'HIGHLY_SKILLED_RANGE' => '40000',
+                    'SKILLED_RANGE' => '35000',
+                    'SEMI_SKILLED_RANGE' => '30000',
+                    'UNSKILLED_RANGE' => '20000',
+                ],
+                [
+                    'STATE' => 'Haryana',
+                    'NOTIFICATION_DATE' => '2022-01-02',
+                    'HIGHLY_SKILLED_RANGE' => '45000',
+                    'SKILLED_RANGE' => '38000',
+                    'SEMI_SKILLED_RANGE' => '29000',
+                    'UNSKILLED_RANGE' => '20000',             ]
+            ]),
+            'created_at' => Carbon::now(),
+            'updated_at' => Carbon::now(),
+        ]);
+        
     }
   }
