@@ -81,18 +81,18 @@
                                         Mr. Sanjay R Nambeesan
                                         </td>
                                          <!-- Festival Holidays Approval -->
-                                         <th style="border: 1px solid black; text-align: center;" colspan="4">
+                                         <td style="border: 1px solid black; text-align: center;" colspan="4">
                                          Nil
-                                        </th>
-                                        <th style="border: 1px solid black; text-align: center;" colspan="4">
+                                        </td>
+                                        <td style="border: 1px solid black; text-align: center;" colspan="4">
                                         Nil
-                                        </th>
-                                        <th style="border: 1px solid black; text-align: center;" colspan="4">
+                                        </td>
+                                        <td style="border: 1px solid black; text-align: center;" colspan="4">
                                         Nil
-                                        </th>
-                                        <th style="border: 1px solid black; text-align: center;" colspan="8">
+                                        </td>
+                                        <td style="border: 1px solid black; text-align: center;" colspan="8">
                                         Nil
-                                        </th>
+                                        </td>
                                             </tr>
                                             <tr>
                                         <th style="border: 1px solid black; text-align: left;"   colspan="3"> Registration Cerificate No :</th>

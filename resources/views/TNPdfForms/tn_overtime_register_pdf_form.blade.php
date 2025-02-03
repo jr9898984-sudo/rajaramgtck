@@ -28,14 +28,14 @@
                                         </th>
                                     </tr>
                                     <tr>
-                                        <th  colspan="6">Name of Establishment</th>
-                                        <th colspan="10">Granary Wholesale Private Limited,<br>
-                                        No.7/1 A and 7/1 B, Athivakkam Village, Thiruvallar District Puzal Chennai, Chennai - 600052, Tamil Nadu </th>
+                                        <th  colspan="6" style="text-align: left;">Name of Establishment</th>
+                                        <td colspan="10" style="text-align: left;">Granary Wholesale Private Limited,<br>
+                                        No.7/1 A and 7/1 B, Athivakkam Village, Thiruvallar District Puzal Chennai, Chennai - 600052, Tamil Nadu </td>
                                       
                                     </tr>
                                     <tr>
-                                        <th  colspan="6">Monthly ending</th>
-                                        <th colspan="10">june </th>
+                                        <th  colspan="6" style="text-align: left;">Monthly ending</th>
+                                        <td colspan="10" style="text-align: left;">june </td>
                                       
                                     </tr>
                                     
