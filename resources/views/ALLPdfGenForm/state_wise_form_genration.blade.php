@@ -60,7 +60,7 @@
                                             <option value="">Select Group</option>
                                             <!-- Company options will be populated by JavaScript -->
                                         </select>
-                                        <label for="company"  class="ps-4">Group Name</label>
+                                        <label for="company"  class="ps-4">Group Name <span class="requiredClass">*</span></label>
                                         @error('company')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -71,7 +71,7 @@
                                             <option value="">Select Entity</option>
                                             <!-- Entity options will be populated based on selected company -->
                                         </select>
-                                        <label for="company"  class="ps-4">Entity Name</label>
+                                        <label for="company"  class="ps-4">Entity Name <span class="requiredClass">*</span></label>
                                         @error('company')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -82,7 +82,7 @@
                                             <option value="">Select Branch</option>
                                             <!-- Branch options will be populated based on selected company -->
                                         </select>
-                                        <label for="branch"  class="ps-4">Branch Name</label>
+                                        <label for="branch"  class="ps-4">Branch Name <span class="requiredClass">*</span></label>
                                         @error('branch')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -96,7 +96,7 @@
                                             name="month" 
                                             placeholder="Month" 
                                             required>
-                                        <label for="month" class="ps-4">Month<span class="requiredClass"></span></label>
+                                    <label for="month" class="ps-4">Month<span class="requiredClass">*</span></label>
                                         @error('month')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -120,5 +120,10 @@
         </div>
     </div>
 </div>
-
+<style>
+.requiredClass {
+    color: red;
+    font-weight: bold;
+}
+</style>
 @include('states.select_state_wise_company_details')

@@ -192,6 +192,7 @@
         </div>
     </div>
 </div>
+
 <script src="{{ asset('assets/js/maternity.js') }}"></script>
 <link href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
@@ -213,7 +214,7 @@ let selectedBranchId = @json(old('branch', isset($maternity) ? $maternity->branc
     @include('company.select_company_details')
 
 <!-- Link to the custom JS for the maternity date picker -->
-<script src="../assets/js/maternity_datepicker.js"></script>
+<!-- <script src="../assets/js/maternity_datepicker.js"></script> -->
 
 <!-- Include Flatpickr JS -->
 

@@ -8,7 +8,7 @@
                 maxlength="6"
                 placeholder="Enter 6-digit Pincode"
                 data-pre-selected="{{ old('pincode') ?? ($companyData->pincode ?? $address_data->current_zip_code ?? '') }}">
-                <label class="required ps-4" for="pincode">Pin Code<span class="requiredClass">*</span>:</label>
+                <label class="required ps-4" for="pincode">Pin Code<span class="requiredClass">*</span> :</label>
             @error('pincode')
                 <div class="invalid-feedback">{{ $message }}</div>
             @enderror
@@ -50,3 +50,9 @@
 
 
     <script src="../assets/js/pincode-apicall.js"></script>
+    <style>
+.requiredClass {
+    color: red;
+    font-weight: bold;
+}
+</style>

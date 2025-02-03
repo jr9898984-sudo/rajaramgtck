@@ -136,7 +136,10 @@ public function store(Request $request)
           // Validate ESIC document if ESIC number has changed and both are set
              // Validate the document files, including ESIC validation
              $state = State::where('state_name', $request->ExpStateSelect)->first();
-             $city = City::where('city_name', $request->CitySelect)->first();
+            //  $city = City::where('city_name', $request->CitySelect)->first();
+             $city = City::where('city_name', $request->CitySelect)
+                    ->orWhere('alternate_city_name', $request->CitySelect)
+                    ->first();
              
 
 

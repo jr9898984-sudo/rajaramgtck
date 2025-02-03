@@ -156,8 +156,14 @@ $(document).ready(function () {
                     return;
                 }
 
-                // Update modal title
-                $('#viewAllModalLabel').html(`<strong>${response.branch_name}</strong> - Employee Details`);
+                // Update modal title with Branch Name
+                $('#viewAllModalLabel').html(`<strong>${response.branch_name}</strong> - Employee Details <strong>${response.employee_id}</strong>`);
+
+                // Add Employee ID and Branch Name to the modal table
+                $('#employeeInfo').html(`
+                    <tr>
+                    </tr>
+                `);
 
                 // Parse emp_details JSON string
                 let empDetails = {};
@@ -168,7 +174,7 @@ $(document).ready(function () {
                     empDetails = { error: "Invalid data format" };
                 }
 
-                // Clear existing table content
+                // Clear existing table content for dynamic details
                 $('#detailsTable').empty();
 
                 // Prepare rows with 3 columns per row
@@ -194,3 +200,4 @@ $(document).ready(function () {
     });
 });
 </script>
+

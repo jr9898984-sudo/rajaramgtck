@@ -32,7 +32,7 @@
                                             <option value="">Select Group</option>
                                             <!-- Company options will be populated by JavaScript -->
                                         </select>
-                                        <label for="company"  class="ps-4">Group Name</label>
+                                        <label for="company"  class="ps-4">Group Name <span class="requiredClass">*</span></label>
                                         @error('company')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -57,7 +57,12 @@
     </div>
 </div>
 
-
+<style>
+.requiredClass {
+    color: red;
+    font-weight: bold;
+}
+</style>
 @if(isset($companies) && !empty($companies))
     <script>
         const companyData = @json($companies);

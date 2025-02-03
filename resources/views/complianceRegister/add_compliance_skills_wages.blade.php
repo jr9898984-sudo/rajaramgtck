@@ -48,7 +48,7 @@
                                         <div class="form-floating col-md-4 mb-3">
                                             <input type="date" class="form-control @error('notification_date') is-invalid @enderror" id="notification_date"
                                                 name="notification_date" value="{{ isset($skills) ? $skills->notification_date : old('notification_date') }}">
-                                            <label for="notification_date" class="ps-4">New Notification Date</label>
+                                            <label for="notification_date" class="ps-4">New Notification Date <span class="requiredClass">*</span></label>
                                             @error('notification_date')
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror
@@ -57,7 +57,7 @@
                                         <!-- Highly Skilled Wages -->
                                         <div class="form-floating col-md-4 mb-3">
                                         <input type="text" class="form-control @error('highly_skilled') is-invalid @enderror" id="highly_skilled" name="highly_skilled" value="{{ old('highly_skilled', $skills->highly_skilled ?? '') }}" placeholder="Highly Skiled" required>
-                                        <label for="highly_skilled" class="ps-4">Highly skilled Wages<span class="requiredClass"></span></label>
+                                        <label for="highly_skilled" class="ps-4">Highly skilled Wages<span class="requiredClass">*</span></label>
                                         @error('highly_skilled')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -66,21 +66,21 @@
 
                                     <div class="form-floating col-md-4 mb-3">
                                         <input type="text" class="form-control @error('skilled') is-invalid @enderror" id="skilled" name="skilled" value="{{ old('skilled', $skills->skilled ?? '') }}" placeholder=" Skilled" required>
-                                        <label for="skilled" class="ps-4"> Skilled Wages<span class="requiredClass"></span></label>
+                                        <label for="skilled" class="ps-4"> Skilled Wages<span class="requiredClass">*</span></label>
                                         @error('skilled')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
                                     <div class="form-floating col-md-4 mb-3">
                                         <input type="text" class="form-control @error('semi_skilled') is-invalid @enderror" id="semi_skilled" name="semi_skilled" value="{{ old('semi_skilled', $skills->semi_skilled ?? '') }}" placeholder=" Semi Skiled" required>
-                                        <label for="semi_skilled" class="ps-4">Semi Skilled Wages<span class="requiredClass"></span></label>
+                                        <label for="semi_skilled" class="ps-4">Semi Skilled Wages<span class="requiredClass">*</span></label>
                                         @error('semi_skilled')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
                                     <div class="form-floating col-md-4 mb-3">
                                         <input type="text" class="form-control @error('unskilled') is-invalid @enderror" id="unskilled" name="unskilled" value="{{ old('unskilled', $skills->unskilled ?? '') }}" placeholder="  UnSkiled" required>
-                                        <label for="semi_skilled" class="ps-4">Unskilled Wages<span class="requiredClass"></span></label>
+                                        <label for="semi_skilled" class="ps-4">Unskilled Wages<span class="requiredClass">*</span></label>
                                         @error('semi_skilled')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -102,5 +102,11 @@
         </div>
     </div>
 </div>
+<style>
+.requiredClass {
+    color: red;
+    font-weight: bold;
+}
+</style>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>

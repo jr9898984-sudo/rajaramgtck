@@ -30,7 +30,7 @@
                                                 </option>
                                             @endforeach
                                         </select>
-                                        <label for="title" class="ps-4">Title<span class="requiredClass"></span></label>
+                                        <label for="title" class="ps-4">Title<span class="requiredClass">*</span></label>
 
                                         @error('title')
                                             <div class="invalid-feedback">{{ $message }}</div>
@@ -42,7 +42,7 @@
                                     <div class="form-floating col-md-3 mb-3">
                                         <input type="text" class="form-control @error('first_name') is-invalid @enderror" id="first_name" name="first_name" placeholder="Enter First Name"
                                                value="{{ old('first_name', $personal_data->first_name ?? '') }}">                                     
-                                               <label for="first_name" class="ps-4">First Name<span class="requiredClass"></span></label>
+                                               <label for="first_name" class="ps-4">First Name<span class="requiredClass">*</span></label>
 
                                         @error('first_name')
                                             <div class="invalid-feedback">{{ $message }}</div>
@@ -53,7 +53,7 @@
                                     <div class="form-floating col-md-3 mb-3">
                                         <input type="text" class="form-control @error('middle_name') is-invalid @enderror" id="middle_name" name="middle_name" placeholder="Enter Middle Name"
                                               >                               
-                                        <label for="middle_name" class="ps-4">Middle Name</label>
+                                        <label for="middle_name" class="ps-4">Middle Name </label>
                                         @error('middle_name')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -63,7 +63,7 @@
                                     <div class="form-floating col-md-3 mb-3">
                                         <input type="text" class="form-control @error('last_name') is-invalid @enderror" id="last_name" name="last_name" placeholder="Enter Last Name"
                                                value="{{ old('last_name', $personal_data->last_name ?? '') }}">                                       
-                                               <label for="last_name" class="ps-4">Last Name<span class="requiredClass"></span></label>
+                                               <label for="last_name" class="ps-4">Last Name<span class="requiredClass">*</span></label>
                                                 @error('last_name')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -211,7 +211,7 @@
                                                 </option>
                                             @endforeach
                                         </select>                           
-                                    <label for="physical_handicapped" class="ps-4">Physical Handicapped<span class="requiredClass"></span></label>
+                                    <label for="physical_handicapped" class="ps-4">Physical Handicapped <span class="requiredClass"></span></label>
                                         @error('physical_handicapped')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -258,7 +258,12 @@
         </div>
     </div>
 
-
+    <style>
+.requiredClass {
+    color: red;
+    font-weight: bold;
+}
+</style>
 <script>  
 
     
