@@ -81,6 +81,15 @@ use App\Http\Controllers\TnFormBLwfPdfFormController;
 use App\Http\Controllers\formOverTimeRegisterPdfFormController;
 use App\Http\Controllers\TnChildLabourRegisterPdfFormController;
 use App\Http\Controllers\TnSuspensionPdfFormController;
+use App\Http\Controllers\TnLwfQuarterlyFormCPdfFormController;
+use App\Http\Controllers\TnLwfFormBGranarayPdfFormController;
+use App\Http\Controllers\TnMaternityFormAPdfFormController;
+use App\Http\Controllers\TnNfHolidayFormPdfFormController;
+use App\Http\Controllers\TnRegisterEmpPdfFormController  ; 
+use App\Http\Controllers\TnWorkMenPdfFormController;  
+
+
+
 
 
 use App\Http\Controllers\WebsiteController;
@@ -555,6 +564,20 @@ Route::resource('tnformxleaveform', FormXLeaveRegisterPdfFormController::class);
 Route::resource('tnformovertimeform', formOverTimeRegisterPdfFormController::class);
 Route::resource('tnchildlabourform', TnChildLabourRegisterPdfFormController::class);
 Route::resource('tnsuspensionform', TnSuspensionPdfFormController::class);
+Route::resource('tnlwfquarterlyform', TnLwfQuarterlyFormCPdfFormController::class);
+Route::resource('tnlwformBgranaryform', TnLwfFormBGranarayPdfFormController::class);
+Route::resource('tnmaternityform', TnMaternityFormAPdfFormController::class);
+Route::resource('tnnfholidayform', TnNfHolidayFormPdfFormController::class);
+Route::resource('tnempregisterform', TnRegisterEmpPdfFormController::class);
+Route::resource('tnworkmenform', TnWorkMenPdfFormController ::class);
+
+
+
+
+
+
+
+
 
 
 

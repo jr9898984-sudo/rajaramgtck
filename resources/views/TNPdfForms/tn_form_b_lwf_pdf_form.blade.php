@@ -68,53 +68,53 @@
 
 
                                     <tr>
-                                        <th colspan="2" style="text-align: left;">A </th>
+                                        <th colspan="2" style="text-align: left;"></th>
                                         <th colspan="6"></th>
                                         <th colspan="7"></th>
                                         <th colspan="7"></th>
                                         <th colspan="6"></th>
                                     </tr>
                                     <tr>
-                                        <td colspan="2">Name of Establishment</td>
+                                        <th colspan="2">Name of Establishment</th>
                                         <td colspan="13" style="font-weight: bold;"> 
                                                     <br>
                                                   
                                             </td>
-                                        <td colspan="7">LIN</td>
+                                        <th colspan="7">LIN</th>
                                         <td colspan="6"> 
                                               </td>
                                     </tr>
                                     <tr>
-                                        <td colspan="2">Name of Owner</td>
+                                        <th colspan="2">Name of Owner</th>
                                         <td colspan="9"> Mr.Tarun Mangal, Director <br>
                                               </td>
-                                        <td colspan="2">Wage Period: Monthly</td>
-                                        <td colspan="3">Month: June
+                                        <td colspan="2"><strong>   Wage Period:</strong> Monthly</td>
+                                        <td colspan="3"><strong>     Month:</strong> June
                                                </td>
-                                        <td colspan="12">Year: 2023</td>
+                                        <td colspan="12"><strong>    Year: </strong>2023</td>
                                     </tr>
                                     
                                     <tr style="text-align: center;">
-                                        <td colspan="1" rowspan="2">SL No. in Employee Register</td>
-                                        <td rowspan="2" colspan="1">Name</td>
-                                        <td rowspan="2">Rate of Wages</td>
-                                        <td rowspan="2">No. of days Worked</td>
-                                        <td rowspan="2">Overtime hrs worked</td>
-                                        <td rowspan="2">Basic</td>
-                                        <td rowspan="2">Special Basic</td>
-                                        <td rowspan="2">DA</td>
-                                        <td rowspan="2">Payments Overtime</td>
-                                        <td rowspan="2">HRA</td>
-                                        <td rowspan="2">Conveyance</td>
-                                        <td rowspan="2">Special Allowance</td>
-                                        <td rowspan="2">Others</td>
-                                        <td rowspan="2">Total</td>
-                                        <td colspan="9">Deductions</td>
-                                        <td rowspan="2">Net Payment</td>
-                                        <td rowspan="2">Employer<br>Share PF<br>Welfare Fund</td>
-                                        <td rowspan="2">Receipt by Employee/Bank Transaction ID</td>
-                                        <td rowspan="2">Date of Payments</td>
-                                        <td rowspan="2">Remarks</td>
+                                        <th colspan="1" rowspan="2">SL No. in Employee Register</th>
+                                        <th rowspan="2" colspan="1">Name</th>
+                                        <th rowspan="2">Rate of Wages</th>
+                                        <th rowspan="2">No. of days Worked</th>
+                                        <th rowspan="2">Overtime hrs worked</th>
+                                        <th rowspan="2">Basic</th>
+                                        <th rowspan="2">Special Basic</th>
+                                        <th rowspan="2">DA</th>
+                                        <th rowspan="2">Payments Overtime</th>
+                                        <th rowspan="2">HRA</th>
+                                        <th rowspan="2">Conveyance</th>
+                                        <th rowspan="2">Special Allowance</th>
+                                        <th rowspan="2">Others</th>
+                                        <th rowspan="2">Total</th>
+                                        <th colspan="9">Deductions</th>
+                                        <th rowspan="2">Net Payment</th>
+                                        <th rowspan="2">Employer<br>Share PF<br>Welfare Fund</th>
+                                        <th rowspan="2">Receipt by Employee/Bank Transaction ID</th>
+                                        <th rowspan="2">Date of Payments</th>
+                                        <th rowspan="2">Remarks</th>
                                     </tr>
 
                                     

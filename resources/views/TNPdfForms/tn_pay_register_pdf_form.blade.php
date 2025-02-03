@@ -99,13 +99,13 @@
                                         <td style="border: 1px solid black; text-align: left;" colspan="8">
                                         TN/AIL7CBE/NFSH/68-21-00182
                                         </td>
-                                        <td style="border: 1px solid black; text-align: center;" colspan="8">
+                                        <td style="border: 1px solid black; text-align: left;" colspan="8">
                                         <strong>Wage Period</strong>   Monthly
                                         </td>
-                                        <td style="border: 1px solid black; text-align: center;" colspan="4">
+                                        <td style="border: 1px solid black; text-align: left;" colspan="4">
                                          <strong> Month</strong> June
                                         </td>
-                                        <td style="border: 1px solid black; text-align: center;" colspan="8">
+                                        <td style="border: 1px solid black; text-align: left;" colspan="8">
                                         <strong>Year </strong> 2023 
                                          </td>
                                             </tr>
