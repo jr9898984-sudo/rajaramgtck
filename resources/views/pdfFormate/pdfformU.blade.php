@@ -69,7 +69,6 @@
                                         <td style="text-align: center; border: 1px solid black;" colspan="1">{{ isset($totalHolidays) ? $totalHolidays : ' not set' }} </td>
                                         <td style="text-align: center; border: 1px solid black;" colspan="2">{{ isset($totalWorkingDays) ? $totalWorkingDays : ' not set' }} </td>
                                     </tr>
-                
                                         <tr>
                                         <th style="" colspan="9"></th>
                                         </tr>
@@ -79,21 +78,72 @@
                                             <th style="text-align: center; border: 1px solid black;" colspan="2">Men</th>
                                             <th style="text-align: center; border: 1px solid black;" colspan="2">Women</th>
                                             <th style="text-align: center; border: 1px solid black;" colspan="2">Total</th>
-                                        </tr>
-                                        
-                                        
-                                        <tr>
-                                            <td style="text-align: left; border: 1px solid black;"colspan="3">No of days</td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2">16304</td>
-                                            <td style="text-align: center; border: 1px solid black;"colspan="2">3708</td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2">20012</td>
-                                        </tr>
-                                        <tr>
-                                            <td style="text-align: left; border: 1px solid black;" colspan="3">No of man hours worked during the year	</td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2">130432</td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2">45968</td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2">176400</td>
-                                        </tr>
+                                            @php
+                                                // Calculate total days in the year
+                                                $totalDaysInYear = \Carbon\Carbon::createFromDate($year, 1, 1)->isLeapYear() ? 366 : 365;
+
+                                                // Initialize overall total counters
+                                                $totalMaleDays = 0;
+                                                $totalFemaleDays = 0;
+                                                $totalMaleHours = 0;
+                                                $totalFemaleHours = 0;
+                                            @endphp
+
+                                            @for ($month = 1; $month <= 12; $month++)
+                                                <!-- Days in Month Column -->
+                                                @php
+                                                    $monthnumber = \Carbon\Carbon::createFromDate($year, $month, 1)->daysInMonth;
+                                                @endphp
+
+                                                @php
+                                                    $attPayDetails = $mergedData["$year-" . str_pad($month, 2, '0', STR_PAD_LEFT)] ?? [];
+                                                @endphp
+
+                                                @if($attPayDetails)
+                                                    @foreach ($attPayDetails as $details)
+                                                        <!-- Add Male Days -->
+                                                        @php
+                                                            $totalMaleDays += ($details['total_male_count'] ?? 0) * $monthnumber;
+                                                            $totalMaleHours += ($details['total_male_count'] ?? 0) * $monthnumber * 8; // 8 hours per day for males
+                                                        @endphp
+
+                                                        <!-- Add Female Days -->
+                                                        @php
+                                                            $totalFemaleDays += ($details['total_female_count'] ?? 0) * $monthnumber;
+                                                            $totalFemaleHours += ($details['total_female_count'] ?? 0) * $monthnumber * 8; // 8 hours per day for females
+                                                        @endphp
+                                                    @endforeach
+                                                @endif
+                                            @endfor
+
+                                            <!-- Display Total Days -->
+                                            <tr>
+                                                <td style="text-align: left; border: 1px solid black;" colspan="3">No of days</td>
+                                                <td style="text-align: center; border: 1px solid black;" colspan="2">
+                                                    {{ $totalMaleDays ?? 0 }}
+                                                </td>
+                                                <td style="text-align: center; border: 1px solid black;" colspan="2">
+                                                    {{ $totalFemaleDays ?? 0 }}
+                                                </td>
+                                                <td style="text-align: center; border: 1px solid black;" colspan="2">
+                                                    {{ ($totalMaleDays ?? 0) + ($totalFemaleDays ?? 0) }}
+                                                </td>
+                                            </tr>
+
+                                            <!-- Display Total Man Hours Worked -->
+                                            <tr>
+                                                <td style="text-align: left; border: 1px solid black;" colspan="3">No of man hours worked during the year</td>
+                                                <td style="text-align: center; border: 1px solid black;" colspan="2">
+                                                    {{ $totalMaleHours ?? 0 }}
+                                                </td>
+                                                <td style="text-align: center; border: 1px solid black;" colspan="2">
+                                                    {{ $totalFemaleHours ?? 0 }}
+                                                </td>
+                                                <td style="text-align: center; border: 1px solid black;" colspan="2">
+                                                    {{ ($totalMaleHours ?? 0) + ($totalFemaleHours ?? 0) }}
+                                                </td>
+                                            </tr>
+
                                         <tr>
                                             <td style="text-align: left; border: 1px solid black;" colspan="3">No of hours worked including OT during the year	</td>
                                             <td style="text-align: center; border: 1px solid black;" colspan="2"></td>
@@ -111,24 +161,74 @@
                                         </tr>
                                         
                                         
-                                        <tr>
-                                            <th style="text-align: left; border: 1px solid black;" colspan="3">No of employees	</th>
-                                            <th style="text-align: center; border: 1px solid black;"colspan="2">Male</th>
-                                            <th style="text-align: center; border: 1px solid black;"colspan="2">Female</th>
-                                            <th style="text-align: center; border: 1px solid black;"colspan="2">Total</th>
-                                        </tr>
-                                        <tr>
-                                            <td style="text-align: left; border: 1px solid black;" colspan="3">As on 1st Jan-24	</td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2">10</td>
-                                            <td style="text-align: center; border: 1px solid black;"colspan="2">10</td>
-                                            <td style="text-align: center; border: 1px solid black;"colspan="2">20</td>
-                                        </tr>
-                                        <tr>
-                                            <td style="text-align: left; border: 1px solid black;" colspan="3">As on 31st Dec-24	</td>
-                                            <td style="text-align: center; border: 1px solid black;"colspan="2">10</td>
-                                            <td style="text-align: center; border: 1px solid black;"colspan="2">10</td>
-                                            <td style="text-align: center; border: 1px solid black;"colspan="2">20</td>
-                                        </tr>
+                                        @php
+                                        // Initialize overall total counters for Jan 1st and Dec 31st data
+                                        $maleCountJan1 = 0;
+                                        $femaleCountJan1 = 0;
+                                        $totalCountJan1 = 0;
+
+                                        $maleCountDec31 = 0;
+                                        $femaleCountDec31 = 0;
+                                        $totalCountDec31 = 0;
+
+                                        // Get the Carbon date object for January 1st of the given year
+                                        $janFirstDate = \Carbon\Carbon::createFromDate($year, 1, 1);
+                                        $decLastDate = \Carbon\Carbon::createFromDate($year, 12, 31);
+                                    @endphp
+
+                                    @for ($month = 1; $month <= 12; $month++)
+                                        @php
+                                            // Check if the current month's data exists in mergedData
+                                            $attPayDetails = $mergedData["$year-" . str_pad($month, 2, '0', STR_PAD_LEFT)] ?? [];
+                                        @endphp
+
+                                        @if($attPayDetails)
+                                            @foreach ($attPayDetails as $details)
+                                                <!-- For January 1st, count the number of males and females -->
+                                                @if ($janFirstDate->month == $month)
+                                                    @php
+                                                        $maleCountJan1 += $details['total_male_count'] ?? 0;
+                                                        $femaleCountJan1 += $details['total_female_count'] ?? 0;
+                                                        $totalCountJan1 = $maleCountJan1 + $femaleCountJan1;
+                                                    @endphp
+                                                @endif
+
+                                                <!-- For December 31st, count the number of males and females -->
+                                                @if ($decLastDate->month == $month)
+                                                    @php
+                                                        $maleCountDec31 += $details['total_male_count'] ?? 0;
+                                                        $femaleCountDec31 += $details['total_female_count'] ?? 0;
+                                                        $totalCountDec31 = $maleCountDec31 + $femaleCountDec31;
+                                                    @endphp
+                                                @endif
+                                            @endforeach
+                                        @endif
+                                    @endfor
+
+                                    <!-- Display Employee Counts for January 1st -->
+                                    <tr>
+                                        <th style="text-align: left; border: 1px solid black;" colspan="3">No of employees</th>
+                                        <th style="text-align: center; border: 1px solid black;" colspan="2">Male</th>
+                                        <th style="text-align: center; border: 1px solid black;" colspan="2">Female</th>
+                                        <th style="text-align: center; border: 1px solid black;" colspan="2">Total</th>
+                                    </tr>
+
+                                    <tr>
+                                        <td style="text-align: left; border: 1px solid black;" colspan="3">As on 1st Jan-{{ $year }}</td>
+                                        <td style="text-align: center; border: 1px solid black;" colspan="2">{{ $maleCountJan1 }}</td>
+                                        <td style="text-align: center; border: 1px solid black;" colspan="2">{{ $femaleCountJan1 }}</td>
+                                        <td style="text-align: center; border: 1px solid black;" colspan="2">{{ $totalCountJan1 }}</td>
+                                    </tr>
+
+                                    <!-- Display Employee Counts for December 31st -->
+                                    <tr>
+                                        <td style="text-align: left; border: 1px solid black;" colspan="3">As on 31st Dec-{{ $year }}</td>
+                                        <td style="text-align: center; border: 1px solid black;" colspan="2">{{ $maleCountDec31 }}</td>
+                                        <td style="text-align: center; border: 1px solid black;" colspan="2">{{ $femaleCountDec31 }}</td>
+                                        <td style="text-align: center; border: 1px solid black;" colspan="2">{{ $totalCountDec31 }}</td>
+                                    </tr>
+
+
                                         <tr>
                                         <th style="text-align: center; border: 1px solid black;" colspan="9"></th>
                                         </tr>
@@ -264,26 +364,35 @@
                                             <td style="text-align: center; border: 1px solid black;">{{ $totalFemaleGross }}</td>
 
                                             <!-- Maternity (Placeholder or Actual Calculation) -->
-                                            <td style="text-align: center; border: 1px solid black;">{{ $totalMaternitySum}}</td>
+                                            <td style="text-align: center; border: 1px solid black;"></td>
                                         </tr>
 
 
                                         <tr>
                                             <th style="text-align: left; border: 1px solid black;" colspan="2"></th>
                                             <th style="text-align: center; border: 1px solid black;">Holidays & Sunday</th>
-                                            <td style="text-align: center; border: 1px solid black;">-114</td>
+                                            <td style="text-align: center; border: 1px solid black;">
+                                               - {{ (isset($totalSundays) ? $totalSundays : 0) + (isset($totalHolidays) ? $totalHolidays : 0) }}
+                                            </td>
                                             <td style="text-align: center; border: 1px solid black;"></td>
-                                            <td style="text-align: center; border: 1px solid black;">-114</td>
-                                            <td style="text-align: center; border: 1px solid black;">310</td>
-                                            <td style="text-align: center; border: 1px solid black;">10</td>
-                                            <td style="text-align: center; border: 1px solid black;">310</td>
+                                            <td style="text-align: center; border: 1px solid black;">
+                                              - {{ (isset($totalSundays) ? $totalSundays : 0) + (isset($totalHolidays) ? $totalHolidays : 0) }}
+                                            </td>
+                                            <td style="text-align: center; border: 1px solid black;"></td>
+                                            <td style="text-align: center; border: 1px solid black;"></td>
+                                            <td style="text-align: center; border: 1px solid black;"></td>
                                         </tr>
+                                     
                                         <tr>
                                             <th style="text-align: left; border: 1px solid black;" colspan="2"></th>
                                             <th style="text-align: center; border: 1px solid black;">Absent</th>
-                                            <td style="text-align: center; border: 1px solid black;">-20</td>
+                                            <td style="text-align: center; border: 1px solid black;">
+                                                - {{ isset($totalMaleAbsencesYear) ? $totalMaleAbsencesYear : 0 }}
+                                            </td>
                                             <td style="text-align: center; border: 1px solid black;"></td>
-                                            <td style="text-align: center; border: 1px solid black;">-20</td>
+                                            <td style="text-align: center; border: 1px solid black;">
+                                                - {{ isset($totalFemaleAbsencesYear) ? $totalFemaleAbsencesYear : 0 }}
+                                            </td>
                                             <td style="text-align: center; border: 1px solid black;"></td>
                                             <td style="text-align: center; border: 1px solid black;"></td>
                                             <td style="text-align: center; border: 1px solid black;"></td>
@@ -291,12 +400,16 @@
                                         <tr>
                                             <th style="text-align: left; border: 1px solid black;" colspan="2"></th>
                                             <th style="text-align: center; border: 1px solid black;">Total</th>
-                                            <td style="text-align: center; border: 1px solid black;">16304</td>
+                                            <td style="text-align: center; border: 1px solid black;">
+                                            {{ $totalMaleDays - (isset($totalSundays) ? $totalSundays : 0) + (isset($totalHolidays) ? $totalHolidays : 0) - (isset($totalMaleAbsencesYear) ? $totalMaleAbsencesYear : 0) }}
+                                            </td>
+
                                             <td style="text-align: center; border: 1px solid black;"></td>
-                                            <td style="text-align: center; border: 1px solid black;">3708</td>
+                                            <td style="text-align: center; border: 1px solid black;">  
+                                             {{ $totalFemaleDays - (isset($totalSundays) ? $totalSundays : 0) + (isset($totalHolidays) ? $totalHolidays : 0) - (isset($totalFemaleAbsencesYear) ? $totalFemaleAbsencesYear : 0) }}                                            </td>
                                             <td style="text-align: center; border: 1px solid black;"></td>
                                             <td style="text-align: center; border: 1px solid black;"></td>
-                                            <td style="text-align: center; border: 1px solid black;">142122</td>
+                                            <td style="text-align: center; border: 1px solid black;">{{ $totalMaternitySum}}</td>
                                         </tr>
                                    
 
