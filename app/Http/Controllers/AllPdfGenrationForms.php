@@ -1528,7 +1528,6 @@ public function generateformUpdf($name, $branchId, $year, $State)
         return back()->withErrors(['error' => 'Invalid form name specified.']);
     }
 
-    // Fetch holiday and weekend data
     $holidayCount = DB::table('company_holidays_list')
         ->join('master_holidays', 'master_holidays.holiday_id', '=', 'company_holidays_list.holiday_id')
         ->where('company_holidays_list.branch_id', $branchId)
@@ -1540,7 +1539,7 @@ public function generateformUpdf($name, $branchId, $year, $State)
     $isLeapYear = Carbon::createFromDate($year, 1, 1)->isLeapYear();
     $totalDays = $isLeapYear ? 366 : 365;
 
-    // Counting weekends (Sundays & Saturdays)
+
     $totalSundays = 0;
     $totalSaturdays = 0;
     $sundays = [];
@@ -1620,6 +1619,8 @@ public function generateformUpdf($name, $branchId, $year, $State)
                 'details' => $payroll['details'] ?? collect(),
                 'main_attendance_male' => $attendance['main_male_attendance'] ?? 0,
                 'main_attendance_female' => $attendance['main_female_attendance'] ?? 0,
+
+                
             ];
         }
     }
@@ -1651,8 +1652,9 @@ public function generateformUpdf($name, $branchId, $year, $State)
         }
     }
 
-    // Prepare data for PDF generation
+    $contractorLabourData =$collectedData['contractorLabourData'] ;
     $data = [
+        'contractorLabourData' => $contractorLabourData, 
         'mergedData' => $mergedData, 
         'year' => $year,
         'totalMaleAbsencesYear' => $totalMaleAbsencesYear,  // Total male absences for the year
@@ -1665,6 +1667,8 @@ public function generateformUpdf($name, $branchId, $year, $State)
         'page' => 'pdfformate.pdfformU',
         'is_pdf' => true,
     ];
+
+  
 
     // Generate the PDF
     $pdf = PDF::loadView($data['page'], $data)->setPaper('a4', 'landscape');
@@ -1719,15 +1723,18 @@ public function formUData($State, $branchId, $year)
 
         // Fetch Maternity Employee IDs
         $maternityEmployeeIds = Maternity_Benefit::where('is_active', 1)
+
             ->where('branch_entity_id', $branchId)
             ->whereYear('maternity_start_date', $year)
             ->pluck('employee_id')
             ->toArray();  // Make sure it's an array for easier comparison
     
+         
         // Filter Payroll Data for Maternity Employees
         $filteredPayrollData = $payrollData->filter(function ($pay) use ($maternityEmployeeIds) {
             return in_array($pay->employee_id, $maternityEmployeeIds);
         });
+      
     
         // Summarize Payroll Data by Month (monthly-wise total)
         $monthlyGrossSalary = $filteredPayrollData->mapToGroups(function ($item) {
@@ -1743,21 +1750,40 @@ public function formUData($State, $branchId, $year)
     
         // Calculate Monthly-wise Gross Salary (Sum of Gross Salary for each month)
         $monthlyGrossSalarySum = $monthlyGrossSalary->map(function ($grossSalaries) {
-            // Sum all gross salaries within the same month
+
             return $grossSalaries->sum();
         });
     
-        // Calculate the Total Yearly Gross Salary (Sum of all months)
+
+        $maternityalls = Maternity_Benefit::join('company_branch', 'company_branch.branch_entity_id', '=', 'maternity_benefit.branch_entity_id')
+        ->where('maternity_benefit.is_active', 1)
+        ->where('maternity_benefit.branch_entity_id', $branchId)
+        ->whereYear('maternity_benefit.maternity_start_date', $year)
+        ->where('company_branch.branch_state_id', $State)
+       
+        ->get();
+    
+        
         $totalYearlyGross = $monthlyGrossSalarySum->sum();
     
+        $contractorLabourData = ContractorLabour::join('company_branch', 'company_branch.branch_entity_id', '=', 'contract_labour.branch_entity_id')
+        ->where('contract_labour.is_active', 1)
+        ->where('contract_labour.branch_entity_id', $branchId)
+        ->whereYear('contract_labour.contract_start_date', $year)
+        ->where('company_branch.branch_state_id', $State)
+        ->select(
+            'contract_labour.contract_labour_name',
+            'contract_labour.contract_start_date',
+            'contract_labour.contract_end_date',
+            'contract_labour.nature_of_work',
+            'contract_labour.no_of_contract_workmen_employed',
+            'contract_labour.no_of_days_worked',
+            'contract_labour.no_of_mandays_worked'
+        )
+        ->get();
     
-        // Fetch Contractor Labour Data
-        $contractorLabourData = ContractorLabour::where('is_active', 1)
-            ->where('branch_entity_id', $branchId)
-            ->whereYear('contract_start_date', $year)
-            ->select('*')
-            ->get();
-    }
+
+         }
 
     // Process Payroll Data: Gender counts and earned wages calculation
     $payrollDetails = $payrollData->map(function ($item) {
@@ -1795,16 +1821,19 @@ public function formUData($State, $branchId, $year)
     // **Aggregate gender counts per date and month**
     $finalGroupedDataPay = $groupedByMonthAndDate->map(function ($dates) {
         return $dates->map(function ($items) {
+            
             return [
                 'total_male_count' => $items->sum('male_count'),
                 'total_female_count' => $items->sum('female_count'),
                 'total_male_earned_wages' => $items->sum('male_earned_wages_total'),
                 'total_female_earned_wages' => $items->sum('female_earned_wages_total'),
                 'total_records' => $items->count(),
+               
                 'details' => $items // Include detailed records
             ];
         });
     });
+    
     $attendanceDetails = $attendanceData->map(function ($item) {
         // Decode employee details from JSON
         $empDetails = json_decode($item->emp_details, true);
@@ -1856,6 +1885,8 @@ public function formUData($State, $branchId, $year)
         });
     });
     
+    
+
     
     // Return the final data
     return [

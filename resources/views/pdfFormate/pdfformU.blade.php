@@ -47,12 +47,7 @@
                                             <td colspan="7" style="text-align: left; border: 1px solid black;">
                                             </td>
                                         </tr>
-                                         <tr>
-                                            <td style="border: 1px solid black;" colspan="2">  Name of the Establishment
-                                            </td>
-                                            <td colspan="7" style="text-align: left; border: 1px solid black;">
-                                            </td>
-                                        </tr>
+                                        
 
                                     <tbody>
                                         <tr>
@@ -494,20 +489,20 @@
                                          <tr>
                                             <td style="text-align: center; border: 1px solid black;"  colspan="1"> i)</td>
                                             <th style="text-align: left; border: 1px solid black;" colspan="4">Canteen	</th>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="4">Yes / No / Not Applicable</td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="4">Not Applicable</td>
                                            
                                         </tr>
                                         </tr>
                                          <tr>
                                             <td style="text-align: center; border: 1px solid black;"  colspan="1">ii) </td>
                                             <th style="text-align: left; border: 1px solid black;" colspan="4">Crenches	</th>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="4">Yes / No / Not Applicable</td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="4"> Not Applicable</td>
                                            </tr>
                                         </tr>
                                          <tr>
                                             <td style="text-align: center; border: 1px solid black;"  colspan="1">iii) </td>
                                             <th style="text-align: left; border: 1px solid black;" colspan="4">	Shelter,Rest Rooms ad Lunch Rooms</th>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="4">Yes / No / Not Applicable</td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="4">Yes </td>
                                            
                                         </tr>
                                         <tr>
@@ -637,41 +632,85 @@
                                            
 
                                         </tr>
+                                        @php
+                        // Initialize total values
+                        $totalFines = 0;
+                        $totalDamages = 0;
+                        $totalOthers = 0;
 
-                                        <tr>
-                                            <td style="text-align: left; border: 1px solid black;" colspan="2">i)     Fines</td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="3"></td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="4"></td>
-                                          
-                                            
+                        // Array to track unique employees who have fines
+                        $employeesWithFines = [];
 
-                                        </tr>
-                                        <tr>
-                                            <td style="text-align: left; border: 1px solid black;" colspan="2">ii)	Damages / Loss</td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="3"></td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="4"></td>
-                                           
+                        // Loop through all 12 months
+                        for ($m = 1; $m <= 12; $m++) {
+                            $monthKey = "$year-" . str_pad($m, 2, '0', STR_PAD_LEFT);
+                            $monthlyData = $mergedData[$monthKey] ?? [];
 
-                                        </tr>
-                                        <tr>
-                                            <td style="text-align: left; border: 1px solid black;" colspan="2">iii)	Breach of Contract</td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="3"></td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="4"></td>
-                                          
+                            // Check if month data exists
+                            if (!empty($monthlyData)) {
+                                foreach ($monthlyData as $dailyData) {
+                                    // Check if 'details' exists and contains data
+                                    if (!empty($dailyData['details'])) {
+                                        foreach ($dailyData['details'] as $details) {
+                                            // Extract emp_details safely
+                                            $empDetails = $details['emp_details'] ?? [];
 
-                                        </tr>
-                                        <tr>
-                                            <td style="text-align: left; border: 1px solid black;" colspan="2">iv)	Others</td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="3"></td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="4"></td>
-                                           
-                                        </tr>
-                                        <tr>
-                                            <td style="text-align: left; border: 1px solid black;" colspan="2">Total</td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="3"></td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="4"></td>
-                                           
-                                        </tr>
+                                            // Convert values if stored as string 'Nil'
+                                            $fines = is_numeric($empDetails['FINES'] ?? 0) ? (float)$empDetails['FINES'] : 0;
+                                            $damages = is_numeric($empDetails['DAMAGES_LOSS'] ?? 0) ? (float)$empDetails['DAMAGES_LOSS'] : 0;
+                                            $others = is_numeric($empDetails['OTHERS'] ?? 0) ? (float)$empDetails['OTHERS'] : 0;
+
+                                            // Add to total sums
+                                            $totalFines += $fines;
+                                            $totalDamages += $damages;
+                                            $totalOthers += $others;
+
+                                            // Track employees with fines
+                                            if ($fines > 0) {
+                                                $employeeId = $empDetails['EMP_ID'] ?? null; // Assuming EMP_ID is the unique identifier
+                                                if ($employeeId) {
+                                                    $employeesWithFines[$employeeId] = true;
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        // Calculate grand total
+                        $grandTotal = $totalFines + $totalDamages + $totalOthers;
+
+                        // Count unique employees who had fines
+                        $employeesWithFinesCount = count($employeesWithFines);
+                    @endphp
+
+    <tr>
+        <td style="text-align: left; border: 1px solid black;" colspan="2">i) Fines</td>
+        <td style="text-align: center; border: 1px solid black;" colspan="3">{{ number_format($totalFines, 2) }}</td>
+        <td style="text-align: center; border: 1px solid black;" colspan="4"></td>
+    </tr>
+    <tr>
+        <td style="text-align: left; border: 1px solid black;" colspan="2">ii) Damages / Loss</td>
+        <td style="text-align: center; border: 1px solid black;" colspan="3">{{ number_format($totalDamages, 2) }}</td>
+        <td style="text-align: center; border: 1px solid black;" colspan="4"></td>
+    </tr>
+    <tr>
+        <td style="text-align: left; border: 1px solid black;" colspan="2">iii) Breach of Contract</td>
+        <td style="text-align: center; border: 1px solid black;" colspan="3">NIL</td>
+        <td style="text-align: center; border: 1px solid black;" colspan="4"></td>
+    </tr>
+    <tr>
+        <td style="text-align: left; border: 1px solid black;" colspan="2">iv) Others</td>
+        <td style="text-align: center; border: 1px solid black;" colspan="3">{{ number_format($totalOthers, 2) }}</td>
+        <td style="text-align: center; border: 1px solid black;" colspan="4"></td>
+    </tr>
+    <tr>
+        <td style="text-align: left; border: 1px solid black;" colspan="2"><b>Total</b></td>
+        <td style="text-align: center; border: 1px solid black;" colspan="3"><b>{{ number_format($grandTotal, 2) }}</b></td>
+        <td style="text-align: center; border: 1px solid black;" colspan="4"></td>
+    </tr>
+
                                         <tr>
                                             <td style="" colspan="9"></td>
                                         </tr>
@@ -681,7 +720,7 @@
 
                                         </tr>
                                          <tr>
-                                            <th style="text-align: center; border: 1px solid black;" colspan="1">	</th>
+                                            <th style="text-align: center; border: 1px solid black;" colspan="1">Sno </th>
                                             <th style="text-align: center; border: 1px solid black;" colspan="2">Name and Address of the Contractors	</th>
                                             <th style="text-align: center; border: 1px solid black;" colspan="1">Period of Contract From / To</th>
                                             <th style="text-align: center; border: 1px solid black;" colspan="1">Nature of Work</th>
@@ -689,33 +728,46 @@
                                             <th style="text-align: center; border: 1px solid black;" colspan="1">No. of days worked</th>
                                             <th style="text-align: center; border: 1px solid black;" colspan="1">No. of Mandays Worked             </tr>
 
-                                        <tr>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="1">i)</td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2"></td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="1"></td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="1"></td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2"></td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="1"></td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="1"></td>
-                                         </tr>
-                                        <tr>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="1">ii)</td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2"></td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="1"></td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="1"></td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2"></td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="1"></td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="1"></td>
-                                        </tr>
-                                        <tr>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="1">iii)</td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2"></td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="1"></td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="1"></td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2"></td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="1"></td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="1"></td>
-                                        </tr>
+                                            @php
+                                            use Carbon\Carbon;
+
+                                            function toRoman($num) {
+                                                $map = [
+                                                    1000 => 'M', 900 => 'CM', 500 => 'D', 400 => 'CD',
+                                                    100 => 'C', 90 => 'XC', 50 => 'L', 40 => 'XL',
+                                                    10 => 'X', 9 => 'IX', 5 => 'V', 4 => 'IV', 1 => 'I'
+                                                ];
+                                                $returnValue = '';
+                                                foreach ($map as $value => $roman) {
+                                                    while ($num >= $value) {
+                                                        $returnValue .= $roman;
+                                                        $num -= $value;
+                                                    }
+                                                }
+                                                return $returnValue;
+                                            }
+
+                                            $romanIndex = 1;
+                                            @endphp
+
+                                            @foreach ($contractorLabourData as $contractordetails)
+                                                <tr>
+                                                    <td style="text-align: center; border: 1px solid black;" colspan="1">
+                                                        {{ toRoman($romanIndex) }})
+                                                    </td>
+                                                    <td style="text-align: center; border: 1px solid black;" colspan="2">{{ $contractordetails->contract_labour_name }}</td>
+                                                    <td style="text-align: center; border: 1px solid black;" colspan="1">{{ Carbon::parse($contractordetails->contract_start_date)->format('d-M-Y') }} /  {{ Carbon::parse($contractordetails->contract_end_date)->format('d-M-Y') }}</td>
+                                                    <td style="text-align: center; border: 1px solid black;" colspan="1">{{ $contractordetails->nature_of_work }}</td>
+                                                    <td style="text-align: center; border: 1px solid black;" colspan="2">{{ $contractordetails->no_of_contract_workmen_employed }}</td>
+                                                    <td style="text-align: center; border: 1px solid black;" colspan="1">{{ $contractordetails->no_of_days_worked }}</td>
+                                                    <td style="text-align: center; border: 1px solid black;" colspan="1">{{ $contractordetails->no_of_mandays_worked }}</td>
+
+                                                </tr>
+                                                @php $romanIndex++; @endphp
+                                            @endforeach
+
+
+
                                         
                                     </tbody>
                                 </table>
