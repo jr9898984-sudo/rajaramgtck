@@ -273,8 +273,9 @@
     </div>
 </div>
 <style>
-.requiredClass{
+.requiredClass {
     color: red;
+    font-weight: bold;
 }
 </style>
 

@@ -77,10 +77,9 @@ class ChildLabourController extends Controller
     
     public function storeOrUpdate(Request $request, $child_labour_id = null)
     {
-
         // Merge the branch_entity_id with the request
         $request->merge([
-            'branch_entity_id' => $request->input('branchSelect'),
+            'branch_entity_id' => $request->input('branch'),
         ]);
     
         // Validation rules

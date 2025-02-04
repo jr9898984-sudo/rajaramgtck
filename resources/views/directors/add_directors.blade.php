@@ -41,7 +41,7 @@
                             <div class="form-floating col-md-4 mb-3">
                                 <input type="text" class="form-control @error('compliance_lead') is-invalid @enderror" id="compliance_lead" name="compliance_lead" placeholder="Enter Director responsible for Compliance"
                                     value="{{ old('compliance_lead', isset($director) ? $director->compliance_lead : '') }}">
-                                    <label for="compliance_lead" class="ps-4">Director responsible for Compliance</label>
+                                    <label for="compliance_lead" class="ps-4">Director responsible for Compliance  <span class="requiredClass">*</span></label>
 
                                     @error('compliance_lead')
                                         <div class="invalid-feedback">{{ $message }}</div>
@@ -62,7 +62,7 @@
                                         <div class="form-floating col-md-4 mb-3">
                                             <input type="text" class="form-control @error('director_names.' . $index) is-invalid @enderror" id="director_names{{ $index }}" name="director_names[{{ $index }}]" class="form-control" placeholder="Enter Director Name" value="{{ $value }}">
                                          
-                                            <label  class="ps-4" for="director_names{{ $index }}" class="form-label" >Director Name</label>
+                                            <label  class="ps-4" for="director_names{{ $index }}" class="form-label" >Director Name <span class="requiredClass">*</span></label>
 
                                             @error('director_names.' . $index)
                                                 <div class="invalid-feedback">{{ $message }}</div>
@@ -71,16 +71,16 @@
 
                                         <!-- Date of Joining -->
                                         <div class="form-floating col-md-4 mb-3">
-    <input type="date" class="form-control @error('dir_date_of_joining.' . $index) is-invalid @enderror" 
-           id="dir_date_of_joining{{ $index }}" name="dir_date_of_joining[{{ $index }}]" 
-           value="{{ $oldJoiningDates[$index] ?? '' }}">
+                                            <input type="date" class="form-control @error('dir_date_of_joining.' . $index) is-invalid @enderror" 
+                                                id="dir_date_of_joining{{ $index }}" name="dir_date_of_joining[{{ $index }}]" 
+                                                value="{{ $oldJoiningDates[$index] ?? '' }}">
 
-    <label for="dir_date_of_joining{{ $index }}" class="ps-3" style="padding-left: 10px !important;">Date of Joining</label>
+                                            <label for="dir_date_of_joining{{ $index }}" class="ps-3" style="padding-left: 10px !important;">Date of Joining <span class="requiredClass">*</span></label>
 
-    @error('dir_date_of_joining.' . $index)
-        <div class="invalid-feedback">{{ $message }}</div>
-    @enderror
-</div>
+                                            @error('dir_date_of_joining.' . $index)
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                        </div>
 
 
                                         <!-- Remove Button -->
@@ -142,7 +142,12 @@
             </div>
         </div>
     </div>
-    
+    <style>
+.requiredClass {
+    color: red;
+    font-weight: bold;
+}
+</style>
     <script>
       
 $(document).ready(function () {

@@ -218,7 +218,7 @@ let selectedBranchId = @json(old('branch', isset($maternity) ? $maternity->branc
     @include('company.select_company_details')
 
 <!-- Link to the custom JS for the maternity date picker -->
-<script src="../assets/js/maternity_datepicker.js"></script>
+<!-- <script src="../assets/js/maternity_datepicker.js"></script> -->
 
 <!-- Include Flatpickr JS -->
 

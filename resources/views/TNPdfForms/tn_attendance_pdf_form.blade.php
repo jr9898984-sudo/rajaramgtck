@@ -105,8 +105,8 @@
                                         </td>
                                             </tr>
                                             <tr>
-                                        <th style="border: 1px solid black; text-align: left;"   colspan="43">H-Weekly Holiday, FH - Festival Holiday, NH - National Holiday, EL - Earned Leave, ML - Medical Leave, HW - Holidays with Wages, MBL - Maternity Leave,
-                                            SH - Substituted Holidays, SP - Suspension, LOP - Loss of Pay</th>
+                                        <td style="border: 1px solid black; text-align: left;"   colspan="43">H-Weekly Holiday, FH - Festival Holiday, NH - National Holiday, EL - Earned Leave, ML - Medical Leave, HW - Holidays with Wages, MBL - Maternity Leave,
+                                            SH - Substituted Holidays, SP - Suspension, LOP - Loss of Pay</td>
                                             </tr>
                                                                     
                                            <tr>
@@ -126,10 +126,7 @@
                                             <th style="border: 1px solid black;" rowspan="2">Benefit availed for working on Festival Holiday</th>
                                             <th style="border: 1px solid black;" rowspan="2">Remarks</th>
 
-                                             <tr>
-                                           
-                                            
-                                            </tr>
+
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -141,6 +138,7 @@
                                                 <td style="border: 1px solid black;">4</td>
                                                 <td style="border: 1px solid black;">5</td>
                                                 <td style="border: 1px solid black;">6</td>
+                                                
                                                 
                                                 <!-- Creating individual <td> elements for each day (1 to 31) -->
                                                 <?php for ($i = 1; $i <= 31; $i++) { ?>
@@ -156,6 +154,7 @@
                                                 <td style="border: 1px solid black;">12</td>
                                                 <td style="border: 1px solid black;">13</td>
                                             </tr>
+                                            
 
                                             
 
@@ -171,7 +170,7 @@
                                                 <td style="border: 1px solid black;">NIL</td>
                                                 <td style="border: 1px solid black;">NIL</td>
 
-                                             <td style="border: 1px solid black;">NIL</td>
+                                                 <td style="border: 1px solid black;">NIL</td>
                                                 <td style="border: 1px solid black;">NIL</td>
                                                 <td style="border: 1px solid black;">NIL</td>
                                                 <td style="border: 1px solid black;">NIL</td>
@@ -198,6 +197,11 @@
                                                 <td style="border: 1px solid black;">NIL</td>
                                                 <td style="border: 1px solid black;">NIL</td> 
 
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">NIL</td>
                                                 <td style="border: 1px solid black;">NIL</td>
                                                 <td style="border: 1px solid black;">NIL</td>
                                                 <td style="border: 1px solid black;">NIL</td>

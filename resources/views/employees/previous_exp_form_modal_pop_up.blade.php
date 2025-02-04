@@ -30,7 +30,7 @@
                         <input type="text" class="form-control" id="company_name" name="company_name"
                             placeholder="Enter Company Name"
                             value="{{ isset($exp_data['company_name']) ? $exp_data['company_name'] : '' }}" required>
-                        <label for="company_name" class="ps-4">Company Name<span class="requiredClass"></span></label>
+                        <label for="company_name" class="ps-4">Company Name:<span class="requiredClass">*</span></label>
                         <div class="invalid-feedback">Company Name is required.</div>
                     </div>
 
@@ -38,7 +38,7 @@
                         <input type="text" class="form-control" id="job_title" name="job_title"
                             placeholder="Enter Job title"
                             value="{{ isset($exp_data['job_title']) ? $exp_data['job_title'] : '' }}" required>
-                        <label for="job_title" class="ps-4">Job title<span class="requiredClass"></span></label>
+                        <label for="job_title" class="ps-4">Job title:<span class="requiredClass">*</span></label>
                         <div class="invalid-feedback">Job title is required.</div>
                     </div>
 
@@ -46,7 +46,7 @@
                         <input type="date" class="form-control @error('date_of_joining') is-invalid @enderror"
                             id="date_of_joining" name="date_of_joining" placeholder="Enter Date of Joining"
                             value="" required>
-                        <label for="date_of_joining" class="ps-4">Date of Joining<span class="requiredClass"></span></label>
+                        <label for="date_of_joining" class="ps-4">Date of Joining:<span class="requiredClass">*</span></label>
                         <div class="invalid-feedback">Date of Joining is required.</div>
                     </div>
 
@@ -55,7 +55,7 @@
                             id="date_of_relieving" name="date_of_relieving"
                             placeholder="Enter Date of Relieving"
                             value="" required>
-                        <label for="date_of_relieving" class="ps-4">Date of Relieving<span class="requiredClass"></span></label>
+                        <label for="date_of_relieving" class="ps-4">Date of Relieving:<span class="requiredClass">*</span></label>
                         <div class="invalid-feedback">Date of Relieving is required.</div>
                     </div>
                     @include('pincode.exp_pincode')

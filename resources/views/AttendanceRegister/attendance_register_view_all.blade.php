@@ -1,5 +1,10 @@
 <div class="content-page">
-    <div class="container-fluid">
+<div class="container-fluid px-4">
+    <!-- Welcome Section -->  
+    <h1 class="mt-4">Attendance Register</h1>
+    <ol class=" mb-4" style="padding-left: 0;">
+           Dashboard/Attendance Register View all
+    </ol>
         @if ($errors->any())
             <div class="alert alert-danger shadow-lg">
                 <ul>

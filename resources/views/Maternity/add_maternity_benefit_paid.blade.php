@@ -53,7 +53,7 @@
                                             <option value="" class="ps-4">Select Entity</option>
                                             <!-- Entity options will be populated based on selected company -->
                                         </select>
-                                        <label for="entity" class="ps-4">Entity Name</label>
+                                        <label for="entity" class="ps-4" >Entity Name <span class="requiredClass">*</span></label>
                                         @error('entity')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -64,7 +64,7 @@
                                             <option value="">Select Branch</option>
                                             <!-- Branch options will be populated based on selected entity -->
                                         </select>
-                                        <label for="branch" class="ps-4">Branch Name</label>
+                                        <label for="branch" class="ps-4">Branch Name <span class="requiredClass">*</span></label>
                                         @error('branch')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -76,7 +76,7 @@
                                             {{ isset($maternity->employee_id) ? $maternity->employee_id : 'Select Employee' }}
                                         </option>
                                         </select>
-                                 <label for="employee_id" class="ps-4">Employee Id:</label>
+                                 <label for="employee_id" class="ps-4">Employee Id: <span class="requiredClass">*</span></label>
                                     </div>
                                   
                                                                                                         
@@ -87,7 +87,7 @@
                                         <option value="yes" {{ old('confinement_taken', $maternity->confinement_taken ?? '') == 'yes' ? 'selected' : '' }}>Yes</option>
                                         <option value="no" {{ old('confinement_taken', $maternity->confinement_taken ?? '') == 'no' ? 'selected' : '' }}>No</option>
                                     </select>
-                                    <label for="confinement_taken"  class="ps-4">Did Take Confinement?<span class="requiredClass"></span></label>
+                                    <label for="confinement_taken"  class="ps-4">Did Take Confinement?<span class="requiredClass">*</span></label>
                                 </div>
 
                                 <!-- Confinement Date Fields -->
@@ -95,14 +95,14 @@
                                     <input type="text" class="form-control flatpickr-input @error('confinement_start_date') is-invalid @enderror" 
                                         id="confinement_start_date" name="confinement_start_date" placeholder="Select Confinement Start Date"
                                         value="{{ old('confinement_start_date', $maternity->confinement_start_date ?? '') }}">
-                                    <label for="confinement_start_date" class="ps-4">Confinement Start Date<span class="requiredClass"></span></label>
+                                    <label for="confinement_start_date" class="ps-4">Confinement Start Date:<span class="requiredClass">*</span></label>
                                 </div>
 
                                 <div class="form-floating col-md-4 mt-3" id="confinement_end_dates" style="display: none;">
                                     <input type="text" class="form-control flatpickr-input @error('confinement_end_date') is-invalid @enderror" 
                                         id="confinement_end_date" name="confinement_end_date" placeholder="Confinement End Date"
                                         value="{{ old('confinement_end_date', $maternity->confinement_end_date ?? '') }}" readonly>
-                                    <label for="confinement_end_date" class="ps-4">Confinement End Date<span class="requiredClass"></span></label>
+                                    <label for="confinement_end_date" class="ps-4">Confinement End Date:<span class="requiredClass">*</span></label>
                                 </div>
 
                                 <!-- Miscarriage Taken -->
@@ -112,7 +112,7 @@
                                         <option value="yes" {{ old('miscarriage_taken', $maternity->miscarriage_taken ?? '') == 'yes' ? 'selected' : '' }}>Yes</option>
                                         <option value="no" {{ old('miscarriage_taken', $maternity->miscarriage_taken ?? '') == 'no' ? 'selected' : '' }}>No</option>
                                     </select>
-                                    <label for="miscarriage_taken"  class="ps-4">Did Take Miscarriage?<span class="requiredClass"></span></label>
+                                    <label for="miscarriage_taken"  class="ps-4">Did Take Miscarriage?<span class="requiredClass">*</span></label>
                                 </div>
 
                                 <!-- Miscarriage Date Fields -->
@@ -120,14 +120,14 @@
                                     <input type="text" class="form-control flatpickr-input @error('miscarriage_start_date') is-invalid @enderror" 
                                         id="miscarriage_start_date" name="miscarriage_start_date" placeholder="Select Miscarriage Start Date"
                                         value="{{ old('miscarriage_start_date', $maternity->miscarriage_start_date ?? '') }}">
-                                    <label for="miscarriage_start_date" class="ps-4">Miscarriage Start Date<span class="requiredClass"></span></label>
+                                    <label for="miscarriage_start_date" class="ps-4">Miscarriage Start Date:<span class="requiredClass">*</span></label>
                                 </div>
 
                                 <div class="form-floating col-md-4 mt-3" id="miscarriage_end_dates" style="display: none;">
                                     <input type="text" class="form-control flatpickr-input @error('miscarriage_end_date') is-invalid @enderror" 
                                         id="miscarriage_end_date" name="miscarriage_end_date" placeholder="Miscarriage End Date"
                                         value="{{ old('miscarriage_end_date', $maternity->miscarriage_end_date ?? '') }}" readonly>
-                                    <label for="miscarriage_end_date" class="ps-4">Miscarriage End Date<span class="requiredClass"></span></label>
+                                    <label for="miscarriage_end_date" class="ps-4">Miscarriage End Date:<span class="requiredClass">*</span></label>
                                 </div>
 
                                 <!-- Illness Taken -->
@@ -137,7 +137,7 @@
                                         <option value="yes" {{ old('illness_taken', $maternity->illness_taken ?? '') == 'yes' ? 'selected' : '' }}>Yes</option>
                                         <option value="no" {{ old('illness_taken', $maternity->illness_taken ?? '') == 'no' ? 'selected' : '' }}>No</option>
                                     </select>
-                                    <label for="illness_taken"  class="ps-4">Did Take Illness?<span class="requiredClass"></span></label>
+                                    <label for="illness_taken"  class="ps-4">Did Take Illness?<span class="requiredClass">*</span></label>
                                 </div>
 
                                 <!-- Illness Date Fields -->
@@ -145,19 +145,20 @@
                                     <input type="text" class="form-control flatpickr-input @error('illness_start_date') is-invalid @enderror" 
                                         id="illness_start_date" name="illness_start_date" placeholder="Select Illness Start Date"
                                         value="{{ old('illness_start_date', $maternity->illness_start_date ?? '') }}">
-                                    <label for="illness_start_date" class="ps-4">Illness Start Date<span class="requiredClass"></span></label>
+                                    <label for="illness_start_date" class="ps-4">Illness Start Date:<span class="requiredClass">*</span></label>
                                 </div>
 
                                 <div class="form-floating col-md-4 mt-3" id="illness_end_dates" style="display: none;">
                                     <input type="text" class="form-control flatpickr-input @error('illness_end_date') is-invalid @enderror" 
                                         id="illness_end_date" name="illness_end_date" placeholder="Illness End Date"
                                         value="{{ old('illness_end_date', $maternity->illness_end_date ?? '') }}" readonly>
-                                    <label for="illness_end_date" class="ps-4">Illness End Date<span class="requiredClass"></span></label>
+                                    <label for="illness_end_date" class="ps-4">Illness End Date:<span class="requiredClass">*</span></label>
                                 </div>
 
                                 <br>
                                 <br>
-
+                                <br>
+                                <br>
                                 <!-- Submit and Cancel buttons -->
                                 <div class="form-group col-md-12 text-center">
                                     <button class="btn btn-primary bg-dark" type="submit">{{ isset($edit) && $edit ? "Update" : "Save" }}</button>
@@ -174,6 +175,12 @@
         </div>
     </div>
 </div>
+<style>
+.requiredClass {
+    color: red;
+    font-weight: bold;
+}
+</style>
 <script src="{{ asset('assets/js/maternity.js') }}"></script>
 <link href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
