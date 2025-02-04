@@ -65,7 +65,16 @@
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
-                         
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <select id="branch_code" name="branch_code" class="form-control @error('branch_code') is-invalid @enderror">
+                                            <option value="">Select Branch Code</option>
+                                            <!-- Branch options will be populated based on selected entity -->
+                                        </select>
+                                        <label for="branch_code" class="ps-4">Branch Code<span class="requiredClass">*</span></label>
+                                        @error('branch_code')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div> 
                                     <div class="form-floating col-md-4 mb-3">
                                         <select id="employee_id" class="form-control" name="employee_id">
                                         <option value="{{ old('employee_id', isset($_GET['employee_id']) ? $_GET['employee_id'] : (isset($advance->emp_comapny_job_id) ? $advance->emp_comapny_job_id : '')) }}"
@@ -74,7 +83,7 @@
                                             {{ isset($advance->employee_id) ? $advance->employee_id : 'Select Employee' }}
                                         </option>
                                         </select>
-                                        <label for="employee_id">Employee ID<span class="requiredClass">*</span></label>
+                                        <label for="employee_id" class="ps-4">Employee ID<span class="requiredClass">*</span></label>
                                     </div>
 
 
@@ -177,6 +186,7 @@
 
     <script src="{{ asset('assets/js/payroll.js') }}"></script>
     <script src="{{ asset('assets/js/company-entity-branch.js') }}"></script>
+    <script src="{{ asset('assets/js/branch-code.js') }}"></script>
 
     <script>
 // Pre-selected values

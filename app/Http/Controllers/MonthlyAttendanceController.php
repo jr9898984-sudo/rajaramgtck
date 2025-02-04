@@ -279,7 +279,6 @@ class MonthlyAttendanceController extends Controller
     $dateColumnsSampleExcel = array_filter($convertedSampleHeaders, fn($header) => preg_match('/^\d{2}-\d{2}-\d{4}$/', $header));
     
 
-
     // Get non-date columns by removing date columns from the headers
     $nonDateColumnsSampleExcel = array_diff($convertedSampleHeaders, $dateColumnsSampleExcel);
 
@@ -322,6 +321,31 @@ class MonthlyAttendanceController extends Controller
     if ($startDateCycleNormalized !== $startDateExcelNormalized || $endDateCycleNormalized !== $endDateExcelNormalized) {
         return back()->with('error', 'Selected Dates Range do not match the Provided Excel dates. ( Cycle Dates: ' . $startDateCycle . ' - ' . $endDateCycle . ', Excel Dates: ' . $startDateExcel . ' - ' . $endDateExcel . ')');
     }
+    $branchPrefixColumnIndex = array_search('BRANCH_CODE', $headers);
+
+    if ($branchPrefixColumnIndex === false) {
+        return back()->with('error', 'Branch Prefix column not found in Excel file.');
+    }
+
+    // Extract the branch prefix value from the first row of data
+    $branchPrefixExcel = trim($sheet[1][$branchPrefixColumnIndex]);
+
+    if (empty($branchPrefixExcel)) {
+        return back()->with('error', 'Branch Prefix value is missing in Excel file.');
+    }
+    $validBranchPrefixes = DB::table('company_branch')
+    ->where([
+        ['branch_entity_id', $branchId]
+    ])
+    ->pluck('branch_prefix') // Get an array of branch prefixes
+    ->toArray();
+    // Check if the extracted prefix exists in the database
+    if (!in_array($branchPrefixExcel, $validBranchPrefixes)) {
+        return back()->with('error', 'Branch Code in Excel (' . $branchPrefixExcel . ') does not match for Selected Branch.');
+    }
+
+    
+
                 // Fetch employee details from the database
         $employees = DB::table('emp_company_table as ec')
         ->join('employee_personal_details as ep', 'ec.employee_personal_id', '=', 'ep.emp_per_id')
@@ -336,6 +360,7 @@ class MonthlyAttendanceController extends Controller
             ['ec.company_id', $companyId],
             ['ec.company_entity_id', $entityId],
             ['ec.company_branch_id', $branchId],
+            ['cb.branch_prefix', $branchPrefixExcel],
         ])
         ->select(
             'ec.emp_comapny_job_id',
@@ -361,13 +386,13 @@ class MonthlyAttendanceController extends Controller
             // Combine the headers with the row data
             $formattedRow = array_combine($headers, $row);
 
-
             // Unset the specified keys from each row
+            unset($formattedRow['BRANCH_CODE']);
             unset($formattedRow['EMPLOYEE_ID']);
             unset($formattedRow['EMPLOYEE_NAME']);
             unset($formattedRow['ESI_NO']);
             unset($formattedRow['PF_NO']);
-            unset($formattedRow['EAGES_fIXED_iNCLUDING_VDA']);
+            unset($formattedRow['EAGES_fIXED_INCLUDING_VDA']);
             unset($formattedRow['ABSENT']);
             unset($formattedRow['LEAVES']);
             unset($formattedRow['PRESENT']);
@@ -378,8 +403,6 @@ class MonthlyAttendanceController extends Controller
             // Add the formatted row to the final formatted data array
             $formattedData[] = $formattedRow;
         }
-
-
         $combinedArrayValues = []; 
         $combinedArrayValues1 = []; 
 
@@ -394,11 +417,10 @@ class MonthlyAttendanceController extends Controller
                 $formattedDate = Carbon::createFromFormat('Y-m-d', '1900-01-01')
                     ->addDays($dateSerial - 2)
                     ->format('d-m-Y');
-                
+                    
                 // Create a new associative array with the formatted date as the key
                 $formattedDataValues[] = [$formattedDate => $value];
             }
-            
             // Merge the arrays from this iteration into the combined array
             $combinedArrayValues = array_merge($combinedArrayValues, ...$formattedDataValues);
             array_push($combinedArrayValues1, $combinedArrayValues);
@@ -418,7 +440,6 @@ class MonthlyAttendanceController extends Controller
             return !empty($array); // Keep only non-empty arrays
         });
 
-
            // Format data rows
            $formattedData = [];
            foreach (array_slice($sheet, 1) as $row) {
@@ -435,7 +456,7 @@ class MonthlyAttendanceController extends Controller
         $filteredDataformattedData = array_filter($filteredDataformattedData, function ($array) {
             return !empty($array); // Keep only non-empty arrays
         });
-        
+
         $comparisonResults = [];
         $notFoundEmployees = [];
         $duplicateEmployeeIds = [];
@@ -544,12 +565,8 @@ class MonthlyAttendanceController extends Controller
 
 
 
-
-
                     return $matchedResults; // Return the modified array
                 }, $matchedResults);
-                
-                
 
                 foreach ($mergedresult as $key => $result) {
                     // Ensure $key is being correctly used for reference in $comparisonResults

@@ -62,9 +62,18 @@
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
-                                </div>
-
-                                <div class="row">
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <select id="branch_code" name="branch_code" class="form-control @error('branch_code') is-invalid @enderror">
+                                            <option value="">Select Branch Code</option>
+                                            <!-- Branch options will be populated based on selected entity -->
+                                        </select>
+                                        <label for="branch_code" class="ps-4">Branch Code<span class="requiredClass">*</span></label>
+                                        @error('branch_code')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                
+                               
                                     <!-- Month Year -->
                                     <div class="form-floating col-md-4 mb-3">
                                         <input type="month" class="form-control @error('month_year') is-invalid @enderror" 
@@ -98,9 +107,7 @@
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
-                                </div>
-
-                                <div class="row">
+                                
                                     <!-- Date of Birth -->
                                     <div class="form-floating col-md-4 mb-3">
                                         <input 
@@ -144,9 +151,7 @@
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
-                                </div>
-
-                                <div class="row">
+                               
                                     <!-- Nature of Work -->
                                     <div class="form-floating col-md-4 mb-3">
                                         <input type="text" class="form-control @error('nature_of_work') is-invalid @enderror" id="nature_of_work" name="nature_of_work" value="{{ old('nature_of_work', $childLabour->nature_of_work ?? '') }}" placeholder="Nature of Work">
@@ -177,9 +182,7 @@
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
-                                </div>
-
-                                <div class="row">
+                         
                                     <!-- Remarks -->
                                     <div class="form-floating col-md-4 mb-3">
                                         <input type="text" class="form-control @error('remarks') is-invalid @enderror" id="remarks" name="remarks" value="{{ old('remarks', $childLabour->remarks ?? '') }}" placeholder="Remarks">
@@ -214,3 +217,5 @@
     color: red;
 }
 </style>
+
+<script src="{{ asset('assets/js/branch-code.js') }}"></script>

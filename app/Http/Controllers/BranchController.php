@@ -135,7 +135,8 @@ class BranchController extends Controller
                 'Emp_mail'=>'required|string',
                 'registration_date'=>'required|date',
                 'branch_manager'=>'required|string',
-                'branch_prefix'=>'required|string',
+                'branch_prefix' => 'required|string|size:4|unique:company_branch,branch_prefix',
+                
             ]);
           
             try {

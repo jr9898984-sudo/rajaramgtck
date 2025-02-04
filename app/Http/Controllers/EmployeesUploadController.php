@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use App\Models\ContentRegister;
 use Carbon\Carbon;
 use App\Exports\MismatchedEmployeeExport;
+use Illuminate\Support\Facades\Log;
 
 class EmployeesUploadController extends Controller
 {
@@ -77,7 +78,6 @@ try {
     foreach (array_slice($sheet, 2) as $row) {
         $rowData = array_combine($headers, $row); // Combine headers with row data
         $employeeId = $rowData['EMPLOYEE_ID'] ?? null;
-
         // Check for missing required fields
         $requiredFields = [
             'EMPLOYEE_ID', 'DEPARTMENT', 'DESIGNATION', 'GRADE', 'BAND',
@@ -88,17 +88,17 @@ try {
             'GENDER', 'FATHER_NAME', 'MOTHER_NAME', 'NATIONALITY',
             'PHYSICAL_HANDICAPPED', 'RELIGION'
         ];
-
+        
         $missingFields = array_filter($requiredFields, function ($field) use ($rowData) {
-            return empty($rowData[$field]);
+            return !isset($rowData[$field]) || trim($rowData[$field]) === ''; 
         });
-
+        
         if (!empty($missingFields)) {
             return redirect()->back()->withErrors([
-                'error' => 'The following fields are required and cannot be null: ' . implode(', ', $missingFields)
+                'error' => 'Missing required fields: ' . implode(', ', $missingFields)
             ]);
         }
-
+               
         // Check for duplicates within the file
         if (in_array($employeeId, $duplicateEmployeeIds)) {
             $combinedResults[] = ['EMPLOYEE_ID' => $employeeId, 'status' => 'Duplicate in file'];
