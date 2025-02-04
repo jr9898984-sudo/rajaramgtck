@@ -90,6 +90,7 @@ class SuspensionController extends Controller
             'company_id' => 'required',
             'company_entity_id' => 'required',
             'branch_entity_id' => 'required',
+            'branch_code' => 'required|string',
             'nature_of_misconduct' => 'required|string|max:50',
             'date_of_suspension' => 'required|date|min:0',
             'commencement_start_date' => 'nullable|date|min:0',

@@ -87,6 +87,7 @@ class ChildLabourController extends Controller
             'child_name' => 'required|string|max:255',
             'father_name' => 'required|string|max:255',
             'month_year' => 'required',
+            'branch_code' => 'required|string',
             'date_of_birth' => 'required|date',
             'date_of_joining' => 'nullable|date',
             'daily_hours_of_work' => 'nullable|string|max:50',

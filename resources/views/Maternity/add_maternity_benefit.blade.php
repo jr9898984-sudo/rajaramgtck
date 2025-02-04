@@ -102,7 +102,7 @@
 
                                         @php
                                             $fields = [
-                                                'discharge_date' => 'Discharge Date',
+                                                'discharge_date' => ' Hospital Discharge Date',
                                                 'women_notice_date' => 'Women Gives Notice Date',
                                                 'child_birth_date' => 'Child Birth Date',
                                                 'proof_of_delivery_date' => 'Proof of Delivery Date',
@@ -141,7 +141,7 @@
                                         </div>
 
                                         <!-- Join Benefit One Name -->
-                                        <div class="form-floating col-md-4 mt-3" style="margin-bottom: 15px;">
+                                        <!-- <div class="form-floating col-md-4 mt-3" style="margin-bottom: 15px;">
                                             <input type="text" class="form-control @error('join_benefit_one_name') is-invalid @enderror" 
                                                 id="join_benefit_one_name" name="join_benefit_one_name" placeholder="Enter Join Benefit One Name"
                                                 value="{{ old('join_benefit_one_name', $maternity->join_benefit_one_name ?? '') }}">
@@ -149,7 +149,51 @@
                                             @error('join_benefit_one_name')
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror
-                                        </div>
+                                        </div> -->
+                                        <!-- Is Women Died During Pregnancy? (Select Dropdown) -->
+<div class="form-floating col-md-4 mt-3">
+    <select class="form-control" id="women_died" name="women_died" required onchange="toggleMaternityFields()">
+        <option value="">Select</option>
+        <option value="yes" {{ old('women_died', $maternity->women_died ?? '') == 'yes' ? 'selected' : '' }}>Yes</option>
+        <option value="no" {{ old('women_died', $maternity->women_died ?? '') == 'no' ? 'selected' : '' }}>No</option>
+    </select>
+    <label for="women_died" class="ps-4">Is Women Died During Pregnancy?<span class="requiredClass">*</span></label>
+</div>
+
+<!-- Join Benefit One Name -->
+<div class="form-floating col-md-4 mt-3 maternity-fields" style="margin-bottom: 15px; display: none;">
+    <input type="text" class="form-control @error('join_benefit_one_name') is-invalid @enderror" 
+        id="join_benefit_one_name" name="join_benefit_one_name" placeholder="Enter Join Benefit One Name"
+        value="{{ old('join_benefit_one_name', $maternity->join_benefit_one_name ?? '') }}">
+    <label for="join_benefit_one_name" class="ps-4">If Women Dies, Maternity Benefit Paid To</label>
+    @error('join_benefit_one_name')
+        <div class="invalid-feedback">{{ $message }}</div>
+    @enderror
+</div>
+
+<!-- Join Benefit Two Name -->
+<div class="form-floating col-md-4 mt-3 maternity-fields" style="margin-bottom: 15px; display: none;">
+    <input type="text" class="form-control @error('join_benefit_two_name') is-invalid @enderror" 
+        id="join_benefit_two_name" name="join_benefit_two_name" placeholder="Enter Join Benefit Two Name"
+        value="{{ old('join_benefit_two_name', $maternity->join_benefit_two_name ?? '') }}">
+    <label for="join_benefit_two_name" class="ps-4">If Women Dies, Child Survives, Maternity Benefit Paid To</label>
+    @error('join_benefit_two_name')
+        <div class="invalid-feedback">{{ $message }}</div>
+    @enderror
+</div>
+<!-- Women Died Date -->
+<div class="form-floating col-md-4 mt-3 maternity-fields" style="margin-bottom: 15px; display: none;">
+    <input type="date" class="form-control @error('women_died_date') is-invalid @enderror" 
+        id="women_died_date" name="women_died_date" 
+        value="{{ old('women_died_date', $maternity->women_died_date ?? '') }}" max="{{ date('Y-m-d') }}">
+    <label for="women_died_date" class="ps-4">Women Died Date</label>
+    @error('women_died_date')
+        <div class="invalid-feedback">{{ $message }}</div>
+    @enderror
+</div>
+
+
+
 
                                         <!-- Maternity Remarks -->
                                         <div class="form-floating col-md-4 mt-3" style="margin-bottom: 15px;">
@@ -163,15 +207,15 @@
                                         </div>
 
                                         <!-- Join Benefit Two Name -->
-                                        <div class="form-floating col-md-4 mt-3" style="margin-bottom: 15px;">
+                                        <!-- <div class="form-floating col-md-4 mt-3" style="margin-bottom: 15px;">
                                             <input type="text" class="form-control @error('join_benefit_two_name') is-invalid @enderror" 
                                                 id="join_benefit_two_name" name="join_benefit_two_name" placeholder="Enter Join Benefit Two Name"
                                                 value="{{ old('join_benefit_two_name', $maternity->join_benefit_two_name ?? '') }}">
-                                            <label for="join_benefit_two_name" class="ps-4">If Women Dies, Maternity Benefit Paid To</label>
+                                            <label for="join_benefit_two_name" class="ps-4">If Women Dies, child survives Maternity Benefit Paid To</label>
                                             @error('join_benefit_two_name')
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror
-                                        </div>
+                                        </div> -->
                                     </div>
 
 
@@ -195,10 +239,17 @@
 
 <script src="{{ asset('assets/js/maternity.js') }}"></script>
 <link href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" rel="stylesheet">
+<!-- jQuery & jQuery UI -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
+
+<!-- jQuery UI CSS -->
+<link rel="stylesheet" href="https://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <!-- Other HTML code -->
 <script src="{{ asset('assets/js/company-entity-branch.js') }}"></script>
-<script src="{{ asset('assets/js/payroll.js') }}"></script>
+<!-- <script src="{{ asset('assets/js/payroll.js') }}"></script> -->
 
 
 <script>
@@ -280,4 +331,23 @@ let selectedBranchId = @json(old('branch', isset($maternity) ? $maternity->branc
             endDatePicker.open();
         });
     });
+    document.addEventListener('DOMContentLoaded', function () {
+    const womenDiedSelect = document.getElementById('women_died');
+
+    function toggleMaternityFields() {
+        const showFields = womenDiedSelect.value === 'yes';
+        document.querySelectorAll('.maternity-fields').forEach(field => {
+            field.style.display = showFields ? 'block' : 'none';
+        });
+    }
+
+    // Run the function on page load (for edit mode)
+    toggleMaternityFields();
+
+    // Add event listener to select dropdown
+    womenDiedSelect.addEventListener('change', toggleMaternityFields);
+});
+
+
+
 </script>

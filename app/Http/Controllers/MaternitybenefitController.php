@@ -124,7 +124,7 @@ class MaternitybenefitController extends Controller
         ->where('emp_company_table.company_branch_id', $branchId)
         ->where('employee_personal_details.gender', 'female') // Assuming gender is stored as 'Female'
         ->get(['emp_company_table.emp_comapny_job_id', 'emp_company_table.employee_id']);
-    
+        
    
         if ($employees->isEmpty()) {
             return response()->json(['error' => 'No employees found for the given branch'], 404);
@@ -132,6 +132,7 @@ class MaternitybenefitController extends Controller
     
         return response()->json($employees);
     }
+    
        
     public function storeOrUpdate(Request $request, $maternity_id = null)
     {
@@ -146,6 +147,8 @@ class MaternitybenefitController extends Controller
             'company_id' => 'required',
             'company_entity_id' => 'required',
             'branch_entity_id' => 'required',
+            'branch_code' => 'required|string',
+            'women_died_date' => 'nullable|date',
             'maternity_start_date' => 'required|date',
             'maternity_end_date' => 'required|date',
             'days_of_laid_off' => 'nullable|integer',

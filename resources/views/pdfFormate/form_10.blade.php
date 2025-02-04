@@ -219,7 +219,7 @@
                                         whom maternity benefit and/or other amount was paid, the amount 
                                         thereof, and the date of payment</td>
                                         <td>@if (isset($details) && count($details))
-                                        {{ $details[0]['join_benefit_one_name'] ?? ($details[0][0]['nominated_person_name'] ?? 'No Employer name available') }} @endif</td>                   
+                                        {{ $details[0]['join_benefit_one_name'] ?? ($details[0][0]['join_benefit_one_name'] ?? 'No Employer name available') }} @endif</td>                   
                                                   
                                     </tr>
                                     <tr>

@@ -48,23 +48,20 @@
                                             <option value="">Select Group</option>
                                             <!-- Company options will be populated by JavaScript -->
                                         </select>
-                                        <label for="company"  class="ps-4" >Group Name <span class="requiredClass">*</span></label>
+                                        <label for="company"  class="ps-4">Group Name <span class="requiredClass">*</span></label>
                                         @error('company')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
+                                        <div class="form-floating col-md-4 mb-3 inline-center">
+                                            <input type="text" class="form-control @error('entity_name') is-invalid @enderror" id="entity_name" name="entity_name" placeholder="Entity Name"
+                                                value="{{ isset($companyData) ? $companyData->entity_name : old('entity_name') }}">
+                                                <label   class="ps-4" for="entity_name" class="labelpadding">Entity Name <span class="requiredClass">*</span></label>
 
-                                    <div class="form-floating col-md-4 mb-3">
-                                        <select id="entity" name="entity" class="form-control @error('entity') is-invalid @enderror" onchange="updateBranchDropdown()">
-                                            <option value="">Select Entity</option>
-                                            <!-- Entity options will be populated based on selected company -->
-                                        </select>
-                                        <label for="entity"  class="ps-4" >Entity Name<span class="requiredClass">*</span></label>
-                                        @error('entity')
+                                            @error('entity_name')
                                             <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
-
+                                            @enderror
+                                        </div>
                                         <div class="form-floating col-md-4 mb-3">
 
                                             <select class="form-control @error('entity_type_id') is-invalid @enderror" id="entity_type_id" name="entity_type_id">
@@ -490,7 +487,6 @@
                                             
                                         </form>
                                     </div>
-                                    <script src="{{ asset('assets/js/company-entity.js') }}"></script>
 
                                 </div>
                             </div>
@@ -505,10 +501,14 @@
     font-weight: bold;
 }
 </style>
+<script src="{{ asset('assets/js/select-compines.js') }}"></script>
+
+<script src="{{ asset('assets/js/company-entity.js') }}"></script>
+
         <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.inputmask/5.0.6/jquery.inputmask.min.js"></script>
 
-     <script src="{{ asset('assets/js/company-entity.js') }}"></script> 
+     
 
     <script src="{{ asset('assets/js/pincode-apicall.js') }}"></script>
    
@@ -527,4 +527,3 @@ let selectedBranchId = @json(old('branch', isset($branchData) ? $branchData->bra
 
 </script>
 
-<script src="{{ asset('assets/js/select-compines.js') }}"></script>

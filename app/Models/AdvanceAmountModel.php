@@ -25,6 +25,7 @@ class AdvanceAmountModel extends Model
      'postponements_granted',
      'date_of_total_amount_repaid',
      'remarks',
+     'branch_code',
      'is_active'];
 
      public function company()
