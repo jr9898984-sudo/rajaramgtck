@@ -32,7 +32,7 @@
                                             <div class="form-floating col-md-6 position-relative mb-md-3">
                                                 <input type="text" class="form-control @error('blood_group_name') is-invalid @enderror" id="blood_group_name" name="blood_group_name"
                                                     placeholder="Blood Group Name" value="{{ isset($bloodgroupData) ? $bloodgroupData->blood_group_name : old('blood_group_name') }}">
-                                                    <label for="blood_group_name">Blood Group Name</label>
+                                                    <label for="blood_group_name">Blood Group Name<span class="requiredClass">*</span></label>
                                             </div>
 
                                             
@@ -51,3 +51,9 @@
         </div>
     </div>
 </div>
+
+<style>
+.requiredClass{
+    color: red;
+}
+</style>

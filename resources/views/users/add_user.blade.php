@@ -33,17 +33,17 @@
                                             <div class="form-floating col-md-6 position-relative mb-md-3">
                                                 <input type="text" class="form-control @error('name') is-invalid @enderror" id="name" name="name"
                                                     placeholder="User Name" value="{{ isset($userData) ? $userData->name : old('name') }}">
-                                                    <label for="name">User Name</label>
+                                                    <label for="name">User Name<span class="requiredClass">*</span></label>
                                             </div>
                                             <div class="form-floating col-md-6 position-relative mb-md-3">
                                                 <input type="email" class="form-control @error('email') is-invalid @enderror" id="email" name="email"
                                                     placeholder="Email" value="{{ isset($userData) ? $userData->email : old('email') }}">
-                                                    <label for="eamil">Email</label>
+                                                    <label for="eamil">Email<span class="requiredClass">*</span></label>
                                             </div>
                                             <div class="form-floating col-md-6 position-relative mb-md-3">
                                                 <input type="password" class="form-control @error('password') is-invalid @enderror" id="password" name="password"
                                                     placeholder="Password" value="{{ isset($userData) ? $userData->password : old('password') }}">
-                                                    <label for="password">Password</label>
+                                                    <label for="password">Password<span class="requiredClass">*</span></label>
                                             </div>
 
                                             
@@ -62,3 +62,9 @@
         </div>
     </div>
 </div>
+
+<style>
+.requiredClass{
+    color: red;
+}
+</style>

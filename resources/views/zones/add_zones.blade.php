@@ -37,7 +37,7 @@
                                                 
                                                 <input type="text" class="form-control @error('zone_name') is-invalid @enderror" id="zone_name" name="zone_name"
                                                     placeholder="Zone Name" value="{{ isset($zoneData) ? $zoneData->zone_name : old('zone_name') }}">
-                                                    <label for="zone_name">Zone Name</label>
+                                                    <label for="zone_name" >Zone Name<span class="requiredClass">*</span></label>
                                             </div>
                                             
                                             <div class="col-md-12 ">
@@ -55,6 +55,11 @@
         </div>
     </div>
 </div>
+<style>
+.requiredClass{
+    color: red;
+}
+</style>
 
 <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
 

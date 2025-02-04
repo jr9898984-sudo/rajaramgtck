@@ -489,15 +489,15 @@
         <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.inputmask/5.0.6/jquery.inputmask.min.js"></script>
 
-    <!-- <script src="{{ asset('assets/js/company-entity.js') }}"></script> 
+    <script src="{{ asset('assets/js/company-entity.js') }}"></script> 
 
     <script src="{{ asset('assets/js/pincode-apicall.js') }}"></script>
    
-    @if(isset($companies) && !empty($companies))
+     @if(isset($companies) && !empty($companies))
     <script>
         const companyData = @json($companies);
     </script>
-@endif
+@endif 
  <!-- Include JavaScript File for Dropdown Logic -->
 <script>
 // Pre-selected values

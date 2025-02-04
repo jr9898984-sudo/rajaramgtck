@@ -46,7 +46,7 @@
                                             <td colspan="5">
                                                 @if (isset($details) && count($details))
                                                     {{ $details[0]['city_name'] }}
-                                                @endifpay
+                                                @endif
                                             </td>
                                         </tr>
                                         <tr>

@@ -272,7 +272,11 @@
         </div>
     </div>
 </div>
-
+<style>
+.requiredClass{
+    color: red;
+}
+</style>
 
 <script>
 function toggleHandicappedFileGroup() {
