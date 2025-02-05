@@ -72,6 +72,7 @@
                                         <tr>
                                             <th>Sno</th>
                                             <th>Branch Name</th>
+                                            <th>Branch Code</th>
                                             <th>Employee No</th>
                                             <th>Gross Salary</th>
                                             <th>Deduction </th>
@@ -88,6 +89,7 @@
                                                 <tr>
                                                     <td>{{ $loop->iteration }}</td>
                                                     <td>{{ $item->branch_name }}</td>
+                                                    <td>{{ $item->branch_prefix }}</td>
                                                     <td>{{ $item->employee_id }}</td>
                                                     <td>{{ json_decode($item->emp_details)->{'EARNED_WAGES_TOTAL'} }}</td>
                                                     <td>{{ json_decode($item->emp_details)->{'DEDUCTIONS_TOTAL'} }}</td>

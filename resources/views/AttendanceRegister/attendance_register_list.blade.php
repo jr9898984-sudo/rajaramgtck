@@ -69,6 +69,7 @@
                                         <tr>
                                             <th>SI No</th>
                                             <th>Branch Name</th>
+                                            <th>Branch Code</th>
                                             <th>Employee ID</th>
                                             <th>Payable Days</th> 
                                             <th>Action</th>                                            
@@ -80,6 +81,7 @@
                                             <tr>
                                                 <td>{{ $i++ }}</td>
                                                 <td>{{ $regAttendance->branch_name }}</td>
+                                                <td>{{ $regAttendance->branch_prefix }}</td>
                                                 <td>{{ $regAttendance->employee_id }}</td>
                                                 <td>{{ $regAttendance->NO_OF_PAYABLE_DAYS }}</td>
                                                 <td>

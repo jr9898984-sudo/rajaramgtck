@@ -360,7 +360,7 @@ Route::middleware([LoginAuth::class])->group(function () {
         Route::post('/upload-cl-file', [ChildLabourController::class, 'uploadCLFile'])->name('uploadCLFile');
 
 
-    Route::get('/pdf-generate/{name}/{branchId}/{date}', [AllPdfGenrationForms::class, 'allPdfGenerate']);
+    Route::get('/pdf-generate/{name}/{branchId}/{date}/{branchCode}', [AllPdfGenrationForms::class, 'allPdfGenerate']);
 
     Route::get('/form-b-quaterly', [AllPdfGenrationForms::class, 'generateFormBQuaterly']);
     Route::get('/form-b-quaterly-generate/{name}/{branch_entity_id}/{year}', [AllPdfGenrationForms::class, 'generateFormB']);

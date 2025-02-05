@@ -45,10 +45,11 @@ class MonthlyAttendanceController extends Controller
                 'ag.monthly_start_date',
                 'ag.monthly_end_date',
                 'ec.employee_id',
-                'eb.branch_name'
+                'eb.branch_name',
+                'eb.branch_prefix',
             )
             ->get();
-    
+
         // Iterate over the employees to decode 'emp_details' and add 'NO_OF_PAYABLE_DAYS'
         foreach ($employees as $employee) {
             // Decode the 'emp_details' JSON string if it exists
@@ -428,7 +429,6 @@ class MonthlyAttendanceController extends Controller
 
         // Filter out null values from the first element of $combinedArrayValues1
 
-
         $filteredData = array_map(function ($array) {
             return array_filter($array, function ($value) {
                 return $value !== null; // Remove entries with null values
@@ -456,6 +456,7 @@ class MonthlyAttendanceController extends Controller
         $filteredDataformattedData = array_filter($filteredDataformattedData, function ($array) {
             return !empty($array); // Keep only non-empty arrays
         });
+
 
         $comparisonResults = [];
         $notFoundEmployees = [];
@@ -489,7 +490,7 @@ class MonthlyAttendanceController extends Controller
         $matchedResults = array_filter($comparisonResults, fn($result) => $result['status'] !== 'EmployeeNotFound');
 
  
-        
+
 
         // Step 2: Handle duplicates and mismatches
         if (!empty($duplicateEmployeeIds) || !empty($notFoundEmployees)) {
@@ -568,6 +569,7 @@ class MonthlyAttendanceController extends Controller
                     return $matchedResults; // Return the modified array
                 }, $matchedResults);
 
+
                 foreach ($mergedresult as $key => $result) {
                     // Ensure $key is being correctly used for reference in $comparisonResults
                     AttendanceRegister::create([
@@ -588,7 +590,6 @@ class MonthlyAttendanceController extends Controller
 
 
     }
-
 
 
     public function downloadSampleEmployee()
