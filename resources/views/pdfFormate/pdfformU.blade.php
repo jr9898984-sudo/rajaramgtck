@@ -522,7 +522,7 @@
                                          <tr>
                                             <td style="text-align: center; border: 1px solid black;"  colspan="1">2 </td>
                                             <th style="text-align: left; border: 1px solid black;" colspan="4">Number of Women workers discharged / dismissed in the last 12 months					</th>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="4"></td>
+                                                <td style="text-align: center; border: 1px solid black;" colspan="4"></td>
                                            </tr>
                                         </tr>
                                          <tr>
@@ -660,6 +660,9 @@
                                             $damages = is_numeric($empDetails['DAMAGES_LOSS'] ?? 0) ? (float)$empDetails['DAMAGES_LOSS'] : 0;
                                             $others = is_numeric($empDetails['OTHERS'] ?? 0) ? (float)$empDetails['OTHERS'] : 0;
 
+
+
+                                            
                                             // Add to total sums
                                             $totalFines += $fines;
                                             $totalDamages += $damages;
@@ -685,31 +688,45 @@
                         $employeesWithFinesCount = count($employeesWithFines);
                     @endphp
 
-    <tr>
-        <td style="text-align: left; border: 1px solid black;" colspan="2">i) Fines</td>
-        <td style="text-align: center; border: 1px solid black;" colspan="3">{{ number_format($totalFines, 2) }}</td>
-        <td style="text-align: center; border: 1px solid black;" colspan="4"></td>
-    </tr>
-    <tr>
-        <td style="text-align: left; border: 1px solid black;" colspan="2">ii) Damages / Loss</td>
-        <td style="text-align: center; border: 1px solid black;" colspan="3">{{ number_format($totalDamages, 2) }}</td>
-        <td style="text-align: center; border: 1px solid black;" colspan="4"></td>
-    </tr>
-    <tr>
-        <td style="text-align: left; border: 1px solid black;" colspan="2">iii) Breach of Contract</td>
-        <td style="text-align: center; border: 1px solid black;" colspan="3">NIL</td>
-        <td style="text-align: center; border: 1px solid black;" colspan="4"></td>
-    </tr>
-    <tr>
-        <td style="text-align: left; border: 1px solid black;" colspan="2">iv) Others</td>
-        <td style="text-align: center; border: 1px solid black;" colspan="3">{{ number_format($totalOthers, 2) }}</td>
-        <td style="text-align: center; border: 1px solid black;" colspan="4"></td>
-    </tr>
-    <tr>
-        <td style="text-align: left; border: 1px solid black;" colspan="2"><b>Total</b></td>
-        <td style="text-align: center; border: 1px solid black;" colspan="3"><b>{{ number_format($grandTotal, 2) }}</b></td>
-        <td style="text-align: center; border: 1px solid black;" colspan="4"></td>
-    </tr>
+                    @php
+                        // Initialize variables to store the processed data for fines, damages, and others
+                        $employeesWithFines = 0;
+                        $employeesWithDamages = 0;
+                        $employeesWithOtherDeductions = 0;
+
+                        // Iterate through the final deductions data and aggregate the totals
+                        foreach ($finalDeductions as $year => $details) {
+                            $employeesWithFines += $details['employees_with_fines'];
+                            $employeesWithDamages += $details['employees_with_damages'];
+                            $employeesWithOtherDeductions += $details['employees_with_other_deductions'];
+                        }
+                    @endphp
+
+                    <tr>
+                        <td style="text-align: left; border: 1px solid black;" colspan="2">i) Fines</td>
+                        <td style="text-align: center; border: 1px solid black;" colspan="3">{{$employeesWithFines}}</td>
+                        <td style="text-align: center; border: 1px solid black;" colspan="4">{{ number_format($totalFines, 2) }}</td>
+                    </tr>
+                    <tr>
+                        <td style="text-align: left; border: 1px solid black;" colspan="2">ii) Damages / Loss</td>
+                        <td style="text-align: center; border: 1px solid black;" colspan="3">{{$employeesWithDamages}}</td>
+                        <td style="text-align: center; border: 1px solid black;" colspan="4">{{ number_format($totalDamages, 2) }}</td>
+                    </tr>
+                    <tr>
+                        <td style="text-align: left; border: 1px solid black;" colspan="2">iii) Breach of Contract</td>
+                        <td style="text-align: center; border: 1px solid black;" colspan="3">NIL</td>
+                        <td style="text-align: center; border: 1px solid black;" colspan="4">NIL</td>
+                    </tr>
+                    <tr>
+                        <td style="text-align: left; border: 1px solid black;" colspan="2">iv) Others</td>
+                        <td style="text-align: center; border: 1px solid black;" colspan="3">{{$employeesWithOtherDeductions}}</td>
+                        <td style="text-align: center; border: 1px solid black;" colspan="4">{{ number_format($totalOthers, 2) }}</td>
+                    </tr>
+                    <tr>
+                        <td style="text-align: left; border: 1px solid black;" colspan="2"><b>Total</b></td>
+                        <td style="text-align: center; border: 1px solid black;" colspan="3"> <b>   {{$employeesWithFines + $employeesWithDamages + $employeesWithOtherDeductions}}   </b>  </td>
+                        <td style="text-align: center; border: 1px solid black;" colspan="4"><b>{{ number_format($grandTotal, 2) }}</b></td>
+                    </tr>
 
                                         <tr>
                                             <td style="" colspan="9"></td>

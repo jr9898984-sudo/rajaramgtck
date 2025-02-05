@@ -1651,9 +1651,11 @@ public function generateformUpdf($name, $branchId, $year, $State)
             }
         }
     }
-
+    $finalDeductions =$collectedData['finalDeductions'] ;
     $contractorLabourData =$collectedData['contractorLabourData'] ;
+
     $data = [
+        'finalDeductions' => $finalDeductions, 
         'contractorLabourData' => $contractorLabourData, 
         'mergedData' => $mergedData, 
         'year' => $year,
@@ -1669,7 +1671,6 @@ public function generateformUpdf($name, $branchId, $year, $State)
     ];
 
   
-
     // Generate the PDF
     $pdf = PDF::loadView($data['page'], $data)->setPaper('a4', 'landscape');
 
@@ -1814,26 +1815,76 @@ public function formUData($State, $branchId, $year)
             'date' => $fullDate
         ];
     });
+        // **Group by Month and Date**
+        $groupedByMonthAndDate = $payrollDetails->groupBy(['month', 'date']);
 
-    // **Group by Month and Date**
-    $groupedByMonthAndDate = $payrollDetails->groupBy(['month', 'date']);
+        // **Aggregate gender counts per date and month**
+        $finalGroupedDataPay = $groupedByMonthAndDate->map(function ($dates) {
+            return $dates->map(function ($items) {
+                return [
+                    'total_male_count' => $items->sum('male_count'),
+                    'total_female_count' => $items->sum('female_count'),
+                    'total_male_earned_wages' => $items->sum('male_earned_wages_total'),
+                    'total_female_earned_wages' => $items->sum('female_earned_wages_total'),
+                    'total_records' => $items->count(),
 
-    // **Aggregate gender counts per date and month**
-    $finalGroupedDataPay = $groupedByMonthAndDate->map(function ($dates) {
-        return $dates->map(function ($items) {
-            
+                    // Employees with non-null, non-zero, non-empty FINES
+                    'employees_with_fines' => $items->filter(function ($item) {
+                        $empDetails = $item['emp_details'];
+                        return is_array($empDetails) && !empty($empDetails['FINES']) && $empDetails['FINES'] != 0 && $empDetails['FINES'] != 'Nil'&& $empDetails['FINES'] != 'NIL';
+                    })->count(),
+
+                    // Employees with non-null, non-zero, non-empty DAMAGES_LOSS
+                    'employees_with_damages' => $items->filter(function ($item) {
+                        $empDetails = $item['emp_details'];
+                        return is_array($empDetails) && !empty($empDetails['DAMAGES_LOSS']) && $empDetails['DAMAGES_LOSS'] != 0 && $empDetails['DAMAGES_LOSS'] != 'Nil' && $empDetails['DAMAGES_LOSS'] != 'NIL';
+                    })->count(),
+
+                    // Employees with non-null, non-zero, non-empty OTHERS
+                    'employees_with_other_deductions' => $items->filter(function ($item) {
+                        $empDetails = $item['emp_details'];
+                        return is_array($empDetails) && !empty($empDetails['OTHERS']) && $empDetails['OTHERS'] != 0 && $empDetails['OTHERS'] != 'Nil' && $empDetails['OTHERS'] != 'NIL';
+                    })->count(),
+
+                    'details' => $items // Include detailed records
+                ];
+            });
+        });
+
+
+            // **Group by Year for Fines, Damages, and Others (Ignoring Date)**
+        $groupedByYear = $payrollDetails->map(function ($item) {
+            $item['year'] = substr($item['month'], 0, 4); // Extract year from the month (assuming month format is YYYY-MM)
+            return $item;
+        })->groupBy('year'); // Only group by year
+
+        // **Aggregate Fines, Damages, and Other Deductions Year-wise (Unique Employee Count)**
+        $finalDeductions = $groupedByYear->map(function ($items) {
             return [
-                'total_male_count' => $items->sum('male_count'),
-                'total_female_count' => $items->sum('female_count'),
-                'total_male_earned_wages' => $items->sum('male_earned_wages_total'),
-                'total_female_earned_wages' => $items->sum('female_earned_wages_total'),
-                'total_records' => $items->count(),
-               
-                'details' => $items // Include detailed records
+                // Employees with non-null, non-zero, non-empty FINES (Unique employees)
+                'employees_with_fines' => $items->filter(function ($item) {
+                    $empDetails = $item['emp_details'];
+                    return is_array($empDetails) && !empty($empDetails['FINES']) && $empDetails['FINES'] != 0 && $empDetails['FINES'] != 'Nil' && $empDetails['FINES'] != 'NIL';
+                })->pluck('employee_id')->unique()->count(),
+
+                // Employees with non-null, non-zero, non-empty DAMAGES_LOSS (Unique employees)
+                'employees_with_damages' => $items->filter(function ($item) {
+                    $empDetails = $item['emp_details'];
+                    return is_array($empDetails) && !empty($empDetails['DAMAGES_LOSS']) && $empDetails['DAMAGES_LOSS'] != 0 && $empDetails['DAMAGES_LOSS'] != 'Nil' && $empDetails['DAMAGES_LOSS'] != 'NIL';
+                })->pluck('employee_id')->unique()->count(),
+
+                // Employees with non-null, non-zero, non-empty OTHERS (Unique employees)
+                'employees_with_other_deductions' => $items->filter(function ($item) {
+                    $empDetails = $item['emp_details'];
+                    return is_array($empDetails) && !empty($empDetails['OTHERS']) && $empDetails['OTHERS'] != 0 && $empDetails['OTHERS'] != 'Nil' && $empDetails['OTHERS'] != 'NIL';
+                })->pluck('employee_id')->unique()->count(),
             ];
         });
-    });
-    
+
+
+
+
+
     $attendanceDetails = $attendanceData->map(function ($item) {
         // Decode employee details from JSON
         $empDetails = json_decode($item->emp_details, true);
@@ -1890,6 +1941,7 @@ public function formUData($State, $branchId, $year)
     
     // Return the final data
     return [
+        'finalDeductions' => $finalDeductions,
         'payrollData' => $finalGroupedDataPay,
         'attendanceData' => $finalGroupedDataAttendance,
         'maternityBenefitmGSSum' => $monthlyGrossSalarySum,
