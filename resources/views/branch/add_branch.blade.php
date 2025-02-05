@@ -272,6 +272,8 @@ let selectedBranchId = @json(old('branch', isset($branchData) ? $branchData->bra
 </script>
 
 <script src="{{ asset('assets/js/select-compines.js') }}"></script>
+<script src="{{ asset('assets/js/block-code.js') }}"></script>
+
 <script>
     // Example of populating entity dropdown based on group selected
     $(document).ready(function() {

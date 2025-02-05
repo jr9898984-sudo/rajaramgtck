@@ -21,6 +21,7 @@ class ContentRegister extends Seeder
             'page_name' => 'pay-register',
             'header_details' => json_encode([
                 [
+                    'BRANCH_CODE' => 'TECH',
                     'E_CODE' => 'CI0062',
                     'NAME_OF_THE_EMPLOYEE' => 'Dilip Dhara',
                     'BASIC' => '666667.00',
@@ -54,6 +55,7 @@ class ContentRegister extends Seeder
 
                 ],
                 [
+                    'BRANCH_CODE' => 'TECH',
                     'E_CODE' => 'CI0103',
                     'NAME_OF_THE_EMPLOYEE' => 'Dilip Dhara',
                     'BASIC' => '21100.00',
@@ -98,6 +100,7 @@ class ContentRegister extends Seeder
             'page_name' => 'attendance-register',
             'header_details' => json_encode([
                 [
+                    'BRANCH_CODE' => 'TECH',
                     'EMPLOYEE_ID' => 'CI0062',
                     'EMPLOYEE_NAME' => 'Dilip Dhara',
                     'ESI_NO' => '-',
@@ -142,6 +145,7 @@ class ContentRegister extends Seeder
                     'TOTAL_OT_HOURS_WORKED' => '-',
                 ],
                 [
+                    'BRANCH_CODE' => 'TECH',
                     'EMPLOYEE_ID' => 'CI0103',
                     'EMPLOYEE_NAME' => 'Jayanthi Margaret',
                     'ESI_NO' => '-',
@@ -194,6 +198,7 @@ class ContentRegister extends Seeder
             'page_name' => 'child-labour',
             'header_details' => json_encode([
                 [
+                    'BRANCH_CODE' => 'TECH',
                     'CHILD_NAME' => 'Amit Kumar',
                     'FATHER_NAME' => 'Rajesh Kumar',
                     'DATE_OF_BIRTH' => '12-02-2010',
@@ -207,6 +212,7 @@ class ContentRegister extends Seeder
 
                 ],
                 [
+                    'BRANCH_CODE' => 'TECH',
                     'CHILD_NAME' => 'Rani Sharma',
                     'FATHER_NAME' => 'Mukesh Sharma',
                     'DATE_OF_BIRTH' => '05-08-2012',
@@ -219,6 +225,7 @@ class ContentRegister extends Seeder
                     'PERMANET_ADDRESS' => 'GUDIWADA-AP',
                 ],
                 [
+                    'BRANCH_CODE' => 'TECH',
                     'CHILD_NAME' => 'Suraj Verma',
                     'FATHER_NAME' => 'Kishan Verma',
                     'DATE_OF_BIRTH' => '22-04-2011',
@@ -241,21 +248,25 @@ class ContentRegister extends Seeder
             'page_name' => 'ease-compliance-lwf',
             'header_details' => json_encode([
                 [
+                    'BRANCH_CODE' => 'TECH',
                     'EMP_CODE' => 'CI0062',
                     'EMPLOYEE_NAME' => 'Dilip Dhara',
                     'CATEGORY' => 'High Skilled',
                 ],
                 [
+                    'BRANCH_CODE' => 'TECH',
                     'EMP_CODE' => 'CI003',
                     'EMPLOYEE_NAME' => 'Dilip Dhara',
                     'CATEGORY' => 'Skilled',
                 ],
                 [
+                    'BRANCH_CODE' => 'TECH',
                     'EMP_CODE' => 'CI002',
                     'EMPLOYEE_NAME' => 'Dilip Dhara',
                     'CATEGORY' => 'Semi Skilled',
                 ],
                 [
+                    'BRANCH_CODE' => 'TECH',
                     'EMP_CODE' => 'CI001',
                     'EMPLOYEE_NAME' => 'Dilip Dhara',
                     'CATEGORY' => 'UnSkilled',
@@ -389,6 +400,7 @@ class ContentRegister extends Seeder
             'page_name' => 'contract-labour',
             'header_details' => json_encode([
                 [
+                    'BRANCH_CODE' => 'TECH',
                     'CONTRACT_LABOUR_NAME' => 'Anusha B V',
                     'CONTRACT_LABOUR_ADDRESS' => 'Bangalore',
                     'CONTRACT_START_DATE' => '12-06-2023',
@@ -399,6 +411,7 @@ class ContentRegister extends Seeder
                     'NO_OF_MANDAYS_WORKED' => 5,
                 ],
                 [
+                    'BRANCH_CODE' => 'TECH',
                     'CONTRACT_LABOUR_NAME' => 'Anjali C R',
                     'CONTRACT_LABOUR_ADDRESS' => 'Bangalore',
                     'CONTRACT_START_DATE' => '18-10-2023',
@@ -416,6 +429,7 @@ class ContentRegister extends Seeder
             'page_name' => 'maternity-benefit',
             'header_details' => json_encode([
                 [
+                    'BRANCH_CODE' => 'TECH',
                     'EMPLOYEE_ID' => 'CI0062',
                     'EMPLOYEE_NAME' => 'Deepthi',
                     'MATERNITY_START_DATE' => '15-02-2024',
@@ -438,6 +452,7 @@ class ContentRegister extends Seeder
                     'MATERNITY_REMARKS' => '',
                 ],
                 [
+                    'BRANCH_CODE' => 'TECH',
                     'EMPLOYEE_ID' => 'CI0063',
                     'EMPLOYEE_NAME' => 'Anita Sharma',
                     'MATERNITY_START_DATE' => '20-03-2024',
@@ -469,6 +484,7 @@ class ContentRegister extends Seeder
             'page_name' => 'maternity-benefit-paid',
             'header_details' => json_encode([
                 [
+                    'BRANCH_CODE' => 'TECH',
                     'EMPLOYEE_ID' => 'CI0062',
                     'EMPLOYEE_NAME' => 'Deepthi',
                     'CONFINEMENT_START_DATE' => '15-02-2024',
@@ -479,6 +495,7 @@ class ContentRegister extends Seeder
                     'ILLNESS_END_DATE' => '06-08-2024',
                 ],
                 [
+                    'BRANCH_CODE' => 'TECH',
                     'EMPLOYEE_ID' => 'CI0063',
                     'EMPLOYEE_NAME' => 'Anita Sharma',
                     'CONFINEMENT_START_DATE' => '15-02-2024',
@@ -498,6 +515,7 @@ class ContentRegister extends Seeder
             'page_name' => 'advance-amount',
             'header_details' => json_encode([
                 [
+                    'BRANCH_CODE' => 'TECH',
                     'EMPLOYEE_ID' => 'CI0062',
                     'EMPLOYEE_NAME' => 'Deepthi',
                     'ADVANCE_MONTH' => '06-08-2024',
@@ -511,6 +529,7 @@ class ContentRegister extends Seeder
                     'REMARKS' => '',
                 ],
                 [
+                    'BRANCH_CODE' => 'TECH',
                     'EMPLOYEE_ID' => 'CI0063',
                     'EMPLOYEE_NAME' => 'Anita Sharma',
                     'ADVANCE_MONTH' => '06-10-2024',
@@ -533,6 +552,7 @@ class ContentRegister extends Seeder
             'page_name' => 'suspension',
             'header_details' => json_encode([
                 [
+                    'BRANCH_CODE' => 'TECH',
                     'EMPLOYEE_ID' => 'CI0005',
                     'EMPLOYEE_NAME' => 'Deepthi',
                     'NATURE_MISCONDUCT' => 'damaging company property.',
@@ -545,6 +565,7 @@ class ContentRegister extends Seeder
                     'REMARKS' => '',
                 ],
                 [
+                    'BRANCH_CODE' => 'TECH',
                     'EMPLOYEE_ID' => 'CI0062',
                     'EMPLOYEE_NAME' => 'Raj Kumar',
                     'NATURE_MISCONDUCT' => 'damaging company property.',

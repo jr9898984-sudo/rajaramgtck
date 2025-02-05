@@ -301,7 +301,28 @@ if ($startDateCycle && $endDateCycle) {
         if ($mismatchedColumns) {
             return back()->with('error', 'Invalid header format. Mismatched columns: ' . implode(', ', $mismatchedColumns));
         }
+        $branchPrefixColumnIndex = array_search('BRANCH_CODE', $headers);
 
+    if ($branchPrefixColumnIndex === false) {
+        return back()->with('error', 'Branch Prefix column not found in Excel file.');
+    }
+
+    // Extract the branch prefix value from the first row of data
+    $branchPrefixExcel = trim($sheet[1][$branchPrefixColumnIndex]);
+
+    if (empty($branchPrefixExcel)) {
+        return back()->with('error', 'Branch Prefix value is missing in Excel file.');
+    }
+    $validBranchPrefixes = DB::table('company_branch')
+    ->where([
+        ['branch_entity_id', $request->branchSelect]
+    ])
+    ->pluck('branch_prefix') // Get an array of branch prefixes
+    ->toArray();
+    // Check if the extracted prefix exists in the database
+    if (!in_array($branchPrefixExcel, $validBranchPrefixes)) {
+        return back()->with('error', 'Branch Code in Excel (' . $branchPrefixExcel . ') does not match for Selected Branch.');
+    }
         
 
         // Fetch employee details from the database
@@ -318,6 +339,7 @@ if ($startDateCycle && $endDateCycle) {
             ['ec.company_id', $request->companySelect],
             ['ec.company_entity_id', $request->entitySelect],
             ['ec.company_branch_id', $request->branchSelect],
+            ['cb.branch_prefix', $branchPrefixExcel],
         ])
         ->select(
             'ec.emp_comapny_job_id',
@@ -458,7 +480,6 @@ if ($startDateCycle && $endDateCycle) {
                     unset($matchedResults['emp_company_job_id']);
                     return $matchedResults; // Return the modified array
                 }, $matchedResults);
-                
 
     
 

@@ -321,8 +321,7 @@
 <script src="{{ asset('assets/js/company-entity-branch.js') }}"></script>
 <script src="{{ asset('assets/js/payroll.js') }}"></script>
 
-<script src="{{ asset('assets/js/zone-state-city.js') }}"></script>
-<script src="{{ asset('assets/js/statuatory-zone-state-city.js') }}"></script>
+
 
 <script>
 // Pre-selected values
@@ -335,8 +334,6 @@ let selectedBranchId = @json(old('branch', isset($job_data) ? $job_data->company
     
     
     @include('company.select_company_details')
-    <script src="../assets/js/maternity_datepicker.js"></script>
-
 <!-- Link to the custom JS for the maternity date picker -->
 <script>
 

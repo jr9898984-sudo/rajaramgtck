@@ -62,7 +62,17 @@
                                         @error('branch')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
-                                    </div>                           
+                                    </div>    
+                                    <div class="form-floating col-md-4 mt-3">
+                                        <select id="branch_code" name="branch_code" class="form-control @error('branch_code') is-invalid @enderror">
+                                            <option value="">Select Branch Code</option>
+                                            <!-- Branch options will be populated based on selected entity -->
+                                        </select>
+                                        <label for="branch_code" class="ps-4">Branch Code<span class="requiredClass">*</span></label>
+                                        @error('branch_code')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>                       
                                      <div class="form-floating col-md-4 mt-3">
                                         <select id="employee_id" class="form-control" name="employee_id">
                                         <option value="{{ old('employee_id', isset($_GET['employee_id']) ? $_GET['employee_id'] : (isset($suspension->emp_comapny_job_id) ? $suspension->emp_comapny_job_id : '')) }}"
@@ -180,5 +190,6 @@ let selectedBranchId = @json(old('branch', isset($suspension) ? $suspension->bra
     
     @include('company.select_company_details')
 
+    <script src="{{ asset('assets/js/branch-code.js') }}"></script>
 
 

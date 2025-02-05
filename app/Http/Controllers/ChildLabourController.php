@@ -71,7 +71,27 @@ class ChildLabourController extends Controller
         $data['page'] = "ChildLabourFormA.add_child_labour_form_a";
         return view('admin-main-view')->with($data);
     }
-    
+    public function getBranchCodesByBranch(Request $request)
+{
+    $branchId = $request->input('branch_entity_id');
+
+    // Ensure the branchId is provided
+    if (!$branchId) {
+        return response()->json(['error' => 'Branch ID is required'], 400);
+    }
+
+    // Fetch branch codes based on company branch ID
+    $branchCodes = DB::table('company_branch')
+        ->where('branch_entity_id', $branchId)
+        ->get(['branch_prefix']);
+
+    if ($branchCodes->isEmpty()) {
+        return response()->json(['error' => 'No branch codes found for the given branch'], 404);
+    }
+
+    return response()->json($branchCodes);
+}
+
 
 
     

@@ -34,11 +34,6 @@ let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->b
 </script>
 <script src="{{ asset('assets/js/statuatory-zone-state-city.js') }}"></script>
 
-@if(isset($ZoneData) && !empty($ZoneData))
-    <script>
-        const ZoneData = @json($ZoneData);
-    </script>
-@endif
 <script>
     // Pre-selected values (repopulating from old form data or database)
     let selectedStatutoryZoneId = @json(old('StatutoryZoneSelect', isset($job_data) ? $job_data->statutory_zone_id : ''));
