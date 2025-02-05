@@ -136,7 +136,7 @@
 
                                                 // Count 'P' (present) for each day
                                                 foreach ($attendance as $date => $status) {
-                                                    if (preg_match('/^\d{2}-\w{3}-\d{2}$/', $date)) {  // Match date format like '01-Dec-24'
+                                                    if (preg_match('/^\d{2}-\d{2}-\d{4}$/', $date)) {  // Match date format like '01-Dec-24'
                                                         // Initialize the date with 0 if not set
                                                         if (!isset($overallPresentCounts[$date])) {
                                                             $overallPresentCounts[$date] = 0;
@@ -172,7 +172,8 @@
 
                                             @php $dateCount = 0; @endphp
                                             @foreach ($attendance as $date => $status)
-                                                @if (preg_match('/^\d{2}-\w{3}-\d{2}$/', $date)) <!-- Check if the key is a date -->
+                                                @if (preg_match('/^\d{2}-\d{2}-\d{4}$/', $date))
+
                                                     <td>{{ $status }}</td>
                                                     @php $dateCount++; @endphp
                                                 @endif

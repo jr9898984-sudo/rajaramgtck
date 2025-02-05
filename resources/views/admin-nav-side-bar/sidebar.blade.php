@@ -36,6 +36,10 @@
                         <div class="sb-nav-link-icon"><i class="las la-flag"></i></div>
                         Add Employee
                     </a>
+                    <a class="nav-link {{ Request::is('employee-status') ? 'active' : '' }}" href="{{ url('/employee-status') }}">
+                        <div class="sb-nav-link-icon"><i class="las la-flag"></i></div>
+                        Employee Status
+                    </a>
 
 
                     <div class="sb-sidenav-menu-heading">Masters</div>

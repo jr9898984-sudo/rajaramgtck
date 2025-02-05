@@ -6,9 +6,9 @@
     <div class="content-page">
     <div class="container-fluid px-4">
             <!-- Welcome Section -->  
-            <h1 class="mt-4">Advance amount  </h1>
+            <h1 class="mt-4">Employee Status</h1>
             <ol class="breadcrumb mb-4">
-                <li class="breadcrumb-item active">Dashboard/Advance amount  </li>
+                <li class="breadcrumb-item active">Dashboard/Employee Status </li>
             </ol>
             
             <!-- Success and Error Messages -->
@@ -29,7 +29,7 @@
                     <div class="card">
                         <div class="card-header d-flex justify-content-between">
                             <div class="header-title">
-                                <h4 class="card-title">Advance Amount List</h4>
+                                <h4 class="card-title">Employee Status List</h4>
                             </div>
                         </div>
                         

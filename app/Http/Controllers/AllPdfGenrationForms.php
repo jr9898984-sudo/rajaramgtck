@@ -150,15 +150,34 @@ class AllPdfGenrationForms extends Controller
     private function checkDataExists($branchSelect)
     {
         // Fetch attendance and pay registers for the selected branch
-        $attendanceReg = AttendanceRegister::where('branch_entity_id', $branchSelect)
-            ->where('is_active', 1)
-            ->select('monthly_start_date', 'monthly_end_date','branch_entity_id')
-            ->get();
+        $attendanceReg = AttendanceRegister::join('company_branch', 'company_branch.branch_entity_id', '=', 'attendance_register.branch_entity_id')
+    ->where('attendance_register.branch_entity_id', $branchSelect)
+    ->where('attendance_register.is_active', 1)
+    ->select(
+        'attendance_register.monthly_start_date',
+        'attendance_register.monthly_end_date',
+        'attendance_register.branch_entity_id',
+        'company_branch.branch_name',
+        'company_branch.branch_prefix'
+    )
+    ->groupBy('company_branch.branch_state_id','company_branch.branch_prefix')
+    ->get();
+
     
-        $payReg = PayRegister::where('branch_entity_id', $branchSelect)
-            ->where('is_active', 1)
-            ->select('monthly_start_date', 'monthly_end_date','branch_entity_id')
-            ->get();
+    $payReg = PayRegister::join('company_branch', 'company_branch.branch_entity_id', '=', 'pay_register.branch_entity_id')
+    ->where('pay_register.branch_entity_id', $branchSelect)
+    ->where('pay_register.is_active', 1)
+    ->select(
+        'pay_register.monthly_start_date',
+        'pay_register.monthly_end_date',
+        'pay_register.branch_entity_id',
+        'company_branch.branch_name',
+        'company_branch.branch_prefix'
+    )
+    ->groupBy('company_branch.branch_state_id','company_branch.branch_prefix')
+    ->get();
+
+    
 
      
         // Return the fetched data
@@ -205,7 +224,7 @@ class AllPdfGenrationForms extends Controller
     }
     
 
-    public function allPdfGenerate($name=null, $branchId=null, $date=null)
+    public function allPdfGenerate($name=null, $branchId=null, $date=null,$branchCode=null)
     {
         // Replace 'to' with ' - ' to make it more readable
         $dateRange = str_replace('to', ' - ', $date);
@@ -218,7 +237,7 @@ class AllPdfGenrationForms extends Controller
     
         // Trim whitespace from the start and end dates
         [$startDateCycle, $endDateCycle] = array_map('trim', $dateParts);
-    
+        [$startDate, $endDate] = array_map('trim', $dateParts);
         // Convert the string dates into Carbon objects
         try {
             $startDateCycle = Carbon::parse($startDateCycle);
@@ -226,25 +245,49 @@ class AllPdfGenrationForms extends Controller
         } catch (\Exception $e) {
             return back()->withErrors(['error' => 'Invalid date format.']);
         }
-    
+
         // Fetching data based on the form name (attendance, pay, or combined data)
         $detailsData = null;
     
         switch ($name) {
             case 'attendance':
-                $detailsData = $this->fetchAttendanceData($name, $branchId, $startDateCycle, $endDateCycle);
-                $name = "PDFformat1.pdfform1";
+                $detailsData = $this->fetchAttendanceData($name, $branchId, $startDate, $endDate, $branchCode);
+                // Ensure the collection is not empty
+                if (!$detailsData->isEmpty()) {
+                    // Access the first element (since it's an array of items) and check its attributes
+                    $data = $detailsData->first();
+                    // Check for other condition if needed (for example 'id' value)
+                    if ($data->id == 31) {
+                        $name = "TNPdfForms.tn_attendance_pdf_form"; 
+                    }elseif($data->id == 29){
+                        $name = "PDFformat1.pdfform1"; 
+
+                    }
+                }
+        
                 break;
+        
+        
     
             case 'pay':
-                $detailsData = $this->fetchPayData($name, $branchId, $startDateCycle, $endDateCycle);
+                $detailsData = $this->fetchPayData($name, $branchId, $startDateCycle, $endDateCycle,$branchCode);
                 $name = "PDFformat1.formT_pay_roll";
                 break;
+                if (!$detailsData->isEmpty()) {
+                    // Access the first element (since it's an array of items) and check its attributes
+                    $data = $detailsData->first();
+                    // Check for other condition if needed (for example 'id' value)
+                    if ($data->id == 31) {
+                        $name = "TNPdfForms.tn_pay_register_pdf_form"; 
+                    }elseif($data->id == 29){
+                        $name = "PDFformat1.formT_pay_roll"; 
+
+                    }
+                }
 
             default:
                 return back()->withErrors(['error' => 'Invalid form name provided.']);
         }
-    
         
         // Check if $detailsData is null or empty
         if (is_null($detailsData) || $detailsData->isEmpty()) {
@@ -277,7 +320,7 @@ class AllPdfGenrationForms extends Controller
 
 
 
-    public function fetchAttendanceData($generateFormName, $branchSelect, $startDateCycle, $endDateCycle){
+    public function fetchAttendanceData($generateFormName, $branchSelect, $startDateCycle, $endDateCycle,$branchCode){
         return AttendanceRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
             ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
             ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
@@ -285,10 +328,15 @@ class AllPdfGenrationForms extends Controller
             ->join('emp_jobs_dept_detail as ej', 'emp_company_table.employee_personal_id', '=', 'ej.employee_personal_id')
             ->leftJoin('designation', 'designation.designation_id', '=', 'ej.designation')
             ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
+            ->leftJoin('master_holidays', 'master_holidays.state_id', '=', 'states.id')
+            ->leftJoin('company_holidays_list as chl1', 'chl1.holiday_id', '=', 'master_holidays.holiday_id')
+            ->leftJoin('company_holidays_list as chl2', 'chl2.branch_id', '=', 'attendance_register.branch_entity_id')
             ->where('attendance_register.branch_entity_id', $branchSelect)
             ->where('attendance_register.is_active', 1)
             ->where('attendance_register.monthly_start_date', $startDateCycle)
             ->where('attendance_register.monthly_end_date', $endDateCycle)
+            ->where('company_branch.branch_prefix', $branchCode)
+            ->where('master_holidays.holiday_type', 'National')
             ->select(
                 DB::raw("CONCAT(
                               IFNULL(employee_personal_details.first_name, ''), ' ', 
@@ -298,22 +346,32 @@ class AllPdfGenrationForms extends Controller
                 'emp_company_table.employee_id',
                 'attendance_register.attendance_reg_id',
                 'attendance_register.monthly_start_date',
+                'attendance_register.monthly_end_date',
                 'attendance_register.emp_details',
                 'company.company_name',
                 'company_branch.branch_address',
                 'company_branch.emp_name',
                 'company_branch.location_code',
                 'states.state_name',
+                'states.id',
                 'employee_personal_details.father_name',
                 'employee_personal_details.gender',
                 'ej.group_date_of_joining',
-                'designation.designation_name',             
+                'designation.designation_name',
+                'company_branch.branch_prefix',
+                'company_branch.reg_no',
+                'company_branch.registration_date',
+                'company_branch.branch_manager',
+                'master_holidays.holiday_name',
+                DB::raw('GROUP_CONCAT(master_holidays.holiday_name) as holiday_names') // Aggregate multiple holiday names
             )
             ->groupBy('emp_company_table.employee_id')
             ->get();
         
     }
-    public function fetchPayData($generateFormName, $branchSelect, $startDateCycle, $endDateCycle){
+        
+    
+    public function fetchPayData($generateFormName, $branchSelect, $startDateCycle, $endDateCycle,$branchCode){
         $payRegisterDetails = PayRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
             ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
             ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
@@ -321,6 +379,7 @@ class AllPdfGenrationForms extends Controller
             ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
             ->where('pay_register.branch_entity_id', $branchSelect)
             ->where('emp_company_table.is_active', 1)
+            ->where('company_branch.branch_prefix', $branchCode)
             ->where('pay_register.monthly_start_date', $startDateCycle)
             ->where('pay_register.monthly_end_date', $endDateCycle)
             ->select(
@@ -335,9 +394,14 @@ class AllPdfGenrationForms extends Controller
                 'company.company_name',
                 'company_branch.location_code',
                 'states.state_name',
+                'states.id',
                 'company_branch.branch_address',
                 'company_branch.emp_name',
-                'pay_register.monthly_start_date'
+                'pay_register.monthly_start_date',
+                'company_branch.branch_prefix',
+                'company_branch.reg_no',
+                'company_branch.registration_date',
+                'company_branch.branch_manager',
             )
             ->groupBy('emp_company_table.employee_id')
             ->get();
