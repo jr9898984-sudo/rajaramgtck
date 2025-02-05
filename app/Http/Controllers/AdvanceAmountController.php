@@ -90,6 +90,7 @@ class AdvanceAmountController extends Controller
             'company_id' => 'required',
             'company_entity_id' => 'required',
             'branch_entity_id' => 'required',
+            'branch_code' => 'required|string',
             'month' => 'required|date_format:Y-m',
             'advance_amount_paid' => 'required',
             'advance_amount_date' => 'required|date',

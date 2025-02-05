@@ -1,9 +1,9 @@
 // Wait until the DOM is fully loaded
 document.addEventListener('DOMContentLoaded', function () {
-    const branchSelect = document.getElementById('branchSelect');
+    const branch = document.getElementById('branch');
 
-    if (branchSelect) {
-        branchSelect.addEventListener('change', function () {
+    if (branch) {
+        branch.addEventListener('change', function () {
             const branchId = this.value; // Get the selected branch ID
 
             if (branchId) {
@@ -45,5 +45,4 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     } 
 });
-
 
