@@ -65,7 +65,12 @@
                                     </div>    
                                     <div class="form-floating col-md-4 mt-3">
                                         <select id="branch_code" name="branch_code" class="form-control @error('branch_code') is-invalid @enderror">
+
                                             <option value="">Select Branch Code</option>
+                                            <option value="{{ old('branch_code', isset($_GET['branch_code']) ? $_GET['branch_code'] : (isset($suspension->branch_code) ? $suspension->branch_code : '')) }}"
+                                            {{ (old('branch_code', isset($_GET['branch_code']) ? $_GET['branch_code'] : (isset($suspension->branch_code) ? $suspension->branch_code : '')) == (isset($suspension->branch_code) ? $suspension->branch_code : '')) ? 'selected' : '' }}>
+                                            {{ isset($suspension->branch_code) ? $suspension->branch_code : 'Select Branch Code' }}
+                                        </option>
                                             <!-- Branch options will be populated based on selected entity -->
                                         </select>
                                         <label for="branch_code" class="ps-4">Branch Code<span class="requiredClass">*</span></label>
