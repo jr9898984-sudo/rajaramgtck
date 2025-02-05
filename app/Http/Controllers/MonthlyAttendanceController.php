@@ -421,13 +421,14 @@ class MonthlyAttendanceController extends Controller
                 // Create a new associative array with the formatted date as the key
                 $formattedDataValues[] = [$formattedDate => $value];
             }
+
             // Merge the arrays from this iteration into the combined array
             $combinedArrayValues = array_merge($combinedArrayValues, ...$formattedDataValues);
             array_push($combinedArrayValues1, $combinedArrayValues);
         }
 
-        // Filter out null values from the first element of $combinedArrayValues1
 
+        // Filter out null values from the first element of $combinedArrayValues1
 
         $filteredData = array_map(function ($array) {
             return array_filter($array, function ($value) {
@@ -440,29 +441,43 @@ class MonthlyAttendanceController extends Controller
             return !empty($array); // Keep only non-empty arrays
         });
 
+
+
            // Format data rows
            $formattedData = [];
            foreach (array_slice($sheet, 1) as $row) {
+
                $formattedData[] = array_combine($headers, $row);
            }
 
            $filteredDataformattedData = array_map(function ($array) {
-            return array_filter($array, function ($value) {
-                return $value !== null; // Remove entries with null values
-            });
+            return array_filter($array, function ($value, $key) {
+                return $value !== null && !is_numeric($key); // Remove entries with numeric keys (dates)
+            }, ARRAY_FILTER_USE_BOTH);
         }, $formattedData);
+        
+
+
 
         // Remove any empty arrays from the filtered data
         $filteredDataformattedData = array_filter($filteredDataformattedData, function ($array) {
             return !empty($array); // Keep only non-empty arrays
         });
 
+        $finalMergedData = [];
+
+        foreach ($filteredDataformattedData as $index => $data) {
+            $finalMergedData[$index] = array_merge($data, $filteredData[$index] ?? []);
+        }
+        
+
+
         $comparisonResults = [];
         $notFoundEmployees = [];
         $duplicateEmployeeIds = [];
         $processedEmployeeIds = [];
         
-        foreach ($filteredDataformattedData as $row) {
+        foreach ($finalMergedData as $row) {
             $employeeId = $row['EMPLOYEE_ID'] ?? null;
             $status = 'EmployeeNotFound';
         
@@ -489,7 +504,7 @@ class MonthlyAttendanceController extends Controller
         $matchedResults = array_filter($comparisonResults, fn($result) => $result['status'] !== 'EmployeeNotFound');
 
  
-        
+
 
         // Step 2: Handle duplicates and mismatches
         if (!empty($duplicateEmployeeIds) || !empty($notFoundEmployees)) {
