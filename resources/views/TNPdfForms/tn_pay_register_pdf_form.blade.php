@@ -35,13 +35,13 @@
                                       
                                         
                                         <tr>
-                                        <th style="border: 1px solid black; text-align: left;"   colspan="3">Name and Address of the Establishment:</th>
+                                        <th style="border: 1px solid black; text-align: left;"   colspan="2">Name and Address of the Establishment:</th>
                                         <td style="border: 1px solid black; text-align: left;" colspan="8">
                                         Granary Wholesale Private Limited,<br>
                                         No.7/1 A and 7/1 B, Athivakkam Village, Thiruvallar District Puzal Chennai, Chennai - 600052, Tamil Nadu.
                                         </td>
                                         <th style="border: 1px solid black; text-align: center;" colspan="20">Total Number of Persons employed :</th>
-                                            </tr>
+                                         </tr>
                                             <tr>
                                         <tr>
                                         <!-- Name and Address of the Employer -->
@@ -64,7 +64,7 @@
                                         <th style="border: 1px solid black; text-align: center;" colspan="4">
                                         Male Young Person
                                         </th>
-                                        <th style="border: 1px solid black; text-align: center;" colspan="8">
+                                        <th style="border: 1px solid black; text-align: center;" colspan="7">
                                         Female Young Person 
                                         </th>
                                         
@@ -90,7 +90,7 @@
                                         <td style="border: 1px solid black; text-align: center;" colspan="4">
                                         Nil
                                         </td>
-                                        <td style="border: 1px solid black; text-align: center;" colspan="8">
+                                        <td style="border: 1px solid black; text-align: center;" colspan="7">
                                         Nil
                                         </td>
                                             </tr>
@@ -105,7 +105,7 @@
                                         <td style="border: 1px solid black; text-align: left;" colspan="4">
                                          <strong> Month</strong> June
                                         </td>
-                                        <td style="border: 1px solid black; text-align: left;" colspan="8">
+                                        <td style="border: 1px solid black; text-align: left;" colspan="7">
                                         <strong>Year </strong> 2023 
                                          </td>
                                             </tr>

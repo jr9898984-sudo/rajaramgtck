@@ -113,6 +113,28 @@
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror
                                         </div>
+                      <!-- Pre-Natal Confinement Date -->
+<div class="form-floating col-md-4 mt-3" style="margin-bottom: 15px;">
+    <input type="text" class="form-control @error('pre_natal_confinement_date') is-invalid @enderror" 
+        id="pre_natal_confinement_date" name="pre_natal_confinement_date" 
+        value="{{ old('pre_natal_confinement_date', $maternity->pre_natal_confinement_date ?? '') }}">
+    <label for="pre_natal_confinement_date" class="ps-4">Pre-Natal Confinement Date</label>
+    @error('pre_natal_confinement_date')
+        <div class="invalid-feedback">{{ $message }}</div>
+    @enderror
+</div>
+
+<!-- Post-Natal Confinement Date -->
+<div class="form-floating col-md-4 mt-3" style="margin-bottom: 15px;">
+    <input type="text" class="form-control @error('post_natal_confinement_date') is-invalid @enderror" 
+        id="post_natal_confinement_date" name="post_natal_confinement_date" 
+        value="{{ old('post_natal_confinement_date', $maternity->post_natal_confinement_date ?? '') }}">
+    <label for="post_natal_confinement_date" class="ps-4">Post-Natal Confinement Date</label>
+    @error('post_natal_confinement_date')
+        <div class="invalid-feedback">{{ $message }}</div>
+    @enderror
+</div>
+
 
                                         @php
                                             $fields = [
@@ -210,7 +232,7 @@
                                         </div>
 
 
-
+                                        
 
                                         <!-- Maternity Remarks -->
                                         <div class="form-floating col-md-4 mt-3" style="margin-bottom: 15px;">
@@ -222,6 +244,7 @@
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror
                                         </div>
+                                        
 
                                        
                                     </div>
@@ -363,4 +386,16 @@ let selectedBranchId = @json(old('branch', isset($maternity) ? $maternity->branc
 
 
 
+</script>
+<script>
+    // Initialize Flatpickr on the date fields
+    flatpickr("#pre_natal_confinement_date", {
+        dateFormat: "Y-m-d", // Format for the date
+        maxDate: "today", // Limit to today's date
+    });
+
+    flatpickr("#post_natal_confinement_date", {
+        dateFormat: "Y-m-d", // Format for the date
+        maxDate: "today", // Limit to today's date
+    });
 </script>

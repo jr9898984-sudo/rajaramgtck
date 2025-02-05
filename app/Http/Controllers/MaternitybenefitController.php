@@ -169,6 +169,8 @@ class MaternitybenefitController extends Controller
             'join_benefit_two_name' => 'nullable|string',
             'pregnancy_proof_date' => 'nullable|date',
             'date_of_leave_granted' => 'nullable|date',
+            'pre_natal_confinement_date' => 'nullable|date',
+          'post_natal_confinement_date' => 'nullable|date',
         ]);
        
         if ($maternity_id) {

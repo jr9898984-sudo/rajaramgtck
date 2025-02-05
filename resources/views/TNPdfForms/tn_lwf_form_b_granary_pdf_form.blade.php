@@ -164,20 +164,7 @@
 
                                                                             
 
-                                    <!-- <tr>
-                                        <td colspan="2">Total</td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>                                       
-                                         <td></td>
-                                            <td></td> 
-                                            <th></th>
-                                            <td></td>
-                                           
-                                           
-                                            
-                                        
-                                    </tr> -->
+                                   
 
                                     
                                 </tbody>

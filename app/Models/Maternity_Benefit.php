@@ -18,6 +18,8 @@ class Maternity_Benefit extends Model
     'confinement_end_date',
     'miscarriage_start_date',
     'miscarriage_end_date',
+    'pre_natal_confinement_date',
+    'post_natal_confinement_date',
     'branch_code',
     'women_died_date',
    'illness_start_date',

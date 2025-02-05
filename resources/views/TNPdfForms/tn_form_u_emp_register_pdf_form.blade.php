@@ -33,10 +33,10 @@
                                     </tr>
                                  
                                     <tr>
-                                        <th  colspan="3" style="text-align: left;">Name of Establishment and postal address</th>
+                                        <th  colspan="4" style="text-align: left;">Name of Establishment and postal address</th>
                                         <td colspan="8" style="text-align: left;">Granary Wholesale Private Limited,<br>
                                         No.7/1 A and 7/1 B, Athivakkam Village, Thiruvallar District Puzal Chennai, Chennai - 600052, Tamil Nadu </td>
-                                        <th  colspan="3" style="text-align: left;">Registration Certificate No: </th>
+                                        <th  colspan="4" style="text-align: left;">Registration Certificate No: </th>
                                         <td colspan="8" style="text-align: left;">TN/AIL7CBE/NFSH/68-21-00182 </td>
                                       
                                     </tr>
@@ -149,16 +149,7 @@
                                     
                                    
                                 </thead>
-                                <tbody>
-                                    
                                
-                                
-
-                                                                            
-
-                                    
-                                    
-                                </tbody>
                             </table>
 
 

@@ -560,18 +560,44 @@ Route::post('/maternity-paid-upload', [MaternitybenefitController::class, 'uploa
 
 Route::resource('formU', FormUController::class);
 Route::resource('tnattendanceform', TNAttendancePdfFormController::class);
+Route::get('/table-pdf-attendance', [TNAttendancePdfFormController::class, 'generateTablePdf']);
+
 Route::resource('tnpayregisterform', TnPayRegisterPdfFormController::class);
+Route::get('/table-pdf-payroll', [TnPayRegisterPdfFormController::class, 'generateTablePdf']);
+
 Route::resource('tnformblwfform', TnFormBLwfPdfFormController::class);
+Route::get('/table-pdf-formblwf', [TnFormBLwfPdfFormController::class, 'generateTablePdf']);
+
 Route::resource('tnformxleaveform', FormXLeaveRegisterPdfFormController::class);
+Route::get('/table-pdf-leave', [FormXLeaveRegisterPdfFormController::class, 'generateTablePdf']);
+
 Route::resource('tnformovertimeform', formOverTimeRegisterPdfFormController::class);
+Route::get('/table-pdf-overtime', [formOverTimeRegisterPdfFormController::class, 'generateTablePdf']);
+
 Route::resource('tnchildlabourform', TnChildLabourRegisterPdfFormController::class);
+Route::get('/table-pdf-childlabour', [TnChildLabourRegisterPdfFormController::class, 'generateTablePdf']);
+
 Route::resource('tnsuspensionform', TnSuspensionPdfFormController::class);
+Route::get('/table-pdf-suspension', [TnSuspensionPdfFormController::class, 'generateTablePdf']);
+
 Route::resource('tnlwfquarterlyform', TnLwfQuarterlyFormCPdfFormController::class);
+Route::get('/table-pdf-lwfquarterly', [TnLwfQuarterlyFormCPdfFormController::class, 'generateTablePdf']);
+
 Route::resource('tnlwformBgranaryform', TnLwfFormBGranarayPdfFormController::class);
+Route::get('/table-pdf-lwfformb', [TnLwfFormBGranarayPdfFormController::class, 'generateTablePdf']);
+
 Route::resource('tnmaternityform', TnMaternityFormAPdfFormController::class);
+Route::get('/table-pdf-maternity', [TnMaternityFormAPdfFormController::class, 'generateTablePdf']);
+
 Route::resource('tnnfholidayform', TnNfHolidayFormPdfFormController::class);
+Route::get('/table-pdf-nfholiday', [TnNfHolidayFormPdfFormController::class, 'generateTablePdf']);
+
 Route::resource('tnempregisterform', TnRegisterEmpPdfFormController::class);
+Route::get('/table-pdf-empreg', [TnRegisterEmpPdfFormController::class, 'generateTablePdf']);
+
 Route::resource('tnworkmenform', TnWorkMenPdfFormController ::class);
+Route::get('/table-pdf-workmen', [TnWorkMenPdfFormController::class, 'generateTablePdf']);
+
 
 
 
