@@ -100,6 +100,8 @@
                                         <tr>
                                             <th>SI No</th>
                                             <th>Employee Id</th>
+                                            <th >Branch Name</th>
+                                            <th>Branch code</th>
                                             <th>Employee Name</th>
                                             <th>Form Name</th>
                                             <th> Year</th>
@@ -112,6 +114,9 @@
                                         <tr>
                                             <td>{{ $i++ }}</td>
                                             <td>{{ $maternary->employee_id ?? 'N/A' }}</td>
+                                            <td>{{ $maternary->branch_name }}</td>
+                                            <td>{{ $maternary->branch_prefix }}</td>
+
                                             <td>{{ $maternary->fullname ?? 'N/A' }}</td>
 
                                             <td>Maternity</td>

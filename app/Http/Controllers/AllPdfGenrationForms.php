@@ -773,7 +773,7 @@ public function maternityFormData($branchSelect, $employeeId, $year, $month)
         ->join('pay_register', 'pay_register.employee_id', '=', 'maternity_benefit.employee_id')
         ->leftJoin('designation', 'designation.designation_id', '=', 'ej.designation')
         ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
-        ->leftJoin('attendance_register', 'attendance_register.employee_id', '=', 'maternity_benefit.employee_id') // Join attendance_register
+        ->leftJoin('attendance_register', 'attendance_register.employee_id', '=', 'maternity_benefit.employee_id') 
         ->where('maternity_benefit.branch_entity_id', $branchSelect)
         ->where('emp_company_table.employee_id', $employeeId)
         ->whereYear('maternity_benefit.maternity_start_date', $year)
@@ -795,6 +795,7 @@ public function maternityFormData($branchSelect, $employeeId, $year, $month)
             DB::raw("JSON_UNQUOTE(JSON_EXTRACT(pay_register.emp_details, '$.BASIC')) as BASIC"),
             'company_branch.branch_address',
             'company_branch.location_code',
+            'states.id',
             'states.state_name',
             'designation.designation_name',
             'maternity_benefit.maternity_start_date',
@@ -816,12 +817,12 @@ public function maternityFormData($branchSelect, $employeeId, $year, $month)
             'company_branch.branch_address',
             'company_branch.location_code',
             'states.state_name',
+            'states.id',
             'designation.designation_name',
             'maternity_benefit.maternity_start_date',
             'attendance_register.emp_details'
         )
         ->get();
-
     // Initialize counters
     $totalLaidOffDays = 0; // For summing both P and ML counts
     $totalLOCount = 0; // For summing LO counts
@@ -890,10 +891,21 @@ public function generatematernitypdf($name, $branchId, $employeeId, $year, $mont
     // Fetching data based on form name (attendance or pay)
     if ($name === 'maternity') {
         $detailsData = $this->maternityFormData($branchId, $employeeId, $year, $month);
+        if (!$detailsData->isEmpty()) {
+            // Access the first element (since it's an array of items) and check its attributes
+            $data = $detailsData->first();
+            // Check for other condition if needed (for example 'id' value)
+          
+            if ($data->id == 31) {
+                $name = "TNPdfForms.tn_maternity_pdf_form"; 
+            }elseif($data->id == 29){
+                $name = "pdfFormate.form_10"; 
+
+            }
+        }
     } else {
         return back()->withErrors(['error' => 'Invalid form name specified.']);
     }
-
     // Convert the $detailsData array to a collection
     $detailsData = collect($detailsData);  // This will make it a collection if it's an array
 
@@ -906,10 +918,10 @@ public function generatematernitypdf($name, $branchId, $employeeId, $year, $mont
     $data = [
         'details' => $detailsData,
         'companies' => $companies,
-        'page' => "pdfFormate.form_10",
+        'page' => $name,
         'is_pdf' => true,
     ];
-   
+  
     // Generate the PDF using DomPDF
     $pdf = PDF::loadView($data['page'], $data)->setPaper('a4', 'landscape');
 
@@ -927,6 +939,7 @@ public function maternitylist(Request $request)
         ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
         ->join('company_entity', 'company_entity.company_entity_id', '=', 'maternity_benefit.company_entity_id')
         ->join('company_branch', 'company_branch.branch_entity_id', '=', 'maternity_benefit.branch_entity_id')
+
         ->where('maternity_benefit.is_active', 1)
         ->select(
             DB::raw("CONCAT(
@@ -936,8 +949,11 @@ public function maternitylist(Request $request)
                        ) as fullname"),
             'maternity_benefit.*',
             'maternity_benefit.branch_entity_id',
+            'company_branch.branch_prefix',
+
             'maternity_benefit.company_entity_id',
-            'emp_company_table.employee_id'
+            'emp_company_table.employee_id',
+            'company_branch.branch_name'
         );
 
     // Apply filters based on the request

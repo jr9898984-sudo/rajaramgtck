@@ -44,18 +44,7 @@
 
                                     
                                     
-                                    <!-- <tr style="text-align: center;">
-                                        <td colspan="1" rowspan="2">Serial Number</td>
-                                        <td rowspan="2" colspan="1">Name</td>
-                                        <td rowspan="2">Employee Identification No</td>
-                                       
-                                        <td colspan="4">Earned Leave<</td>
-                                        <td colspan="3">Medical Leave</td>
-                                        <td colspan="3">Casual Leave</td>
-                                        <td colspan="3">Other Leave</td>
-                                        <td colspan="5">Maternity Benefits</td>
-                                        <td colspan="2">Gratuity Benefits</td>
-                                    </tr> -->
+                                  
                                     <tr style="text-align: center;">
                                         <th rowspan="2" >Serial Number</th>
                                         <th rowspan="2" >Name</th>
@@ -66,7 +55,7 @@
                                         <th colspan="3">Casual Leave</th>
                                         <th colspan="3" >Other Leave</th>
                                         <th colspan="5" >Maternity Benefits</th>
-                                        <th colspan="2" >Gratuity Benefits</th>
+                                        <th colspan="3" >Gratuity Benefits</th>
                                     </tr>
 
 
@@ -95,9 +84,7 @@
                                         <th >Amount paid as Gratuity in case of exit of the employee</th>
                                         <th >Remarks</th> 
                                     </tr>
-                                    <tr style="text-align: center;">
-                                        
-                                    </tr>
+                                   
                                    
                                 </thead>
                                 <tbody>

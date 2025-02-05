@@ -39,7 +39,7 @@
                                     
                                             </tr>
                                         <tr>
-                                        <th style="border: 1px solid black; text-align: left;"   colspan="4">Name and Address of the Establishment:</th>
+                                        <th style="border: 1px solid black; text-align: left;"   colspan="3">Name and Address of the Establishment:</th>
                                         <td style="border: 1px solid black; text-align: left;" colspan="40">
                                         Granary Wholesale Private Limited,<br>
                                         No.7/1 A and 7/1 B, Athivakkam Village, Thiruvallar District Puzal Chennai, Chennai - 600052, Tamil Nadu.
@@ -91,7 +91,7 @@
                                             <td style="border: 1px solid black; text-align: center;" colspan="4">-</td>
                                         </tr>
 
-                                                                                                        
+                                            </tr>                                                                 
                                     <tr>
                                         <th style="border: 1px solid black; text-align: left;"   colspan="4"> Name of the Manager/In charge:</th>
                                         <td style="border: 1px solid black; text-align: left;" colspan="39">
@@ -119,7 +119,7 @@
                                             
                                             <th colspan="31" rowspan="2" style="border: 1px solid black;">ADaily Hours of work including overtime (if any)*</th>
 
-                                            <th style="border: 1px solid black;" rowspan="2">Total Days Worked</th>
+                                            <th style="border: 1px solid black;" rowspan="2">Total Days</th>
                                             <th style="border: 1px solid black;" rowspan="2">Total OT Hours Worked</th>
                                             <th style="border: 1px solid black;" rowspan="2">Number of days on Loss of Pay</th>
                                             <th style="border: 1px solid black;" rowspan="2">days on Loss of Pay 11 Benefit availed for working on National Holiday</th>
@@ -131,29 +131,7 @@
                                     </thead>
                                     <tbody>
                                        
-                                    <tr>
-                                                <td style="border: 1px solid black;">1</td>
-                                                <td style="border: 1px solid black;">2</td>
-                                                <td style="border: 1px solid black;">3</td>
-                                                <td style="border: 1px solid black;">4</td>
-                                                <td style="border: 1px solid black;">5</td>
-                                                <td style="border: 1px solid black;">6</td>
-                                                
-                                                
-                                                <!-- Creating individual <td> elements for each day (1 to 31) -->
-                                                <?php for ($i = 1; $i <= 31; $i++) { ?>
-                                                    <td style="border: 1px solid black; text-align: center; padding: 10px; min-width: 40px;">
-                                                        <?php echo $i; ?>
-                                                    </td>
-                                                <?php } ?>
-                                                
-                                                <td style="border: 1px solid black;">8</td>
-                                                <td style="border: 1px solid black;">9</td>
-                                                <td style="border: 1px solid black;">10</td>
-                                                <td style="border: 1px solid black;">11</td>
-                                                <td style="border: 1px solid black;">12</td>
-                                                <td style="border: 1px solid black;">13</td>
-                                            </tr>
+                                  
                                             
 
                                             
@@ -162,6 +140,51 @@
 
                                     </tbody>
                                     <tbody>
+                                    <tr>
+                                                <td style="border: 1px solid black;">1</td>
+                                                <td style="border: 1px solid black;">2</td>
+                                                <td style="border: 1px solid black;">3</td>
+                                                <td style="border: 1px solid black;">4</td>
+                                                <td style="border: 1px solid black;">5</td>
+                                                <td style="border: 1px solid black;">6</td>
+                                                <td style="border: 1px solid black;">1</td>
+                                                <td style="border: 1px solid black;">2</td>
+                                                <td style="border: 1px solid black;">3</td>
+                                                <td style="border: 1px solid black;">4</td>
+                                                <td style="border: 1px solid black;">5</td>
+                                                <td style="border: 1px solid black;">6</td>
+                                                <td style="border: 1px solid black;">7</td>
+                                                <td style="border: 1px solid black;">8</td>
+                                                <td style="border: 1px solid black;">9</td>
+                                                <td style="border: 1px solid black;">10</td>
+                                                <td style="border: 1px solid black;">11</td>
+                                                <td style="border: 1px solid black;">12</td>
+                                                <td style="border: 1px solid black;">13</td>
+                                                <td style="border: 1px solid black;">14</td>
+                                                <td style="border: 1px solid black;">15</td>
+                                                <td style="border: 1px solid black;">16</td>
+                                                <td style="border: 1px solid black;">17</td>
+                                                <td style="border: 1px solid black;">18</td>
+                                                <td style="border: 1px solid black;">19</td>
+                                                <td style="border: 1px solid black;">20</td>
+                                                <td style="border: 1px solid black;">21</td>
+                                                <td style="border: 1px solid black;">22</td>
+                                                <td style="border: 1px solid black;">23</td>
+                                                <td style="border: 1px solid black;">24</td>
+                                                <td style="border: 1px solid black;">25</td>
+                                                <td style="border: 1px solid black;">26</td>
+                                                <td style="border: 1px solid black;">27</td>
+                                                <td style="border: 1px solid black;">28</td>
+                                                <td style="border: 1px solid black;">29</td>
+                                                <td style="border: 1px solid black;">30</td>
+                                                <td style="border: 1px solid black;">31</td>
+                                                <td style="border: 1px solid black;">8</td>
+                                                <td style="border: 1px solid black;">9</td>
+                                                <td style="border: 1px solid black;">10</td>
+                                                <td style="border: 1px solid black;">11</td>
+                                                <td style="border: 1px solid black;">12</td>
+                                                <td style="border: 1px solid black;">13</td>
+                                            </tr>
                                     <tr>
                                                 <td style="border: 1px solid black;" >NIL</td>
                                                 <td style="border: 1px solid black;">NIL</td>
