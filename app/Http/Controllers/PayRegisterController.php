@@ -54,7 +54,8 @@ class PayRegisterController extends Controller
                 'pg.monthly_start_date',
                 'pg.monthly_end_date',
                 'ec.employee_id',
-                'eb.branch_name'
+                'eb.branch_name',
+                'eb.branch_prefix'
             )
             ->get();
     

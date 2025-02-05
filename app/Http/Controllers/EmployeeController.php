@@ -782,6 +782,7 @@ public function storeJobInfo(Request $request, $emp_company_job_id = null)
             'company_id' => 'required|integer',
             'company_entity_id' => 'required|integer',
             'company_branch_id' => 'required|integer',
+            'branch_code' => 'required|string',
 
             // Department and Role Information
             'department' => 'required|string|max:255',
@@ -844,6 +845,8 @@ public function storeJobInfo(Request $request, $emp_company_job_id = null)
                         'company_id' => $request->input('company_id'),
                         'company_entity_id' => $request->input('company_entity_id'),
                         'company_branch_id' => $request->input('company_branch_id'),
+                        'branch_code' => $request->input('branch_code'),
+
                     ];
 
                     // Check if the record exists and update or insert

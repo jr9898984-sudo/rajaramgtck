@@ -18,6 +18,7 @@ class EmpCompanyTable extends Model
         'company_id',
         'company_entity_id',
         'company_branch_id',
+        'branch_code',
         'is_active',
     ];
 }

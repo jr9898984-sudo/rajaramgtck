@@ -45,10 +45,11 @@ class MonthlyAttendanceController extends Controller
                 'ag.monthly_start_date',
                 'ag.monthly_end_date',
                 'ec.employee_id',
-                'eb.branch_name'
+                'eb.branch_name',
+                'eb.branch_prefix',
             )
             ->get();
-    
+
         // Iterate over the employees to decode 'emp_details' and add 'NO_OF_PAYABLE_DAYS'
         foreach ($employees as $employee) {
             // Decode the 'emp_details' JSON string if it exists
@@ -583,6 +584,7 @@ class MonthlyAttendanceController extends Controller
                     return $matchedResults; // Return the modified array
                 }, $matchedResults);
 
+
                 foreach ($mergedresult as $key => $result) {
                     // Ensure $key is being correctly used for reference in $comparisonResults
                     AttendanceRegister::create([
@@ -603,7 +605,6 @@ class MonthlyAttendanceController extends Controller
 
 
     }
-
 
 
     public function downloadSampleEmployee()
