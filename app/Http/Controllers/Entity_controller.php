@@ -126,7 +126,7 @@ public function show(string $id)
 
 public function store(Request $request)
     {
-        
+        // dd($request);
         $data['userDetails'] = session('user_details');
         // Validate the input data
         $entityCount=CompanyEntity::all()->where('company_id',$request->company_id)->count();
@@ -135,13 +135,12 @@ public function store(Request $request)
         $entitycomapringdata = CompanyEntity::where('company_entity_id', $request->entity_id)->first();
           // Validate ESIC document if ESIC number has changed and both are set
              // Validate the document files, including ESIC validation
-             $state = State::where('state_name', $request->ExpStateSelect)->first();
+             $state = State::where('state_name', $request->StateSelect)->first();
             //  $city = City::where('city_name', $request->CitySelect)->first();
              $city = City::where('city_name', $request->CitySelect)
                     ->orWhere('alternate_city_name', $request->CitySelect)
                     ->first();
              
-
 
              $validatedData = $request->merge([
                 'company_id' => $request->input('company'),
@@ -166,12 +165,10 @@ public function store(Request $request)
                 'pan_file' => 'required_if:pan_registered,Yes|file',
                 'pincode' => 'required|integer',
             ]);
-        
             $directorNames = [];
             for ($i = 1; $i <= 5; $i++) {
                 $directorNames[] = $request->input("director_names_$i");
             }
-
         $validatedData['pan_file_path'] = null;
         if ($request->hasFile('pan_file')) {
             // Generate a custom filename using the account number
@@ -244,7 +241,7 @@ public function store(Request $request)
         $entity->company_id = $request->company_id;
         $entity->entity_name = $request->entity_name;
         $entity->entity_reg_office_address = $request->entity_reg_office_address;
-        $entity->entity_state_id = $validatedData['entity_state_id'];;
+        $entity->entity_state_id = $validatedData['entity_state_id'];
         $entity->entity_city_id = $validatedData['entity_city_id'];
 
         $entity->gst_number = $request->gst_number;

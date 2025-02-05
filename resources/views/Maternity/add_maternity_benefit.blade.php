@@ -150,8 +150,20 @@
                                             @enderror
                                         </div>
 
+                                       
+                                        <!-- Is Women Died During Pregnancy? (Select Dropdown) -->
+                                        <div class="form-floating col-md-4 mt-3">
+                                            <select class="form-control" id="women_died" name="women_died" required>
+                                                <option value="" disabled {{ !isset($maternity) && old('women_died') === null ? 'selected' : '' }}>Select</option>
+                                                <option value="yes" {{ (isset($maternity) && $maternity->women_died === 'yes') || old('women_died') === 'yes' ? 'selected' : '' }}>Yes</option>
+                                                <option value="no" {{ old('women_died', isset($maternity) && $maternity->women_died === 'no' ? 'no' : null) === 'no' ? 'selected' : '' }}>No</option>
+                                            </select>
+                                            <label for="women_died" class="ps-4">Is Women Died During Pregnancy? <span class="requiredClass">*</span></label>
+                                        </div>
+
+
                                         <!-- Join Benefit One Name -->
-                                        <!-- <div class="form-floating col-md-4 mt-3" style="margin-bottom: 15px;">
+                                        <div class="form-floating col-md-4 mt-3 maternity-fields" style="margin-bottom: 15px; display: none;">
                                             <input type="text" class="form-control @error('join_benefit_one_name') is-invalid @enderror" 
                                                 id="join_benefit_one_name" name="join_benefit_one_name" placeholder="Enter Join Benefit One Name"
                                                 value="{{ old('join_benefit_one_name', $maternity->join_benefit_one_name ?? '') }}">
@@ -159,48 +171,28 @@
                                             @error('join_benefit_one_name')
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror
-                                        </div> -->
-                                        <!-- Is Women Died During Pregnancy? (Select Dropdown) -->
-<div class="form-floating col-md-4 mt-3">
-    <select class="form-control" id="women_died" name="women_died" required onchange="toggleMaternityFields()">
-        <option value="">Select</option>
-        <option value="yes" {{ old('women_died', $maternity->women_died ?? '') == 'yes' ? 'selected' : '' }}>Yes</option>
-        <option value="no" {{ old('women_died', $maternity->women_died ?? '') == 'no' ? 'selected' : '' }}>No</option>
-    </select>
-    <label for="women_died" class="ps-4">Is Women Died During Pregnancy?<span class="requiredClass">*</span></label>
-</div>
+                                        </div>
 
-<!-- Join Benefit One Name -->
-<div class="form-floating col-md-4 mt-3 maternity-fields" style="margin-bottom: 15px; display: none;">
-    <input type="text" class="form-control @error('join_benefit_one_name') is-invalid @enderror" 
-        id="join_benefit_one_name" name="join_benefit_one_name" placeholder="Enter Join Benefit One Name"
-        value="{{ old('join_benefit_one_name', $maternity->join_benefit_one_name ?? '') }}">
-    <label for="join_benefit_one_name" class="ps-4">If Women Dies, Maternity Benefit Paid To</label>
-    @error('join_benefit_one_name')
-        <div class="invalid-feedback">{{ $message }}</div>
-    @enderror
-</div>
-
-<!-- Join Benefit Two Name -->
-<div class="form-floating col-md-4 mt-3 maternity-fields" style="margin-bottom: 15px; display: none;">
-    <input type="text" class="form-control @error('join_benefit_two_name') is-invalid @enderror" 
-        id="join_benefit_two_name" name="join_benefit_two_name" placeholder="Enter Join Benefit Two Name"
-        value="{{ old('join_benefit_two_name', $maternity->join_benefit_two_name ?? '') }}">
-    <label for="join_benefit_two_name" class="ps-4">If Women Dies, Child Survives, Maternity Benefit Paid To</label>
-    @error('join_benefit_two_name')
-        <div class="invalid-feedback">{{ $message }}</div>
-    @enderror
-</div>
-<!-- Women Died Date -->
-<div class="form-floating col-md-4 mt-3 maternity-fields" style="margin-bottom: 15px; display: none;">
-    <input type="date" class="form-control @error('women_died_date') is-invalid @enderror" 
-        id="women_died_date" name="women_died_date" 
-        value="{{ old('women_died_date', $maternity->women_died_date ?? '') }}" max="{{ date('Y-m-d') }}">
-    <label for="women_died_date" class="ps-4">Women Died Date</label>
-    @error('women_died_date')
-        <div class="invalid-feedback">{{ $message }}</div>
-    @enderror
-</div>
+                                        <!-- Join Benefit Two Name -->
+                                        <div class="form-floating col-md-4 mt-3 maternity-fields" style="margin-bottom: 15px; display: none;">
+                                            <input type="text" class="form-control @error('join_benefit_two_name') is-invalid @enderror" 
+                                                id="join_benefit_two_name" name="join_benefit_two_name" placeholder="Enter Join Benefit Two Name"
+                                                value="{{ old('join_benefit_two_name', $maternity->join_benefit_two_name ?? '') }}">
+                                            <label for="join_benefit_two_name" class="ps-4">If Women Dies, Child Survives, Maternity Benefit Paid To</label>
+                                            @error('join_benefit_two_name')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+                                        <!-- Women Died Date -->
+                                        <div class="form-floating col-md-4 mt-3 maternity-fields" style="margin-bottom: 15px; display: none;">
+                                            <input type="date" class="form-control @error('women_died_date') is-invalid @enderror" 
+                                                id="women_died_date" name="women_died_date" 
+                                                value="{{ old('women_died_date', $maternity->women_died_date ?? '') }}" max="{{ date('Y-m-d') }}">
+                                            <label for="women_died_date" class="ps-4">Women Died Date</label>
+                                            @error('women_died_date')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                        </div>
 
 
 
@@ -216,16 +208,7 @@
                                             @enderror
                                         </div>
 
-                                        <!-- Join Benefit Two Name -->
-                                        <!-- <div class="form-floating col-md-4 mt-3" style="margin-bottom: 15px;">
-                                            <input type="text" class="form-control @error('join_benefit_two_name') is-invalid @enderror" 
-                                                id="join_benefit_two_name" name="join_benefit_two_name" placeholder="Enter Join Benefit Two Name"
-                                                value="{{ old('join_benefit_two_name', $maternity->join_benefit_two_name ?? '') }}">
-                                            <label for="join_benefit_two_name" class="ps-4">If Women Dies, child survives Maternity Benefit Paid To</label>
-                                            @error('join_benefit_two_name')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
-                                        </div> -->
+                                      
                                     </div>
 
 

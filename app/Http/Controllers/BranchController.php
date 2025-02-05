@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+
 use App\Models\BranchEntity;
 use App\Models\CompanyModel;
 use App\Models\CompanyEntity;
@@ -13,6 +15,7 @@ use App\Models\Zone;
 use App\Models\Tracker;
 use App\Models\ServiceType;
 use Illuminate\Support\Facades\DB;
+
 
 
 use App\Http\Controllers\CompanyHierarchyController;
@@ -109,58 +112,57 @@ class BranchController extends Controller
     }
   
 
-
-
     public function store(Request $request)
     {
-            // Validate the incoming request
-           
-            $validated = $request->merge([
-                'company_id' => $request->input('company'),
-                'company_entity_id' => $request->input('entity'),
-               
-            ])->validate([
-                'company_id' => 'required|integer',
-                'company_entity_id' => 'required|integer',
-                'branch_name' => 'required|string',
-                'branch_city_id' => 'required|exists:cityes,id',
-                'branch_state_id' => 'required|exists:states,id',  // Ensure the state exists in the states table
-                'branch_address' => 'required|string',
-                'commencement_date' => 'required|date',
-                'branch_category_id' => 'required|integer',
-                'location_code' => 'required|string',
-                'reg_no'=> 'required|string',
-                'emp_name'=>'required|string',
-                'mobile_number'=>'required|string',
-                'Emp_mail'=>'required|string',
-                'registration_date'=>'required|date',
-                'branch_manager'=>'required|string',
-                'branch_prefix' => 'required|string|size:4|unique:company_branch,branch_prefix',
-                
-            ]);
-          
-            try {
-
-            // Check if a branch entity id is provided for updating an existing branch
-            if ($request->has('branch_entity_id') && $request->branch_entity_id) {
+        // Determine if this is an update operation
+        $isUpdate = $request->has('branch_entity_id') && $request->branch_entity_id;
+    
+        // Validate the incoming request
+        $validated = $request->merge([
+            'company_id' => $request->input('company'),
+            'company_entity_id' => $request->input('entity'),
+        ])->validate([
+            'company_id' => 'required|integer',
+            'company_entity_id' => 'required|integer',
+            'branch_name' => 'required|string',
+            'branch_city_id' => 'required|exists:cityes,id',
+            'branch_state_id' => 'required|exists:states,id',
+            'branch_address' => 'required|string',
+            'commencement_date' => 'required|date',
+            'branch_category_id' => 'required|integer',
+            'location_code' => 'required|string',
+            'reg_no' => 'required|string',
+            'emp_name' => 'required|string',
+            'mobile_number' => 'required|string',
+            'Emp_mail' => 'required|string',
+            'registration_date' => 'required|date',
+            'branch_manager' => 'required|string',
+            'branch_prefix' => [
+                'required',
+                'string',
+                'size:4',
+                Rule::unique('company_branch', 'branch_prefix')->ignore($request->branch_entity_id, 'branch_entity_id')
+            ],
+        ]);
+    
+        try {
+            if ($isUpdate) {
                 // Update existing branch
                 $branch = BranchEntity::findOrFail($request->branch_entity_id);
                 $branch->update($validated);
-
                 $action = 'UPDATED';
                 $message = 'Branch Entity has been updated successfully.';
             } else {
                 // Create new branch entity
                 $branch = BranchEntity::create($validated);
-
                 $action = 'ADDED';
                 $message = 'Branch Entity has been added successfully.';
             }
-
+    
             // Log the action in the Tracker model
             $insertedId = $branch->branch_entity_id;
-            $user_id = $request->user_id; // Get the user ID from the request
-            $module = 'Branch'; // Define the module
+            $user_id = $request->user_id; 
+            $module = 'Branch'; 
             $details = [
                 'message' => $action === 'ADDED' ? 'Branch added' : 'Branch updated',
                 'branch_name' => $branch->branch_name,
@@ -168,7 +170,7 @@ class BranchController extends Controller
                 'user_id' => $user_id,
                 'timestamp' => now()->toString(),
             ];
-
+    
             Tracker::create([
                 'action' => $action,
                 'model' => $module,
@@ -178,10 +180,9 @@ class BranchController extends Controller
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
-
-            // Redirect with success message
+    
             return redirect('/branch')->with('success', $message);
-
+    
         } catch (QueryException $e) {
             Log::error('Database Query Error: ' . $e->getMessage());
             return redirect()->back()->withErrors(['error' => 'An unexpected database error occurred.']);
@@ -190,7 +191,7 @@ class BranchController extends Controller
             return redirect()->back()->withErrors(['error' => 'An unexpected error occurred.']);
         }
     }
-
+    
 
     public function view()
     {

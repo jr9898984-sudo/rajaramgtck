@@ -108,56 +108,59 @@
 
  
                                         <!-- TAN Registration -->
-                                     <div class="form-floating col-md-4 mb-3 ">
+                                     <!-- TAN Registered Dropdown -->
+<div class="form-floating col-md-4 mb-3">
+    <select class="form-control" id="tan_registered" name="tan_registered" onchange="toggleTanDocumentField()">
+        <option value="" disabled {{ !isset($companyData) && old('tan_registered') === null ? 'selected' : '' }}>Select</option>
+        <option value="Yes" {{ (isset($companyData) && $companyData->tan) || old('tan') ? 'selected' : '' }}>Yes</option>
+        <option value="No" {{ old('tan_registered', isset($companyData) && !$companyData->tan ? 'No' : null) === 'No' ? 'selected' : '' }}>No</option>
+    </select>
+    <label for="tan_registered" class="ps-4">Do you have a TAN? <span class="requiredClass">*</span></label>
+</div>
 
-                                            <select class="form-control " id="tan_registered"  name="tan_registered" onchange="toggleTanDocumentField()">                                                        
-
-                                                <option value="{{old('tan_registered')}}" disabled {{ !isset($companyData) && old('tan_registered') === null ? 'selected' : '' }}> </option>
-                                                <option value="Yes" {{ (isset($companyData) && $companyData->tan) || old('tan') ? 'selected' : '' }}>Yes</option>
-                                                    <option value="No" {{ old('tan_registered', isset($companyData) && !$companyData->tan ? 'No' : null) === 'No' ? 'selected' : '' }}>No </option>
-                                            </select>
-                                            <label for="tan_registered" class="ps-4">Do you have a TAN? <span class="requiredClass">*</span></label>
-
-                                        </div>
-
-
-                                        <!-- TAN Field -->
-                                        <div class="form-floating col-md-4 mb-3" id="tan_field" 
-                                            style="display: {{ isset($companyData) && $companyData->tan_registered == 'Yes' ? 'block' : (old('tan_registered') == 'Yes' ? 'block' : 'none') }};">
-                                            <input type="text" class="form-control @error('tan') is-invalid @enderror" 
-                                                id="tan" name="tan" placeholder="ABCD12345E"
-                                                value="{{ isset($companyData) ? $companyData->tan : old('tan') }}"
-                                                pattern="[A-Z]{4}[0-9]{5}[A-Z]{1}" maxlength="10" required
-                                                oninput="this.value = this.value.toUpperCase();">
-                                            <label for="tan" class="ps-4">TAN <span class="requiredClass">*</span></label>
-                                            <div class="invalid-feedback">Please provide a valid TAN Number.</div>
-                                        </div>
-
-
+<!-- TAN Field (Initially Hidden If "No" is Selected) -->
+<div class="form-floating col-md-4 mb-3" id="tan_field" 
+    style="display: {{ (isset($companyData) && $companyData->tan_registered == 'Yes') || old('tan_registered') == 'Yes' ? 'block' : 'none' }};">
+    
+    <input type="text" class="form-control @error('tan') is-invalid @enderror" 
+        id="tan" name="tan" placeholder="ABCD12345E"
+        value="{{ isset($companyData) ? $companyData->tan : old('tan') }}"
+        pattern="[A-Z]{4}[0-9]{5}[A-Z]{1}" maxlength="10"
+        oninput="this.value = this.value.toUpperCase();">
+    
+    <label for="tan" class="ps-4">TAN <span class="requiredClass">*</span></label>
+    
+    <div class="invalid-feedback">Please provide a valid TAN Number.</div>
+</div>
 
 
 
 
-                                        <div class="form-floating col-md-4 mb-3">
-                                            <select class="form-control" id="lin_registered" name="lin_registered" onchange="toggleLinDocumentField()">
-                                                <option value="" disabled {{ !isset($companyData) && old('lin_registered') === null ? 'selected' : '' }}></option>
-                                                <option value="Yes" {{ (isset($companyData) && $companyData->lin_registered == 'Yes') || old('lin_registered') == 'Yes' ? 'selected' : '' }}>Yes</option>
-                                                <option value="No" {{ old('lin_registered', isset($companyData) && !$companyData->lin_registered ? 'No' : '') === 'No' ? 'selected' : '' }}>No </option>
-                                            </select>
-                                            <label for="lin_registered" class="ps-4">Do you have a LIN? <span class="requiredClass">*</span></label>
 
-                                        </div>
+                                        <!-- LIN Registered Dropdown -->
+<div class="form-floating col-md-4 mb-3">
+    <select class="form-control" id="lin_registered" name="lin_registered" onchange="toggleLinDocumentField()">
+        <option value="" disabled {{ !isset($companyData) && old('lin_registered') === null ? 'selected' : '' }}>Select</option>
+        <option value="Yes" {{ (isset($companyData) && $companyData->lin_registered == 'Yes') || old('lin_registered') == 'Yes' ? 'selected' : '' }}>Yes</option>
+        <option value="No" {{ old('lin_registered', isset($companyData) && !$companyData->lin_registered ? 'No' : '') === 'No' ? 'selected' : '' }}>No</option>
+    </select>
+    <label for="lin_registered" class="ps-4">Do you have a LIN? <span class="requiredClass">*</span></label>
+</div>
 
-                                        <div class="form-floating col-md-4 mb-3" id="lin_number_field" 
-                                            style="display: {{ (isset($companyData) && $companyData->lin_registered == 'Yes') || old('lin_registered') == 'Yes' ? 'block' : 'none' }};">
-                                            <input type="text" class="form-control @error('lin_number') is-invalid @enderror" 
-                                                id="lin_number" name="lin_number" placeholder="L1234567"
-                                                value="{{ isset($companyData) ? $companyData->lin_number : old('lin_number') }}"
-                                                pattern="^[A-Z]{1}[0-9]{7}$" maxlength="8" required
-                                                oninput="this.value = this.value.toUpperCase();">
-                                            <label for="lin_number" class="ps-4">LIN <span class="requiredClass">*</span></label>
-                                            <div class="invalid-feedback">Please provide a valid LIN Number (e.g., L1234567). </div>
-                                        </div>
+<!-- LIN Number Input Field (Hidden If "No" is Selected) -->
+<div class="form-floating col-md-4 mb-3" id="lin_number_field" 
+    style="display: {{ (isset($companyData) && $companyData->lin_registered == 'Yes') || old('lin_registered') == 'Yes' ? 'block' : 'none' }};">
+    
+    <input type="text" class="form-control @error('lin_number') is-invalid @enderror" 
+        id="lin_number" name="lin_number" placeholder="L1234567"
+        value="{{ isset($companyData) ? $companyData->lin_number : old('lin_number') }}"
+        pattern="^[A-Z]{1}[0-9]{7}$" maxlength="8"
+        oninput="this.value = this.value.toUpperCase();">
+    
+    <label for="lin_number" class="ps-4">LIN <span class="requiredClass>*</span></label>
+    
+    <div class="invalid-feedback">Please provide a valid LIN Number (e.g., L1234567). </div>
+
 
 
 
@@ -228,10 +231,10 @@
                                                     <input type="text" class="form-control @error('gst_number') is-invalid @enderror" 
                                                         id="gst_number" name="gst_number" placeholder="L1234567"
                                                         value="{{ isset($companyData) ? $companyData->gst_number : old('gst_number') }}"
-                                                        pattern="^[0-9]{2}[A-Z]{4}[0-9]{4}[A-Z]{1}[1-9]{1}[A-Z]{1}[0-9]{1}$" maxlength="15" required
+                                                        pattern="^[0-9]{2}[A-Z]{4}[0-9]{4}[A-Z]{1}[1-9]{1}[A-Z]{1}[0-9]{1}$" maxlength="14" required
                                                         oninput="this.value = this.value.toUpperCase();">
                                                     <label for="gst_number" class="ps-4">GST <span class="requiredClass">*</span></label>
-                                                    <div class="invalid-feedback">Please provide a valid GST Number (e.g., GG999999999999999).</div>
+                                                    <div class="invalid-feedback">Please provide a valid GST Number (e.g., 55RRRR4546T6T6).</div>
                                                 </div>
 
 
@@ -339,7 +342,7 @@
                                                     <input type="text" class="form-control @error('pf_code_number') is-invalid @enderror" 
                                                         id="pf_code_number" name="pf_code_number" placeholder="AAABC1234567X1"
                                                         value="{{ isset($companyData) ? $companyData->pf_code_number : old('pf_code_number') }}"
-                                                        pattern="^[A-Z]{2}\d{15}$"  maxlength="17" required
+                                                        pattern="^[A-Z]{2}[A-Z]{3}[0-9]{7}[A-Z0-9]{0,3}$"  maxlength="15" required
                                                         oninput="this.value = this.value.toUpperCase();">
                                                     <label for="pf_code_number" class="ps-4" > <span class="requiredClass">*</span>PF </label>
                                                     <div class="invalid-feedback">Please provide a valid PF Number (e.g., AAABC1234567X1).</div>
