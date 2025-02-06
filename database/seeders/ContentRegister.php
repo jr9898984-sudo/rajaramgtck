@@ -47,11 +47,14 @@ class ContentRegister extends Seeder
                     'SAL_ADV' => '0.00',
                     'FINES' => 'Nil',
                     'DAMAGES_LOSS' => 'Nil', 
-                    'OTHERS' => '0.00',
+                    'OTHER_DEDUCTION' =>'0',
                     'DEDUCTIONS_TOTAL' => '666745.00',
                     'NET_PAYABLE' => '995922.00',
                     'MODE_OF_PAYMENT_CASH_CHEQUE_NO' => 'Through Bank OR Cheque No',
-                    'UNPAID_LWF' => 'Nil',     
+                    'UNPAID_LWF' => 'Nil',  
+                    'EARNED_CASHLESS_FORWARD' =>'Nil', 
+                    'DATE_OF_PAYMENT' => '31-01-2025',
+                    'REMARKS' => 'Nill',   
 
                 ],
                 [
@@ -81,13 +84,14 @@ class ContentRegister extends Seeder
                     'SAL_ADV' => '0.00',
                     'FINES' => 'Nil',
                     'DAMAGES_LOSS' => 'Nil',
-                    'OTHERS' => '0.00',
+                    'OTHER_DEDUCTION' =>'0',
                     'DEDUCTIONS_TOTAL' => '2000.00',
                     'NET_PAYABLE' => '37904.00',
                     'MODE_OF_PAYMENT_CASH_CHEQUE_NO' => 'Through Bank OR Cheque No',
                     'UNPAID_LWF' => 'Nil',     
-     
-                    
+                    'EARNED_CASHLESS_FORWARD' =>'Nil', 
+                    'DATE_OF_PAYMENT' => '31-01-2025',
+                    'REMARKS' => 'Nill',
                     
                     ]
             ]),
