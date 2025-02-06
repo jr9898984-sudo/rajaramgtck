@@ -101,6 +101,7 @@
                                                     <a class="btn btn-primary btn-sm" href="{{ url('lwf-form-generate/lwfwages/' . $lwf->branch_entity_id . '/' . \Carbon\Carbon::parse($lwf->monthly_start_date)->year . '/' . \Carbon\Carbon::parse($lwf->monthly_start_date)->month) }}">
                                                         Download
                                                     </a>
+                                                    
                                                 </td>
                                             </tr>
                                         @endforeach

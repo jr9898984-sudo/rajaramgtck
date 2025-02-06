@@ -149,7 +149,7 @@
                                                 <td>{{ $laidOffDays > 0 ? $laidOffDays : 'NIL' }}</td>
                                                 <td>{{ $loCount > 0 ? $loCount : 'NIL' }}</td>
                                                 <td>NIL</td>
-                                                <td></td>
+                                                <td colspan="2"></td>
                                             </tr>
 
                                             @php
@@ -197,7 +197,7 @@
                                             <tr>
                                                 <th>(a)</th>
                                                 <th colspan="4" style="text-align: left;">Maternity benefit paid in advance, of expected delivery</th>
-                                                <td colspan="1"></td>  
+                                                <td colspan="1">NIL</td>  
                                                 <td colspan="1">@if (isset($details) && count($details))
                                         {{ $details[0]['maternit_benefit_paid_date'] ?? ($details[0][0]['maternit_benefit_paid_date'] ?? 'No Employer name available') }} @endif</td>                       
                                                                 
@@ -213,7 +213,7 @@
                                             <tr>
                                                 <th>(c)</th>
                                                 <th colspan="4" style="text-align: left;">Bonus</th>
-                                                <td colspan="1"></td>  
+                                                <td colspan="1">NIL</td>  
                                                 <td colspan="1"> @if (isset($details) && count($details))
                                         {{ $details[0]['bonus_date'] ?? ($details[0][0]['bonus_date'] ?? 'No Employer name available') }} @endif</td>                       
                                 </td>                                      
@@ -221,7 +221,7 @@
                                             <tr>
                                                 <th>(d)</th>
                                                 <th colspan="4" style="text-align: left;">Leave wages as per Section 9</th>
-                                                <td colspan="1"> </td>  
+                                                <td colspan="1">NIL </td>  
                                                 <td colspan="1"> @if (isset($details) && count($details))
                                         {{ $details[0]['wages_paid_date'] ?? ($details[0][0]['wages_paid_date'] ?? 'No Employer name available') }} @endif</td>                   
                                  </td>                                      
@@ -229,7 +229,7 @@
                                             <tr>
                                                 <th>(e)</th>
                                                 <th colspan="4" style="text-align: left;">Leave wages as per Section 10</th>
-                                                <td colspan="1"></td>  
+                                                <td colspan="1">NIL</td>  
                                                 <td colspan="1">@if (isset($details) && count($details))
                                         {{ $details[0]['leave_granted_date'] ?? ($details[0][0]['leave_granted_date'] ?? 'No Employer name available') }} @endif</td> 
                            </td>                                      
