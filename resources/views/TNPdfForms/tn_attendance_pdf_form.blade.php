@@ -34,15 +34,21 @@
                                         </tr>
                                       
                                         <tr>
-                                        <td style="border: 1px solid black; text-align: left;"   colspan="43"> <strong>For the period </strong> From: 01-06-2023 To:30-06-2023</td>
+                                        <td style="border: 1px solid black; text-align: left;"   colspan="43"> <strong>For the period </strong>
+                                        @if (isset($details) && count($details))
+                                                {{ $details[0]['monthly_start_date'] ?? ($details[0][0]['monthly_start_date'] ?? 'No start date available') }} TO
+                                                {{ \Carbon\Carbon::parse($details[0]['monthly_end_date'] ?? ($details[0][0]['monthly_end_date'] ?? 'No end date available'))->format('d-m-Y') }}
+                                                @endif</td>
                                     
                                     
                                             </tr>
                                         <tr>
                                         <th style="border: 1px solid black; text-align: left;"   colspan="3">Name and Address of the Establishment:</th>
                                         <td style="border: 1px solid black; text-align: left;" colspan="40">
-                                        Granary Wholesale Private Limited,<br>
-                                        No.7/1 A and 7/1 B, Athivakkam Village, Thiruvallar District Puzal Chennai, Chennai - 600052, Tamil Nadu.
+                                        @if (isset($details) && count($details))
+                                                {{ $details[0]['company_name'] ?? ($details[0][0]['company_name'] ?? 'No company name available') }},<br>
+                                                {{ $details[0]['branch_address'] ?? ($details[0][0]['branch_address'] ?? 'No branch name available') }} - {{ $details[0]['location_code'] ?? ($details[0][0]['location_code'] ?? 'No location code available') }}, {{ $details[0]['state_name'] ?? ($details[0][0]['state_name'] ?? 'No State available')}}
+                                                @endif
                                         </td>
                                             </tr>
                                             <tr>
@@ -51,10 +57,11 @@
                                             <th style="border: 1px solid black; text-align: left;" rowspan="3" colspan="4">
                                                 Name and Address of the Employer:
                                             </th>
-                                            <td style="border: 1px solid black; text-align: left;" rowspan="3" colspan="15">
-                                                Mr. Tarun Mangal
-                                                Khatha No. 458/660/64/31/A, Harlur Main Road, Marathahalli, Sub Zone, Mahadevapura Zone, Ward No. 150,
-                                                Bengaluru, Karnataka, 560103
+                                            <td style="border: 1px solid black; text-align: left;" rowspan="3" colspan="16">
+                                            @if (isset($details) && count($details))
+                                                {{ $details[0]['emp_name'] ?? ($details[0][0]['emp_name'] ?? 'No Employer name available') }}, Director <br>
+                                                {{ $details[0]['branch_address'] ?? ($details[0][0]['branch_address'] ?? 'No branch name available') }} - {{ $details[0]['location_code'] ?? ($details[0][0]['location_code'] ?? 'No location code available') }}, {{ $details[0]['state_name'] ?? ($details[0][0]['state_name'] ?? 'No State available')}}
+                                            @endif
                                             </td>
 
                                             <!-- Festival Holidays Approval -->
@@ -62,47 +69,64 @@
                                                 Festival Holidays Approval Proceedings No. and Date:
                                             </th>
                                             <td style="border: 1px solid black; text-align: left;" colspan="21">
-                                                TNAIL/7CBENFSH468-21-00182 and 24-11-2021
+                                            @if (isset($details) && count($details))
+                                                {{ $details[0]['reg_no'] ?? ($details[0][0]['reg_no'] ?? 'No registered available') }} and <br>
+                                                {{ \Carbon\Carbon::parse($details[0]['registration_date'] ?? ($details[0][0]['registration_date'] ?? 'No registered available'))->format('d-m-Y') }}
+                                                @endif
                                             </td>
                                         </tr>
 
                                         <tr>
-                                            <!-- Approved Festival Holidays -->
-                                            <th style="border: 1px solid black; text-align: left;" colspan="3" rowspan="2">
-                                                Approved Festival Holidays:
-                                            </th>
+                                        <!-- Approved Festival Holidays -->
+                                        <th style="border: 1px solid black; text-align: left;" colspan="3" rowspan="2">
+                                            Approved Festival Holidays:
+                                        </th>
 
-                                            <!-- Holiday Headers -->
-                                            <th style="border: 1px solid black; text-align: center;" colspan="5">(1)</th>
-                                            <th style="border: 1px solid black; text-align: center;" colspan="4">(2)</th>
-                                            <th style="border: 1px solid black; text-align: center;" colspan="4">(3)</th>
-                                            <th style="border: 1px solid black; text-align: center;" colspan="4">(4)</th>
-                                            <th style="border: 1px solid black; text-align: center;" colspan="4">(5)</th>
-                                        </tr>
+                                        <!-- Holiday Headers -->
+                                        <th style="border: 1px solid black; text-align: center;" colspan="4">(1)</th>
+                                        <th style="border: 1px solid black; text-align: center;" colspan="4">(2)</th>
+                                        <th style="border: 1px solid black; text-align: center;" colspan="4">(3)</th>
+                                        <th style="border: 1px solid black; text-align: center;" colspan="4">(4)</th>
+                                        <th style="border: 1px solid black; text-align: center;" colspan="4">(5)</th>
+                                    </tr>
+
+                                    @foreach($details as $holiday)
+                                        @php
+                                            // Split holiday names into an array and clean up spaces
+                                            $holidayNames = explode(',', $holiday['holiday_names']);
+                                            $holidayNames = array_map('trim', $holidayNames); // Clean up spaces
+                                            $holidayNames = array_unique($holidayNames); // Remove duplicates
+                                        @endphp
 
                                         <tr>
-                                            <!-- Holiday Date Details -->
-                                            <td style="border: 1px solid black; text-align: center;" colspan="5">
-                                                25-12-2023 - Christmas (Sun, Asht.)
-                                            </td>
-                                            <td style="border: 1px solid black; text-align: center;" colspan="4">-</td>
-                                            <td style="border: 1px solid black; text-align: center;" colspan="4">-</td>
-                                            <td style="border: 1px solid black; text-align: center;" colspan="4">-</td>
-                                            <td style="border: 1px solid black; text-align: center;" colspan="4">-</td>
+                                            <!-- Loop through holidays and add them to each column -->
+                                            @foreach($holidayNames as $index => $holidayName)
+                                                @if ($index < 5) 
+                                                    <td style="border: 1px solid black; text-align: center;" colspan="4">
+                                                        {{ $holidayName }}
+                                                    </td>
+                                                @endif
+                                            @endforeach
                                         </tr>
+                                    @endforeach
 
-                                            </tr>                                                                 
+
+
+                                                                 
                                     <tr>
                                         <th style="border: 1px solid black; text-align: left;"   colspan="4"> Name of the Manager/In charge:</th>
                                         <td style="border: 1px solid black; text-align: left;" colspan="39">
-                                        Mr. Sanjay R Nambeesan
+                                        @if (isset($details) && count($details))
+                                                {{ $details[0]['branch_manager'] ?? ($details[0][0]['branch_manager'] ?? 'No registered available') }}<br>
+                                            @endif
                                         </td>
                                             </tr>
                                             <tr>
                                         <th style="border: 1px solid black; text-align: left;"   colspan="4"> Registration Cerificate No :</th>
                                         <td style="border: 1px solid black; text-align: left;" colspan="39">
-                                        TN/AIL7CBE/NFSH/68-21-00182
-                                        </td>
+                                        @if (isset($details) && count($details))
+                                        {{ \Carbon\Carbon::parse($details[0]['registration_date'] ?? ($details[0][0]['registration_date'] ?? 'No registered available'))->format('d-m-Y') }}
+                                        @endif                                        </td>
                                             </tr>
                                             <tr>
                                         <td style="border: 1px solid black; text-align: left;"   colspan="43">H-Weekly Holiday, FH - Festival Holiday, NH - National Holiday, EL - Earned Leave, ML - Medical Leave, HW - Holidays with Wages, MBL - Maternity Leave,
@@ -111,7 +135,7 @@
                                                                     
                                            <tr>
                                             <th style="border: 1px solid black;" rowspan="2">Serial Number</th>
-                                            <th style="border: 1px solid black;" rowspan="2">ame of the Employee</th>
+                                            <th style="border: 1px solid black;" rowspan="2">Name of the Employee</th>
                                             <th style="border: 1px solid black;" rowspan="2">Employee Identifycation No.</th>
                                             <th style="border: 1px solid black;" rowspan="2">Time at which work commences</th>
                                             <th style="border: 1px solid black;" rowspan="2">Rest  Interval</th>
@@ -140,6 +164,50 @@
 
                                     </tbody>
                                     <tbody>
+                                    @php
+                                        // Initialize variables for totals
+                                        $eagesFixedTotal = 0;  // Sum of EAGES_fIXED_INCLUDING_VDA
+                                        $payableDaysTotal = 0; // Sum of NO_OF_PAYABLE_DAYS
+                                        $overallPresentCounts = []; // To store P count per day for all employees
+                                    @endphp
+
+                                    @foreach($details as $detail)
+                                        @php
+                                            // Check if the $detail is an object and has 'emp_details' property
+                                            if (is_object($detail) && isset($detail->emp_details)) {
+                                                // Decode the JSON data into an associative array
+                                                $attendance = json_decode($detail->emp_details, true);
+
+                                                // Sum up the EAGES_fIXED_INCLUDING_VDA
+                                                $eagesFixedTotal += isset($attendance['EAGES_fIXED_INCLUDING_VDA']) ? $attendance['EAGES_fIXED_INCLUDING_VDA'] : 0;
+
+                                                // Sum up the NO_OF_PAYABLE_DAYS
+                                                $payableDaysTotal += isset($attendance['NO_OF_PAYABLE_DAYS']) ? $attendance['NO_OF_PAYABLE_DAYS'] : 0;
+
+                                                // Count 'P' (present) for each day
+                                                foreach ($attendance as $date => $status) {
+                                                    if (preg_match('/^\d{2}-\d{2}-\d{4}$/', $date)) {  // Match date format like '01-Dec-24'
+                                                        // Initialize the date with 0 if not set
+                                                        if (!isset($overallPresentCounts[$date])) {
+                                                            $overallPresentCounts[$date] = 0;
+                                                        }
+                                                        if ($status === 'P') {
+                                                            // Increment the count of 'P' for the specific date
+                                                            $overallPresentCounts[$date]++;
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        @endphp
+                                    @endforeach
+
+                                    <!-- Display Employee Data (optional) -->
+                                    @foreach($details as $detail)
+                                        @php
+                                            if (is_object($detail) && isset($detail->emp_details)) {
+                                                $attendance = json_decode($detail->emp_details, true);
+                                            }
+                                        @endphp
                                     <tr>
                                                 <td style="border: 1px solid black;">1</td>
                                                 <td style="border: 1px solid black;">2</td>
@@ -147,37 +215,13 @@
                                                 <td style="border: 1px solid black;">4</td>
                                                 <td style="border: 1px solid black;">5</td>
                                                 <td style="border: 1px solid black;">6</td>
-                                                <td style="border: 1px solid black;">1</td>
-                                                <td style="border: 1px solid black;">2</td>
-                                                <td style="border: 1px solid black;">3</td>
-                                                <td style="border: 1px solid black;">4</td>
-                                                <td style="border: 1px solid black;">5</td>
-                                                <td style="border: 1px solid black;">6</td>
-                                                <td style="border: 1px solid black;">7</td>
-                                                <td style="border: 1px solid black;">8</td>
-                                                <td style="border: 1px solid black;">9</td>
-                                                <td style="border: 1px solid black;">10</td>
-                                                <td style="border: 1px solid black;">11</td>
-                                                <td style="border: 1px solid black;">12</td>
-                                                <td style="border: 1px solid black;">13</td>
-                                                <td style="border: 1px solid black;">14</td>
-                                                <td style="border: 1px solid black;">15</td>
-                                                <td style="border: 1px solid black;">16</td>
-                                                <td style="border: 1px solid black;">17</td>
-                                                <td style="border: 1px solid black;">18</td>
-                                                <td style="border: 1px solid black;">19</td>
-                                                <td style="border: 1px solid black;">20</td>
-                                                <td style="border: 1px solid black;">21</td>
-                                                <td style="border: 1px solid black;">22</td>
-                                                <td style="border: 1px solid black;">23</td>
-                                                <td style="border: 1px solid black;">24</td>
-                                                <td style="border: 1px solid black;">25</td>
-                                                <td style="border: 1px solid black;">26</td>
-                                                <td style="border: 1px solid black;">27</td>
-                                                <td style="border: 1px solid black;">28</td>
-                                                <td style="border: 1px solid black;">29</td>
-                                                <td style="border: 1px solid black;">30</td>
-                                                <td style="border: 1px solid black;">31</td>
+                                                @foreach($dates as $date)
+                                                <td style="border: 1px solid black;">{{ \Carbon\Carbon::parse($date)->format('d') }}</td> <!-- Show the short form of the weekday -->
+                                            @endforeach
+
+                                            @if (count($dates) < 31)
+                                                <td style="border: 1px solid black;"></td> <!-- Add extra space for months with 30 days -->
+                                            @endif
                                                 <td style="border: 1px solid black;">8</td>
                                                 <td style="border: 1px solid black;">9</td>
                                                 <td style="border: 1px solid black;">10</td>
@@ -186,93 +230,60 @@
                                                 <td style="border: 1px solid black;">13</td>
                                             </tr>
                                     <tr>
-                                                <td style="border: 1px solid black;" >NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
+
+                                    <?php $i=1; ?>
+
+                                                <td style="border: 1px solid black;" >{{ $i++ }}</td>
+                                                <td style="border: 1px solid black;">{{ $detail->fullname }}</td>
+                                                <td style="border: 1px solid black;">{{ $detail->employee_id }}</td>
                                                 <td style="border: 1px solid black;">NIL</td>
                                                 <td style="border: 1px solid black;">NIL</td>
                                                 <td style="border: 1px solid black;">NIL</td>
 
-                                                 <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td> 
+                                                @php $dateCount = 0; @endphp
+                                            @foreach ($attendance as $date => $status)
+                                                @if (preg_match('/^\d{2}-\d{2}-\d{4}$/', $date))
 
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
+                                                    <td style="border: 1px solid black;">{{ $status }}</td>
+                                                    @php $dateCount++; @endphp
+                                                @endif
+                                            @endforeach
+
+                                            @if ($dateCount < 31)
+                                                @for ($i = $dateCount; $i < 31; $i++)
+                                                    <td style="border: 1px solid black;"></td> <!-- Add extra blank cells for missing days -->
+                                                @endfor
+                                            @endif
+                                            <td style="border: 1px solid black;">{{ isset($attendance['NO_OF_PAYABLE_DAYS']) ? $attendance['NO_OF_PAYABLE_DAYS'] : '-' }}</td>
+                                            <td style="border: 1px solid black;">{{ $attendance['TOTAL_OT_HOURS_WORKED'] ?? '-' }}</td>
                                                 <td style="border: 1px solid black;">NIL</td>
                                                 <td style="border: 1px solid black;">NIL</td>
                                                 <td style="border: 1px solid black;">NIL</td>
                                                 <td style="border: 1px solid black;">NIL</td>
                                             </tr>
+                                            @endforeach
+
                                     <tr>
                                                 <th style="border: 1px solid black;" colspan="6">Total</th>
+                                                @php $dateCount = 0; @endphp
+                                            @foreach ($overallPresentCounts as $date => $count)
+                                                <th style="border: 1px solid black;">{{ $count }}</th>
+                                                @php $dateCount++; @endphp
+                                            @endforeach
+
+                                            <!-- Add blank cells for the remaining days if less than 31 -->
+                                            @if ($dateCount < 31)
+                                                @for ($i = $dateCount; $i < 31; $i++)
+                                                    <th style="border: 1px solid black;"></th>
+                                                @endfor
+                                            @endif
+                                                <td style="border: 1px solid black;">{{ $payableDaysTotal }}</td>
+                                                <th>{{ $attendance['TOTAL_OT_HOURS_WORKED'] ?? '-' }}</th> <!-- OT Hours -->
                                                 <td style="border: 1px solid black;">NIL</td>
                                                 <td style="border: 1px solid black;">NIL</td>
                                                 <td style="border: 1px solid black;">NIL</td>
                                                 <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                               
                                                 
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
                                             </tr>
                                     </tbody>
                                 </table>

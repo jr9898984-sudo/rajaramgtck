@@ -30,7 +30,7 @@ use App\Http\Controllers\PayRegisterController;
 use App\Http\Controllers\FormTpayrollController;
 use App\Http\Controllers\ChildLabourController;
 use App\Http\Controllers\ContractLabourController;
-
+use App\Http\Controllers\EmployeeStatusController;
 
 use  App\Http\Controllers\CompanyHierarchyController;
 use  App\Http\Controllers\GeographicEntityController;
@@ -436,6 +436,10 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/download-contract-labour', [ContractLabourController::class, 'downloadContractLabour'])->name('downloadContractLabour');
     Route::post('/contract-labour-upload', [ContractLabourController::class, 'uploadContractFile'])->name('file.upload');
 
+    Route::get('/employee-status/create', [EmployeeStatusController::class, 'create'])->name('employee-status.create');
+    Route::post('/employee-status/store-or-update/{employee_status_id?}', [EmployeeStatusController::class, 'storeOrUpdate'])->name('employee-status.storeOrUpdate');
+    Route::get('/employee-status', [EmployeeStatusController::class, 'index'])->name('employee-status.index');
+    Route::get('/delete-employee-status/{status}', [EmployeeStatusController::class, 'destroy'])->name('employee-status.destroy');
 
 
     Route::resource(
