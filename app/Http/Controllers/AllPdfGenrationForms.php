@@ -13,6 +13,8 @@ use App\Models\Maternity_Benefit;
 use App\Models\SuspensionModel;
 use App\Models\ChildLabour; 
 use App\Models\ContractorLabour; 
+use App\Models\EmployeeStatus; 
+
 
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -1733,8 +1735,12 @@ public function generateformUpdf($name, $branchId, $year, $State)
     }
     $finalDeductions =$collectedData['finalDeductions'] ;
     $contractorLabourData =$collectedData['contractorLabourData'] ;
+    $finalSuspendedandCompensationData =$collectedData['finalSuspendedandCompensationData'] ;
+    $payrollDataonlyforearned =$collectedData['payrollDataonlyforearned'] ;
 
     $data = [
+        'payrollDataonlyforearned' =>$payrollDataonlyforearned,
+        'finalSuspendedandCompensationData' =>$finalSuspendedandCompensationData,
         'finalDeductions' => $finalDeductions, 
         'contractorLabourData' => $contractorLabourData, 
         'mergedData' => $mergedData, 
@@ -1796,6 +1802,133 @@ public function formUData($State, $branchId, $year)
             'states.id as state_id'
         )
         ->get();
+       
+
+
+
+        $maternityalls = Maternity_Benefit::leftJoin('company_branch', 'company_branch.branch_entity_id', '=', 'maternity_benefit.branch_entity_id')
+        ->leftJoin('attendance_register', function ($join) {
+            $join->on('attendance_register.employee_id', '=', 'maternity_benefit.employee_id')
+                ->on('attendance_register.branch_entity_id', '=', 'maternity_benefit.branch_entity_id') // Ensures same branch
+                ->whereRaw("
+                    MONTH(attendance_register.monthly_start_date) = 
+                    CASE 
+                        WHEN MONTH(maternity_benefit.maternity_end_date) = 12 THEN 1 
+                        ELSE MONTH(maternity_benefit.maternity_end_date) + 1 
+                    END
+                ") // Ensures next month is checked
+                ->whereRaw("
+                    YEAR(attendance_register.monthly_start_date) = 
+                    CASE 
+                        WHEN MONTH(maternity_benefit.maternity_end_date) = 12 THEN YEAR(maternity_benefit.maternity_end_date) + 1 
+                        ELSE YEAR(maternity_benefit.maternity_end_date) 
+                    END
+                "); // Adjusts year for December to January transition
+        })
+        ->where('maternity_benefit.is_active', 1)
+        ->where('maternity_benefit.branch_entity_id', $branchId) // Branch filter
+        ->where('company_branch.branch_state_id', $State) // State filter
+        ->whereYear('maternity_benefit.maternity_start_date', $year) // Maternity start year filter
+        ->whereYear('attendance_register.monthly_start_date', $year) // Attendance year filter
+        ->selectRaw("
+            COUNT(DISTINCT maternity_benefit.employee_id) as total_employees_checked,
+            COUNT(DISTINCT CASE 
+                WHEN JSON_LENGTH(attendance_register.emp_details) > 0 THEN maternity_benefit.employee_id 
+            END) as employees_with_attendance,
+            COUNT(DISTINCT CASE 
+                WHEN JSON_SEARCH(attendance_register.emp_details, 'one', 'P') IS NOT NULL 
+                THEN maternity_benefit.employee_id 
+            END) as employees_present_after_maternity,
+            COUNT(DISTINCT CASE
+                WHEN attendance_register.employee_id IS NULL THEN maternity_benefit.employee_id
+            END) as employees_with_missing_attendance,
+            
+            -- Women who died before delivery
+            COUNT(DISTINCT CASE 
+                WHEN women_died_date IS NOT NULL AND women_died_date < proof_of_delivery_date THEN maternity_benefit.employee_id
+            END) as women_died_before_delivery,
+            
+            -- Women who died after delivery
+            COUNT(DISTINCT CASE 
+                WHEN women_died_date IS NOT NULL AND women_died_date > proof_of_delivery_date THEN maternity_benefit.employee_id
+            END) as women_died_after_delivery,
+            
+            -- Women still alive (no death date)
+            COUNT(DISTINCT CASE 
+                WHEN women_died_date IS NULL THEN maternity_benefit.employee_id
+            END) as women_still_alive,
+            
+            -- Total Employee Count in Pre-Natal Confinement
+            COUNT(DISTINCT CASE 
+                WHEN pre_natal_confinement_date IS NOT NULL THEN maternity_benefit.employee_id
+            END) as total_employee_pre_natal_count,
+            
+            -- Total Employee Count in Post-Natal Confinement
+            COUNT(DISTINCT CASE 
+                WHEN post_natal_confinement_date IS NOT NULL THEN maternity_benefit.employee_id
+            END) as total_employee_post_natal_count,
+            
+            -- Total Employees in Pre or Post-Natal Confinement
+            COUNT(DISTINCT CASE 
+                WHEN pre_natal_confinement_date IS NOT NULL OR post_natal_confinement_date IS NOT NULL THEN maternity_benefit.employee_id
+            END) as total_pre_post_natal_employees,
+    
+            -- Debug: Select the Pre and Post Natal Confinement Dates for visibility
+            maternity_benefit.pre_natal_confinement_date,
+            maternity_benefit.post_natal_confinement_date
+        ")
+        ->first();
+    
+    
+    
+
+        
+        $payrollDataonlyforearned = PayRegister::join('company_branch', 'company_branch.branch_entity_id', '=', 'pay_register.branch_entity_id')
+        ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
+        ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
+        ->join('emp_jobs_dept_detail', 'employee_personal_details.emp_per_id', '=', 'emp_jobs_dept_detail.employee_personal_id')
+        ->join('attendance_register', 'attendance_register.employee_id', '=', 'pay_register.employee_id')
+        ->where('pay_register.is_active', 1)
+        ->where('pay_register.branch_entity_id', $branchId)
+        ->whereYear('pay_register.monthly_start_date', $year)
+        ->where('company_branch.branch_state_id', $State)
+        ->where('attendance_register.branch_entity_id', $branchId)
+        ->whereYear('attendance_register.monthly_start_date', $year)
+        ->whereRaw("JSON_UNQUOTE(JSON_EXTRACT(pay_register.emp_details, '$.Earned_Cashless_Forward')) IS NOT NULL")
+        ->whereRaw("JSON_UNQUOTE(JSON_EXTRACT(pay_register.emp_details, '$.Earned_Cashless_Forward')) != '' 
+                    AND JSON_UNQUOTE(JSON_EXTRACT(pay_register.emp_details, '$.Earned_Cashless_Forward')) != '0'")
+        ->selectRaw("
+            SUM(CASE WHEN LOWER(employee_personal_details.gender) = 'male' 
+                     AND JSON_SEARCH(attendance_register.emp_details, 'one', 'PL') IS NOT NULL THEN 1 ELSE 0 END) as male_pl_leaves_taken,
+            SUM(CASE WHEN LOWER(employee_personal_details.gender) = 'female' 
+                     AND JSON_SEARCH(attendance_register.emp_details, 'one', 'PL') IS NOT NULL THEN 1 ELSE 0 END) as female_pl_leaves_taken,
+            
+            SUM(CASE WHEN LOWER(employee_personal_details.gender) = 'male' 
+                     THEN CAST(JSON_UNQUOTE(JSON_EXTRACT(pay_register.emp_details, '$.Earned_Cashless_Forward')) AS DECIMAL(10,2)) ELSE 0 END) as male_total_compensation,
+            SUM(CASE WHEN LOWER(employee_personal_details.gender) = 'female' 
+                     THEN CAST(JSON_UNQUOTE(JSON_EXTRACT(pay_register.emp_details, '$.Earned_Cashless_Forward')) AS DECIMAL(10,2)) ELSE 0 END) as female_total_compensation,
+    
+            GROUP_CONCAT(DISTINCT CASE WHEN LOWER(employee_personal_details.gender) = 'male' 
+                                       THEN pay_register.monthly_start_date END ORDER BY pay_register.monthly_start_date ASC) as male_monthly_start_dates,
+            GROUP_CONCAT(DISTINCT CASE WHEN LOWER(employee_personal_details.gender) = 'female' 
+                                       THEN pay_register.monthly_start_date END ORDER BY pay_register.monthly_start_date ASC) as female_monthly_start_dates,
+            
+            GROUP_CONCAT(DISTINCT CASE WHEN LOWER(employee_personal_details.gender) = 'male' 
+                                       THEN emp_jobs_dept_detail.entity_date_of_joining END ORDER BY emp_jobs_dept_detail.entity_date_of_joining ASC) as male_joining_dates,
+            GROUP_CONCAT(DISTINCT CASE WHEN LOWER(employee_personal_details.gender) = 'female' 
+                                       THEN emp_jobs_dept_detail.entity_date_of_joining END ORDER BY emp_jobs_dept_detail.entity_date_of_joining ASC) as female_joining_dates,
+            
+            COUNT(CASE WHEN LOWER(employee_personal_details.gender) = 'male' THEN 1 END) as male_count,
+            COUNT(CASE WHEN LOWER(employee_personal_details.gender) = 'female' THEN 1 END) as female_count
+        ")
+        ->first();
+    
+
+
+
+    
+    
+
 
     // Initialize Maternity and Contractor Labour Data (ensure they exist even if no data)
     $maternityData = collect();
@@ -1836,14 +1969,6 @@ public function formUData($State, $branchId, $year)
         });
     
 
-        $maternityalls = Maternity_Benefit::join('company_branch', 'company_branch.branch_entity_id', '=', 'maternity_benefit.branch_entity_id')
-        ->where('maternity_benefit.is_active', 1)
-        ->where('maternity_benefit.branch_entity_id', $branchId)
-        ->whereYear('maternity_benefit.maternity_start_date', $year)
-        ->where('company_branch.branch_state_id', $State)
-       
-        ->get();
-    
         
         $totalYearlyGross = $monthlyGrossSalarySum->sum();
     
@@ -1862,9 +1987,47 @@ public function formUData($State, $branchId, $year)
             'contract_labour.no_of_mandays_worked'
         )
         ->get();
+        $EmployeeStatusData = EmployeeStatus::join('company_branch', 'company_branch.branch_entity_id', '=', 'employee_status.branch_entity_id')
+        ->where('employee_status.is_active', 1)
+        ->where('employee_status.branch_entity_id', $branchId)
+        ->whereYear('employee_status.employee_status_date', $year)
+        ->where('company_branch.branch_state_id', $State)
+        ->selectRaw('YEAR(employee_status.employee_status_date) as year, COUNT(*) as total_employees, SUM(employee_status.compensation_amount) as total_compensation')
+        ->groupBy('year')
+        ->get()
+        ->keyBy('year'); // Store by year for easy merging
+    
+    $SuspensionModelData = SuspensionModel::join('company_branch', 'company_branch.branch_entity_id', '=', 'suspension.branch_entity_id')
+        ->where('suspension.is_active', 1)
+        ->where('suspension.branch_entity_id', $branchId)
+        ->whereYear('suspension.date_of_suspension', $year)
+        ->where('company_branch.branch_state_id', $State)
+        ->selectRaw('YEAR(suspension.date_of_suspension) as year, COUNT(*) as total_suspended, SUM(suspension.amount_of_subsistance_allowance_paid) as total_amount_of_subsistance_allowance_paid')
+        ->groupBy('year')
+        ->get()
+        ->keyBy('year'); // Store by year for easy merging
+    
+    // Merging both datasets
+    $finalData = [];
+    
+    $years = $EmployeeStatusData->keys()->merge($SuspensionModelData->keys())->unique();
+    
+    foreach ($years as $year) {
+        $finalData[$year] = [
+            'year' => $year,
+            'total_employees' => $EmployeeStatusData[$year]->total_employees ?? 0,
+            'total_compensation' => $EmployeeStatusData[$year]->total_compensation ?? 0,
+            'total_suspended' => $SuspensionModelData[$year]->total_suspended ?? 0,
+            'total_amount_of_subsistance_allowance_paid' => $SuspensionModelData[$year]->total_amount_of_subsistance_allowance_paid ?? 0,
+        ];
+    }
+    
+    $finalSuspendedandCompensationData = array_values($finalData); // Re-index array
+    
     
 
-         }
+
+         }//pay & att conditin is true
 
     // Process Payroll Data: Gender counts and earned wages calculation
     $payrollDetails = $payrollData->map(function ($item) {
@@ -2018,9 +2181,10 @@ public function formUData($State, $branchId, $year)
     
     
 
-    
     // Return the final data
     return [
+        'payrollDataonlyforearned' =>$payrollDataonlyforearned,
+        'finalSuspendedandCompensationData' =>$finalSuspendedandCompensationData,
         'finalDeductions' => $finalDeductions,
         'payrollData' => $finalGroupedDataPay,
         'attendanceData' => $finalGroupedDataAttendance,

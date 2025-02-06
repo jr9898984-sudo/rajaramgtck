@@ -419,32 +419,24 @@
                                         <th style="text-align: left; border: 1px solid black;"  colspan="9">No. of employees whose employment is ceased :</th>
 
                                         </tr>
-                                         <tr>
-                                            <th style="text-align: center; border: 1px solid black;" colspan="4">No. of employees discharged / dismissed / terminated / retrenched / resigned / retired during the year	</th>
-                                            <th style="text-align: center; border: 1px solid black;" colspan="1">Amount of Compensation paid</th>
-                                            <th style="text-align: center; border: 1px solid black;" colspan="2">No. of employees suspended during the year	</th>
-                                            <th style="text-align: center; border: 1px solid black;" colspan="2">Amount of subsistence allowance paid		</th>
-
-                                        </tr>
-
-                                        <tr>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="4"></td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="1"></td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2"></td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2"></td>
-                                        </tr>
-                                        <tr>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="4"></td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="1"></td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2"></td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2"></td>
-                                        </tr>
-                                        <tr>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="4"></td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="1"></td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2"></td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2"></td>
-                                        </tr>
+                                    
+                                            <tr>
+                                                <th style="text-align: center; border: 1px solid black;" colspan="4">
+                                                    No. of employees discharged / dismissed / terminated / retrenched / resigned / retired during the year
+                                                </th>
+                                                <th style="text-align: center; border: 1px solid black;" colspan="1">Amount of Compensation paid</th>
+                                                <th style="text-align: center; border: 1px solid black;" colspan="2">No. of employees suspended during the year</th>
+                                                <th style="text-align: center; border: 1px solid black;" colspan="2">Amount of subsistence allowance paid</th>
+                                            </tr>
+                                    
+                                            @foreach($finalSuspendedandCompensationData as $fscd)
+                                                <tr>
+                                                    <td style="text-align: center; border: 1px solid black;" colspan="4">{{ $fscd['total_employees'] }}</td>
+                                                    <td style="text-align: center; border: 1px solid black;" colspan="1">{{ $fscd['total_compensation'] }}</td>
+                                                    <td style="text-align: center; border: 1px solid black;" colspan="2">{{ $fscd['total_suspended'] }}</td>
+                                                    <td style="text-align: center; border: 1px solid black;" colspan="2">{{ $fscd['total_amount_of_subsistance_allowance_paid'] }}</td>
+                                                </tr>
+                                            @endforeach
                                         <tr>
                                             <td style="" colspan="9"></td>
                                         </tr>	
@@ -461,24 +453,31 @@
                                             <th style="text-align: center; border: 1px solid black;" colspan="2">No. of employees paid wages / salary in lieu of Earned Leave</th>
 
                                         </tr>
+                                     
+                                       
+                                 
+
+                                        <!-- Display the accumulated totals after the loop -->
                                         <tr>
-                                        <td style="text-align: center; border: 1px solid black;" colspan="1">i)</td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="1">i)</td>
                                             <td style="text-align: left; border: 1px solid black;" colspan="1">Men</td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="1">1</td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2">1</td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2">1</td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2">600</td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="1">{{ $payrollDataonlyforearned['male_count'] ?? NIL }}</td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="2"> {{ $payrollDataonlyforearned['male_count'] ?? NIL }} </td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="2">{{ $payrollDataonlyforearned['male_count'] ?? NIL }} </td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="2">{{ $payrollDataonlyforearned['male_total_compensation'] ?? NIL}}</td>
 
                                         </tr>
+
                                         <tr>
-                                        <td style="text-align: center; border: 1px solid black;" colspan="1">ii)</td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="1">ii)</td>
                                             <td style="text-align: left; border: 1px solid black;" colspan="1">Women</td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="1"></td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2"></td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2"></td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2"></td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="1">{{ $payrollDataonlyforearned['female_count'] ?? NIL}}</td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="2"> {{ $payrollDataonlyforearned['female_count'] ?? NIL}} </td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="2">{{ $payrollDataonlyforearned['female_count'] ?? NIL }} </td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="2">{{ $payrollDataonlyforearned['female_total_compensation']?? NIL }}</td>
 
                                         </tr>
+
                                         <tr>
                                             <td style="" colspan="9"></td>
                                         </tr>	

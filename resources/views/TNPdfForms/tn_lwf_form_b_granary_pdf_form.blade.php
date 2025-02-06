@@ -72,18 +72,7 @@
                                 </thead>
                                 <tbody>
                                     
-                                <tr style="text-align: center;">
-                                        <th>(1)</th>
-                                        <th>(2)</th>
-                                        <th>(3)</th>
-                                        <th colspan="2">(4)</th>
-                                        <th>(5)</th>
-                                        <th>(6)</th>
-                                       
-                                      
-                                        
-                                        
-                                    </tr>
+                             C
                                
                                 <tr style="text-align: center;">
                                         <th>Jan- 23</th>
