@@ -1,7 +1,7 @@
 @foreach($modelPopFiles as $file)
     @include($file)
 @endforeach
-@include('Maternity.maternity_paid_uploadFile_pop_up');
+@include('Maternity.maternity_paid_uploadFile_pop_up')
 <div class="wrapper">
     <div class="content-page">
     <h1 class="mt-4">Maternity </h1>
