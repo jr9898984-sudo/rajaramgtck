@@ -36,8 +36,8 @@
                                         <tr>
                                         <td style="border: 1px solid black; text-align: left;"   colspan="43"> <strong>For the period </strong>
                                         @if (isset($details) && count($details))
-                                                {{ $details[0]['monthly_start_date'] ?? ($details[0][0]['monthly_start_date'] ?? 'No start date available') }} TO
-                                                {{ \Carbon\Carbon::parse($details[0]['monthly_end_date'] ?? ($details[0][0]['monthly_end_date'] ?? 'No end date available'))->format('d-m-Y') }}
+                                        {{ \Carbon\Carbon::parse($details[0]['monthly_start_date'] ?? ($details[0][0]['monthly_start_date'] ?? 'No end date available'))->format('d-m-Y') }}
+                                        {{ \Carbon\Carbon::parse($details[0]['monthly_end_date'] ?? ($details[0][0]['monthly_end_date'] ?? 'No end date available'))->format('d-m-Y') }}
                                                 @endif</td>
                                     
                                     
@@ -170,6 +170,7 @@
                                         $payableDaysTotal = 0; // Sum of NO_OF_PAYABLE_DAYS
                                         $overallPresentCounts = []; // To store P count per day for all employees
                                     @endphp
+                                    
 
                                     @foreach($details as $detail)
                                         @php
@@ -183,7 +184,18 @@
 
                                                 // Sum up the NO_OF_PAYABLE_DAYS
                                                 $payableDaysTotal += isset($attendance['NO_OF_PAYABLE_DAYS']) ? $attendance['NO_OF_PAYABLE_DAYS'] : 0;
-
+                                                // Count 'A' (absent) in employee's attendance
+                                                    $absentCount = 0;
+                                                    foreach ($attendance as $date => $status) {
+                                                        if (preg_match('/^\d{2}-\d{2}-\d{4}$/', $date) && $status === 'A') {
+                                                            $absentCount++;
+                                                        }
+                                                    }
+                                                    $totalAbsences = $details->map(function ($detail) {
+                                                        $attendance = json_decode($detail->emp_details, true);
+                                                        return count(array_filter($attendance, fn($status) => $status === 'A'));
+                                                    })->sum();
+                                                    
                                                 // Count 'P' (present) for each day
                                                 foreach ($attendance as $date => $status) {
                                                     if (preg_match('/^\d{2}-\d{2}-\d{4}$/', $date)) {  // Match date format like '01-Dec-24'
@@ -256,8 +268,8 @@
                                             @endif
                                             <td style="border: 1px solid black;">{{ isset($attendance['NO_OF_PAYABLE_DAYS']) ? $attendance['NO_OF_PAYABLE_DAYS'] : '-' }}</td>
                                             <td style="border: 1px solid black;">{{ $attendance['TOTAL_OT_HOURS_WORKED'] ?? '-' }}</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">{{ $absentCount }}</td>
+                                                <td style="border: 1px solid black;">{{ number_format($detail->totalWagesForNationalHolidays, 2) }}</td>
                                                 <td style="border: 1px solid black;">NIL</td>
                                                 <td style="border: 1px solid black;">NIL</td>
                                             </tr>
@@ -279,15 +291,14 @@
                                             @endif
                                                 <td style="border: 1px solid black;">{{ $payableDaysTotal }}</td>
                                                 <th>{{ $attendance['TOTAL_OT_HOURS_WORKED'] ?? '-' }}</th> <!-- OT Hours -->
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">{{ $totalAbsences }}</td>
+                                                <td style="border: 1px solid black;">{{ number_format($totalCompanyHolidayWages, 2) }}</td>
                                                 <td style="border: 1px solid black;">NIL</td>
                                                 <td style="border: 1px solid black;">NIL</td>
                                                 
                                             </tr>
                                     </tbody>
                                 </table>
-                               Holiday List:  15/06/2023 - Yma Day /Raja Sankranti, 29/06/2023 - Bakrid (Idul Azha), 30/06/2023 - Hui Diwas/Id-Ul-Zuha/Remna Ni
                                 </div> <!-- Table Responsive -->
                             </div> <!-- Card Body -->
                         </div> <!-- Card -->

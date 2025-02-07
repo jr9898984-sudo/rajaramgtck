@@ -37,8 +37,10 @@
                                         <tr>
                                         <th style="border: 1px solid black; text-align: left;"   colspan="2">Name and Address of the Establishment:</th>
                                         <td style="border: 1px solid black; text-align: left;" colspan="8">
-                                        Granary Wholesale Private Limited,<br>
-                                        No.7/1 A and 7/1 B, Athivakkam Village, Thiruvallar District Puzal Chennai, Chennai - 600052, Tamil Nadu.
+                                        @if (isset($details) && count($details))
+                                                {{ $details[0]['company_name'] ?? ($details[0][0]['company_name'] ?? 'No company name available') }},<br>
+                                                {{ $details[0]['branch_address'] ?? ($details[0][0]['branch_address'] ?? 'No branch name available') }} - {{ $details[0]['location_code'] ?? ($details[0][0]['location_code'] ?? 'No location code available') }}, {{ $details[0]['state_name'] ?? ($details[0][0]['state_name'] ?? 'No State available')}}
+                                                @endif
                                         </td>
                                         <th style="border: 1px solid black; text-align: center;" colspan="20">Total Number of Persons employed :</th>
                                          </tr>
@@ -49,9 +51,10 @@
                                             Name and Address of the Employer:
                                         </th>
                                         <td style="border: 1px solid black; text-align: left;"  colspan="8">
-                                            Mr. Tarun Mangal
-                                            Khatha No. 458/660/64/31/A, Harlur Main Road, Marathahalli, Sub Zone, Mahadevapura Zone, Ward No. 150,
-                                            Bengaluru, Karnataka, 560103
+                                        @if (isset($details) && count($details))
+                                                {{ $details[0]['emp_name'] ?? ($details[0][0]['emp_name'] ?? 'No Employer name available') }}, Director <br>
+                                                {{ $details[0]['branch_address'] ?? ($details[0][0]['branch_address'] ?? 'No branch name available') }} - {{ $details[0]['location_code'] ?? ($details[0][0]['location_code'] ?? 'No location code available') }}, {{ $details[0]['state_name'] ?? ($details[0][0]['state_name'] ?? 'No State available')}}
+                                            @endif
                                         </td>
 
                                         <!-- Festival Holidays Approval -->
@@ -78,35 +81,49 @@
                                     <tr>
                                         <th style="border: 1px solid black; text-align: left;"   colspan="3">Name of the Manager/In charge:</th>
                                         <td style="border: 1px solid black; text-align: left;" colspan="8">
-                                        Mr. Sanjay R Nambeesan
-                                        </td>
+                                        @if (isset($details) && count($details))
+                                                {{ $details[0]['branch_manager'] ?? ($details[0][0]['branch_manager'] ?? 'No registered available') }}<br>
+                                            @endif                                        </td>
                                          <!-- Festival Holidays Approval -->
                                          <td style="border: 1px solid black; text-align: center;" colspan="4">
-                                         Nil
+                                         @if (isset($details) && count($details))
+                                                {{ $details[0]['male'] ?? ($details[0][0]['male'] ?? 'No registered available') }}<br>
+                                            @endif
                                         </td>
                                         <td style="border: 1px solid black; text-align: center;" colspan="4">
-                                        Nil
+                                        @if (isset($details) && count($details))
+                                                {{ $details[0]['woman'] ?? ($details[0][0]['woman'] ?? 'No registered available') }}<br>
+                                            @endif
                                         </td>
                                         <td style="border: 1px solid black; text-align: center;" colspan="4">
-                                        Nil
+                                        @if (isset($details) && count($details))
+                                                {{ $details[0]['young_male'] ?? ($details[0][0]['young_male'] ?? 'No registered available') }}<br>
+                                            @endif
                                         </td>
                                         <td style="border: 1px solid black; text-align: center;" colspan="7">
-                                        Nil
+                                        @if (isset($details) && count($details))
+                                                {{ $details[0]['young_female'] ?? ($details[0][0]['young_female'] ?? 'No registered available') }}<br>
+                                            @endif
                                         </td>
                                             </tr>
                                             <tr>
                                         <th style="border: 1px solid black; text-align: left;"   colspan="3"> Registration Cerificate No :</th>
                                         <td style="border: 1px solid black; text-align: left;" colspan="8">
-                                        TN/AIL7CBE/NFSH/68-21-00182
-                                        </td>
+                                        @if (isset($details) && count($details))
+                                                {{ $details[0]['reg_no'] ?? ($details[0][0]['reg_no'] ?? 'No registered available') }}  <br>
+                                                @endif                                        </td>
                                         <td style="border: 1px solid black; text-align: left;" colspan="8">
                                         <strong>Wage Period</strong>   Monthly
                                         </td>
                                         <td style="border: 1px solid black; text-align: left;" colspan="4">
-                                         <strong> Month</strong> June
+                                         <strong> Month :</strong> @if (isset($details) && count($details))
+                                        {{ \Carbon\Carbon::parse($details[0]['monthly_start_date'] ?? ($details[0][0]['monthly_start_date'] ?? 'No registered available'))->format('M') }}
+                                        @endif
                                         </td>
                                         <td style="border: 1px solid black; text-align: left;" colspan="7">
-                                        <strong>Year </strong> 2023 
+                                        <strong>Year </strong> @if (isset($details) && count($details))
+                                        {{ \Carbon\Carbon::parse($details[0]['monthly_start_date'] ?? ($details[0][0]['monthly_start_date'] ?? 'No registered available'))->format('Y') }}
+                                        @endif 
                                          </td>
                                             </tr>
                                            
@@ -189,24 +206,26 @@
                                             <td style="border: 1px solid black;">29</td>
                                             <td style="border: 1px solid black;">30</td>
                                         </tr>
+                                        @if (isset($details) && count($details))
+                                            @foreach ($details as $index => $item)
                                         <tr>
+                                            <td style="border: 1px solid black;">{{ $loop->iteration }}</td>
+                                            <td style="border: 1px solid black;">{{ $item['fullname'] }}</td>
+                                            <td style="border: 1px solid black;">{{ $item['employee_id'] }}</td>
+                                            <td style="border: 1px solid black;">{{ $item['p_count'] }}</td>
+                                            <td style="border: 1px solid black;">{{ $item['emp_details']['BASIC'] }}</td>
+                                            <td style="border: 1px solid black;">{{ $item['emp_details']['DA_VDA'] }}</td>
+                                            <td style="border: 1px solid black;">{{ $item['emp_details']['H_R_A'] }}</td>
+                                            <td style="border: 1px solid black;">{{ $item['emp_details']['OTHERS'] }}</td>
+                                            <td style="border: 1px solid black;">{{ $item['emp_details']['OT'] }}</td>
                                             <td style="border: 1px solid black;">NIL</td>
-                                            <td style="border: 1px solid black;">NIL</td>
-                                            <td style="border: 1px solid black;">NIL</td>
-                                            <td style="border: 1px solid black;">NIL</td>
-                                            <td style="border: 1px solid black;">NIL</td>
-                                            <td style="border: 1px solid black;">NIL</td>
-                                            <td style="border: 1px solid black;">NIL</td>
-                                            <td style="border: 1px solid black;">NIL</td>
-                                            <td style="border: 1px solid black;">NIL</td>
-                                            <td style="border: 1px solid black;">NIL</td>
-                                            <td style="border: 1px solid black;">NIL</td>
+                                            <td style="border: 1px solid black;">{{ $item['emp_details']['EARNED_WAGES_TOTAL'] }}</td>
                                             
                                             <!-- Advances (7 Columns) -->
-                                            <td style="border: 1px solid black;">NIL</td>
-                                            <td style="border: 1px solid black;">NIL</td>
-                                            <td style="border: 1px solid black;">NIL</td>
-                                            <td style="border: 1px solid black;">NIL</td>
+                                            <td style="border: 1px solid black;">{{ $item['emp_details']['PF'] }}</td>
+                                            <td style="border: 1px solid black;">{{ $item['emp_details']['ESI'] }}</td>
+                                            <td style="border: 1px solid black;">{{ $item['emp_details']['UNPAID_LWF'] }}</td>
+                                            <td style="border: 1px solid black;">{{ $item['emp_details']['SAL_ADV'] }}</td>
                                             <td style="border: 1px solid black;">NIL</td>
                                             <td style="border: 1px solid black;">NIL</td>
                                             <td style="border: 1px solid black;">NIL</td>
@@ -218,20 +237,24 @@
                                             <td style="border: 1px solid black;">NIL</td>
 
                                             <!-- Any Other Deductions (1 Column) -->
-                                            <td style="border: 1px solid black;">NIL</td>
+                                            <td style="border: 1px solid black;">{{ $item['emp_details']['OTHER_DEDUCTION'] }}</td>
 
                                             <!-- Total Deductions (1 Column) -->
-                                            <td style="border: 1px solid black;">NIL</td>
+                                            <td style="border: 1px solid black;">{{ $item['emp_details']['DEDUCTIONS_TOTAL'] }}</td>
 
                                             <!-- Remaining Columns -->
-                                            <td style="border: 1px solid black;">NIL</td>
-                                            <td style="border: 1px solid black;">NIL</td>
-                                            <td style="border: 1px solid black;">NIL</td>
-                                            <td style="border: 1px solid black;">NIL</td>
-                                            <td style="border: 1px solid black;">NIL</td>
-                                            <td style="border: 1px solid black;">NIL</td>
+                                            <td style="border: 1px solid black;">{{ $item['emp_details']['NET_PAYABLE'] }}</td>
+                                            <td style="border: 1px solid black;">{{$item['emp_details']['DATE_OF_PAYMENT']}}</td>
+                                            <td style="border: 1px solid black;">
+                                                {{ $item['unpaid_accumulation'] }}
+                                            </td>
+                                            
+                                            <td style="border: 1px solid black;">{{ $item['emp_details']['SUSBSITENCE_ALLOWANCE_IF_ANY'] }}</td>
+                                            <td style="border: 1px solid black;">{{ $item['emp_details']['MODE_OF_PAYMENT_CASH_CHEQUE_NO'] }}</td>
+                                            <td style="border: 1px solid black;">{{$item['emp_details']['REMARKS']}}</td>
                                         </tr>
-
+                                        @endforeach
+                                        @endif
 
                                         <!-- total -->
                                        
@@ -239,20 +262,21 @@
                                             <td style="border: 1px solid black;" colspan="3">Total</td>
                                             <!-- <td style="border: 1px solid black;">NIL</td>
                                             <td style="border: 1px solid black;">NIL</td> -->
+                                            <td style="border: 1px solid black;">{{ $details->sum('p_count') }}</td>
+                                            <td style="border: 1px solid black;">{{ $details->sum('total_basic') }}</td>
+                                            <td style="border: 1px solid black;">{{ $details->sum('da_vda') }}</td>
+                                            <td style="border: 1px solid black;">{{ $details->sum('hra') }}</td>
+                                            <td style="border: 1px solid black;">{{ $details->sum('others') }}</td>
+                                            <td style="border: 1px solid black;">{{ $details->sum('ot') }}</td>
                                             <td style="border: 1px solid black;">NIL</td>
-                                            <td style="border: 1px solid black;">NIL</td>
-                                            <td style="border: 1px solid black;">NIL</td>
-                                            <td style="border: 1px solid black;">NIL</td>
-                                            <td style="border: 1px solid black;">NIL</td>
-                                            <td style="border: 1px solid black;">NIL</td>
-                                            <td style="border: 1px solid black;">NIL</td>
-                                            <td style="border: 1px solid black;">NIL</td>
+                                            <td style="border: 1px solid black;">{{ $details->sum('earned_wages_total') }}</td>
                                             
                                             <!-- Advances (7 Columns) -->
-                                            <td style="border: 1px solid black;">NIL</td>
-                                            <td style="border: 1px solid black;">NIL</td>
-                                            <td style="border: 1px solid black;">NIL</td>
-                                            <td style="border: 1px solid black;">NIL</td>
+                                            <td style="border: 1px solid black;">{{ $details->sum('pf') }}</td>
+                                            <td style="border: 1px solid black;">{{ $details->sum('esi') }}</td>
+                                            <td style="border: 1px solid black;">{{ $details->sum(function ($item) {
+                                                return is_numeric($item['lwf']) ? $item['lwf'] : 0;}) }}</td>
+                                            <td style="border: 1px solid black;">{{ $details->sum('sal_adv') }}</td>
                                             <td style="border: 1px solid black;">NIL</td>
                                             <td style="border: 1px solid black;">NIL</td>
                                             <td style="border: 1px solid black;">NIL</td>
@@ -267,15 +291,15 @@
                                             <td style="border: 1px solid black;">NIL</td>
 
                                             <!-- Total Deductions (1 Column) -->
-                                            <td style="border: 1px solid black;">NIL</td>
+                                            <td style="border: 1px solid black;">{{ $details->sum('deductions_total') }}</td>
 
                                             <!-- Remaining Columns -->
-                                            <td style="border: 1px solid black;">NIL</td>
-                                            <td style="border: 1px solid black;">NIL</td>
-                                            <td style="border: 1px solid black;">NIL</td>
-                                            <td style="border: 1px solid black;">NIL</td>
-                                            <td style="border: 1px solid black;">NIL</td>
-                                            <td style="border: 1px solid black;">NIL</td>
+                                            <td style="border: 1px solid black;">{{ $details->sum('net_payable') }}</td>
+                                            <td style="border: 1px solid black;">-</td>
+                                            <td style="border: 1px solid black;">{{ $details->sum('unpaid_accumulation') }}</td>
+                                            <td style="border: 1px solid black;">{{ $details->sum('subsistence_allow') }}</td>
+                                            <td style="border: 1px solid black;">-</td>
+                                            <td style="border: 1px solid black;">-</td>
                                         </tr>
 
 

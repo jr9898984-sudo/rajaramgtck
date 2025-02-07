@@ -254,6 +254,8 @@ class AllPdfGenrationForms extends Controller
         switch ($name) {
             case 'attendance':
                 $detailsData = $this->fetchAttendanceData($name, $branchId, $startDate, $endDate, $branchCode);
+                $totalCompanyHolidayWages = collect($detailsData)->sum('totalWagesForNationalHolidays');
+
                 // Ensure the collection is not empty
                 if (!$detailsData->isEmpty()) {
                     // Access the first element (since it's an array of items) and check its attributes
@@ -273,20 +275,19 @@ class AllPdfGenrationForms extends Controller
     
             case 'pay':
                 $detailsData = $this->fetchPayData($name, $branchId, $startDateCycle, $endDateCycle,$branchCode);
-                $name = "PDFformat1.formT_pay_roll";
-                break;
+
                 if (!$detailsData->isEmpty()) {
                     // Access the first element (since it's an array of items) and check its attributes
                     $data = $detailsData->first();
                     // Check for other condition if needed (for example 'id' value)
-                    if ($data->id == 31) {
+                    if ($data['id'] == 31) {
                         $name = "TNPdfForms.tn_pay_register_pdf_form"; 
-                    }elseif($data->id == 29){
+                    }elseif($data['id'] == 29){
                         $name = "PDFformat1.formT_pay_roll"; 
 
                     }
                 }
-
+                break;
             default:
                 return back()->withErrors(['error' => 'Invalid form name provided.']);
         }
@@ -306,6 +307,7 @@ class AllPdfGenrationForms extends Controller
         // Prepare the data for the PDF view
         $data = [
             'details' => $detailsData,
+            // 'totalCompanyHolidayWages' => $totalCompanyHolidayWages,
             'dates' => $dates,
             'page' => $name,
             'is_pdf' => true,
@@ -322,8 +324,9 @@ class AllPdfGenrationForms extends Controller
 
 
 
-    public function fetchAttendanceData($generateFormName, $branchSelect, $startDateCycle, $endDateCycle,$branchCode){
-        return AttendanceRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
+    public function fetchAttendanceData($generateFormName, $branchSelect, $startDateCycle, $endDateCycle, $branchCode){
+        // Get attendance data
+        $attendanceData = AttendanceRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
             ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
             ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
             ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
@@ -341,10 +344,10 @@ class AllPdfGenrationForms extends Controller
             ->where('master_holidays.holiday_type', 'National')
             ->select(
                 DB::raw("CONCAT(
-                              IFNULL(employee_personal_details.first_name, ''), ' ', 
-                              IFNULL(employee_personal_details.middle_name, ''), ' ', 
-                              IFNULL(employee_personal_details.last_name, '')
-                          ) as fullname"),
+                                  IFNULL(employee_personal_details.first_name, ''), ' ', 
+                                  IFNULL(employee_personal_details.middle_name, ''), ' ', 
+                                  IFNULL(employee_personal_details.last_name, '')
+                              ) as fullname"),
                 'emp_company_table.employee_id',
                 'attendance_register.attendance_reg_id',
                 'attendance_register.monthly_start_date',
@@ -365,12 +368,58 @@ class AllPdfGenrationForms extends Controller
                 'company_branch.registration_date',
                 'company_branch.branch_manager',
                 'master_holidays.holiday_name',
-                DB::raw('GROUP_CONCAT(master_holidays.holiday_name) as holiday_names') // Aggregate multiple holiday names
+                DB::raw('GROUP_CONCAT(master_holidays.holiday_name) as holiday_names'), // Aggregate multiple holiday names
+                DB::raw('GROUP_CONCAT(master_holidays.date) as holiday_date')
             )
             ->groupBy('emp_company_table.employee_id')
             ->get();
-        
+    
+        // Iterate over each employee and calculate wages
+        foreach ($attendanceData as $data) {
+            $empDetails = json_decode($data->emp_details, true);
+            
+            // Calculate per-day wage
+            $year = date('Y', strtotime($startDateCycle));
+            $month = date('m', strtotime($startDateCycle));
+            
+            // Get total days in the given month
+            $totalDaysInMonth = cal_days_in_month(CAL_GREGORIAN, $month, $year);
+            // Calculate per-day wage based on the full month days
+            $perDayWage = $empDetails['EAGES_fIXED_INCLUDING_VDA'] / $totalDaysInMonth;            $totalWagesForNationalHolidays = 0;
+            // Get holiday dates as an array
+            $holidayDates = explode(',', $data->holiday_date);  // Example: ["2025-01-26", "2025-02-26", ...]
+    
+            // Filter holidays to include only those within the start and end date range (in the month of January)
+            $filteredHolidays = array_filter($holidayDates, function ($holidayDate) use ($startDateCycle, $endDateCycle) {
+                // Convert the holiday date to a DateTime object to compare
+                $holiday = new \DateTime($holidayDate);
+                $startDate = new \DateTime($startDateCycle);
+                $endDate = new \DateTime($endDateCycle);
+                return $holiday >= $startDate && $holiday <= $endDate;
+            });
+    
+            // Remove duplicates by converting the array to a set (array_unique)
+            $filteredHolidays = array_unique($filteredHolidays);
+
+            // Now, check if the employee worked on any of these filtered holidays
+            foreach ($filteredHolidays as $holiday) {
+                $formattedHoliday = date('d-m-Y', strtotime($holiday));
+                // Check attendance for this holiday
+                if (isset($empDetails[$formattedHoliday]) && $empDetails[$formattedHoliday] == 'P') {
+                    // Employee worked on this holiday, calculate double wages
+                    $totalWagesForNationalHolidays += ($perDayWage * 2);  // Double the per day wage
+                }
+            }
+    
+            // You can now return or display `totalWagesForNationalHolidays` for each employee
+            // Example:
+            $data->totalWagesForNationalHolidays = $totalWagesForNationalHolidays;
+        }
+    
+        return $attendanceData;
     }
+    
+    
         
     
     public function fetchPayData($generateFormName, $branchSelect, $startDateCycle, $endDateCycle,$branchCode){
@@ -378,6 +427,7 @@ class AllPdfGenrationForms extends Controller
             ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
             ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
             ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
+            ->join('attendance_register', 'attendance_register.employee_id', '=', 'pay_register.employee_id')
             ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
             ->where('pay_register.branch_entity_id', $branchSelect)
             ->where('emp_company_table.is_active', 1)
@@ -393,6 +443,7 @@ class AllPdfGenrationForms extends Controller
                 'emp_company_table.employee_id',
                 'pay_register.pay_reg_id',
                 'pay_register.emp_details',
+                'attendance_register.emp_details as attendance_details',
                 'company.company_name',
                 'company_branch.location_code',
                 'states.state_name',
@@ -404,11 +455,62 @@ class AllPdfGenrationForms extends Controller
                 'company_branch.reg_no',
                 'company_branch.registration_date',
                 'company_branch.branch_manager',
+                'employee_personal_details.gender',
+                DB::raw('YEAR(CURDATE()) - YEAR(employee_personal_details.date_of_birth) AS age'),
+                DB::raw('COUNT(CASE WHEN employee_personal_details.gender = "male" AND YEAR(CURDATE()) - YEAR(employee_personal_details.date_of_birth) > 14 THEN 1 END) AS male_over_14'),
+                DB::raw('COUNT(CASE WHEN employee_personal_details.gender = "female" AND YEAR(CURDATE()) - YEAR(employee_personal_details.date_of_birth) > 14 THEN 1 END) AS female_over_14'),
+                DB::raw('COUNT(CASE WHEN employee_personal_details.gender = "male" AND YEAR(CURDATE()) - YEAR(employee_personal_details.date_of_birth) BETWEEN 1 AND 14 THEN 1 END) AS young_male'),
+                DB::raw('COUNT(CASE WHEN employee_personal_details.gender = "female" AND YEAR(CURDATE()) - YEAR(employee_personal_details.date_of_birth) BETWEEN 1 AND 14 THEN 1 END) AS young_female')
+
             )
             ->groupBy('emp_company_table.employee_id')
             ->get();
             return $payRegisterDetails->map(function ($item) use ($generateFormName, $branchSelect, $startDateCycle, $endDateCycle) {
                 $empDetails = json_decode($item->emp_details, true);
+            
+                // Initialize a variable to keep track of the total 'P' count
+                $totalPCount = 0;
+            
+                // Check if 'attendance_details' exists and is a valid JSON
+                if (isset($item->attendance_details)) {
+                    $decodedDetails = json_decode($item->attendance_details, true);
+                    if (json_last_error() === JSON_ERROR_NONE) {
+                        // Filter keys that match the date format (e.g., 'dd-MMM-yy')
+                        $dateKeys = array_filter(
+                            array_keys($decodedDetails),
+                            fn($key) => preg_match('/^\d{2}-\d{2}-\d{4}$/', $key)
+                        );
+            
+                        // Count occurrences of 'P' in matching keys
+                        $pCount = 0;
+                        foreach ($dateKeys as $dateKey) {
+                            if ($decodedDetails[$dateKey] === 'P') {
+                                $pCount++;
+                            }
+                        }
+            
+                        // Update the total 'P' count
+                        $totalPCount += $pCount;
+            
+                        // Add the 'P' count to the item object
+                        $item->p_count = $pCount;
+            
+                        // Retain only the filtered keys in emp_details
+                        $item->emp_details = array_intersect_key($decodedDetails, array_flip($dateKeys));
+                    } else {
+                        // Handle invalid JSON
+                        $item->emp_details = [];
+                        $item->p_count = 0;
+                    }
+                } else {
+                    // Handle cases where attendance_details is not set
+                    $item->emp_details = [];
+                    $item->p_count = 0;
+                }
+                $paymentDisplay = (!isset($empDetails['DATE_OF_PAYMENT']) || $empDetails['DATE_OF_PAYMENT'] == 0)
+                    ? $empDetails['NET_PAYABLE']
+                    : 'Nill';
+                // Return the item with the additional 'P' count
                 return [
                     'generate_form_name' => $generateFormName,
                     'branchSelect' => $branchSelect,
@@ -440,16 +542,30 @@ class AllPdfGenrationForms extends Controller
                     'sal_adv' => $empDetails['SAL_ADV'] ?? 0,
                     'fines' => $empDetails['FINES'] ?? 0,
                     'damages_loss' => $empDetails['DAMAGES_LOSS'] ?? 0,
+                    'other_deduction' => $empDetails['OTHER_DEDUCTION'] ?? 0,
                     'deductions_total' => $empDetails['DEDUCTIONS_TOTAL'] ?? 0,
+                    'date_of_payment' => $empDetails['DATE_OF_PAYMENT'] ?? 0,
                     'net_payable' => $empDetails['NET_PAYABLE'] ?? 0,
+                    'lwf' => $empDetails['UNPAID_LWF'] ?? 0,
+                    'remarks' => $empDetails['REMARKS'] ?? 0,
                     'company_name' => $item->company_name,
                     'branch_address' => $item->branch_address,
                     'emp_name' => $item->emp_name,
                     'monthly_start_date' => $item->monthly_start_date,
                     'location_code' => $item->location_code,
                     'state_name' => $item->state_name,
+                    'id' => $item->id,
+                    'branch_manager' => $item->branch_manager,
+                    'reg_no' => $item->reg_no,
+                    'male' => $item->male_over_14,
+                    'woman' => $item->female_over_14,
+                    'young_male' => $item->young_male,
+                    'young_female' => $item->young_female,
+                    'p_count' => $item->p_count, // Include the 'P' count in the returned data
+                    'unpaid_accumulation'=>$paymentDisplay
                 ];
             });
+            
         }  
         public function fetchFormBData($branchSelect, $year)
         {
