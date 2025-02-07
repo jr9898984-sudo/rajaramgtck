@@ -1445,51 +1445,55 @@ public function leaveRegisterData(Request $request)
                 'daVdabalance'=> $daVdabalance,
             ];
         });
-}
-
-public function lwflist(Request $request) {
-    $data['page'] = "FormBLWF.lwf_monthly_wise";
-
-    // Fetch the branchSelect parameter from the request or default to null
-    $branchSelectFilter = $request->query('branchSelectFilter', null);
-
-    // Fetch company hierarchy
-    $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
-
-    // Base query for fetching pay register and related data
-    $query = PayRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
-        ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
-        ->join('company_branch', 'company_branch.branch_entity_id', '=', 'pay_register.branch_entity_id')
-        ->where('pay_register.is_active', 1)
-        ->select(
-            DB::raw("CONCAT(
-                          IFNULL(employee_personal_details.first_name, ''), ' ', 
-                          IFNULL(employee_personal_details.middle_name, ''), ' ', 
-                          IFNULL(employee_personal_details.last_name, '')
-                      ) as fullname"),
-            'pay_register.*',
-            'pay_register.branch_entity_id',
-            'pay_register.emp_details',
-            'emp_company_table.employee_id',
-            'company_branch.branch_name'
-        )
-        ->groupBy('pay_register.monthly_start_date','pay_register.branch_entity_id') ;
-        
-    // Apply branch filter if branchSelect is provided
-    if ($branchSelectFilter) {
-        $query->where('pay_register.branch_entity_id', $branchSelectFilter);
     }
-
-    // Execute the query and fetch the results
-    $payRecords = $query->get();
-
-    // Convert the unique collection back to a simple collection
-    $data['lwfwages'] = $payRecords;
-    // Return the view with the data
-    return view('admin-main-view', $data);
-}
-
-
+    
+    public function lwflist(Request $request) {
+        $data['page'] = "FormBLWF.lwf_monthly_wise";
+    
+        // Fetch the branchSelect parameter from the request or default to null
+        $branchSelectFilter = $request->query('branchSelectFilter', null);
+    
+        // Fetch company hierarchy
+        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+    
+        // Base query for fetching pay register and related data
+        $query = PayRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
+            ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
+            ->join('company_branch', 'company_branch.branch_entity_id', '=', 'pay_register.branch_entity_id')
+            ->join('states', 'company_branch.branch_state_id', '=', 'states.id') // Joining the states table
+            ->where('pay_register.is_active', 1)
+            ->select(
+                DB::raw("CONCAT(
+                              IFNULL(employee_personal_details.first_name, ''), ' ', 
+                              IFNULL(employee_personal_details.middle_name, ''), ' ', 
+                              IFNULL(employee_personal_details.last_name, '')
+                          ) as fullname"),
+                'pay_register.*',
+                'pay_register.branch_entity_id',
+                'pay_register.emp_details',
+                'emp_company_table.employee_id',
+                'company_branch.branch_name',
+                'states.id',        // Selecting states.id
+                'states.state_name', // Selecting states.state_name
+                DB::raw("JSON_UNQUOTE(JSON_EXTRACT(pay_register.emp_details, '$.BRANCH_CODE')) AS branch_code") // Extracting BRANCH_CODE from the JSON column
+            )
+            ->groupBy('pay_register.monthly_start_date', 'pay_register.branch_entity_id');
+    
+        // Apply branch filter if branchSelect is provided
+        if ($branchSelectFilter) {
+            $query->where('pay_register.branch_entity_id', $branchSelectFilter);
+        }
+    
+        // Execute the query and fetch the results
+        $payRecords = $query->get();
+    
+        // Convert the unique collection back to a simple collection
+        $data['lwfwages'] = $payRecords;
+    
+        // Return the view with the data
+        return view('admin-main-view', $data);
+    }
+    
 
 public function generatelwfpdf($name, $branchId, $year, $month)
 {  
@@ -1498,6 +1502,22 @@ public function generatelwfpdf($name, $branchId, $year, $month)
     // Fetching data based on form name (attendance or pay)
     if ($name === 'lwfwages') {
         $detailsData = $this->lwfFormData($branchId,$year,$month);
+        if (!$detailsData->isEmpty()) {
+            // Access the first element (since it's an array of items) and check its attributes
+            $data = $detailsData->first();
+            // Check for other condition if needed (for example 'id' value)
+        // dd( $detailsData);
+            if ($data['id'] == 31) {
+                $name = "TNPdfForms.tn_lwf_form_b_granary_pdf_form"; 
+            }
+            // if ($data['id'] == 31) {
+            //     $name = "TNPdfForms.tn_lwf_form_b_half_year_granary_pdf_form"; 
+            // }
+            elseif($data['id'] == 29){
+                $name = "pdfFormate.form_9"; 
+
+            }
+        }
     } else {
         return back()->withErrors(['error' => 'Invalid form name specified.']);
     }
@@ -1524,6 +1544,32 @@ public function generatelwfpdf($name, $branchId, $year, $month)
     // Return the PDF as a stream
     return $pdf->stream('pdf-generation.pdf');
 }
+  public function generatelwfhalfyearlypdf($name, $branchId, $year, $month)
+  {  
+   
+            // Fetching data based on form name (attendance or pay)
+            if ($name === 'lwfwages') {
+                $detailsData = $this->lwfFormData($branchId,$year,$month);
+            } else {
+            return back()->withErrors(['error' => 'Invalid form name specified.']);
+        }
+
+        // Check if $detailsData is null before calling isEmpty()
+        if (is_null($detailsData) || $detailsData->isEmpty()) {
+            return back()->withErrors(['error' => 'No records found for the given date range.']);
+        }
+        // Prepare the data for the PDF view
+        $data = [
+            'details' => $detailsData,
+            'page' => "TNPdfForms.tn_lwf_form_b_half_year_granary_pdf_form",
+            'is_pdf' => true,
+            ];
+        // Generate the PDF using DomPDF
+        $pdf = PDF::loadView($data['page'], $data)->setPaper('a4', 'landscape');
+
+// Return the PDF as a stream
+        return $pdf->stream('pdf-generation.pdf');
+        }
 private function StateWisecheckDataExists($branchSelect, $year, $month)
 {
     // Common query parameters for Attendance Register
