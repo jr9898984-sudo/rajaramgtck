@@ -86,7 +86,8 @@ use App\Http\Controllers\TnLwfFormBGranarayPdfFormController;
 use App\Http\Controllers\TnMaternityFormAPdfFormController;
 use App\Http\Controllers\TnNfHolidayFormPdfFormController;
 use App\Http\Controllers\TnRegisterEmpPdfFormController  ; 
-use App\Http\Controllers\TnWorkMenPdfFormController;  
+use App\Http\Controllers\TnWorkMenPdfFormController; 
+use App\Http\Controllers\TnLwfFormBGranarayHalfPdfFormController; 
 
 
 
@@ -589,6 +590,10 @@ Route::get('/table-pdf-lwfquarterly', [TnLwfQuarterlyFormCPdfFormController::cla
 
 Route::resource('tnlwformBgranaryform', TnLwfFormBGranarayPdfFormController::class);
 Route::get('/table-pdf-lwfformb', [TnLwfFormBGranarayPdfFormController::class, 'generateTablePdf']);
+
+Route::resource('tnlwformBhalfgranaryform', TnLwfFormBGranarayHalfPdfFormController::class);
+Route::get('/table-pdf-lwfformbhalf', [TnLwfFormBGranarayHalfPdfFormController::class, 'generateTablePdf']);
+
 
 Route::resource('tnmaternityform', TnMaternityFormAPdfFormController::class);
 Route::get('/table-pdf-maternity', [TnMaternityFormAPdfFormController::class, 'generateTablePdf']);
