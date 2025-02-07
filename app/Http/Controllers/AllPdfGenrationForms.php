@@ -1785,8 +1785,10 @@ public function generateformUpdf($name, $branchId, $year, $State)
     $payrollDataonlyforearned =$collectedData['payrollDataonlyforearned'] ;
     $womenworkers160daysAfter =$collectedData['womenworkers160daysAfter'] ;
     $dischargedDismissedWomenWorkersCount =$collectedData['dischargedDismissedWomenWorkersCount'] ;
+    $AdditionalLeaveANDMaternitybenefitpaid =$collectedData['AdditionalLeaveANDMaternitybenefitpaid'] ;
 
     $data = [
+        'AdditionalLeaveANDMaternitybenefitpaid' =>$AdditionalLeaveANDMaternitybenefitpaid,
         'womenworkers160daysAfter' =>$womenworkers160daysAfter,
         'dischargedDismissedWomenWorkersCount'=>$dischargedDismissedWomenWorkersCount,
         'payrollDataonlyforearned' =>$payrollDataonlyforearned,
@@ -1916,9 +1918,11 @@ public function formUData($State, $branchId, $year)
             END) as total_pre_post_natal_employees
         ")
         ->first();
+      
 
-    
-        $AdditionalLeaveANDMaternitybenefitpaid = Maternity_Benefit::Join('pay_register as pr', function ($join) {
+
+
+        $AdditionalLeaveANDMaternitybenefitpaid = Maternity_Benefit::join('pay_register as pr', function ($join) {
             $join->on('maternity_benefit.employee_id', '=', 'pr.employee_id');
         })
         ->leftJoin('company_branch as cb', 'cb.branch_entity_id', '=', 'pr.branch_entity_id')
@@ -1928,23 +1932,28 @@ public function formUData($State, $branchId, $year)
         ->whereYear('maternity_benefit.maternity_end_date', $year)
         ->where('cb.branch_state_id', $State)
         ->selectRaw("
-            maternity_benefit.*, 
-            IFNULL(CAST(JSON_UNQUOTE(JSON_EXTRACT(pr.emp_details, '$.MATERNITY_BENEFIT')) AS DECIMAL(10,2)), 0) AS total_compensation_MATERNITY_BENEFIT
+            COUNT(DISTINCT maternity_benefit.employee_id) AS total_claims_received,
+    
+            -- Miscarriage Counts
+            COUNT(DISTINCT CASE WHEN miscarriage_leave_sanctioned_date IS NOT NULL THEN maternity_benefit.employee_id END) AS miscarriage_leaves_sanctioned,
+            COUNT(DISTINCT CASE WHEN miscarriage_leave_rejected_date IS NOT NULL THEN maternity_benefit.employee_id END) AS miscarriage_claims_rejected,
+            SUM(IFNULL(miscarriage_leave_compensation_paid, 0)) AS miscarriage_total_compensation_paid,
+    
+            -- Confinement Counts
+            COUNT(DISTINCT CASE WHEN confinement_leave_sanctioned_date IS NOT NULL THEN maternity_benefit.employee_id END) AS confinement_leaves_sanctioned,
+            COUNT(DISTINCT CASE WHEN confinement_leave_rejected_date IS NOT NULL THEN maternity_benefit.employee_id END) AS confinement_claims_rejected,
+            SUM(IFNULL(confinement_leave_compensation_paid, 0)) AS confinement_total_compensation_paid,
+    
+            -- Illness Counts
+            COUNT(DISTINCT CASE WHEN illness_leave_sanctioned_date IS NOT NULL THEN maternity_benefit.employee_id END) AS illness_leaves_sanctioned,
+            COUNT(DISTINCT CASE WHEN illness_leave_rejected_date IS NOT NULL THEN maternity_benefit.employee_id END) AS illness_claims_rejected,
+            SUM(IFNULL(illness_leave_compensation_paid, 0)) AS illness_total_compensation_paid,
+    
+            -- Total Benefits Paid
+            SUM(IFNULL(CAST(JSON_UNQUOTE(JSON_EXTRACT(pr.emp_details, '$.MATERNITY_BENEFIT')) AS DECIMAL(10,2)), 0)) AS total_benefit_paid
         ")
-        ->get();
-
+        ->first();
     
-        
-    
-    
-
-
-    
-    
-    
-    
-
-        
         $payrollDataonlyforearned = PayRegister::join('company_branch', 'company_branch.branch_entity_id', '=', 'pay_register.branch_entity_id')
         ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
         ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
@@ -2262,7 +2271,8 @@ public function formUData($State, $branchId, $year)
     
 
     // Return the final data
-    return [
+    return [ 
+        'AdditionalLeaveANDMaternitybenefitpaid' =>$AdditionalLeaveANDMaternitybenefitpaid,
         'womenworkers160daysAfter' =>$womenworkers160daysAfter,
         'dischargedDismissedWomenWorkersCount'=>$dischargedDismissedWomenWorkersCount,
         'payrollDataonlyforearned' =>$payrollDataonlyforearned,

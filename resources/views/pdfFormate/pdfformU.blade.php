@@ -595,51 +595,49 @@
                                         </tr>
                                        
                                         <tr>
-                                        <th style="text-align: left; border: 1px solid black;"  colspan="9">C)  Maternity benefit paid :	</th>
-
-                                        </tr>
-                                         <tr>
-                                            <th style="text-align: center; border: 1px solid black;" colspan="1">Item	</th>
-                                            <th style="text-align: center; border: 1px solid black;" colspan="2">No. of claims received</th>
-                                            <th style="text-align: center; border: 1px solid black;" colspan="2">No. of Leaves sanctioned 	</th>
-                                            <th style="text-align: center; border: 1px solid black;" colspan="2">No. of claims rejected		</th>
-                                            <th style="text-align: center; border: 1px solid black;" colspan="2">Total benefit paid in Rupees			</th>
-
-
-                                        </tr>
-
                                         <tr>
-                                            <td style="text-align: left; border: 1px solid black;" colspan="1">Confinement</td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2"></td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2"></td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2"></td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2"></td>
+                                                <th style="text-align: left; border: 1px solid black;" colspan="9">C) Maternity benefit paid :</th>
+                                            </tr>
+                                            <tr>
+                                                <th style="text-align: center; border: 1px solid black;" colspan="1">Item</th>
+                                                <th style="text-align: center; border: 1px solid black;" colspan="2">No. of claims received</th>
+                                                <th style="text-align: center; border: 1px solid black;" colspan="2">No. of Leaves sanctioned</th>
+                                                <th style="text-align: center; border: 1px solid black;" colspan="2">No. of claims rejected</th>
+                                                <th style="text-align: center; border: 1px solid black;" colspan="2">Total benefit paid in Rupees</th>
+                                            </tr>
 
-                                        </tr>
-                                        <tr>
-                                            <td style="text-align: left; border: 1px solid black;" colspan="1">Miscarriage</td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2"></td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2"></td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2"></td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2"></td>
+                                            <tr>
+                                                <td style="text-align: left; border: 1px solid black;" colspan="1">Confinement</td>
+                                                <td style="text-align: center; border: 1px solid black;" colspan="2">{{ $AdditionalLeaveANDMaternitybenefitpaid->total_claims_received != 0 ? number_format($AdditionalLeaveANDMaternitybenefitpaid->total_claims_received) : 'NIL' }}</td>
+                                                <td style="text-align: center; border: 1px solid black;" colspan="2">{{ $AdditionalLeaveANDMaternitybenefitpaid->confinement_leaves_sanctioned != 0 ? number_format($AdditionalLeaveANDMaternitybenefitpaid->confinement_leaves_sanctioned) : 'NIL' }}</td>
+                                                <td style="text-align: center; border: 1px solid black;" colspan="2">{{ $AdditionalLeaveANDMaternitybenefitpaid->confinement_claims_rejected != 0 ? number_format($AdditionalLeaveANDMaternitybenefitpaid->confinement_claims_rejected) : 'NIL' }}</td>
+                                                <td style="text-align: center; border: 1px solid black;" colspan="2">{{ $AdditionalLeaveANDMaternitybenefitpaid->confinement_total_compensation_paid != 0 ? number_format($AdditionalLeaveANDMaternitybenefitpaid->confinement_total_compensation_paid, 2) : 'NIL' }}</td>
+                                            </tr>
 
-                                        </tr>
-                                        <tr>
-                                            <td style="text-align: left; border: 1px solid black;" colspan="1">Illness</td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2"></td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2"></td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2"></td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2"></td>
+                                            <tr>
+                                                <td style="text-align: left; border: 1px solid black;" colspan="1">Miscarriage</td>
+                                                <td style="text-align: center; border: 1px solid black;" colspan="2">{{ $AdditionalLeaveANDMaternitybenefitpaid->total_claims_received != 0 ? number_format($AdditionalLeaveANDMaternitybenefitpaid->total_claims_received) : 'NIL' }}</td>
+                                                <td style="text-align: center; border: 1px solid black;" colspan="2">{{ $AdditionalLeaveANDMaternitybenefitpaid->miscarriage_leaves_sanctioned != 0 ? number_format($AdditionalLeaveANDMaternitybenefitpaid->miscarriage_leaves_sanctioned) : 'NIL' }}</td>
+                                                <td style="text-align: center; border: 1px solid black;" colspan="2">{{ $AdditionalLeaveANDMaternitybenefitpaid->miscarriage_claims_rejected != 0 ? number_format($AdditionalLeaveANDMaternitybenefitpaid->miscarriage_claims_rejected) : 'NIL' }}</td>
+                                                <td style="text-align: center; border: 1px solid black;" colspan="2">{{ $AdditionalLeaveANDMaternitybenefitpaid->miscarriage_total_compensation_paid != 0 ? number_format($AdditionalLeaveANDMaternitybenefitpaid->miscarriage_total_compensation_paid, 2) : 'NIL' }}</td>
+                                            </tr>
 
-                                        </tr>
-                                        <tr>
-                                            <td style="text-align: left; border: 1px solid black;" colspan="1">Medical Bonus</td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2">1</td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2">180</td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2">0</td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2">142122</td>
+                                            <tr>
+                                                <td style="text-align: left; border: 1px solid black;" colspan="1">Illness</td>
+                                                <td style="text-align: center; border: 1px solid black;" colspan="2">{{ $AdditionalLeaveANDMaternitybenefitpaid->total_claims_received != 0 ? number_format($AdditionalLeaveANDMaternitybenefitpaid->total_claims_received) : 'NIL' }}</td>
+                                                <td style="text-align: center; border: 1px solid black;" colspan="2">{{ $AdditionalLeaveANDMaternitybenefitpaid->illness_leaves_sanctioned != 0 ? number_format($AdditionalLeaveANDMaternitybenefitpaid->illness_leaves_sanctioned) : 'NIL' }}</td>
+                                                <td style="text-align: center; border: 1px solid black;" colspan="2">{{ $AdditionalLeaveANDMaternitybenefitpaid->illness_claims_rejected != 0 ? number_format($AdditionalLeaveANDMaternitybenefitpaid->illness_claims_rejected) : 'NIL' }}</td>
+                                                <td style="text-align: center; border: 1px solid black;" colspan="2">{{ $AdditionalLeaveANDMaternitybenefitpaid->illness_total_compensation_paid != 0 ? number_format($AdditionalLeaveANDMaternitybenefitpaid->illness_total_compensation_paid, 2) : 'NIL' }}</td>
+                                            </tr>
 
-                                        </tr>
+                                            <tr>
+                                                <td style="text-align: left; border: 1px solid black;" colspan="1">Medical Bonus</td>
+                                                <td style="text-align: center; border: 1px solid black;" colspan="2">1</td>
+                                                <td style="text-align: center; border: 1px solid black;" colspan="2">180</td>
+                                                <td style="text-align: center; border: 1px solid black;" colspan="2">0</td>
+                                                <td style="text-align: center; border: 1px solid black;" colspan="2">142,122</td>
+                                            </tr>
+
                                         <tr>
                                             <td style="" colspan="9"></td>
                                         </tr>
