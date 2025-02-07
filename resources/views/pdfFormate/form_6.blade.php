@@ -161,14 +161,14 @@
                                                 <td></td>
                                                 <td>{{ $item['emp_details']['PT'] }}</td>
                                                 <td>{{ $item['emp_details']['INSURANCE'] }}</td>
-                                                <td></td>
-                                                <td></td>
+                                                <td>{{ $item['emp_details']['OTHER_DEDUCTION'] }}</td>
+                                                  <td></td>
                                                 <td>{{ $item['emp_details']['DEDUCTIONS_TOTAL'] }}</td>
                                                 <td>{{ $item['emp_details']['NET_PAYABLE'] }}</td>
                                                 <td></td>
                                                 <td>{{ $item['emp_details']['MODE_OF_PAYMENT_CASH_CHEQUE_NO'] }}</td>  
-                                                <td></td>
-                                                <td></td>
+                                                <td>{{ $item['emp_details']['DATE_OF_PAYMENT'] }}</td>
+                                                <td >{{$item['emp_details']['REMARKS']}}</td>
                                             </tr>
                                             @endforeach
                                         @endif
@@ -192,13 +192,13 @@
                                             <th>-</th>
                                             <th>{{ $details->sum('') }}</th>
                                             <th>{{ $details->sum('pt') }}</th>
-                                            <th>{{ $details->sum('') }}</th>
-                                            <th>{{ $details->sum('others') }}</th>
+                                            <th>{{ $details->sum('insurance') }}</th>
+                                            <th>{{ $details->sum('other_deductions') }}</th>
                                             <th></th>
 
                                             <th>{{ $details->sum('deductions_total') }}</th>
                                             <th>{{ $details->sum('net_payable') }}</th>                                                <td></td>
-                                                <td>{{ $item['emp_details']['MODE_OF_PAYMENT_CASH_CHEQUE_NO'] }}</td>  
+                                                <td></td>  
                                                 <td></td>
                                                 <td></td>
                                            
