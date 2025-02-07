@@ -108,7 +108,6 @@ class EaseCompliancePdfController extends Controller
     
             // Check if attendance_emp_details is decoded correctly
             if (!$attendanceEmpDetails) {
-                \Log::info("Invalid JSON or empty attendance details for Employee ID: {$item->employee_id}");
                 $item->p_count = 0;
                 return $item;
             }
@@ -117,9 +116,6 @@ class EaseCompliancePdfController extends Controller
             $dateKeys = array_filter(array_keys($attendanceEmpDetails), function ($key) {
                 return preg_match('/^\d{2}-\d{2}-\d{4}$/', $key); // Matches date format like 01-01-2025
             });
-    
-            // Debug: Check filtered date keys
-            \Log::info("Filtered Date Keys for Employee {$item->employee_id}: " . json_encode($dateKeys));
     
             // Step 2: Count occurrences of 'P' in filtered date keys
             $pCount = 0;
@@ -133,16 +129,12 @@ class EaseCompliancePdfController extends Controller
             // Step 3: Update total P count
             $totalPCount += $pCount;
     
-            // Debugging final count
-            \Log::info("Total P count for Employee {$item->employee_id}: " . $pCount);
-    
             // Step 4: Add P count to the item
             $item->p_count = $pCount;
             // Retain only the filtered keys in attendance_emp_details
             $item->attendance_emp_details = array_intersect_key($attendanceEmpDetails, array_flip($dateKeys));
     
             // Step 5: Safely access the 'highly_skilled' field from new_notification_skilled_wages
-            // Use the null coalescing operator (??) to avoid undefined index errors
             $highlySkilled = $empDetails['highly_skilled'] ?? 0; // Default to 0 if the key doesn't exist
             $skilled = $empDetails['skilled'] ?? 0;
             $semiSkilled = $empDetails['semi_skilled'] ?? 0;
@@ -157,7 +149,6 @@ class EaseCompliancePdfController extends Controller
                 'pay_reg_id' => $item->pay_reg_id,
                 'emp_details' => $empDetails,
     
-                // Safely access empDetails fields
                 'total_basic' => $empDetails['BASIC'] ?? 0,
                 'da_vda' => $empDetails['DA_VDA'] ?? 0,
                 'hra' => $empDetails['H_R_A'] ?? 0,
@@ -183,9 +174,6 @@ class EaseCompliancePdfController extends Controller
                 'fines' => $empDetails['FINES'] ?? 0,
                 'damages_loss' => $empDetails['DAMAGES_LOSS'] ?? 0,
                 'deductions_total' => $empDetails['DEDUCTIONS_TOTAL'] ?? 0,
-                'other_deductions' => $empDetails['OTHER_DEDUCTION'] ?? 0,
-
-
                 'net_payable' => $empDetails['NET_PAYABLE'] ?? 0,
                 'company_name' => $item->company_name,
                 'branch_address' => $item->branch_address,
@@ -194,22 +182,21 @@ class EaseCompliancePdfController extends Controller
                 'location_code' => $item->location_code,
                 'state_name' => $item->state_name,
                 'lin_number' => $item->lin_number,
-                'highly_skilled' => $highlySkilled,
-                'skilled' => $skilled,
-                'semi_skilled' => $semiSkilled,
-                'unskilled' => $unskilled,
-                'attendance_emp_details' => $item->attendance_emp_details, // Add filtered attendance data
-                'p_count' => $item->p_count, // Add P count for the employee
+                'highly_skilled' => $item->highly_skilled, // From skilled wages
+                'skilled' => $item->skilled,
+                'semi_skilled' => $item->semi_skilled,
+                'unskilled' => $item->unskilled,
+                'attendance_emp_details' => $item->attendance_emp_details,
+                'p_count' => $item->p_count,
                 'id' => $item->id,
             ];
         });
     
-        // Debugging total P count after the map
-        \Log::info("Final Total P Count: " . $totalPCount);
+        // Return total P count after the map
+        return $totalPCount;
     }
     
-    
-    
+        
     
 
         public function generateCompliancePdf($name,$branchId,$date)
