@@ -171,6 +171,12 @@ class MaternitybenefitController extends Controller
             'date_of_leave_granted' => 'nullable|date',
             'pre_natal_confinement_date' => 'nullable|date',
           'post_natal_confinement_date' => 'nullable|date',
+          'leave_sanctioned_date' => 'nullable|date',
+          'leave_rejected_date' => 'nullable|date',
+          'leave_compensation_paid' => 'nullable|integer',
+
+
+
         ]);
        
         if ($maternity_id) {
@@ -187,7 +193,44 @@ class MaternitybenefitController extends Controller
         return redirect()->route('maternity-form.index')->with('success', $message);
     }
         
+    public function storepaidorupdate(Request $request, $maternity_id = null)
+    {
+        // Merge additional fields into the request
+        $validated = $request->merge([
+            'company_id' => $request->input('company'),
+            'company_entity_id' => $request->input('entity'),
+            'branch_entity_id' => $request->input('branch'),
+        ])->validate([
+            'employee_id' => 'required',
+            'company_id' => 'required',
+            'company_entity_id' => 'required',
+            'branch_entity_id' => 'required',
+            'leave_sanctioned_date' => 'nullable|date',
+            'leave_rejected_date' => 'nullable|date',
+            'leave_compensation_paid' => 'nullable|integer',
+            'illness_start_date' => 'nullable|date',
+            'illness_end_date' => 'nullable|date',
+            'confinement_start_date' => 'nullable|date',
+            'confinement_end_date' => 'nullable|date',
+            'miscarriage_start_date' => 'nullable|date',
+            'miscarriage_end_date' => 'nullable|date',
+        ]);
     
+        // Check if an existing record for the same employee_id exists
+        $maternity = Maternity_Benefit::where('employee_id', $request->input('employee_id'))->first();
+    
+        if ($maternity) {
+            // Update the existing maternity record
+            $maternity->update($validated);
+            $message = 'Maternity record updated successfully!';
+        } else {
+            // If no record exists for the given employee_id, return an error message
+            return redirect()->back()->with('error', 'No maternity record found for this employee.');
+        }
+    
+        return redirect()->route('maternity-form.index')->with('success', $message);
+    }
+        
     public function destroy($maternity)
     {
         try {

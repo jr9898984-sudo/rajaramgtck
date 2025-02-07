@@ -154,6 +154,33 @@
                                         value="{{ old('illness_end_date', $maternity->illness_end_date ?? '') }}" readonly>
                                     <label for="illness_end_date" class="ps-4">Illness End Date:<span class="requiredClass">*</span></label>
                                 </div>
+                                <div class="form-floating col-md-4 mt-3" style="margin-bottom: 15px;">
+                                                    <input type="date" class="form-control @error('leave_sanctioned_date') is-invalid @enderror" 
+                                                        id="leave_sanctioned_date" name="leave_sanctioned_date" 
+                                                        value="{{ old('leave_sanctioned_date', $maternity->leave_sanctioned_date ?? '') }}">
+                                                    <label for="leave_sanctioned_date" class="ps-4">Leave Sanctioned Date</label>
+                                                    @error('leave_sanctioned_date')
+                                                        <div class="invalid-feedback">{{ $message }}</div>
+                                                    @enderror
+                                                </div>
+
+                                                <!-- Leave Rejected Date -->
+                                                <div class="form-floating col-md-4 mt-3" style="margin-bottom: 15px;">
+                                                    <input type="date" class="form-control @error('leave_rejected_date') is-invalid @enderror" 
+                                                        id="leave_rejected_date" name="leave_rejected_date" 
+                                                        value="{{ old('leave_rejected_date', $maternity->leave_rejected_date ?? '') }}">
+                                                    <label for="leave_rejected_date" class="ps-4">Leave Rejected Date</label>
+                                                    @error('leave_rejected_date')
+                                                        <div class="invalid-feedback">{{ $message }}</div>
+                                                    @enderror
+                                                </div>
+                                                <div class="form-floating col-md-4 mb-3">
+                                                    <input type="text" class="form-control @error('leave_compensation_paid') is-invalid @enderror" id="leave_compensation_paid" name="leave_compensation_paid" value="{{ old('leave_compensation_paid', $maternity->leave_compensation_paid ?? '') }}" placeholder=" " required>
+                                                <label for="leave_compensation_paid" class="ps-4"> Leave Compensation Paid<span class="requiredClass">*</span></label>
+                                                @error('leave_compensation_paid')
+                                                    <div class="invalid-feedback">{{ $message }}</div>
+                                                @enderror
+                                            </div>
 
                                 <br>
                                 <br>
@@ -272,4 +299,17 @@ document.addEventListener("DOMContentLoaded", function() {
     });
 });
 
+</script><script>
+    // Initialize Flatpickr on the date fields
+   
+      // Initialize Flatpickr on the date fields
+      flatpickr("#leave_sanctioned_date", {
+        dateFormat: "Y-m-d", // Format for the date
+        maxDate: "today", // Limit to today's date
+    });
+
+    flatpickr("#leave_rejected_date", {
+        dateFormat: "Y-m-d", // Format for the date
+        maxDate: "today", // Limit to today's date
+    });
 </script>

@@ -109,7 +109,9 @@
                                     <thead>
                                         <tr>
                                             <th>SI No</th>
+                                            <th>State Name</th>
                                             <td>Branch Name </td>
+                                            <td>Branch Code </td>
                                             <th>Employee ID</th>
                                             <th>category</th> 
 
@@ -120,7 +122,9 @@
                                     @foreach($compliance as $lwf)
                                                 <tr>
                                                 <td>{{ $i++ }}</td>
+                                                <td>{{ $lwf->state_name ?? 'N/A' }}</td>
                                                 <td>{{ $lwf->branch_name ?? 'N/A' }}</td>
+                                                <td>{{ $lwf->branch_code ?? 'N/A' }}</td>
                                                     <td>{{ $lwf->employee_id ?? 'N/A' }}</td>
                                                     <td>{{ $lwf->category ?? 'N/A' }}</td>
                                                     

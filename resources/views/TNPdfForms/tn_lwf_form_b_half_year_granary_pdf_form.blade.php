@@ -34,17 +34,21 @@
                                     <tr>
                                         <th colspan="2" style="text-align: left;">Name and Address of the
                                         establishment</th>
-                                        <td colspan="5" style="font-weight: bold;text-align: left;"> 
-                                        Granary Wholesale Private Limited,<br>
-                                        No.7/1 A and 7/1 B, Athivakkam Village, Thiruvallar District Puzal Chennai, Chennai - 600052,
-                                        Tamil Nadu.  
+                                        <td colspan="5" style="text-align: left;"> 
+                                        @if (isset($details) && count($details))
+                                                    {{ $details[0]['company_name'] }}, <br>
+                                                    {{ $details[0]['branch_address'] }} - {{ $details[0]['location_code'] }}, {{ $details[0]['state_name'] }}
+                                                @endif 
                                                   
                                             </td>
                                     </tr>
                                     <tr>
                                         <th colspan="2" style="text-align: left;">For the year of</th>
                                         <td colspan="5"  style="text-align: left;"> 
-                                      2023 
+                                        @if (isset($details) && count($details))
+                                                    {{ \Carbon\Carbon::parse($details[0]['monthly_start_date'])->format('Y') }}
+
+                                                @endif 
                                                   
                                             </td>
                                     </tr>
@@ -66,12 +70,11 @@
                                         <th>(b)</th>
                                     </tr>
 
-                                                    
+                                               
                                     
                                           
                                 </thead>
                                 <tbody>
-                                    
                                 <tr style="text-align: center;">
                                         <th>(1)</th>
                                         <th>(2)</th>
@@ -84,90 +87,67 @@
                                         
                                         
                                     </tr>
-                               
-                                <tr style="text-align: center;">
-                                        <th>Jul- 23</th>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                      
-                                        
-                                        
-                                    </tr>
+                                    @if (isset($details) && count($details))
+                                        @php
+                                            // Get the year from the first item's monthly_start_date
+                                            $year = \Carbon\Carbon::parse($details[0]['monthly_start_date'])->format('Y');
+                                            
+                                            // Get employee count, total emoluments, fines, and deductions for the first item
+                                            $employeeCountForState = $details[0]['employee_count_for_state'];
+                                            $totalEmolumentsPayable = $details[0]['total_emoluments_payable'] ?? 0; 
+                                            $totalFines = $details[0]['total_fines'] ?? 0;
+                                            $totalDeductions = $details[0]['total_deductions'] ?? 0;
+                                            $totalnetpayable = $details[0]['total_net_payable'] ?? 0; // Assuming total earned wages is included in $details
 
-                                    <tr style="text-align: center;">
-                                        <th>Aug -23</th>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                      
+                                            // Get the current month from the passed data
+                                            $currentMonth = \Carbon\Carbon::parse($details[0]['monthly_start_date'])->format('m');
+                                        @endphp
                                         
-                                        
-                                    </tr>
+                                        @foreach (range(7, 12) as $month)
+                                            @php
+                                                // Initialize flag to check if data exists for this month
+                                                $isCurrentMonth = false;
+                                                $monthName = \Carbon\Carbon::createFromFormat('m', $month)->format('M');
+                                                
+                                                // Loop through the details to check if there is data for the current month
+                                                foreach ($details as $item) {
+                                                    $itemMonth = \Carbon\Carbon::parse($item['monthly_start_date'])->format('m');
+                                                    if ($itemMonth == $month) {
+                                                        $isCurrentMonth = true;
+                                                        break;
+                                                    }
+                                                }
+                                                // Calculate balance due if data is available
+                                                $balanceDue = 0;
+                                                if ($isCurrentMonth) {
+                                                    $balanceDue = ($totalFines + $totalDeductions + $totalnetpayable) - $totalEmolumentsPayable;
+                                                }
+                                            @endphp
+                                            
+                                        <tr style="text-align: center;">
+                                            <th>{{ $monthName }}-{{ $year }}</th>
+                                            @if ($isCurrentMonth)
+                                                <td>{{ $employeeCountForState }}</td> <!-- Display employee count -->
+                                                <td>{{ $totalEmolumentsPayable }}</td> <!-- Total emoluments -->
+                                                <td>{{ $totalFines }}</td> <!-- Total fines -->
+                                                <td>{{ $totalDeductions }}</td> <!-- Total deductions -->
+                                                <td>{{ $totalnetpayable }}</td> <!-- Display total earned wages -->
+                                                <td>{{ $balanceDue }}</td>
+                                            @else
+                                                <td>NIL</td>
+                                                <td>NIL</td>
+                                                <td>NIL</td>
+                                                <td>NIL</td>
+                                                <td>NIL</td> <!-- Add NIL for earned wages when not current month -->
+                                                <td>NIL</td> 
+                                            @endif
+                                            
+                                        </tr>
+                                    @endforeach
+                                @endif
+                            </tbody>
 
-                                    <tr style="text-align: center;">
-                                        <th>Sep- 23</th>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                      
-                                        
-                                        
-                                    </tr>
 
-                                    <tr style="text-align: center;">
-                                        <th>Oct -23</th>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                      
-                                        
-                                        
-                                    </tr>
-
-                                    <tr style="text-align: center;">
-                                        <th>Nov -23</th>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                      
-                                        
-                                        
-                                    </tr>
-                                    <tr style="text-align: center;">
-                                        <th>Dec -23</th>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                      
-                                        
-                                        
-                                    </tr>
-
-                                                                            
-
-                                   
-
-                                    
-                                </tbody>
                             </table>
 
 

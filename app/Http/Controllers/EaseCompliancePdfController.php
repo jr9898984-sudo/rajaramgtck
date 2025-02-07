@@ -98,94 +98,108 @@ class EaseCompliancePdfController extends Controller
             )
             ->groupBy('emp_company_table.employee_id')
             ->get();
-        $totalPCount = 0;
-    
-        // Map and process the fetched data
-        return $payRegisterDetails->map(function ($item) use ($branchSelect, $startDateCycle, &$totalPCount) {
-            // Decode the JSON into an associative array for pay_register
-            $empDetails = json_decode($item->emp_details, true);
-   
-            // Decode the JSON into an associative array for attendance_register_employee
-            $attendanceEmpDetails = json_decode($item->attendance_emp_details, true);
-            // Handle attendance emp details and count 'P'
-            if ($attendanceEmpDetails) {
-                // Filter keys that match date format (e.g., 'dd-MMM-yy')
-                $dateKeys = array_filter(
-                    array_keys($attendanceEmpDetails),
-                    fn($key) => preg_match('/^\d{2}-[a-zA-Z]{3}-\d{2}$/', $key)
-                );
-    
-                // Count occurrences of 'P' in matching keys
-                $pCount = 0;
-    
-                foreach ($dateKeys as $dateKey) {
-                    if ($attendanceEmpDetails[$dateKey] === 'P') {
-                        $pCount++;
-                    }
+            $totalPCount = 0;
+
+            // Map and process the fetched data
+            return $payRegisterDetails->map(function ($item) use ($branchSelect, $startDateCycle, &$totalPCount) {
+                // Decode the JSON into an associative array for pay_register
+                $empDetails = json_decode($item->emp_details, true);
+            
+                // Decode the JSON into an associative array for attendance_register_employee
+                $attendanceEmpDetails = json_decode($item->attendance_emp_details, true);
+                
+                // Debug: Check if attendanceEmpDetails is decoded correctly
+                if (!$attendanceEmpDetails) {
+                    dd('Invalid JSON or empty attendance details for employee:', $item->employee_id);
                 }
-    
-                // Update total P count
-                $totalPCount += $pCount;
-    
-                // Add the P count to the item object
-                $item->p_count = $pCount;
-    
-                // Retain only the filtered keys in attendance_emp_details
-                $item->attendance_emp_details = array_intersect_key($attendanceEmpDetails, array_flip($dateKeys));
-            } else {
-                $item->attendance_emp_details = []; // Set as empty if not valid JSON
-                $item->p_count = 0; // Set P count to 0 if JSON is invalid
-            }
-    
-            // Return the mapped item with P count included
-            return [
-                'branchSelect' => $branchSelect,
-                'startDateCycle' => $startDateCycle,
-                'employee_id' => $item->employee_id,
-                'fullname' => $item->fullname,
-                'pay_reg_id' => $item->pay_reg_id,
-                'emp_details' => $empDetails,
-                // Check if 'BASIC' exists in the empDetails array
-                'total_basic' => array_key_exists('BASIC', $empDetails) ? $empDetails['BASIC'] : 0,  // Safely access 'BASIC'
-                'da_vda' => $empDetails['DA_VDA'] ?? 0,
-                'hra' => $empDetails['H_R_A'] ?? 0,
-                'conv' => $empDetails['CONV.'] ?? 0,
-                'med_allow' => $empDetails['MED_ALLOW'] ?? 0,
-                'attendance_bonus' => $empDetails['ATTENDANCE_BONUS'] ?? 0,
-                'spl_all' => $empDetails['SPL_ALL'] ?? 0,
-                'ot' => $empDetails['OT'] ?? 0,
-                'nft' => $empDetails['NFT'] ?? 0,
-                'maternity_benefit' => $empDetails['MATERNITY_BENEFIT'] ?? 0,
-                'others' => $empDetails['OTHERS'] ?? 0,
-                'subsistence_allow' => $empDetails['SUSBSITENCE_ALLOWANCE_IF_ANY'] ?? 0,
-                'earned_wages_total' => $empDetails['EARNED_WAGES_TOTAL'] ?? 0,
-                'payment_cash-cheque'=> $empDetails['MODE_OF_PAYMENT_CASH_CHEQUE_NO'] ?? 0,
-                'esi' => $empDetails['ESI'] ?? 0,
-                'pf' => $empDetails['PF'] ?? 0,
-                'pt' => $empDetails['PT'] ?? 0,
-                'tds' => $empDetails['TDS'] ?? 0,
-                'society' => $empDetails['SOCIETY'] ?? 0,
-                'insurance' => $empDetails['INSURANCE'] ?? 0,
-                'sal_adv' => $empDetails['SAL_ADV'] ?? 0,
-                'fines' => $empDetails['FINES'] ?? 0,
-                'damages_loss' => $empDetails['DAMAGES_LOSS'] ?? 0,
-                'deductions_total' => $empDetails['DEDUCTIONS_TOTAL'] ?? 0,
-                'net_payable' => $empDetails['NET_PAYABLE'] ?? 0,
-                'company_name' => $item->company_name,
-                'branch_address' => $item->branch_address,
-                'emp_name' => $item->emp_name,
-                'monthly_start_date' => $item->monthly_start_date,
-                'location_code' => $item->location_code,
-                'state_name' => $item->state_name,
-                'lin_number' => $item->lin_number,
-                'highly_skilled' => $item->highly_skilled, // From skilled wages
-                'skilled' => $item->skilled,
-                'semi_skilled' => $item->semi_skilled,
-                'unskilled' => $item->unskilled,
-                'attendance_emp_details' => $item->attendance_emp_details, // Add filtered attendance data
-                'p_count' => $item->p_count, // Add P count for the employee
-            ];
-        });
+                dd($attendanceEmpDetails);
+                // Handle attendance emp details and count 'P'
+                if ($attendanceEmpDetails) {
+                    // Filter keys that match date format (e.g., 'dd-MMM-yy')
+                    $dateKeys = array_filter(
+                        array_keys($attendanceEmpDetails),
+                        fn($key) => preg_match('/^\d{2}-[a-zA-Z]{3}-\d{2}$/', $key)
+                    );
+                    dd($dateKeys);  // Check if the date keys are being matched
+                    
+                    
+                    // Debug: Check filtered date keys
+                   
+            
+                    // Count occurrences of 'P' in matching keys
+                    $pCount = 0;
+            
+                    foreach ($dateKeys as $dateKey) {
+                        if ($attendanceEmpDetails[$dateKey] === 'P') {
+                            $pCount++;
+                        }
+                    }
+            
+                    // Update total P count
+                    $totalPCount += $pCount;
+            
+                    // Add the P count to the item object
+                    $item->p_count = $pCount;
+            
+                    // Retain only the filtered keys in attendance_emp_details
+                    $item->attendance_emp_details = array_intersect_key($attendanceEmpDetails, array_flip($dateKeys));
+                } else {
+                    $item->attendance_emp_details = []; // Set as empty if not valid JSON
+                    $item->p_count = 0; // Set P count to 0 if JSON is invalid
+                }
+            
+                // Return the mapped item with P count included
+                return [
+                    'branchSelect' => $branchSelect,
+                    'startDateCycle' => $startDateCycle,
+                    'employee_id' => $item->employee_id,
+                    'fullname' => $item->fullname,
+                    'pay_reg_id' => $item->pay_reg_id,
+                    'emp_details' => $empDetails,
+                    // Check if 'BASIC' exists in the empDetails array
+                    'total_basic' => array_key_exists('BASIC', $empDetails) ? $empDetails['BASIC'] : 0,  // Safely access 'BASIC'
+                    'da_vda' => $empDetails['DA_VDA'] ?? 0,
+                    'hra' => $empDetails['H_R_A'] ?? 0,
+                    'conv' => $empDetails['CONV.'] ?? 0,
+                    'med_allow' => $empDetails['MED_ALLOW'] ?? 0,
+                    'attendance_bonus' => $empDetails['ATTENDANCE_BONUS'] ?? 0,
+                    'spl_all' => $empDetails['SPL_ALL'] ?? 0,
+                    'ot' => $empDetails['OT'] ?? 0,
+                    'nft' => $empDetails['NFT'] ?? 0,
+                    'maternity_benefit' => $empDetails['MATERNITY_BENEFIT'] ?? 0,
+                    'others' => $empDetails['OTHERS'] ?? 0,
+                    'subsistence_allow' => $empDetails['SUSBSITENCE_ALLOWANCE_IF_ANY'] ?? 0,
+                    'earned_wages_total' => $empDetails['EARNED_WAGES_TOTAL'] ?? 0,
+                    'payment_cash-cheque'=> $empDetails['MODE_OF_PAYMENT_CASH_CHEQUE_NO'] ?? 0,
+                    'esi' => $empDetails['ESI'] ?? 0,
+                    'pf' => $empDetails['PF'] ?? 0,
+                    'pt' => $empDetails['PT'] ?? 0,
+                    'tds' => $empDetails['TDS'] ?? 0,
+                    'society' => $empDetails['SOCIETY'] ?? 0,
+                    'insurance' => $empDetails['INSURANCE'] ?? 0,
+                    'sal_adv' => $empDetails['SAL_ADV'] ?? 0,
+                    'fines' => $empDetails['FINES'] ?? 0,
+                    'damages_loss' => $empDetails['DAMAGES_LOSS'] ?? 0,
+                    'deductions_total' => $empDetails['DEDUCTIONS_TOTAL'] ?? 0,
+                    'net_payable' => $empDetails['NET_PAYABLE'] ?? 0,
+                    'company_name' => $item->company_name,
+                    'branch_address' => $item->branch_address,
+                    'emp_name' => $item->emp_name,
+                    'monthly_start_date' => $item->monthly_start_date,
+                    'location_code' => $item->location_code,
+                    'state_name' => $item->state_name,
+                    'lin_number' => $item->lin_number,
+                    'highly_skilled' => $item->highly_skilled, // From skilled wages
+                    'skilled' => $item->skilled,
+                    'semi_skilled' => $item->semi_skilled,
+                    'unskilled' => $item->unskilled,
+                    'attendance_emp_details' => $item->attendance_emp_details, // Add filtered attendance data
+                    'p_count' => $item->p_count, // Add P count for the employee
+                ];
+            });
+            
+            // Debugging the totalPCount after map
+            
     }
     
     

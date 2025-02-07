@@ -83,7 +83,9 @@
                                     <thead>
                                         <tr>
                                             <th>SI No</th>
-                                            <th>Branch Nmae</th>
+                                            <th>State Name</th>
+                                            <th>Branch Name</th>
+                                            <th>Branch code</th>
                                             <th>Form Name</th>
                                             <th>Year</th>
                                             <th>Action</th>
@@ -94,15 +96,39 @@
                                         @foreach($lwfwages as $lwf)
                                             <tr>
                                                 <td>{{ $i++ }}</td>
+                                                <td> {{ $lwf->state_name }}</td>
                                                 <td>{{ $lwf->branch_name }}</td>
+                                                <td>{{ $lwf->branch_code }}</td>
                                                 <td>LWF Wages</td>
-                                                <td>{{ \Carbon\Carbon::parse($lwf->monthly_start_date)->format('F Y') }}</td>
                                                 <td>
-                                                    <a class="btn btn-primary btn-sm" href="{{ url('lwf-form-generate/lwfwages/' . $lwf->branch_entity_id . '/' . \Carbon\Carbon::parse($lwf->monthly_start_date)->year . '/' . \Carbon\Carbon::parse($lwf->monthly_start_date)->month) }}">
-                                                        Download
-                                                    </a>
-                                                    
+                                                    @if($lwf->id == 29)
+                                                        <!-- Display Month and Year if id is 29 -->
+                                                        {{ \Carbon\Carbon::parse($lwf->monthly_start_date)->format('M Y') }}
+                                                    @elseif($lwf->id == 31)
+                                                        <!-- Display only Year if id is 31 -->
+                                                        {{ \Carbon\Carbon::parse($lwf->monthly_start_date)->format('Y') }}
+                                                    @else
+                                                        <!-- Display default format if id is neither 29 nor 31 -->
+                                                        {{ \Carbon\Carbon::parse($lwf->monthly_start_date)->format('M Y') }}
+                                                    @endif
                                                 </td>
+                                                     <td>
+                                                     <a class="btn btn-primary btn-sm" href="{{ url('lwf-form-generate/lwfwages/' . $lwf->branch_entity_id . '/' . \Carbon\Carbon::parse($lwf->monthly_start_date)->year . '/' . \Carbon\Carbon::parse($lwf->monthly_start_date)->month) }}">
+                                                        Download 
+                                                        @if($lwf->id == 31)
+                                                            (Jan-Jun) <!-- Display (Jan-Jun) only if id is 31 -->
+                                                        @endif
+                                                    </a>
+
+
+                                                    <!-- Only show the second button when id is 31 -->
+                                                    @if($lwf->id == 31)
+                                                        <a class="btn btn-primary btn-sm" href="{{ url('lwf-form-half-generate/lwfwages/' . $lwf->branch_entity_id . '/' . \Carbon\Carbon::parse($lwf->monthly_start_date)->year . '/' . \Carbon\Carbon::parse($lwf->monthly_start_date)->month) }}">
+                                                            Download (Jul-Dec)
+                                                        </a>
+                                                    @endif
+                                                </td>
+
                                             </tr>
                                         @endforeach
                                     </tbody>
