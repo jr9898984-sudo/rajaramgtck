@@ -514,32 +514,35 @@
                                          <tr>
                                             <td style="text-align: center; border: 1px solid black;"  colspan="1"> 1</td>
                                             <th style="text-align: left; border: 1px solid black;" colspan="4">Total number of Women workers who worked for a period of 160 days in the last 12 months immediately preceding the date of delivery					</th>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="4"></td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="4">{{ $womenworkers160daysAfter['employees_not_present_but_had_attendance'] == 0 ? 'NIL' : $womenworkers160daysAfter['employees_not_present_but_had_attendance'] }}    </td>
                                            
                                         </tr>
                                         </tr>
                                          <tr>
                                             <td style="text-align: center; border: 1px solid black;"  colspan="1">2 </td>
                                             <th style="text-align: left; border: 1px solid black;" colspan="4">Number of Women workers discharged / dismissed in the last 12 months					</th>
-                                                <td style="text-align: center; border: 1px solid black;" colspan="4"></td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="4">
+                                                    {{ $dischargedDismissedWomenWorkersCount == 0 ? 'NIL' : $dischargedDismissedWomenWorkersCount }}
+                                                </td>
                                            </tr>
                                         </tr>
                                          <tr>
                                             <td style="text-align: center; border: 1px solid black;"  colspan="1">3 </td>
                                             <th style="text-align: left; border: 1px solid black;" colspan="4">	Number of Women workers for whom pre-natal confinement and post-natal confinement is provided by the employer with free of cost				</th>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="4"></td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="4">{{ $womenworkers160daysAfter['total_pre_post_natal_employees'] == 0 ? 'NIL' : $womenworkers160daysAfter['total_pre_post_natal_employees'] }}   </td>
                                            
                                         </tr>
                                         <tr>
                                             <td style="text-align: center; border: 1px solid black;" colspan="1">4</td>
                                             <th style="text-align: left; border: 1px solid black;" colspan="2" rowspan="2">Number of Women Died</th>
                                             <th style="text-align: left; border: 1px solid black;" colspan="2">a. Before Delivery</th>
-                                            <td style="text-align: left; border: 1px solid black;" colspan="4"></td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="4">{{ $womenworkers160daysAfter['women_died_before_delivery'] == 0 ? 'NIL' : $womenworkers160daysAfter['women_died_before_delivery'] }}
+                                            </td>
                                         </tr>
                                         <tr>
                                             <td style="text-align: center; border: 1px solid black;" colspan="1"></td>
                                             <th style="text-align: left; border: 1px solid black;" colspan="2">b. After Delivery</th>
-                                            <td style="text-align: left; border: 1px solid black;" colspan="4"></td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="4">{{ $womenworkers160daysAfter['women_died_after_delivery'] == 0 ? 'NIL' : $womenworkers160daysAfter['women_died_after_delivery'] }}     </td>
                                         </tr>
 
                                         </tr>
@@ -561,6 +564,12 @@
 
                                         <tr>
                                             <td style="text-align: left; border: 1px solid black;" colspan="1">Miscarriage</td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="4"></td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="2"></td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="2"></td>
+                                        </tr>
+                                        <tr>
+                                            <td style="text-align: left; border: 1px solid black;" colspan="1">Illness (Additional Leave under Sec 10)</td>
                                             <td style="text-align: center; border: 1px solid black;" colspan="4"></td>
                                             <td style="text-align: center; border: 1px solid black;" colspan="2"></td>
                                             <td style="text-align: center; border: 1px solid black;" colspan="2"></td>
@@ -631,101 +640,134 @@
                                            
 
                                         </tr>
-                                        @php
-                        // Initialize total values
-                        $totalFines = 0;
-                        $totalDamages = 0;
-                        $totalOthers = 0;
+                                                            @php
+                                            // Initialize total values
+                                            $totalFines = 0;
+                                            $totalDamages = 0;
+                                            $totalOthers = 0;
 
-                        // Array to track unique employees who have fines
-                        $employeesWithFines = [];
+                                            // Array to track unique employees who have fines
+                                            $employeesWithFines = [];
 
-                        // Loop through all 12 months
-                        for ($m = 1; $m <= 12; $m++) {
-                            $monthKey = "$year-" . str_pad($m, 2, '0', STR_PAD_LEFT);
-                            $monthlyData = $mergedData[$monthKey] ?? [];
+                                            // Loop through all 12 months
+                                            for ($m = 1; $m <= 12; $m++) {
+                                                $monthKey = "$year-" . str_pad($m, 2, '0', STR_PAD_LEFT);
+                                                $monthlyData = $mergedData[$monthKey] ?? [];
 
-                            // Check if month data exists
-                            if (!empty($monthlyData)) {
-                                foreach ($monthlyData as $dailyData) {
-                                    // Check if 'details' exists and contains data
-                                    if (!empty($dailyData['details'])) {
-                                        foreach ($dailyData['details'] as $details) {
-                                            // Extract emp_details safely
-                                            $empDetails = $details['emp_details'] ?? [];
+                                                // Check if month data exists
+                                                if (!empty($monthlyData)) {
+                                                    foreach ($monthlyData as $dailyData) {
+                                                        // Check if 'details' exists and contains data
+                                                        if (!empty($dailyData['details'])) {
+                                                            foreach ($dailyData['details'] as $details) {
+                                                                // Extract emp_details safely
+                                                                $empDetails = $details['emp_details'] ?? [];
 
-                                            // Convert values if stored as string 'Nil'
-                                            $fines = is_numeric($empDetails['FINES'] ?? 0) ? (float)$empDetails['FINES'] : 0;
-                                            $damages = is_numeric($empDetails['DAMAGES_LOSS'] ?? 0) ? (float)$empDetails['DAMAGES_LOSS'] : 0;
-                                            $others = is_numeric($empDetails['OTHERS'] ?? 0) ? (float)$empDetails['OTHERS'] : 0;
+                                                                // Convert values if stored as string 'Nil'
+                                                                $fines = is_numeric($empDetails['FINES'] ?? 0) ? (float)$empDetails['FINES'] : 0;
+                                                                $damages = is_numeric($empDetails['DAMAGES_LOSS'] ?? 0) ? (float)$empDetails['DAMAGES_LOSS'] : 0;
+                                                                $others = is_numeric($empDetails['OTHERS'] ?? 0) ? (float)$empDetails['OTHERS'] : 0;
 
 
 
-                                            
-                                            // Add to total sums
-                                            $totalFines += $fines;
-                                            $totalDamages += $damages;
-                                            $totalOthers += $others;
+                                                                
+                                                                // Add to total sums
+                                                                $totalFines += $fines;
+                                                                $totalDamages += $damages;
+                                                                $totalOthers += $others;
 
-                                            // Track employees with fines
-                                            if ($fines > 0) {
-                                                $employeeId = $empDetails['EMP_ID'] ?? null; // Assuming EMP_ID is the unique identifier
-                                                if ($employeeId) {
-                                                    $employeesWithFines[$employeeId] = true;
+                                                                // Track employees with fines
+                                                                if ($fines > 0) {
+                                                                    $employeeId = $empDetails['EMP_ID'] ?? null; // Assuming EMP_ID is the unique identifier
+                                                                    if ($employeeId) {
+                                                                        $employeesWithFines[$employeeId] = true;
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+                                                    }
                                                 }
                                             }
-                                        }
-                                    }
-                                }
-                            }
-                        }
 
-                        // Calculate grand total
-                        $grandTotal = $totalFines + $totalDamages + $totalOthers;
+                                            // Calculate grand total
+                                            $grandTotal = $totalFines + $totalDamages + $totalOthers;
 
-                        // Count unique employees who had fines
-                        $employeesWithFinesCount = count($employeesWithFines);
-                    @endphp
+                                            // Count unique employees who had fines
+                                            $employeesWithFinesCount = count($employeesWithFines);
+                                        @endphp
 
-                    @php
-                        // Initialize variables to store the processed data for fines, damages, and others
-                        $employeesWithFines = 0;
-                        $employeesWithDamages = 0;
-                        $employeesWithOtherDeductions = 0;
+                                        @php
+                                            // Initialize variables to store the processed data for fines, damages, and others
+                                            $employeesWithFines = 0;
+                                            $employeesWithDamages = 0;
+                                            $employeesWithOtherDeductions = 0;
+                                    
 
-                        // Iterate through the final deductions data and aggregate the totals
-                        foreach ($finalDeductions as $year => $details) {
-                            $employeesWithFines += $details['employees_with_fines'];
-                            $employeesWithDamages += $details['employees_with_damages'];
-                            $employeesWithOtherDeductions += $details['employees_with_other_deductions'];
-                        }
-                    @endphp
+                                            // Iterate through the final deductions data and aggregate the totals
+                                            foreach ($finalDeductions as $year => $details) {
+                                                $employeesWithFines += $details['employees_with_fines'];
+                                                $employeesWithDamages += $details['employees_with_damages'];
+                                                $employeesWithOtherDeductions += $details['employees_with_other_deductions'];
 
-                    <tr>
-                        <td style="text-align: left; border: 1px solid black;" colspan="2">i) Fines</td>
-                        <td style="text-align: center; border: 1px solid black;" colspan="3">{{$employeesWithFines}}</td>
-                        <td style="text-align: center; border: 1px solid black;" colspan="4">{{ number_format($totalFines, 2) }}</td>
-                    </tr>
-                    <tr>
-                        <td style="text-align: left; border: 1px solid black;" colspan="2">ii) Damages / Loss</td>
-                        <td style="text-align: center; border: 1px solid black;" colspan="3">{{$employeesWithDamages}}</td>
-                        <td style="text-align: center; border: 1px solid black;" colspan="4">{{ number_format($totalDamages, 2) }}</td>
-                    </tr>
-                    <tr>
-                        <td style="text-align: left; border: 1px solid black;" colspan="2">iii) Breach of Contract</td>
-                        <td style="text-align: center; border: 1px solid black;" colspan="3">NIL</td>
-                        <td style="text-align: center; border: 1px solid black;" colspan="4">NIL</td>
-                    </tr>
-                    <tr>
-                        <td style="text-align: left; border: 1px solid black;" colspan="2">iv) Others</td>
-                        <td style="text-align: center; border: 1px solid black;" colspan="3">{{$employeesWithOtherDeductions}}</td>
-                        <td style="text-align: center; border: 1px solid black;" colspan="4">{{ number_format($totalOthers, 2) }}</td>
-                    </tr>
-                    <tr>
-                        <td style="text-align: left; border: 1px solid black;" colspan="2"><b>Total</b></td>
-                        <td style="text-align: center; border: 1px solid black;" colspan="3"> <b>   {{$employeesWithFines + $employeesWithDamages + $employeesWithOtherDeductions}}   </b>  </td>
-                        <td style="text-align: center; border: 1px solid black;" colspan="4"><b>{{ number_format($grandTotal, 2) }}</b></td>
-                    </tr>
+                                            }
+                                        @endphp
+                                        @php
+                                         
+                                            $totalNotDiedRetiredResigned = 0;
+                                            $totalNotDiedRetiredResignedCompensation = 0;
+                                          
+
+                                            // Loop through the final data array
+                                               foreach ($finalSuspendedandCompensationData as $data) {
+                                               $totalNotDiedRetiredResigned += $data['total_not_died_retired_resigned'];
+                                                $totalNotDiedRetiredResignedCompensation += $data['total_not_died_retired_resigned_compensation'];
+                                              
+                                                }
+                                            @endphp
+
+                                            <tr>
+                                                <td style="text-align: left; border: 1px solid black;" colspan="2">i) Fines</td>
+                                                <td style="text-align: center; border: 1px solid black;" colspan="3">
+                                                    {{ $employeesWithFines != 0 ? $employeesWithFines : 'NIL' }}
+                                                </td>
+                                                <td style="text-align: center; border: 1px solid black;" colspan="4">
+                                                    {{ $totalFines != 0 ? number_format($totalFines, 2) : 'NIL' }}
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td style="text-align: left; border: 1px solid black;" colspan="2">ii) Damages / Loss</td>
+                                                <td style="text-align: center; border: 1px solid black;" colspan="3">
+                                                    {{ $employeesWithDamages != 0 ? $employeesWithDamages : 'NIL' }}
+                                                </td>
+                                                <td style="text-align: center; border: 1px solid black;" colspan="4">
+                                                    {{ $totalDamages != 0 ? number_format($totalDamages, 2) : 'NIL' }}
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td style="text-align: left; border: 1px solid black;" colspan="2">iii) Breach of Contract</td>
+                                                <td style="text-align: center; border: 1px solid black;" colspan="3"> {{ $totalNotDiedRetiredResigned != 0 ? number_format($totalNotDiedRetiredResigned) : 'NIL' }}</td>
+                                                <td style="text-align: center; border: 1px solid black;" colspan="4"> {{ $totalNotDiedRetiredResignedCompensation != 0 ? number_format($totalNotDiedRetiredResignedCompensation) : 'NIL' }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td style="text-align: left; border: 1px solid black;" colspan="2">iv) Others</td>
+                                                <td style="text-align: center; border: 1px solid black;" colspan="3">
+                                                    {{ $employeesWithOtherDeductions != 0 ? $employeesWithOtherDeductions : 'NIL' }}
+                                                </td>
+                                                <td style="text-align: center; border: 1px solid black;" colspan="4">
+                                                    {{ $totalOthers != 0 ? number_format($totalOthers, 2) : 'NIL' }}
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td style="text-align: left; border: 1px solid black;" colspan="2"><b>Total</b></td>
+                                                <td style="text-align: center; border: 1px solid black;" colspan="3">
+                                                    <b>
+                                                        {{ ($employeesWithFines + $employeesWithDamages + $employeesWithOtherDeductions + $totalNotDiedRetiredResigned ) != 0 ? ($employeesWithFines + $employeesWithDamages + $employeesWithOtherDeductions + $totalNotDiedRetiredResigned) : 'NIL' }}
+                                                    </b>
+                                                </td>
+                                                <td style="text-align: center; border: 1px solid black;" colspan="4">
+                                                <b>{{ ($grandTotal + $totalNotDiedRetiredResignedCompensation) != 0 ? number_format($grandTotal + $totalNotDiedRetiredResignedCompensation, 2) : 'NIL' }}</b>
+                                                </td>
+                                            </tr>
 
                                         <tr>
                                             <td style="" colspan="9"></td>
