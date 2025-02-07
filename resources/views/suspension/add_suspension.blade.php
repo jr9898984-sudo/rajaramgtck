@@ -100,6 +100,14 @@
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
+                                    <div class="form-floating col-md-4 mt-3">
+                                        <input type="date" class="form-control @error('date_of_offence') is-invalid @enderror" id="date_of_offence" name="date_of_offence" value="{{ old('date_of_offence', $suspension->date_of_offence ?? '') }}" required>
+                                        <label for="date_of_offence" class="ps-4">Date Of Offence<span class="requiredClass">*</span></label>
+
+                                        @error('date_of_offence')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
                                              
                                     <div class="form-floating col-md-4 mt-3">
                                         <input type="date" class="form-control @error('date_of_suspension') is-invalid @enderror" id="date_of_suspension" name="date_of_suspension" value="{{ old('date_of_suspension', $suspension->date_of_suspension ?? '') }}" placeholder="Date of Suspension" required>
@@ -143,10 +151,26 @@
                                         @enderror
                                     </div>
                                     <div class="form-floating col-md-4 mt-3">
+                                        <input type="text" class="form-control @error('subsistence_allowance_period') is-invalid @enderror" id="subsistence_allowance_period" name="subsistence_allowance_period" value="{{ old('subsistence_allowance_period', $suspension->subsistence_allowance_period ?? '') }}" placeholder="Remarks" required>
+                                        <label for="subsistence_allowance_period" class="ps-4">Subsistance allowance Period</label>
+
+                                        @error('subsistence_allowance_period')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                    <div class="form-floating col-md-4 mt-3">
                                         <input type="text" class="form-control @error('amount_of_subsistance_allowance_paid') is-invalid @enderror" id="amount_of_subsistance_allowance_paid" name="amount_of_subsistance_allowance_paid" value="{{ old('amount_of_subsistance_allowance_paid', $suspension->amount_of_subsistance_allowance_paid ?? '') }}" placeholder="Amount of Subsistence Allowance Paid" required>
                                         <label for="amount_of_subsistance_allowance_paid" class="ps-4">Amount of Subsistence Allowance Paid<span class="requiredClass"></span></label>
 
                                         @error('amount_of_subsistance_allowance_paid')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                    <div class="form-floating col-md-4 mt-3">
+                                        <input type="text" class="form-control @error('punishment') is-invalid @enderror" id="punishment" name="punishment" value="{{ old('punishment', $suspension->punishment ?? '') }}" placeholder="Enquiry Result" required>
+                                        <label for="punishment" class="ps-4">Punishment<span class="requiredClass">*</span></label>
+
+                                        @error('punishment')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>

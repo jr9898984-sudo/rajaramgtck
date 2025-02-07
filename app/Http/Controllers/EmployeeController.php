@@ -790,7 +790,7 @@ public function storeJobInfo(Request $request, $emp_company_job_id = null)
             'band' => 'required|string|max:255',
             'designation' => 'required|string|max:255',
             'reporting_manager_name' => 'nullable|string|max:255',
-            'employment_type' => 'required|string|in:full_time,part_time,contract,internship',
+            'employment_type' => 'required|string|in:full_time,part_time,contract,internship,badli,temporary,casual,apprentice',
 
             // Joining Dates
             'group_date_of_joining' => 'nullable|date',
@@ -811,7 +811,7 @@ public function storeJobInfo(Request $request, $emp_company_job_id = null)
             'statutory_zone' => 'nullable|string|max:255',
 
             // Contract Information (for part-time, contract, internship)
-            'position_start_date' => 'nullable|date|required_if:employment_type,part_time,contract,internship',
+            'position_start_date' => 'nullable|date|required_if:employment_type,part_time,contract,internship,badli,temporary,casual,apprentice',
             'position_end_date' => 'nullable|date|',
 
             'business_unit' => 'nullable|string|max:255',

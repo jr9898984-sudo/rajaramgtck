@@ -99,6 +99,9 @@ class SuspensionController extends Controller
             'percentage_subsistance_allowance' => 'nullable|string|min:0',
             'amount_of_subsistance_allowance_paid' => 'nullable|string|min:0',
             'suspension_remarks' => 'nullable|string|min:0',
+            'subsistence_allowance_period' => 'nullable|string',
+            'punishment' => 'nullable|string',
+            'date_of_offence' => 'nullable|date',
         ]);
         if ($suspension_id) {
             $suspension = SuspensionModel::findOrFail($suspension_id);

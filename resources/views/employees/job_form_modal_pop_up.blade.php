@@ -167,6 +167,10 @@
                                                                 <option value="contract" {{ (old('employment_type', $job_data->employment_type ?? '') == 'contract') ? 'selected' : '' }}>Contract</option>
                                                                 <option value="part_time" {{ (old('employment_type', $job_data->employment_type ?? '') == 'part_time') ? 'selected' : '' }}>Part Time</option>
                                                                 <option value="internship" {{ (old('employment_type', $job_data->employment_type ?? '') == 'internship') ? 'selected' : '' }}>Internship</option>
+                                                                <option value="badli" {{ (old('employment_type', $job_data->employment_type ?? '') == 'badli') ? 'selected' : '' }}>Badli</option>
+                                                                <option value="temporary" {{ (old('employment_type', $job_data->employment_type ?? '') == 'temporary') ? 'selected' : '' }}>Temporary</option>
+                                                                <option value="casual" {{ (old('employment_type', $job_data->employment_type ?? '') == 'casual') ? 'selected' : '' }}>Casual</option>
+                                                                <option value="apprentice" {{ (old('employment_type', $job_data->employment_type ?? '') == 'apprentice') ? 'selected' : '' }}>Apprentice</option>
                                                             </select>
                                                             <label for="employment_type" class="ps-4">Employment Type:<span class="requiredClass">*</span></label>
                                                             @error('employment_type')
@@ -361,7 +365,7 @@ document.addEventListener("DOMContentLoaded", function() {
     function toggleEmploymentFields() {
         const selectedType = employmentType.value;
 
-if (['contract', 'part_time', 'internship'].includes(selectedType)) {
+if (['contract', 'part_time', 'internship','badli','temporary','casual','apprentice'].includes(selectedType)) {
             // Show start and end date fields
             startDateField.style.display = 'block';
             endDateField.style.display = 'block';

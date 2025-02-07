@@ -25,6 +25,9 @@ class SuspensionModel extends Model
      'amount_of_subsistance_allowance_paid',
      'suspension_remarks',
      'branch_code',
+     'date_of_offence',
+     'subsistence_allowance_period',
+     'punishment',
      'is_active'];
 
      public function company()
