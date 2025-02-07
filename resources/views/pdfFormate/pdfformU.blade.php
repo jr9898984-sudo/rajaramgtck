@@ -461,22 +461,37 @@
                                         <tr>
                                             <td style="text-align: center; border: 1px solid black;" colspan="1">i)</td>
                                             <td style="text-align: left; border: 1px solid black;" colspan="1">Men</td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="1">{{ $payrollDataonlyforearned['male_count'] ?? NIL }}</td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2"> {{ $payrollDataonlyforearned['male_count'] ?? NIL }} </td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2">{{ $payrollDataonlyforearned['male_count'] ?? NIL }} </td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2">{{ $payrollDataonlyforearned['male_total_compensation'] ?? NIL}}</td>
-
+                                            <td style="text-align: center; border: 1px solid black;" colspan="1">
+                                                {{ isset($payrollDataonlyforearned['male_count']) ? $payrollDataonlyforearned['male_count'] : 'NIL' }}
+                                            </td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="2">
+                                                {{ isset($payrollDataonlyforearned['male_count']) ? $payrollDataonlyforearned['male_count'] : 'NIL' }}
+                                            </td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="2">
+                                                {{ isset($payrollDataonlyforearned['male_count']) ? $payrollDataonlyforearned['male_count'] : 'NIL' }}
+                                            </td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="2">
+                                                {{ isset($payrollDataonlyforearned['male_total_compensation']) ? $payrollDataonlyforearned['male_total_compensation'] : 'NIL' }}
+                                            </td>
                                         </tr>
 
                                         <tr>
                                             <td style="text-align: center; border: 1px solid black;" colspan="1">ii)</td>
                                             <td style="text-align: left; border: 1px solid black;" colspan="1">Women</td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="1">{{ $payrollDataonlyforearned['female_count'] ?? NIL}}</td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2"> {{ $payrollDataonlyforearned['female_count'] ?? NIL}} </td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2">{{ $payrollDataonlyforearned['female_count'] ?? NIL }} </td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2">{{ $payrollDataonlyforearned['female_total_compensation']?? NIL }}</td>
-
+                                            <td style="text-align: center; border: 1px solid black;" colspan="1">
+                                                {{ isset($payrollDataonlyforearned['female_count']) ? $payrollDataonlyforearned['female_count'] : 'NIL' }}
+                                            </td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="2">
+                                                {{ isset($payrollDataonlyforearned['female_count']) ? $payrollDataonlyforearned['female_count'] : 'NIL' }}
+                                            </td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="2">
+                                                {{ isset($payrollDataonlyforearned['female_count']) ? $payrollDataonlyforearned['female_count'] : 'NIL' }}
+                                            </td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="2">
+                                                {{ isset($payrollDataonlyforearned['female_total_compensation']) ? $payrollDataonlyforearned['female_total_compensation'] : 'NIL' }}
+                                            </td>
                                         </tr>
+
 
                                         <tr>
                                             <td style="" colspan="9"></td>

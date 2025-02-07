@@ -1917,9 +1917,28 @@ public function formUData($State, $branchId, $year)
         ")
         ->first();
 
+    
+        $AdditionalLeaveANDMaternitybenefitpaid = Maternity_Benefit::Join('pay_register as pr', function ($join) {
+            $join->on('maternity_benefit.employee_id', '=', 'pr.employee_id');
+        })
+        ->leftJoin('company_branch as cb', 'cb.branch_entity_id', '=', 'pr.branch_entity_id')
+        ->where(function ($query) use ($branchId) {
+            $query->where('maternity_benefit.branch_entity_id', $branchId);
+        })
+        ->whereYear('maternity_benefit.maternity_end_date', $year)
+        ->where('cb.branch_state_id', $State)
+        ->selectRaw("
+            maternity_benefit.*, 
+            IFNULL(CAST(JSON_UNQUOTE(JSON_EXTRACT(pr.emp_details, '$.MATERNITY_BENEFIT')) AS DECIMAL(10,2)), 0) AS total_compensation_MATERNITY_BENEFIT
+        ")
+        ->get();
+
+    
         
     
     
+
+
     
     
     
