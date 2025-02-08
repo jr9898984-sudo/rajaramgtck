@@ -43,7 +43,7 @@
                         <div class="card-body">
                         
                                             
-                        <form action="{{ url('/suspension-register-list') }}" method="GET">
+                        <form action="{{ url('/workmen-form-pdf') }}" method="GET">
                                         <div class="row">
                                         <div class="form-floating col-md-4 mb-3">
                                         <select id="company" name="company" class="form-control @error('company') is-invalid @enderror" onchange="updateEntityDropdown()">
@@ -87,8 +87,8 @@
                                         </div>
                                         <div class="form-group mb-4">
                                             <button class="btn btn-primary" type="submit">Search</button>
-                                            @if (request()->has('branchSelectFilter'))
-                                                <a href="{{ url('suspension-register-list') }}" class="btn btn-dark ms-2">List All</a>
+                                            @if (request()->has('branch'))
+                                                <a href="{{ url('workmen-form-pdf') }}" class="btn btn-dark ms-2">List All</a>
                                             @endif
                                         </div>
                                         
@@ -108,20 +108,22 @@
                                 </thead>
                                 <tbody>
                                 <?php $i = 1; ?>
-                                @foreach($detailsData as $detail)
-                                <tr>
-                                    <td>{{ $i++ }}</td>
-                                    <td>{{ $detail->branch_name }}</td>
-                                    <td>{{ $detail->branch_prefix }}</td>
-                                    <td>Workmen Register Form</td>
-                                    <td>{{ date('F Y', strtotime($detail->month . '-01')) }}</td>
-                                    <td>
-                                        <a class="btn btn-primary btn-sm" href="{{ url('workmen-form-generate/workmenForm/' . ($detail->branch_entity_id ?? '') . '/' . $detail->month) }}">
-                                            Download
-                                        </a>
-                                    </td>
-                                </tr>
+                                @php $i = 1; @endphp <!-- Initialize counter before loop -->
+                                    @foreach($detailsData as $detail)
+                                        <tr>
+                                            <td>{{ $i++ }}</td>
+                                            <td>{{ $detail->branch_name }}</td>
+                                            <td>{{ $detail->branch_prefix }}</td>
+                                            <td>Workmen Register Form</td>
+                                            <td>{{ \Carbon\Carbon::parse($detail->month . '-01')->format('F Y') }}</td>
+                                            <td>
+                                                <a class="btn btn-primary btn-sm" href="{{ url('workmen-form-generate/workmenForm/' . ($detail->branch_entity_id ?? '') . '/' . $detail->month) }}">
+                                                    Download
+                                                </a>
+                                            </td>
+                                        </tr>
                                     @endforeach
+
                                 </tbody>
                             </table>
                         </div>

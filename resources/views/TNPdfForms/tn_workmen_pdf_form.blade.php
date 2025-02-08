@@ -52,7 +52,7 @@
                                                 <tr style="text-align: center;">
                                                 <th colspan="1">SL No.</th>
                                                 <th colspan="1">E.code </th>
-                                                <th>EName and address of the workman</th>
+                                                <th>E Name and address of the workman</th>
                                                 <th>Designation of
                                                 the workman</th>
                                                 <th>Whether Temporary, casual, badli, or
@@ -93,12 +93,20 @@
                                         <tr style="text-align: center;">
                                             <td>{{ $i++ }}</td>
                                             <td>{{ $detail->employee_id }}</td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
+                                            <td>{{ $detail->fullname }} and {{ $detail->current_address_line1 }}</td>
+                                            <td>{{ $detail->designation_name }}</td>
+                                            <td>{{ $detail->employment_type }}</td>
+                                            <td>{{ \Carbon\Carbon::parse($detail->entity_date_of_joining)->format('d M, Y') }}</td>
+                                            <td>@if(!empty($detail->completion_480_days))
+                                                {{ \Carbon\Carbon::parse($detail->completion_480_days)->format('d M, Y') }}
+                                            @else
+                                                Nill
+                                            @endif</td>
+                                            <td>@if(!empty($detail->completion_480_days))
+                                                {{ \Carbon\Carbon::parse($detail->completion_480_days)->format('d M, Y') }}
+                                            @else
+                                                Nill
+                                            @endif</td>
                                             <td></td>
                                             <td></td>
                                         </tr>
