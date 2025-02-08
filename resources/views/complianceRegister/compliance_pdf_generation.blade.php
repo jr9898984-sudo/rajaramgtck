@@ -90,7 +90,9 @@
                                  <thead>
                                     <tr>
                                         <th>SI No</th>
+                                        <th>State Name</th>
                                         <th>Branch Name</td>
+                                        <th>Branch Code </th>
                                         <th>Form Name</th>
                                         <th>Periodic Cycle</th>
                                         <th>Action</th>
@@ -101,9 +103,13 @@
                                     @foreach($compliance as $lwf)
                                         <tr>
                                             <td>{{ $i++ }}</td>
+                                            <td>{{ $lwf->state_name ?? 'N/A' }}</td>
                                             <td>{{$lwf->branch_name}}</td>
+                                            <td>{{ $lwf->branch_code ?? 'N/A' }}</td>
                                             <td>Ease of Compliance to Maintain Registers under various Labour Laws</td>
-                                            <td>{{$lwf->monthly_start_date}}</td>
+                                            <td>
+                                                {{ $lwf->monthly_start_date ? \Carbon\Carbon::parse($lwf->monthly_start_date)->format('d, M Y') : 'N/A' }}
+                                            </td>
                                             <td>
                                             <a class="btn btn-primary btn-sm" href="{{ url('ease-compliance-form-generate/complianceFormF/' . $lwf->branch_entity_id  . '/' . \Carbon\Carbon::parse($lwf->monthly_start_date)->format('m-Y')) }}">
                                                 Download

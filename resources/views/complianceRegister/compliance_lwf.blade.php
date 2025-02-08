@@ -110,8 +110,8 @@
                                         <tr>
                                             <th>SI No</th>
                                             <th>State Name</th>
-                                            <td>Branch Name </td>
-                                            <td>Branch Code </td>
+                                            <th>Branch Name </th>
+                                            <th>Branch Code </th>
                                             <th>Employee ID</th>
                                             <th>category</th> 
 

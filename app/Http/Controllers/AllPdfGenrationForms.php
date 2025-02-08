@@ -1600,7 +1600,7 @@ public function leaveRegisterData(Request $request)
         $data['page'] = "FormBLWF.lwf_monthly_wise";
     
         // Fetch the branchSelect parameter from the request or default to null
-        $branchSelectFilter = $request->query('branchSelectFilter', null);
+        $branch = $request->query('branch', null);
     
         // Fetch company hierarchy
         $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
@@ -1629,9 +1629,10 @@ public function leaveRegisterData(Request $request)
             ->groupBy('pay_register.monthly_start_date', 'pay_register.branch_entity_id');
     
         // Apply branch filter if branchSelect is provided
-        if ($branchSelectFilter) {
-            $query->where('pay_register.branch_entity_id', $branchSelectFilter);
+        if ($branch) {
+            $query->where('pay_register.branch_entity_id', $branch);
         }
+       
     
         // Execute the query and fetch the results
         $payRecords = $query->get();

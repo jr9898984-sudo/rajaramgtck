@@ -21,8 +21,9 @@ class EaseCompliancePdfController extends Controller
         // Fetch company hierarchy
         $companies = $this->CompanyHierarchyController->getCompanyHierarchy();
     
-        // Fetch pay register records with branch and compliance details
+        // Fetch pay register records with branch, compliance, and state details
         $payRegQuery = PayRegister::join('company_branch', 'company_branch.branch_entity_id', '=', 'pay_register.branch_entity_id')
+            ->join('states', 'company_branch.branch_state_id', '=', 'states.id') // Joining the states table
             ->join('ease_compliance_lwf', function ($join) {
                 $join->on('ease_compliance_lwf.branch_entity_id', '=', 'pay_register.branch_entity_id')
                      ->whereRaw('MONTH(ease_compliance_lwf.ease_compliance_date) = MONTH(pay_register.monthly_start_date)')
@@ -31,9 +32,12 @@ class EaseCompliancePdfController extends Controller
             ->where('pay_register.is_active', 1)
             ->select(
                 'pay_register.*',
+                'pay_register.emp_details->BRANCH_CODE as branch_code', // Extracting BRANCH_CODE from emp_details JSON
                 'company_branch.branch_name',
                 'company_branch.branch_entity_id',
-                'ease_compliance_lwf.ease_compliance_date' // Include only existing columns from ease_compliance_lwf
+                'ease_compliance_lwf.ease_compliance_date', // Include only existing columns from ease_compliance_lwf
+                'states.id as state_id', // Selecting state ID from states table
+                'states.state_name' // Selecting state_name from states table
             );
     
         // Apply branch filter if a branch is specified in the request
@@ -59,6 +63,7 @@ class EaseCompliancePdfController extends Controller
     
         return view('admin-main-view')->with($data);
     }
+    
     public function fetchPayData($branchSelect, $startDateCycle)
     {
         // Fetching pay register details with multiple joins
@@ -105,13 +110,13 @@ class EaseCompliancePdfController extends Controller
             // Decode JSON data for employee details and attendance details
             $empDetails = json_decode($item->emp_details, true);
             $attendanceEmpDetails = json_decode($item->attendance_emp_details, true);
-    
+
             // Check if attendance_emp_details is decoded correctly
             if (!$attendanceEmpDetails) {
                 $item->p_count = 0;
                 return $item;
             }
-    
+
             // Step 1: Filter date keys that match dd-MM-yyyy format (e.g., "01-01-2025")
             $dateKeys = array_filter(array_keys($attendanceEmpDetails), function ($key) {
                 return preg_match('/^\d{2}-\d{2}-\d{4}$/', $key); // Matches date format like 01-01-2025
@@ -133,7 +138,6 @@ class EaseCompliancePdfController extends Controller
             $item->p_count = $pCount;
             // Retain only the filtered keys in attendance_emp_details
             $item->attendance_emp_details = array_intersect_key($attendanceEmpDetails, array_flip($dateKeys));
-    
             // Step 5: Safely access the 'highly_skilled' field from new_notification_skilled_wages
             $highlySkilled = $empDetails['highly_skilled'] ?? 0; // Default to 0 if the key doesn't exist
             $skilled = $empDetails['skilled'] ?? 0;

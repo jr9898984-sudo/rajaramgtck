@@ -1,5 +1,10 @@
 <div class="content-page">
-    <div class="container-fluid">
+<div class="container-fluid px-4">
+            <!-- Welcome Section -->  
+            <h1 class="mt-4">Maternity </h1>
+            <ol class="breadcrumb mb-4">
+                <li class="breadcrumb-item active">Dashboard/Maternity View All </li>
+            </ol>
         @if ($errors->any())
             <div class="alert alert-danger shadow-lg">
                 <ul>
