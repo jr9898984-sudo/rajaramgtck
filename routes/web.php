@@ -31,7 +31,7 @@ use App\Http\Controllers\FormTpayrollController;
 use App\Http\Controllers\ChildLabourController;
 use App\Http\Controllers\ContractLabourController;
 use App\Http\Controllers\EmployeeStatusController;
-
+use App\Http\Controllers\WorkmenForm1Controller;
 use  App\Http\Controllers\CompanyHierarchyController;
 use  App\Http\Controllers\GeographicEntityController;
 
@@ -389,6 +389,9 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/suspension-form', [AllPdfGenrationForms::class, 'supensionData']);
     Route::get('/suspension-form-generate/{name}/{branchId}/{supensionDate}', [AllPdfGenrationForms::class, 'generateSuspesion']);
 
+    Route::get('/workmen-form', [WorkmenForm1Controller::class, 'workmenData']);
+    Route::get('/workmen-form-generate/{name}/{branchId}/{month}', [WorkmenForm1Controller::class, 'generateWorkmen']);
+
     Route::get('/advance-amount-form', [AllPdfGenrationForms::class, 'advanceAmountData']);
     Route::get('/advance-amount-form-generate/{name}/{branchId}/{advanceDate}', [AllPdfGenrationForms::class, 'generateadvanceAmount']);
 
@@ -422,6 +425,7 @@ Route::middleware([LoginAuth::class])->group(function () {
 
     Route::get('/suspension-register-list', [AllPdfGenrationForms::class, 'suspensionRegisterData']);
     Route::get('/advance-register-list', [AllPdfGenrationForms::class, 'advanceRegisterData']);
+    Route::get('/workmen-form-pdf', [WorkmenForm1Controller::class, 'workmenRegisterData']);
 
     Route::get('/new-skills/create', [NewNotificationSkilledController::class, 'create'])->name('new-skills.create');
     Route::post('/new-skills/store-or-update/{new_notification_id?}', [NewNotificationSkilledController::class, 'storeOrUpdate'])->name('new-skills.storeOrUpdate');

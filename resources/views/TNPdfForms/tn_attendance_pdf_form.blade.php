@@ -36,7 +36,7 @@
                                         <tr>
                                         <td style="border: 1px solid black; text-align: left;"   colspan="43"> <strong>For the period </strong>
                                         @if (isset($details) && count($details))
-                                        {{ \Carbon\Carbon::parse($details[0]['monthly_start_date'] ?? ($details[0][0]['monthly_start_date'] ?? 'No end date available'))->format('d-m-Y') }}
+                                        {{ \Carbon\Carbon::parse($details[0]['monthly_start_date'] ?? ($details[0][0]['monthly_start_date'] ?? 'No end date available'))->format('d-m-Y') }} TO
                                         {{ \Carbon\Carbon::parse($details[0]['monthly_end_date'] ?? ($details[0][0]['monthly_end_date'] ?? 'No end date available'))->format('d-m-Y') }}
                                                 @endif</td>
                                     
@@ -92,23 +92,39 @@
 
                                     @foreach($details as $holiday)
                                         @php
-                                            // Split holiday names into an array and clean up spaces
-                                            $holidayNames = explode(',', $holiday['holiday_names']);
-                                            $holidayNames = array_map('trim', $holidayNames); // Clean up spaces
-                                            $holidayNames = array_unique($holidayNames); // Remove duplicates
+                                            $holidayNames = array_unique(array_map('trim', explode(',', $holiday['holiday_names'])));
+                                            $holidayDates = array_unique(array_map('trim', explode(',', $holiday['holiday_dates'])));
+
+                                            // Combine names and dates into an associative array
+                                            $holidays = array_combine($holidayNames, $holidayDates);
+
+                                            // Define the maximum number of columns to display
+                                            $maxColumns = 5;
                                         @endphp
 
                                         <tr>
-                                            <!-- Loop through holidays and add them to each column -->
-                                            @foreach($holidayNames as $index => $holidayName)
-                                                @if ($index < 5) 
+                                            @php $i = 0; @endphp
+                                            @foreach($holidays as $name => $date)
+                                                @if ($i < $maxColumns)
                                                     <td style="border: 1px solid black; text-align: center;" colspan="4">
-                                                        {{ $holidayName }}
+                                                        {{ \Carbon\Carbon::parse($date)->format('d/m/Y') }}- {{$name}}
                                                     </td>
+                                                    @php $i++; @endphp
+                                                @else
+                                                    @break
                                                 @endif
                                             @endforeach
+
+                                            {{-- Fill remaining columns with hyphens if fewer than $maxColumns --}}
+                                            @for (; $i < $maxColumns; $i++)
+                                                <td style="border: 1px solid black; text-align: center;" colspan="4">
+                                                    -
+                                                </td>
+                                            @endfor
                                         </tr>
                                     @endforeach
+
+
 
 
 
@@ -169,6 +185,8 @@
                                         $eagesFixedTotal = 0;  // Sum of EAGES_fIXED_INCLUDING_VDA
                                         $payableDaysTotal = 0; // Sum of NO_OF_PAYABLE_DAYS
                                         $overallPresentCounts = []; // To store P count per day for all employees
+                                        $totalNationalWages = 0;
+                                        $totalRegionalWages = 0;
                                     @endphp
                                     
 
@@ -270,10 +288,9 @@
                                             <td style="border: 1px solid black;">{{ $attendance['TOTAL_OT_HOURS_WORKED'] ?? '-' }}</td>
                                                 <td style="border: 1px solid black;">{{ $absentCount }}</td>
                                                 <td style="border: 1px solid black;">{{ number_format($detail->totalWagesForNationalHolidays, 2) }}</td>
-                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">{{ number_format($detail->totalWagesForRegionalAndOptionalHolidays, 2) }}</td>
                                                 <td style="border: 1px solid black;">NIL</td>
                                             </tr>
-                                            @endforeach
 
                                     <tr>
                                                 <th style="border: 1px solid black;" colspan="6">Total</th>
@@ -289,14 +306,20 @@
                                                     <th style="border: 1px solid black;"></th>
                                                 @endfor
                                             @endif
+                                            @php
+                                                $totalNationalWages += $detail->totalWagesForNationalHolidays;
+                                                $totalRegionalWages += $detail->totalWagesForRegionalAndOptionalHolidays;
+                                            @endphp
                                                 <td style="border: 1px solid black;">{{ $payableDaysTotal }}</td>
                                                 <th>{{ $attendance['TOTAL_OT_HOURS_WORKED'] ?? '-' }}</th> <!-- OT Hours -->
                                                 <td style="border: 1px solid black;">{{ $totalAbsences }}</td>
-                                                <td style="border: 1px solid black;">{{ number_format($totalCompanyHolidayWages, 2) }}</td>
-                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">{{  number_format($totalNationalWages, 2) }}</td>
+                                                <td style="border: 1px solid black;">{{   number_format($totalRegionalWages, 2)}}</td>
                                                 <td style="border: 1px solid black;">NIL</td>
                                                 
                                             </tr>
+                                            @endforeach
+
                                     </tbody>
                                 </table>
                                 </div> <!-- Table Responsive -->

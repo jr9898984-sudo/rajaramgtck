@@ -209,6 +209,11 @@
                         <div class="sb-nav-link-icon"><i class="fas fa-dollar-sign"></i></div>
                         Form U List
                     </a>
+                    <a class="nav-link {{ Request::is('workmen-form-pdf') ? 'active' : '' }}"
+                        href="{{ url('/workmen-form-pdf') }}">
+                        <div class="sb-nav-link-icon"><i class="fas fa-dollar-sign"></i></div>
+                        Workmen Form1 List
+                    </a>
                 </div>
             </div>
             <div class="sb-sidenav-footer">

@@ -3,9 +3,9 @@
 @endforeach
 <div class="wrapper">
     <div class="content-page">
-    <h1 class="mt-4">Contract Labours </h1>
+    <h1 class="mt-4">Employee Status </h1>
             <ol class="breadcrumb mb-4">
-                <li class="breadcrumb-item active">Dashboard/Contract Labours </li>
+                <li class="breadcrumb-item active">Dashboard/Employee Status </li>
             </ol>
             
             <!-- Success and Error Messages -->
@@ -26,7 +26,7 @@
                     <div class="card">
                         <div class="card-header d-flex justify-content-between">
                             <div class="header-title">
-                                <h4 class="card-title">Contract Labours List</h4>
+                                <h4 class="card-title">Employee Status List</h4>
                             </div>
                         </div>
                         

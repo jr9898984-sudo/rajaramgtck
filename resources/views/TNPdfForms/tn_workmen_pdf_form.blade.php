@@ -35,8 +35,10 @@
                                    
                                     <tr>
                                         <th  colspan="3" style="text-align: left;">Name of Establishment and postal address</th>
-                                        <td colspan="7" style="text-align: left;">Granary Wholesale Private Limited,<br>
-                                        No.7/1 A and 7/1 B, Athivakkam Village, Thiruvallar District Puzal Chennai, Chennai - 600052, Tamil Nadu </td>
+                                        <td colspan="7" style="text-align: left;"> {{ $details[0]->company_name ?? 'No company name available' }},<br>
+                                            {{ $details[0]->branch_address ?? 'No branch address available' }} - 
+                                            {{ $details[0]->location_code ?? 'No location code available' }}, 
+                                            {{ $details[0]->state_name ?? 'No state available' }}</td>
                                         
                                       
                                     </tr>
@@ -50,7 +52,7 @@
                                                 <tr style="text-align: center;">
                                                 <th colspan="1">SL No.</th>
                                                 <th colspan="1">E.code </th>
-                                                <th>EName and address of the workman</th>
+                                                <th>E Name and address of the workman</th>
                                                 <th>Designation of
                                                 the workman</th>
                                                 <th>Whether Temporary, casual, badli, or
@@ -86,18 +88,29 @@
                                                
                                             </tr>
 
-                                    <tr style="text-align: center;">
-                                        <td colspan="1" >1</td>
-                                        <td  colspan="1">NIL</td>
-                                        <td >NIL</td>
-                                        <td >NIL</td>
-                                        <td >NIL</td>
-                                        <td >NIL</td>
-                                        <td >NIL</td>
-                                        <td >NIL</td>
-                                        <td >NIL </td>
-                                        <td >NIL
-                                        </td>
+                                            @foreach($details as $detail)
+                                            <?php $i=1; ?>  
+                                        <tr style="text-align: center;">
+                                            <td>{{ $i++ }}</td>
+                                            <td>{{ $detail->employee_id }}</td>
+                                            <td>{{ $detail->fullname }} and {{ $detail->current_address_line1 }}</td>
+                                            <td>{{ $detail->designation_name }}</td>
+                                            <td>{{ $detail->employment_type }}</td>
+                                            <td>{{ \Carbon\Carbon::parse($detail->entity_date_of_joining)->format('d M, Y') }}</td>
+                                            <td>@if(!empty($detail->completion_480_days))
+                                                {{ \Carbon\Carbon::parse($detail->completion_480_days)->format('d M, Y') }}
+                                            @else
+                                                Nill
+                                            @endif</td>
+                                            <td>@if(!empty($detail->completion_480_days))
+                                                {{ \Carbon\Carbon::parse($detail->completion_480_days)->format('d M, Y') }}
+                                            @else
+                                                Nill
+                                            @endif</td>
+                                            <td></td>
+                                            <td></td>
+                                        </tr>
+                                    @endforeach  
                                         
                                        
                                         
