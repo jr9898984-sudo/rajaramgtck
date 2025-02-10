@@ -39,7 +39,7 @@
                                     </button>
                             </div>
                             <div class="d-flex justify-content-end gap-3 w-100 mb-4">
-                            <a href="{{ route('maternity-form.maternitypaid') }}" class="btn btn-primary">Add Maternity Paid</a>
+                            <a href="{{ route('maternity-form.maternitypaid') }}" class="btn btn-primary">Add Maternity Benefit Paid</a>
                             <button class="btn bg-success text-white" id="uploadFileMaternity" data-toggle="modal" data-target="#uploadMaternityPaidButton">
                                         Upload Maternity Paid File
                                     </button>
@@ -92,13 +92,13 @@
                                 <thead>
                                         <tr>
                                             <th scope="col">S.No</th>
+                                            <th scope="col">State Name</th>
                                             <th scope="col">Branch Name</th>
+                                            <th scope="col">Branch code</th>
                                             <th scope="col">Employee Id</th>
-                                            <th>Month and Year</th>
-                                            <th>Status</th>
+                                            <th> Maternity Benefit Status</th>
                                             <th scope="col">Periodic Cycle</th>
                                             <th scope="col">Women Gives Notice Date</th>
-                                            <th scope="col">Child Birth Date</th>
                                             <th scope="col" class="text-center">Actions</th>
                                         </tr>
                                     </thead>
@@ -107,11 +107,12 @@
                                         @foreach($maternity as $maternary)
                                             <tr>
                                                 <td>{{ $i++ }}</td>
+                                                <td>{{ $maternary->state_name }}</td>
                                                 <td>{{ $maternary->branch_name }}</td>
+                                                <td>{{ $maternary->branch_prefix }}</td>
+
                                                 <td>{{ $maternary->employee_id }}</td>
-                                                <td>
-                                                    {{ $maternary->maternity_start_date ? \Carbon\Carbon::parse($maternary->maternity_start_date)->format('M Y') : 'N/A' }}
-                                                </td>
+                                               
                                                 <td>
                                                     @php
                                                         $statuses = [];
@@ -136,9 +137,7 @@
                                                 <td>
                                                     {{ $maternary->women_notice_date ? \Carbon\Carbon::parse($maternary->women_notice_date)->format('d, M Y') : 'N/A' }}
                                                 </td>
-                                                <td>
-                                                    {{ $maternary->child_birth_date ? \Carbon\Carbon::parse($maternary->child_birth_date)->format('d, M Y') : 'N/A' }}
-                                                </td>
+                                               
                                                 <td>
                                                     <div class="d-flex justify-content-around"> 
                                                         <a href="{{ route('maternity-form.create', ['maternity_id' => $maternary->maternity_id]) }}" class="btn btn-warning btn-sm">Edit</a>

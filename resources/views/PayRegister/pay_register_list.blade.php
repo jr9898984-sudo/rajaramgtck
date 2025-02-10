@@ -71,9 +71,10 @@
                                     <thead>
                                         <tr>
                                             <th>Sno</th>
-                                            <th>Branch Name</th>
+                                            <th>State Name</th>
                                             <th>Branch Code</th>
-                                            <th>Employee No</th>
+                                             <th>Branch Name</th>
+                                             <th>Employee No</th>
                                             <th>Gross Salary</th>
                                             <th>Deduction </th>
                                             <th>Net Salary</th>
@@ -88,8 +89,9 @@
                                             @foreach ($employees as $index => $item)
                                                 <tr>
                                                     <td>{{ $loop->iteration }}</td>
-                                                    <td>{{ $item->branch_name }}</td>
+                                                    <td>{{$item->state_name}}</td>
                                                     <td>{{ $item->branch_prefix }}</td>
+                                                    <td>{{ $item->branch_name }}</td>
                                                     <td>{{ $item->employee_id }}</td>
                                                     <td>{{ json_decode($item->emp_details)->{'EARNED_WAGES_TOTAL'} }}</td>
                                                     <td>{{ json_decode($item->emp_details)->{'DEDUCTIONS_TOTAL'} }}</td>

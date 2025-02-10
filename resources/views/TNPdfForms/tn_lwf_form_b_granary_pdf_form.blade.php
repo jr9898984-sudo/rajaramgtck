@@ -124,7 +124,7 @@
                                                 }
                                             @endphp
                                             
-                                        <tr style="text-align: center;">
+                                    <tr style="text-align: center;">
                                             <th>{{ $monthName }}-{{ $year }}</th>
                                             @if ($isCurrentMonth)
                                                 <td>{{ $employeeCountForState }}</td> <!-- Display employee count -->

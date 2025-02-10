@@ -45,19 +45,22 @@ class PayRegisterController extends Controller
      
         // Fetch employee details related to the pay register
         $employees = DB::table('pay_register as pg')
-            ->join('emp_company_table as ec', 'pg.employee_id', '=', 'ec.emp_comapny_job_id')
-            ->join('company_branch as eb', 'ec.company_branch_id', '=', 'eb.branch_entity_id')
-            ->where('pg.is_active', 1)
-            ->select(
-                'pg.pay_reg_id',
-                'pg.emp_details',
-                'pg.monthly_start_date',
-                'pg.monthly_end_date',
-                'ec.employee_id',
-                'eb.branch_name',
-                'eb.branch_prefix'
-            )
-            ->get();
+        ->join('emp_company_table as ec', 'pg.employee_id', '=', 'ec.emp_comapny_job_id')
+        ->join('company_branch as eb', 'ec.company_branch_id', '=', 'eb.branch_entity_id')
+        ->join('states', 'eb.branch_state_id', '=', 'states.id') // Adjust according to actual column names
+        ->where('pg.is_active', 1)
+        ->select(
+            'pg.pay_reg_id',
+            'pg.emp_details',
+            'pg.monthly_start_date',
+            'pg.monthly_end_date',
+            'ec.employee_id',
+            'eb.branch_name',
+            'eb.branch_prefix',
+            'states.state_name' // Include state name
+        )
+        ->get();
+    
     
         $data['employees'] = $employees;
     
