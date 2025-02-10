@@ -79,6 +79,7 @@ use App\Http\Controllers\TNAttendancePdfFormController;
 use App\Http\Controllers\FormXLeaveRegisterPdfFormController;
 use App\Http\Controllers\TnFormBLwfPdfFormController;
 use App\Http\Controllers\formOverTimeRegisterPdfFormController;
+use App\Http\Controllers\StateWiseFormsController;
 use App\Http\Controllers\TnChildLabourRegisterPdfFormController;
 use App\Http\Controllers\TnSuspensionPdfFormController;
 use App\Http\Controllers\TnLwfQuarterlyFormCPdfFormController;
@@ -550,6 +551,16 @@ Route::middleware([LoginAuth::class])->group(function () {
 Route::get('/maternity-list', [AllPdfGenrationForms::class, 'maternitylist']);
 Route::get('/lwf-monthly-list', [AllPdfGenrationForms::class, 'lwflist']);
 Route::get('/formU-list', [FormUController::class, 'formU']);
+
+
+// Custom routes for handling specific actions like create, store, update, and delete
+Route::get('/statewise-form/create', [StateWiseFormsController::class, 'create'])->name('statewise-form.create');
+Route::post('/statewise-form/store-or-update/{id?}', [StateWiseFormsController::class, 'storeOrUpdate'])->name('statewise-form.storeOrUpdate');
+Route::get('/statewise-form', [StateWiseFormsController::class, 'index'])->name('statewise-form.index');
+Route::get('/delete-statewise/{statewise}', [StateWiseFormsController::class, 'destroy'])->name('statewise-form.destroy');
+
+
+
 
 
 

@@ -29,40 +29,40 @@ class MaternitybenefitController extends Controller
     }
    
     public function index(Request $request)
-{
-    $data['modelPopFiles'] = [
-        'Maternity.maternity_uploadFile_pop_up'
-    ];
-    $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+    {
+        $data['modelPopFiles'] = [
+            'Maternity.maternity_uploadFile_pop_up'
+        ];
+        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+        
+        $query = DB::table('maternity_benefit')
+            ->select(
+                'maternity_benefit.*',
+                'emp_company_table.employee_id',
+                'emp_company_table.company_branch_id',
+                'company_branch.branch_name',
+                'attendance_register.emp_details',
+                'company_branch.branch_prefix',
+                'states.state_name' // Include state name
+            )
+            ->leftJoin('emp_company_table', 'maternity_benefit.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
+            ->leftJoin('company_branch', 'maternity_benefit.branch_entity_id', '=', 'company_branch.branch_entity_id')
+            ->leftJoin('attendance_register', 'maternity_benefit.employee_id', '=', 'attendance_register.employee_id')
+            ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id') // Corrected alias reference
     
-    $query = DB::table('maternity_benefit')
-        ->select(
-            'maternity_benefit.*',
-            'emp_company_table.employee_id',
-            'emp_company_table.company_branch_id',
-            'company_branch.branch_name',
-            'attendance_register.emp_details',
-            'company_branch.branch_prefix',
-            'states.state_name' // Include state name
-        )
-        ->leftJoin('emp_company_table', 'maternity_benefit.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
-        ->leftJoin('company_branch', 'maternity_benefit.branch_entity_id', '=', 'company_branch.branch_entity_id')
-        ->leftJoin('attendance_register', 'maternity_benefit.employee_id', '=', 'attendance_register.employee_id')
-        ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id') // Corrected alias reference
-
-        ->where('maternity_benefit.is_active', 1);
-
-    if ($request->filled('branch')) {
-        $query->where('maternity_benefit.branch_entity_id', $request->get('branch'));
+            ->where('maternity_benefit.is_active', 1)
+            ->groupBy('emp_company_table.employee_id'); // Ensure unique employee_id
+    
+        if ($request->filled('branch')) {
+            $query->where('maternity_benefit.branch_entity_id', $request->get('branch'));
+        }
+    
+        $data['maternity'] = $query->get();
+        
+        $data['page'] = "Maternity.maternity_benefit_list";
+        return view('admin-main-view')->with($data);
     }
-
-    $data['maternity'] = $query->get();
     
-    $data['page'] = "Maternity.maternity_benefit_list";
-    return view('admin-main-view')->with($data);
-}
-
-   
     
 
     

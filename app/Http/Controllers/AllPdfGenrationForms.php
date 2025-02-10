@@ -14,7 +14,7 @@ use App\Models\SuspensionModel;
 use App\Models\ChildLabour; 
 use App\Models\ContractorLabour; 
 use App\Models\EmployeeStatus; 
-
+use App\Models\StateWiseAllForms; 
 
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -1146,26 +1146,27 @@ public function maternitylist(Request $request)
 
     // Initialize the query
     $query = Maternity_Benefit::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'maternity_benefit.employee_id')
-        ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
-        ->join('company_entity', 'company_entity.company_entity_id', '=', 'maternity_benefit.company_entity_id')
-        ->join('company_branch', 'company_branch.branch_entity_id', '=', 'maternity_benefit.branch_entity_id')
-        ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id') // Corrected alias reference
+    ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
+    ->join('company_entity', 'company_entity.company_entity_id', '=', 'maternity_benefit.company_entity_id')
+    ->join('company_branch', 'company_branch.branch_entity_id', '=', 'maternity_benefit.branch_entity_id')
+    ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id') // Corrected alias reference
+    ->where('maternity_benefit.is_active', 1)
+    ->select(
+        DB::raw("CONCAT(
+                       IFNULL(employee_personal_details.first_name, ''), ' ', 
+                       IFNULL(employee_personal_details.middle_name, ''), ' ', 
+                       IFNULL(employee_personal_details.last_name, '')
+                   ) as fullname"),
+        'maternity_benefit.branch_entity_id',
+        'company_branch.branch_prefix',
+        'states.state_name',
+        'maternity_benefit.company_entity_id',
+        'emp_company_table.employee_id',
+        'company_branch.branch_name',
+    )
+    ->groupBy('emp_company_table.employee_id'); // Ensures each employee appears only once
+ 
 
-        ->where('maternity_benefit.is_active', 1)
-        ->select(
-            DB::raw("CONCAT(
-                           IFNULL(employee_personal_details.first_name, ''), ' ', 
-                           IFNULL(employee_personal_details.middle_name, ''), ' ', 
-                           IFNULL(employee_personal_details.last_name, '')
-                       ) as fullname"),
-            'maternity_benefit.*',
-            'maternity_benefit.branch_entity_id',
-            'company_branch.branch_prefix',
-            'states.state_name',
-            'maternity_benefit.company_entity_id',
-            'emp_company_table.employee_id',
-            'company_branch.branch_name'
-        );
 
     // Apply filters based on the request
     if ($request->filled('branch')) {
@@ -1496,59 +1497,89 @@ public function leaveRegisterData(Request $request)
 
     public function lwfFormData($branchSelect, $year, $month)
     {
+        // Fetch employee details
         $payRegisterDetails = PayRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
-        ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
-        ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
-        ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
-        ->join('emp_jobs_dept_detail as ej', 'emp_company_table.employee_personal_id', '=', 'ej.employee_personal_id')
-        ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')            
-        ->leftJoin('designation', 'designation.designation_id', '=', 'ej.designation')
-        ->where('pay_register.branch_entity_id', $branchSelect)
-        ->where('emp_company_table.is_active', 1)
-        ->whereYear('pay_register.monthly_start_date', $year)
-        ->whereMonth('pay_register.monthly_start_date', $month)
-
-        ->select(
-            DB::raw("CONCAT(
-                        IFNULL(employee_personal_details.first_name, ''), ' ', 
-                        IFNULL(employee_personal_details.middle_name, ''), ' ', 
-                        IFNULL(employee_personal_details.last_name, '')
-                    ) as fullname"),
-            'emp_company_table.employee_id',
-            'pay_register.pay_reg_id',
-            'pay_register.emp_details',
-            'company.company_name',
-            'company_branch.location_code',
-            'states.state_name',
-            'company_branch.branch_address',
-            'company_branch.emp_name',
-            'pay_register.monthly_start_date',
-            'designation.designation_name'
-        )
-        ->groupBy('emp_company_table.employee_id')
-        ->get();
-        return $payRegisterDetails->map(function ($item) use ( $branchSelect, $year, $month) {
+            ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
+            ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
+            ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
+            ->join('emp_jobs_dept_detail as ej', 'emp_company_table.employee_personal_id', '=', 'ej.employee_personal_id')
+            ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
+            ->leftJoin('designation', 'designation.designation_id', '=', 'ej.designation')
+            ->where('pay_register.branch_entity_id', $branchSelect)
+            ->where('emp_company_table.is_active', 1)
+            ->whereYear('pay_register.monthly_start_date', $year)
+            ->whereMonth('pay_register.monthly_start_date', $month)
+            ->select(
+                DB::raw("CONCAT(
+                            IFNULL(employee_personal_details.first_name, ''), ' ', 
+                            IFNULL(employee_personal_details.middle_name, ''), ' ', 
+                            IFNULL(employee_personal_details.last_name, '')
+                        ) as fullname"),
+                'emp_company_table.employee_id',
+                'pay_register.pay_reg_id',
+                'pay_register.emp_details',
+                'company.company_name',
+                'company_branch.location_code',
+                'states.id',
+                'states.state_name',
+                'company_branch.branch_address',
+                'company_branch.emp_name',
+                'pay_register.monthly_start_date',
+                'designation.designation_name'
+            )
+            ->groupBy('emp_company_table.employee_id')
+            ->get();
+        
+        // Initialize totals
+        $totalEmolumentsPayable = 0;
+        $totalFines = 0;
+        $totalDeductions = 0;
+        $totalnetpayable = 0;  // New total for earned wages
+        $countEmployeesWithDeductions = 0;
+    
+        // Loop through employees and compute totals
+        $payRegisterDetails->each(function ($item) use (&$totalEmolumentsPayable, &$totalFines, &$totalDeductions, &$totalnetpayable, &$countEmployeesWithDeductions) {
             $empDetails = json_decode($item->emp_details, true);
-            $totalAllowance = $empDetails['DA_VDA']+ $empDetails['OTHERS'] + $empDetails['H_R_A']+ $empDetails['CONV.']
-            + $empDetails['MED_ALLOW']+ $empDetails['ATTENDANCE_BONUS']+ $empDetails['SPL_ALL']
-            + $empDetails['OT']+ $empDetails['NFT']+ $empDetails['MATERNITY_BENEFIT']+ $empDetails['SUSBSITENCE_ALLOWANCE_IF_ANY'];
-
-            $totalDeduction = $empDetails['DEDUCTIONS_TOTAL']-$totalAllowance;
-            if($empDetails['NET_PAYABLE'] == 0){
-                $basicwagesbalance=$empDetails['BASIC'];
-                $otbalance=$empDetails['OT'];
-                $bonusbalance=0;
-                $daVdabalance=$totalAllowance;
-            }else{
-                $basicwagesbalance='Nil';
-                $otbalance='Nil';
-                $bonusbalance='Nil';
-                $daVdabalance='Nil';
+    
+            $totalEmolumentsPayable += ($empDetails['BASIC'] ?? 0) + ($empDetails['DA_VDA'] ?? 0) + ($empDetails['OT'] ?? 0) + ($empDetails['ATTENDANCE_BONUS'] ?? 0);
+            // $totalFines += ($empDetails['FINES'] ?? 0);
+            $totalDeductions += ($empDetails['DEDUCTIONS_TOTAL'] ?? 0);
+            $totalnetpayable += ($empDetails['NET_PAYABLE'] ?? 0);  // Add to total earned wages
+    
+            // Count employees with non-zero deductions
+            if (($empDetails['DEDUCTIONS_TOTAL'] ?? 0) > 0) {
+                $countEmployeesWithDeductions++;
             }
-            return [      
+        });
+    
+        // Get total employee count for the given state and month
+        $employeeCountForState = PayRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
+            ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
+            ->join('states', 'company_branch.branch_state_id', '=', 'states.id')
+            ->whereYear('pay_register.monthly_start_date', $year)
+            ->whereMonth('pay_register.monthly_start_date', $month)
+            ->where('states.state_name', $payRegisterDetails->first()->state_name ?? '')
+            ->count();
+        
+        // Process & return transformed data
+        return $payRegisterDetails->map(function ($item) use ($branchSelect, $year, $month, $totalEmolumentsPayable, $employeeCountForState, $totalFines, $totalDeductions, $totalnetpayable, $countEmployeesWithDeductions) {
+            $empDetails = json_decode($item->emp_details, true);
+            $totalAllowance = ($empDetails['DA_VDA'] ?? 0) + ($empDetails['OTHERS'] ?? 0) + ($empDetails['H_R_A'] ?? 0) + ($empDetails['CONV.'] ?? 0)
+                            + ($empDetails['MED_ALLOW'] ?? 0) + ($empDetails['ATTENDANCE_BONUS'] ?? 0) + ($empDetails['SPL_ALL'] ?? 0)
+                            + ($empDetails['OT'] ?? 0) + ($empDetails['NFT'] ?? 0) + ($empDetails['MATERNITY_BENEFIT'] ?? 0) + ($empDetails['SUSBSITENCE_ALLOWANCE_IF_ANY'] ?? 0);
+            
+            $totalDeduction = ($empDetails['DEDUCTIONS_TOTAL'] ?? 0) - $totalAllowance;
+    
+            $basicwagesbalance = ($empDetails['NET_PAYABLE'] == 0) ? ($empDetails['BASIC'] ?? 0) : 'Nil';
+            $otbalance = ($empDetails['NET_PAYABLE'] == 0) ? ($empDetails['OT'] ?? 0) : 'Nil';
+            $bonusbalance = ($empDetails['NET_PAYABLE'] == 0) ? 0 : 'Nil';
+            $daVdabalance = ($empDetails['NET_PAYABLE'] == 0) ? $totalAllowance : 'Nil';
+    
+            return [
                 'branchSelect' => $branchSelect,
                 'employee_id' => $item->employee_id,
                 'fullname' => $item->fullname,
+                'id' => $item->id,
                 'pay_reg_id' => $item->pay_reg_id,
                 'emp_details' => $empDetails,
                 'total_basic' => $empDetails['BASIC'] ?? 0,
@@ -1581,13 +1612,17 @@ public function leaveRegisterData(Request $request)
                 'monthly_start_date' => $item->monthly_start_date,
                 'location_code' => $item->location_code,
                 'state_name' => $item->state_name,
-                'designation_name'=> $item->designation_name,
-                'total_allowance'=> $totalAllowance,
-                'total_deduction_sum'=> $totalDeduction,
+                'designation_name' => $item->designation_name,
                 'basicwagesbalance'=> $basicwagesbalance,
                 'otbalance'=> $otbalance,
                 'bonusbalance'=> $bonusbalance,
                 'daVdabalance'=> $daVdabalance,
+                'employee_count_for_state' => $employeeCountForState,
+                'total_emoluments_payable' => $totalEmolumentsPayable,
+                'total_fines' => $totalFines, // Total fines added
+                'total_deductions' => $totalDeductions, // Total deductions added
+                'total_net_payable' => $totalnetpayable, // New field for earned wages
+                'count_employees_with_deductions' => $countEmployeesWithDeductions, // Count of employees with deductions
             ];
         });
     }
@@ -1680,7 +1715,7 @@ public function generatelwfpdf($name, $branchId, $year, $month)
     $data = [
          'details' => $detailsData,
         'companies' => $companies,
-        'page' => "pdfFormate.form_9",
+        'page' => $name,
         'is_pdf' => true,
     ];
    
