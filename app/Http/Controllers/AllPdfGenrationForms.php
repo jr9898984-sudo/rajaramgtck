@@ -1794,6 +1794,9 @@ private function StateWisecheckDataExists($branchSelect, $year, $month)
         'maternityRegister' => $maternityRegister->isEmpty() ? null : $maternityRegister,
     ];
 }
+
+
+
 public function generateformUpdf($name, $branchId, $year, $State)
 {
     if ($name === 'formu') {
@@ -1932,8 +1935,10 @@ public function generateformUpdf($name, $branchId, $year, $State)
     $womenworkers160daysAfter =$collectedData['womenworkers160daysAfter'] ;
     $dischargedDismissedWomenWorkersCount =$collectedData['dischargedDismissedWomenWorkersCount'] ;
     $AdditionalLeaveANDMaternitybenefitpaid =$collectedData['AdditionalLeaveANDMaternitybenefitpaid'] ;
+    $Establishmentdetails =$collectedData['Establishmentdetails'] ;
 
     $data = [
+        'Establishmentdetails' =>$Establishmentdetails,
         'AdditionalLeaveANDMaternitybenefitpaid' =>$AdditionalLeaveANDMaternitybenefitpaid,
         'womenworkers160daysAfter' =>$womenworkers160daysAfter,
         'dischargedDismissedWomenWorkersCount'=>$dischargedDismissedWomenWorkersCount,
@@ -1965,6 +1970,21 @@ public function generateformUpdf($name, $branchId, $year, $State)
 
 public function formUData($State, $branchId, $year)
 {
+ 
+    $Establishmentdetails = BranchEntity::join('company', 'company.company_id', '=', 'company_branch.company_id') 
+    ->join('states', 'states.id', '=', 'company_branch.branch_state_id') 
+    ->where('company_branch.branch_entity_id', $branchId) 
+    ->where('company_branch.is_active', 1) 
+    ->select([
+        'company_branch.location_code',
+        'company_branch.branch_address',
+        'company.company_name',
+        'states.state_name', 
+    ])
+    ->get();
+
+
+
     // Fetch Attendance Data
     $attendanceData = AttendanceRegister::join('company_branch', 'company_branch.branch_entity_id', '=', 'attendance_register.branch_entity_id')
         ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
@@ -2065,9 +2085,6 @@ public function formUData($State, $branchId, $year)
         ")
         ->first();
       
-
-
-
         $AdditionalLeaveANDMaternitybenefitpaid = Maternity_Benefit::join('pay_register as pr', function ($join) {
             $join->on('maternity_benefit.employee_id', '=', 'pr.employee_id');
         })
@@ -2078,27 +2095,35 @@ public function formUData($State, $branchId, $year)
         ->whereYear('maternity_benefit.maternity_end_date', $year)
         ->where('cb.branch_state_id', $State)
         ->selectRaw("
-            COUNT(DISTINCT maternity_benefit.employee_id) AS total_claims_received,
-    
-            -- Miscarriage Counts
+            -- Miscarriage
             COUNT(DISTINCT CASE WHEN miscarriage_leave_sanctioned_date IS NOT NULL THEN maternity_benefit.employee_id END) AS miscarriage_leaves_sanctioned,
+            GROUP_CONCAT(DISTINCT CASE WHEN miscarriage_leave_sanctioned_date IS NOT NULL THEN maternity_benefit.employee_id END) AS miscarriage_claimed_employees,
             COUNT(DISTINCT CASE WHEN miscarriage_leave_rejected_date IS NOT NULL THEN maternity_benefit.employee_id END) AS miscarriage_claims_rejected,
             SUM(IFNULL(miscarriage_leave_compensation_paid, 0)) AS miscarriage_total_compensation_paid,
     
-            -- Confinement Counts
+            -- Confinement
             COUNT(DISTINCT CASE WHEN confinement_leave_sanctioned_date IS NOT NULL THEN maternity_benefit.employee_id END) AS confinement_leaves_sanctioned,
+            GROUP_CONCAT(DISTINCT CASE WHEN confinement_leave_sanctioned_date IS NOT NULL THEN maternity_benefit.employee_id END) AS confinement_claimed_employees,
             COUNT(DISTINCT CASE WHEN confinement_leave_rejected_date IS NOT NULL THEN maternity_benefit.employee_id END) AS confinement_claims_rejected,
             SUM(IFNULL(confinement_leave_compensation_paid, 0)) AS confinement_total_compensation_paid,
     
-            -- Illness Counts
+            -- Illness
             COUNT(DISTINCT CASE WHEN illness_leave_sanctioned_date IS NOT NULL THEN maternity_benefit.employee_id END) AS illness_leaves_sanctioned,
+            GROUP_CONCAT(DISTINCT CASE WHEN illness_leave_sanctioned_date IS NOT NULL THEN maternity_benefit.employee_id END) AS illness_claimed_employees,
             COUNT(DISTINCT CASE WHEN illness_leave_rejected_date IS NOT NULL THEN maternity_benefit.employee_id END) AS illness_claims_rejected,
             SUM(IFNULL(illness_leave_compensation_paid, 0)) AS illness_total_compensation_paid,
     
-            -- Total Benefits Paid
-            SUM(IFNULL(CAST(JSON_UNQUOTE(JSON_EXTRACT(pr.emp_details, '$.MATERNITY_BENEFIT')) AS DECIMAL(10,2)), 0)) AS total_benefit_paid
+            -- Total Claims Received (for all categories)
+            COUNT(DISTINCT maternity_benefit.employee_id) AS total_claims_received,
+            GROUP_CONCAT(DISTINCT maternity_benefit.employee_id) AS all_claims_received_employees,
+    
+            -- Total Benefit Paid
+            COUNT(DISTINCT CASE WHEN JSON_UNQUOTE(JSON_EXTRACT(pr.emp_details, '$.MATERNITY_BENEFIT')) IS NOT NULL THEN maternity_benefit.employee_id END) AS medical_bons_claimed_employees,
+    
+            SUM(IFNULL(CAST(JSON_UNQUOTE(JSON_EXTRACT(pr.emp_details, '$.MATERNITY_BENEFIT')) AS DECIMAL(10,2)), 0)) AS total_compensation_medical_bonus_paid
         ")
         ->first();
+    
     
         $payrollDataonlyforearned = PayRegister::join('company_branch', 'company_branch.branch_entity_id', '=', 'pay_register.branch_entity_id')
         ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
@@ -2414,10 +2439,10 @@ public function formUData($State, $branchId, $year)
         });
     });
     
-    
 
     // Return the final data
     return [ 
+        'Establishmentdetails' =>$Establishmentdetails,
         'AdditionalLeaveANDMaternitybenefitpaid' =>$AdditionalLeaveANDMaternitybenefitpaid,
         'womenworkers160daysAfter' =>$womenworkers160daysAfter,
         'dischargedDismissedWomenWorkersCount'=>$dischargedDismissedWomenWorkersCount,
