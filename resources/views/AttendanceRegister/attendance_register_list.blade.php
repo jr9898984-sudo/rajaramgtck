@@ -73,6 +73,7 @@
                                             <th>Branch Name</th>                                          
                                             <th>Employee ID</th>
                                             <th>Payable Days</th> 
+                                            <th>Periodic Cycle</th> 
                                             <th>Action</th>                                            
                                         </tr>
                                     </thead>
@@ -86,6 +87,9 @@
                                                 <td>{{ $regAttendance->branch_name }}</td>
                                                 <td>{{ $regAttendance->employee_id }}</td>
                                                 <td>{{ $regAttendance->NO_OF_PAYABLE_DAYS }}</td>
+                                                <td>{{ \Carbon\Carbon::parse($regAttendance->monthly_start_date)->format('d M Y') }} TO 
+                                                    {{ \Carbon\Carbon::parse($regAttendance->monthly_end_date)->format('d M Y') }}
+                                                </td>
                                                 <td>
                                                 <div class="d-flex justify-content-around"> 
                                                 <a class="btn btn-primary btn-sm" href="{{ route('atten-reg-view-all', $regAttendance->attendance_reg_id) }}">

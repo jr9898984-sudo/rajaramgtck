@@ -93,8 +93,8 @@
                                         <tr>
                                             <th scope="col">S.No</th>
                                             <th scope="col">State Name</th>
+                                            <th scope="col">Branch Code</th>
                                             <th scope="col">Branch Name</th>
-                                            <th scope="col">Branch code</th>
                                             <th scope="col">Employee Id</th>
                                             <th> Maternity Benefit Status</th>
                                             <th scope="col">Periodic Cycle</th>

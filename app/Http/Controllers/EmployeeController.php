@@ -815,6 +815,10 @@ public function storeJobInfo(Request $request, $emp_company_job_id = null)
             'position_end_date' => 'nullable|date|',
 
             'business_unit' => 'nullable|string|max:255',
+
+            'shift_start_time' => 'nullable',
+            'shift_end_time' => 'nullable',
+            'total_break_hours' => 'nullable',
         ]);
 
         // Handle ESIC and PF membership conditions
@@ -882,6 +886,9 @@ public function storeJobInfo(Request $request, $emp_company_job_id = null)
                         'group_date_of_joining' => $request->input('group_date_of_joining'),
                         'position_start_date' => $request->input('position_start_date'),
                         'position_end_date' => $request->input('position_end_date'),
+                        'shift_start_time' => $request->input('shift_start_time'),
+                        'shift_end_time' => $request->input('shift_end_time'),
+                        'total_break_hours' => $request->input('total_break_hours'),
                     ];
 
                     // Update or insert job and department data

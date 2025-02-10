@@ -90,6 +90,8 @@
                                     <thead>
                                         <tr>
                                             <th>SI No</th>
+                                            <th>State Name</th>
+                                            <th>Branch Code</th>
                                             <th>Branch Name</th>
                                             <th>Employee Id</th>
                                             <th>Employee Name</th>
@@ -103,6 +105,8 @@
                                             @foreach($suspension as $suspensions)
                                                 <tr>
                                                 <td>{{ $i++ }}</td>
+                                                    <td>{{ $suspensions->state_name ?? 'N/A' }}</td>
+                                                    <td>{{ $suspensions->branch_prefix ?? 'N/A' }}</td>
                                                     <td>
                                                     {{ optional($suspensions->branchEntity)->branch_name ?? 'No Branch' }}
                                                     </td>

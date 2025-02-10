@@ -99,6 +99,7 @@
                                       <thead>
                                     <tr>
                                         <th>SI No</th>
+                                        <th>State Name</th>
                                         <th>Branch Name</th>
                                         <th>branch Code</th>
                                         <th>Form Name</th>
@@ -112,8 +113,9 @@
                                     @foreach($detailsData as $detail)
                                         <tr>
                                             <td>{{ $i++ }}</td>
-                                            <td>{{ $detail->branch_name }}</td>
+                                            <td>{{ $detail->state_name }}</td>
                                             <td>{{ $detail->branch_prefix }}</td>
+                                            <td>{{ $detail->branch_name }}</td>
                                             <td>Workmen Register Form</td>
                                             <td>{{ \Carbon\Carbon::parse($detail->month . '-01')->format('F Y') }}</td>
                                             <td>
@@ -163,19 +165,6 @@ let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->b
 </script>
 
 <script src="{{ asset('assets/js/select-compines.js') }}"></script>
-
-<script>
-    $(document).ready(function() {
-        $('#user-list-table').DataTable({
-            // Optional: You can customize the DataTable options here
-            "paging": true,
-            "ordering": true,
-            "info": true,
-            "lengthChange": true,
-            "pageLength": 10,
-        });
-    });
-</script>
 
 
 

@@ -147,6 +147,7 @@ class ContentRegister extends Seeder
                     'HD' => 0,
                     'NO_OF_PAYABLE_DAYS' => 22,
                     'TOTAL_OT_HOURS_WORKED' => '-',
+                    'REMARKS' => 'Nill',
                 ],
                 [
                     'BRANCH_CODE' => 'TECH',
@@ -192,6 +193,7 @@ class ContentRegister extends Seeder
                     'HD' => 0,
                     'NO_OF_PAYABLE_DAYS' => 23,
                     'TOTAL_OT_HOURS_WORKED' => '-',
+                    'REMARKS' => 'Nill',
                 ]
             ]),
             'created_at' => Carbon::now(),

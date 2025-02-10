@@ -78,6 +78,7 @@
                                             <th>Gross Salary</th>
                                             <th>Deduction </th>
                                             <th>Net Salary</th>
+                                            <th>Periodic Cycle</th>
                                             <th>View </th>
 
                                     
@@ -97,6 +98,9 @@
                                                     <td>{{ json_decode($item->emp_details)->{'DEDUCTIONS_TOTAL'} }}</td>
 
                                                     <td>{{ json_decode($item->emp_details)->{'NET_PAYABLE'} }}</td>
+                                                    <td>{{ \Carbon\Carbon::parse($item->monthly_start_date)->format('d M Y') }} TO 
+                                                    {{ \Carbon\Carbon::parse($item->monthly_end_date)->format('d M Y') }}
+                                                </td>
                                                     <td>
                                                     <button class="btn bg-primary" id="ViewAllButton" data-pay_reg_id="{{ $item->pay_reg_id }}">
                                                     View All

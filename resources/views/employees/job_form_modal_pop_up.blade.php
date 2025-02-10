@@ -11,7 +11,7 @@
              <div class="modal-body">
                     <form id="jobForm" method="POST" action="{{ isset($job_data['emp_comapny_job_id']) ? route('storeJobInfo', $job_data['emp_comapny_job_id']) : route('storeJobInfo') }}" enctype="multipart/form-data" novalidate>
                     @csrf
-                    <meta name="csrf-token" content="{{ csrf_token() }}">
+                    <meta name="csrf-token" content="{{ csrf_token() }}">;
                     <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0'}}">
                     <!-- Hidden field for employee personal details -->
                     <input type="hidden" name="employee_personal_id" value="{{ $personal_data['emp_per_id'] ?? '' }}"required>
@@ -222,37 +222,37 @@
 
 
                                                         <div class="form-floating col-md-4 mb-3">
-                                        <select id="workingZoneSelect" name="workingZoneSelect" class="form-control @error('workingZoneSelect') is-invalid @enderror" onchange="updateStateDropdown()">
-                                            <option value="" >Working Select Zone</option>
-                                            <!-- Company options will be populated by JavaScript -->
-                                        </select>
-                                        <label for="workingZoneSelect" class="ps-4">Working Zone Name</label>
-                                        @error('workingZoneSelect')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
+                                                            <select id="workingZoneSelect" name="workingZoneSelect" class="form-control @error('workingZoneSelect') is-invalid @enderror" onchange="updateStateDropdown()">
+                                                                <option value="" >Working Select Zone</option>
+                                                                <!-- Company options will be populated by JavaScript -->
+                                                            </select>
+                                                            <label for="workingZoneSelect" class="ps-4">Working Zone Name</label>
+                                                            @error('workingZoneSelect')
+                                                                <div class="invalid-feedback">{{ $message }}</div>
+                                                            @enderror
+                                                        </div>
 
-                                    <div class="form-floating col-md-4 mb-3">
-                                        <select id="workingStateSelect" name="workingStateSelect" class="form-control @error('workingStateSelect') is-invalid @enderror" onchange="updateCityDropdown()">
-                                            <option value="" class="ps-4">Working Select State</option>
-                                            <!-- Entity options will be populated based on selected company -->
-                                        </select>
-                                        <label for="workingStateSelect" class="ps-4">State Name</label>
-                                        @error('workingStateSelect')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
+                                                        <div class="form-floating col-md-4 mb-3">
+                                                            <select id="workingStateSelect" name="workingStateSelect" class="form-control @error('workingStateSelect') is-invalid @enderror" onchange="updateCityDropdown()">
+                                                                <option value="" class="ps-4">Working Select State</option>
+                                                                <!-- Entity options will be populated based on selected company -->
+                                                            </select>
+                                                            <label for="workingStateSelect" class="ps-4">State Name</label>
+                                                            @error('workingStateSelect')
+                                                                <div class="invalid-feedback">{{ $message }}</div>
+                                                            @enderror
+                                                        </div>
 
-                                    <div class="form-floating col-md-4 mb-3">
-                                        <select id="workingCitySelect" name="workingCitySelect" class="form-control @error('workingCitySelect') is-invalid @enderror">
-                                            <option value="">Working Select City</option>
-                                            <!-- Branch options will be populated based on selected entity -->
-                                        </select>
-                                        <label for="workingCitySelect" class="ps-4">City Nmae</label>
-                                        @error('workingCitySelect')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>      
+                                                        <div class="form-floating col-md-4 mb-3">
+                                                            <select id="workingCitySelect" name="workingCitySelect" class="form-control @error('workingCitySelect') is-invalid @enderror">
+                                                                <option value="">Working Select City</option>
+                                                                <!-- Branch options will be populated based on selected entity -->
+                                                            </select>
+                                                            <label for="workingCitySelect" class="ps-4">City Nmae</label>
+                                                            @error('workingCitySelect')
+                                                                <div class="invalid-feedback">{{ $message }}</div>
+                                                            @enderror
+                                                        </div>      
                                                        
 
                                                         <div class="form-floating col-md-4 mb-3">
@@ -283,36 +283,69 @@
                                                         
 
                                                         <select id="StatutoryZoneSelect" name="StatutoryZoneSelect" class="form-control @error('StatutoryZoneSelect') is-invalid @enderror" onchange="updateStatutoryStateDropdown()">
-                                            <option value="" >Statutory Select Zone</option>
-                                            <!-- Company options will be populated by JavaScript -->
-                                        </select>
-                                        <label for="StatutoryZoneSelect" class="ps-4">Statutory Zone Name</label>
-                                        @error('StatutoryZoneSelect')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
+                                                            <option value="" >Statutory Select Zone</option>
+                                                            <!-- Company options will be populated by JavaScript -->
+                                                        </select>
+                                                        <label for="StatutoryZoneSelect" class="ps-4">Statutory Zone Name</label>
+                                                        @error('StatutoryZoneSelect')
+                                                            <div class="invalid-feedback">{{ $message }}</div>
+                                                        @enderror
+                                                    </div>
 
-                                    <div class="form-floating col-md-4 mb-3">
-                                        <select id="StatutoryStateSelect" name="StatutoryStateSelect" class="form-control @error('StatutoryStateSelect') is-invalid @enderror" onchange="updateStatutoryCityDropdown()">
-                                            <option value="" class="ps-4">Statutory Select State</option>
-                                            <!-- Entity options will be populated based on selected company -->
-                                        </select>
-                                        <label for="StatutoryStateSelect" class="ps-4">Statutory State Name</label>
-                                        @error('workingStateSelect')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
+                                                    <div class="form-floating col-md-4 mb-3">
+                                                        <select id="StatutoryStateSelect" name="StatutoryStateSelect" class="form-control @error('StatutoryStateSelect') is-invalid @enderror" onchange="updateStatutoryCityDropdown()">
+                                                            <option value="" class="ps-4">Statutory Select State</option>
+                                                            <!-- Entity options will be populated based on selected company -->
+                                                        </select>
+                                                        <label for="StatutoryStateSelect" class="ps-4">Statutory State Name</label>
+                                                        @error('workingStateSelect')
+                                                            <div class="invalid-feedback">{{ $message }}</div>
+                                                        @enderror
+                                                    </div>
 
-                                    <div class="form-floating col-md-4 mb-3">
-                                        <select id="StatutoryCitySelect" name="StatutoryCitySelect" class="form-control @error('StatutoryCitySelect') is-invalid @enderror">
-                                            <option value="">Statutory Select City</option>
-                                            <!-- Branch options will be populated based on selected entity -->
-                                        </select>
-                                        <label for="StatutoryCitySelect" class="ps-4">City Nmae</label>
-                                        @error('workingCitySelect')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div> 
+                                                    <div class="form-floating col-md-4 mb-3">
+                                                        <select id="StatutoryCitySelect" name="StatutoryCitySelect" class="form-control @error('StatutoryCitySelect') is-invalid @enderror">
+                                                            <option value="">Statutory Select City</option>
+                                                            <!-- Branch options will be populated based on selected entity -->
+                                                        </select>
+                                                        <label for="StatutoryCitySelect" class="ps-4">City Nmae</label>
+                                                        @error('workingCitySelect')
+                                                            <div class="invalid-feedback">{{ $message }}</div>
+                                                        @enderror
+                                                    </div> 
+                                                    <div class="form-floating col-md-4 mb-3">
+                                                        <input type="time"
+                                                            class="form-control @error('shift_start_time') is-invalid @enderror"
+                                                            id="shift_start_time"
+                                                            name="shift_start_time"
+                                                            placeholder="Enter Work Location Code" value="{{ old('shift_start_time', $job_data->shift_start_time ?? '') }}" required>
+                                                        <label for="shift_start_time" class="ps-4">Shift Start Time :<span class="requiredClass">*</span></label>
+                                                        @error('shift_start_time')
+                                                            <div class="invalid-feedback">{{ $message }}</div>
+                                                        @enderror
+                                                    </div>
+                                                    <div class="form-floating col-md-4 mb-3">
+                                                        <input type="time"
+                                                            class="form-control @error('shift_end_time') is-invalid @enderror"
+                                                            id="shift_end_time"
+                                                            name="shift_end_time"
+                                                            placeholder="Enter Work Location Code" value="{{ old('shift_end_time', $job_data->shift_end_time ?? '') }}" required>
+                                                        <label for="shift_end_time" class="ps-4">Shift Start Time :<span class="requiredClass">*</span></label>
+                                                        @error('shift_end_time')
+                                                            <div class="invalid-feedback">{{ $message }}</div>
+                                                        @enderror
+                                                    </div>
+                                                    <div class="form-floating col-md-4 mb-3">
+                                                        <input type="text"
+                                                            class="form-control @error('shtotal_break_hoursift_end_time') is-invalid @enderror"
+                                                            id="total_break_hours"
+                                                            name="total_break_hours"
+                                                            placeholder="Enter Work Location Code" value="{{ old('total_break_hours', $job_data->total_break_hours ?? '') }}" required>
+                                                        <label for="total_break_hours" class="ps-4">Total Break Hours :<span class="requiredClass">*</span></label>
+                                                        @error('total_break_hours')
+                                                            <div class="invalid-feedback">{{ $message }}</div>
+                                                        @enderror
+                                                    </div>
 
                                                             </div>
 

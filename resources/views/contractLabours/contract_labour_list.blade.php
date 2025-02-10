@@ -85,6 +85,8 @@
                                 <thead>
                                         <tr>
                                             <th scope="col">S.No</th>
+                                            <th scope="col">State Name</th>
+                                            <th scope="col">Branch Code</th>
                                             <th scope="col">Branch Name</th>
                                             <th scope="col">Contracts Name</th>
                                             <th>Address of Contractors</th>
@@ -100,6 +102,8 @@
                                               @foreach($labour as $contractors)
                                                 <tr>
                                                 <td>{{ $i++ }}</td>
+                                                <td>{{ $contractors->state_name ?? 'N/A' }}</td>
+                                                <td>{{ $contractors->branch_prefix ?? 'N/A' }}</td>
                                                     <td>
                                                     {{ $contractors->branch_name?? 'No Branch' }}
                                                     </td>

@@ -53,6 +53,7 @@ class WorkmenForm1Controller extends Controller
                 ->where('cb.branch_state_id', 31)
                 ->whereRaw("DATE_FORMAT(cb.commencement_date, '%Y-%m') <= ?", [$currentMonthYear]) // Only fetch branches that started before or in the current month
                 ->selectRaw("
+                    sta.state_name,
                     DATE_FORMAT(cb.commencement_date + INTERVAL (months_sequence.n) MONTH, '%Y-%m') as month,
                     cb.branch_entity_id, 
                     cb.branch_name, 

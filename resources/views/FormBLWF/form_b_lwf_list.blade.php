@@ -86,6 +86,8 @@
                                     <thead>
                                         <tr>
                                             <th>SI No</th>
+                                            <th>State Name</th>
+                                            <th>Branch Code</th>
                                             <th>Branch Name</th>
                                             <th>Form Name</th>
                                             <th>Year</th>
@@ -97,6 +99,8 @@
                                     @foreach($payRegisterDetails as $payRegister)
                                         <tr>
                                             <td>{{ $i++ }}</td>
+                                            <td>{{ $payRegister->state_name ?? 'N/A' }}</td>
+                                            <td>{{ $payRegister->branch_prefix ?? 'N/A' }}</td>
                                             <td>{{ $payRegister->branch_name ?? 'N/A' }}</td>
                                             <td>Form 'B' LWF Quarterly</td>
                                             <td>{{ $payRegister->year ?? 'N/A' }}</td>
