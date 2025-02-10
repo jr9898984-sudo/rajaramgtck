@@ -99,10 +99,10 @@
                                     <thead>
                                         <tr>
                                             <th>SI No</th>
-                                            <th>Employee Id</th>
-                                            <th >Branch Name</th>
+                                            <th>State Name</th>
                                             <th>Branch code</th>
-                                            <th>Employee Name</th>
+                                            <th >Branch Name</th>
+                                            <th>Employee Id</th>
                                             <th>Form Name</th>
                                             <th> Year</th>
                                             <th>Action</th>
@@ -113,11 +113,11 @@
                                     @foreach($maternity as $maternary)
                                         <tr>
                                             <td>{{ $i++ }}</td>
+                                            <td>{{ $maternary->state_name }}</td>
                                             <td>{{ $maternary->employee_id ?? 'N/A' }}</td>
                                             <td>{{ $maternary->branch_name }}</td>
                                             <td>{{ $maternary->branch_prefix }}</td>
 
-                                            <td>{{ $maternary->fullname ?? 'N/A' }}</td>
 
                                             <td>Maternity</td>
                                             <td>{{ $maternary->maternity_start_date ? \Carbon\Carbon::parse($maternary->maternity_start_date)->format('Y') : 'N/A' }}</td>

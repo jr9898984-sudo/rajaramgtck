@@ -84,8 +84,8 @@
                                         <tr>
                                             <th>SI No</th>
                                             <th>State Name</th>
-                                            <th>Branch Name</th>
                                             <th>Branch code</th>
+                                            <th>Branch Name</th>
                                             <th>Form Name</th>
                                             <th>Year</th>
                                             <th>Action</th>
@@ -97,8 +97,8 @@
                                             <tr>
                                                 <td>{{ $i++ }}</td>
                                                 <td> {{ $lwf->state_name }}</td>
-                                                <td>{{ $lwf->branch_name }}</td>
                                                 <td>{{ $lwf->branch_code }}</td>
+                                                <td>{{ $lwf->branch_name }}</td>
                                                 <td>LWF Wages</td>
                                                 <td>
                                                     @if($lwf->id == 29)

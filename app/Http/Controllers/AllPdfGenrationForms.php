@@ -1149,6 +1149,7 @@ public function maternitylist(Request $request)
         ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
         ->join('company_entity', 'company_entity.company_entity_id', '=', 'maternity_benefit.company_entity_id')
         ->join('company_branch', 'company_branch.branch_entity_id', '=', 'maternity_benefit.branch_entity_id')
+        ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id') // Corrected alias reference
 
         ->where('maternity_benefit.is_active', 1)
         ->select(
@@ -1160,7 +1161,7 @@ public function maternitylist(Request $request)
             'maternity_benefit.*',
             'maternity_benefit.branch_entity_id',
             'company_branch.branch_prefix',
-
+            'states.state_name',
             'maternity_benefit.company_entity_id',
             'emp_company_table.employee_id',
             'company_branch.branch_name'
