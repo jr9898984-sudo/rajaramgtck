@@ -44,7 +44,7 @@
                                         <tr>
                                             <td style="border: 1px solid black;" colspan="2">Name of the Establishment</td>
                                             <td colspan="7" style="text-align: left; border: 1px solid black;">
-                                                @if ($Establishmentdetails->isNotEmpty())
+                                                  @if ($Establishmentdetails->isNotEmpty())
                                                     @php
                                                         $branch = $Establishmentdetails->first();
                                                     @endphp
@@ -376,11 +376,11 @@
                                             <th style="text-align: left; border: 1px solid black;" colspan="2"></th>
                                             <th style="text-align: center; border: 1px solid black;">Holidays & Sunday</th>
                                             <td style="text-align: center; border: 1px solid black;">
-                                               - {{ (isset($totalSundays) ? $totalSundays : 0) + (isset($totalHolidays) ? $totalHolidays : 0) }}
+                                                {{ (isset($totalSundays) ? $totalSundays : 0) + (isset($totalHolidays) ? $totalHolidays : 0) }}
                                             </td>
                                             <td style="text-align: center; border: 1px solid black;"></td>
                                             <td style="text-align: center; border: 1px solid black;">
-                                              - {{ (isset($totalSundays) ? $totalSundays : 0) + (isset($totalHolidays) ? $totalHolidays : 0) }}
+                                               {{ (isset($totalSundays) ? $totalSundays : 0) + (isset($totalHolidays) ? $totalHolidays : 0) }}
                                             </td>
                                             <td style="text-align: center; border: 1px solid black;"></td>
                                             <td style="text-align: center; border: 1px solid black;"></td>
@@ -391,11 +391,11 @@
                                             <th style="text-align: left; border: 1px solid black;" colspan="2"></th>
                                             <th style="text-align: center; border: 1px solid black;">Absent</th>
                                             <td style="text-align: center; border: 1px solid black;">
-                                                - {{ isset($totalMaleAbsencesYear) ? $totalMaleAbsencesYear : 0 }}
+                                                {{ isset($totalMaleAbsencesYear) ? $totalMaleAbsencesYear : 0 }}
                                             </td>
                                             <td style="text-align: center; border: 1px solid black;"></td>
                                             <td style="text-align: center; border: 1px solid black;">
-                                                - {{ isset($totalFemaleAbsencesYear) ? $totalFemaleAbsencesYear : 0 }}
+                                                {{ isset($totalFemaleAbsencesYear) ? $totalFemaleAbsencesYear : 0 }}
                                             </td>
                                             <td style="text-align: center; border: 1px solid black;"></td>
                                             <td style="text-align: center; border: 1px solid black;"></td>
@@ -404,13 +404,19 @@
                                         <tr>
                                             <th style="text-align: left; border: 1px solid black;" colspan="2"></th>
                                             <th style="text-align: center; border: 1px solid black;">Total</th>
+                                            {{ $hS = ($totalSundays ?? 0) + ($totalHolidays ?? 0) }}
+
                                             <td style="text-align: center; border: 1px solid black;">
-                                            {{ $totalMaleDays - (isset($totalSundays) ? $totalSundays : 0) + (isset($totalHolidays) ? $totalHolidays : 0) - (isset($totalMaleAbsencesYear) ? $totalMaleAbsencesYear : 0) }}
-                                            </td>
+
+                                              
+
+                                                {{ $totalMaleDays - $hS - ($totalMaleAbsencesYear ?? 0) }}
+                                                </td>
 
                                             <td style="text-align: center; border: 1px solid black;"></td>
                                             <td style="text-align: center; border: 1px solid black;">  
-                                             {{ $totalFemaleDays - (isset($totalSundays) ? $totalSundays : 0) + (isset($totalHolidays) ? $totalHolidays : 0) - (isset($totalFemaleAbsencesYear) ? $totalFemaleAbsencesYear : 0) }}                                            </td>
+                                            {{ $totalFemaleDays - $hS - ($totalFemaleAbsencesYear ?? 0) }}
+                                            </td>
                                             <td style="text-align: center; border: 1px solid black;"></td>
                                             <td style="text-align: center; border: 1px solid black;"></td>
                                             <td style="text-align: center; border: 1px solid black;">{{ $totalMaternitySum}}</td>
