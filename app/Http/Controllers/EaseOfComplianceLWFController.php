@@ -156,7 +156,6 @@ public function uploadFile(Request $request)
                 Pay Register Basic Wages: {$empBasicWages}, Minimum Wages: {$minWageValue}.";
                 continue;
             }
-
             $comparisonResults[] = array_merge($row, ['status' => 'Valid']);
         } else {
             $errors[] = "Employee ID {$employeeId} not found in the database.";

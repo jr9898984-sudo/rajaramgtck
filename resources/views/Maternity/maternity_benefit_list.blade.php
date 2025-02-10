@@ -95,58 +95,65 @@
                                             <th scope="col">Branch Name</th>
                                             <th scope="col">Employee Id</th>
                                             <th>Month and Year</th>
+                                            <th>Status</th>
                                             <th scope="col">Periodic Cycle</th>
-                                           
-                                            <th scope="col">Women Gives Notice  date</th>
-                                            <th scope="col">Child Birth date</th>
+                                            <th scope="col">Women Gives Notice Date</th>
+                                            <th scope="col">Child Birth Date</th>
                                             <th scope="col" class="text-center">Actions</th>
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        
-                                       
-      
-                                              <?php $i = 1; ?>
-                                              @foreach($maternity as $maternary)
-                                                  <tr>
-                                                      <td>{{ $i++ }}</td>
-                                                      <td>{{ $maternary->branch_name }}</td>
-                                                      <td>{{ $maternary->employee_id }}</td>
-                                                      <td>
-                                                        {{ $maternary->maternity_start_date ? \Carbon\Carbon::parse($maternary->maternity_start_date)->format('M Y') : 'N/A' }}
-                                                    </td>
+                                        <?php $i = 1; ?>
+                                        @foreach($maternity as $maternary)
+                                            <tr>
+                                                <td>{{ $i++ }}</td>
+                                                <td>{{ $maternary->branch_name }}</td>
+                                                <td>{{ $maternary->employee_id }}</td>
+                                                <td>
+                                                    {{ $maternary->maternity_start_date ? \Carbon\Carbon::parse($maternary->maternity_start_date)->format('M Y') : 'N/A' }}
+                                                </td>
+                                                <td>
+                                                    @php
+                                                        $statuses = [];
 
-                                                      <td>
-                                                          {{ $maternary->maternity_start_date ? \Carbon\Carbon::parse($maternary->maternity_start_date)->format('d, M Y') : 'N/A' }} 
-                                                          - 
-                                                          {{ $maternary->maternity_end_date ? \Carbon\Carbon::parse($maternary->maternity_end_date)->format('d, M Y') : 'N/A' }}
-                                                      </td>
-                                                      <td>
-                                                          {{ $maternary->women_notice_date ? \Carbon\Carbon::parse($maternary->women_notice_date)->format('d, M Y') : 'N/A' }}
-                                                      </td>
-                                                      <td>
-                                                          {{ $maternary->child_birth_date ? \Carbon\Carbon::parse($maternary->child_birth_date)->format('d, M Y') : 'N/A' }}
-                                                      </td>
-                                                     
-
-                                                      <td>
-                                                      <div class="d-flex justify-content-around"> 
-                                                  <a href="{{ route('maternity-form.create', ['maternity_id' => $maternary->maternity_id]) }}" class="btn btn-warning btn-sm">Edit</a>
-      
-                                                  <button type="button" class="btn btn-danger btn-sm" onclick="deletematernity({{ $maternary->maternity_id }}, '{{ $maternary->employee_id }}')">
-                                                              Delete
-                                                               </button>
-                                                               <a class="btn btn-primary btn-sm" href="{{ route('maternity-view-all', $maternary->maternity_id) }}">
-                                                          <i class="ri-pencil-line"></i> View all
-                                                      </a>
+                                                        if (!empty($maternary->confinement_start_date)) {
+                                                            $statuses[] = 'Confinement';
+                                                        }
+                                                        if (!empty($maternary->miscarriage_start_date)) {
+                                                            $statuses[] = 'Miscarriage';
+                                                        }
+                                                        if (!empty($maternary->illness_start_date)) {
+                                                            $statuses[] = 'Illness';
+                                                        }
+                                                    @endphp
+                                                    {{ count($statuses) > 0 ? implode(', ', $statuses) : 'No Status' }}
+                                                </td>
+                                                <td>
+                                                    {{ $maternary->maternity_start_date ? \Carbon\Carbon::parse($maternary->maternity_start_date)->format('d, M Y') : 'N/A' }} 
+                                                    - 
+                                                    {{ $maternary->maternity_end_date ? \Carbon\Carbon::parse($maternary->maternity_end_date)->format('d, M Y') : 'N/A' }}
+                                                </td>
+                                                <td>
+                                                    {{ $maternary->women_notice_date ? \Carbon\Carbon::parse($maternary->women_notice_date)->format('d, M Y') : 'N/A' }}
+                                                </td>
+                                                <td>
+                                                    {{ $maternary->child_birth_date ? \Carbon\Carbon::parse($maternary->child_birth_date)->format('d, M Y') : 'N/A' }}
+                                                </td>
+                                                <td>
+                                                    <div class="d-flex justify-content-around"> 
+                                                        <a href="{{ route('maternity-form.create', ['maternity_id' => $maternary->maternity_id]) }}" class="btn btn-warning btn-sm">Edit</a>
+                                                        <button type="button" class="btn btn-danger btn-sm" onclick="deletematernity({{ $maternary->maternity_id }}, '{{ $maternary->employee_id }}')">
+                                                            Delete
+                                                        </button>
+                                                        <a class="btn btn-primary btn-sm" href="{{ route('maternity-view-all', $maternary->maternity_id) }}">
+                                                            <i class="ri-pencil-line"></i> View all
+                                                        </a>
                                                     </div>
-      
-                                                      </td>
-                                                  </tr>
-                                              @endforeach
-                                             
-                                          </tbody>
-      
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+
                                    
                                 </table>
                             </div>

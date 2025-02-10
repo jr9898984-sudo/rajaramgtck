@@ -21,8 +21,9 @@ class EaseCompliancePdfController extends Controller
         // Fetch company hierarchy
         $companies = $this->CompanyHierarchyController->getCompanyHierarchy();
     
-        // Fetch pay register records with branch and compliance details
+        // Fetch pay register records with branch, compliance, and state details
         $payRegQuery = PayRegister::join('company_branch', 'company_branch.branch_entity_id', '=', 'pay_register.branch_entity_id')
+            ->join('states', 'company_branch.branch_state_id', '=', 'states.id') // Joining the states table
             ->join('ease_compliance_lwf', function ($join) {
                 $join->on('ease_compliance_lwf.branch_entity_id', '=', 'pay_register.branch_entity_id')
                      ->whereRaw('MONTH(ease_compliance_lwf.ease_compliance_date) = MONTH(pay_register.monthly_start_date)')
@@ -31,9 +32,12 @@ class EaseCompliancePdfController extends Controller
             ->where('pay_register.is_active', 1)
             ->select(
                 'pay_register.*',
+                'pay_register.emp_details->BRANCH_CODE as branch_code', // Extracting BRANCH_CODE from emp_details JSON
                 'company_branch.branch_name',
                 'company_branch.branch_entity_id',
-                'ease_compliance_lwf.ease_compliance_date' // Include only existing columns from ease_compliance_lwf
+                'ease_compliance_lwf.ease_compliance_date', // Include only existing columns from ease_compliance_lwf
+                'states.id as state_id', // Selecting state ID from states table
+                'states.state_name' // Selecting state_name from states table
             );
     
         // Apply branch filter if a branch is specified in the request
@@ -59,6 +63,7 @@ class EaseCompliancePdfController extends Controller
     
         return view('admin-main-view')->with($data);
     }
+    
     public function fetchPayData($branchSelect, $startDateCycle)
     {
         // Fetching pay register details with multiple joins
@@ -105,21 +110,17 @@ class EaseCompliancePdfController extends Controller
             // Decode JSON data for employee details and attendance details
             $empDetails = json_decode($item->emp_details, true);
             $attendanceEmpDetails = json_decode($item->attendance_emp_details, true);
-    
+
             // Check if attendance_emp_details is decoded correctly
             if (!$attendanceEmpDetails) {
-                \Log::info("Invalid JSON or empty attendance details for Employee ID: {$item->employee_id}");
                 $item->p_count = 0;
                 return $item;
             }
-    
+
             // Step 1: Filter date keys that match dd-MM-yyyy format (e.g., "01-01-2025")
             $dateKeys = array_filter(array_keys($attendanceEmpDetails), function ($key) {
                 return preg_match('/^\d{2}-\d{2}-\d{4}$/', $key); // Matches date format like 01-01-2025
             });
-    
-            // Debug: Check filtered date keys
-            \Log::info("Filtered Date Keys for Employee {$item->employee_id}: " . json_encode($dateKeys));
     
             // Step 2: Count occurrences of 'P' in filtered date keys
             $pCount = 0;
@@ -133,16 +134,11 @@ class EaseCompliancePdfController extends Controller
             // Step 3: Update total P count
             $totalPCount += $pCount;
     
-            // Debugging final count
-            \Log::info("Total P count for Employee {$item->employee_id}: " . $pCount);
-    
             // Step 4: Add P count to the item
             $item->p_count = $pCount;
             // Retain only the filtered keys in attendance_emp_details
             $item->attendance_emp_details = array_intersect_key($attendanceEmpDetails, array_flip($dateKeys));
-    
             // Step 5: Safely access the 'highly_skilled' field from new_notification_skilled_wages
-            // Use the null coalescing operator (??) to avoid undefined index errors
             $highlySkilled = $empDetails['highly_skilled'] ?? 0; // Default to 0 if the key doesn't exist
             $skilled = $empDetails['skilled'] ?? 0;
             $semiSkilled = $empDetails['semi_skilled'] ?? 0;
@@ -157,7 +153,6 @@ class EaseCompliancePdfController extends Controller
                 'pay_reg_id' => $item->pay_reg_id,
                 'emp_details' => $empDetails,
     
-                // Safely access empDetails fields
                 'total_basic' => $empDetails['BASIC'] ?? 0,
                 'da_vda' => $empDetails['DA_VDA'] ?? 0,
                 'hra' => $empDetails['H_R_A'] ?? 0,
@@ -183,9 +178,6 @@ class EaseCompliancePdfController extends Controller
                 'fines' => $empDetails['FINES'] ?? 0,
                 'damages_loss' => $empDetails['DAMAGES_LOSS'] ?? 0,
                 'deductions_total' => $empDetails['DEDUCTIONS_TOTAL'] ?? 0,
-                'other_deductions' => $empDetails['OTHER_DEDUCTION'] ?? 0,
-
-
                 'net_payable' => $empDetails['NET_PAYABLE'] ?? 0,
                 'company_name' => $item->company_name,
                 'branch_address' => $item->branch_address,
@@ -194,22 +186,21 @@ class EaseCompliancePdfController extends Controller
                 'location_code' => $item->location_code,
                 'state_name' => $item->state_name,
                 'lin_number' => $item->lin_number,
-                'highly_skilled' => $highlySkilled,
-                'skilled' => $skilled,
-                'semi_skilled' => $semiSkilled,
-                'unskilled' => $unskilled,
-                'attendance_emp_details' => $item->attendance_emp_details, // Add filtered attendance data
-                'p_count' => $item->p_count, // Add P count for the employee
+                'highly_skilled' => $item->highly_skilled, // From skilled wages
+                'skilled' => $item->skilled,
+                'semi_skilled' => $item->semi_skilled,
+                'unskilled' => $item->unskilled,
+                'attendance_emp_details' => $item->attendance_emp_details,
+                'p_count' => $item->p_count,
                 'id' => $item->id,
             ];
         });
     
-        // Debugging total P count after the map
-        \Log::info("Final Total P Count: " . $totalPCount);
+        // Return total P count after the map
+        return $totalPCount;
     }
     
-    
-    
+        
     
 
         public function generateCompliancePdf($name,$branchId,$date)

@@ -104,6 +104,38 @@
                                         value="{{ old('confinement_end_date', $maternity->confinement_end_date ?? '') }}" readonly>
                                     <label for="confinement_end_date" class="ps-4">Confinement End Date:<span class="requiredClass">*</span></label>
                                 </div>
+                                <div class="form-floating col-md-4 mt-3" style="margin-bottom: 15px;">
+                                    <input type="date" class="form-control @error('confinement_leave_sanctioned_date') is-invalid @enderror" 
+                                        id="confinement_leave_sanctioned_date" name="confinement_leave_sanctioned_date" 
+                                        value="{{ old('confinement_leave_sanctioned_date', $maternity->confinement_leave_sanctioned_date ?? '') }}">
+                                    <label for="confinement_leave_sanctioned_date" class="ps-4">Confinement Leave Sanctioned Date</label>
+                                    @error('confinement_leave_sanctioned_date')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+
+                                <!-- Confinement Leave Rejected Date -->
+                                <div class="form-floating col-md-4 mt-3" style="margin-bottom: 15px;">
+                                    <input type="date" class="form-control @error('confinement_leave_rejected_date') is-invalid @enderror" 
+                                        id="confinement_leave_rejected_date" name="confinement_leave_rejected_date" 
+                                        value="{{ old('confinement_leave_rejected_date', $maternity->confinement_leave_rejected_date ?? '') }}">
+                                    <label for="confinement_leave_rejected_date" class="ps-4">Confinement Leave Rejected Date</label>
+                                    @error('confinement_leave_rejected_date')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+
+                                <!-- Confinement Leave Compensation Paid -->
+                                <div class="form-floating col-md-4 mt-3">
+                                    <input type="text" class="form-control @error('confinement_leave_compensation_paid') is-invalid @enderror" 
+                                        id="confinement_leave_compensation_paid" name="confinement_leave_compensation_paid" 
+                                        value="{{ old('confinement_leave_compensation_paid', $maternity->confinement_leave_compensation_paid ?? '') }}" placeholder=" " required>
+                                    <label for="confinement_leave_compensation_paid" class="ps-4">Confinement Leave Compensation Paid</label>
+                                    @error('confinement_leave_compensation_paid')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+
 
                                 <!-- Miscarriage Taken -->
                                 <div class="form-floating col-md-4 mt-3">
@@ -114,6 +146,7 @@
                                     </select>
                                     <label for="miscarriage_taken"  class="ps-4">Did Take Miscarriage?<span class="requiredClass">*</span></label>
                                 </div>
+
 
                                 <!-- Miscarriage Date Fields -->
                                 <div class="form-floating col-md-4 mt-3" id="miscarriage_dates">
@@ -128,6 +161,37 @@
                                         id="miscarriage_end_date" name="miscarriage_end_date" placeholder="Miscarriage End Date"
                                         value="{{ old('miscarriage_end_date', $maternity->miscarriage_end_date ?? '') }}" readonly>
                                     <label for="miscarriage_end_date" class="ps-4">Miscarriage End Date:<span class="requiredClass">*</span></label>
+                                </div>
+                                <div class="form-floating col-md-4 mt-3" style="margin-bottom: 15px;">
+                                    <input type="date" class="form-control @error('miscarriage_leave_sanctioned_date') is-invalid @enderror" 
+                                        id="miscarriage_leave_sanctioned_date" name="miscarriage_leave_sanctioned_date" 
+                                        value="{{ old('miscarriage_leave_sanctioned_date', $maternity->miscarriage_leave_sanctioned_date ?? '') }}">
+                                    <label for="miscarriage_leave_sanctioned_date" class="ps-4">Miscarriage Leave Sanctioned Date</label>
+                                    @error('miscarriage_leave_sanctioned_date')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+
+                                <!-- Miscarriage Leave Rejected Date -->
+                                <div class="form-floating col-md-4 mt-3" style="margin-bottom: 15px;">
+                                    <input type="date" class="form-control @error('miscarriage_leave_rejected_date') is-invalid @enderror" 
+                                        id="miscarriage_leave_rejected_date" name="miscarriage_leave_rejected_date" 
+                                        value="{{ old('miscarriage_leave_rejected_date', $maternity->miscarriage_leave_rejected_date ?? '') }}">
+                                    <label for="miscarriage_leave_rejected_date" class="ps-4">Miscarriage Leave Rejected Date</label>
+                                    @error('miscarriage_leave_rejected_date')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+
+                                <!-- Miscarriage Leave Compensation Paid -->
+                                <div class="form-floating col-md-4 mt-3">
+                                    <input type="text" class="form-control @error('miscarriage_leave_compensation_paid') is-invalid @enderror" 
+                                        id="miscarriage_leave_compensation_paid" name="miscarriage_leave_compensation_paid" 
+                                        value="{{ old('miscarriage_leave_compensation_paid', $maternity->miscarriage_leave_compensation_paid ?? '') }}" placeholder=" " required>
+                                    <label for="miscarriage_leave_compensation_paid" class="ps-4">Miscarriage Leave Compensation Paid</label>
+                                    @error('miscarriage_leave_compensation_paid')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
                                 </div>
 
                                 <!-- Illness Taken -->
@@ -154,75 +218,6 @@
                                         value="{{ old('illness_end_date', $maternity->illness_end_date ?? '') }}" readonly>
                                     <label for="illness_end_date" class="ps-4">Illness End Date:<span class="requiredClass">*</span></label>
                                 </div>
-                                <!-- Leave Sanctioned Date -->
-
-                                <!-- Miscarriage Leave Sanctioned Date -->
-                                <div class="form-floating col-md-4 mt-3" style="margin-bottom: 15px;">
-                                    <input type="date" class="form-control @error('miscarriage_leave_sanctioned_date') is-invalid @enderror" 
-                                        id="miscarriage_leave_sanctioned_date" name="miscarriage_leave_sanctioned_date" 
-                                        value="{{ old('miscarriage_leave_sanctioned_date', $maternity->miscarriage_leave_sanctioned_date ?? '') }}">
-                                    <label for="miscarriage_leave_sanctioned_date" class="ps-4">Miscarriage Leave Sanctioned Date</label>
-                                    @error('miscarriage_leave_sanctioned_date')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
-
-                                <!-- Miscarriage Leave Rejected Date -->
-                                <div class="form-floating col-md-4 mt-3" style="margin-bottom: 15px;">
-                                    <input type="date" class="form-control @error('miscarriage_leave_rejected_date') is-invalid @enderror" 
-                                        id="miscarriage_leave_rejected_date" name="miscarriage_leave_rejected_date" 
-                                        value="{{ old('miscarriage_leave_rejected_date', $maternity->miscarriage_leave_rejected_date ?? '') }}">
-                                    <label for="miscarriage_leave_rejected_date" class="ps-4">Miscarriage Leave Rejected Date</label>
-                                    @error('miscarriage_leave_rejected_date')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
-
-                                <!-- Miscarriage Leave Compensation Paid -->
-                                <div class="form-floating col-md-4 mb-3">
-                                    <input type="text" class="form-control @error('miscarriage_leave_compensation_paid') is-invalid @enderror" 
-                                        id="miscarriage_leave_compensation_paid" name="miscarriage_leave_compensation_paid" 
-                                        value="{{ old('miscarriage_leave_compensation_paid', $maternity->miscarriage_leave_compensation_paid ?? '') }}" placeholder=" " required>
-                                    <label for="miscarriage_leave_compensation_paid" class="ps-4">Miscarriage Leave Compensation Paid</label>
-                                    @error('miscarriage_leave_compensation_paid')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
-
-                                <!-- Confinement Leave Sanctioned Date -->
-                                <div class="form-floating col-md-4 mt-3" style="margin-bottom: 15px;">
-                                    <input type="date" class="form-control @error('confinement_leave_sanctioned_date') is-invalid @enderror" 
-                                        id="confinement_leave_sanctioned_date" name="confinement_leave_sanctioned_date" 
-                                        value="{{ old('confinement_leave_sanctioned_date', $maternity->confinement_leave_sanctioned_date ?? '') }}">
-                                    <label for="confinement_leave_sanctioned_date" class="ps-4">Confinement Leave Sanctioned Date</label>
-                                    @error('confinement_leave_sanctioned_date')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
-
-                                <!-- Confinement Leave Rejected Date -->
-                                <div class="form-floating col-md-4 mt-3" style="margin-bottom: 15px;">
-                                    <input type="date" class="form-control @error('confinement_leave_rejected_date') is-invalid @enderror" 
-                                        id="confinement_leave_rejected_date" name="confinement_leave_rejected_date" 
-                                        value="{{ old('confinement_leave_rejected_date', $maternity->confinement_leave_rejected_date ?? '') }}">
-                                    <label for="confinement_leave_rejected_date" class="ps-4">Confinement Leave Rejected Date</label>
-                                    @error('confinement_leave_rejected_date')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
-
-                                <!-- Confinement Leave Compensation Paid -->
-                                <div class="form-floating col-md-4 mb-3">
-                                    <input type="text" class="form-control @error('confinement_leave_compensation_paid') is-invalid @enderror" 
-                                        id="confinement_leave_compensation_paid" name="confinement_leave_compensation_paid" 
-                                        value="{{ old('confinement_leave_compensation_paid', $maternity->confinement_leave_compensation_paid ?? '') }}" placeholder=" " required>
-                                    <label for="confinement_leave_compensation_paid" class="ps-4">Confinement Leave Compensation Paid</label>
-                                    @error('confinement_leave_compensation_paid')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
-                                </div>
-
-                                <!-- Illness Leave Sanctioned Date -->
                                 <div class="form-floating col-md-4 mt-3" style="margin-bottom: 15px;">
                                     <input type="date" class="form-control @error('illness_leave_sanctioned_date') is-invalid @enderror" 
                                         id="illness_leave_sanctioned_date" name="illness_leave_sanctioned_date" 
@@ -247,7 +242,7 @@
                                 <!-- Miscarriage Leave Compensation Paid -->
 
                                 <!-- Illness Leave Compensation Paid -->
-                                <div class="form-floating col-md-4 mb-3">
+                                <div class="form-floating col-md-4 mt-3">
                                     <input type="text" class="form-control @error('illness_leave_compensation_paid') is-invalid @enderror" 
                                         id="illness_leave_compensation_paid" name="illness_leave_compensation_paid" 
                                         value="{{ old('illness_leave_compensation_paid', $maternity->illness_leave_compensation_paid ?? '') }}" placeholder=" " required>
@@ -256,6 +251,17 @@
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
+                                <!-- Leave Sanctioned Date -->
+
+                                <!-- Miscarriage Leave Sanctioned Date -->
+                               
+
+                              
+
+                                <!-- Confinement Leave Compensation Paid -->
+                              
+
+                                
 
                                 <br>
                                 <br>
@@ -321,7 +327,7 @@ let selectedBranchId = @json(old('branch', isset($maternity) ? $maternity->branc
     });
     
 </script>
-<script>
+<!-- <script>
 document.addEventListener("DOMContentLoaded", function() {
     function toggleFields(select, fields, endDateFields) {
         // Hide the date fields initially if no option is selected
@@ -374,7 +380,106 @@ document.addEventListener("DOMContentLoaded", function() {
     });
 });
 
-</script><script>
+
+<script> -->
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+    function toggleFields(select, fieldGroups) {
+        if (select.value === 'yes') {
+            fieldGroups.forEach(field => {
+                field.style.display = 'block';
+                field.querySelectorAll('input').forEach(input => input.setAttribute('required', 'required'));
+            });
+        } else {
+            fieldGroups.forEach(field => {
+                field.style.display = 'none';
+                field.querySelectorAll('input').forEach(input => input.removeAttribute('required'));
+            });
+        }
+    }
+
+    let confinementSelect = document.getElementById('confinement_taken');
+    let confinementFields = [
+        document.getElementById('confinement_dates'),
+        document.getElementById('confinement_end_dates'),
+        document.getElementById('confinement_leave_sanctioned_date').closest('.form-floating'),
+        document.getElementById('confinement_leave_rejected_date').closest('.form-floating'),
+        document.getElementById('confinement_leave_compensation_paid').closest('.form-floating')
+    ];
+
+    // Run on page load
+    toggleFields(confinementSelect, confinementFields);
+
+    // Listen for changes
+    confinementSelect.addEventListener('change', function() {
+        toggleFields(confinementSelect, confinementFields);
+    });
+});
+document.addEventListener("DOMContentLoaded", function() {
+    function toggleFields(select, fieldGroups) {
+        if (select.value === 'yes') {
+            fieldGroups.forEach(field => {
+                field.style.display = 'block';
+                field.querySelectorAll('input').forEach(input => input.setAttribute('required', 'required'));
+            });
+        } else {
+            fieldGroups.forEach(field => {
+                field.style.display = 'none';
+                field.querySelectorAll('input').forEach(input => input.removeAttribute('required'));
+            });
+        }
+    }
+
+    // **Confinement Taken**
+    let confinementSelect = document.getElementById('confinement_taken');
+    let confinementFields = [
+        document.getElementById('confinement_dates'),
+        document.getElementById('confinement_end_dates'),
+        document.getElementById('confinement_leave_sanctioned_date').closest('.form-floating'),
+        document.getElementById('confinement_leave_rejected_date').closest('.form-floating'),
+        document.getElementById('confinement_leave_compensation_paid').closest('.form-floating')
+    ];
+
+    // **Miscarriage Taken**
+    let miscarriageSelect = document.getElementById('miscarriage_taken');
+    let miscarriageFields = [
+        document.getElementById('miscarriage_dates'),
+        document.getElementById('miscarriage_end_dates'),
+        document.getElementById('miscarriage_leave_sanctioned_date').closest('.form-floating'),
+        document.getElementById('miscarriage_leave_rejected_date').closest('.form-floating'),
+        document.getElementById('miscarriage_leave_compensation_paid').closest('.form-floating')
+    ];
+
+    // **Illness Taken**
+    let illnessSelect = document.getElementById('illness_taken');
+    let illnessFields = [
+        document.getElementById('illness_dates'),
+        document.getElementById('illness_end_dates'),
+        document.getElementById('illness_leave_sanctioned_date').closest('.form-floating'),
+        document.getElementById('illness_leave_rejected_date').closest('.form-floating'),
+        document.getElementById('illness_leave_compensation_paid').closest('.form-floating')
+    ];
+
+    // **Run on page load to check pre-selected values**
+    toggleFields(confinementSelect, confinementFields);
+    toggleFields(miscarriageSelect, miscarriageFields);
+    toggleFields(illnessSelect, illnessFields);
+
+    // **Listen for changes**
+    confinementSelect.addEventListener('change', function() {
+        toggleFields(confinementSelect, confinementFields);
+    });
+
+    miscarriageSelect.addEventListener('change', function() {
+        toggleFields(miscarriageSelect, miscarriageFields);
+    });
+
+    illnessSelect.addEventListener('change', function() {
+        toggleFields(illnessSelect, illnessFields);
+    });
+});
+
     // Initialize Flatpickr on the date fields
    
       // Initialize Flatpickr on the date fields
