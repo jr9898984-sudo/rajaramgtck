@@ -153,20 +153,23 @@ class AllPdfGenrationForms extends Controller
     {
         // Fetch attendance and pay registers for the selected branch
         $attendanceReg = AttendanceRegister::join('company_branch', 'company_branch.branch_entity_id', '=', 'attendance_register.branch_entity_id')
-    ->where('attendance_register.branch_entity_id', $branchSelect)
-    ->where('attendance_register.is_active', 1)
+        ->join('states', 'company_branch.branch_state_id', '=', 'states.id')
+        ->where('attendance_register.branch_entity_id', $branchSelect)
+        ->where('attendance_register.is_active', 1)
     ->select(
         'attendance_register.monthly_start_date',
         'attendance_register.monthly_end_date',
         'attendance_register.branch_entity_id',
         'company_branch.branch_name',
-        'company_branch.branch_prefix'
+        'company_branch.branch_prefix',
+        'states.state_name'
     )
     ->groupBy('company_branch.branch_state_id','company_branch.branch_prefix')
     ->get();
 
     
     $payReg = PayRegister::join('company_branch', 'company_branch.branch_entity_id', '=', 'pay_register.branch_entity_id')
+    ->join('states', 'company_branch.branch_state_id', '=', 'states.id')
     ->where('pay_register.branch_entity_id', $branchSelect)
     ->where('pay_register.is_active', 1)
     ->select(
@@ -174,7 +177,8 @@ class AllPdfGenrationForms extends Controller
         'pay_register.monthly_end_date',
         'pay_register.branch_entity_id',
         'company_branch.branch_name',
-        'company_branch.branch_prefix'
+        'company_branch.branch_prefix',
+        'states.state_name'
     )
     ->groupBy('company_branch.branch_state_id','company_branch.branch_prefix')
     ->get();

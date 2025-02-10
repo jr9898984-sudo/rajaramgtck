@@ -82,6 +82,7 @@
                                 <thead>
                                         <tr>
                                             <th scope="col">S.No</th>
+                                            <th scope="col">Branch Code</th>
                                             <th scope="col">Branch Name</th>
                                             <th scope="col">Employee ID</th>
                                             <th scope="col">Employee Name</th>
@@ -95,6 +96,7 @@
                                             @foreach($status as $employeeStatus)
                                                 <tr>
                                                 <td>{{ $i++ }}</td>
+                                                <td>{{ optional($employeeStatus->branchEntity)->branch_prefix ?? 'No Branch Code' }}</td>
                                                     <td>
                                                     {{ optional($employeeStatus->branchEntity)->branch_name ?? 'No Branch' }}
                                                     </td>

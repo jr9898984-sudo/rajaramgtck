@@ -38,6 +38,7 @@ class MonthlyAttendanceController extends Controller
         $employees = DB::table('attendance_register as ag')
             ->join('emp_company_table as ec', 'ag.employee_id', '=', 'ec.emp_comapny_job_id')
             ->join('company_branch as eb', 'ec.company_branch_id', '=', 'eb.branch_entity_id')
+            ->join('states', 'eb.branch_state_id', '=', 'states.id')
             ->where('ag.is_active', 1)
             ->select(
                 'ag.attendance_reg_id',
@@ -47,6 +48,7 @@ class MonthlyAttendanceController extends Controller
                 'ec.employee_id',
                 'eb.branch_name',
                 'eb.branch_prefix',
+                'states.state_name'
             )
             ->get();
 

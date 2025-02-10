@@ -44,8 +44,9 @@
                                                     <thead>
                                                         <tr>
                                                             <th scope="col">S.No</th>
-                                                            <th scope="col">Branch Name</th>
+                                                            <th scope="col">State Name</th>
                                                             <th scope="col">Branch Code</th>
+                                                            <th scope="col">Branch Name</th>
                                                             <th scope="col">Form Name</th>
                                                             <th scope="col">Periodic Cycle</th>
                                                             <th scope="col">Action</th>
@@ -56,8 +57,9 @@
                                                         @foreach($attendanceRegExists as $attendance)
                                                         <tr>
                                                             <td>{{ $i++ }}</td>
-                                                            <td>{{ $attendance->branch_name }}</td>
+                                                            <td>{{ $attendance->state_name }}</td>
                                                             <td>{{ $attendance->branch_prefix }}</td>
+                                                            <td>{{ $attendance->branch_name }}</td>
                                                             <td>Form 'T' Attendance Register</td>
                                                             <td>{{ \Carbon\Carbon::parse($attendance->monthly_start_date)->format('d M, Y') }} TO {{ \Carbon\Carbon::parse($attendance->monthly_end_date)->format('d M, Y') }}
                                                             </td>
@@ -72,8 +74,9 @@
                                                     @foreach($payRegExists as $pay)
                                                         <tr>
                                                             <td>{{ $i++ }}</td>
-                                                            <td>{{ $pay->branch_name }}</td>
+                                                            <td>{{ $pay->state_name }}</td>
                                                             <td>{{ $pay->branch_prefix }}</td>
+                                                            <td>{{ $pay->branch_name }}</td>
                                                             <td>Form 'T' Pay Register</td>
                                                             <td>{{ \Carbon\Carbon::parse($pay->monthly_start_date)->format('d M, Y') }} TO {{ \Carbon\Carbon::parse($pay->monthly_end_date)->format('d M, Y') }}
                                                             </td>

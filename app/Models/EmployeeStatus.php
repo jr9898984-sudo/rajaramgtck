@@ -42,7 +42,7 @@ class EmployeeStatus extends Model
     public function branchEntity()
     {
         // Select 'branch_entity_name' along with the id
-        return $this->belongsTo(BranchEntity::class, 'branch_entity_id')->select('branch_entity_id', 'branch_name');
+        return $this->belongsTo(BranchEntity::class, 'branch_entity_id')->select('branch_entity_id', 'branch_name','branch_prefix');
     }
 
     // Active scope

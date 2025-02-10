@@ -68,8 +68,9 @@
                                     <thead>
                                         <tr>
                                             <th>SI No</th>
-                                            <th>Branch Name</th>
+                                            <th>State Name</th>
                                             <th>Branch Code</th>
+                                            <th>Branch Name</th>                                          
                                             <th>Employee ID</th>
                                             <th>Payable Days</th> 
                                             <th>Action</th>                                            
@@ -80,8 +81,9 @@
                                     @foreach($attendance as $regAttendance)
                                             <tr>
                                                 <td>{{ $i++ }}</td>
-                                                <td>{{ $regAttendance->branch_name }}</td>
+                                                <td>{{ $regAttendance->state_name }}</td>
                                                 <td>{{ $regAttendance->branch_prefix }}</td>
+                                                <td>{{ $regAttendance->branch_name }}</td>
                                                 <td>{{ $regAttendance->employee_id }}</td>
                                                 <td>{{ $regAttendance->NO_OF_PAYABLE_DAYS }}</td>
                                                 <td>
