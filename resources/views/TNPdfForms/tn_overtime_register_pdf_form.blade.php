@@ -29,13 +29,17 @@
                                     </tr>
                                     <tr>
                                         <th  colspan="6" style="text-align: left;">Name of Establishment</th>
-                                        <td colspan="10" style="text-align: left;">Granary Wholesale Private Limited,<br>
-                                        No.7/1 A and 7/1 B, Athivakkam Village, Thiruvallar District Puzal Chennai, Chennai - 600052, Tamil Nadu </td>
+                                        <td colspan="10" style="text-align: left;"> @if (isset($details) && count($details))
+                                                {{ $details[0]['company_name'] ?? ($details[0][0]['company_name'] ?? 'No company name available') }},<br>
+                                                {{ $details[0]['branch_address'] ?? ($details[0][0]['branch_address'] ?? 'No branch name available') }} - {{ $details[0]['location_code'] ?? ($details[0][0]['location_code'] ?? 'No location code available') }}, {{ $details[0]['state_name'] ?? ($details[0][0]['state_name'] ?? 'No State available')}}
+                                                @endif </td>
                                       
                                     </tr>
                                     <tr>
                                         <th  colspan="6" style="text-align: left;">Monthly ending</th>
-                                        <td colspan="10" style="text-align: left;">june </td>
+                                        <td colspan="10" style="text-align: left;">@if (isset($details) && count($details))
+                                        {{ \Carbon\Carbon::parse($details[0]['monthly_start_date'] ?? ($details[0][0]['monthly_start_date'] ?? 'No registered available'))->format('M') }}
+                                        @endif </td>
                                       
                                     </tr>
                                     
@@ -80,31 +84,33 @@
                                             <th>14</th>
                                             <th>15</th>
                                         </tr>
-
-                                    <tr style="text-align: center;">
-                                        <td colspan="1" >NIL</td>
-                                        <td  colspan="1">NIL</td>
-                                        <td >NIL</td>
-                                        <td >NIL</td>
-                                        <td >NIL</td>
-                                        <td >NIL</td>
-                                        <td >NIL</td>
-                                        <td >NIL</td>
-                                        <td >NIL </td>
-                                        <td >NIL
-                                        </td>
-                                        <td >NIL </td>
-                                        <td >NIL</td>
-                                        <td >NIL
-                                        </td>
-                                       
-                                        <td >NIL
-                                        </td>
-                                        <td >NIL
-                                        </td>
-                                        <td>NIL </td>
-                                        
-                                    </tr> 
+                                        @if (isset($details) && count($details))
+                                    @foreach ($details as $index => $item)
+                                        @php
+                                            // Calculate the normalrate for each employee
+                                            $normalrate =  $item['earned_wages_total'] / (30 * 8);
+                                            $overtimerate =  $item['earned_wages_total']*2 / (30 * 8);
+                                        @endphp
+                                        <tr style="text-align: center;">
+                                            <td colspan="1">{{ $loop->iteration }}</td>
+                                            <td colspan="1">{{ $item['employee_id'] }}</td>
+                                            <td>{{ $item['fullname'] }}</td>
+                                            <td>{{ $item['father_name'] }}</td>
+                                            <td>{{ $item['gender'] }}</td>
+                                            <td>{{ $item['designation_name'] }} & {{ $item['department_name'] }}</td>
+                                            <td>NIL</td>
+                                            <td>NIL</td>
+                                            <td>{{ $item['total_ot_hours_worked'] }}</td>
+                                            <td>8</td>
+                                            <td>{{ $normalrate }}</td>
+                                            <td> {{ $overtimerate}}</td>
+                                            <td>NIL</td>
+                                            <td>NIL</td>
+                                            <td>NIL</td>
+                                            <td>{{ $item['date_of_payment'] }}</td> <!-- Display the calculated normalrate -->
+                                        </tr> 
+                                    @endforeach
+                                @endif
 
                                     
                                    

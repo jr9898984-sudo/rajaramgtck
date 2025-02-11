@@ -2686,6 +2686,185 @@ public function formUData($State, $branchId, $year)
 
     ];
 }
+public function otFormData($branchSelect, $year, $month)
+{
+    // Fetch employee details with the attendance_register emp_details
+    $payRegisterDetails = PayRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
+        ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
+        ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
+        ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
+        ->join('emp_jobs_dept_detail as ej', 'emp_company_table.employee_personal_id', '=', 'ej.employee_personal_id')
+        ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
+        ->leftJoin('designation', 'designation.designation_id', '=', 'ej.designation')
+        ->leftJoin('department', 'department.department_id', '=', 'ej.department')
+        ->leftJoin('attendance_register', 'attendance_register.employee_id', '=', 'pay_register.employee_id') // Join attendance_register
+        ->where('pay_register.branch_entity_id', $branchSelect)
+        ->where('emp_company_table.is_active', 1)
+        ->whereYear('pay_register.monthly_start_date', $year)
+        ->whereMonth('pay_register.monthly_start_date', $month)
+        ->select(
+            DB::raw("CONCAT(
+                        IFNULL(employee_personal_details.first_name, ''), ' ', 
+                        IFNULL(employee_personal_details.middle_name, ''), ' ', 
+                        IFNULL(employee_personal_details.last_name, ''))
+                    as fullname"),
+            'emp_company_table.employee_id',
+            'pay_register.pay_reg_id',
+            'pay_register.emp_details',
+            'company.company_name',
+            'company_branch.location_code',
+            'states.id',
+            'states.state_name',
+            'company_branch.branch_address',
+            'employee_personal_details.gender',
+            'employee_personal_details.father_name',
+            'company_branch.emp_name',
+            'pay_register.monthly_start_date',
+            'designation.designation_name',
+            'department.department_name',
+            'attendance_register.emp_details as attendance_emp_details' // Select emp_details from attendance_register
+        )
+        ->groupBy('emp_company_table.employee_id')
+        ->get();
 
+    // Process and return transformed data
+    return $payRegisterDetails->map(function ($item) use ($branchSelect, $year, $month) {
+        $empDetails = json_decode($item->emp_details, true); // Decode pay register emp_details
+        $attendanceDetails = json_decode($item->attendance_emp_details, true); // Decode attendance emp_details
+
+        // Extract dates where 'P/OT' is present
+        $otDates = [];
+        if ($attendanceDetails) {
+            foreach ($attendanceDetails as $key => $value) {
+                if ($value === 'P/OT' && preg_match('/^\d{2}-\d{2}-\d{4}$/', $key)) {
+                    $otDates[] = $key; // Store the date where "P/OT" occurs
+                }
+            }
+        }
+        return [
+            'branchSelect' => $branchSelect,
+            'employee_id' => $item->employee_id,
+            'fullname' => $item->fullname,
+            'gender' => $item->gender,
+            'id' => $item->id,
+            'department_name' => $item->department_name,
+            'designation_name' => $item->designation_name,
+            'father_name' => $item->father_name,
+            'pay_reg_id' => $item->pay_reg_id,
+            'emp_details' => $empDetails,
+            'attendance_details' => $attendanceDetails,
+            'ot_dates' => $otDates, // Store extracted dates
+            'total_basic' => $empDetails['BASIC'] ?? 0,
+            'ot' => $empDetails['OT'] ?? 0,
+            'earned_wages_total' => $empDetails['EARNED_WAGES_TOTAL'] ?? 0,
+            'date_of_payment' => $empDetails['DATE_OF_PAYMENT'] ?? 0,
+            
+            'company_name' => $item->company_name,
+            'branch_address' => $item->branch_address,
+            'emp_name' => $item->emp_name,
+            'monthly_start_date' => $item->monthly_start_date,
+            'location_code' => $item->location_code,
+            'state_name' => $item->state_name,
+            'total_ot_hours_worked' => $attendanceDetails['TOTAL_OT_HOURS_WORKED'] ?? 0, // Extract from attendance data
+            'designation_name' => $item->designation_name,
+        ];
+    });
+}
+
+
+public function otlist(Request $request) {
+    $data['page'] = "OTRegister.ot_list";
+
+    // Fetch the branchSelect parameter from the request or default to null
+    $branch = $request->query('branch', null);
+
+    // Fetch company hierarchy
+    $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+
+    // Base query for fetching pay register and related data
+    $query = PayRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
+        ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
+        ->join('company_branch', 'company_branch.branch_entity_id', '=', 'pay_register.branch_entity_id')
+        ->join('states', 'company_branch.branch_state_id', '=', 'states.id') // Joining the states table
+        ->where('pay_register.is_active', 1)
+        ->where('states.id', 31) // Add condition for filtering states.id == 31
+        ->select(
+            DB::raw("CONCAT(
+                          IFNULL(employee_personal_details.first_name, ''), ' ', 
+                          IFNULL(employee_personal_details.middle_name, ''), ' ', 
+                          IFNULL(employee_personal_details.last_name, '')
+                      ) as fullname"),
+            'pay_register.*',
+            'pay_register.branch_entity_id',
+            'pay_register.emp_details',
+            'emp_company_table.employee_id',
+            'company_branch.branch_name',
+            'states.id',        // Selecting states.id
+            'states.state_name', // Selecting states.state_name
+            DB::raw("JSON_UNQUOTE(JSON_EXTRACT(pay_register.emp_details, '$.BRANCH_CODE')) AS branch_code") // Extracting BRANCH_CODE from the JSON column
+        )
+        ->groupBy('pay_register.monthly_start_date', 'pay_register.branch_entity_id');
+
+    // Apply branch filter if branchSelect is provided
+    if ($branch) {
+        $query->where('pay_register.branch_entity_id', $branch);
+    }
+
+    // Execute the query and fetch the results
+    $payRecords = $query->get();
+
+    // Convert the unique collection back to a simple collection
+    $data['otregister'] = $payRecords;
+
+    // Return the view with the data
+    return view('admin-main-view', $data);
+}
+
+public function generateotpdf($name, $branchId, $year, $month)
+{  
+    // Fetch company hierarchy
+    $companies = $this->CompanyHierarchyController->getCompanyHierarchy();
+
+    // Fetching data based on form name (attendance or pay)
+    if ($name === 'otregister') {
+        $detailsData = $this->otFormData($branchId, $year, $month);
+        
+        // Check if details data is not empty
+        if (!$detailsData->isEmpty()) {
+            // Access the first element (since it's an array of items) and check its attributes
+            $data = $detailsData->first();
+            
+            // Check if employee ID is 31
+            if (isset($data['id']) && $data['id'] == 31) {
+                // Modify the form name if condition is met (id == 31)
+                $name = "TNPdfForms.tn_overtime_register_pdf_form"; 
+            }
+        }
+    } else {
+        return back()->withErrors(['error' => 'Invalid form name specified.']);
+    }
+
+    // Convert the $detailsData array to a collection (if it's not already)
+    $detailsData = collect($detailsData);  
+
+    // Check if $detailsData is empty
+    if ($detailsData->isEmpty()) {
+        return back()->withErrors(['error' => 'No records found for the given date range.']);
+    }
+
+    // Prepare the data for the PDF view
+    $data = [
+        'details' => $detailsData,
+        'companies' => $companies,
+        'page' => $name,
+        'is_pdf' => true,
+    ];
+
+    // Generate the PDF using DomPDF
+    $pdf = PDF::loadView($data['page'], $data)->setPaper('a4', 'landscape');
+
+    // Return the PDF as a stream
+    return $pdf->stream('pdf-generation.pdf');
+}
 
 }
