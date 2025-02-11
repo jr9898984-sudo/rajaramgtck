@@ -76,59 +76,75 @@
                                         </tr>
 
                                         <tr>
-                                        <!-- Approved Festival Holidays -->
-                                        <th style="border: 1px solid black; text-align: left;" colspan="3" rowspan="2">
-                                            Approved Festival Holidays:
-                                        </th>
+                                            <!-- Approved Festival Holidays -->
+                                            <th style="border: 1px solid black; text-align: left;" colspan="3" rowspan="2">
+                                                Approved Festival Holidays:
+                                            </th>
 
-                                        <!-- Holiday Headers -->
-                                        <th style="border: 1px solid black; text-align: center;" colspan="4">(1)</th>
-                                        <th style="border: 1px solid black; text-align: center;" colspan="4">(2)</th>
-                                        <th style="border: 1px solid black; text-align: center;" colspan="4">(3)</th>
-                                        <th style="border: 1px solid black; text-align: center;" colspan="4">(4)</th>
-                                        <th style="border: 1px solid black; text-align: center;" colspan="4">(5)</th>
-                                    </tr>
+                                            <!-- Holiday Headers -->
+                                            <th style="border: 1px solid black; text-align: center;" colspan="4">(1)</th>
+                                            <th style="border: 1px solid black; text-align: center;" colspan="4">(2)</th>
+                                            <th style="border: 1px solid black; text-align: center;" colspan="4">(3)</th>
+                                            <th style="border: 1px solid black; text-align: center;" colspan="4">(4)</th>
+                                            <th style="border: 1px solid black; text-align: center;" colspan="5">(5)</th>
+                                        </tr>
 
-                                    @foreach($details as $holiday)
                                         @php
-                                            // Ensure holiday_details exists and is not null
-                                            $holidayDetails = $holiday->holiday_details ?? '';
-                                            $holidaysArray = !empty($holidayDetails) ? explode(',', $holidayDetails) : [];
-                                            $holidays = [];
-
-                                            foreach ($holidaysArray as $holidayEntry) {
-                                                $parts = explode(' - ', trim($holidayEntry));
-                                                if (count($parts) == 3) {
-                                                    $date = trim($parts[0]); // Date
-                                                    $name = trim($parts[1]); // Holiday Name
-                                                    $holidays[$name] = $date;
-                                                }
-                                            }
-
-                                            $maxColumns = 5;
+                                            $allHolidays = [];
                                         @endphp
 
-                                        <tr>
-                                            @php $i = 0; @endphp
-                                            @foreach($holidays as $name => $date)
-                                                @if ($i < $maxColumns)
-                                                    <td style="border: 1px solid black; text-align: center;" colspan="4">
-                                                        {{ \Carbon\Carbon::parse($date)->format('d/m/Y') }} - {{ $name }}
-                                                    </td>
-                                                    @php $i++; @endphp
-                                                @else
-                                                    @break
-                                                @endif
-                                            @endforeach
+                                        @foreach($details as $holiday)
+                                            @php
+                                                // Ensure holiday_details exists and is not null
+                                                $holidayDetails = $holiday->holiday_details ?? '';
+                                                $holidaysArray = !empty($holidayDetails) ? explode(',', $holidayDetails) : [];
+                                                $holidays = [];
 
-                                            {{-- Fill remaining columns with hyphens if fewer than $maxColumns --}}
-                                            @for (; $i < $maxColumns; $i++)
-                                                <td style="border: 1px solid black; text-align: center;" colspan="4">
-                                                    -
-                                                </td>
-                                            @endfor
+                                                foreach ($holidaysArray as $holidayEntry) {
+                                                    $parts = explode(' - ', trim($holidayEntry));
+                                                    if (count($parts) == 3) {
+                                                        $date = trim($parts[0]); // Date
+                                                        $name = trim($parts[1]); // Holiday Name
+                                                        $holidays[$name] = $date;
+                                                    }
+                                                }
+
+                                                // Store all holidays for later checking
+                                                $allHolidays = array_merge($allHolidays, $holidays);
+                                            @endphp
+
+                                            @if (count($holidays) > 0)
+                                                <tr>
+                                                    @php $i = 0; @endphp
+                                                    @foreach($holidays as $name => $date)
+                                                        @if ($i < 5)
+                                                            <td style="border: 1px solid black; text-align: center;" colspan="4">
+                                                                {{ \Carbon\Carbon::parse($date)->format('d/m/Y') }} - {{ $name }}
+                                                            </td>
+                                                            @php $i++; @endphp
+                                                        @else
+                                                            @break
+                                                        @endif
+                                                    @endforeach
+
+                                                    {{-- Fill remaining columns with hyphens if fewer than 5 holidays --}}
+                                                    @for (; $i < 5; $i++)
+                                                        <td style="border: 1px solid black; text-align: center;" colspan="4">-</td>
+                                                    @endfor
+                                                </tr>
+                                            @endif
+                                        @endforeach
+
+                                        {{-- If no holidays were added, print a row with only hyphens --}}
+                                        @if (empty($allHolidays))
+                                        <tr>
+                                            <td style="border: 1px solid black; text-align: center;" colspan="4">-</td>
+                                            <td style="border: 1px solid black; text-align: center;" colspan="4">-</td>
+                                            <td style="border: 1px solid black; text-align: center;" colspan="4">-</td>
+                                            <td style="border: 1px solid black; text-align: center;" colspan="4">-</td>
+                                            <td style="border: 1px solid black; text-align: center;" colspan="5">-</td>
                                         </tr>
-                                    @endforeach
+                                        @endif
 
 
 
@@ -187,49 +203,44 @@
 
                                     </tbody>
                                     <tbody>
+                                    <tbody>
                                     @php
                                         // Initialize variables for totals
-                                        $eagesFixedTotal = 0;  // Sum of EAGES_fIXED_INCLUDING_VDA
-                                        $payableDaysTotal = 0; // Sum of NO_OF_PAYABLE_DAYS
-                                        $overallPresentCounts = []; // To store P count per day for all employees
+                                        $eagesFixedTotal = 0;
+                                        $payableDaysTotal = 0;
+                                        $overallPresentCounts = [];
                                         $totalNationalWages = 0;
                                         $totalRegionalWages = 0;
+                                        $totalAbsences = 0; // Initialize totalAbsences to prevent undefined variable error
                                     @endphp
-                                    
 
                                     @foreach($details as $detail)
                                         @php
-                                            // Check if the $detail is an object and has 'emp_details' property
                                             if (is_object($detail) && isset($detail->emp_details)) {
-                                                // Decode the JSON data into an associative array
                                                 $attendance = json_decode($detail->emp_details, true);
+                                                
+                                                // Sum up EAGES_FIXED_INCLUDING_VDA and NO_OF_PAYABLE_DAYS
+                                                $eagesFixedTotal += $attendance['EAGES_fIXED_INCLUDING_VDA'] ?? 0;
+                                                $payableDaysTotal += $attendance['NO_OF_PAYABLE_DAYS'] ?? 0;
 
-                                                // Sum up the EAGES_fIXED_INCLUDING_VDA
-                                                $eagesFixedTotal += isset($attendance['EAGES_fIXED_INCLUDING_VDA']) ? $attendance['EAGES_fIXED_INCLUDING_VDA'] : 0;
-
-                                                // Sum up the NO_OF_PAYABLE_DAYS
-                                                $payableDaysTotal += isset($attendance['NO_OF_PAYABLE_DAYS']) ? $attendance['NO_OF_PAYABLE_DAYS'] : 0;
                                                 // Count 'A' (absent) in employee's attendance
-                                                    $absentCount = 0;
-                                                    foreach ($attendance as $date => $status) {
-                                                        if (preg_match('/^\d{2}-\d{2}-\d{4}$/', $date) && $status === 'A') {
-                                                            $absentCount++;
-                                                        }
+                                                $absentCount = 0;
+                                                foreach ($attendance as $date => $status) {
+                                                    if (preg_match('/^\d{2}-\d{2}-\d{4}$/', $date) && $status === 'A') {
+                                                        $absentCount++;
                                                     }
-                                                    $totalAbsences = $details->map(function ($detail) {
-                                                        $attendance = json_decode($detail->emp_details, true);
-                                                        return count(array_filter($attendance, fn($status) => $status === 'A'));
-                                                    })->sum();
-                                                    
+                                                }
+
+                                                // Add the individual employee's absences to totalAbsences
+                                                $totalAbsences += $absentCount;
+
                                                 // Count 'P' (present) for each day
                                                 foreach ($attendance as $date => $status) {
-                                                    if (preg_match('/^\d{2}-\d{2}-\d{4}$/', $date)) {  // Match date format like '01-Dec-24'
-                                                        // Initialize the date with 0 if not set
+                                                    if (preg_match('/^\d{2}-\d{2}-\d{4}$/', $date)) {
                                                         if (!isset($overallPresentCounts[$date])) {
                                                             $overallPresentCounts[$date] = 0;
                                                         }
                                                         if ($status === 'P') {
-                                                            // Increment the count of 'P' for the specific date
                                                             $overallPresentCounts[$date]++;
                                                         }
                                                     }
@@ -238,96 +249,98 @@
                                         @endphp
                                     @endforeach
 
-                                    <!-- Display Employee Data (optional) -->
-                                    @foreach($details as $detail)
+                                    <!-- Header Row with Dates -->
+                                    <tr>
+                                        <td style="border: 1px solid black;">1</td>
+                                        <td style="border: 1px solid black;">2</td>
+                                        <td style="border: 1px solid black;">3</td>
+                                        <td style="border: 1px solid black;">4</td>
+                                        <td style="border: 1px solid black;">5</td>
+                                        <td style="border: 1px solid black;">6</td>
+
+                                        @foreach($dates as $date)
+                                            <td style="border: 1px solid black; text-align: center;">
+                                                {{ \Carbon\Carbon::parse($date)->format('d') }}
+                                            </td>
+                                        @endforeach
+
+                                        {{-- Ensure the row always has 31 columns --}}
+                                        @for ($i = count($dates); $i < 31; $i++)
+                                            <td style="border: 1px solid black;"></td> 
+                                        @endfor
+
+                                        <td style="border: 1px solid black;">8</td>
+                                        <td style="border: 1px solid black;">9</td>
+                                        <td style="border: 1px solid black;">10</td>
+                                        <td style="border: 1px solid black;">11</td>
+                                        <td style="border: 1px solid black;">12</td>
+                                        <td style="border: 1px solid black;">13</td>
+                                    </tr>
+
+                                    <!-- Employee Data Rows -->
+                                    @foreach($details as $index => $detail)
                                         @php
                                             if (is_object($detail) && isset($detail->emp_details)) {
                                                 $attendance = json_decode($detail->emp_details, true);
                                             }
+                                            $dateCount = 0;
                                         @endphp
-                                    <tr>
-                                                <td style="border: 1px solid black;">1</td>
-                                                <td style="border: 1px solid black;">2</td>
-                                                <td style="border: 1px solid black;">3</td>
-                                                <td style="border: 1px solid black;">4</td>
-                                                <td style="border: 1px solid black;">5</td>
-                                                <td style="border: 1px solid black;">6</td>
-                                                @foreach($dates as $date)
-                                                <td style="border: 1px solid black;">{{ \Carbon\Carbon::parse($date)->format('d') }}</td> <!-- Show the short form of the weekday -->
-                                            @endforeach
 
-                                            @if (count($dates) < 31)
-                                                <td style="border: 1px solid black;"></td> <!-- Add extra space for months with 30 days -->
-                                            @endif
-                                                <td style="border: 1px solid black;">8</td>
-                                                <td style="border: 1px solid black;">9</td>
-                                                <td style="border: 1px solid black;">10</td>
-                                                <td style="border: 1px solid black;">11</td>
-                                                <td style="border: 1px solid black;">12</td>
-                                                <td style="border: 1px solid black;">13</td>
-                                            </tr>
-                                    <tr>
+                                        <tr>
+                                            <td style="border: 1px solid black; width: 40px; text-align: center;">{{ $index + 1 }}</td>
+                                            <td style="border: 1px solid black; text-align: left;">{{ $detail->fullname }}</td>
+                                            <td style="border: 1px solid black; text-align: center;">{{ $detail->employee_id }}</td>
+                                            <td style="border: 1px solid black; text-align: center;">{{ \Carbon\Carbon::parse($detail->shift_start_time)->format('g:i A') }}</td>
+                                            <td style="border: 1px solid black; text-align: center;">{{ $detail->total_break_hours }}</td>
+                                            <td style="border: 1px solid black; text-align: center;">{{ \Carbon\Carbon::parse($detail->shift_end_time)->format('g:i A') }}</td>
 
-                                    <?php $i=1; ?>
-
-                                                <td style="border: 1px solid black;" >{{ $i++ }}</td>
-                                                <td style="border: 1px solid black;">{{ $detail->fullname }}</td>
-                                                <td style="border: 1px solid black;">{{ $detail->employee_id }}</td>
-                                                <td style="border: 1px solid black;">{{ \Carbon\Carbon::parse($detail->shift_start_time)->format('g:i A') }}</td>
-                                                <td style="border: 1px solid black;">{{ $detail->total_break_hours }}</td>
-                                                <td style="border: 1px solid black;">{{ \Carbon\Carbon::parse($detail->shift_end_time)->format('g:i A') }}</td>
-
-                                                @php $dateCount = 0; @endphp
                                             @foreach ($attendance as $date => $status)
                                                 @if (preg_match('/^\d{2}-\d{2}-\d{4}$/', $date))
-
-                                                    <td style="border: 1px solid black;" colspan="1">{{ $status }}</td>
+                                                    <td style="border: 1px solid black; width: 40px; text-align: center;">{{ $status }}</td>
                                                     @php $dateCount++; @endphp
                                                 @endif
                                             @endforeach
 
-                                            @if ($dateCount < 31)
-                                                @for ($i = $dateCount; $i < 31; $i++)
-                                                    <td style="border: 1px solid black;"></td> <!-- Add extra blank cells for missing days -->
-                                                @endfor
-                                            @endif
-                                            <td style="border: 1px solid black;">{{ isset($attendance['NO_OF_PAYABLE_DAYS']) ? $attendance['NO_OF_PAYABLE_DAYS'] : '-' }}</td>
-                                            <td style="border: 1px solid black;">{{ $attendance['TOTAL_OT_HOURS_WORKED'] ?? '-' }}</td>
-                                                <td style="border: 1px solid black;">{{ $absentCount }}</td>
-                                                <td style="border: 1px solid black;">{{ number_format($detail->totalWagesForNationalHolidays, 2) }}</td>
-                                                <td style="border: 1px solid black;">{{ number_format($detail->totalWagesForRegionalAndOptionalHolidays, 2) }}</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                            </tr>
+                                            @for ($i = $dateCount; $i < 31; $i++)
+                                                <td style="border: 1px solid black; width: 40px; text-align: center;">-</td>
+                                            @endfor
 
+                                            <td style="border: 1px solid black; text-align: center;">{{ $attendance['NO_OF_PAYABLE_DAYS'] ?? '-' }}</td>
+                                            <td style="border: 1px solid black; text-align: center;">{{ $attendance['TOTAL_OT_HOURS_WORKED'] ?? '-' }}</td>
+                                            <td style="border: 1px solid black; text-align: center;">{{ $absentCount }}</td>
+                                            <td style="border: 1px solid black; text-align: center;">{{ number_format($detail->totalWagesForNationalHolidays, 2) }}</td>
+                                            <td style="border: 1px solid black; text-align: center;">{{ number_format($detail->totalWagesForRegionalAndOptionalHolidays, 2) }}</td>
+                                            <td style="border: 1px solid black; text-align: center;">NIL</td>
+                                        </tr>
+                                    @endforeach
+
+                                    <!-- Totals Row -->
                                     <tr>
-                                                <th style="border: 1px solid black;" colspan="6">Total</th>
-                                                @php $dateCount = 0; @endphp
-                                            @foreach ($overallPresentCounts as $date => $count)
-                                                <th style="border: 1px solid black;">{{ $count }}</th>
-                                                @php $dateCount++; @endphp
-                                            @endforeach
+                                        <th style="border: 1px solid black;" colspan="6">Total</th>
+                                        @php $dateCount = 0; @endphp
+                                        @foreach ($overallPresentCounts as $date => $count)
+                                            <th style="border: 1px solid black; width: 40px; text-align: center;">{{ $count }}</th>
+                                            @php $dateCount++; @endphp
+                                        @endforeach
 
-                                            <!-- Add blank cells for the remaining days if less than 31 -->
-                                            @if ($dateCount < 31)
-                                                @for ($i = $dateCount; $i < 31; $i++)
-                                                    <th style="border: 1px solid black;"></th>
-                                                @endfor
-                                            @endif
-                                            @php
-                                                $totalNationalWages += $detail->totalWagesForNationalHolidays;
-                                                $totalRegionalWages += $detail->totalWagesForRegionalAndOptionalHolidays;
-                                            @endphp
-                                                <td style="border: 1px solid black;">{{ $payableDaysTotal }}</td>
-                                                <th>{{ $attendance['TOTAL_OT_HOURS_WORKED'] ?? '-' }}</th> <!-- OT Hours -->
-                                                <td style="border: 1px solid black;">{{ $totalAbsences }}</td>
-                                                <td style="border: 1px solid black;">{{  number_format($totalNationalWages, 2) }}</td>
-                                                <td style="border: 1px solid black;">{{   number_format($totalRegionalWages, 2)}}</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                
-                                            </tr>
-                                            @endforeach
+                                        @for ($i = $dateCount; $i < 31; $i++)
+                                            <th style="border: 1px solid black; width: 40px; text-align: center;">-</th>
+                                        @endfor
 
-                                    </tbody>
+                                        @php
+                                            $totalNationalWages += $detail->totalWagesForNationalHolidays;
+                                            $totalRegionalWages += $detail->totalWagesForRegionalAndOptionalHolidays;
+                                        @endphp
+
+                                        <td style="border: 1px solid black; text-align: center;">{{ $payableDaysTotal }}</td>
+                                        <td style="border: 1px solid black; text-align: center;">{{ $attendance['TOTAL_OT_HOURS_WORKED'] ?? '-' }}</td>
+                                        <td style="border: 1px solid black; text-align: center;">{{ $totalAbsences }}</td>
+                                        <td style="border: 1px solid black; text-align: center;">{{ number_format($totalNationalWages, 2) }}</td>
+                                        <td style="border: 1px solid black; text-align: center;">{{ number_format($totalRegionalWages, 2) }}</td>
+                                        <td style="border: 1px solid black; text-align: center;">NIL</td>
+                                    </tr>
+                                </tbody>
+
                                 </table>
                                 </div> <!-- Table Responsive -->
                             </div> <!-- Card Body -->

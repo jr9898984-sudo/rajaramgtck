@@ -54,6 +54,8 @@ class ContentRegister extends Seeder
                     'UNPAID_LWF' => 'Nil',  
                     'EARNED_CASHLESS_FORWARD' =>'Nil', 
                     'DATE_OF_PAYMENT' => '31-01-2025',
+                    'GRATUITY_NOMINY_NMAE' => 'Bharath',
+                    'GRATUITY_AMOUNT' => '10000',
                     'REMARKS' => 'Nill',   
 
                 ],
@@ -91,6 +93,8 @@ class ContentRegister extends Seeder
                     'UNPAID_LWF' => 'Nil',     
                     'EARNED_CASHLESS_FORWARD' =>'Nil', 
                     'DATE_OF_PAYMENT' => '31-01-2025',
+                    'GRATUITY_NOMINY_NMAE' => 'Bharath',
+                    'GRATUITY_AMOUNT' => '10000',
                     'REMARKS' => 'Nill',
                     
                     ]
@@ -147,6 +151,7 @@ class ContentRegister extends Seeder
                     'HD' => 0,
                     'NO_OF_PAYABLE_DAYS' => 22,
                     'TOTAL_OT_HOURS_WORKED' => '-',
+                    'CARRY_FORWARD_LEAVE' => 'PL:10',
                     'REMARKS' => 'Nill',
                 ],
                 [
@@ -193,6 +198,7 @@ class ContentRegister extends Seeder
                     'HD' => 0,
                     'NO_OF_PAYABLE_DAYS' => 23,
                     'TOTAL_OT_HOURS_WORKED' => '-',
+                    'CARRY_FORWARD_LEAVE' => 'PL:15',
                     'REMARKS' => 'Nill',
                 ]
             ]),

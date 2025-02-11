@@ -140,7 +140,7 @@
 
                                                     // Loop through all dates in the range to ensure complete processing
                                                     foreach ($dateRange as $date) {
-                                                        $formattedDate = $date->format('d-M-y');
+                                                        $formattedDate = $date->format('d-m-Y');
                                                         if (isset($empDetails[$formattedDate])) {
                                                             $status = $empDetails[$formattedDate];
                                                             if ($status === "P") {

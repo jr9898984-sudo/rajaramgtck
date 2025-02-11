@@ -1405,17 +1405,29 @@ public function leaveRegisterData(Request $request)
             'company_branch.branch_name',
             'company_branch.branch_entity_id',
             'company_branch.branch_prefix',
-            'states.state_name'
+            'states.state_name',
+            'states.id'
         );
 
     // Apply conditional filters
     if ($branchSelect) {
         $query->where('company_branch.branch_entity_id', $branchSelect);
     }
-    
 
-    // Group and retrieve results
-    $query->groupBy('emp_company_table.employee_id', DB::raw('YEAR(attendance_register.monthly_start_date)'));
+    // Check state_id and apply grouping accordingly
+    if ($request->input('state_id') == 31) {
+        $query->groupBy(
+            DB::raw('YEAR(attendance_register.monthly_start_date)'),
+            DB::raw('MONTH(attendance_register.monthly_start_date)')
+        );
+    } 
+    if($request->input('state_id') == 29) {
+        $query->groupBy(
+            'emp_company_table.employee_id',
+            DB::raw('YEAR(attendance_register.monthly_start_date)')
+        );
+    }
+
     $detailsData = $query->get();
 
     // Prepare data for the view
@@ -1424,72 +1436,124 @@ public function leaveRegisterData(Request $request)
         'companies' => $companies,
         'page' => "leaveRegister.leave_register_list",
     ];
-
     return view('admin-main-view')->with($data);
 }
 
-    public function fetchLeaveRegister($branchSelect,$employeeId,$date){
-       return AttendanceRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
-            ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
-            ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
-            ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
-            ->join('emp_jobs_dept_detail as ej', 'emp_company_table.employee_personal_id', '=', 'ej.employee_personal_id')
-            ->leftJoin('designation', 'designation.designation_id', '=', 'ej.designation')
-            ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
-            ->where('attendance_register.branch_entity_id', $branchSelect)
-            ->where('emp_company_table.employee_id', $employeeId)
-            ->whereYear('attendance_register.monthly_start_date', $date)
-            ->where('attendance_register.is_active', 1)
-            ->select(
-                DB::raw("CONCAT(
-                              IFNULL(employee_personal_details.first_name, ''), ' ', 
-                              IFNULL(employee_personal_details.middle_name, ''), ' ', 
-                              IFNULL(employee_personal_details.last_name, '')
-                          ) as fullname"),
-                'emp_company_table.employee_id',
-                'attendance_register.attendance_reg_id',
-                'attendance_register.monthly_start_date',
-                'attendance_register.monthly_end_date',
-                'attendance_register.emp_details',
-                'company.company_name',
-                'company_branch.branch_address',
-                'company_branch.emp_name',
-                'company_branch.location_code',
-                'states.state_name',
-                'employee_personal_details.father_name',
-                'employee_personal_details.gender',
-                'ej.group_date_of_joining',
-                'designation.designation_name',             
-            )
-            ->groupBy('attendance_register.monthly_start_date')
-            ->get();
-    }
 
-    public function generateLeaveRegisterFormF($name,$branchId,$employeeId,$date)
+public function fetchLeaveRegister($branchSelect, $employeeId, $date)
+{
+    // Get the previous year's December month
+    $previousYear = $date - 1; 
+    $decemberMonth = '12'; 
+
+    return AttendanceRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
+        ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
+        ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
+        ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
+        ->join('emp_jobs_dept_detail as ej', 'emp_company_table.employee_personal_id', '=', 'ej.employee_personal_id')
+        ->leftJoin('designation', 'designation.designation_id', '=', 'ej.designation')
+        ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
+        ->where('attendance_register.branch_entity_id', $branchSelect)
+        ->whereYear('attendance_register.monthly_start_date', $date)
+        ->where('attendance_register.is_active', 1)
+
+        // Fetch the previous December's CARRY_FORWARD_LEAVE for January
+        ->leftJoin('attendance_register as dec_attendance', function ($join) use ($employeeId, $previousYear, $decemberMonth) {
+            $join->on('dec_attendance.employee_id', '=', 'attendance_register.employee_id')
+                 ->whereYear('dec_attendance.monthly_start_date', '=', $previousYear)
+                 ->whereMonth('dec_attendance.monthly_start_date', '=', $decemberMonth);
+        })
+
+        ->select(
+            DB::raw("CONCAT(
+                IFNULL(employee_personal_details.first_name, ''), ' ', 
+                IFNULL(employee_personal_details.middle_name, ''), ' ', 
+                IFNULL(employee_personal_details.last_name, '')
+            ) as fullname"),
+            'emp_company_table.employee_id',
+            'attendance_register.attendance_reg_id',
+            'attendance_register.monthly_start_date',
+            'attendance_register.monthly_end_date',
+            'attendance_register.emp_details',
+            'company.company_name',
+            'company_branch.branch_address',
+            'company_branch.emp_name',
+            'company_branch.location_code',
+            'states.state_name',
+            'states.id',
+            'employee_personal_details.father_name',
+            'employee_personal_details.gender',
+            'ej.group_date_of_joining',
+            'designation.designation_name',  
+            
+            // Carry Forward Leave from last December
+            DB::raw("
+                CAST(
+                    REGEXP_SUBSTR(
+                        JSON_UNQUOTE(JSON_EXTRACT(dec_attendance.emp_details, '$.CARRY_FORWARD_LEAVE')),
+                        '[0-9]+'
+                    ) AS UNSIGNED
+                ) as DECEMBER_CARRY_FORWARD_LEAVE
+            ")
+        )
+        ->groupBy('attendance_register.monthly_start_date')
+        ->get();
+}
+
+    public function generateLeaveRegisterFormF($name, $branchId, $employeeId, $date, $month)
     {  
         // Fetching data based on form name (attendance or pay)
         if ($name === 'leaveFormF') {
-        $detailsData = $this->fetchLeaveRegister($branchId,$employeeId,$date);
+            $detailsData = $this->fetchLeaveRegister($branchId, $employeeId, $date);
+    
+            // Check if no records are found early
+            if (empty($detailsData)) {
+                return back()->withErrors(['error' => 'No records found for the given date range.']);
+            }
+    
+            // Ensure $detailsData is a collection
+            $detailsData = collect($detailsData);
+    
+            // Filter for id == 29 (Yearly data)
+            $filteredData = $detailsData->where('employee_id', $employeeId)
+                                        ->where('id', 29)
+                                        ->values(); 
+    
+            // Filter for id == 31 (Monthly data)
+            $filteredData1 = $detailsData->filter(function ($item) use ($month) {
+                return isset($item['monthly_start_date']) 
+                    && $item['id'] == 31 
+                    && Carbon::parse($item['monthly_start_date'])->format('m') == $month;
+            })->values();
+    
+            // Determine template name
+            if ($filteredData1->isNotEmpty()) {
+                $templateName = "TNPdfForms.tn_form_x_leave_register_pdf_form"; 
+            } elseif ($filteredData->isNotEmpty()) {
+                $templateName = "PDFformat1.pdfform4"; 
+            } else {
+                return back()->withErrors(['error' => 'Invalid form name specified.']);
+            }
+    
         } else {
-        return back()->withErrors(['error' => 'Invalid form name specified.']);
-    }
-
-    // Check if $detailsData is null before calling isEmpty()
-    if (is_null($detailsData) || $detailsData->isEmpty()) {
-        return back()->withErrors(['error' => 'No records found for the given date range.']);
-    }
-    // Prepare the data for the PDF view
-    $data = [
-        'details' => $detailsData,
-        'page' => "PDFformat1.pdfform4",
-        'is_pdf' => true,
+            return back()->withErrors(['error' => 'Invalid form name specified.']);
+        }
+    
+        // Prepare the data for the PDF view
+        $data = [
+            'details' => $filteredData, // Merge both datasets
+            'tnDetails' => $filteredData1,
+            'page' => $templateName,
+            'is_pdf' => true,
         ];
-    // Generate the PDF using DomPDF
-    $pdf = PDF::loadView($data['page'], $data)->setPaper('a4', 'landscape');
-
-    // Return the PDF as a stream
-    return $pdf->stream('pdf-generation.pdf');
+    
+        // Generate the PDF using DomPDF
+        $pdf = PDF::loadView($data['page'], $data)->setPaper('a3', 'landscape');
+    
+        // Return the PDF as a stream
+        return $pdf->stream('pdf-generation.pdf');
     }
+    
 
     public function generateLeaveRegisterFormH($name,$branchId,$employeeId,$date)
     {  

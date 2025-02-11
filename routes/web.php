@@ -421,7 +421,7 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::post('/advance-amount-upload', [AdvanceAmountController::class, 'uploadAdvanceFile'])->name('file.upload');
 
     Route::get('/leave-register-list', [AllPdfGenrationForms::class, 'leaveRegisterData']);
-    Route::get('/leave-register-formf-generate/{name}/{branchId}/{employeeId}/{date}', [AllPdfGenrationForms::class, 'generateLeaveRegisterFormF']);
+    Route::get('/leave-register-formf-generate/{name}/{branchId}/{employeeId}/{date}/{month}', [AllPdfGenrationForms::class, 'generateLeaveRegisterFormF']);
     Route::get('/leave-register-formh-generate/{name}/{branchId}/{employeeId}/{date}', [AllPdfGenrationForms::class, 'generateLeaveRegisterFormH']);
 
     Route::get('/suspension-register-list', [AllPdfGenrationForms::class, 'suspensionRegisterData']);
