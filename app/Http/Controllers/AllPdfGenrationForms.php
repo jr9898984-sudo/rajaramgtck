@@ -1877,27 +1877,53 @@ public function generatelwfpdf($name, $branchId, $year, $month)
 
     // Fetching data based on form name (attendance or pay)
     if ($name === 'lwfwages') {
-        $detailsData = $this->lwfFormData($branchId,$year,$month);
-        if (!$detailsData->isEmpty()) {
-            // Access the first element (since it's an array of items) and check its attributes
-            $data = $detailsData->first();
-            // Check for other condition if needed (for example 'id' value)
-        // dd( $detailsData);
-            if ($data['id'] == 31) {
-                $name = "TNPdfForms.tn_lwf_form_b_granary_pdf_form"; 
+        $detailsData = $this->lwfFormData($branchId, $year, $month);
+    
+        if ($detailsData->isNotEmpty()) {
+            $data = $detailsData->first();  // Get first record
+    
+            // Ensure $data['id'] exists before querying
+            if (!isset($data['id'])) {
+                return back()->withErrors(['error' => 'Invalid data received.']);
             }
-            // if ($data['id'] == 31) {
-            //     $name = "TNPdfForms.tn_lwf_form_b_half_year_granary_pdf_form"; 
-            // }
-            elseif($data['id'] == 29){
-                $name = "pdfFormate.form_9"; 
-
+    
+            $stwa = StateWiseAllForms::where('state_id', $data['id'])
+                ->where('form_prefix', 'TNLW')
+                ->where('is_active', 1)
+                ->get();
+    
+            if ($stwa->isEmpty()) {
+                return back()->withErrors(['error' => 'No active forms found for this state.']);
             }
+    
+            $name = null; 
+    
+            foreach ($stwa as $st) {
+                if ($st['form_prefix'] === "TNLW") {  
+                    $form_name = $st['html_form_name']; 
+                    $name = "TNPdfForms.$form_name";  
+                    break;  // Stop loop if a match is found
+                }
+                elseif ($st['form_prefix'] === "KALW") {  
+                    $form_name = $st['html_form_name']; 
+                    $name = "pdfFormate.$form_name";  
+                    break;  // Stop loop if a match is found
+                }
+            }
+    
+            // If no valid form name was found
+            if (!$name) {
+                return back()->withErrors(['error' => 'No matching form found.']);
+            }
+    
+            // Use $name as needed (return, redirect, etc.)
+        } else {
+            return back()->withErrors(['error' => 'No form data available for the given parameters.']);
         }
     } else {
         return back()->withErrors(['error' => 'Invalid form name specified.']);
     }
-
+    
     // Convert the $detailsData array to a collection
     $detailsData = collect($detailsData);  // This will make it a collection if it's an array
 

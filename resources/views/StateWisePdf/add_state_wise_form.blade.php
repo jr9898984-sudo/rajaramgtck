@@ -75,7 +75,15 @@
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror
                                         </div>
-                                       
+                                        <div class="form-floating col-md-4 mt-3" style="margin-bottom: 15px;">
+                                            <input type="text" class="form-control @error('html_form_name') is-invalid @enderror" 
+                                                id="html_form_name" name="html_form_name" placeholder="Enter Nominated Person Name"
+                                                value="{{ old('html_form_name', $statewise->html_form_name ?? '') }}">
+                                            <label for="html_form_name" class="ps-4">HTML Form Name</label>
+                                            @error('html_form_name')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                        </div>
                                        
 
                                        

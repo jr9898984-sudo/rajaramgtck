@@ -15,6 +15,7 @@ class StateWiseAllForms extends Model
         'form_name',
         'state_id',
         'form_prefix',
+        'html_form_name',
         'is_active',
     ];
     public function state()

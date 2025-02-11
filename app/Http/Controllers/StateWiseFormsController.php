@@ -118,8 +118,8 @@ class StateWiseFormsController extends Controller
             'form_name'   => 'required|string|max:255',
             'state_id'    => 'required|exists:states,id',
             'form_prefix' => $formPrefixRules,  // Apply conditional unique validation for form_prefix
+            'html_form_name' => 'required|string|max:255'
         ]);
-    
         if ($id) {
             // Update the state-wise form if ID is provided
             $statewise = StateWiseAllForms::findOrFail($id); // Ensure valid ID
