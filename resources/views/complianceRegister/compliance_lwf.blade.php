@@ -110,8 +110,8 @@
                                         <tr>
                                             <th>SI No</th>
                                             <th>State Name</th>
-                                            <th>Branch Code </th>
                                             <th>Branch Name </th>
+                                            <th>Branch Code </th>
                                             <th>Employee ID</th>
                                             <th>category</th> 
 
@@ -123,8 +123,8 @@
                                                 <tr>
                                                 <td>{{ $i++ }}</td>
                                                 <td>{{ $lwf->state_name ?? 'N/A' }}</td>
-                                                <td>{{ $lwf->branch_code ?? 'N/A' }}</td>
                                                 <td>{{ $lwf->branch_name ?? 'N/A' }}</td>
+                                                <td>{{ $lwf->branch_code ?? 'N/A' }}</td>
                                                     <td>{{ $lwf->employee_id ?? 'N/A' }}</td>
                                                     <td>{{ $lwf->category ?? 'N/A' }}</td>
                                                     
@@ -194,4 +194,6 @@ $(document).ready(function() {
 
 </script>
 
+ fpr
 
+compliance_lwf.blade.php

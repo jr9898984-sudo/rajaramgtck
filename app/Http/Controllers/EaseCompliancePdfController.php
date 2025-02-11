@@ -51,7 +51,7 @@ class EaseCompliancePdfController extends Controller
         // Ensure branches are unique for each branch with respect to month and year
         $uniquePayRecords = $payRegExists->groupBy('branch_entity_id')->map(function ($branchRecords) {
             return $branchRecords->unique(function ($record) {
-                return $record->branch_entity_id . '_' . $record->ease_compliance_date . '_' . $record->monthly_start_date;
+                return $record->branch_entity_id . '' . $record->ease_compliance_date . '' . $record->monthly_start_date;
             })->first(); // Get only one unique record per branch
         });
     
@@ -244,4 +244,4 @@ class EaseCompliancePdfController extends Controller
     }
 
 }
-}
+} 
