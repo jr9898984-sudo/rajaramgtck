@@ -29,8 +29,10 @@ class ChildLabourController extends Controller
     // Start building the query for ChildLabour with the required joins
     $query = ChildLabour::with(['company', 'branchEntity'])
         ->join('company_branch', 'company_branch.branch_entity_id', '=', 'child_labour.branch_entity_id') // Correct join with company_branch
+        ->join('states', 'company_branch.branch_state_id', '=', 'states.id') // Correct join with company_branch
         ->join('company', 'company.company_id', '=', 'company_branch.company_id') // Correct join with company
-        ->where('child_labour.is_active', 1); 
+        ->where('child_labour.is_active', 1)
+        ->select('states.state_name','company_branch.branch_prefix','company_branch.branch_name','child_labour.*'); 
 
     // Apply additional filter for branch select if it is filled
     if ($request->filled('branch')) {

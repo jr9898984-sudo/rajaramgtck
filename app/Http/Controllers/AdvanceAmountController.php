@@ -31,6 +31,8 @@ class AdvanceAmountController extends Controller
         $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
 
         $query = AdvanceAmountModel::with(['company', 'companyEntity', 'branchEntity'])
+        ->join('company_branch', 'company_branch.branch_entity_id', '=', 'advance_amount.branch_entity_id') // Correct join with company_branch
+        ->join('states', 'company_branch.branch_state_id', '=', 'states.id')
         ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'advance_amount.employee_id') // Join emp_company_table
         ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id') // Join employee_personal_details
         ->where('advance_amount.is_active', 1)
@@ -39,6 +41,7 @@ class AdvanceAmountController extends Controller
             'employee_personal_details.middle_name',
             'employee_personal_details.last_name',
             'emp_company_table.employee_id',
+            'states.state_name','company_branch.branch_prefix'
         ); // Select employee name along with suspension data
         if ($request->filled('branch')) {
             $query->where('advance_amount.branch_entity_id', $request->get('branch'));

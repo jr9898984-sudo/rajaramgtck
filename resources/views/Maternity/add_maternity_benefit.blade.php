@@ -191,15 +191,7 @@
 
 
                                        
-                                        <!-- Is Women Died During Pregnancy? (Select Dropdown) -->
-                                        <div class="form-floating col-md-4 mt-3">
-                                            <select class="form-control" id="women_died" name="women_died" required onchange="toggleMaternityFields()">
-                                                <option value="">Select</option>
-                                                <option value="yes" {{ old('women_died', $maternity->women_died ?? '') == 'yes' ? 'selected' : '' }}>Yes</option>
-                                                <option value="no" {{ old('women_died', $maternity->women_died ?? '') == 'no' ? 'selected' : '' }}>No</option>
-                                            </select>
-                                            <label for="women_died" class="ps-4">Is Women Died During Pregnancy?<span class="requiredClass">*</span></label>
-                                        </div>
+                
 
                                         <!-- Join Benefit One Name -->
                                         <div class="form-floating col-md-4 mt-3 maternity-fields" style="margin-bottom: 15px; display: none;">

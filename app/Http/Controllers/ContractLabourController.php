@@ -28,6 +28,7 @@ class ContractLabourController extends Controller
         $query = ContractLabour::join('company', 'company.company_id', '=', 'contract_labour.company_id')
         ->join('company_entity', 'company_entity.company_entity_id', '=', 'contract_labour.company_entity_id')
         ->join('company_branch', 'company_branch.branch_entity_id', '=', 'contract_labour.branch_entity_id')
+        ->join('states', 'company_branch.branch_state_id', '=', 'states.id')
         ->where('contract_labour.is_active', 1)
         ->select(
             'contract_labour.*',
@@ -35,6 +36,7 @@ class ContractLabourController extends Controller
             'company_entity.entity_name',
             'company_branch.branch_name',
             'company_branch.branch_entity_id',
+            'states.state_name','company_branch.branch_prefix'
         );
         if ($request->filled('branch')) {
             $query->where('contract_labour.branch_entity_id', $request->get('branch'));
@@ -60,7 +62,7 @@ class ContractLabourController extends Controller
                 'contract_labour.*',
                 'company.company_name',
                 'company_entity.entity_name',
-                'company_branch.branch_name'
+                'company_branch.branch_name',
             );
         
             $data['labour'] = $query->first();

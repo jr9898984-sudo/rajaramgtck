@@ -26,6 +26,9 @@ class EmpJobsDeptDetail extends Model
         'group_date_of_joining',
         'position_start_date',
         'position_end_date',
+        'shift_start_time',
+        'shift_end_time',
+        'total_break_hours',
         'is_active',
     ];
 

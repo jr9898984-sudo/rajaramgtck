@@ -86,7 +86,8 @@
                             <table id="leaveReg" class="table table-striped table-bordered mt-4">                                <thead>
                                     <tr>
                                         <th>SI No</th>
-                                        <th>Branch Name</th>
+                                        <th>State Name</th>
+                                        <th>Branch Code</th>
                                         <th>Employee Name</th>
                                         <th>Employee ID</th>
                                         <th>Year</th>
@@ -98,6 +99,8 @@
                                     @foreach($detailsData as $detail)
                                         <tr>
                                             <td>{{$i++}}</td>
+                                            <td>{{ $detail->state_name }}</td>
+                                            <td>{{ $detail->branch_prefix }}</td>
                                             <td>{{ $detail->branch_name }}</td>
                                             <td>{{ $detail->fullname }}</td>
                                             <td>{{ $detail->employee_id }}</td>

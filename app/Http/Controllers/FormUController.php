@@ -53,6 +53,7 @@ class FormUController extends Controller
             'states.state_name',
             'states.id as state_id',
             'company_branch.branch_name',
+            'company_branch.branch_prefix',
             'attendance_register.branch_entity_id',
             \DB::raw('YEAR(attendance_register.monthly_start_date) as attendance_year'),
             \DB::raw('YEAR(pay_register.monthly_start_date) as pay_register_year')

@@ -52,7 +52,6 @@
                                         </td>
                                             </tr>
                                             <tr>
-                                            <tr>
                                             <!-- Name and Address of the Employer -->
                                             <th style="border: 1px solid black; text-align: left;" rowspan="3" colspan="4">
                                                 Name and Address of the Employer:
@@ -92,13 +91,20 @@
 
                                     @foreach($details as $holiday)
                                         @php
-                                            $holidayNames = array_unique(array_map('trim', explode(',', $holiday['holiday_names'])));
-                                            $holidayDates = array_unique(array_map('trim', explode(',', $holiday['holiday_dates'])));
+                                            // Ensure holiday_details exists and is not null
+                                            $holidayDetails = $holiday->holiday_details ?? '';
+                                            $holidaysArray = !empty($holidayDetails) ? explode(',', $holidayDetails) : [];
+                                            $holidays = [];
 
-                                            // Combine names and dates into an associative array
-                                            $holidays = array_combine($holidayNames, $holidayDates);
+                                            foreach ($holidaysArray as $holidayEntry) {
+                                                $parts = explode(' - ', trim($holidayEntry));
+                                                if (count($parts) == 3) {
+                                                    $date = trim($parts[0]); // Date
+                                                    $name = trim($parts[1]); // Holiday Name
+                                                    $holidays[$name] = $date;
+                                                }
+                                            }
 
-                                            // Define the maximum number of columns to display
                                             $maxColumns = 5;
                                         @endphp
 
@@ -107,7 +113,7 @@
                                             @foreach($holidays as $name => $date)
                                                 @if ($i < $maxColumns)
                                                     <td style="border: 1px solid black; text-align: center;" colspan="4">
-                                                        {{ \Carbon\Carbon::parse($date)->format('d/m/Y') }}- {{$name}}
+                                                        {{ \Carbon\Carbon::parse($date)->format('d/m/Y') }} - {{ $name }}
                                                     </td>
                                                     @php $i++; @endphp
                                                 @else
@@ -123,6 +129,7 @@
                                             @endfor
                                         </tr>
                                     @endforeach
+
 
 
 
@@ -266,15 +273,15 @@
                                                 <td style="border: 1px solid black;" >{{ $i++ }}</td>
                                                 <td style="border: 1px solid black;">{{ $detail->fullname }}</td>
                                                 <td style="border: 1px solid black;">{{ $detail->employee_id }}</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
-                                                <td style="border: 1px solid black;">NIL</td>
+                                                <td style="border: 1px solid black;">{{ \Carbon\Carbon::parse($detail->shift_start_time)->format('g:i A') }}</td>
+                                                <td style="border: 1px solid black;">{{ $detail->total_break_hours }}</td>
+                                                <td style="border: 1px solid black;">{{ \Carbon\Carbon::parse($detail->shift_end_time)->format('g:i A') }}</td>
 
                                                 @php $dateCount = 0; @endphp
                                             @foreach ($attendance as $date => $status)
                                                 @if (preg_match('/^\d{2}-\d{2}-\d{4}$/', $date))
 
-                                                    <td style="border: 1px solid black;">{{ $status }}</td>
+                                                    <td style="border: 1px solid black;" colspan="1">{{ $status }}</td>
                                                     @php $dateCount++; @endphp
                                                 @endif
                                             @endforeach

@@ -90,7 +90,9 @@
                             <thead>
                                     <tr>
                                         <th>SI No.</th>
-                                        <th>Branch</th>
+                                        <th>State Name</th>
+                                        <th>Branch Code</th>
+                                        <th>Branch Name</th>
                                         <th>Form Name</th>
                                         <th>Month & Year</th>
                                         <th>Actions</th>
@@ -100,6 +102,8 @@
                                     @foreach($ChildLabour as $index => $ChildLabourdetails)
                                         <tr>
                                             <td>{{ $index + 1 }}</td>
+                                            <td>{{ $ChildLabourdetails->state_name ?? 'N/A' }}</td>
+                                            <td>{{ $ChildLabourdetails->branch_prefix ?? 'N/A' }}</td>
                                             <td>{{ $ChildLabourdetails->branch_name ?? 'N/A' }}</td>
                                             <td>Child Labour (Prohibition and Regulation) Rules, 1998</td>
                                             <td>{{ \Carbon\Carbon::parse($ChildLabourdetails->month_year)->format(' M, Y') ?? 'N/A' }}</td>

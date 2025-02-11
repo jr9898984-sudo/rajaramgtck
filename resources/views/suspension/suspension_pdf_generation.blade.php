@@ -99,6 +99,9 @@
                                       <thead>
                                     <tr>
                                         <th>SI No</th>
+                                        <th>State Name</th>
+                                        <th>Branch Code</th>
+                                        <th>Branch Name</th>
                                         <th>Form Name</th>
                                         <th>Periodic Cycle</th>
                                         <th>Action</th>
@@ -109,6 +112,9 @@
                                     @foreach($detailsData as $detail)
                                         <tr>
                                             <td>{{$i++}}</td>
+                                            <td>{{ $detail->state_name ?? 'N/A' }}</td>
+                                            <td>{{ $detail->branch_prefix ?? 'N/A' }}</td>
+                                            <td>{{ $detail->branch_name ?? 'N/A' }}</td>
                                             <td>Suspension Register Form</td>
                                             <td>{{ \Carbon\Carbon::parse($detail->date_of_suspension)->format('M, Y') }}</td>
                                             <td>

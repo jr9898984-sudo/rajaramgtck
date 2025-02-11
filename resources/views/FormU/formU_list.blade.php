@@ -120,6 +120,7 @@
                                         <tr>
                                             <th>SI No</th>
                                             <th>state name</th>
+                                            <th>Branch Code</th>
                                             <th>Branch Name</th>
                                             <th>Form Name</th>
                                             <th>Year</th>
@@ -132,6 +133,7 @@
                                             <tr>
                                                 <td>{{ $i++ }}</td>
                                                 <td>{{ $form->state_name }}</td>
+                                                <td>{{ $form->branch_prefix }}</td>
                                                 <td>{{ $form->branch_name }}</td>
                                                 <td>Form U</td>
                                                 <td>{{ $form->attendance_year }}</td>
