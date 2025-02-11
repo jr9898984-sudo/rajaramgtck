@@ -81,7 +81,7 @@
                                         <div class="form-floating col-md-4 mt-3" style="margin-bottom: 15px;">
                                             <input type="text" class="form-control @error('directory_name') is-invalid @enderror" 
                                                 id="directory_name" name="directory_name" placeholder="Enter Directory Name"
-                                                value="{{ old('directory_name', $directorName ?? '') }}">
+                                                value="{{ old('directory_name', $statewise->directory_name ?? '') }}">
                                             <label for="directory_name" class="ps-4">Directory Name</label>
                                             @error('directory_name')
                                                 <div class="invalid-feedback">{{ $message }}</div>

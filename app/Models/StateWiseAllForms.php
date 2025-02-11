@@ -16,16 +16,14 @@ class StateWiseAllForms extends Model
         'state_id',
         'form_prefix',
         'html_form_name',
+        'directory_name',
         'is_active',
     ];
     public function state()
     {
         return $this->belongsTo(State::class, 'state_id', 'id');
     }
-    public function formPrefixMapping()
-    {
-        return $this->hasOne(FormPrefixMapping::class, 'form_prefix', 'form_prefix');
-    }
+  
     
 
 }

@@ -1864,20 +1864,25 @@ public function leaveRegisterData(Request $request)
     
         // Execute the query and fetch the results
         $payRecords = $query->get();
-    
-        // Convert the unique collection back to a simple collection
+        $collectid = collect($payRecords->pluck('id')); // Ensure it's a collection
+        $stateWiseForms  = StateWiseAllForms::whereIn('state_id', $collectid)->get();
+        $data['stateswiseprefix'] = $stateWiseForms->groupBy('state_id')->map(function ($forms) {
+            return $forms->pluck('form_prefix'); 
+        });
+        
+        // Debug the output
+        
+        
         $data['lwfwages'] = $payRecords;
-    
         // Return the view with the data
         return view('admin-main-view', $data);
     }
                 
-            public function generatelwfpdf($name, $branchId, $year, $month)
+            public function generatelwfpdf( $branchId, $year, $month,$prefix)
             {  
                 $companies = $this->CompanyHierarchyController->getCompanyHierarchy();
 
                 // Fetching data based on form name
-                if ($name === 'lwfwages') {
                     $detailsData = $this->lwfFormData($branchId, $year, $month);
 
                     if ($detailsData->isEmpty()) {
@@ -1886,20 +1891,16 @@ public function leaveRegisterData(Request $request)
 
                     $data = $detailsData->first(); // Get first record safely
 
+
                     if (!isset($data['id'])) {
                         return back()->withErrors(['error' => 'Invalid data received.']);
                     }
 
-                    // Fetch active form prefixes dynamically
-                    $activeFormPrefixes = FormPrefixMapping::where('is_active', 1)->pluck('form_prefix')->toArray();
 
-                    if (empty($activeFormPrefixes)) {
-                        return back()->withErrors(['error' => 'No active form prefixes found.']);
-                    }
 
                     // Fetch state-wise forms for the given state ID
                     $stwa = StateWiseAllForms::where('state_id', $data['id'])
-                        ->whereIn('form_prefix', $activeFormPrefixes)
+                        ->where('form_prefix', $prefix)
                         ->where('is_active', 1)
                         ->get();
 
@@ -1908,16 +1909,16 @@ public function leaveRegisterData(Request $request)
                     }
 
                     // Fetch prefix mappings from the database
-                    $prefixMappings = FormPrefixMapping::pluck('directory_name', 'form_prefix'); // ['TNLW' => 'TNPdfForms', 'KALW' => 'pdfFormate']
 
                     $pdfViewName = null;
 
                     foreach ($stwa as $st) {
-                        if (isset($prefixMappings[$st->form_prefix])) { // Use isset instead of has() for array
                             $form_name = $st->html_form_name;
-                            $pdfViewName = "{$prefixMappings[$st->form_prefix]}.{$form_name}";
-                            break; // Stop loop if a match is found
-                        }
+                            $directory_name = $st->directory_name;
+
+                            $pdfViewName = "{$directory_name}.{$form_name}";
+                            break;
+                        
                     }
 
                     if (!$pdfViewName) {
@@ -1944,9 +1945,7 @@ public function leaveRegisterData(Request $request)
 
                     // Return PDF as a stream
                     return $pdf->stream('pdf-generation.pdf');
-                } else {
-                    return back()->withErrors(['error' => 'Invalid form name specified.']);
-                }
+
             }
 
   public function generatelwfhalfyearlypdf($name, $branchId, $year, $month)
@@ -2697,7 +2696,6 @@ public function formUData($State, $branchId, $year)
             ];
         });
     });
-    
 
     // Return the final data
     return [ 

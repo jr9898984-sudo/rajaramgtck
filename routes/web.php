@@ -380,7 +380,7 @@ Route::middleware([LoginAuth::class])->group(function () {
 
 
     Route::get('/lwf-monthly-list', [AllPdfGenrationForms::class, 'lwfFormData']);
-    Route::get('/lwf-form-generate/{name}/{branchId}/{year}/{month}', [AllPdfGenrationForms::class, 'generatelwfpdf']);
+    Route::get('/lwf-form-generate/{branchId}/{year}/{month}/{prefix}', [AllPdfGenrationForms::class, 'generatelwfpdf']);
     Route::get('/lwf-form-half-generate/{name}/{branchId}/{year}/{month}', [AllPdfGenrationForms::class, 'generatelwfhalfyearlypdf']);
 
 
