@@ -105,6 +105,11 @@
                         Company Holidays
                     </a>
 
+                    <div class="sb-sidenav-menu-heading">State Wise All forms</div>
+                    <a class="nav-link {{ Request::is('statewise-form') ? 'active' : '' }}" href="{{ url('/statewise-form') }}">
+                        <div class="sb-nav-link-icon"><i class="las la-map"></i></div>
+                      State wise Form
+                    </a>
                     <!-- Register Section Heading -->
                     <div class="sb-sidenav-menu-heading">Register</div>
                     <a class="nav-link {{ Request::is('attendance') ? 'active' : '' }}" href="{{ url('/attendance') }}">
