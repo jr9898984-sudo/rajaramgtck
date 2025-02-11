@@ -69,7 +69,9 @@
                                 <!-- Submit Button -->
                                 <div class="form-group mb-4">
                                     <button class="btn btn-primary" type="submit">Search</button>
+                                    <a href="{{ url('statewise-form') }}" class="btn btn-dark ms-2">List All</a>
                                 </div>
+
                             </form>
 
                          
