@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\StateWiseAllForms;
+use App\Models\FormPrefixMapping;
+
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
@@ -18,20 +20,7 @@ class StateWiseFormsController extends Controller
     {
         $this->CompanyHierarchyController = $CompanyHierarchyController;
     }
-    // public function index(Request $request)
-    // {
-    //     $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
-    
-    //     // Fetch state_wise_forms data
-    //     $query = DB::table('state_wise_forms')
-    //         ->select('state_wise_forms.*') // Select all columns from state_wise_forms
-    //         ->where('state_wise_forms.is_active', 1); // Only get active records
-    
-    //     $data['statewise'] = $query->get();
-    //     $data['page'] = "StateWisePdf.state_wise_list";
-    
-    //     return view('admin-main-view', $data);
-    // }
+   
     public function index(Request $request)
     {
         // Fetch only states that exist in state_wise_forms
@@ -87,7 +76,10 @@ class StateWiseFormsController extends Controller
 
     if ($id) {
         // Fetch data only from state_wise_forms table
-        $data['statewise'] = StateWiseAllForms::find($id);
+        $data['statewise'] = StateWiseAllForms::with('formPrefixMapping')->find($id);
+
+        $data['directorName'] = $data['statewise']->formPrefixMapping->directory_name ?? 'N/A';
+        
         $data['edit'] = true;
     } else {
         $data['statewise'] = null; // Default to null if no id is provided
@@ -99,41 +91,51 @@ class StateWiseFormsController extends Controller
 
     return view('admin-main-view')->with($data);
 }
-
-    public function storeOrUpdate(Request $request, $id = null)
+public function storeOrUpdate(Request $request, $id = null)
     {
-        // Set validation rules for 'form_prefix' field
+        // Define validation rules for form_prefix
         $formPrefixRules = ['required', 'string', 'min:4', 'max:4'];
-    
-        // If editing an existing record, exclude the current 'form_prefix' from unique validation
+
         if ($id) {
-            $formPrefixRules[] = Rule::unique('state_wise_forms')->ignore($id);
+            $formPrefixRules[] = Rule::unique('state_wise_forms', 'form_prefix')->ignore($id);
         } else {
-            // Apply unique validation if it's a new record
-            $formPrefixRules[] = 'unique:state_wise_forms';
+            $formPrefixRules[] = 'unique:state_wise_forms,form_prefix';
         }
-    
-        // Validate the request
+
+        // Validate request data
         $validated = $request->validate([
-            'form_name'   => 'required|string|max:255',
-            'state_id'    => 'required|exists:states,id',
-            'form_prefix' => $formPrefixRules,  // Apply conditional unique validation for form_prefix
-            'html_form_name' => 'required|string|max:255'
+            'form_name'       => 'required|string|max:255',
+            'state_id'        => 'required|exists:states,id',
+            'form_prefix'     => $formPrefixRules,  
+            'html_form_name'  => 'required|string|max:255',
+            'directory_name'  => 'required|string|max:255',
         ]);
+
         if ($id) {
-            // Update the state-wise form if ID is provided
-            $statewise = StateWiseAllForms::findOrFail($id); // Ensure valid ID
-            $statewise->update($validated); // Update the record with validated data
-            $message = 'State wise form updated successfully!';
+            // Update existing record
+            $statewise = StateWiseAllForms::findOrFail($id);
+            $statewise->update($validated);
+
+            FormPrefixMapping::updateOrCreate(
+                ['form_prefix' => $statewise->form_prefix], 
+                ['directory_name' => $validated['directory_name'], 'is_active' => 1]
+            );
+
+            $message = 'State-wise form updated successfully!';
         } else {
-            // Create a new state-wise form if no ID is provided
-            StateWiseAllForms::create($validated); // Create a new record with validated data
-            $message = 'State wise form created successfully!';
+            // Create new record
+            $statewise = StateWiseAllForms::create($validated);
+            FormPrefixMapping::create([
+                'form_prefix'   => $validated['form_prefix'],
+                'directory_name' => $validated['directory_name'],
+                'is_active'     => 1, 
+            ]);
+
+            $message = 'State-wise form created successfully!';
         }
-    
+
         return redirect()->route('statewise-form.index')->with('success', $message);
     }
-    
 public function destroy($id)
 {
     // Find the record and delete

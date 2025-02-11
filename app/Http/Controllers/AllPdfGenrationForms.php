@@ -15,6 +15,8 @@ use App\Models\ChildLabour;
 use App\Models\ContractorLabour; 
 use App\Models\EmployeeStatus; 
 use App\Models\StateWiseAllForms; 
+use App\Models\FormPrefixMapping;
+
 
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -1869,83 +1871,84 @@ public function leaveRegisterData(Request $request)
         // Return the view with the data
         return view('admin-main-view', $data);
     }
-    
+                
+            public function generatelwfpdf($name, $branchId, $year, $month)
+            {  
+                $companies = $this->CompanyHierarchyController->getCompanyHierarchy();
 
-public function generatelwfpdf($name, $branchId, $year, $month)
-{  
-    $companies = $this->CompanyHierarchyController->getCompanyHierarchy();
+                // Fetching data based on form name
+                if ($name === 'lwfwages') {
+                    $detailsData = $this->lwfFormData($branchId, $year, $month);
 
-    // Fetching data based on form name (attendance or pay)
-    if ($name === 'lwfwages') {
-        $detailsData = $this->lwfFormData($branchId, $year, $month);
-    
-        if ($detailsData->isNotEmpty()) {
-            $data = $detailsData->first();  // Get first record
-    
-            // Ensure $data['id'] exists before querying
-            if (!isset($data['id'])) {
-                return back()->withErrors(['error' => 'Invalid data received.']);
-            }
-    
-            $stwa = StateWiseAllForms::where('state_id', $data['id'])
-                ->where('form_prefix', 'TNLW')
-                ->where('is_active', 1)
-                ->get();
-    
-            if ($stwa->isEmpty()) {
-                return back()->withErrors(['error' => 'No active forms found for this state.']);
-            }
-    
-            $name = null; 
-    
-            foreach ($stwa as $st) {
-                if ($st['form_prefix'] === "TNLW") {  
-                    $form_name = $st['html_form_name']; 
-                    $name = "TNPdfForms.$form_name";  
-                    break;  // Stop loop if a match is found
+                    if ($detailsData->isEmpty()) {
+                        return back()->withErrors(['error' => 'No form data available for the given parameters.']);
+                    }
+
+                    $data = $detailsData->first(); // Get first record safely
+
+                    if (!isset($data['id'])) {
+                        return back()->withErrors(['error' => 'Invalid data received.']);
+                    }
+
+                    // Fetch active form prefixes dynamically
+                    $activeFormPrefixes = FormPrefixMapping::where('is_active', 1)->pluck('form_prefix')->toArray();
+
+                    if (empty($activeFormPrefixes)) {
+                        return back()->withErrors(['error' => 'No active form prefixes found.']);
+                    }
+
+                    // Fetch state-wise forms for the given state ID
+                    $stwa = StateWiseAllForms::where('state_id', $data['id'])
+                        ->whereIn('form_prefix', $activeFormPrefixes)
+                        ->where('is_active', 1)
+                        ->get();
+
+                    if ($stwa->isEmpty()) {
+                        return back()->withErrors(['error' => 'No active forms found for this state.']);
+                    }
+
+                    // Fetch prefix mappings from the database
+                    $prefixMappings = FormPrefixMapping::pluck('directory_name', 'form_prefix'); // ['TNLW' => 'TNPdfForms', 'KALW' => 'pdfFormate']
+
+                    $pdfViewName = null;
+
+                    foreach ($stwa as $st) {
+                        if (isset($prefixMappings[$st->form_prefix])) { // Use isset instead of has() for array
+                            $form_name = $st->html_form_name;
+                            $pdfViewName = "{$prefixMappings[$st->form_prefix]}.{$form_name}";
+                            break; // Stop loop if a match is found
+                        }
+                    }
+
+                    if (!$pdfViewName) {
+                        return back()->withErrors(['error' => 'No matching form found.']);
+                    }
+
+                    // Convert detailsData to collection if it's an array
+                    $detailsData = collect($detailsData);
+
+                    if ($detailsData->isEmpty()) {
+                        return back()->withErrors(['error' => 'No records found for the given date range.']);
+                    }
+
+                    // Prepare data for the PDF view
+                    $data = [
+                        'details' => $detailsData,
+                        'companies' => $companies,
+                        'page' => $pdfViewName,
+                        'is_pdf' => true,
+                    ];
+
+                    // Generate PDF using DomPDF
+                    $pdf = PDF::loadView($pdfViewName, $data)->setPaper('a4', 'landscape');
+
+                    // Return PDF as a stream
+                    return $pdf->stream('pdf-generation.pdf');
+                } else {
+                    return back()->withErrors(['error' => 'Invalid form name specified.']);
                 }
-                elseif ($st['form_prefix'] === "KALW") {  
-                    $form_name = $st['html_form_name']; 
-                    $name = "pdfFormate.$form_name";  
-                    break;  // Stop loop if a match is found
-                }
             }
-    
-            // If no valid form name was found
-            if (!$name) {
-                return back()->withErrors(['error' => 'No matching form found.']);
-            }
-    
-            // Use $name as needed (return, redirect, etc.)
-        } else {
-            return back()->withErrors(['error' => 'No form data available for the given parameters.']);
-        }
-    } else {
-        return back()->withErrors(['error' => 'Invalid form name specified.']);
-    }
-    
-    // Convert the $detailsData array to a collection
-    $detailsData = collect($detailsData);  // This will make it a collection if it's an array
 
-    // Check if $detailsData is empty
-    if ($detailsData->isEmpty()) {
-        return back()->withErrors(['error' => 'No records found for the given date range.']);
-    }
-
-    // Prepare the data for the PDF view
-    $data = [
-         'details' => $detailsData,
-        'companies' => $companies,
-        'page' => $name,
-        'is_pdf' => true,
-    ];
-   
-    // Generate the PDF using DomPDF
-    $pdf = PDF::loadView($data['page'], $data)->setPaper('a4', 'landscape');
-
-    // Return the PDF as a stream
-    return $pdf->stream('pdf-generation.pdf');
-}
   public function generatelwfhalfyearlypdf($name, $branchId, $year, $month)
   {  
    

@@ -22,4 +22,10 @@ class StateWiseAllForms extends Model
     {
         return $this->belongsTo(State::class, 'state_id', 'id');
     }
+    public function formPrefixMapping()
+    {
+        return $this->hasOne(FormPrefixMapping::class, 'form_prefix', 'form_prefix');
+    }
+    
+
 }
