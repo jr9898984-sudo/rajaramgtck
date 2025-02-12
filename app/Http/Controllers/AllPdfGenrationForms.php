@@ -1898,26 +1898,22 @@ public function leaveRegisterData(Request $request)
 
                     // Fetch state-wise forms for the given state ID
                     $stwa = StateWiseAllForms::where('state_id', $data['id'])
-                        ->where('form_prefix', $prefix)
-                        ->where('is_active', 1)
-                        ->get();
-
-                    if ($stwa->isEmpty()) {
+                    ->where('form_prefix', $prefix)
+                    ->where('is_active', 1)
+                    ->first();
+                    
+                    if (!$stwa) { // Check if no active form exists
                         return back()->withErrors(['error' => 'No active forms found for this state.']);
                     }
-
-                    // Fetch prefix mappings from the database
-
+                    
                     $pdfViewName = null;
-
-                    foreach ($stwa as $st) {
-                            $form_name = $st->html_form_name;
-                            $directory_name = $st->directory_name;
-
-                            $pdfViewName = "{$directory_name}.{$form_name}";
-                            break;
-                        
-                    }
+                    
+                    $form_name = $stwa->html_form_name; 
+                    $directory_name = $stwa->directory_name;
+                    
+                    $pdfViewName = "{$directory_name}.{$form_name}";
+                    
+                    
 
                     if (!$pdfViewName) {
                         return back()->withErrors(['error' => 'No matching form found.']);
