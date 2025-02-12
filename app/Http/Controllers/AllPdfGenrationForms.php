@@ -1156,128 +1156,126 @@ public function supensionData($branchSelect, $supensionDate = null) {
             return view('admin-main-view', $data);
         }
         
- 
-public function maternityFormData($branchSelect, $employeeId, $year, $month)
-{
-    $data = Maternity_Benefit::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'maternity_benefit.employee_id')
-        ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
-        ->join('company', 'company.company_id', '=', 'maternity_benefit.company_id')
-        ->join('company_entity', 'company_entity.company_entity_id', '=', 'maternity_benefit.company_entity_id')
-        ->join('company_branch', 'company_branch.branch_entity_id', '=', 'maternity_benefit.branch_entity_id')
-        ->join('emp_jobs_dept_detail as ej', 'emp_company_table.employee_personal_id', '=', 'ej.employee_personal_id')
-        ->join('pay_register', 'pay_register.employee_id', '=', 'maternity_benefit.employee_id')
-        ->leftJoin('designation', 'designation.designation_id', '=', 'ej.designation')
-        ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
-        ->leftJoin('attendance_register', 'attendance_register.employee_id', '=', 'maternity_benefit.employee_id') 
-        ->where('maternity_benefit.branch_entity_id', $branchSelect)
-        ->where('emp_company_table.employee_id', $employeeId)
-        ->whereYear('maternity_benefit.maternity_start_date', $year)
-        ->whereMonth('maternity_benefit.maternity_start_date', $month)
-        ->where('maternity_benefit.is_active', 1)
-        ->select(
-            DB::raw("CONCAT(
-                        IFNULL(employee_personal_details.first_name, ''), ' ', 
-                        IFNULL(employee_personal_details.middle_name, ''), ' ', 
-                        IFNULL(employee_personal_details.last_name, '')
-                    ) as fullname"),
-            'maternity_benefit.*',
-            'employee_personal_details.father_name',
-            'company_entity.nature_of_work',
-            'attendance_register.emp_details',
-            'ej.group_date_of_joining',
-            'company.company_name',
-            'emp_company_table.employee_id',
-            DB::raw("JSON_UNQUOTE(JSON_EXTRACT(pay_register.emp_details, '$.BASIC')) as BASIC"),
-            'company_branch.branch_address',
-            'company_branch.location_code',
-            'states.id',
-            'states.state_name',
-            'designation.designation_name',
-            'maternity_benefit.maternity_start_date',
-            DB::raw('YEAR(pay_register.monthly_start_date) as year'), // Extract year
-            DB::raw('MONTH(pay_register.monthly_start_date) as month') // Extract month
-        )
-        ->groupBy(
-            'emp_company_table.employee_id',
-            'maternity_benefit.maternity_start_date',
-            'maternity_benefit.maternity_end_date',
-            'maternity_benefit.women_notice_date',
-            'employee_personal_details.first_name',
-            'employee_personal_details.middle_name',
-            'employee_personal_details.last_name',
-            'company_entity.nature_of_work',
-            'ej.group_date_of_joining',
-            'company.company_name',
-            'emp_company_table.employee_id',
-            'company_branch.branch_address',
-            'company_branch.location_code',
-            'states.state_name',
-            'states.id',
-            'designation.designation_name',
-            'maternity_benefit.maternity_start_date',
-            'attendance_register.emp_details'
-        )
-        ->get();
-    // Initialize counters
-    $totalLaidOffDays = 0; // For summing both P and ML counts
-    $totalLOCount = 0; // For summing LO counts
-
-    // Map over the data to process emp_details and update counts
-    $data = $data->map(function ($item) use (&$totalLaidOffDays, &$totalLOCount) {
-        if (isset($item->emp_details)) {
-            $decodedDetails = json_decode($item->emp_details, true);
-            if (json_last_error() === JSON_ERROR_NONE) {
-                // Filter keys that match date format (e.g., 'dd-MMM-yy')
-                $dateKeys = array_filter(
-                    array_keys($decodedDetails),
-                    fn($key) => preg_match('/^\d{2}-[a-zA-Z]{3}-\d{2}$/', $key)
-                );
-
-                // Count occurrences of 'P', 'ML', and 'LO' in matching keys
-                $pCount = 0;
-                $mlCount = 0;
-                $loCount = 0;
-
-                foreach ($dateKeys as $dateKey) {
-                    $value = $decodedDetails[$dateKey];
-                    if ($value === 'P') {
-                        $pCount++;
-                    } elseif ($value === 'ML') {
-                        $mlCount++;
-                    } elseif ($value === 'LO') {
-                        $loCount++;
+        public function maternityFormData($branchSelect, $employeeId, $year, $month)
+        {
+            $data = Maternity_Benefit::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'maternity_benefit.employee_id')
+                ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
+                ->join('company', 'company.company_id', '=', 'maternity_benefit.company_id')
+                ->join('company_entity', 'company_entity.company_entity_id', '=', 'maternity_benefit.company_entity_id')
+                ->join('company_branch', 'company_branch.branch_entity_id', '=', 'maternity_benefit.branch_entity_id')
+                ->join('emp_jobs_dept_detail as ej', 'emp_company_table.employee_personal_id', '=', 'ej.employee_personal_id')
+                ->join('pay_register', 'pay_register.employee_id', '=', 'maternity_benefit.employee_id')
+                ->leftJoin('designation', 'designation.designation_id', '=', 'ej.designation')
+                ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
+                ->leftJoin('attendance_register', 'attendance_register.employee_id', '=', 'maternity_benefit.employee_id') 
+                ->where('maternity_benefit.branch_entity_id', $branchSelect)
+                ->where('emp_company_table.employee_id', $employeeId)
+                ->whereYear('maternity_benefit.maternity_start_date', $year)
+                ->whereMonth('maternity_benefit.maternity_start_date', $month)
+                ->where('maternity_benefit.is_active', 1)
+                ->select(
+                    DB::raw("CONCAT(
+                                IFNULL(employee_personal_details.first_name, ''), ' ', 
+                                IFNULL(employee_personal_details.middle_name, ''), ' ', 
+                                IFNULL(employee_personal_details.last_name, '')
+                            ) as fullname"),
+                    'maternity_benefit.*',
+                    'employee_personal_details.father_name',
+                    'company_entity.nature_of_work',
+                    'attendance_register.emp_details',
+                    'ej.group_date_of_joining',
+                    'company.company_name',
+                    'emp_company_table.employee_id',
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(pay_register.emp_details, '$.BASIC')) as BASIC"),
+                    'company_branch.branch_address',
+                    'company_branch.location_code',
+                    'states.id',
+                    'states.state_name',
+                    'designation.designation_name',
+                    'maternity_benefit.maternity_start_date',
+                    DB::raw('YEAR(pay_register.monthly_start_date) as year'),
+                    DB::raw('MONTH(pay_register.monthly_start_date) as month')
+                )
+                ->groupBy(
+                    'emp_company_table.employee_id',
+                    'maternity_benefit.maternity_start_date',
+                    'maternity_benefit.maternity_end_date',
+                    'maternity_benefit.women_notice_date',
+                    'employee_personal_details.first_name',
+                    'employee_personal_details.middle_name',
+                    'employee_personal_details.last_name',
+                    'company_entity.nature_of_work',
+                    'ej.group_date_of_joining',
+                    'company.company_name',
+                    'emp_company_table.employee_id',
+                    'company_branch.branch_address',
+                    'company_branch.location_code',
+                    'states.state_name',
+                    'states.id',
+                    'designation.designation_name',
+                    'maternity_benefit.maternity_start_date',
+                    'attendance_register.emp_details'
+                )
+                ->get();
+        
+            // Initialize counters
+            $totalLaidOffDays = 0; 
+            $totalLOCount = 0;
+        
+            // Map over the data to process emp_details and update counts
+            $data = $data->map(function ($item) use (&$totalLaidOffDays, &$totalLOCount) {
+                if (isset($item->emp_details)) {
+                    $decodedDetails = json_decode($item->emp_details, true);
+                    if (json_last_error() === JSON_ERROR_NONE) {
+                        // Filter keys that match date format (e.g., 'dd-mm-yyyy')
+                        $dateKeys = array_filter(
+                            array_keys($decodedDetails),
+                            fn($key) => preg_match('/^\d{2}-\d{2}-\d{4}$/', $key) // Matches date format 'dd-mm-yyyy'
+                        );
+        
+                        // Count occurrences of 'P', 'ML', and 'LO' in matching keys
+                        $pCount = 0;
+                        $mlCount = 0;
+                        $loCount = 0;
+        
+                        foreach ($dateKeys as $dateKey) {
+                            $value = $decodedDetails[$dateKey];
+                            if ($value === 'P') {
+                                $pCount++;
+                            } elseif ($value === 'ML') {
+                                $mlCount++;
+                            } elseif ($value === 'LO') {
+                                $loCount++;
+                            }
+                        }
+        
+                        // Update total laid off days (count both 'P' and 'ML')
+                        $laidOffDays = $pCount + $mlCount;
+                        $totalLaidOffDays += $laidOffDays;
+                        
+                        // Update total LO count
+                        $totalLOCount += $loCount;
+        
+                        // Add the counts to the item object
+                        $item->laid_off_days = $laidOffDays;
+                        $item->lo_count = $loCount;
+        
+                        // Retain only the filtered keys in emp_details
+                        $item->emp_details = array_intersect_key($decodedDetails, array_flip($dateKeys));
+                    } else {
+                        $item->emp_details = []; // Set as empty if not valid JSON
+                        $item->laid_off_days = 0;
+                        $item->lo_count = 0;
                     }
                 }
-
-                // Update total laid off days (only count P and ML)
-                $laidOffDays = $pCount + $mlCount;
-                $totalLaidOffDays += $laidOffDays;
-                
-                // Update total LO count
-                $totalLOCount += $loCount;
-
-                // Add the counts to the item object
-                $item->laid_off_days = $laidOffDays;
-                $item->lo_count = $loCount; // Add LO count to the item
-
-                // Retain only the filtered keys in emp_details
-                $item->emp_details = array_intersect_key($decodedDetails, array_flip($dateKeys));
-            } else {
-                $item->emp_details = []; // Set as empty if not valid JSON
-                $item->laid_off_days = 0;
-                $item->lo_count = 0; // Set LO count to 0 if JSON is invalid
-            }
+        
+                return $item;
+            });
+        
+            // Return the data for further processing or view
+            return $data;
         }
-
-        return $item;
-    });
-
-    // Debugging the data before returning
-    // Now you can see the data here before the return
-
-    // Return the data for further processing or view
-    return $data; // Return the data for further processing in the controller
-}
+        
 
 public function generatematernitypdf($name, $branchId, $employeeId, $year, $month)
 {   
@@ -1346,8 +1344,11 @@ public function maternitylist(Request $request)
         'company_branch.branch_prefix',
         'states.state_name',
         'maternity_benefit.company_entity_id',
+        'maternity_benefit.maternity_start_date',
+
         'emp_company_table.employee_id',
         'company_branch.branch_name',
+
     )
     ->groupBy('emp_company_table.employee_id'); // Ensures each employee appears only once
  
@@ -2727,48 +2728,64 @@ public function otFormData($branchSelect, $year, $month)
         ->groupBy('emp_company_table.employee_id')
         ->get();
 
-    // Process and return transformed data
-    return $payRegisterDetails->map(function ($item) use ($branchSelect, $year, $month) {
+    // Process and return employees who have "P/OT" in attendance
+    $filteredEmployees = $payRegisterDetails->map(function ($item) {
         $empDetails = json_decode($item->emp_details, true); // Decode pay register emp_details
         $attendanceDetails = json_decode($item->attendance_emp_details, true); // Decode attendance emp_details
 
-        // Extract dates where 'P/OT' is present
-        $otDates = [];
-        if ($attendanceDetails) {
+        $otDates = []; // Array to store dates where "P/OT" is found
+
+        if (is_array($attendanceDetails)) {
             foreach ($attendanceDetails as $key => $value) {
-                if ($value === 'P/OT' && preg_match('/^\d{2}-\d{2}-\d{4}$/', $key)) {
+                $cleanValue = trim($value); // Remove extra spaces
+
+                // Check if the value contains "P/OT"
+                if (preg_match('/^\d{2}-\d{2}-\d{4}$/', $key) && strcasecmp($cleanValue, 'P/OT') === 0) {
                     $otDates[] = $key; // Store the date where "P/OT" occurs
                 }
             }
         }
-        return [
-            'branchSelect' => $branchSelect,
-            'employee_id' => $item->employee_id,
-            'fullname' => $item->fullname,
-            'gender' => $item->gender,
-            'id' => $item->id,
-            'department_name' => $item->department_name,
-            'designation_name' => $item->designation_name,
-            'father_name' => $item->father_name,
-            'pay_reg_id' => $item->pay_reg_id,
-            'emp_details' => $empDetails,
-            'attendance_details' => $attendanceDetails,
-            'ot_dates' => $otDates, // Store extracted dates
-            'total_basic' => $empDetails['BASIC'] ?? 0,
-            'ot' => $empDetails['OT'] ?? 0,
-            'earned_wages_total' => $empDetails['EARNED_WAGES_TOTAL'] ?? 0,
-            'date_of_payment' => $empDetails['DATE_OF_PAYMENT'] ?? 0,
-            
-            'company_name' => $item->company_name,
-            'branch_address' => $item->branch_address,
-            'emp_name' => $item->emp_name,
-            'monthly_start_date' => $item->monthly_start_date,
-            'location_code' => $item->location_code,
-            'state_name' => $item->state_name,
-            'total_ot_hours_worked' => $attendanceDetails['TOTAL_OT_HOURS_WORKED'] ?? 0, // Extract from attendance data
-            'designation_name' => $item->designation_name,
-        ];
-    });
+
+        // Return only employees who have "P/OT" in their attendance
+        if (!empty($otDates)) {
+            return [
+                'employee_id' => $item->employee_id,
+                'fullname' => $item->fullname,
+                'gender' => $item->gender,
+                'id' => $item->id,
+                'department_name' => $item->department_name,
+                'designation_name' => $item->designation_name,
+                'father_name' => $item->father_name,
+                'pay_reg_id' => $item->pay_reg_id,
+                'emp_details' => $empDetails,
+                'attendance_details' => $attendanceDetails,
+                'ot_dates' => $otDates, // Store extracted dates
+                'total_basic' => $empDetails['BASIC'] ?? 0,
+                'ot' => $empDetails['OT'] ?? 0,
+                'earned_wages_total' => $empDetails['EARNED_WAGES_TOTAL'] ?? 0,
+                'date_of_payment' => $empDetails['DATE_OF_PAYMENT'] ?? 0,
+                'date_of_payment' => $empDetails['DATE_OF_PAYMENT'] ?? 0,
+
+                
+                'company_name' => $item->company_name,
+                'branch_address' => $item->branch_address,
+                'emp_name' => $item->emp_name,
+                'monthly_start_date' => $item->monthly_start_date,
+                'location_code' => $item->location_code,
+                'state_name' => $item->state_name,
+                'total_ot_hours_worked' => $attendanceDetails['TOTAL_OT_HOURS_WORKED'] ?? 0, // Extract from attendance data
+                'no_of_payable_days' => $attendanceDetails['NO_OF_PAYABLE_DAYS'] ?? 0, // Extract from attendance data
+
+                'designation_name' => $item->designation_name,
+                'ot_dates' => $otDates, // Store extracted OT dates
+    
+            ];
+        }
+
+        return null; // Exclude employees without "P/OT"
+    })->filter(); // Remove null values (employees without P/OT)
+
+    return $filteredEmployees->values(); // Reset array keys
 }
 
 
@@ -2861,7 +2878,7 @@ public function generateotpdf($name, $branchId, $year, $month)
     ];
 
     // Generate the PDF using DomPDF
-    $pdf = PDF::loadView($data['page'], $data)->setPaper('a4', 'landscape');
+    $pdf = PDF::loadView($data['page'], $data)->setPaper('a3', 'landscape');
 
     // Return the PDF as a stream
     return $pdf->stream('pdf-generation.pdf');

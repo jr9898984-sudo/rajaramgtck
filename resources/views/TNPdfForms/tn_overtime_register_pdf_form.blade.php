@@ -85,32 +85,44 @@
                                             <th>15</th>
                                         </tr>
                                         @if (isset($details) && count($details))
-                                    @foreach ($details as $index => $item)
+                                        @foreach ($details as $index => $item)
                                         @php
-                                            // Calculate the normalrate for each employee
-                                            $normalrate =  $item['earned_wages_total'] / (30 * 8);
-                                            $overtimerate =  $item['earned_wages_total']*2 / (30 * 8);
-                                        @endphp
-                                        <tr style="text-align: center;">
-                                            <td colspan="1">{{ $loop->iteration }}</td>
-                                            <td colspan="1">{{ $item['employee_id'] }}</td>
-                                            <td>{{ $item['fullname'] }}</td>
-                                            <td>{{ $item['father_name'] }}</td>
-                                            <td>{{ $item['gender'] }}</td>
-                                            <td>{{ $item['designation_name'] }} & {{ $item['department_name'] }}</td>
-                                            <td>NIL</td>
-                                            <td>NIL</td>
-                                            <td>{{ $item['total_ot_hours_worked'] }}</td>
-                                            <td>8</td>
-                                            <td>{{ $normalrate }}</td>
-                                            <td> {{ $overtimerate}}</td>
-                                            <td>NIL</td>
-                                            <td>NIL</td>
-                                            <td>NIL</td>
-                                            <td>{{ $item['date_of_payment'] }}</td> <!-- Display the calculated normalrate -->
-                                        </tr> 
-                                    @endforeach
-                                @endif
+                                                // Calculate the normalrate and overtime rate
+                                                $normalrate = $item['earned_wages_total'] / ($item['no_of_payable_days'] * 8);
+                                                $overtimerate = ($item['earned_wages_total'] * 2) / ($item['no_of_payable_days'] * 8);
+                                                $normalearnings=  $normalrate*8;
+                                                $overtimeearnings = $overtimerate * $item['total_ot_hours_worked'];
+                                                $totalearnings= $overtimeearnings;
+
+
+                                            @endphp
+
+                                            <tr style="text-align: center;">
+                                                <td colspan="1">{{ $loop->iteration }}</td>
+                                                <td colspan="1">{{ $item['employee_id'] }}</td>
+                                                <td>{{ $item['fullname'] }}</td>
+                                                <td>{{ $item['father_name'] }}</td>
+                                                <td>{{ $item['gender'] }}</td>
+                                                <td>{{ $item['designation_name'] }} & {{ $item['department_name'] }}</td>
+                                                <td>
+                                                    @if(!empty($item['ot_dates']))
+                                                        @foreach($item['ot_dates'] as $date)
+                                                            {{ \Carbon\Carbon::parse($date)->format('d, M Y') }}<br> <!-- Format date and add line break -->
+                                                        @endforeach
+                                                    @endif
+                                                </td>
+                                                <td>{{ $item['total_ot_hours_worked'] }}</td>
+                                                <td>{{ $item['total_ot_hours_worked'] }}</td>
+                                                <td>8</td>
+                                                <td>{{ $normalrate }}</td>
+                                                <td>{{ $overtimerate }}</td>
+                                                <td>{{ $normalearnings }}</td>
+                                                <td>{{ $overtimeearnings }}</td>
+                                                <td>{{$totalearnings}}</td>
+                                                <td>{{ $item['date_of_payment'] }}</td>
+                                            </tr> 
+                                        @endforeach
+                                    @endif
 
                                     
                                    

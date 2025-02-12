@@ -114,9 +114,11 @@
                                         <tr>
                                             <td>{{ $i++ }}</td>
                                             <td>{{ $maternary->state_name }}</td>
-                                            <td>{{ $maternary->employee_id ?? 'N/A' }}</td>
-                                            <td>{{ $maternary->branch_name }}</td>
                                             <td>{{ $maternary->branch_prefix }}</td>
+
+                                            <td>{{ $maternary->branch_name }}</td>
+                                            
+                                            <td>{{ $maternary->employee_id ?? 'N/A' }}</td>
 
 
                                             <td>Maternity</td>
