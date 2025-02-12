@@ -124,11 +124,15 @@
 
                                                             @if($formPrefixes->contains('TNLW'))
                                                                 <a class="btn btn-primary btn-sm" 
-                                                                    href="{{ url('lwf-form-half-generate/' . $lwf->branch_entity_id . '/' . \Carbon\Carbon::parse($lwf->monthly_start_date)->year . '/' . \Carbon\Carbon::parse($lwf->monthly_start_date)->month . '/TNLW') }}">
+                                                                    href="{{ url('lwf-form-generate/' . $lwf->branch_entity_id . '/' . \Carbon\Carbon::parse($lwf->monthly_start_date)->year . '/' . \Carbon\Carbon::parse($lwf->monthly_start_date)->month . '/TNLW') }}">
                                                                     Download (Jan-June)
                                                                 </a>
+                                                                @endif
+
+                                                                @if($formPrefixes->contains('TNLJ'))
+
                                                                 <a class="btn btn-primary btn-sm" 
-                                                                    href="{{ url('lwf-form-half-generate/' . $lwf->branch_entity_id . '/' . \Carbon\Carbon::parse($lwf->monthly_start_date)->year . '/' . \Carbon\Carbon::parse($lwf->monthly_start_date)->month . '/TNLW') }}">
+                                                                    href="{{ url('lwf-form-generate/' . $lwf->branch_entity_id . '/' . \Carbon\Carbon::parse($lwf->monthly_start_date)->year . '/' . \Carbon\Carbon::parse($lwf->monthly_start_date)->month . '/TNLJ') }}">
                                                                     Download (Jul-Dec)
                                                                 </a>
                                                             @endif
