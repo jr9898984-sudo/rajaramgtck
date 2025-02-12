@@ -91,6 +91,8 @@
                                                 $totalFemaleDays = 0;
                                                 $totalMaleHours = 0;
                                                 $totalFemaleHours = 0;
+                                                $totalMaleGross = 0;
+                                                $totalFemaleGross = 0;
                                             @endphp
 
                                             @for ($month = 1; $month <= 12; $month++)
@@ -109,12 +111,13 @@
                                                         @php
                                                             $totalMaleDays += ($details['total_male_count'] ?? 0) * $monthnumber;
                                                             $totalMaleHours += ($details['total_male_count'] ?? 0) * $monthnumber * 8; // 8 hours per day for males
-                                                        @endphp
 
-                                                        <!-- Add Female Days -->
-                                                        @php
+                                                     
                                                             $totalFemaleDays += ($details['total_female_count'] ?? 0) * $monthnumber;
                                                             $totalFemaleHours += ($details['total_female_count'] ?? 0) * $monthnumber * 8; // 8 hours per day for females
+
+                                                            $totalMaleGross += ($details['total_male_earned_wages'] ?? 0) ;
+                                                            $totalFemaleGross += ($details['total_female_earned_wages'] ?? 0) ; // 8 hours per day for females
                                                         @endphp
                                                     @endforeach
                                                 @endif
@@ -150,15 +153,29 @@
 
                                         <tr>
                                             <td style="text-align: left; border: 1px solid black;" colspan="3">No of hours worked including OT during the year	</td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2"></td>
-                                            <td style="text-align: center; border: 1px solid black;" colspan="2"></td>
-                                            <td style="text-align: center; border: 1px solid black;"colspan="2"></td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="2">
+                                                {{ isset($total_male_ot) ? $total_male_ot : 0 }}
+                                                </td>
+                                                <td style="text-align: center; border: 1px solid black;" colspan="2">
+                                                {{ isset($total_female_ot) ? $total_female_ot : 0 }}
+                                                </td>
+                                                <td style="text-align: center; border: 1px solid black;" colspan="2">
+                                                    {{ ($total_male_ot ?? 0) + ($total_female_ot ?? 0) }}
+                                                </td>
                                         </tr>
                                         <tr>
                                             <td style="text-align: left; border: 1px solid black;" colspan="3">Total amount of salary/ wges paid including 		</td>
-                                            <td style="text-align: center; border: 1px solid black;"colspan="2"></td>
-                                            <td style="text-align: center; border: 1px solid black;"colspan="2"></td>
-                                            <td style="text-align: center; border: 1px solid black;"colspan="2"></td>
+                                            <td style="text-align: center; border: 1px solid black;"colspan="2">             
+                                               {{ isset($totalMaleGross) ? $totalMaleGross : 0 }}
+                                            </td>
+                                            <td style="text-align: center; border: 1px solid black;"colspan="2">
+                                            {{ isset($totalFemaleGross) ? $totalFemaleGross : 0 }}
+
+                                            </td>
+                                            <td style="text-align: center; border: 1px solid black;"colspan="2">
+                                            {{ isset($totalMaleGross) ? $totalMaleGross + $totalFemaleGross : 0 }}
+
+                                            </td>
                                         </tr>
                                         <tr>
                                             <td style="" colspan="9"></td>
@@ -477,13 +494,14 @@
                                             <td style="text-align: center; border: 1px solid black;" colspan="1">i)</td>
                                             <td style="text-align: left; border: 1px solid black;" colspan="1">Men</td>
                                             <td style="text-align: center; border: 1px solid black;" colspan="1">
-                                                {{ isset($payrollDataonlyforearned['male_count']) ? $payrollDataonlyforearned['male_count'] : 'NIL' }}
+                                                {{ isset($payrollDataonlyforearned['male_count']) && $payrollDataonlyforearned['male_count'] != 0 ? $payrollDataonlyforearned['male_count'] : 'NIL' }}
                                             </td>
                                             <td style="text-align: center; border: 1px solid black;" colspan="2">
-                                                {{ isset($payrollDataonlyforearned['male_count']) ? $payrollDataonlyforearned['male_count'] : 'NIL' }}
+                                                {{ isset($payrollDataonlyforearned['male_count']) && $payrollDataonlyforearned['male_count'] != 0 ? $payrollDataonlyforearned['male_count'] : 'NIL' }}
                                             </td>
+
                                             <td style="text-align: center; border: 1px solid black;" colspan="2">
-                                                {{ isset($payrollDataonlyforearned['male_count']) ? $payrollDataonlyforearned['male_count'] : 'NIL' }}
+                                                {{ isset($payrollDataonlyforearned['male_pl_leaves_taken']) ? $payrollDataonlyforearned['male_pl_leaves_taken'] : 'NIL' }}
                                             </td>
                                             <td style="text-align: center; border: 1px solid black;" colspan="2">
                                                 {{ isset($payrollDataonlyforearned['male_total_compensation']) ? $payrollDataonlyforearned['male_total_compensation'] : 'NIL' }}
@@ -494,13 +512,14 @@
                                             <td style="text-align: center; border: 1px solid black;" colspan="1">ii)</td>
                                             <td style="text-align: left; border: 1px solid black;" colspan="1">Women</td>
                                             <td style="text-align: center; border: 1px solid black;" colspan="1">
-                                                {{ isset($payrollDataonlyforearned['female_count']) ? $payrollDataonlyforearned['female_count'] : 'NIL' }}
+                                                {{ isset($payrollDataonlyforearned['female_count']) && $payrollDataonlyforearned['female_count'] != 0 ? $payrollDataonlyforearned['female_count'] : 'NIL' }}
                                             </td>
                                             <td style="text-align: center; border: 1px solid black;" colspan="2">
-                                                {{ isset($payrollDataonlyforearned['female_count']) ? $payrollDataonlyforearned['female_count'] : 'NIL' }}
+                                                {{ isset($payrollDataonlyforearned['female_count']) && $payrollDataonlyforearned['female_count'] != 0 ? $payrollDataonlyforearned['female_count'] : 'NIL' }}
                                             </td>
+
                                             <td style="text-align: center; border: 1px solid black;" colspan="2">
-                                                {{ isset($payrollDataonlyforearned['female_count']) ? $payrollDataonlyforearned['female_count'] : 'NIL' }}
+                                                {{ isset($payrollDataonlyforearned['female_pl_leaves_taken']) ? $payrollDataonlyforearned['female_pl_leaves_taken'] : 'NIL' }}
                                             </td>
                                             <td style="text-align: center; border: 1px solid black;" colspan="2">
                                                 {{ isset($payrollDataonlyforearned['female_total_compensation']) ? $payrollDataonlyforearned['female_total_compensation'] : 'NIL' }}

@@ -2023,13 +2023,11 @@ public function leaveRegisterData(Request $request)
 
 
 
-        public function generateformUpdf($name, $branchId, $year, $State)
+        public function generateformUpdf($prefix, $branchId, $year, $State)
         {
-            if ($name === 'formu') {
-                $collectedData = $this->formUData($State, $branchId, $year);
-            } else {
-                return back()->withErrors(['error' => 'Invalid form name specified.']);
-            }
+
+         $collectedData = $this->formUData($State, $branchId, $year);
+           
 
             $holidayCount = DB::table('company_holidays_list')
                 ->join('master_holidays', 'master_holidays.holiday_id', '=', 'company_holidays_list.holiday_id')
@@ -2092,6 +2090,9 @@ public function leaveRegisterData(Request $request)
             $totalMaleAbsencesYear = 0;
             $totalFemaleAbsencesYear = 0;
 
+            $total_male_ot = 0;
+            $total_female_ot = 0;
+
             // Merging Payroll and Attendance Data
             $mergedData = [];
 
@@ -2104,6 +2105,8 @@ public function leaveRegisterData(Request $request)
                         // Add male and female absences for the current day to the yearly total
                         $totalMaleAbsencesYear += $attendance['totalMaleAbsences'] ?? 0;
                         $totalFemaleAbsencesYear += $attendance['totalFemaleAbsences'] ?? 0;
+                        $total_male_ot += $attendance['total_male_ot'] ?? 0;
+                        $total_female_ot += $attendance['total_female_ot'] ?? 0;
                     }
 
                     $maternityBenefitmGSSum = $collectedData['maternityBenefitmGSSum'][$month] ?? 0;
@@ -2151,6 +2154,10 @@ public function leaveRegisterData(Request $request)
                         // Add to total absences
                         $totalMaleAbsencesYear += $attendance['totalMaleAbsences'] ?? 0;
                         $totalFemaleAbsencesYear += $attendance['totalFemaleAbsences'] ?? 0;
+
+                          // Add to total absences
+                          $total_male_ot += $attendance['total_male_ot'] ?? 0;
+                          $total_female_ot += $attendance['total_female_ot'] ?? 0;
                     }
                 }
             }
@@ -2162,6 +2169,7 @@ public function leaveRegisterData(Request $request)
             $dischargedDismissedWomenWorkersCount =$collectedData['dischargedDismissedWomenWorkersCount'] ;
             $AdditionalLeaveANDMaternitybenefitpaid =$collectedData['AdditionalLeaveANDMaternitybenefitpaid'] ;
             $Establishmentdetails =$collectedData['Establishmentdetails'] ;
+
 
             $data = [
                 'Establishmentdetails' =>$Establishmentdetails,
@@ -2176,6 +2184,8 @@ public function leaveRegisterData(Request $request)
                 'year' => $year,
                 'totalMaleAbsencesYear' => $totalMaleAbsencesYear, 
                 'totalFemaleAbsencesYear' => $totalFemaleAbsencesYear,  
+                'total_male_ot' => $total_male_ot, 
+                'total_female_ot' => $total_female_ot,  
                 'totalDays' => $totalDays,
                 'totalSundays' => $totalSundays,
                 'totalSaturdays' => $totalSaturdays,
@@ -2184,6 +2194,7 @@ public function leaveRegisterData(Request $request)
                 'page' => 'pdfformate.pdfformU',
                 'is_pdf' => true,
             ];
+
 
         
             // Generate the PDF
@@ -2204,6 +2215,9 @@ public function leaveRegisterData(Request $request)
             ->select([
                 'company_branch.location_code',
                 'company_branch.branch_address',
+                'company_branch.reg_no',
+                'company_branch.branch_category_id',
+
                 'company.company_name',
                 'states.state_name', 
             ])
@@ -2391,12 +2405,6 @@ public function leaveRegisterData(Request $request)
                 ")
                 ->first();
             
-
-
-
-            
-            
-
 
             // Initialize Maternity and Contractor Labour Data (ensure they exist even if no data)
             $maternityData = collect();
@@ -2614,58 +2622,65 @@ public function leaveRegisterData(Request $request)
 
 
 
-            $attendanceDetails = $attendanceData->map(function ($item) {
-                // Decode employee details from JSON
-                $empDetails = json_decode($item->emp_details, true);
-                // Normalize gender to lowercase
-                $gender = strtolower($item->gender);
-            
-                // Initialize male and female counts based on gender
-                $maleCount = $gender === 'male' ? 1 : 0;
-                $femaleCount = $gender === 'female' ? 1 : 0;
-            
-                // Extract attendance statuses, keeping only string values
-                $attendanceStatuses = array_filter($empDetails, 'is_string'); 
-            
-                // Count absences ("A") based on gender
-                $totalMaleAbsences = ($gender === 'male') ? (array_count_values($attendanceStatuses)['A'] ?? 0) : 0;
-                $totalFemaleAbsences = ($gender === 'female') ? (array_count_values($attendanceStatuses)['A'] ?? 0) : 0;
-            
-                // Extract the month (YYYY-MM) and full date (YYYY-MM-DD) from the attendance date
-                $month = \Carbon\Carbon::parse($item->monthly_start_date)->format('Y-m');
-                $fullDate = \Carbon\Carbon::parse($item->monthly_start_date)->format('Y-m-d');
-            
-                return [
-                    'emp_details' => $empDetails,
-                    'total_basic' => $empDetails['EAGES_fIXED_INCLUDING_VDA'] ?? 0, // Basic pay (if applicable)
-                    'totalMaleAbsences' => $totalMaleAbsences,
-                    'totalFemaleAbsences' => $totalFemaleAbsences,
-                    'earned_wages_total' => $empDetails['EARNED_WAGES_TOTAL'] ?? 0,
-                    'female_count' => $femaleCount,
-                    'male_count' => $maleCount,
-                    'month' => $month,
-                    'date' => $fullDate
-                ];
-            });
-            
-            // **Group by Month and Date for Attendance Data**
-            $groupedByAttendanceMonthAndDate = $attendanceDetails->groupBy(['month', 'date']);
-            
-            // **Aggregate gender counts per date and month for Attendance Data**
-            $finalGroupedDataAttendance = $groupedByAttendanceMonthAndDate->map(function ($dates) {
-                return $dates->map(function ($items) {
+                $attendanceDetails = $attendanceData->map(function ($item) {
+                    // Decode employee details from JSON
+                    $empDetails = json_decode($item->emp_details, true);
+                    
+                    // Normalize gender to lowercase
+                    $gender = strtolower($item->gender);
+                    
+                    // Initialize male and female counts
+                    $maleCount = ($gender === 'male') ? 1 : 0;
+                    $femaleCount = ($gender === 'female') ? 1 : 0;
+                
+                    // Extract attendance statuses
+                    $attendanceStatuses = array_map('strval', array_values($empDetails)); // Ensure all values are strings
+                    
+                    // Count absences ("A") based on gender
+                    $totalMaleAbsences = ($gender === 'male') ? (array_count_values($attendanceStatuses)['A'] ?? 0) : 0;
+                    $totalFemaleAbsences = ($gender === 'female') ? (array_count_values($attendanceStatuses)['A'] ?? 0) : 0;
+                
+                    // Extract month and full date
+                    $month = \Carbon\Carbon::parse($item->monthly_start_date)->format('Y-m');
+                    $fullDate = \Carbon\Carbon::parse($item->monthly_start_date)->format('Y-m-d');
+                
                     return [
-                        'total_male_count' => $items->sum('male_count'), // Sum of male attendance counts
-                        'total_female_count' => $items->sum('female_count'), // Sum of female attendance counts
-                        'totalMaleAbsences' => $items->sum('totalMaleAbsences'), // Total male absences for the day
-                        'totalFemaleAbsences' => $items->sum('totalFemaleAbsences'), // Total female absences for the day
-                        'total_records' => $items->count(), // Total number of records for the given date
-                        'details' => $items // Include detailed records for each entry
+                        'emp_details' => $empDetails,
+                        'total_basic' => isset($empDetails['EAGES_fIXED_INCLUDING_VDA']) ? (float) $empDetails['EAGES_fIXED_INCLUDING_VDA'] : 0.0,
+                        'totalMaleAbsences' => (int) $totalMaleAbsences,
+                        'totalFemaleAbsences' => (int) $totalFemaleAbsences,
+                        'earned_wages_total' => isset($empDetails['EARNED_WAGES_TOTAL']) ? (float) $empDetails['EARNED_WAGES_TOTAL'] : 0.0,
+                        'Male_TOTAL_OT_HOURS_WORKED' => ($gender === 'male') ? (float) ($empDetails['TOTAL_OT_HOURS_WORKED'] ?? 0) : 0.0,
+                        'FeMale_TOTAL_OT_HOURS_WORKED' => ($gender === 'female') ? (float) ($empDetails['TOTAL_OT_HOURS_WORKED'] ?? 0) : 0.0,
+                        'female_count' => (int) $femaleCount,
+                        'male_count' => (int) $maleCount,
+                        'month' => $month,
+                        'date' => $fullDate
                     ];
                 });
-            });
+                
+                // **Group by Month and Date**
+                $groupedByAttendanceMonthAndDate = $attendanceDetails->groupBy(['month', 'date']);
+                
+                // **Aggregate gender counts per date and month**
+                $finalGroupedDataAttendance = $groupedByAttendanceMonthAndDate->map(function ($dates) {
+                    return $dates->map(function ($items) {
+                        return [
+                            'total_male_ot' => $items->sum(fn($item) => (float) $item['Male_TOTAL_OT_HOURS_WORKED']),
+                            'total_female_ot' => $items->sum(fn($item) => (float) $item['FeMale_TOTAL_OT_HOURS_WORKED']),
+                            'total_male_count' => $items->sum(fn($item) => (int) $item['male_count']),
+                            'total_female_count' => $items->sum(fn($item) => (int) $item['female_count']),
+                            'totalMaleAbsences' => $items->sum(fn($item) => (int) $item['totalMaleAbsences']),
+                            'totalFemaleAbsences' => $items->sum(fn($item) => (int) $item['totalFemaleAbsences']),
+                            'total_records' => $items->count(),
+                            'details' => $items
+                        ];
+                    });
+                });
+                
+                
 
-            // Return the final data
+
             return [ 
                 'Establishmentdetails' =>$Establishmentdetails,
                 'AdditionalLeaveANDMaternitybenefitpaid' =>$AdditionalLeaveANDMaternitybenefitpaid,

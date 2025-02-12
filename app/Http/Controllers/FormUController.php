@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\AttendanceRegister;
+use App\Models\StateWiseAllForms;
 use App\Models\PayRegister;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
@@ -47,6 +48,7 @@ class FormUController extends Controller
         })
         ->join('company_branch', 'company_branch.branch_entity_id', '=', 'pay_register.branch_entity_id')
         ->join('states', 'states.id', '=', 'company_branch.branch_state_id')
+
         ->where('attendance_register.is_active', 1)
         ->where('pay_register.is_active', 1)
         ->select(
@@ -86,6 +88,13 @@ class FormUController extends Controller
         // **Now fetch results**
         $data['formu'] = $query->get(); 
     
+
+        $collectid = collect($data['formu'] ->pluck('state_id')); // Ensure it's a collection
+        $stateWiseForms  = StateWiseAllForms::whereIn('state_id', $collectid)->get();
+        $data['stateswiseprefix'] = $stateWiseForms->groupBy('state_id')->map(function ($forms) {
+            return $forms->pluck('form_prefix'); 
+        });
+
         // Return the view with the data
         return view('admin-main-view', $data);
     }
