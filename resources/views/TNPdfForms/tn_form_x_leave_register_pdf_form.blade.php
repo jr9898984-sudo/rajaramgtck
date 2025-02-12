@@ -122,110 +122,40 @@
                                         <th>23</th>
                                         <th>24</th>
                                     </tr>
-                                    @php
-                // Initialize cumulative totals for summation
-                $totalWorkedDaysSum = 0;
-                $totalPLDaysSum = 0;
-                $totalSickLeaveSum = 0;
-                $totalCasualLeaveSum = 0;
-                $leaveBalancedSum = 0;
 
-                // Initialize previous month's balanced leaves to 0
-                $previousBalancedLeaves = 0;
-                $previousSLBalance = 0;
-                $previousCLBalance = 0;
-                $groupCount = count($tnDetails) + 1; // Assuming multiple rows per group
-            @endphp
+                                    <tr>
+                                    @foreach ($tnDetails as $item)
+                                    <td>{{ $item->fullname }}<td>
+                                    <td>{{ $item->employee_id }}</td>
+                                @endforeach
+                                @foreach ($leaveData as $items)
+                                    <td></td>
+                                    <td>{{ $items['earned_leave'] }}</td>
+                                    <td>{{ $items['total_pl_days'] }}</td>
+                                    <td>{{ $items['pl_balance'] }}</td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
 
-            @foreach ($tnDetails as $index => $detail)
-                @php
-                    // Decode employee tnDetails from JSON
-                    $empDetails = json_decode($detail['emp_details'], true);
-                    
-                    // Initialize counters
-                    $totalDaysWorked = 0;
-                    $totalPLDays = 0;
-                    $totalSLDays = 0;
-                    $totalCLDays = 0;
-                    
-                    // Define start and end dates
-                    $startDate = new DateTime($detail['monthly_start_date']);
-                    $endDate = new DateTime($detail['monthly_end_date']);
-                    
-                    // Get total days in the month
-                    $interval = new DateInterval('P1D');
-                    $dateRange = new DatePeriod($startDate, $interval, $endDate->modify('+1 day'));
-
-                    // Loop through all dates in the range to ensure complete processing
-                    foreach ($dateRange as $date) {
-                        $formattedDate = $date->format('d-m-Y');
-                        if (isset($empDetails[$formattedDate])) {
-                            $status = $empDetails[$formattedDate];
-                            if ($status === "P") {
-                                $totalDaysWorked++;
-                            } elseif ($status === "PL") {
-                                $totalPLDays++;
-                            } elseif ($status === "SL") {
-                                $totalSLDays++;
-                            } elseif ($status === "CL") {
-                                $totalCLDays++;
-                            }
-                        }
-                    }
-
-                    // Calculate leave earned
-                    $leaveEarned = ($totalDaysWorked >= 30) ? 1.5 : (($totalDaysWorked >= 20) ? 1 : 0);
-
-                    // ---- PL Calculation ----
-                    if ($startDate->format('m') == "01") {
-                        $leaveAtCredit = $detail['DECEMBER_CARRY_FORWARD_LEAVE'] ?? 0; // For January, fetch from DB
-                    } else {
-                        $leaveAtCredit = $previousBalancedLeaves; // For Feb & beyond, use previous month's balance
-                    }
-
-                    $balancedLeaves = $leaveAtCredit + $leaveEarned - $totalPLDays;
-                    $previousBalancedLeaves = $balancedLeaves; // Store for next month
-
-
-                    // ---- SL Calculation ----
-                    $SLAtCredit = ($startDate->format('m') == "01") 
-                        ? ($detail['DECEMBER_CARRY_FORWARD_SL'] ?? 0)  // Fetch from database for January
-                        : $previousSLBalance;
-                    $SLBalance = $SLAtCredit - $totalSLDays;
-                    $previousSLBalance = $SLBalance;
-
-                    // ---- CL Calculation ----
-                    $CLAtCredit = ($startDate->format('m') == "01") ? 0 : $previousCLBalance;
-                    $CLBalance = $CLAtCredit - $totalCLDays;
-                    $previousCLBalance = $CLBalance;
-                @endphp
-
-                <tr style="text-align: center;">
-                    <td>{{ $index + 1 }}</td>
-                    <td>{{ $detail->fullname }}</td>
-                    <td>{{ $detail->employee_id }}</td>
-
-                    <!-- Paid Leave (PL) -->
-                    <td>{{ $leaveAtCredit }}</td> <!-- Leave at beginning of month -->
-                    <td>{{ max(0, $leaveEarned) }}</td> <!-- Earned leave -->
-                    <td>{{ max(0, $totalPLDays) }}</td> <!-- PL taken -->
-                    <td>{{ max(0, $balancedLeaves) }}</td> <!-- PL remaining -->
-                    
-                    <!-- Sick Leave (SL) -->
-                    <td>{{ $SLAtCredit }}</td> <!-- Leave at beginning of month -->
-                    <td>{{ max(0, $totalSLDays) }}</td> <!-- SL taken -->
-                    <td>{{ max(0, $SLBalance) }}</td> <!-- SL remaining -->
-
-                    <!-- Casual Leave (CL) -->
-                    <td>{{ $CLAtCredit }}</td> <!-- CL at start (0 for January) -->
-                    <td>{{ max(0, $totalCLDays) }}</td> <!-- CL taken -->
-                    <td>{{ max(0, $CLBalance) }}</td> <!-- CL remaining -->
-                </tr>
-            @endforeach
+                                @endforeach
 
 
  
-
+</tr>
                                                                             
 
                                 </tbody>

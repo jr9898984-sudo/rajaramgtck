@@ -135,8 +135,26 @@
                                                     $dateRange = new DatePeriod($startDate, $interval, $endDate->modify('+1 day')); // Include the last date
 
                                                     // Calculate months worked since joining
-                                                    $monthsWorked = max(0, $joiningDate->diff($endDate)->m + 1);
-                                                    $leaveEntitlement = $monthsWorked;
+                                                    // Extract years
+                                                        $joiningYear = (int) $joiningDate->format('Y');
+                                                        $startYear = (int) $startDate->format('Y');
+                                                        $endYear = (int) $endDate->format('Y');
+
+                                                        // If the joining year and the current year are the same, count months normally
+                                                        if ($joiningYear == $endYear) {
+                                                            $monthsWorked = max(0, $joiningDate->diff($endDate)->m + 1);
+                                                        } else {
+                                                            // If transitioning to a new year (January), reset leave entitlement
+                                                            if ($endDate->format('m') == '01') {
+                                                                $monthsWorked = 1; // Start fresh for the new year
+                                                            } else {
+                                                                // For months within the same new year, count from Jan
+                                                                $monthsWorked = max(0, $startDate->diff($endDate)->m + 1);
+                                                            }
+                                                        }
+
+                                                        $leaveEntitlement = $monthsWorked;
+
 
                                                     // Loop through all dates in the range to ensure complete processing
                                                     foreach ($dateRange as $date) {
