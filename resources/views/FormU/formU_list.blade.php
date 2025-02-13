@@ -159,7 +159,7 @@
 
                                                                     @if($formPrefixes->contains('TNFU'))
                                                                         <a class="btn btn-primary btn-sm" 
-                                                                            href="{{ url('formU-form-generate/TNFU/' . $form->branch_entity_id . '/' . $form->attendance_year . '/' . $stateId) }}">
+                                                                            href="{{ url('formU-form-generate-TN/TNFU/' . $form->branch_entity_id . '/' . $form->attendance_year . '/' . $stateId) }}">
                                                                             Download 
                                                                         </a>
                                                                     @endif
