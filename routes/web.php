@@ -377,6 +377,8 @@ Route::middleware([LoginAuth::class])->group(function () {
 
     Route::post('/get-branch-code-by-branch', [ChildLabourController::class, 'getBranchCodesByBranch']);
 
+    Route::get('/ot-register-list', [AllPdfGenrationForms::class, 'otFormData']);
+    Route::get('/ot-form-generate/{name}/{branchId}/{year}/{month}', [AllPdfGenrationForms::class, 'generateotpdf']);
 
 
     Route::get('/lwf-monthly-list', [AllPdfGenrationForms::class, 'lwfFormData']);
@@ -549,6 +551,8 @@ Route::middleware([LoginAuth::class])->group(function () {
 
 Route::get('/maternity-list', [AllPdfGenrationForms::class, 'maternitylist']);
 Route::get('/lwf-monthly-list', [AllPdfGenrationForms::class, 'lwflist']);
+Route::get('/ot-register-list', [AllPdfGenrationForms::class, 'otlist']);
+
 Route::get('/formU-list', [FormUController::class, 'formU']);
 
 
