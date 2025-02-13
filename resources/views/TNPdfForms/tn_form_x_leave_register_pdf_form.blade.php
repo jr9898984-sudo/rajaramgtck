@@ -122,36 +122,21 @@
                                         <th>23</th>
                                         <th>24</th>
                                     </tr>
-
-                                    <tr>
-                                    @foreach ($tnDetails as $item)
-                                    <td>{{ $item->fullname }}<td>
-                                    <td>{{ $item->employee_id }}</td>
-                                @endforeach
-                                @foreach ($leaveData as $items)
-                                    <td></td>
-                                    <td>{{ $items['earned_leave'] }}</td>
-                                    <td>{{ $items['total_pl_days'] }}</td>
-                                    <td>{{ $items['pl_balance'] }}</td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-
-                                @endforeach
+                                    <?php $i = 1; ?>
+                                    @foreach ($tnDetails as $index => $item)
+    @if (isset($leaveData[$index]))
+        <tr>
+            <td>{{ $i++ }}</td>
+            <td>{{ $item->fullname }}</td>
+            <td>{{ $item->employee_id }}</td>
+            <td></td>
+            <td>{{ $leaveData[$index]['earned_leave'] }}</td>
+            <td>{{ $leaveData[$index]['total_pl_days'] }}</td>
+            <td>{{ $leaveData[$index]['pl_balance'] }}</td>
+            <!-- Additional <td> elements -->
+        </tr>
+    @endif
+@endforeach
 
 
  
