@@ -32,11 +32,19 @@
                                     <tr>
                                         <th style= "text-align: left;"   colspan="3">Name and Address of the Establishment:</th>
                                         <td style= "text-align: left;" colspan="8">
-                                        Granary Wholesale Private Limited,<br>
-                                        No.7/1 A and 7/1 B, Athivakkam Village, Thiruvallar District Puzal Chennai, Chennai - 600052, Tamil Nadu.
+                                        @if (isset($tnDetails) && count($tnDetails))
+                                                {{ $tnDetails[0]['company_name'] ?? ($tnDetails[0][0]['company_name'] ?? 'No company name available') }},<br>
+                                                {{ $tnDetails[0]['branch_address'] ?? ($tnDetails[0][0]['branch_address'] ?? 'No branch name available') }} - {{ $tnDetails[0]['location_code'] ?? ($tnDetails[0][0]['location_code'] ?? 'No location code available') }}, {{ $tnDetails[0]['state_name'] ?? ($tnDetails[0][0]['state_name'] ?? 'No State available')}}
+                                                @endif
                                         </td>
-                                        <th style=" text-align: center;" colspan="4"><strong>Month </strong> June</th>
-                                        <th style="text-align: center;" colspan="9"> <strong>Year </strong>:2023</th>
+                                        <th style=" text-align: center;" colspan="4"><strong>Month:</strong> @if (isset($tnDetails) && count($tnDetails))
+                                                    {{ \Carbon\Carbon::parse($tnDetails[0]['monthly_start_date'])->format('F') }}
+
+                                                @endif</th>
+                                        <th style="text-align: center;" colspan="9"> <strong>Year:</strong>@if (isset($tnDetails) && count($tnDetails))
+                                                    {{ \Carbon\Carbon::parse($tnDetails[0]['monthly_start_date'])->format('Y') }}
+
+                                                @endif</th>
 
                                             </tr>
                                    
@@ -115,35 +123,39 @@
                                         <th>24</th>
                                     </tr>
 
-                               
-                                 <tr style="text-align: center;">
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>                                            
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        
-                                    </tr>
+                                    <tr>
+                                    @foreach ($tnDetails as $item)
+                                    <td>{{ $item->fullname }}<td>
+                                    <td>{{ $item->employee_id }}</td>
+                                @endforeach
+                                @foreach ($leaveData as $items)
+                                    <td></td>
+                                    <td>{{ $items['earned_leave'] }}</td>
+                                    <td>{{ $items['total_pl_days'] }}</td>
+                                    <td>{{ $items['pl_balance'] }}</td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
 
+                                @endforeach
+
+
+ 
+</tr>
                                                                             
 
                                 </tbody>
