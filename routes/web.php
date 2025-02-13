@@ -382,12 +382,11 @@ Route::middleware([LoginAuth::class])->group(function () {
 
 
     Route::get('/lwf-monthly-list', [AllPdfGenrationForms::class, 'lwfFormData']);
-    Route::get('/lwf-form-generate/{name}/{branchId}/{year}/{month}', [AllPdfGenrationForms::class, 'generatelwfpdf']);
-    Route::get('/lwf-form-half-generate/{name}/{branchId}/{year}/{month}', [AllPdfGenrationForms::class, 'generatelwfhalfyearlypdf']);
+    Route::get('/lwf-form-generate/{branchId}/{year}/{month}/{prefix}', [AllPdfGenrationForms::class, 'generatelwfpdf']);
 
 
     Route::get('/formU-list', [FormUController::class, 'formUData']);
-    Route::get('/formU-form-generate/{name}/{branchId}/{year}/{State}', [AllPdfGenrationForms::class, 'generateformUpdf']);
+    Route::get('/formU-form-generate/{prefix}/{branchId}/{year}/{State}', [AllPdfGenrationForms::class, 'generateformUpdf']);
 
     Route::get('/suspension-form', [AllPdfGenrationForms::class, 'supensionData']);
     Route::get('/suspension-form-generate/{name}/{branchId}/{supensionDate}', [AllPdfGenrationForms::class, 'generateSuspesion']);
@@ -423,7 +422,7 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::post('/advance-amount-upload', [AdvanceAmountController::class, 'uploadAdvanceFile'])->name('file.upload');
 
     Route::get('/leave-register-list', [AllPdfGenrationForms::class, 'leaveRegisterData']);
-    Route::get('/leave-register-formf-generate/{name}/{branchId}/{employeeId}/{date}', [AllPdfGenrationForms::class, 'generateLeaveRegisterFormF']);
+    Route::get('/leave-register-formf-generate/{name}/{branchId}/{employeeId}/{date}/{month}', [AllPdfGenrationForms::class, 'generateLeaveRegisterFormF']);
     Route::get('/leave-register-formh-generate/{name}/{branchId}/{employeeId}/{date}', [AllPdfGenrationForms::class, 'generateLeaveRegisterFormH']);
 
     Route::get('/suspension-register-list', [AllPdfGenrationForms::class, 'suspensionRegisterData']);

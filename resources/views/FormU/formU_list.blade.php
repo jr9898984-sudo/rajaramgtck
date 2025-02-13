@@ -128,23 +128,51 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        @php $i = 1; @endphp
+                                        @php 
+                                            $i = 1; 
+                                            $processedStates = []; // Array to track processed states
+                                        @endphp
+
                                         @foreach($formu as $form)
-                                            <tr>
-                                                <td>{{ $i++ }}</td>
-                                                <td>{{ $form->state_name }}</td>
-                                                <td>{{ $form->branch_prefix }}</td>
-                                                <td>{{ $form->branch_name }}</td>
-                                                <td>Form U</td>
-                                                <td>{{ $form->attendance_year }}</td>
-                                                <td>
-                                                <a class="btn btn-primary btn-sm" href="{{ url('formU-form-generate/formu/' . $form->branch_entity_id . '/' . $form->attendance_year .  '/' . $form->state_id) }}">
-                                                Download
-                                                    </a>
-                                                </td>
-                                            </tr>
+                                            @php $stateId = (int) $form->state_id; @endphp
+                                            @if(!in_array($stateId, $processedStates)) 
+                                                <tr>
+                                                    <td>{{ $i++ }}</td>
+                                                    <td>{{ $form->state_name }}</td>
+                                                    <td>{{ $form->branch_prefix }}</td>
+                                                    <td>{{ $form->branch_name }}</td>
+                                                    <td>Form U</td>
+                                                    <td>{{ $form->attendance_year }}</td>
+                                                    
+                                                    <td>
+                                                        @if(isset($stateswiseprefix[$form->state_id]))
+                                                            @php 
+                                                                $formPrefixes = $stateswiseprefix[$form->state_id]; 
+                                                            @endphp
+
+                                                            @if($formPrefixes->contains('KAFU'))
+                                                                        <a class="btn btn-primary btn-sm" 
+                                                                            href="{{ url('formU-form-generate/KAFU/' . $form->branch_entity_id . '/' . $form->attendance_year . '/' . $stateId) }}">
+                                                                            Download 
+                                                                        </a>
+                                                                    @endif
+
+                                                                    @if($formPrefixes->contains('TNFU'))
+                                                                        <a class="btn btn-primary btn-sm" 
+                                                                            href="{{ url('formU-form-generate/TNFU/' . $form->branch_entity_id . '/' . $form->attendance_year . '/' . $stateId) }}">
+                                                                            Download 
+                                                                        </a>
+                                                                    @endif
+                                                        @endif
+                                                    </td>
+                                                </tr>
+                                                @php 
+                                                    $processedStates[] = $stateId; // Mark this state as processed
+                                                @endphp
+                                            @endif
                                         @endforeach
                                     </tbody>
+
 
                                     
                                 </table>

@@ -18,20 +18,7 @@ class StateWiseFormsController extends Controller
     {
         $this->CompanyHierarchyController = $CompanyHierarchyController;
     }
-    // public function index(Request $request)
-    // {
-    //     $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
-    
-    //     // Fetch state_wise_forms data
-    //     $query = DB::table('state_wise_forms')
-    //         ->select('state_wise_forms.*') // Select all columns from state_wise_forms
-    //         ->where('state_wise_forms.is_active', 1); // Only get active records
-    
-    //     $data['statewise'] = $query->get();
-    //     $data['page'] = "StateWisePdf.state_wise_list";
-    
-    //     return view('admin-main-view', $data);
-    // }
+  
     public function index(Request $request)
     {
         // Fetch only states that exist in state_wise_forms
@@ -118,8 +105,10 @@ class StateWiseFormsController extends Controller
             'form_name'   => 'required|string|max:255',
             'state_id'    => 'required|exists:states,id',
             'form_prefix' => $formPrefixRules,  // Apply conditional unique validation for form_prefix
+            'html_form_name' => 'required|string|max:255',
+            'directory_name' => 'required|string|max:255'
+
         ]);
-    
         if ($id) {
             // Update the state-wise form if ID is provided
             $statewise = StateWiseAllForms::findOrFail($id); // Ensure valid ID

@@ -15,10 +15,15 @@ class StateWiseAllForms extends Model
         'form_name',
         'state_id',
         'form_prefix',
+        'html_form_name',
+        'directory_name',
         'is_active',
     ];
     public function state()
     {
         return $this->belongsTo(State::class, 'state_id', 'id');
     }
+  
+    
+
 }
