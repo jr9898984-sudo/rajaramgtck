@@ -1221,7 +1221,7 @@ public function supensionData($branchSelect, $supensionDate = null) {
             // Initialize counters
             $totalLaidOffDays = 0; 
             $totalLOCount = 0;
-        
+            
             // Map over the data to process emp_details and update counts
             $data = $data->map(function ($item) use (&$totalLaidOffDays, &$totalLOCount) {
                 if (isset($item->emp_details)) {
@@ -1232,15 +1232,17 @@ public function supensionData($branchSelect, $supensionDate = null) {
                             array_keys($decodedDetails),
                             fn($key) => preg_match('/^\d{2}-\d{2}-\d{4}$/', $key) // Matches date format 'dd-mm-yyyy'
                         );
-        
+            
                         // Count occurrences of 'P', 'ML', and 'LO' in matching keys
                         $pCount = 0;
                         $mlCount = 0;
                         $loCount = 0;
-        
+            
                         foreach ($dateKeys as $dateKey) {
                             $value = $decodedDetails[$dateKey];
-                            if ($value === 'P') {
+                            
+                            // Treat 'P/OT' as 'P'
+                            if ($value === 'P' || $value === 'P/OT') {
                                 $pCount++;
                             } elseif ($value === 'ML') {
                                 $mlCount++;
@@ -1248,18 +1250,17 @@ public function supensionData($branchSelect, $supensionDate = null) {
                                 $loCount++;
                             }
                         }
-        
                         // Update total laid off days (count both 'P' and 'ML')
                         $laidOffDays = $pCount + $mlCount;
                         $totalLaidOffDays += $laidOffDays;
                         
                         // Update total LO count
                         $totalLOCount += $loCount;
-        
+            
                         // Add the counts to the item object
                         $item->laid_off_days = $laidOffDays;
                         $item->lo_count = $loCount;
-        
+            
                         // Retain only the filtered keys in emp_details
                         $item->emp_details = array_intersect_key($decodedDetails, array_flip($dateKeys));
                     } else {
@@ -1268,10 +1269,11 @@ public function supensionData($branchSelect, $supensionDate = null) {
                         $item->lo_count = 0;
                     }
                 }
-        
+            
                 return $item;
             });
-        
+            
+            
             // Return the data for further processing or view
             return $data;
         }
