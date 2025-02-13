@@ -1175,6 +1175,10 @@ public function supensionData($branchSelect, $supensionDate = null) {
                 ->whereYear('maternity_benefit.maternity_start_date', $year)
                 ->whereMonth('maternity_benefit.maternity_start_date', $month)
                 ->where('maternity_benefit.is_active', 1)
+                // Add this to limit data to 6 months from maternity_start_date
+                ->whereRaw("attendance_register.monthly_start_date 
+                            BETWEEN maternity_benefit.maternity_start_date 
+                            AND DATE_ADD(maternity_benefit.maternity_start_date, INTERVAL 6 MONTH)")
                 ->select(
                     DB::raw("CONCAT(
                                 IFNULL(employee_personal_details.first_name, ''), ' ', 
@@ -1275,12 +1279,10 @@ public function supensionData($branchSelect, $supensionDate = null) {
                 return $item;
             });
             
-            
             // Return the data for further processing or view
             return $data;
         }
         
-
 public function generatematernitypdf($name, $branchId, $employeeId, $year, $month)
 {   
     $companies = $this->CompanyHierarchyController->getCompanyHierarchy();

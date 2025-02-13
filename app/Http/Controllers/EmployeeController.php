@@ -361,6 +361,7 @@ class EmployeeController extends Controller
             'mother_name' => 'required|string|max:100',
             'marital_status' => 'nullable|in:single,married,divorced,widowed',
             'religion' => 'required|string',
+            'spouse_name' => 'required|string|max:100',
             'nationality' => 'required|string|max:50',
             'blood_group' => 'nullable|string|max:10',
             'physical_handicapped' => 'required|in:yes,no',
