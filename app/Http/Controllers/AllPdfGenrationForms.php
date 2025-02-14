@@ -780,6 +780,7 @@ class AllPdfGenrationForms extends Controller
                     'company.company_name',
                     'company_branch.location_code',
                     'states.state_name',
+                    'states.id',
                     'company_branch.branch_address',
                     'company_branch.branch_entity_id',
                     'pay_register.monthly_start_date',
@@ -811,6 +812,27 @@ class AllPdfGenrationForms extends Controller
                 'Quarter_ending_june_LWF' => 0,
                 'Quarter_ending_september_LWF' => 0,
                 'Quarter_ending_december_LWF' => 0,
+                'Quarter_ending_marchtotal_gratuity' =>0,
+                'Quarter_ending_june_gratuity' =>0,
+                'Quarter_ending_september_gratuity' =>0,
+                'Quarter_ending_december_gratuity' =>0,
+                'Quarter_ending_march_standard_order' =>0,
+                'Quarter_ending_june_standard_order' =>0,
+                'Quarter_ending_september_standard_order' =>0,
+                'Quarter_ending_december_standard_order' =>0,
+                'Quarter_ending_march_deduction_wages' =>0,
+                'Quarter_ending_june_deduction_wages' =>0,
+                'Quarter_ending_september_deduction_wages' =>0,
+                'Quarter_ending_december_deduction_wages' =>0,
+                'Quarter_ending_march_bonus' =>0,
+                'Quarter_ending_june_bonus' =>0,
+                'Quarter_ending_september_bonus' =>0,
+                'Quarter_ending_december_bonus' =>0,
+                'Quarter_ending_march_unpaid_accumulations' =>0,
+                'Quarter_ending_june_unpaid_accumulations' =>0,
+                'Quarter_ending_september_unpaid_accumulations' =>0,
+                'Quarter_ending_december_unpaid_accumulations' =>0,
+
             ];
         
             // Iterate over each pay register detail to calculate totals
@@ -824,42 +846,71 @@ class AllPdfGenrationForms extends Controller
                 $ot = (float) ($empDetails['OT'] ?? 0);
                 $daVda = (float) ($empDetails['DA_VDA'] ?? 0);
                 $lwf = (float) ($empDetails['UNPAID_LWF'] ?? 0);
-        
+                $gratuity = (float) ($empDetails['GRATUITY_AMOUNT'] ?? 0);
+                $pt = (float) ($empDetails['PT'] ?? 0);
+                $pf = (float) ($empDetails['PF'] ?? 0);
+                $esi = (float) ($empDetails['ESI'] ?? 0);
+                $tds = (float) ($empDetails['TDS'] ?? 0);
+                $fines = (float) ($empDetails['FINES'] ?? 0);
+                $damages = (float) ($empDetails['DAMAGES_LOSS'] ?? 0);
+                $otherDeduction = (float) ($empDetails['OTHER_DEDUCTION'] ?? 0);
+                $bonus = (float) ($empDetails['ATTENDANCE_BONUS'] ?? 0);
+
                 // Determine which quarter the entry belongs to
                 $startMonth = \Carbon\Carbon::parse($payRegister->monthly_start_date)->month;
                 $endMonth = \Carbon\Carbon::parse($payRegister->monthly_end_date)->month;
-        
+
                 // Accumulate totals based on the quarter
                 if ($startMonth <= 3 && $endMonth >= 3) {
-                    $totals['Quarter_ending_march_total'] += $basic + $ot + $daVda + $lwf;
+                    $totals['Quarter_ending_march_total'] += $basic + $ot + $daVda + $lwf + $pt + $pf + $esi + $tds + $fines + $damages + $otherDeduction;
                     $totals['Quarter_ending_marchtotal_basic'] += $basic;
                     $totals['Quarter_ending_march_OT'] += $ot;
                     $totals['Quarter_ending_marchtotal_DA_VDA'] += $daVda;
                     $totals['Quarter_ending_marchtotal_LWF'] += $lwf;
+                    $totals['Quarter_ending_marchtotal_gratuity'] += $gratuity;
+                    $totals['Quarter_ending_march_standard_order'] += $pt + $pf + $esi + $tds + $lwf;
+                    $totals['Quarter_ending_march_deduction_wages'] += $fines + $damages + $otherDeduction;
+                    $totals['Quarter_ending_march_bonus'] += $bonus;
+                    $totals['Quarter_ending_march_unpaid_accumulations'] += $otherDeduction;
                 }
         
                 if ($startMonth <= 6 && $endMonth >= 6) {
-                    $totals['Quarter_ending_june_total'] += $basic + $ot + $daVda + $lwf;
+                    $totals['Quarter_ending_june_total'] += $basic + $ot + $daVda + $lwf + $pt + $pf + $esi + $tds + $fines + $damages + $otherDeduction;
                     $totals['Quarter_ending_june_total_basic'] += $basic;
                     $totals['Quarter_ending_june_OT'] += $ot;
                     $totals['Quarter_ending_june_DA_VDA'] += $daVda;
                     $totals['Quarter_ending_june_LWF'] += $lwf;
+                    $totals['Quarter_ending_june_gratuity'] += $gratuity;
+                    $totals['Quarter_ending_june_standard_order'] += $pt + $pf + $esi + $tds + $lwf;
+                    $totals['Quarter_ending_june_deduction_wages'] += $fines + $damages + $otherDeduction;
+                    $totals['Quarter_ending_june_bonus'] += $bonus;
+                    $totals['Quarter_ending_june_unpaid_accumulations'] += $otherDeduction;
                 }
         
                 if ($startMonth <= 9 && $endMonth >= 9) {
-                    $totals['Quarter_ending_september_total'] += $basic + $ot + $daVda + $lwf;
+                    $totals['Quarter_ending_september_total'] += $basic + $ot + $daVda + $lwf + $pt + $pf + $esi + $tds + $fines + $damages + $otherDeduction;
                     $totals['Quarter_ending_september_total_basic'] += $basic;
                     $totals['Quarter_ending_september_OT'] += $ot;
                     $totals['Quarter_ending_september_DA_VDA'] += $daVda;
                     $totals['Quarter_ending_september_LWF'] += $lwf;
+                    $totals['Quarter_ending_september_gratuity'] += $gratuity;
+                    $totals['Quarter_ending_september_standard_order'] += $pt + $pf + $esi + $tds + $lwf;
+                    $totals['Quarter_ending_september_deduction_wages'] += $fines + $damages + $otherDeduction;
+                    $totals['Quarter_ending_september_bonus'] += $bonus;
+                    $totals['Quarter_ending_september_unpaid_accumulations'] += $otherDeduction;
                 }
         
                 if ($startMonth <= 12 && $endMonth >= 12) {
-                    $totals['Quarter_ending_december_total'] += $basic + $ot + $daVda + $lwf;
+                    $totals['Quarter_ending_december_total'] += $basic + $ot + $daVda + $lwf + $pt + $pf + $esi + $tds + $fines + $damages + $otherDeduction;
                     $totals['Quarter_ending_december_total_basic'] += $basic;
                     $totals['Quarter_ending_december_OT'] += $ot;
                     $totals['Quarter_ending_december_DA_VDA'] += $daVda;
                     $totals['Quarter_ending_december_LWF'] += $lwf;
+                    $totals['Quarter_ending_december_gratuity'] += $gratuity;
+                    $totals['Quarter_ending_december_standard_order'] += $pt + $pf + $esi + $tds + $lwf;
+                    $totals['Quarter_ending_december_deduction_wages'] += $fines + $damages + $otherDeduction;
+                    $totals['Quarter_ending_december_bonus'] += $bonus;
+                    $totals['Quarter_ending_december_unpaid_accumulations'] += $otherDeduction;
                 }
             }
         
@@ -870,28 +921,53 @@ class AllPdfGenrationForms extends Controller
             ];
         }
         
-        public function generateFormB($name, $branch_entity_id, $year)
-        {
-            // Check if the form name is valid
-            if ($name === 'formB') {
-                // Fetch the data for form B
-                $detailsData = $this->fetchFormBData($branch_entity_id, $year);
-            } else {
-                return back()->withErrors(['error' => 'Invalid form name specified.']);
-            }
+        public function generateFormB($branch_entity_id, $year, $prefix)
+{
+
+    // Fetch the data for form B
+    $detailsData = $this->fetchFormBData($branch_entity_id, $year);
+    
+    // Ensure 'pay_register_details' is present and is a collection
+    if (!isset($detailsData['pay_register_details']) || !$detailsData['pay_register_details'] instanceof \Illuminate\Support\Collection) {
+        return back()->withErrors(['error' => 'Invalid data received: Missing pay register details.']);
+    }
+
+    // Retrieve the first item from the collection
+    $firstItem = $detailsData['pay_register_details']->first();
+
+    // Check if 'id' exists in the first item
+    if (!isset($firstItem->id)) {
+        return back()->withErrors(['error' => 'Invalid data received: Missing state ID.']);
+    }
+
+    // Fetch state-wise forms for the given state ID and prefix
+    $stwa = StateWiseAllForms::where('state_id', $firstItem->id)
+        ->where('form_prefix', $prefix)
+        ->where('is_active', 1)
+        ->first();
+
+    if (!$stwa) {
+        return back()->withErrors(['error' => 'No active forms found for this state.']);
+    }
+
+    // Construct the PDF view name
+    $pdfViewName = "{$stwa->directory_name}.{$stwa->html_form_name}";
+
+    // Prepare data for the PDF view
+    $data = [
+        'payRegisterDetails' => $detailsData['pay_register_details'],
+        'totals' => $detailsData['totals'],
+        'page' => $pdfViewName,
+        'is_pdf' => true,
+    ];
+    // Generate the PDF using DomPDF
+    $pdf = PDF::loadView($data['page'], $data)->setPaper('a4', 'landscape');
+
+    // Return the PDF as a stream
+    return $pdf->stream('pdf-generation.pdf');
+}
+
         
-            $data = [
-                'payRegisterDetails' => $detailsData['pay_register_details'],
-                'totals' => $detailsData['totals'],
-                'page' => 'PDFformat1.pdfform3',  // Ensure this points to a valid Blade view
-                'is_pdf' => true,
-            ];
-            // Generate the PDF using DomPDF
-            $pdf = PDF::loadView($data['page'], $data)->setPaper('a4', 'landscape');
-        
-            // Return the PDF as a stream
-            return $pdf->stream('pdf-generation.pdf');
-        }
       
     public function leaveRegister($branchSelect){
         return CompanyModel::join('company_branch', 'company_branch.company_id', '=', 'company.company_id')
@@ -976,12 +1052,11 @@ class AllPdfGenrationForms extends Controller
     }
 
 
-public function supensionData($branchSelect, $supensionDate = null) {
+public function supensionData($branchSelect, $supensionDate) {
     // If no date is provided, default to the current month and year
     $currentMonth = $supensionDate 
                     ? Carbon::parse("01-" . $supensionDate . "-" . Carbon::now()->year) // Assuming $supensionDate is just a month number like "12"
                     : Carbon::now()->format('m'); // Get current month as 'm'
-
     return SuspensionModel::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'suspension.employee_id')
         ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
         ->join('company', 'company.company_id', '=', 'suspension.company_id')
@@ -1020,47 +1095,71 @@ public function supensionData($branchSelect, $supensionDate = null) {
 }
 
  
-    public function generateSuspesion($name,$branchId,$supensionDate)
+    public function generateSuspesion($branchId,$supensionDate,$prefix)
     {   
         // Fetching data based on form name (attendance or pay)
-        if ($name === 'suspensionForm') {
+       
         $detailsData = $this->supensionData($branchId,$supensionDate);
-        if (!$detailsData->isEmpty()) {
-            // Access the first element (since it's an array of items) and check its attributes
-            $data = $detailsData->first();
-            // Check for other condition if needed (for example 'id' value)
-            if ($data->id == 31) {
-                $name = "TNPdfForms.tn_suspension_pdf_form"; 
-            }elseif($data->id == 29){
-                $name = "pdfFormate.form_7"; 
 
+            if ($detailsData->isEmpty()) {
+                return back()->withErrors(['error' => 'No form data available for the given parameters.']);
             }
-        }
-        } else {
-        return back()->withErrors(['error' => 'Invalid form name specified.']);
-    }
 
-    // Check if $detailsData is null before calling isEmpty()
-    if (is_null($detailsData) || $detailsData->isEmpty()) {
-        return back()->withErrors(['error' => 'No records found for the given date range.']);
-    }
-    // Prepare the data for the PDF view
-    $data = [
-        'details' => $detailsData,
-        'page' => $name,
-        'is_pdf' => true,
-        ];
+            $data = $detailsData->first(); 
 
-    // Generate the PDF using DomPDF
-    $pdf = PDF::loadView($data['page'], $data)->setPaper('a2', 'landscape');
 
-    // Return the PDF as a stream
-    return $pdf->stream('pdf-generation.pdf');
+            if (!isset($data['id'])) {
+                return back()->withErrors(['error' => 'Invalid data received.']);
+            }
+
+            // Fetch state-wise forms for the given state ID
+            $stwa = StateWiseAllForms::where('state_id', $data['id'])
+            ->where('form_prefix', $prefix)
+            ->where('is_active', 1)
+            ->first();
+            
+            if (!$stwa) { // Check if no active form exists
+                return back()->withErrors(['error' => 'No active forms found for this state.']);
+            }
+            
+            $pdfViewName = null;
+            
+            $form_name = $stwa->html_form_name; 
+            $directory_name = $stwa->directory_name;
+            
+            $pdfViewName = "{$directory_name}.{$form_name}";
+            
+            
+
+            if (!$pdfViewName) {
+                return back()->withErrors(['error' => 'No matching form found.']);
+            }
+
+            // Convert detailsData to collection if it's an array
+            $detailsData = collect($detailsData);
+
+            if ($detailsData->isEmpty()) {
+                return back()->withErrors(['error' => 'No records found for the given date range.']);
+            }
+
+            // Prepare data for the PDF view
+            $data = [
+                'details' => $detailsData,
+                'page' => $pdfViewName,
+                'is_pdf' => true,
+            ];
+
+            // Generate PDF using DomPDF
+            $pdf = PDF::loadView($pdfViewName, $data)->setPaper('a4', 'landscape');
+
+            // Return PDF as a stream
+            return $pdf->stream('pdf-generation.pdf');
+
+
     }
     
-    public function advanceAmountData($branchSelect, $supensionDate = null) {
+    public function advanceAmountData($branchSelect, $advanceDate) {
         // If no date is provided, default to the current month and year
-    
             return AdvanceAmountModel::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'advance_amount.employee_id')
                 ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
                 ->join('company', 'company.company_id', '=', 'advance_amount.company_id')
@@ -1070,7 +1169,7 @@ public function supensionData($branchSelect, $supensionDate = null) {
                 ->leftJoin('department', 'department.department_id', '=', 'ej.department')
                 ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
                 ->where('advance_amount.branch_entity_id', $branchSelect)
-                ->where('advance_amount.month', $supensionDate)
+                ->where('advance_amount.month', $advanceDate)
                 ->where('advance_amount.is_active', 1)
                 ->select(
                     DB::raw("CONCAT(
@@ -1101,6 +1200,7 @@ public function supensionData($branchSelect, $supensionDate = null) {
             // Fetching data based on form name (attendance or pay)
             if ($name === 'advanceAmountForm') {
             $detailsData = $this->advanceAmountData($branchId,$advanceDate);
+            
             } else {
             return back()->withErrors(['error' => 'Invalid form name specified.']);
         }
@@ -1122,11 +1222,10 @@ public function supensionData($branchSelect, $supensionDate = null) {
         return $pdf->stream('pdf-generation.pdf');
         }
     
-
         public function formblwfdetail(Request $request) {
             $data['page'] = "FormBLWF.form_b_lwf_list";
         
-            // Fetch the branchSelect parameter from the request or default to null
+            // Fetch the branch parameter from the request or default to null
             $branch = $request->query('branch', null);
         
             // Fetch company hierarchy
@@ -1137,26 +1236,42 @@ public function supensionData($branchSelect, $supensionDate = null) {
                 ->join('states', 'company_branch.branch_state_id', '=', 'states.id')
                 ->where('pay_register.is_active', 1);
         
-            // Apply branch filter if branchSelect is provided
+            // Apply branch filter if branch is provided
             if ($branch) {
                 $query->where('pay_register.branch_entity_id', $branch);
             }
         
             // Execute the query to get pay register details
-            $data['payRegisterDetails'] = $query
+            $payRegisterDetails = $query
                 ->select(
                     'pay_register.branch_entity_id',
-                    'company_branch.branch_name','company_branch.branch_prefix',
-                    'states.state_name'
+                    'company_branch.branch_name',
+                    'company_branch.branch_prefix',
+                    'states.state_name',
+                    'states.id as state_id' // Select state ID for later use
                 )
                 ->selectRaw('YEAR(pay_register.monthly_start_date) as year')
                 ->groupBy('pay_register.branch_entity_id', 'year')
                 ->orderBy('year', 'desc') // Order results by year in descending order
                 ->get();
         
+            // Collect unique state IDs from the pay register details
+            $stateIds = $payRegisterDetails->pluck('state_id')->unique();
+        
+            // Retrieve state-wise forms for the collected state IDs
+            $stateWiseForms = StateWiseAllForms::whereIn('state_id', $stateIds)->get();
+        
+            // Group forms by state ID and map to their form prefixes
+            $data['stateswiseprefix'] = $stateWiseForms->groupBy('state_id')->map(function ($forms) {
+                return $forms->pluck('form_prefix');
+            });
+           
+            // Assign pay register details to the data array
+            $data['payRegisterDetails'] = $payRegisterDetails;
             // Return the view with the data
             return view('admin-main-view', $data);
         }
+        
         
         public function maternityFormData($branchSelect, $employeeId, $year, $month)
         {
@@ -1663,7 +1778,6 @@ private function calculatePL($detailsData, $month, $employeeId)
     // Return the PDF as a stream
     return $pdf->stream('pdf-generation.pdf');
     }
-
     public function suspensionRegisterData(Request $request)
     {
         // Fetch company hierarchy data
@@ -1688,10 +1802,16 @@ private function calculatePL($detailsData, $month, $employeeId)
     
         // Build the query
         $query = SuspensionModel::join('company_branch', 'company_branch.branch_entity_id', '=', 'suspension.branch_entity_id')
-        ->join('states', 'states.id', '=', 'company_branch.branch_state_id')
+            ->join('states', 'states.id', '=', 'company_branch.branch_state_id')
             ->where('suspension.is_active', 1)
-            ->select('suspension.date_of_suspension', 'suspension.branch_entity_id',
-            'company_branch.branch_name','company_branch.branch_prefix','states.state_name')
+            ->select(
+                'suspension.date_of_suspension',
+                'suspension.branch_entity_id',
+                'company_branch.branch_name',
+                'company_branch.branch_prefix',
+                'states.state_name',
+                'states.id as state_id' // Select state ID for later use
+            )
             ->selectRaw('MONTH(suspension.date_of_suspension) as month')
             ->selectRaw('YEAR(suspension.date_of_suspension) as year')
             ->groupBy('suspension.branch_entity_id', 'month', 'year'); // Group by branch, month, and year if necessary
@@ -1709,13 +1829,26 @@ private function calculatePL($detailsData, $month, $employeeId)
         // Execute the query
         $detailsData = $query->get();
     
+        // Collect unique state IDs from the suspension details
+        $stateIds = $detailsData->pluck('state_id')->unique();
+    
+        // Retrieve state-wise forms only if there are valid state IDs
+        if ($stateIds->isNotEmpty()) {
+            $stateWiseForms = StateWiseAllForms::whereIn('state_id', $stateIds)->get();
+            // Group forms by state ID and map to their form prefixes
+            $stateswiseprefix = $stateWiseForms->groupBy('state_id')->map(function ($forms) {
+                return $forms->pluck('form_prefix');
+            });
+            
+        } 
+    
         // Prepare data to pass to the view
         $data = [
             'detailsData' => $detailsData,
+            'stateswiseprefix' => $stateswiseprefix,
             'companies' => $companies,
             'page' => "suspension.suspension_pdf_generation",
         ];
-    
         // Return view with data
         return view('admin-main-view')->with($data);
     }

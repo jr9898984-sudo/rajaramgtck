@@ -106,9 +106,26 @@
                                             <td>{{ $payRegister->year ?? 'N/A' }}</td>
                                             <td>
                                            
-                                            <a class="btn btn-primary btn-sm" href="{{ url('formb/formB/' . $payRegister->branch_entity_id . '/' . $payRegister->year) }}">
-                                            Download
-                                                </a>
+                                            
+                                                @if(isset($stateswiseprefix[$payRegister->state_id]))
+                                                            @php 
+                                                                $formPrefixes = $stateswiseprefix[$payRegister->state_id]; 
+                                                                $processedStates[] = $payRegister->state_name; // Mark this state as processed
+                                                            @endphp
+
+                                                            @if($formPrefixes->contains('KAQF'))
+                                                            <a class="btn btn-primary btn-sm" href="{{ url('formb/' . $payRegister->branch_entity_id . '/' . $payRegister->year. '/KAQF') }}">
+                                                                Download
+                                                                    </a>
+                                                            @endif
+
+                                                            @if($formPrefixes->contains('TNQF'))
+                                                            <a class="btn btn-primary btn-sm" href="{{ url('formb/' . $payRegister->branch_entity_id . '/' . $payRegister->year. '/TNQF') }}">
+                                                                Download
+                                                            </a>
+                                                                @endif
+
+                                                        @endif
                                             </td>
                                         </tr>
                                     @endforeach

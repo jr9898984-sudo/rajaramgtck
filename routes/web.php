@@ -336,7 +336,7 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::post('/All-pdf-generation-forms-list', [AllPdfGenrationForms::class, 'setgeneratePdforms']);
 
     Route::get('/form-b-lwf-list', [AllPdfGenrationForms::class, 'formblwfdetail']);
-    Route::get('/formb/{name}/{branchId}/{year}', [AllPdfGenrationForms::class, 'generateFormB']);
+    Route::get('/formb/{branchId}/{year}/{prefix}', [AllPdfGenrationForms::class, 'generateFormB']);
 
     Route::get('/child-labour-pdf-list', [AllPdfGenrationForms::class, 'childLabourPdfList']);
 
@@ -389,10 +389,10 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/formU-form-generate/{prefix}/{branchId}/{year}/{State}', [AllPdfGenrationForms::class, 'generateformUpdf']);
 
     Route::get('/suspension-form', [AllPdfGenrationForms::class, 'supensionData']);
-    Route::get('/suspension-form-generate/{name}/{branchId}/{supensionDate}', [AllPdfGenrationForms::class, 'generateSuspesion']);
+    Route::get('/suspension-form-generate/{branchId}/{supensionDate}/{prefix}', [AllPdfGenrationForms::class, 'generateSuspesion']);
 
     Route::get('/workmen-form', [WorkmenForm1Controller::class, 'workmenData']);
-    Route::get('/workmen-form-generate/{name}/{branchId}/{month}', [WorkmenForm1Controller::class, 'generateWorkmen']);
+    Route::get('/workmen-form-generate/{branchId}/{month}/{prefix}', [WorkmenForm1Controller::class, 'generateWorkmen']);
 
     Route::get('/advance-amount-form', [AllPdfGenrationForms::class, 'advanceAmountData']);
     Route::get('/advance-amount-form-generate/{name}/{branchId}/{advanceDate}', [AllPdfGenrationForms::class, 'generateadvanceAmount']);

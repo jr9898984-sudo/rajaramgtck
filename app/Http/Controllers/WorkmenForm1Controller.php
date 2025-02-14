@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 use Barryvdh\DomPDF\Facade\Pdf;
+use App\Models\StateWiseAllForms; 
 
 class WorkmenForm1Controller extends Controller
 {
@@ -54,6 +55,7 @@ class WorkmenForm1Controller extends Controller
                 ->whereRaw("DATE_FORMAT(cb.commencement_date, '%Y-%m') <= ?", [$currentMonthYear]) // Only fetch branches that started before or in the current month
                 ->selectRaw("
                     sta.state_name,
+                    sta.id as state_id,
                     DATE_FORMAT(cb.commencement_date + INTERVAL (months_sequence.n) MONTH, '%Y-%m') as month,
                     cb.branch_entity_id, 
                     cb.branch_name, 
@@ -81,14 +83,24 @@ class WorkmenForm1Controller extends Controller
             
             // **Get Results**
             $employees = $query->get();
+            // Collect unique state IDs from the pay register details
+            $stateIds = $employees->pluck('state_id')->unique();
+        
+            // Retrieve state-wise forms for the collected state IDs
+            $stateWiseForms = StateWiseAllForms::whereIn('state_id', $stateIds)->get();
+        
+            // Group forms by state ID and map to their form prefixes
+            $stateswiseprefix = $stateWiseForms->groupBy('state_id')->map(function ($forms) {
+                return $forms->pluck('form_prefix');
+            });
                 
         // Prepare data to pass to the view
         $data = [
             'detailsData' => $employees,
+            'stateswiseprefix' => $stateswiseprefix,
             'companies' => $companies,
             'page' => "workmenForm1.workmen_pdf_generation",
         ];
-    
         // Return view with data
         return view('admin-main-view')->with($data);
     }
@@ -148,40 +160,64 @@ class WorkmenForm1Controller extends Controller
     
     
      
-    public function generateWorkmen($name, $branchId, $month)
+    public function generateWorkmen($branchId, $month,$prefix)
     {   
         // Fetch data based on form name
-        if ($name === 'workmenForm') {
-            $detailsData = $this->workmenData($branchId, $month);
-            // Check if $detailsData is null or empty BEFORE converting to an array
-            if (is_null($detailsData) || $detailsData->isEmpty()) {
-                return back()->withErrors(['error' => 'No records found for the given date range.']);
-            }
-    
-            // Access first element and check attributes
-            $data = $detailsData->first();
-            if (isset($data->id) && $data->id == 31) {
-                $name = "TNPdfForms.tn_workmen_pdf_form"; 
-            }
-        } else {
-            return back()->withErrors(['error' => 'Invalid form name specified.']);
+        $detailsData = $this->workmenData($branchId, $month);
+        if ($detailsData->isEmpty()) {
+            return back()->withErrors(['error' => 'No form data available for the given parameters.']);
         }
-    
-        // Now convert it to an array after all checks
-        $detailsDatas = $detailsData->toArray();
-    
-        // Prepare the data for the PDF view
+
+        $data = $detailsData->first(); 
+
+        if (!isset($data->id)) {
+            return back()->withErrors(['error' => 'Invalid data received.']);
+        }
+
+        // Fetch state-wise forms for the given state ID
+        $stwa = StateWiseAllForms::where('state_id', $data->id)
+        ->where('form_prefix', $prefix)
+        ->where('is_active', 1)
+        ->first();
+        
+        if (!$stwa) { // Check if no active form exists
+            return back()->withErrors(['error' => 'No active forms found for this state.']);
+        }
+        
+        $pdfViewName = null;
+        
+        $form_name = $stwa->html_form_name; 
+        $directory_name = $stwa->directory_name;
+        
+        $pdfViewName = "{$directory_name}.{$form_name}";
+        
+        
+
+        if (!$pdfViewName) {
+            return back()->withErrors(['error' => 'No matching form found.']);
+        }
+
+        // Convert detailsData to collection if it's an array
+        $detailsData = collect($detailsData);
+
+        if ($detailsData->isEmpty()) {
+            return back()->withErrors(['error' => 'No records found for the given date range.']);
+        }
+
+        // Prepare data for the PDF view
         $data = [
-            'details' => $detailsDatas,
-            'page' => $name,
+            'details' => $detailsData,
+            'page' => $pdfViewName,
             'is_pdf' => true,
         ];
-    
-        // Generate the PDF using DomPDF
-        $pdf = PDF::loadView($data['page'], $data)->setPaper('a2', 'landscape');
-    
-        // Return the PDF as a stream
+
+        // Generate PDF using DomPDF
+        $pdf = PDF::loadView($pdfViewName, $data)->setPaper('a4', 'landscape');
+
+        // Return PDF as a stream
         return $pdf->stream('pdf-generation.pdf');
+
+
     }
     
     

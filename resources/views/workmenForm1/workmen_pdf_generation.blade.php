@@ -119,9 +119,20 @@
                                             <td>Workmen Register Form</td>
                                             <td>{{ \Carbon\Carbon::parse($detail->month . '-01')->format('F Y') }}</td>
                                             <td>
-                                                <a class="btn btn-primary btn-sm" href="{{ url('workmen-form-generate/workmenForm/' . ($detail->branch_entity_id ?? '') . '/' . $detail->month) }}">
-                                                    Download
-                                                </a>
+                                                @if(isset($stateswiseprefix[$detail->state_id]))
+                                                            @php 
+                                                                $formPrefixes = $stateswiseprefix[$detail->state_id]; 
+                                                                $processedStates[] = $detail->state_name; // Mark this state as processed
+                                                            @endphp
+
+                                                            @if($formPrefixes->contains('TNWM'))
+                                                                <a class="btn btn-primary btn-sm" href="{{ url('workmen-form-generate/' . ($detail->branch_entity_id ?? '') . '/' . $detail->month. '/TNWM') }}">
+                                                                    Download
+                                                                </a>
+                                                            @endif
+
+                                                        @endif
+                                
                                             </td>
                                         </tr>
                                     @endforeach

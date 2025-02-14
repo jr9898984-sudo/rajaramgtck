@@ -89,28 +89,39 @@
                                             </tr>
 
                                             @foreach($details as $detail)
-                                            <?php $i=1; ?>  
-                                        <tr style="text-align: center;">
-                                            <td>{{ $i++ }}</td>
-                                            <td>{{ $detail->employee_id }}</td>
-                                            <td>{{ $detail->fullname }} and {{ $detail->current_address_line1 }}</td>
-                                            <td>{{ $detail->designation_name }}</td>
-                                            <td>{{ $detail->employment_type }}</td>
-                                            <td>{{ \Carbon\Carbon::parse($detail->entity_date_of_joining)->format('d M, Y') }}</td>
-                                            <td>@if(!empty($detail->completion_480_days))
-                                                {{ \Carbon\Carbon::parse($detail->completion_480_days)->format('d M, Y') }}
-                                            @else
-                                                Nill
-                                            @endif</td>
-                                            <td>@if(!empty($detail->completion_480_days))
-                                                {{ \Carbon\Carbon::parse($detail->completion_480_days)->format('d M, Y') }}
-                                            @else
-                                                Nill
-                                            @endif</td>
-                                            <td></td>
-                                            <td></td>
-                                        </tr>
-                                    @endforeach  
+    <?php $i=1; ?>  
+    <tr style="text-align: center;">
+        <td>{{ $i++ }}</td>
+        <td>{{ $detail->employee_id ?? 'Nill' }}</td>
+        <td>{{ $detail->fullname ?? 'Nill' }} and {{ $detail->current_address_line1 ?? 'Nill' }}</td>
+        <td>{{ $detail->designation_name ?? 'Nill' }}</td>
+        <td>{{ $detail->employment_type ?? 'Nill' }}</td>
+        <td>
+            @if(!empty($detail->entity_date_of_joining))
+                {{ \Carbon\Carbon::parse($detail->entity_date_of_joining)->format('d M, Y') }}
+            @else
+                Nill
+            @endif
+        </td>
+        <td>
+            @if(!empty($detail->completion_480_days))
+                {{ \Carbon\Carbon::parse($detail->completion_480_days)->format('d M, Y') }}
+            @else
+                Nill
+            @endif
+        </td>
+        <td>
+            @if(!empty($detail->completion_480_days))
+                {{ \Carbon\Carbon::parse($detail->completion_480_days)->format('d M, Y') }}
+            @else
+                Nill
+            @endif
+        </td>
+        <td></td>
+        <td></td>
+    </tr>
+@endforeach
+
                                         
                                        
                                         
