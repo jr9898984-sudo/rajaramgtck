@@ -219,6 +219,12 @@
                         <div class="sb-nav-link-icon"><i class="fas fa-dollar-sign"></i></div>
                         Workmen Form1 List
                     </a>
+                    <a class="nav-link {{ Request::is('ot-register-list') ? 'active' : '' }}"
+                     href="{{ url('/ot-register-list') }}">
+                     <div class="sb-nav-link-icon"><i class="fas fa-dollar-sign"></i></div>
+                    OT Register List
+                    </a>
+
                 </div>
             </div>
             <div class="sb-sidenav-footer">

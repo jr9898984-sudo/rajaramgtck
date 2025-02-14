@@ -32,6 +32,7 @@ class EmployeePersonalDetail extends Model
         'physical_handicapped',
         'religion',
         'age',
+        'spouse_name',
         'handicapped_doc_image_path',
         'is_active',
     ];

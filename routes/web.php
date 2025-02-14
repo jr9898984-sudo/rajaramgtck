@@ -39,7 +39,7 @@ use App\Http\Controllers\LeavePolicyController;
 use App\Http\Controllers\TnPayRegisterPdfFormController;
 use App\Http\Controllers\EmployeesUploadController;
 use App\Http\Controllers\AllPdfGenrationForms;
-
+use App\Http\Controllers\LeaveRegisterController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\UserRoleController;
 use App\Http\Controllers\EntityDocController;
@@ -424,9 +424,9 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/download-advance-amount', [AdvanceAmountController::class, 'downloadAdvanceAmountSample'])->name('downloadAdvanceAmountSample');
     Route::post('/advance-amount-upload', [AdvanceAmountController::class, 'uploadAdvanceFile'])->name('file.upload');
 
-    Route::get('/leave-register-list', [AllPdfGenrationForms::class, 'leaveRegisterData']);
-    Route::get('/leave-register-formf-generate/{name}/{branchId}/{employeeId}/{date}/{month}', [AllPdfGenrationForms::class, 'generateLeaveRegisterFormF']);
-    Route::get('/leave-register-formh-generate/{name}/{branchId}/{employeeId}/{date}', [AllPdfGenrationForms::class, 'generateLeaveRegisterFormH']);
+    Route::get('/leave-register-list', [LeaveRegisterController::class, 'leaveRegisterData']);
+    Route::get('/leave-register-formf-generate/{name}/{branchId}/{employeeId}/{date}/{month}', [LeaveRegisterController::class, 'generateLeaveRegisterFormF']);
+    Route::get('/leave-register-formh-generate/{name}/{branchId}/{employeeId}/{date}/{month}', [LeaveRegisterController::class, 'generateLeaveRegisterFormH']);
 
     Route::get('/suspension-register-list', [AllPdfGenrationForms::class, 'suspensionRegisterData']);
     Route::get('/advance-register-list', [AllPdfGenrationForms::class, 'advanceRegisterData']);

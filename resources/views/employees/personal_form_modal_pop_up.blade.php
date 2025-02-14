@@ -130,22 +130,38 @@
 
                                     <!-- Marital Status -->
                                     <div class="form-floating col-md-3 mb-3">
-                                        @php
-                                            $marital_statuses = ['single', 'married', 'divorced', 'widowed']; // Hardcoded array for marital status
-                                        @endphp
-                                        <select class="form-control @error('marital_status') is-invalid @enderror" id="marital_status" name="marital_status">
-                                            <option value="">Select Status</option>
-                                            @foreach($marital_statuses as $status)
-                                                <option value="{{ $status }}" {{ old('marital_status', $personal_data->marital_status ?? '') == $status ? 'selected' : '' }}>
-                                                    {{ ucfirst($status) }}
-                                                </option>
-                                            @endforeach
-                                        </select>                                   
-                                             <label for="marital_status" class="ps-4">Marital Status</label>
-                                        @error('marital_status')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
+    @php
+        $marital_statuses = ['single', 'married', 'divorced', 'widowed'];
+        $selectedMaritalStatus = old('marital_status', $personal_data->marital_status ?? '');
+    @endphp
+    <select class="form-control @error('marital_status') is-invalid @enderror" 
+            id="marital_status" name="marital_status">
+        <option value="">Select Status</option>
+        @foreach($marital_statuses as $status)
+            <option value="{{ $status }}" {{ $selectedMaritalStatus == $status ? 'selected' : '' }}>
+                {{ ucfirst($status) }}
+            </option>
+        @endforeach
+    </select>                                   
+    <label for="marital_status" class="ps-4">Marital Status</label>
+    @error('marital_status')
+        <div class="invalid-feedback">{{ $message }}</div>
+    @enderror
+</div>
+
+<!-- Spouse Name Field (Initially Hidden Unless Married is Selected) -->
+<div class="form-floating col-md-3 mb-3" id="spouse_name_field" style="display: none;">
+    <input type="text" class="form-control @error('spouse_name') is-invalid @enderror" 
+           id="spouse_name" name="spouse_name" 
+           value="{{ old('spouse_name', $personal_data->spouse_name ?? '') }}" 
+           placeholder="Enter Spouse Name">
+    <label for="spouse_name" class="ps-4">Spouse Name</label>
+    @error('spouse_name')
+        <div class="invalid-feedback">{{ $message }}</div>
+    @enderror
+</div>
+
+
 
                                    
                                     <div class="form-floating col-md-3 mb-3">
@@ -289,4 +305,27 @@ $(document).ready(function() {
     // Initialize the state based on the selected value on page load
     toggleHandicappedFileGroup();
 });
+</script>
+
+<!-- JavaScript to Show/Hide Spouse Name Field -->
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const maritalStatus = document.getElementById("marital_status");
+        const spouseNameField = document.getElementById("spouse_name_field");
+
+        function toggleSpouseField() {
+            if (maritalStatus.value === "married") {
+                spouseNameField.style.display = "block";
+            } else {
+                spouseNameField.style.display = "none";
+                document.getElementById("spouse_name").value = ""; // Clear field if hidden
+            }
+        }
+
+        // Run on page load (in case of edit mode with preselected value)
+        toggleSpouseField();
+
+        // Listen for changes
+        maritalStatus.addEventListener("change", toggleSpouseField);
+    });
 </script>

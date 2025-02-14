@@ -93,11 +93,24 @@
                     <p class="text-muted">{{ isset($personal_data['blood_group']) ? $personal_data['blood_group'] : 'Not set' }}</p>
                 </div>
                 <div class="col-sm-6">
-                    <blockquote class="blockquote">
-                        <h5>Marital Status</h5>
-                    </blockquote>
-                    <p class="text-muted">{{ isset($personal_data['marital_status']) ? ucfirst($personal_data['marital_status']) : 'Not set' }}</p>
-                </div>
+               <blockquote class="blockquote">
+                 <h5>Marital Status</h5>
+              </blockquote>
+                <p class="text-muted">
+                {{ isset($personal_data['marital_status']) ? ucfirst($personal_data['marital_status']) : 'Not set' }}
+                 </p>
+
+             <!-- Show Spouse Name only if Marital Status is 'Married' -->
+               @if(isset($personal_data['marital_status']) && $personal_data['marital_status'] === 'married')
+             <blockquote class="blockquote">
+            <h5>Spouse Name</h5>
+            </blockquote>
+           <p class="text-muted">
+              {{ isset($personal_data['spouse_name']) ? ucfirst($personal_data['spouse_name']) : 'Not set' }}
+            </p>
+            @endif
+             </div>
+
                 <div class="col-sm-6">
                     <blockquote class="blockquote">
                         <h5>Physical Handicapped</h5>

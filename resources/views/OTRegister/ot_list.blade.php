@@ -2,9 +2,9 @@
     <div class="content-page">
     <div class="container-fluid px-4">
             <!-- Welcome Section -->  
-            <h1 class="mt-4">OverTime  Register</h1>
+            <h1 class="mt-4">PDF Genration</h1>
             <ol class="breadcrumb mb-4">
-                <li class="breadcrumb-item active">Dashboard/OverTime  Register</li>
+                <li class="breadcrumb-item active">Dashboard/PDF Genration</li>
             </ol>
             <!-- Success and Error Messages -->
             @if (session('success'))
@@ -28,16 +28,17 @@
                     <div class="card">
                         <div class="card-header d-flex justify-content-between">
                             <div class="header-title">
-                                <h4 class="card-title">OverTime  Register List</h4>
+                                <h4 class="card-title">OT PDF Genration</h4>
                             </div>
                         </div>
                                                 <div class="card-body">
                             
                             <form action="{{ url('/ot-register-list') }}" method="GET">
                             <div class="row">
-
+                                  
 
                             <div class="form-floating col-md-4 mb-3">
+                                
                                         <select id="company" name="company" class="form-control @error('company') is-invalid @enderror" onchange="updateEntityDropdown()">
                                             <option value="">Select Group</option>
                                             <!-- Company options will be populated by JavaScript -->
@@ -85,7 +86,7 @@
                                             <th>State Name</th>
                                             <th>Branch code</th>
                                             <th>Branch Name</th>
-                                        <th>Month and Year</th>
+                                        <th>Periodic Cycle</th>
                                             <th>Form Name</th>
                                             <th>Action</th>
                                         </tr>
@@ -101,7 +102,7 @@
                                                 <td>{{ \Carbon\Carbon::parse($ot->monthly_start_date)->format('M Y') }}</td> <!-- Use $ot->monthly_start_date here -->
 
 
-                                                <td>OT register</td>
+                                                <td>Overtime Register for Workers</td>
                                               
                                                      <td>
                                                      <a class="btn btn-primary btn-sm" href="{{ url('ot-form-generate/otregister/' . $ot->branch_entity_id . '/' . \Carbon\Carbon::parse($ot->monthly_start_date)->year . '/' . \Carbon\Carbon::parse($ot->monthly_start_date)->month) }}">
