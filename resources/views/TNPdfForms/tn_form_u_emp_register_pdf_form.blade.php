@@ -116,7 +116,7 @@
 
 
                                                 <td>{{ $details['date_of_suspension'] ?? '-' }}</td>
-                                                <td>{{ implode(' ', array_filter([$details['bank_account_number'] ?? '-', $details['bank_name'] ?? '-', $details['ifsc_code'] ?? '-'])) }}</td>
+                                                <td>{{ implode(', ', array_filter([$details['bank_account_number'] ?? '-', $details['bank_name'] ?? '-', $details['ifsc_code'] ?? '-'], fn($value) => trim($value) !== '')) }}</td>
                                                 <td>-</td>
                                                 <td>{{ $details['mobile_number'] ?? '-' }}</td>
                                                 <td>{{ $details['official_email'] ?? '-' }}</td>
