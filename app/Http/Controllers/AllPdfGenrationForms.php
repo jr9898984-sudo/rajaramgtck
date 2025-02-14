@@ -2354,15 +2354,15 @@ private function calculatePL($detailsData, $month, $employeeId)
                     return $pdf->stream('pdf-generation.pdf');
                 }
 
+
                 public function generateforformTNFUDate($prefix, $branchId, $year, $State)
                 {
-                    // Fetch active form for the given state and prefix
                     $stwa = StateWiseAllForms::where('state_id', $State)
                         ->where('form_prefix', $prefix)
                         ->where('is_active', 1)
                         ->first();
                 
-                    if (!$stwa) { // Check if no active form exists
+                    if (!$stwa) { 
                         return back()->withErrors(['error' => 'No active forms found for this state.']);
                     }
                 
@@ -2374,14 +2374,37 @@ private function calculatePL($detailsData, $month, $employeeId)
                         return back()->withErrors(['error' => 'No matching form found.']);
                     }
                 
-                    // Calculate last month's start date
-                    $lastMonthStartDate = Carbon::now()->subMonth()->startOfMonth()->format('Y-m-d');
+                    // Call getDetailsTNFU() only when prefix is "TNFU"
+                    $FHEDCData = collect(); // Initialize an empty collection
+                    if ($prefix === "TNFU") {
+                        $FHEDCData = $this->getDetailsTNFU($prefix, $branchId, $year, $State);
+                    }
                 
-                    // Calculate the minimum joining date (480 days before last month's start date)
+                    if ($FHEDCData->isEmpty()) {
+                        return back()->withErrors(['error' => 'No relevant data found for PDF generation.']);
+                    }
+                
+                    // Convert collection to array for PDF generation
+                    $data = [
+                        'page' => $pdfViewName,
+                        'FHEDCData' => $FHEDCData->toArray(),
+                        'is_pdf' => true,
+                    ];
+                
+                    // Generate PDF
+                    $pdf = PDF::loadView($pdfViewName, $data)->setPaper('a2', 'landscape');
+                
+                    return $pdf->stream('pdf-generation.pdf');
+                }
+                
+                
+                public function getDetailsTNFU($prefix, $branchId, $year, $State)
+                {
+                    $lastMonthStartDate = Carbon::now()->subMonth()->startOfMonth()->format('Y-m-d');
                     $minJoiningDate = Carbon::parse($lastMonthStartDate)->subDays(480)->format('Y-m-d');
                 
-                    // Fetch required data
-                    $FHEDCData = AttendanceRegister::join('company_branch', 'company_branch.branch_entity_id', '=', 'attendance_register.branch_entity_id')
+                    $FHEDCData = DB::table('attendance_register')
+                        ->join('company_branch', 'company_branch.branch_entity_id', '=', 'attendance_register.branch_entity_id')
                         ->join('company', 'company.company_id', '=', 'company_branch.company_id')
                         ->join('service_types', 'service_types.service_type_id', '=', 'company_branch.branch_category_id')
                         ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
@@ -2401,20 +2424,13 @@ private function calculatePL($detailsData, $month, $employeeId)
                             $query->whereNull('employee_status.is_active')
                                 ->orWhere('employee_status.is_active', '<>', 1);
                         })
-                
-                        // Exclude specific service types (case-insensitive)
-                        ->whereNotIn('service_types.service_type_name', ["Factory", "Industry", "Manufacturing Unit"])
-                        ->whereRaw("LOWER(service_types.service_type_name) NOT IN (?, ?, ?)", ["factory", "industry", "manufacturing unit"])
+                        ->whereNotIn(DB::raw('LOWER(service_types.service_type_name)'), ["factory", "industry", "manufacturing unit"])
                 
                         ->where('attendance_register.branch_entity_id', $branchId)
                         ->where('company_branch.branch_entity_id', $branchId)
                         ->whereYear('attendance_register.monthly_start_date', $year)
                         ->where('company_branch.branch_state_id', $State)
-                
-                        // Ensure the employee joined before the calculated minimum joining date
                         ->whereRaw("emp_jobs_dept_detail.entity_date_of_joining <= ?", [$minJoiningDate])
-                
-                        // Ensure attendance is for last month's start date
                         ->whereRaw("DATE(attendance_register.monthly_start_date) = ?", [$lastMonthStartDate])
                 
                         ->selectRaw("
@@ -2430,57 +2446,39 @@ private function calculatePL($detailsData, $month, $employeeId)
                             employee_personal_details.middle_name,
                             employee_personal_details.last_name,
                             employee_personal_details.gender,
+                            employee_personal_details.spouse_name,
                             employee_personal_details.date_of_birth,
                             employee_personal_details.father_name,
                             emp_jobs_dept_detail.entity_date_of_joining, 
                             designation.designation_name,
                             address_details.*,
-                            -- Extract ESI and PF Numbers from JSON column
                             JSON_UNQUOTE(JSON_EXTRACT(attendance_register.emp_details, '$.ESI_NO')) AS ESI_NO,
                             JSON_UNQUOTE(JSON_EXTRACT(attendance_register.emp_details, '$.PF_NO')) AS PF_NO,
+                            JSON_UNQUOTE(JSON_EXTRACT(attendance_register.emp_details, '$.REMARKS')) AS REMARKS,
                             identity_information.aadhaar_card_number,
-                            -- 480-day completion calculation
                             DATE_ADD(emp_jobs_dept_detail.entity_date_of_joining, INTERVAL 480 DAY) AS completion_480_days,
                             attendance_register.monthly_start_date,
                             attendance_register.monthly_end_date,
-                            -- Check if 480th day falls within the attendance period
                             CASE 
                                 WHEN DATE_ADD(emp_jobs_dept_detail.entity_date_of_joining, INTERVAL 480 DAY) 
                                 BETWEEN attendance_register.monthly_start_date AND attendance_register.monthly_end_date 
                                 THEN DATE_ADD(emp_jobs_dept_detail.entity_date_of_joining, INTERVAL 480 DAY) 
                                 ELSE NULL 
                             END AS completion_date_within_range,
-                
                             suspension.date_of_suspension,
-                
                             bank_detail.bank_account_number,
                             bank_detail.bank_name,
                             bank_detail.ifsc_code,
-                
                             emp_contact_info.mobile_number,
                             emp_contact_info.official_email,
-                
                             employee_status.employee_status_date,
                             employee_status.employee_status
                         ")
                         ->get();
                 
-                    // Convert collection to array for PDF generation
-                    $data = [
-                        'page' => $pdfViewName,
-                        'FHEDCData' => $FHEDCData->toArray(), // Convert collection to array
-                        'is_pdf' => true, // If needed
-                    ];
-                
-                    // Generate PDF
-                    $pdf = PDF::loadView($pdfViewName, $data)->setPaper('a2', 'landscape');
-                
-                    return $pdf->stream('pdf-generation.pdf');
+                    return $FHEDCData;
                 }
                 
-
-            
-
 
         public function formUData($State, $branchId, $year)
         {
