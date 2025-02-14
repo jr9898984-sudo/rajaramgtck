@@ -92,33 +92,45 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        @php $i = 1; @endphp
-                                        @foreach($otregister as $ot)
-                                            <tr>
-                                                <td>{{ $i++ }}</td>
-                                                <td> {{ $ot->state_name }}</td>
-                                                <td>{{ $ot->branch_code }}</td>
-                                                <td>{{ $ot->branch_name }}</td>
-                                                <td>{{ \Carbon\Carbon::parse($ot->monthly_start_date)->format('M Y') }}</td> <!-- Use $ot->monthly_start_date here -->
+    @php 
+        $i = 1; 
+        $processedStates = []; // Array to track processed states
+    @endphp
+    @foreach($otregister as $ot)
+        @if(!in_array($ot->state_name, $processedStates)) <!-- Check if the state has been processed -->
+            <tr>
+                <td>{{ $i++ }}</td>
+                <td>{{ $ot->state_name }}</td>
+                <td>{{ $ot->branch_code }}</td>
+                <td>{{ $ot->branch_name }}</td>
+                <td>{{ \Carbon\Carbon::parse($ot->monthly_start_date)->format('M Y') }}</td> <!-- Use $ot->monthly_start_date here -->
+                <td>Overtime Register for Workers</td>
+                <td>
+                    @if(isset($stateswiseprefix[$ot->id])) <!-- Check if the state has form prefixes -->
+                        @php 
+                            $formPrefixes = $stateswiseprefix[$ot->id]->toArray(); // Convert the Collection to an array
+                        @endphp
+                        
+                        <!-- Check for TNOT prefix and display the corresponding download button -->
+                        @if(in_array('TNOT', $formPrefixes))  <!-- Corrected this check -->
+                            <a class="btn btn-primary btn-sm" 
+                                href="{{ url('ot-form-generate/' . $ot->branch_entity_id . '/' . \Carbon\Carbon::parse($ot->monthly_start_date)->year . '/' . \Carbon\Carbon::parse($ot->monthly_start_date)->month . '/TNOT') }}">
+                                Download
+                            </a>
+                        @endif
+                    @endif
+                </td>
+            </tr>
+            
+            @php 
+                $processedStates[] = $ot->state_name; // Mark this state as processed
+            @endphp
+        @endif
+    @endforeach
+</tbody>
 
 
-                                                <td>Overtime Register for Workers</td>
-                                              
-                                                     <td>
-                                                     <a class="btn btn-primary btn-sm" href="{{ url('ot-form-generate/otregister/' . $ot->branch_entity_id . '/' . \Carbon\Carbon::parse($ot->monthly_start_date)->year . '/' . \Carbon\Carbon::parse($ot->monthly_start_date)->month) }}">
-                                                                    Download
-                                                                </a>
 
-                                                    </a>
-
-
-                                                    <!-- Only show the second button when id is 31 -->
-                                                  
-                                                </td>
-
-                                            </tr>
-                                        @endforeach
-                                    </tbody>
                                 </table>
                             </div>
                         </div>
