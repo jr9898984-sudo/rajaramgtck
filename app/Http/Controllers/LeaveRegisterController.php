@@ -133,74 +133,7 @@ public function fetchLeaveRegister($branchSelect, $employeeId, $date)
         ->groupBy('attendance_register.monthly_start_date','emp_company_table.employee_id')
         ->get();
 }
-public function generateLeaveRegisterFormF($name, $branchId, $employeeId, $date, $month)
-{  
-    if ($name !== 'leaveFormF') {
-        return back()->withErrors(['error' => 'Invalid form name specified.']);
-    }
 
-    // Fetch Attendance Data
-    $detailsData = $this->fetchLeaveRegister($branchId, $employeeId, $date);
-    
-    if (empty($detailsData)) {
-        return back()->withErrors(['error' => 'No records found for the given date range.']);
-    }
-
-    $detailsData = collect($detailsData);
-
-    // ✅ Step 1: Fetch Previous Month's Data
-    $previousMonth = Carbon::parse($date)->subMonth()->format('m');
-    $previousMonthData = $detailsData->filter(function ($item) use ($previousMonth) {
-        return Carbon::parse($item['monthly_start_date'])->format('m') == $previousMonth;
-    });
-
-    // ✅ Step 2: Extract Previous PL Balances
-    $previousMonthPLBalances = [];
-    foreach ($previousMonthData as $item) {
-        $empId = $item['employee_id'];
-        $previousMonthPLBalances[$empId] = $item['pl_balance'] ?? 0; // Ensure correct carry forward
-    }
-
-    // ✅ Step 3: Filter Current Month's Data
-    $filteredData = $detailsData->filter(function ($item) use ($month) {
-        return Carbon::parse($item['monthly_start_date'])->format('m') == $month;
-    });
-
-    // ✅ Step 4: Calculate Leave Balances & Carry Forward
-    list($leaveData, $updatedPLBalances) = $this->calculatePL($filteredData, $month, $employeeId, $previousMonthPLBalances);
-
-    // ✅ Step 5: Filter for Yearly & Monthly Data
-    $filteredDataYearly = $detailsData->where('employee_id', $employeeId)
-                                       ->where('id', 29)
-                                       ->values();
-    $filteredDataMonthly = $filteredData->filter(function ($item) use ($month) {
-        return isset($item['monthly_start_date']) 
-            && $item['id'] == 31 
-            && Carbon::parse($item['monthly_start_date'])->format('m') == $month;
-    })->values();
-
-    // ✅ Step 6: Determine the PDF Template
-    $templateName = $filteredDataMonthly->isNotEmpty() ? 
-        "TNPdfForms.tn_form_x_leave_register_pdf_form" : 
-        ($filteredDataYearly->isNotEmpty() ? "PDFformat1.pdfform4" : null);
-
-    if (!$templateName) {
-        return back()->withErrors(['error' => 'Invalid form name specified.']);
-    }
-
-    // ✅ Step 7: Prepare PDF Data
-    $data = [
-        'details' => $filteredDataYearly,
-        'tnDetails' => $filteredDataMonthly,
-        'leaveData' => $leaveData,
-        'page' => $templateName,
-        'is_pdf' => true,
-    ];
-
-    // ✅ Step 8: Generate & Stream PDF
-    $pdf = PDF::loadView($data['page'], $data)->setPaper('a3', 'landscape');
-    return $pdf->stream('pdf-generation.pdf');
-}
 
 
 public function generateLeaveRegisterFormH($name,$branchId,$employeeId,$date,$month)
@@ -225,7 +158,6 @@ public function generateLeaveRegisterFormH($name,$branchId,$employeeId,$date,$mo
     });
 
     // Call the calculatePL function to get the PL data
-    $leaveData = $this->calculatePL($filteredData, $month, $employeeId);
     // Filter for id == 29 (Yearly data)
     $filteredDataYearly = $detailsData->where('employee_id', $employeeId)
                                        ->where('id', 29)
@@ -250,7 +182,6 @@ public function generateLeaveRegisterFormH($name,$branchId,$employeeId,$date,$mo
     $data = [
         'details' => $filteredDataYearly, // Yearly data
         'tnDetails' => $filteredDataMonthly, // Monthly data
-        'leaveData' => $leaveData, // PL Calculation results
         'page' => $templateName,
         'is_pdf' => true,
     ];
@@ -261,22 +192,153 @@ public function generateLeaveRegisterFormH($name,$branchId,$employeeId,$date,$mo
     // Return the PDF as a stream
     return $pdf->stream('pdf-generation.pdf');
 }
-private function calculatePL($detailsData, $month, $employeeId, $previousMonthPLBalances)
+public function generateLeaveRegisterFormF($name, $branchId, $employeeId, $date, $month)
+{  
+    if ($name !== 'leaveFormF') {
+        return back()->withErrors(['error' => 'Invalid form name specified.']);
+    }
+
+    // Fetch Attendance Data
+    $detailsData = $this->fetchLeaveRegister($branchId, $employeeId, $date);
+    
+    if (empty($detailsData)) {
+        return back()->withErrors(['error' => 'No records found for the given date range.']);
+    }
+
+    $detailsData = collect($detailsData);
+    
+    // Store leave data for all months
+    $allLeaveData = [];
+
+    // Initialize PL, SL, and CL balances
+    $plBalances = [];
+    $previousSLBalances = [];
+    $previousCLBalances = [];
+
+    // Get all unique months in the data and sort them
+    $months = $detailsData->map(function ($item) {
+        return Carbon::parse($item['monthly_start_date'])->format('m');
+    })->unique()->sort();
+
+    // Initialize carry forward leave storage (for January)
+    $carryForwardLeaves = [];
+
+    foreach ($months as $currentMonth) {
+        // Filter data for the current month
+        $currentMonthData = $detailsData->filter(function ($item) use ($currentMonth) {
+            return Carbon::parse($item['monthly_start_date'])->format('m') == $currentMonth;
+        });
+
+        // Calculate leave for the current month using previous month's balances
+// Ensure all required parameters are passed to calculatePL
+list($monthlyLeaveData, $plBalances) = $this->calculatePL(
+    $currentMonthData, 
+    $currentMonth, 
+    $employeeId, 
+    $plBalances, 
+    $previousSLBalances,  // Add previous SL balances
+    $previousCLBalances   // Add previous CL balances
+);
+
+        // Store calculated leave data
+        $allLeaveData[$currentMonth] = $monthlyLeaveData;
+
+        // If December, extract carry_forward_leave from emp_details JSON
+        if ($currentMonth == '12') {
+            foreach ($currentMonthData as $item) {
+                $empDetails = json_decode($item->emp_details, true);
+                $carryForwardLeaves[$item->employee_id] = $empDetails['CARRY_FORWARD_LEAVE'] ?? 0;
+            }
+        }
+    }
+
+    // Get only the selected month's leave data
+    $selectedMonthLeaveData = $allLeaveData[$month] ?? [];
+
+    // Calculate previous month
+    $previousMonth = Carbon::parse($date)->subMonth()->format('m');
+
+    // Get previous month's leave data (if exists)
+    $previousMonthLeaveData = $allLeaveData[$previousMonth] ?? [];
+    // Map previous month's PL, SL, and CL balances to employee IDs
+    $previousPLBalances = [];
+    $previousSLBalances = [];
+    $previousCLBalances = [];
+
+    foreach ($previousMonthLeaveData as $leave) {
+        $previousPLBalances[$leave['employee_id']] = $leave['pl_balance'] ?? 0;
+        $previousSLBalances[$leave['employee_id']] = $leave['sl_balance'] ?? 0;
+        $previousCLBalances[$leave['employee_id']] = $leave['cl_balance'] ?? 0;
+    }
+
+    // Get filtered data for yearly and monthly PDFs
+    $filteredDataYearly = $detailsData->where('employee_id', $employeeId)->where('id', 29)->values();
+    $filteredDataMonthly = $detailsData->filter(function ($item) use ($month) {
+        return isset($item['monthly_start_date']) && $item['id'] == 31 && Carbon::parse($item['monthly_start_date'])->format('m') == $month;
+    })->values();
+
+    // Determine the correct template
+    $templateName = $filteredDataMonthly->isNotEmpty() ? 
+        "TNPdfForms.tn_form_x_leave_register_pdf_form" : 
+        ($filteredDataYearly->isNotEmpty() ? "PDFformat1.pdfform4" : null);
+
+    if (!$templateName) {
+        return back()->withErrors(['error' => 'Invalid form name specified.']);
+    }
+
+    // Prepare the data for the PDF view
+    $data = [
+        'details' => $filteredDataYearly,
+        'tnDetails' => $filteredDataMonthly,
+        'leaveData' => $selectedMonthLeaveData, // Only pass selected month’s leave data
+        'previousPLBalances' => $previousPLBalances, // Previous month's PL balance
+        'previousSLBalances' => $previousSLBalances, // Previous month's SL balance
+        'previousCLBalances' => $previousCLBalances, // Previous month's CL balance
+        'carryForwardLeaves' => $carryForwardLeaves, // Carry forward leave for January
+        'month' => $month,
+        'page' => $templateName,
+        'is_pdf' => true,
+    ];
+    // Generate the PDF
+    $pdf = PDF::loadView($data['page'], $data)->setPaper('a3', 'landscape');
+    return $pdf->stream('pdf-generation.pdf');
+}
+private function calculatePL($detailsData, $month, $employeeId, $previousMonthPLBalances, $previousMonthSLBalances, $previousMonthCLBalances)
 {
     $leaveResults = [];
-    $employeePLBalances = $previousMonthPLBalances; // ✅ Use previous month's PL balance
+    $employeePLBalances = $previousMonthPLBalances;
+    $employeeSLBalances = $previousMonthSLBalances;
+    $employeeCLBalances = $previousMonthCLBalances;
 
-    // Sort detailsData by date to ensure sequential processing
+    // Sort detailsData by start date to ensure correct order
     $sortedDetails = $detailsData->sortBy('monthly_start_date');
 
     foreach ($sortedDetails as $detail) {
         $startDate = Carbon::parse($detail['monthly_start_date']);
-        $currentMonth = $startDate->format('m'); 
+        $currentMonth = $startDate->format('m');
         $empDetails = json_decode($detail['emp_details'], true);
         $empId = $detail['employee_id'];
 
+        // Initialize balances if not set
         if (!isset($employeePLBalances[$empId])) {
-            $employeePLBalances[$empId] = 0; // If no previous data, default to 0
+            $employeePLBalances[$empId] = 0;
+        }
+        if (!isset($employeeSLBalances[$empId])) {
+            $employeeSLBalances[$empId] = 0; // No +1, carry forward only
+        }
+        if (!isset($employeeCLBalances[$empId])) {
+            $employeeCLBalances[$empId] = 0; // No +1, carry forward only
+        }
+
+        // 🚨 **Correct SL & CL Calculation**
+        if ($currentMonth == "01") {
+            // Reset SL & CL in January
+            $slBalance = 1;
+            $clBalance = 1;
+        } else {
+            // Carry forward SL & CL balances from previous month (NO ADDITION)
+            $slBalance = $employeeSLBalances[$empId] ?? 0;
+            $clBalance = $employeeCLBalances[$empId] ?? 0;
         }
 
         // Leave Counters
@@ -284,20 +346,25 @@ private function calculatePL($detailsData, $month, $employeeId, $previousMonthPL
         $totalPLDays = 0;
         $totalSLDays = 0;
         $totalCLDays = 0;
+        $totalLeaveDays = 0;
 
+        // Count leave types and worked days
         foreach ($empDetails as $date => $status) {
             if ($status === "P") {
                 $totalWorkedDays++;
             } elseif ($status === "PL") {
                 $totalPLDays++;
+                $totalLeaveDays++;
             } elseif ($status === "SL") {
                 $totalSLDays++;
+                $totalLeaveDays++;
             } elseif ($status === "CL") {
                 $totalCLDays++;
+                $totalLeaveDays++;
             }
         }
 
-        // ✅ Earned Leave Calculation
+        // Calculate Earned Leave (EL)
         $earnedLeave = 0;
         if ($totalWorkedDays >= 30) {
             $earnedLeave = 1.5;
@@ -305,37 +372,37 @@ private function calculatePL($detailsData, $month, $employeeId, $previousMonthPL
             $earnedLeave = 1;
         }
 
-        // ✅ Calculate PL Balance (Including Carry Forward)
-        $plBalance = $employeePLBalances[$empId] + $earnedLeave - $totalPLDays;
+        // Adjust PL Balance (Carry Forward from Previous Month)
+        $plBalance = ($employeePLBalances[$empId] ?? 0) + $earnedLeave - $totalPLDays;
 
-        // ✅ Reset SL & CL Every Month Except Dec → Jan
-        $slBalance = $totalSLDays;
-        $clBalance = $totalCLDays;
-        if ($currentMonth == "01") { // January Reset
-            $slBalance = 0;
-            $clBalance = 0;
-        }
+        // 🚨 **Deduct SL & CL from Carried Forward Balance (NO ADDITION)**
+        $slBalance -= $totalSLDays;
+        $clBalance -= $totalCLDays;
 
-        // ✅ Store Calculation Results
+        // 🚨 **Negative Balances Allowed**
+        // Store new balances for carry forward
+        $employeePLBalances[$empId] = $plBalance;
+        $employeeSLBalances[$empId] = $slBalance; // **Negative values are possible**
+        $employeeCLBalances[$empId] = $clBalance; // **Negative values are possible**
+
+        // Store leave result
         $leaveResults[] = [
             'employee_id' => $empId,
             'month' => $currentMonth,
             'pl_balance' => $plBalance,
-            'sl_balance' => $slBalance,
-            'cl_balance' => $clBalance,
+            'sl_balance' => $slBalance, // ✅ Now properly carries forward without +1
+            'cl_balance' => $clBalance, // ✅ Now properly carries forward without +1
             'total_worked_days' => $totalWorkedDays,
+            'total_leave_days' => $totalLeaveDays, // Total leave taken (PL+SL+CL)
             'total_pl_days' => $totalPLDays,
+            'total_sl_days' => $totalSLDays,
+            'total_cl_days' => $totalCLDays,
             'earned_leave' => $earnedLeave,
         ];
-
-        // ✅ Update PL Balance for Next Month
-        $employeePLBalances[$empId] = $plBalance;
     }
 
-    return [$leaveResults, $employeePLBalances]; // Return updated PL balances
+    return [$leaveResults, $employeePLBalances];
 }
-
-
 
 
 }
