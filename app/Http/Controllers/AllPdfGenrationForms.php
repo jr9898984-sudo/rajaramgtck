@@ -918,7 +918,7 @@ class AllPdfGenrationForms extends Controller
     }
  
    
-    public function childLabour($branchSelect, $month_year)
+    public function childLabour($branch_entity_id, $month_year,$state_id)
     {
         // Parse and format the month_year to match 'Y-m' format
         $month_year_check = Carbon::parse($month_year)->format('Y-m'); // Ensure this format matches the database column
@@ -929,8 +929,10 @@ class AllPdfGenrationForms extends Controller
             ->join('company_entity', 'company_entity.company_entity_id', '=', 'company_branch.company_entity_id')
             ->join('states', 'states.id', '=', 'company_branch.branch_state_id') 
             ->join('cityes', 'cityes.id', '=', 'company_branch.branch_city_id') // Ensure the join to the `states` table
-            ->where('child_labour.branch_entity_id', $branchSelect)
+            ->where('child_labour.branch_entity_id', $branch_entity_id)
             ->where('child_labour.month_year', $month_year_check)
+            ->where('company_branch.branch_state_id', $state_id)
+
             ->where('child_labour.is_active', 1)
             ->select(
                 'child_labour.*',
@@ -1769,7 +1771,6 @@ private function calculatePL($detailsData, $month, $employeeId)
         return view('admin-main-view')->with($data);
     }
     
-
     public function childLabourPdfList(Request $request) {
         $data['page'] = "ChildLabourFormA.child_labour_pdf_form_list";
     
@@ -1787,57 +1788,86 @@ private function calculatePL($detailsData, $month, $employeeId)
             ->join('states', 'states.id', '=', 'company_branch.branch_state_id') 
             ->where('child_labour.is_active', 1)
             ->select(
-                'child_labour.*',
-                'company.company_name',
-                'company_entity.entity_name',
+                'child_labour.branch_entity_id',
+                'child_labour.month_year',
                 'company_branch.branch_name',
-                'company_branch.branch_address',
-                'company_branch.emp_name',
-                'company_entity.nature_of_work',
-                'states.state_name' 
+                'states.id as state_id',
+                'states.state_name',
+                'company_branch.branch_prefix'
             );
     
-        // Apply branch filter if branchSelect is provided
+        // Apply branch filter if provided
         if ($branch) {
             $query->where('child_labour.branch_entity_id', $branch);
         }
     
-        // Execute the query to get child labour details
+        // Execute query and get results
         $data['ChildLabour'] = $query
-            ->select(
-                'child_labour.branch_entity_id',
-                'child_labour.month_year',
-                'company_branch.branch_name',
-                'states.state_name','company_branch.branch_prefix'
-            )
-            ->groupBy('child_labour.branch_entity_id','child_labour.month_year') // Added necessary fields for grouping
-            ->orderBy('child_labour.month_year', 'desc') 
+            ->groupBy('child_labour.branch_entity_id', 'child_labour.month_year') // Grouping properly
+            ->orderBy('child_labour.month_year', 'desc')
             ->get();
     
-        // Return the view with the data
+        // Fetch state-wise form prefixes
+        $stateIds = $data['ChildLabour']->pluck('state_id')->toArray();
+
+            // Fetch state-wise forms with filtering for specific form prefixes
+            $stateWiseForms = StateWiseAllForms::whereIn('state_id', $stateIds)
+                ->whereIn('form_prefix', ['TNCL', 'KACL']) // Apply filtering
+                ->select('state_id', 'form_prefix', 'form_name') // Ensure correct columns are selected
+                ->get();
+
+            // Group forms by state ID
+            $data['stateswiseprefix'] = $stateWiseForms->groupBy('state_id')->map(function ($forms) {
+                return $forms->map(function ($form) {
+                    return [
+                        'form_prefix' => $form->form_prefix,
+                        'form_name' => $form->form_name,
+                        'state_id' => $form->state_id
+                    ];
+                });
+            });
+
+
+    
+        // Return the view with data
         return view('admin-main-view', $data);
     }
     
-    public function generateChildLabourForm($name, $branch_entity_id, $month_year)
+    public function generateChildLabourForm($prefix, $branch_entity_id, $month_year, $state_id)
     {
-        // Check if the form name is valid
-        if ($name === 'childLabour') {
-            $detailsData = $this->childLabour($branch_entity_id, $month_year);
-      
-        } else {
-            return back()->withErrors(['error' => 'Invalid form name specified.']);
+        $detailsData = $this->childLabour($branch_entity_id, $month_year, $state_id);
+    
+        // Fetch the active form details
+        $stwa = StateWiseAllForms::where('state_id', $state_id)
+            ->where('form_prefix', $prefix)
+            ->where('is_active', 1)
+            ->first();
+    
+        if (!$stwa) { 
+            return back()->withErrors(['error' => 'No active forms found for this state.']);
         }
     
+        $form_name = $stwa->html_form_name;
+        $directory_name = $stwa->directory_name;
+        $pdfViewName = "{$directory_name}.{$form_name}";
+    
+        // Validate if the view exists
+        if (!view()->exists($pdfViewName)) {
+            return back()->withErrors(['error' => "The view '{$pdfViewName}' does not exist."]);
+        }
+    
+        // Prepare data for PDF
         $data = [
             'details' => $detailsData,
-            'page' => 'pdfFormate.form_5',  // Ensure this points to a valid Blade view
+            'page' => $pdfViewName,
             'is_pdf' => true,
         ];
-        // Generate the PDF using DomPDF
+    
+        // Generate PDF using DomPDF
         $pdf = PDF::loadView($data['page'], $data)->setPaper('a4', 'landscape');
     
-        // Return the PDF as a stream
-        return $pdf->stream('pdf-generation.pdf');
+        // Return PDF as a stream
+        return $pdf->stream('child-labour-report.pdf');
     }
     
 

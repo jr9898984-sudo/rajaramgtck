@@ -340,7 +340,7 @@ Route::middleware([LoginAuth::class])->group(function () {
 
     Route::get('/child-labour-pdf-list', [AllPdfGenrationForms::class, 'childLabourPdfList']);
 
-    Route::get('/child-labour/{name}/{branchId}/{month_year}', [AllPdfGenrationForms::class, 'generateChildLabourForm']);
+    Route::get('/child-labour/{prefix}/{branchId}/{month_year}/{stateid}', [AllPdfGenrationForms::class, 'generateChildLabourForm']);
 
 
 
