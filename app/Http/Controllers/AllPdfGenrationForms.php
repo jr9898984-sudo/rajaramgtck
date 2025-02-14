@@ -2374,8 +2374,7 @@ private function calculatePL($detailsData, $month, $employeeId)
                         return back()->withErrors(['error' => 'No matching form found.']);
                     }
                 
-                    // Call getDetailsTNFU() only when prefix is "TNFU"
-                    $FHEDCData = collect(); // Initialize an empty collection
+                    $FHEDCData = collect();
                     if ($prefix === "TNFU") {
                         $FHEDCData = $this->getDetailsTNFU($prefix, $branchId, $year, $State);
                     }

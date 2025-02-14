@@ -105,8 +105,9 @@
                                             <td>{{ formatValue(optional($details)->PF_NO) }}</td>
                                             <td>{{ formatValue(optional($details)->ESI_NO) }}</td>
                                             <td>{{ formatValue(optional($details)->aadhaar_card_number) }}</td>
-                                            <td>{{ \Carbon\Carbon::now()->addDays(480)->format('d M Y') }}</td>
-                                            <td>{{ \Carbon\Carbon::now()->addDays(480)->format('d M Y') }}</td>
+                                            <td>{{ \Carbon\Carbon::parse(optional($details)->completion_480_days)->format('d M Y') }}</td>
+                                            <td>{{ \Carbon\Carbon::parse(optional($details)->completion_480_days)->format('d M Y') }}</td>
+
                                             <td>{{ formatValue(optional($details)->date_of_suspension) }}</td>
                                             <td>{{ implode(', ', array_filter([
                                                 formatValue(optional($details)->bank_account_number), 

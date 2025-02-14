@@ -80,10 +80,7 @@ class FormUController extends Controller
         if ($state_id) {
             $query->where('company_branch.branch_state_id', $state_id); // Filter by branch_state_id (state_id)
         }
-        if ($month_data) {
-            $query->whereYear('attendance_register.monthly_start_date', $year); // Filter by the year of monthly_start_date
-            $query->whereYear('pay_register.monthly_start_date', $year); // Filter by the year of monthly_start_date
-        }
+    
     
         // **Now fetch results**
         $data['formu'] = $query->get(); 

@@ -92,29 +92,17 @@
                                                 $endYear = $currentYear + 10; // Allows selection of future years
                                             @endphp
 
-                                            <div class="form-floating col-md-4 mb-3">
-                                                <select class="form-control @error('year') is-invalid @enderror" id="year" name="year" required>
-                                                    <option value="">Select Year</option>
-                                                    @for ($year = $startYear; $year <= $endYear; $year++)
-                                                        <option value="{{ $year }}">{{ $year }}</option>
-                                                    @endfor
-                                                </select>
-                                                <label for="year" class="ps-4">Year<span class="requiredClass"></span></label>
-                                                @error('year')
-                                                    <div class="invalid-feedback">{{ $message }}</div>
-                                                @enderror
-                                            </div>
+                                            <div class="form-floating col-md-4 mb-3 d-flex align-items-center">
+                                            <button type="submit" class="btn btn-primary me-2 mt-2">Search</button>
+                                            @if(request()->has('entity'))
+                                                <a href="formU-list" class="btn btn-dark mt-2">List All</a>
+                                            @endif
+                                        </div>
 
-
-
-
-                                            <div class="form-floating col-md-4 mb-3">
-                                                <button type="submit" class="btn btn-primary mt-2">Search</button>
-                                            </div>
                                         </div>
                                     </form>
 
-                                    <div class="table-responsive mt-4"> <!-- Added margin-top class for spacing -->
+                                    <div class="table-responsive mt-4"> 
                                 <table id="datatablesSimple" class="table table-striped table-bordered">
                                     <thead>
                                         <tr>
@@ -163,20 +151,17 @@
                                                                             Download 
                                                                         </a>
                                                                     @endif
+                                                                    @endif
+                                                                </td>
+                                                            </tr>
+                                                            @php 
+                                                                $processedStates[] = $stateId; // Mark this state as processed
+                                                            @endphp
                                                         @endif
-                                                    </td>
-                                                </tr>
-                                                @php 
-                                                    $processedStates[] = $stateId; // Mark this state as processed
-                                                @endphp
-                                            @endif
-                                        @endforeach
-                                    </tbody>
-
-
-                                    
-                                </table>
-                            </div>
+                                                    @endforeach
+                                                </tbody>
+                                            </table>
+                                        </div>
                                     </div>
 
                                 </div>
