@@ -31,21 +31,20 @@
                                     </th>
                                 </span>
                                     </tr>
-                                 
-                                    <tr>
-                                        <th  colspan="4" style="text-align: left;">Name of Establishment and postal address</th>
-                                        <td colspan="8" style="text-align: left;">Granary Wholesale Private Limited,<br>
-                                        No.7/1 A and 7/1 B, Athivakkam Village, Thiruvallar District Puzal Chennai, Chennai - 600052, Tamil Nadu </td>
-                                        <th  colspan="4" style="text-align: left;">Registration Certificate No: </th>
-                                        <td colspan="8" style="text-align: left;">TN/AIL7CBE/NFSH/68-21-00182 </td>
-                                      
-                                    </tr>
-                                  
-                                    
-                                    
-                    
+                                        
+                                            <tr>
+                                                <th colspan="4" style="text-align: left;">Name of Establishment and postal address</th>
+                                                <td colspan="8" style="text-align: left;">
+                                            
 
-                                
+                                                {{ isset($FHEDCData[0]['company_name']) ? $FHEDCData[0]['company_name'] : '-' }},<br>
+                                                {{ isset($FHEDCData[0]['branch_address']) ? $FHEDCData[0]['branch_address'] : '-' }},- {{ isset($FHEDCData[0]['location_code']) ? $FHEDCData[0]['location_code'] : '-' }},{{ isset($FHEDCData[0]['state_name']) ? $FHEDCData[0]['state_name'] : '-' }}
+                                                </td>
+                                                <th colspan="4" style="text-align: left;">Registration Certificate No:</th>
+                                                <td colspan="8" style="text-align: left;">
+                                                {{ isset($FHEDCData[0]['reg_no']) ? $FHEDCData[0]['reg_no'] : '-' }}
+                                                </td>
+                                            </tr>
                                     
                                                 <tr style="text-align: center;">
                                                 <th colspan="1">SL No.</th>
@@ -89,60 +88,47 @@
 
                                             </tr>
                                             <tr style="text-align: center;">
-                                                <th colspan="1">1</th>
-                                                <th>2</th>
-                                                <th>3</th>
-                                                <th>4</th>
-                                                <th>5</th>
-                                                <th>6</th>
-                                                <th>7</th>
-                                                <th>8</th>
-                                                <th>9</th>
-                                                <th>10</th>
-                                                <th>11</th>
-                                                <th>12</th>
-                                                <th>13</th>
-                                                <th>14</th>
-                                                <th>15</th>
-                                                <th>16</th>
-                                                <th>17</th>
-                                                <th>18</th>
-                                                <th>19</th>
-                                                <th>20</th>
-                                                <th>21</th>
-                                                <th>22</th>
-                                                <th>23</th>
-                                                <th>24</th>
-                                            </tr>
+                                            @for ($i = 1; $i <= 24; $i++)
+                                                <th>{{ $i }}</th>
+                                            @endfor
+                                        </tr>
+
 
                                     <tr style="text-align: center;">
-                                        <td colspan="1" >NIL</td>
-                                        <td  colspan="1">NIL</td>
-                                        <td >NIL</td>
-                                        <td >NIL</td>
-                                        <td >NIL</td>
-                                        <td >NIL</td>
-                                        <td >NIL</td>
-                                        <td >NIL</td>
-                                        <td >NIL </td>
-                                        <td >NIL
-                                        </td>
-                                        <td >NIL </td>
-                                        <td >NIL </td>
-                                        <td >NIL </td>
-                                        <td >NIL </td>
-                                        <td >NIL </td>
-                                        <td >NIL </td>
-                                        <td >NIL </td>
-                                        <td >NIL </td>
-                                        <td >NIL </td>
-                                        <td >NIL </td>
-                                        <td >NIL </td>
-                                        <td >NIL </td>
-                                        <td >NIL </td>
-                                        <td >NIL </td>
-                                       
-                                        
+                                      
+                                    @foreach($FHEDCData as $index => $details)
+                                            <tr>
+                                                <td>{{ $index + 1 }}</td>
+                                                <td>{{ $details['first_name'] ?? '-' }} {{ $details['middle_name'] ?? '' }} {{ $details['last_name'] ?? '-' }}</td>
+                                                <td>{{ $details['employee_id'] ?? '-' }}</td>
+                                                <td>{{ $details['gender'] ?? '-' }}</td>
+                                                <td>{{ $details['father_name'] ?? '-' }}</td>
+                                                <td>{{ $details['date_of_birth'] ?? '-' }}</td>
+                                                <td>{{ $details['entity_date_of_joining'] ?? '-' }}</td>
+                                                <td>{{ $details['designation_name'] ?? '-' }}</td>
+                                                <td>{{ $details['current_address_line1'] ?? '-' }}</td>
+                                                <td>{{ $details['permanent_address_line1'] ?? '-' }}</td>
+                                                <td>{{ $details['PF_NO'] ?? '-' }}</td>
+                                                <td>{{ $details['ESI_NO'] ?? '-' }}</td>
+                                                <td>{{ $details['aadhaar_card_number'] ?? '-' }}</td>
+                                                <td>{{ \Carbon\Carbon::now()->addDays(480)->format('d M Y') }}</td>
+                                                <td>{{ \Carbon\Carbon::now()->addDays(480)->format('d M Y') }}</td>
+
+
+                                                <td>{{ $details['date_of_suspension'] ?? '-' }}</td>
+                                                <td>{{ implode(' ', array_filter([$details['bank_account_number'] ?? '-', $details['bank_name'] ?? '-', $details['ifsc_code'] ?? '-'])) }}</td>
+                                                <td>-</td>
+                                                <td>{{ $details['mobile_number'] ?? '-' }}</td>
+                                                <td>{{ $details['official_email'] ?? '-' }}</td>
+                                                <td>-</td>
+
+                                                <td>{{ $details['employee_status_date'] ?? '-' }}</td>
+                                                <td>{{ $details['employee_status'] ?? '-' }}</td>
+                                                <td>-</td>
+
+                                            </tr>
+                                        @endforeach
+
                                         
                                     </tr> 
 

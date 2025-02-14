@@ -2378,6 +2378,7 @@ private function calculatePL($detailsData, $month, $employeeId)
                 
                     // Fetch required data
                     $FHEDCData = AttendanceRegister::join('company_branch', 'company_branch.branch_entity_id', '=', 'attendance_register.branch_entity_id')
+                        ->join('company', 'company.company_id', '=', 'company_branch.company_id')
                         ->join('service_types', 'service_types.service_type_id', '=', 'company_branch.branch_category_id')
                         ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
                         ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
@@ -2417,35 +2418,27 @@ private function calculatePL($detailsData, $month, $employeeId)
                             company_branch.branch_address,
                             company_branch.reg_no,
                             company_branch.branch_name,
-                
+                            company.company_name,
                             states.state_name, 
                             states.id as state_id,
-                
                             emp_company_table.employee_id,
-                
                             employee_personal_details.first_name,
                             employee_personal_details.middle_name,
                             employee_personal_details.last_name,
                             employee_personal_details.gender,
                             employee_personal_details.date_of_birth,
-                
+                            employee_personal_details.father_name,
                             emp_jobs_dept_detail.entity_date_of_joining, 
                             designation.designation_name,
-                
                             address_details.*,
-                
                             -- Extract ESI and PF Numbers from JSON column
                             JSON_UNQUOTE(JSON_EXTRACT(attendance_register.emp_details, '$.ESI_NO')) AS ESI_NO,
                             JSON_UNQUOTE(JSON_EXTRACT(attendance_register.emp_details, '$.PF_NO')) AS PF_NO,
-                
                             identity_information.aadhaar_card_number,
-                
                             -- 480-day completion calculation
                             DATE_ADD(emp_jobs_dept_detail.entity_date_of_joining, INTERVAL 480 DAY) AS completion_480_days,
-                
                             attendance_register.monthly_start_date,
                             attendance_register.monthly_end_date,
-                
                             -- Check if 480th day falls within the attendance period
                             CASE 
                                 WHEN DATE_ADD(emp_jobs_dept_detail.entity_date_of_joining, INTERVAL 480 DAY) 
