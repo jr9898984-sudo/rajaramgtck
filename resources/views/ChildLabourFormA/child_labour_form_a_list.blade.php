@@ -113,6 +113,7 @@
                                     </tr>
                                     </thead>
                                     <tbody>
+                                     
                                     @foreach($ChildLabour as $index => $ChildLabourdetails)
                                         <tr>
                                             <td>{{ $index + 1 }}</td>

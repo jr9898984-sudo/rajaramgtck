@@ -920,7 +920,6 @@ class AllPdfGenrationForms extends Controller
    
     public function childLabour($branch_entity_id, $month_year,$state_id)
     {
-        // Parse and format the month_year to match 'Y-m' format
         $month_year_check = Carbon::parse($month_year)->format('Y-m'); // Ensure this format matches the database column
     
         return ChildLabour::with(['company', 'companyEntity', 'branchEntity'])
@@ -941,7 +940,7 @@ class AllPdfGenrationForms extends Controller
                 'company_branch.branch_name',
                 'company_branch.branch_address',
                 'company_branch.emp_name',
-                'company_entity.nature_of_work',
+                'company_entity.nature_of_work as work',
                 'cityes.city_name',
                 'states.state_name'
 
@@ -1828,7 +1827,6 @@ private function calculatePL($detailsData, $month, $employeeId)
             });
 
 
-    
         // Return the view with data
         return view('admin-main-view', $data);
     }
@@ -1836,7 +1834,6 @@ private function calculatePL($detailsData, $month, $employeeId)
     public function generateChildLabourForm($prefix, $branch_entity_id, $month_year, $state_id)
     {
         $detailsData = $this->childLabour($branch_entity_id, $month_year, $state_id);
-    
         // Fetch the active form details
         $stwa = StateWiseAllForms::where('state_id', $state_id)
             ->where('form_prefix', $prefix)

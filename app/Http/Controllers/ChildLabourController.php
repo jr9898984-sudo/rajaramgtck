@@ -120,7 +120,7 @@ class ChildLabourController extends Controller
             'wages_paid' => 'nullable|string|max:255',
             'remarks' => 'nullable|string|max:255',
             'permanent_address' => 'nullable|string|max:500',
-            'branch_entity_id' => 'required',  // Ensure branch_entity_id is validated after merge
+            'branch_entity_id' => 'required',  
         ]);
     
         // Check if it's an update or create operation
