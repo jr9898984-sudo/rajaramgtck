@@ -379,6 +379,9 @@ Route::middleware([LoginAuth::class])->group(function () {
 
    Route::get('/ot-register-list', [AllPdfGenrationForms::class, 'otlist']);
    Route::get('/ot-form-generate/{branchId}/{year}/{month}/{prefix}', [AllPdfGenrationForms::class, 'generateotpdf']);
+   
+   Route::get('/nf-register-list', [AllPdfGenrationForms::class, 'NFlist']);
+   Route::get('/nf-form-generate/{branchId}/{year}/{month}/{prefix}', [AllPdfGenrationForms::class, 'generatenfpdf']);
 
 
     Route::get('/lwf-monthly-list', [AllPdfGenrationForms::class, 'lwfFormData']);
