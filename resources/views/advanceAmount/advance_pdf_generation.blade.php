@@ -119,10 +119,21 @@
                                             <td>Advance Register Form</td>
                                             <td>{{ \Carbon\Carbon::parse($detail->month)->format('M, Y') }}</td>
                                             <td>
-                                            <a class="btn btn-primary btn-sm" href="{{ url('advance-amount-form-generate/advanceAmountForm/' . ($detail->branch_entity_id ) . '/' . $detail->month) }}">
-                                                Download
-                                            </a>
-                     
+                                            
+                                            @if(isset($stateswiseprefix[$detail->id]))
+                                                @php 
+                                                    $formPrefixes = $stateswiseprefix[$detail->id]; 
+                                                    $processedStates[] = $detail->state_name; 
+                                                @endphp
+
+                                                @if($formPrefixes->contains('KAAD'))
+                                                    <a class="btn btn-primary btn-sm" 
+                                                    href="{{ url('advance-amount-form-generate/' . $detail->branch_entity_id . '/' . $detail->month . '/KAAD') }}">
+                                                        Download
+                                                    </a>
+                                                @endif
+                                            @endif
+
                                             </td>
                                         </tr>
                                     @endforeach

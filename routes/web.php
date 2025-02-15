@@ -362,7 +362,7 @@ Route::middleware([LoginAuth::class])->group(function () {
         Route::post('/upload-cl-file', [ChildLabourController::class, 'uploadCLFile'])->name('uploadCLFile');
 
 
-    Route::get('/pdf-generate/{name}/{branchId}/{date}/{branchCode}', [AllPdfGenrationForms::class, 'allPdfGenerate']);
+    Route::get('/pdf-generate/{name}/{branchId}/{date}/{branchCode}/{prefix}', [AllPdfGenrationForms::class, 'allPdfGenerate']);
 
     Route::get('/form-b-quaterly', [AllPdfGenrationForms::class, 'generateFormBQuaterly']);
     Route::get('/form-b-quaterly-generate/{name}/{branch_entity_id}/{year}', [AllPdfGenrationForms::class, 'generateFormB']);
@@ -395,7 +395,7 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/workmen-form-generate/{branchId}/{month}/{prefix}', [WorkmenForm1Controller::class, 'generateWorkmen']);
 
     Route::get('/advance-amount-form', [AllPdfGenrationForms::class, 'advanceAmountData']);
-    Route::get('/advance-amount-form-generate/{name}/{branchId}/{advanceDate}', [AllPdfGenrationForms::class, 'generateadvanceAmount']);
+    Route::get('/advance-amount-form-generate/{branchId}/{advanceDate}/{prefix}', [AllPdfGenrationForms::class, 'generateadvanceAmount']);
 
     Route::get('/ease-compliance-form', [EaseCompliancePdfController::class, 'easeComplianceData']);
     Route::get('/ease-compliance-form-generate/{name}/{branchId}/{complianceDate}', [EaseCompliancePdfController::class, 'generateCompliancePdf']);

@@ -64,9 +64,24 @@
                                                             <td>{{ \Carbon\Carbon::parse($attendance->monthly_start_date)->format('d M, Y') }} TO {{ \Carbon\Carbon::parse($attendance->monthly_end_date)->format('d M, Y') }}
                                                             </td>
                                                             <td>
-                                                            <a class="btn btn-primary btn-sm" href="{{ url('pdf-generate/attendance/' . $attendance->branch_entity_id . '/' . $attendance->monthly_start_date . ' to ' . $attendance->monthly_end_date. '/' . $attendance->branch_prefix) }}">
-                                                            Download
-                                                                </a>
+                                                           
+                                                                @if(isset($stateswiseAttendanveprefix[$attendance->id]))
+                                                                @php 
+                                                                    $formPrefixes = $stateswiseAttendanveprefix[$attendance->id]; 
+                                                                    $processedStates[] = $attendance->state_name; 
+                                                                @endphp
+
+                                                                @if($formPrefixes->contains('TNAR'))
+                                                                    <a class="btn btn-primary btn-sm" href="{{ url('pdf-generate/attendance/' . $attendance->branch_entity_id . '/' . $attendance->monthly_start_date . ' to ' . $attendance->monthly_end_date. '/' . $attendance->branch_prefix. '/TNAR') }}">
+                                                                    Download
+                                                                        </a>
+                                                                @endif
+                                                                @if($formPrefixes->contains('KAAR'))
+                                                                    <a class="btn btn-primary btn-sm" href="{{ url('pdf-generate/attendance/' . $attendance->branch_entity_id . '/' . $attendance->monthly_start_date . ' to ' . $attendance->monthly_end_date. '/' . $attendance->branch_prefix. '/KAAR') }}">
+                                                                    Download
+                                                                        </a>
+                                                                @endif
+                                                            @endif
                                                             </td>
 
                                                         </tr>
@@ -81,9 +96,24 @@
                                                             <td>{{ \Carbon\Carbon::parse($pay->monthly_start_date)->format('d M, Y') }} TO {{ \Carbon\Carbon::parse($pay->monthly_end_date)->format('d M, Y') }}
                                                             </td>
                                                             <td>
-                                                            <a class="btn btn-primary btn-sm" href="{{ url('pdf-generate/pay/' . $pay->branch_entity_id . '/' . $pay->monthly_start_date . ' to ' . $pay->monthly_end_date . '/' . $pay->branch_prefix) }}">
-                                                            Download
-                                                                </a>
+                                                            
+                                                                @if(isset($stateswisePayprefix[$pay->id]))
+                                                                @php 
+                                                                    $formPrefixes = $stateswisePayprefix[$pay->id]; 
+                                                                    $processedStates[] = $pay->state_name; 
+                                                                @endphp
+
+                                                                @if($formPrefixes->contains('TNPR'))
+                                                                        <a class="btn btn-primary btn-sm" href="{{ url('pdf-generate/pay/' . $pay->branch_entity_id . '/' . $pay->monthly_start_date . ' to ' . $pay->monthly_end_date . '/' . $pay->branch_prefix. '/TNPR') }}">
+                                                                    Download
+                                                                        </a>
+                                                                @endif
+                                                                @if($formPrefixes->contains('KAPR'))
+                                                                        <a class="btn btn-primary btn-sm" href="{{ url('pdf-generate/pay/' . $pay->branch_entity_id . '/' . $pay->monthly_start_date . ' to ' . $pay->monthly_end_date . '/' . $pay->branch_prefix. '/KAPR') }}">
+                                                                    Download
+                                                                        </a>
+                                                                @endif
+                                                            @endif
                                                             </td>
 
                                                         </tr>

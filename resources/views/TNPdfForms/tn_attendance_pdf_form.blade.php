@@ -88,52 +88,45 @@
                                             <th style="border: 1px solid black; text-align: center;" colspan="4">(4)</th>
                                             <th style="border: 1px solid black; text-align: center;" colspan="5">(5)</th>
                                         </tr>
-
                                         @php
                                             $allHolidays = [];
-                                        @endphp
 
-                                        @foreach($details as $holiday)
-                                            @php
-                                                // Ensure holiday_details exists and is not null
+                                            // Collect all holidays before displaying
+                                            foreach($details as $holiday) {
                                                 $holidayDetails = $holiday->holiday_details ?? '';
                                                 $holidaysArray = !empty($holidayDetails) ? explode(',', $holidayDetails) : [];
-                                                $holidays = [];
-
                                                 foreach ($holidaysArray as $holidayEntry) {
                                                     $parts = explode(' - ', trim($holidayEntry));
                                                     if (count($parts) == 3) {
                                                         $date = trim($parts[0]); // Date
                                                         $name = trim($parts[1]); // Holiday Name
-                                                        $holidays[$name] = $date;
+                                                        $allHolidays[$name] = $date; // Store unique holidays
                                                     }
                                                 }
+                                            }
+                                        @endphp
 
-                                                // Store all holidays for later checking
-                                                $allHolidays = array_merge($allHolidays, $holidays);
-                                            @endphp
+                                        @if(count($allHolidays) > 0)
+                                            <tr>
+                                                @php $i = 0; @endphp
+                                                @foreach($allHolidays as $name => $date)
+                                                    @if ($i < 5)
+                                                        <td style="border: 1px solid black; text-align: center;" colspan="4">
+                                                            {{ \Carbon\Carbon::parse($date)->format('d/m/Y') }} - {{ $name }}
+                                                        </td>
+                                                        @php $i++; @endphp
+                                                    @else
+                                                        @break
+                                                    @endif
+                                                @endforeach
 
-                                            @if (count($holidays) > 0)
-                                                <tr>
-                                                    @php $i = 0; @endphp
-                                                    @foreach($holidays as $name => $date)
-                                                        @if ($i < 5)
-                                                            <td style="border: 1px solid black; text-align: center;" colspan="4">
-                                                                {{ \Carbon\Carbon::parse($date)->format('d/m/Y') }} - {{ $name }}
-                                                            </td>
-                                                            @php $i++; @endphp
-                                                        @else
-                                                            @break
-                                                        @endif
-                                                    @endforeach
+                                                {{-- Fill remaining columns with hyphens if fewer than 5 holidays --}}
+                                                @for (; $i < 5; $i++)
+                                                    <td style="border: 1px solid black; text-align: center;" colspan="4">-</td>
+                                                @endfor
+                                            </tr>
+                                        @endif
 
-                                                    {{-- Fill remaining columns with hyphens if fewer than 5 holidays --}}
-                                                    @for (; $i < 5; $i++)
-                                                        <td style="border: 1px solid black; text-align: center;" colspan="4">-</td>
-                                                    @endfor
-                                                </tr>
-                                            @endif
-                                        @endforeach
 
                                         {{-- If no holidays were added, print a row with only hyphens --}}
                                         @if (empty($allHolidays))
@@ -146,16 +139,6 @@
                                         </tr>
                                         @endif
 
-                                            {{-- If no holidays were added, print a row with only hyphens --}}
-                                            @if (empty($allHolidays))
-                                            <tr>
-                                                <td style="border: 1px solid black; text-align: center;" colspan="4">-</td>
-                                                <td style="border: 1px solid black; text-align: center;" colspan="4">-</td>
-                                                <td style="border: 1px solid black; text-align: center;" colspan="4">-</td>
-                                                <td style="border: 1px solid black; text-align: center;" colspan="4">-</td>
-                                                <td style="border: 1px solid black; text-align: center;" colspan="4">-</td>
-                                            </tr>
-                                            @endif
 
                                             <!-- Manager/In charge and Registration Certificate Rows -->
                                             <tr>
@@ -321,7 +304,7 @@
                                             <td style="border: 1px solid black; text-align: center;">{{ $absentCount }}</td>
                                             <td style="border: 1px solid black; text-align: center;">{{ number_format($detail->totalWagesForNationalHolidays, 2) }}</td>
                                             <td style="border: 1px solid black; text-align: center;">{{ number_format($detail->totalWagesForRegionalAndOptionalHolidays, 2) }}</td>
-                                            <td style="border: 1px solid black; text-align: center;">NIL</td>
+                                            <td style="border: 1px solid black; text-align: center;">{{ $attendance['REMARKS'] ?? '-' }}</td>
                                         </tr>
                                     @endforeach
 

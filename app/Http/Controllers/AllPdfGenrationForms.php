@@ -115,7 +115,25 @@ class AllPdfGenrationForms extends Controller
         if ($attendanceRegExists->isEmpty() && $payRegExists->isEmpty()) {
             return back()->withErrors(['error' => 'Required data does not exist for the selected branch']);
         }
-    
+        // Collect unique state IDs from the pay register details
+        $stateIds = $attendanceRegExists->pluck('id')->unique();  
+            
+        // Retrieve state-wise forms for the collected state IDs
+        $stateWiseAttendanceForms = StateWiseAllForms::whereIn('state_id', $stateIds)->get();  
+        // Group forms by state ID and map to their form prefixes
+        $stateswiseAttendanveprefix = $stateWiseAttendanceForms->groupBy('state_id')->map(function ($forms) {
+            return $forms->pluck('form_prefix');
+        });
+        
+        // Collect unique state IDs from the pay register details
+        $statePayIds = $payRegExists->pluck('id')->unique();    
+       
+        // Retrieve state-wise forms for the collected state IDs
+        $stateWisePayForms = StateWiseAllForms::whereIn('state_id', $stateIds)->get(); 
+        // Group forms by state ID and map to their form prefixes
+        $stateswisePayprefix = $stateWisePayForms->groupBy('state_id')->map(function ($forms) {
+            return $forms->pluck('form_prefix');
+        });
         // Define the data collections
         $dataCollections = [
             'attendance' => $attendanceRegExists,
@@ -139,7 +157,8 @@ class AllPdfGenrationForms extends Controller
         $data = [
             'attendanceRegExists' => $uniqueAttendance,
             'payRegExists' => $uniquePayRecords,
-         
+            'stateswiseAttendanveprefix' => $stateswiseAttendanveprefix,
+            'stateswisePayprefix' => $stateswisePayprefix,
             'page' => "ALLPdfGenForm.all_pdf_generation_form_list",
             
         ];
@@ -165,7 +184,7 @@ class AllPdfGenrationForms extends Controller
         'attendance_register.branch_entity_id',
         'company_branch.branch_name',
         'company_branch.branch_prefix',
-        'states.state_name'
+        'states.state_name','states.id',
     )
     ->groupBy('company_branch.branch_state_id','company_branch.branch_prefix','attendance_register.monthly_end_date','attendance_register.monthly_end_date')
     ->get();
@@ -181,7 +200,7 @@ class AllPdfGenrationForms extends Controller
         'pay_register.branch_entity_id',
         'company_branch.branch_name',
         'company_branch.branch_prefix',
-        'states.state_name'
+        'states.state_name','states.id',
     )
     ->groupBy('company_branch.branch_state_id','company_branch.branch_prefix','pay_register.monthly_start_date','pay_register.monthly_end_date')
     ->get();
@@ -233,96 +252,84 @@ class AllPdfGenrationForms extends Controller
     }
     
 
-    public function allPdfGenerate($name=null, $branchId=null, $date=null,$branchCode=null)
-    {
-        // Replace 'to' with ' - ' to make it more readable
-        $dateRange = str_replace('to', ' - ', $date);
-        $dateParts = explode(' - ', $dateRange);
-    
-        // Ensure the dateParts array has exactly two elements (start and end date)
-        if (count($dateParts) !== 2) {
-            return back()->withErrors(['error' => 'Invalid date range format.']);
-        }
-    
-        // Trim whitespace from the start and end dates
-        [$startDateCycle, $endDateCycle] = array_map('trim', $dateParts);
-        [$startDate, $endDate] = array_map('trim', $dateParts);
-        // Convert the string dates into Carbon objects
-        try {
-            $startDateCycle = Carbon::parse($startDateCycle);
-            $endDateCycle = Carbon::parse($endDateCycle);
-        } catch (\Exception $e) {
-            return back()->withErrors(['error' => 'Invalid date format.']);
-        }
-
-        // Fetching data based on the form name (attendance, pay, or combined data)
-        $detailsData = null;
-    
-        switch ($name) {
-            case 'attendance':
-                $detailsData = $this->fetchAttendanceData($name, $branchId, $startDate, $endDate, $branchCode);
-                // Ensure the collection is not empty
-                if (!$detailsData->isEmpty()) {
-                    // Access the first element (since it's an array of items) and check its attributes
-                    $data = $detailsData->first();
-                    // Check for other condition if needed (for example 'id' value)
-                    if ($data->id == 31) {
-                        $name = "TNPdfForms.tn_attendance_pdf_form"; 
-                    }elseif($data->id == 29){
-                        $name = "PDFformat1.pdfform1"; 
-
-                    }
-                }
-        
-                break;
-        
-        
-    
-            case 'pay':
-                $detailsData = $this->fetchPayData($name, $branchId, $startDateCycle, $endDateCycle,$branchCode);
-                if (!$detailsData->isEmpty()) {
-                    // Access the first element (since it's an array of items) and check its attributes
-                    $data = $detailsData->first();
-                    // Check for other condition if needed (for example 'id' value)
-                    if ($data['id'] == 31) {
-                        $name = "TNPdfForms.tn_pay_register_pdf_form"; 
-                    }elseif($data['id'] == 29){
-                        $name = "PDFformat1.formT_pay_roll"; 
-
-                    }
-                }
-                break;
-            default:
-                return back()->withErrors(['error' => 'Invalid form name provided.']);
-        }
-        
-        // Check if $detailsData is null or empty
-        if (is_null($detailsData) || $detailsData->isEmpty()) {
-            return back()->withErrors(['error' => 'No records found for the given date range.']);
-        }
-    
-        // Generate the array of dates for the PDF
-        $dates = [];
-        while ($startDateCycle <= $endDateCycle) {
-            $dates[] = $startDateCycle->format('d-m-Y'); // Store the date in 'dd-mm-yyyy' format
-            $startDateCycle->addDay(); // Increment the date by 1 day
-        }
-    
-        // Prepare the data for the PDF view
-        $data = [
-            'details' => $detailsData,
-            // 'totalCompanyHolidayWages' => $totalCompanyHolidayWages,
-            'dates' => $dates,
-            'page' => $name,
-            'is_pdf' => true,
-        ];
-    
-        // Generate the PDF using DomPDF
-        $pdf = PDF::loadView($data['page'], $data)->setPaper('a2', 'landscape');
-    
-        // Return the PDF as a stream
-        return $pdf->stream('pdf-generation.pdf');
+    public function allPdfGenerate($name = null, $branchId = null, $date = null, $branchCode = null, $prefix = null)
+{
+    // Ensure all required parameters are provided
+    if (!$name || !$branchId || !$date || !$branchCode || !$prefix) {
+        return back()->withErrors(['error' => 'Missing required parameters.']);
     }
+
+    // Replace 'to' with ' - ' for better readability
+    $dateRange = str_replace('to', ' - ', $date);
+    $dateParts = explode(' - ', $dateRange);
+
+    if (count($dateParts) !== 2) {
+        return back()->withErrors(['error' => 'Invalid date range format.']);
+    }
+
+    // Trim and parse dates
+    try {
+        [$startDateCycle, $endDateCycle] = array_map(fn($d) => Carbon::parse(trim($d)), $dateParts);
+    } catch (\Exception $e) {
+        return back()->withErrors(['error' => 'Invalid date format provided.']);
+    }
+
+    // Fetch data based on form type
+    switch ($name) {
+        case 'attendance':
+            $detailsData = collect($this->fetchAttendanceData($name, $branchId, $startDateCycle, $endDateCycle, $branchCode));
+            break;
+        case 'pay':
+            $detailsData = collect($this->fetchPayData($name, $branchId, $startDateCycle, $endDateCycle, $branchCode));
+            
+            break;
+        default:
+            return back()->withErrors(['error' => 'Invalid form name provided.']);
+    }
+
+    if ($detailsData->isEmpty()) {
+        return back()->withErrors(['error' => 'No data found for the given criteria.']);
+    }
+
+    $data = $detailsData->first();
+
+    if (!isset($data['id'])) {
+        return back()->withErrors(['error' => 'Invalid data received.']);
+    }
+
+    // Fetch active state-wise forms based on state ID and prefix
+    $stwa = StateWiseAllForms::where([
+        ['state_id', '=', $data['id']],
+        ['form_prefix', '=', $prefix],
+        ['is_active', '=', 1]
+    ])->first();
+    if (!$stwa) {
+        return back()->withErrors(['error' => 'No active forms found for this state.']);
+    }
+
+    $pdfViewName = "{$stwa->directory_name}.{$stwa->html_form_name}";
+
+    // Generate dates array for PDF
+    $dates = [];
+    $tempDate = clone $startDateCycle;
+    while ($tempDate <= $endDateCycle) {
+        $dates[] = $tempDate->format('d-m-Y');
+        $tempDate->addDay();
+    }
+
+    // Prepare data for PDF view
+    $data = [
+        'details' => $detailsData,
+        'dates' => $dates,
+        'page' => $pdfViewName,
+        'is_pdf' => true,
+    ];
+
+    // Generate and return the PDF
+    $pdf = PDF::loadView($data['page'], $data)->setPaper('a2', 'landscape');
+    return $pdf->stream('pdf-generation.pdf');
+}
+
 
 
 
@@ -537,7 +544,6 @@ class AllPdfGenrationForms extends Controller
     )
     ->groupBy('emp_company_table.employee_id')
     ->get();
-
 
         foreach ($payRegisterDetails as $data) {
             $empDetails = json_decode($data->attendance_details, true);
@@ -1186,6 +1192,7 @@ public function supensionData($branchSelect, $supensionDate) {
                     'company_branch.branch_address',
                     'company_branch.location_code',
                     'states.state_name',
+                    'states.id',
                     'department.department_name',             
                 )
                 ->groupBy('advance_amount.month', 'emp_company_table.employee_id') // Grouping by month and employee
@@ -1195,31 +1202,63 @@ public function supensionData($branchSelect, $supensionDate) {
     
     
      
-        public function generateadvanceAmount($name,$branchId,$advanceDate)
+        public function generateadvanceAmount($branchId,$advanceDate,$prefix)
         {   
-            // Fetching data based on form name (attendance or pay)
-            if ($name === 'advanceAmountForm') {
+ 
             $detailsData = $this->advanceAmountData($branchId,$advanceDate);
+            if ($detailsData->isEmpty()) {
+                return back()->withErrors(['error' => 'No form data available for the given parameters.']);
+            }
+    
+            $data = $detailsData->first(); 
+    
+            if (!isset($data->id)) {
+                return back()->withErrors(['error' => 'Invalid data received.']);
+            }
+    
+            // Fetch state-wise forms for the given state ID
+            $stwa = StateWiseAllForms::where('state_id', $data->id)
+            ->where('form_prefix', $prefix)
+            ->where('is_active', 1)
+            ->first();
             
-            } else {
-            return back()->withErrors(['error' => 'Invalid form name specified.']);
-        }
+            if (!$stwa) { // Check if no active form exists
+                return back()->withErrors(['error' => 'No active forms found for this state.']);
+            }
+            
+            $pdfViewName = null;
+            
+            $form_name = $stwa->html_form_name; 
+            $directory_name = $stwa->directory_name;
+            
+            $pdfViewName = "{$directory_name}.{$form_name}";
+            
+            
     
-        // Check if $detailsData is null before calling isEmpty()
-        if (is_null($detailsData) || $detailsData->isEmpty()) {
-            return back()->withErrors(['error' => 'No records found for the given date range.']);
-        }
-        // Prepare the data for the PDF view
-        $data = [
-            'details' => $detailsData,
-            'page' => "pdfFormate.form_8",
-            'is_pdf' => true,
+            if (!$pdfViewName) {
+                return back()->withErrors(['error' => 'No matching form found.']);
+            }
+    
+            // Convert detailsData to collection if it's an array
+            $detailsData = collect($detailsData);
+    
+            if ($detailsData->isEmpty()) {
+                return back()->withErrors(['error' => 'No records found for the given date range.']);
+            }
+    
+            // Prepare data for the PDF view
+            $data = [
+                'details' => $detailsData,
+                'page' => $pdfViewName,
+                'is_pdf' => true,
             ];
-        // Generate the PDF using DomPDF
-        $pdf = PDF::loadView($data['page'], $data)->setPaper('a2', 'landscape');
     
-        // Return the PDF as a stream
-        return $pdf->stream('pdf-generation.pdf');
+            // Generate PDF using DomPDF
+            $pdf = PDF::loadView($pdfViewName, $data)->setPaper('a4', 'landscape');
+    
+            // Return PDF as a stream
+            return $pdf->stream('pdf-generation.pdf');
+    
         }
     
         public function formblwfdetail(Request $request) {
@@ -1873,7 +1912,7 @@ private function calculatePL($detailsData, $month, $employeeId)
         ->join('states', 'states.id', '=', 'company_branch.branch_state_id') 
         ->where('advance_amount.is_active', 1)
             ->select('advance_amount.month', 'advance_amount.branch_entity_id',
-            'company_branch.branch_name','company_branch.branch_prefix','states.state_name')
+            'company_branch.branch_name','company_branch.branch_prefix','states.state_name','states.id')
             ->groupBy('advance_amount.month', 'advance_amount.branch_entity_id'); // Include 'branch_entity_id' in groupBy if needed
     
         // Apply filters
@@ -1886,10 +1925,20 @@ private function calculatePL($detailsData, $month, $employeeId)
     
         // Execute the query
         $detailsData = $query->get();
+
+        $stateIds = $detailsData->pluck('id')->unique();
+        
+        // Retrieve state-wise forms for the collected state IDs
+        $stateWiseForms = StateWiseAllForms::whereIn('state_id', $stateIds)->get();
     
+        // Group forms by state ID and map to their form prefixes
+        $stateswiseprefix = $stateWiseForms->groupBy('state_id')->map(function ($forms) {
+            return $forms->pluck('form_prefix');
+        });
         // Prepare data to pass to the view
         $data = [
             'detailsData' => $detailsData,
+            'stateswiseprefix' => $stateswiseprefix,
             'companies' => $companies,
             'page' => "advanceAmount.advance_pdf_generation",
         ];
