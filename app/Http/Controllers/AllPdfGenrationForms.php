@@ -3315,8 +3315,13 @@ public function otlist(Request $request) {
         ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
         ->join('company_branch', 'company_branch.branch_entity_id', '=', 'pay_register.branch_entity_id')
         ->join('states', 'company_branch.branch_state_id', '=', 'states.id') // Joining the states table
+        ->leftJoin('attendance_register', 'attendance_register.employee_id', '=', 'pay_register.employee_id') // Join attendance_register
         ->where('pay_register.is_active', 1)
         ->where('states.id', 31) // Add condition for filtering states.id == 31
+        ->where(function ($query) {
+            // Filter where emp_details contains 'P/OT' in the attendance_register table
+            $query->where('attendance_register.emp_details', 'LIKE', '%P/OT%');
+        })
         ->select(
             DB::raw("CONCAT(
                           IFNULL(employee_personal_details.first_name, ''), ' ', 
@@ -3361,6 +3366,7 @@ public function otlist(Request $request) {
     // Return the view with the data
     return view('admin-main-view', $data);
 }
+
 public function generateotpdf($branchId, $year, $month, $prefix)
 {    // Fetch company hierarchy
 
