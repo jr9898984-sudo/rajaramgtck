@@ -28,14 +28,14 @@ $(document).on('click', '#viewDirectorsBtn', function() {
             console.log("AJAX Response:", response);
 
             // Check if response.success is true and directors data is available
-            if (response.success && response.directors && response.directors.length > 0) {
+            if (response.message && response.directors && response.directors.length > 0) {
                 var formHtml = '<table class="table table-bordered"><thead><tr><th>S.No</th><th>Director Name</th><th>Action</th></tr></thead><tbody>';
 
                 // Loop through the directors in the response and generate rows
                 $.each(response.directors, function(index, director) {
                     formHtml += '<tr>';
                     formHtml += '<td>' + (index + 1) + '</td>';
-                    formHtml += '<td>' + director.name + '</td>';
+                    formHtml += '<td>' + director.director_names + '</td>';
                     formHtml += '<td><button class="btn btn-primary btn-sm">Edit</button></td>';
                     formHtml += '</tr>';
                 });
@@ -60,52 +60,52 @@ $(document).on('click', '#viewDirectorsBtn', function() {
 
 
 
-$(document).ready(function() {
-    // Apply input masks and convert input to uppercase
-    if ($('#pan').length) {
-        $('#pan').mask('AAAAA9999A', {
-            translation: { 'A': { pattern: /[A-Za-z]/ }, '9': { pattern: /[0-9]/ } },
-            placeholder: "AAAAA9999A"
-        }).on('input', function() { this.value = this.value.toUpperCase(); });
-    }
-    $('#esic_number').mask('AA999999999999999', {
-        translation: { '9': { pattern: /[0-9]/ }, 'A': { pattern: /[A-Za-z]/ } },
-        placeholder: "YY677676767676767"
-    }).on('input', function() { this.value = this.value.toUpperCase(); });
+// $(document).ready(function() {
+//     // Apply input masks and convert input to uppercase
+//     if ($('#pan').length) {
+//         $('#pan').mask('AAAAA9999A', {
+//             translation: { 'A': { pattern: /[A-Za-z]/ }, '9': { pattern: /[0-9]/ } },
+//             placeholder: "AAAAA9999A"
+//         }).on('input', function() { this.value = this.value.toUpperCase(); });
+//     }
+//     $('#esic_number').mask('AA999999999999999', {
+//         translation: { '9': { pattern: /[0-9]/ }, 'A': { pattern: /[A-Za-z]/ } },
+//         placeholder: "YY677676767676767"
+//     }).on('input', function() { this.value = this.value.toUpperCase(); });
 
-    $('#gst_number').mask('99AAAA9999A9Z9', {
-        translation: { 'A': { pattern: /[A-Za-z]/ }, '9': { pattern: /[0-9]/ } },
-        placeholder: "XXAAAA9999A1Z9"
-    }).on('input', function() { this.value = this.value.toUpperCase(); });
+//     $('#gst_number').mask('99AAAA9999A9Z9', {
+//         translation: { 'A': { pattern: /[A-Za-z]/ }, '9': { pattern: /[0-9]/ } },
+//         placeholder: "XXAAAA9999A1Z9"
+//     }).on('input', function() { this.value = this.value.toUpperCase(); });
 
-    $('#tan').mask('AAAA99999A', {
-        translation: { 'A': { pattern: /[A-Za-z]/ }, '9': { pattern: /[0-9]/ } },
-        placeholder: "AAAAXXXXXA"
-    }).on('input', function() { this.value = this.value.toUpperCase(); });
+//     $('#tan').mask('AAAA99999A', {
+//         translation: { 'A': { pattern: /[A-Za-z]/ }, '9': { pattern: /[0-9]/ } },
+//         placeholder: "AAAAXXXXXA"
+//     }).on('input', function() { this.value = this.value.toUpperCase(); });
 
-    $('#lin_number').mask('A9999999', {
-        translation: { 'A': { pattern: /[A-Za-z]/ }, '9': { pattern: /[0-9]/ } },
-        placeholder: "AXXXXXXX"
-    }).on('input', function() { this.value = this.value.toUpperCase(); });
+//     $('#lin_number').mask('A9999999', {
+//         translation: { 'A': { pattern: /[A-Za-z]/ }, '9': { pattern: /[0-9]/ } },
+//         placeholder: "AXXXXXXX"
+//     }).on('input', function() { this.value = this.value.toUpperCase(); });
 
-    $('#pf_code_number').mask('AAAAA9999999A', {
-        translation: { 'A': { pattern: /[A-Za-z]/ }, '9': { pattern: /[0-9]/ } },
-        placeholder: "AAAAAXXXXXXXA"
-    }).on('input', function() { this.value = this.value.toUpperCase(); });
+//     $('#pf_code_number').mask('AAAAA9999999A', {
+//         translation: { 'A': { pattern: /[A-Za-z]/ }, '9': { pattern: /[0-9]/ } },
+//         placeholder: "AAAAAXXXXXXXA"
+//     }).on('input', function() { this.value = this.value.toUpperCase(); });
 
-    $('#entity_pincode').mask('000000', {
-    translation: {
-        '0': { pattern: /[0-9]/, optional: false }
-    },
-        placeholder: ""  // Placeholder with underscores
-    }).on('input', function() {
-        // You can add any custom logic here if needed, such as validation
-    });
+//     $('#entity_pincode').mask('000000', {
+//     translation: {
+//         '0': { pattern: /[0-9]/, optional: false }
+//     },
+//         placeholder: ""  // Placeholder with underscores
+//     }).on('input', function() {
+//         // You can add any custom logic here if needed, such as validation
+//     });
 
-    // validateField('tan', 'tanError', /^[A-Z]{4}[0-9]{5}[A-Z]{1}$/);
-    // validateField('lin_number', 'linError', /^[A-Z]{1}[0-9]{7}$/);
+//     // validateField('tan', 'tanError', /^[A-Z]{4}[0-9]{5}[A-Z]{1}$/);
+//     // validateField('lin_number', 'linError', /^[A-Z]{1}[0-9]{7}$/);
 
-});
+// });
 
 document.addEventListener('DOMContentLoaded', function () {
     const originalGstNumber = document.getElementById('original_gst_number')?.value || '';

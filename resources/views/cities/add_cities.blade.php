@@ -42,7 +42,7 @@
                                                     </option>
                                                 @endforeach
                                             </select>
-                                            <label for="state_id">State Name</label>
+                                            <label for="state_id">State Name<span class="requiredClass">*</span></label>
                                             @error('state_id')
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror
@@ -54,7 +54,7 @@
                                             <input type="text" class="form-control @error('city_name') is-invalid @enderror" 
                                                 id="city_name" name="city_name" placeholder="City Name"
                                                 value="{{ isset($cityData) ? $cityData->city_name : old('city_name') }}">
-                                                <label for="city_name">City Name:</label>
+                                                <label for="city_name">City Name<span class="requiredClass">*</span></label>
                                             @error('city_name')
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror
@@ -74,3 +74,9 @@
         </div> <!-- container-fluid -->
     </div> <!-- content-page -->
 </div> <!-- wrapper -->
+
+<style>
+.requiredClass{
+    color: red;
+}
+</style>

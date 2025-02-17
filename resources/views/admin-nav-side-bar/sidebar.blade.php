@@ -36,6 +36,10 @@
                         <div class="sb-nav-link-icon"><i class="las la-flag"></i></div>
                         Add Employee
                     </a>
+                    <a class="nav-link {{ Request::is('employee-status') ? 'active' : '' }}" href="{{ url('/employee-status') }}">
+                        <div class="sb-nav-link-icon"><i class="las la-flag"></i></div>
+                        Employee Status
+                    </a>
 
 
                     <div class="sb-sidenav-menu-heading">Masters</div>
@@ -101,6 +105,11 @@
                         Company Holidays
                     </a>
 
+                    <div class="sb-sidenav-menu-heading">State Wise All forms</div>
+                    <a class="nav-link {{ Request::is('statewise-form') ? 'active' : '' }}" href="{{ url('/statewise-form') }}">
+                        <div class="sb-nav-link-icon"><i class="las la-map"></i></div>
+                      State wise Form
+                    </a>
                     <!-- Register Section Heading -->
                     <div class="sb-sidenav-menu-heading">Register</div>
                     <a class="nav-link {{ Request::is('attendance') ? 'active' : '' }}" href="{{ url('/attendance') }}">
@@ -141,7 +150,11 @@
                         <div class="sb-nav-link-icon"><i class="fas fa-dollar-sign"></i></div>
                         Compliance Skills Wages
                     </a>
-                   
+                    <a class="nav-link {{ Request::is('contract-labour') ? 'active' : '' }}"
+                        href="{{ url('/contract-labour') }}">
+                        <div class="sb-nav-link-icon"><i class="fas fa-handshake"></i></div>
+                        Contract Labours
+                    </a>
 
                     <!-- PDF Generation Section -->
                     <div class="sb-sidenav-menu-heading">PDF Generation Forms</div>
@@ -196,6 +209,22 @@
                         <div class="sb-nav-link-icon"><i class="fas fa-dollar-sign"></i></div>
                        LWF Monthly List
                     </a>
+                    <a class="nav-link {{ Request::is('formU-list') ? 'active' : '' }}"
+                        href="{{ url('/formU-list') }}">
+                        <div class="sb-nav-link-icon"><i class="fas fa-dollar-sign"></i></div>
+                        Form U List
+                    </a>
+                    <a class="nav-link {{ Request::is('workmen-form-pdf') ? 'active' : '' }}"
+                        href="{{ url('/workmen-form-pdf') }}">
+                        <div class="sb-nav-link-icon"><i class="fas fa-dollar-sign"></i></div>
+                        Workmen Form1 List
+                    </a>
+                    <a class="nav-link {{ Request::is('ot-register-list') ? 'active' : '' }}"
+                     href="{{ url('/ot-register-list') }}">
+                     <div class="sb-nav-link-icon"><i class="fas fa-dollar-sign"></i></div>
+                    OT Register List
+                    </a>
+
                 </div>
             </div>
             <div class="sb-sidenav-footer">

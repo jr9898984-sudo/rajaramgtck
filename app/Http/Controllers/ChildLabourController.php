@@ -20,7 +20,6 @@ class ChildLabourController extends Controller
     }
    
 
-    // Display the list of child labour records
     public function index(Request $request)
 {
     // Get company hierarchy
@@ -29,8 +28,10 @@ class ChildLabourController extends Controller
     // Start building the query for ChildLabour with the required joins
     $query = ChildLabour::with(['company', 'branchEntity'])
         ->join('company_branch', 'company_branch.branch_entity_id', '=', 'child_labour.branch_entity_id') // Correct join with company_branch
+        ->join('states', 'company_branch.branch_state_id', '=', 'states.id') // Correct join with company_branch
         ->join('company', 'company.company_id', '=', 'company_branch.company_id') // Correct join with company
-        ->where('child_labour.is_active', 1); 
+        ->where('child_labour.is_active', 1)
+        ->select('states.state_name','company_branch.branch_prefix','company_branch.branch_name','child_labour.*'); 
 
     // Apply additional filter for branch select if it is filled
     if ($request->filled('branch')) {
@@ -39,7 +40,8 @@ class ChildLabourController extends Controller
 
     // Get the filtered records
     $data['ChildLabour'] = $query->get();
-    
+   
+
     // Set page title or any other data if needed
     $data['page'] = "ChildLabourFormA.child_labour_form_a_list";
 
@@ -71,16 +73,37 @@ class ChildLabourController extends Controller
         $data['page'] = "ChildLabourFormA.add_child_labour_form_a";
         return view('admin-main-view')->with($data);
     }
+
     
+    public function getBranchCodesByBranch(Request $request)
+{
+    $branchId = $request->input('branch_entity_id');
+
+    // Ensure the branchId is provided
+    if (!$branchId) {
+        return response()->json(['error' => 'Branch ID is required'], 400);
+    }
+
+    // Fetch branch codes based on company branch ID
+    $branchCodes = DB::table('company_branch')
+        ->where('branch_entity_id', $branchId)
+        ->get(['branch_prefix']);
+
+    if ($branchCodes->isEmpty()) {
+        return response()->json(['error' => 'No branch codes found for the given branch'], 404);
+    }
+
+    return response()->json($branchCodes);
+}
+
 
 
     
     public function storeOrUpdate(Request $request, $child_labour_id = null)
     {
-
         // Merge the branch_entity_id with the request
         $request->merge([
-            'branch_entity_id' => $request->input('branchSelect'),
+            'branch_entity_id' => $request->input('branch'),
         ]);
     
         // Validation rules
@@ -88,6 +111,7 @@ class ChildLabourController extends Controller
             'child_name' => 'required|string|max:255',
             'father_name' => 'required|string|max:255',
             'month_year' => 'required',
+            'branch_code' => 'required|string',
             'date_of_birth' => 'required|date',
             'date_of_joining' => 'nullable|date',
             'daily_hours_of_work' => 'nullable|string|max:50',
@@ -96,7 +120,7 @@ class ChildLabourController extends Controller
             'wages_paid' => 'nullable|string|max:255',
             'remarks' => 'nullable|string|max:255',
             'permanent_address' => 'nullable|string|max:500',
-            'branch_entity_id' => 'required',  // Ensure branch_entity_id is validated after merge
+            'branch_entity_id' => 'required',  
         ]);
     
         // Check if it's an update or create operation

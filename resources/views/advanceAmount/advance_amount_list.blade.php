@@ -1,12 +1,14 @@
 <!-- Wrapper Start -->
-@include('advanceAmount.view_advance_amount_pop_up')
+@foreach($modelPopFiles as $file)
+    @include($file)
+@endforeach
 <div class="wrapper">
     <div class="content-page">
     <div class="container-fluid px-4">
             <!-- Welcome Section -->  
-            <h1 class="mt-4">Advance amount  </h1>
+            <h1 class="mt-4">Employee Status</h1>
             <ol class="breadcrumb mb-4">
-                <li class="breadcrumb-item active">Dashboard/Advance amount  </li>
+                <li class="breadcrumb-item active">Dashboard/Advance Amount </li>
             </ol>
             
             <!-- Success and Error Messages -->
@@ -16,13 +18,9 @@
                 </div>
             @endif
 
-            @if ($errors->any())
+            @if(session('error'))
                 <div class="alert alert-danger">
-                    <ul>
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
+                    {{ session('error') }}
                 </div>
             @endif
 
@@ -38,7 +36,11 @@
                         <div class="card-body">
                             <div class="d-flex justify-content-end gap-3 w-100 mb-4">
                                 <a href="{{ route('advance-amount.create') }}" class="btn btn-primary">Add Advance Amount</a>
+                                <button class="btn bg-success text-white" id="uploadFileAdvance" data-toggle="modal" data-target="#uploadAdvanceButton">
+                                Upload Advance Amount File
+                            </button>
                             </div>
+
                             <form action="{{'/advance-amount'}}" method="GET">
                             <div class="row">
 
@@ -85,6 +87,8 @@
                                     <thead>
                                         <tr>
                                             <th>SI No</th>
+                                            <th>State Name</th>
+                                            <th>Branch Code</th>
                                             <th>Branch Name</th>
                                             <th>Employee Id</th>
                                             <th>Employee Name</th>
@@ -98,6 +102,8 @@
                                             @foreach($advance as $amount)
                                                 <tr>
                                                 <td>{{ $i++ }}</td>
+                                                <td>{{ $amount->state_name ?? 'N/A' }}</td>
+                                                <td>{{ $amount->branch_prefix ?? 'N/A' }}</td>
                                                     <td>
                                                     {{ optional($amount->branchEntity)->branch_name ?? 'No Branch' }}
                                                     </td>

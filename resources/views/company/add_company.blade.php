@@ -44,17 +44,17 @@
                                     <div class="row">
                                         <!-- Group Name -->
                                         <div class="form-floating col-md-4 mb-3">
-                                            <input type="text"
-                                                class="form-control @error('company') is-invalid @enderror"
-                                                id="company"
-                                                name="company"
-                                                placeholder="Group Name"
-                                                value="{{ old('company', $companyData->company_name ?? '') }}">
-                                            <label for="company" class="ps-4">Group Name <span class="requiredClass"></span></label>
-                                            @error('company')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
-                                        </div>
+                                        <input type="text"
+                                            class="form-control @error('company') is-invalid @enderror"
+                                            id="company"
+                                            name="company"
+                                            placeholder="Group Name"
+                                            value="{{ old('company', $companyData->company_name ?? '') }}" required>
+                                        <label for="company" class="ps-4">Group Name<span class="requiredClass">*</span></label>
+                                        @error('company')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
 
                                         <!-- Group Short Name -->
                                         <div class="form-floating col-md-4 mb-3">
@@ -67,7 +67,7 @@
                                                 maxlength="4"
                                                 value="{{ old('prefix', isset($companyData) ? strtoupper($companyData->prefix) : '') }}"
                                                 {{ isset($companyData) ? 'readonly' : '' }}>
-                                            <label for="prefix" class="ps-4">Group Short Name : (WXYZ) <span class="requiredClass"></span></label>
+                                            <label for="prefix" class="ps-4">Group Short Name : (WXYZ) <span class="requiredClass">*</span></label>
                                             @error('prefix')
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror
@@ -81,7 +81,7 @@
                                                 name="company_address"
                                                 placeholder="Registered Address"
                                                 value="{{ old('company_address', $companyData->company_address ?? '') }}">
-                                            <label for="company_address" class="ps-4">Group Registered Address</label>
+                                            <label for="company_address" class="ps-4" >Group Registered Address <span class="requiredClass">*</span></label>
                                             @error('company_address')
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror
@@ -110,4 +110,9 @@
         </div>
     </div>
 </div>
- 
+ <style>
+.requiredClass {
+    color: red;
+    font-weight: bold;
+}
+</style>

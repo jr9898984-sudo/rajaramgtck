@@ -1,5 +1,7 @@
 <!-- Wrapper Start -->
-@include('suspension.suspension_view_all_pop_up')
+@foreach($modelPopFiles as $file)
+    @include($file)
+@endforeach
 <div class="wrapper">
     <div class="content-page">
     <div class="container-fluid px-4">
@@ -16,13 +18,9 @@
                 </div>
             @endif
 
-            @if ($errors->any())
+            @if(session('error'))
                 <div class="alert alert-danger">
-                    <ul>
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
+                    {{ session('error') }}
                 </div>
             @endif
 
@@ -38,6 +36,9 @@
                         <div class="card-body">
                             <div class="d-flex justify-content-end gap-3 w-100 mb-4">
                                 <a href="{{ route('suspension.create') }}" class="btn btn-primary">Add Suspensions</a>
+                                <button class="btn bg-success text-white" id="uploadFileSuspension" data-toggle="modal" data-target="#uploadSuspensionButton">
+                                Upload Suspension File
+                            </button>
                             </div>
                             <form action="{{'/suspension'}}" method="GET">
                             <div class="row">
@@ -89,6 +90,8 @@
                                     <thead>
                                         <tr>
                                             <th>SI No</th>
+                                            <th>State Name</th>
+                                            <th>Branch Code</th>
                                             <th>Branch Name</th>
                                             <th>Employee Id</th>
                                             <th>Employee Name</th>
@@ -102,6 +105,8 @@
                                             @foreach($suspension as $suspensions)
                                                 <tr>
                                                 <td>{{ $i++ }}</td>
+                                                    <td>{{ $suspensions->state_name ?? 'N/A' }}</td>
+                                                    <td>{{ $suspensions->branch_prefix ?? 'N/A' }}</td>
                                                     <td>
                                                     {{ optional($suspensions->branchEntity)->branch_name ?? 'No Branch' }}
                                                     </td>

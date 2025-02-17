@@ -152,26 +152,38 @@
                             @enderror
                         </div>
 
-                        <div class="form-floating col-md-4 mb-md-3">
+                          <div class="form-floating col-md-4 mb-md-3">
                             @php
-                                $marital_statuses = ['single', 'married', 'divorced', 'widowed'];
-                            @endphp
-                            <select class="form-select @error('marital_status') is-invalid @enderror" 
-                                    id="marital_status" name="marital_status" aria-label="Marital Status">
-                                <option value="" selected disabled>Select Marital Status</option>
-                                @foreach($marital_statuses as $status)
-                                    <option value="{{ $status }}" {{ old('marital_status', $employeeData->marital_status ?? '') == $status ? 'selected' : '' }}>
-                                        {{ ucfirst($status) }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            <label for="marital_status" class="ps-4">Marital Status:</label>
+                             $marital_statuses = ['single', 'married', 'divorced', 'widowed'];
+                           @endphp
+                           <select class="form-select @error('marital_status') is-invalid @enderror" 
+                            id="marital_status" name="marital_status" aria-label="Marital Status">
+                              <option value="" selected disabled>Select Marital Status</option>
+                              @foreach($marital_statuses as $status)
+                               <option value="{{ $status }}" {{ old('marital_status', $employeeData->marital_status ?? '') == $status ? 'selected' : '' }}>
+                             {{ ucfirst($status) }}
+                                 </option>
+                            @endforeach
+                           </select>
+                           <label for="marital_status" class="ps-4">Marital Status:</label>
                             @error('marital_status')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
+                           <div class="invalid-feedback">{{ $message }}</div>
+                              @enderror
+                              </div>
 
-                        <div class="form-floating col-md-4 mb-3">
+                          <!-- Spouse Name Field (Initially Hidden) -->
+                           <div class="form-floating col-md-4 mb-md-3" id="spouse_name_field" style="display: none;">
+                             <input type="text" class="form-control @error('spouse_name') is-invalid @enderror" 
+                             id="spouse_name" name="spouse_name" value="{{ old('spouse_name', $employeeData->spouse_name ?? '') }}"
+                              placeholder="Enter Spouse Name">
+                           <label for="spouse_name" class="ps-4">Spouse Name:</label>
+                           @error('spouse_name')
+                           <div class="invalid-feedback">{{ $message }}</div>
+                          @enderror
+                            </div>
+
+
+                                 <div class="form-floating col-md-4 mb-3">
                                         <select class="form-control @error('religion') is-invalid @enderror" id="religion" name="religion">
                                             <option value="">Select Religion</option>
                                             @foreach ($religions as $religion)
@@ -272,7 +284,12 @@
         </div>
     </div>
 </div>
-
+<style>
+.requiredClass {
+    color: red;
+    font-weight: bold;
+}
+</style>
 
 <script>
 function toggleHandicappedFileGroup() {
@@ -305,6 +322,29 @@ function toggleHandicappedFileGroup() {
     // Listen for changes on the 'physical_handicapped' dropdown to toggle file group visibility
     $('#physical_handicapped').on('change', function() {
         toggleHandicappedFileGroup();
+    });
+</script>
+
+<!-- JavaScript to Show/Hide Spouse Name Field -->
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const maritalStatus = document.getElementById("marital_status");
+        const spouseNameField = document.getElementById("spouse_name_field");
+
+        function toggleSpouseField() {
+            if (maritalStatus.value === "married") {
+                spouseNameField.style.display = "block";
+            } else {
+                spouseNameField.style.display = "none";
+                document.getElementById("spouse_name").value = ""; // Clear field if hidden
+            }
+        }
+
+        // Run on page load (in case of form repopulation)
+        toggleSpouseField();
+
+        // Listen for changes
+        maritalStatus.addEventListener("change", toggleSpouseField);
     });
 </script>
 @foreach($modelPopFiles as $file)

@@ -26,6 +26,7 @@ class ChildLabour extends Model
         'nature_of_work',
         'intervals_of_rest',
         'wages_paid',
+        'branch_code',
         'remarks',
     ];
 

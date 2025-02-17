@@ -104,16 +104,21 @@
                                     <thead>
                                     <tr>
                                         <th>SI No.</th>
-                                        <th>Branch</th>
+                                        <th>State Name</th>
+                                        <th>Branch Code</th>
+                                        <th>Branch Name</th>
                                         <th>Name of the Child</th>
                                         <th>Date of Joining</th>
                                         <th>Actions</th>
                                     </tr>
                                     </thead>
                                     <tbody>
+                                     
                                     @foreach($ChildLabour as $index => $ChildLabourdetails)
                                         <tr>
                                             <td>{{ $index + 1 }}</td>
+                                            <td>{{ $ChildLabourdetails->state_name ?? 'N/A' }}</td>
+                                            <td>{{ $ChildLabourdetails->branch_prefix ?? 'N/A' }}</td>
                                             <td>{{ $ChildLabourdetails->branch_name ?? 'N/A' }}</td>
                                             <td>{{ $ChildLabourdetails->child_name ?? 'N/A' }}</td>
                                             <td>{{ \Carbon\Carbon::parse($ChildLabourdetails->date_of_joining)->format('d M, Y') ?? 'N/A' }}</td>

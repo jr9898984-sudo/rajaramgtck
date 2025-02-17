@@ -34,7 +34,7 @@
                                             <div class="form-floating col-md-6 mb-md-3">
                                                 <input type="text" class="form-control @error('company_type_name') is-invalid @enderror" id="company_type_name" name="company_type_name"
                                                     placeholder="Company Type Name" value="{{ isset($ComapnyTypeData) ? $ComapnyTypeData->company_type_name : old('company_type_name') }}">
-                                                    <label for="company_type_name">Company Type Name</label>
+                                                    <label for="company_type_name">Company Type Name<span class="requiredClass">*</span></label>
                                             </div>
 
                                             
@@ -53,3 +53,9 @@
         </div>
     </div>
 </div>
+
+<style>
+.requiredClass{
+    color: red;
+}
+</style>

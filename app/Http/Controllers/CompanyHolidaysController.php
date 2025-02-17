@@ -62,14 +62,14 @@ class CompanyHolidaysController extends Controller
         ->where('company_holidays_list.is_active', 1);
 
         // Apply search filters
-        if ($request->filled('branchSelectFilter')) {
-            $query->where('company_holidays_list.branch_id', $request->get('branchSelectFilter'));
+        if ($request->filled('branch')) {
+            $query->where('company_holidays_list.branch_id', $request->get('branch'));
         }
-        if ($request->filled('entitySelectFilter')) {
-            $query->where('company_holidays_list.entity_id', $request->get('entitySelectFilter'));
+        if ($request->filled('entity')) {
+            $query->where('company_holidays_list.entity_id', $request->get('entity'));
         }
-        if ($request->filled('companySelectFilter')) {
-            $query->where('company_holidays_list.company_id', $request->get('companySelectFilter'));
+        if ($request->filled('company')) {
+            $query->where('company_holidays_list.company_id', $request->get('company'));
         }
         $data['companyholiday'] = $query->get();
         
@@ -128,9 +128,9 @@ class CompanyHolidaysController extends Controller
     try {
         // Validate request
         $request->validate([
-            'companySelect' => 'required|exists:company,company_id',
-            'entitySelect' => 'required|exists:company_entity,company_entity_id',
-            'branchSelect' => 'required|exists:company_branch,branch_entity_id',
+            'company' => 'required|exists:company,company_id',
+            'entity' => 'required|exists:company_entity,company_entity_id',
+            'branch' => 'required|exists:company_branch,branch_entity_id',
             'select_row' => 'array', // Ensure it's an array of selected holiday IDs
         ]);
 
@@ -141,10 +141,9 @@ class CompanyHolidaysController extends Controller
             \Log::info('Selected Holidays: ', $selectedHolidays);
 
             // Retrieve the request data
-            $companyId = $request->companySelect;
-            $entityId = $request->entitySelect;
-            $branchId = $request->branchSelect;
-            
+            $companyId = $request->company;
+            $entityId = $request->entity;
+            $branchId = $request->branch;
             // Get all holiday IDs related to the current company, entity, and branch
             $existingHolidayIds = CompanyHolidaysModel::where('company_id', $companyId)
                 ->where('entity_id', $entityId)

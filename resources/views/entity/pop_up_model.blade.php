@@ -2,7 +2,7 @@
 
 <!-- Modal for adding/editing director information -->
 <div class="modal fade" id="editDirectorModal" tabindex="-1" role="dialog" aria-labelledby="editDirectorModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-dialog modal-xl" role="document">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="editDirectorModalLabel">Edit Directors</h5>
@@ -41,8 +41,8 @@
                     </table>
                     <div class="modal-footer">
                         <!-- Button for 'Add Directors' with the same size -->
-                        <a class="btn btn-primary btn-sm" href="">
-                            <i class="ri-eye-line"></i> Add Directors
+                        <a  id ="popAddDirector" class="btn btn-primary btn-sm" href="">
+                        <i class="ri-eye-line"></i> Add Directors
                         </a>
                         
                         <!-- Button for 'Cancel' with the same size -->

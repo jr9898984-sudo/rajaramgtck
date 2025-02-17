@@ -14,7 +14,27 @@ class Maternity_Benefit extends Model
     // Specify which attributes can be mass-assigned
     protected $fillable = ['employee_id','company_id','company_entity_id','branch_entity_id','maternity_start_date', 'maternity_end_date', 'days_of_laid_off', 'days_of_not_employed', 
     'discharge_date','women_notice_date','child_birth_date','proof_of_delivery_date','proof_illness_date','maternit_benefit_paid_date','subsequent_payment_date','bonus_date','wages_paid_date',
-    'leave_granted_date','nominated_person_name','join_benefit_one_name','maternity_remarks','join_benefit_two_name','pregnancy_proof_date','pregnancy_proof_date','date_of_leave_granted'];
+    'leave_granted_date','nominated_person_name','join_benefit_one_name','maternity_remarks','join_benefit_two_name','pregnancy_proof_date','pregnancy_proof_date','date_of_leave_granted', 'confinement_start_date',
+    'confinement_end_date',
+    'miscarriage_start_date',
+    'miscarriage_end_date',
+    // 'leave_rejected_date',
+    // 'leave_sanctioned_date',
+    'pre_natal_confinement_date',
+    'miscarriage_leave_sanctioned_date',
+    'miscarriage_leave_rejected_date',
+    'confinement_leave_sanctioned_date',
+    'confinement_leave_rejected_date',
+    'illness_leave_sanctioned_date',
+    'illness_leave_rejected_date',
+    'miscarriage_leave_compensation_paid',
+    'illness_leave_compensation_paid',
+    'confinement_leave_compensation_paid',
+    'post_natal_confinement_date',
+    'branch_code',
+    'women_died_date',
+   'illness_start_date',
+    'illness_end_date'];
  
   
     // Company relationship

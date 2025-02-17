@@ -13,7 +13,7 @@
             <form id="addressForm" method="POST" action="{{ isset($address_data['address_id']) ? route('storeAddress', $address_data['address_id']) : route('storeAddress') }}" novalidate>
                 @csrf
                 <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0'}}">
-                <input type="hidden" name="employee_personal_id" value="{{ isset($personal_data['emp_per_id']) ? $personal_data['emp_per_id'] : '' }}">
+                <input type="hidden" name="emp_personal_details_id" value="{{ isset($personal_data['emp_per_id']) ? $personal_data['emp_per_id'] : '' }}">
 
                 <div class="modal-body">
                     <!-- Present Address -->
@@ -143,6 +143,12 @@
     </div>
 </div>
 </div>
+<style>
+.requiredClass {
+    color: red;
+    font-weight: bold;
+}
+</style>
 <!-- Trigger Modal Button -->
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.bundle.min.js"></script>

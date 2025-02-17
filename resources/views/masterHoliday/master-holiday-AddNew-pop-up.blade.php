@@ -42,10 +42,18 @@
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
-                    </div>
+                        <div class="form-floating col-md-6 mb-md-3">
+                            <input type="date" class="form-control @error('date') is-invalid @enderror"
+                                   id="date" name="date" value="{{ old('date') }}" required>
+                                   <label for="date">Holiday Date<span class="requiredClass">*</span>:</label>
+                            @error('date')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+                    
 
                     <!-- Holiday Type and Date in the Same Row -->
-                    <div class="form-row">
+                    
                         <!-- Holiday Type -->
                         <div class="form-floating col-md-6 mb-md-3">
                             <select class="form-control @error('holiday_type') is-invalid @enderror" id="holiday_type" name="holiday_type" required>
@@ -54,21 +62,13 @@
                                 <option value="Regional" {{ old('holiday_type') == 'Regional' ? 'selected' : '' }}>Regional</option>
                                 <option value="Optional" {{ old('holiday_type') == 'Optional' ? 'selected' : '' }}>Optional</option>
                             </select>
-                            <label for="holiday_type">Holiday Type<span class="requiredClass">*</span>:</label>
+                            <label for="holiday_type">Holiday Type<span class="requiredClass">*</span:</label>
 
                             @error('holiday_type')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
-                        <!-- Date -->
-                        <div class="form-floating col-md-6 mb-md-3">
-                            <input type="date" class="form-control @error('date') is-invalid @enderror"
-                                   id="date" name="date" value="{{ old('date') }}" required>
-                                   <label for="date">Date<span class="requiredClass">*</span>:</label>
-                            @error('date')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
+                        
                     </div>
 
                   
@@ -87,6 +87,12 @@
         </div>
     </div>
 </div>
+<style>
+.requiredClass{
+    color: red;
+}
+</style>
+<script src="{{ asset('assets/js/block-code.js') }}"></script>
 
 <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
 <script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
@@ -101,4 +107,6 @@
             form.classList.add('was-validated');
         }
     });
+
+     
 </script>

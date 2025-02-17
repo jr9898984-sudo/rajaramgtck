@@ -99,34 +99,59 @@
                                     <thead>
                                         <tr>
                                             <th>SI No</th>
+                                            <th>State Name</th>
+                                            <th>Branch code</th>
+                                            <th >Branch Name</th>
                                             <th>Employee Id</th>
-                                            <th>Employee Name</th>
                                             <th>Form Name</th>
                                             <th> Year</th>
                                             <th>Action</th>
                                         </tr>
                                     </thead>
                                     <tbody>
-                                    @php $i = 1; @endphp
-                                    @foreach($maternity as $maternary)
-                                        <tr>
-                                            <td>{{ $i++ }}</td>
-                                            <td>{{ $maternary->employee_id ?? 'N/A' }}</td>
-                                            <td>{{ $maternary->fullname ?? 'N/A' }}</td>
+    @php 
+        $i = 1; 
+        $processedStates = []; // Array to track processed states
+    @endphp
 
-                                            <td>Maternity</td>
-                                            <td>{{ $maternary->maternity_start_date ? \Carbon\Carbon::parse($maternary->maternity_start_date)->format('Y') : 'N/A' }}</td>
+    @foreach($maternity as $maternary)
+        @if(!in_array($maternary->state_name, $processedStates)) 
+            <tr>
+                <td>{{ $i++ }}</td>
+                <td>{{ $maternary->state_name }}</td>
+                <td>{{ $maternary->branch_prefix }}</td>
+                <td>{{ $maternary->branch_name }}</td>
+                <td>{{ $maternary->employee_id ?? 'N/A' }}</td>
+                <td>Maternity</td>
+                <td>{{ $maternary->maternity_start_date ? \Carbon\Carbon::parse($maternary->maternity_start_date)->format('Y') : 'N/A' }}</td>
 
-                                            <td>
-                                            <a class="btn btn-primary btn-sm" href="{{ url('maternity-form-generate/maternity/' . $maternary->branch_entity_id . '/' . $maternary->employee_id . '/' . \Carbon\Carbon::parse($maternary->maternity_start_date)->year . '/' . \Carbon\Carbon::parse($maternary->maternity_start_date)->month) }}">
-                                                            Download
-                                                        </a>
+                <td>
+                    @if(isset($stateswiseprefix[$maternary->id]) && is_iterable($stateswiseprefix[$maternary->id]))
+                        @php 
+                            $formPrefixes = collect($stateswiseprefix[$maternary->id]); 
+                            $processedStates[] = $maternary->state_name; // Mark this state as processed
+                        @endphp
 
-                                                          
-                                            </td>
-                                        </tr>
-                                    @endforeach
-                                    </tbody>
+                        @if($formPrefixes->contains('KAMF'))
+                            <a class="btn btn-primary btn-sm" 
+                               href="{{ url('maternity-form-generate/' . $maternary->branch_entity_id . '/' . $maternary->employee_id . '/' . \Carbon\Carbon::parse($maternary->maternity_start_date)->year . '/' . \Carbon\Carbon::parse($maternary->maternity_start_date)->month . '/KAMF') }}">
+                                Download (KAMF)
+                            </a>
+                        @endif
+
+                        @if($formPrefixes->contains('TNMF'))
+                            <a class="btn btn-primary btn-sm" 
+                               href="{{ url('maternity-form-generate/' . $maternary->branch_entity_id . '/' . $maternary->employee_id . '/' . \Carbon\Carbon::parse($maternary->maternity_start_date)->year . '/' . \Carbon\Carbon::parse($maternary->maternity_start_date)->month . '/TNMF') }}">
+                                Download (TNMF)
+                            </a>
+                        @endif
+                    @endif
+                </td>
+            </tr>
+        @endif
+    @endforeach
+</tbody>
+
                                 </table>
                             </div>
 

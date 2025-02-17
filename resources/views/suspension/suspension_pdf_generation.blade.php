@@ -99,6 +99,9 @@
                                       <thead>
                                     <tr>
                                         <th>SI No</th>
+                                        <th>State Name</th>
+                                        <th>Branch Code</th>
+                                        <th>Branch Name</th>
                                         <th>Form Name</th>
                                         <th>Periodic Cycle</th>
                                         <th>Action</th>
@@ -109,12 +112,32 @@
                                     @foreach($detailsData as $detail)
                                         <tr>
                                             <td>{{$i++}}</td>
+                                            <td>{{ $detail->state_name ?? 'N/A' }}</td>
+                                            <td>{{ $detail->branch_prefix ?? 'N/A' }}</td>
+                                            <td>{{ $detail->branch_name ?? 'N/A' }}</td>
                                             <td>Suspension Register Form</td>
                                             <td>{{ \Carbon\Carbon::parse($detail->date_of_suspension)->format('M, Y') }}</td>
                                             <td>
-                                            <a class="btn btn-primary btn-sm" href="{{ url('suspension-form-generate/suspensionForm/' . ($detail->branch_entity_id ? $detail->branch_entity_id : '') . '/' . $detail->month) }}">
+
+                                            @if(isset($stateswiseprefix[$detail->state_id]))
+                                                @php 
+                                                    $formPrefixes = $stateswiseprefix[$detail->state_id]; 
+                                                    $processedStates[] = $detail->state_name; // Mark this state as processed
+                                                @endphp
+
+                                                @if($formPrefixes->contains('TNSF'))
+                                                        <a class="btn btn-primary btn-sm" href="{{ url('suspension-form-generate/' . ($detail->branch_entity_id ? $detail->branch_entity_id : '') . '/' . $detail->month. '/TNSF') }}">
+                                                            Download
+                                                    </a>
+                                                @endif
+
+                                                @if($formPrefixes->contains('KASF'))
+                                                <a class="btn btn-primary btn-sm" href="{{ url('suspension-form-generate/' . ($detail->branch_entity_id ? $detail->branch_entity_id : '') . '/' . $detail->month. '/KASF') }}">
                                                             Download
                                             </a>
+                                                    @endif
+
+                                            @endif
                      
                                             </td>
                                         </tr>

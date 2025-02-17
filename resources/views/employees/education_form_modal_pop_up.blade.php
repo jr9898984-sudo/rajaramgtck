@@ -20,24 +20,24 @@
                     <div class="row">
                             <div class="form-floating col-md-6 mb-3">
                                 <input type="text" class="form-control @error('degree_name') is-invalid @enderror" id="degree_name" name="degree_name" placeholder="Enter Degree" required value="{{ isset($education_data['degree_name']) ? $education_data['degree_name'] : '' }}">
-                                <label for="degree_name" class="ps-4">Degree<span class="requiredClass"></span></label>
+                                <label for="degree_name" class="ps-4">Degree:<span class="requiredClass">*</span></label>
                                 <div class="invalid-feedback">This field is required.</div>
                             </div>
 
                             <div class="form-floating col-md-6 mb-3">
                                 <input type="text" class="form-control @error('college_name') is-invalid @enderror" id="college_name" name="college_name" placeholder="Enter College Name" value="{{ isset($education_data['college_name']) ? $education_data['college_name'] : '' }}">
-                                <label for="college_name" class="ps-4">College</label>
+                                <label for="college_name" class="ps-4">College:<span class="requiredClass">*</span></label>
                             </div>
 
                             <div class="form-floating col-md-6 mb-3">
                                 <input type="text" class="form-control @error('branch_name') is-invalid @enderror" id="branch_name" name="branch_name" placeholder="Enter branch" required value="{{ isset($education_data['branch_name']) ? $education_data['branch_name'] : '' }}">
-                                <label for="branch_name" class="ps-4">Branch</label>
+                                <label for="branch_name" class="ps-4">Branch:<span class="requiredClass">*</span></label>
                                 <div class="invalid-feedback" class="ps-4">This field is required.</div>
                             </div>
 
                             <div class="form-floating col-md-6 mb-3">
                                 <input type="date" class="form-control @error('degree_joining_date') is-invalid @enderror" id="degree_joining_date" name="degree_joining_date" placeholder="" required value="{{ isset($education_data['degree_joining_date']) ? $education_data['degree_joining_date'] : '' }}">
-                                <label for="degree_joining_date" class="ps-4">Degree Joining date<span class="requiredClass"></span></label>
+                                <label for="degree_joining_date" class="ps-4">Degree Joining date:<span class="requiredClass">*</span></label>
                                 <div class="invalid-feedback" class="ps-4">This field is required.</div>
                             </div>
 
@@ -47,7 +47,7 @@
                                     <option value="completed" {{ old('degree_status', isset($education_data->first()->degree_ending_date) && $education_data->first()->degree_ending_date ? 'selected' : '') }}>Completed</option>
                                     <option value="pursuing" {{ old('degree_status', isset($education_data->first()->degree_ending_date) && $education_data->first()->degree_ending_date == null) ? 'selected' : '' }}>Pursuing</option>
                                 </select>
-                                <label  class="ps-4" for="degree_status">Degree Status<span class="requiredClass"></span></label>
+                                <label  class="ps-4" for="degree_status">Degree Status:<span class="requiredClass">*</span></label>
                                 <div class="invalid-feedback">This field is required.</div>
                             </div>
 
@@ -98,12 +98,19 @@
             </div>
         </div>
     </div>
-</div><script>
+</div>
+<style>
+.requiredClass {
+    color: red;
+    font-weight: bold;
+}
+</style>
+<script>
     // Function to set education data
     function setEducationData(education = {}) {
         const educationForm = $('#EducationForm');
         const modalTitle = $('#editEducationModalLabel');
-        const submitButton = $('#updateEducationBtn');
+        const submitButton = $('#updateEducationtBtn');
 
         // Populate form fields or reset
         const fields = [

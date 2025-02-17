@@ -23,12 +23,12 @@
         <!-- Card Body -->
         <div class="card-body">
             <div class="new-user-info">
-                <form id="leaveForm" action="{{ isset($maternity) ? route('maternity-form.storeOrUpdate', $maternity->maternity_id) : route('maternity-form.storeOrUpdate') }}" method="POST" novalidate>
+                <form id="leaveForm" action="{{ isset($maternity) ? route('maternity-form.storeOrUpdate', $maternity->maternity_id) : route('statewise-form.storeOrUpdate') }}" method="POST" novalidate>
                     @csrf
                     <meta name="csrf-token" content="{{ csrf_token() }}">
 
                     @if(isset($maternity))
-                        <input type="hidden" name="maternity_id" value="{{ $maternity->maternity_id }}">
+                        <input type="hidden" name="id" value="{{ $maternity->maternity_id }}">
                     @endif
 
                     <!-- Your form fields for maternity go here -->
@@ -42,7 +42,7 @@
                                             <option value="" >Select Group</option>
                                             <!-- Company options will be populated by JavaScript -->
                                         </select>
-                                        <label for="company" class="ps-4">Group Name</label>
+                                        <label for="company" class="ps-4">Group Name<span class="requiredClass">*</span></label>
                                         @error('company')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -53,7 +53,7 @@
                                             <option value="" class="ps-4">Select Entity</option>
                                             <!-- Entity options will be populated based on selected company -->
                                         </select>
-                                        <label for="entity" class="ps-4">Entity Name</label>
+                                        <label for="entity" class="ps-4">Entity Name<span class="requiredClass">*</span></label>
                                         @error('entity')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -64,26 +64,40 @@
                                             <option value="">Select Branch</option>
                                             <!-- Branch options will be populated based on selected entity -->
                                         </select>
-                                        <label for="branch" class="ps-4">Branch Name</label>
+                                        <label for="branch" class="ps-4">Branch Name<span class="requiredClass">*</span></label>
                                         @error('branch')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
-                                <div class="form-floating col-md-4 mt-3">
-                                        <select id="employee_id" class="form-control" name="employee_id">
-                                        <option value="{{ old('employee_id', isset($_GET['employee_id']) ? $_GET['employee_id'] : (isset($maternity->emp_comapny_job_id) ? $maternity->emp_comapny_job_id : '')) }}"
-                                            {{ (old('employee_id', isset($_GET['employee_id']) ? $_GET['employee_id'] : (isset($maternity->emp_comapny_job_id) ? $maternity->emp_comapny_job_id : '')) == (isset($maternity->emp_comapny_job_id) ? $maternity->emp_comapny_job_id : '')) ? 'selected' : '' }}>
-                                            {{ isset($maternity->employee_id) ? $maternity->employee_id : 'Select Employee' }}
+                                    <div class="form-floating col-md-4 mt-3">
+                                        <select id="branch_code" name="branch_code" class="form-control @error('branch_code') is-invalid @enderror">
+                                            <option value="">Select Branch Code</option>
+                                            <option value="{{ old('branch_code', isset($_GET['branch_code']) ? $_GET['branch_code'] : (isset($maternity->branch_code) ? $maternity->branch_code : '')) }}"
+                                            {{ (old('branch_code', isset($_GET['branch_code']) ? $_GET['branch_code'] : (isset($maternity->branch_code) ? $maternity->branch_code : '')) == (isset($maternity->branch_code) ? $maternity->branch_code : '')) ? 'selected' : '' }}>
+                                            {{ isset($maternity->branch_code) ? $maternity->branch_code : 'Select Branch Code' }}
                                         </option>
+                                            <!-- Branch options will be populated based on selected entity -->
                                         </select>
-                                 <label for="employee_id" class="ps-4">Employee ID:</label>
+                                        <label for="branch_code" class="ps-4">Branch Code<span class="requiredClass">*</span></label>
+                                        @error('branch_code')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
                                     </div>
+                                    <div class="form-floating col-md-4 mt-3">
+                                            <select id="employee_id" class="form-control" name="employee_id">
+                                            <option value="{{ old('employee_id', isset($_GET['employee_id']) ? $_GET['employee_id'] : (isset($maternity->emp_comapny_job_id) ? $maternity->emp_comapny_job_id : '')) }}"
+                                                {{ (old('employee_id', isset($_GET['employee_id']) ? $_GET['employee_id'] : (isset($maternity->emp_comapny_job_id) ? $maternity->emp_comapny_job_id : '')) == (isset($maternity->emp_comapny_job_id) ? $maternity->emp_comapny_job_id : '')) ? 'selected' : '' }}>
+                                                {{ isset($maternity->employee_id) ? $maternity->employee_id : 'Select Employee' }}
+                                            </option>
+                                            </select>
+                                    <label for="employee_id" class="ps-4">Employee ID<span class="requiredClass">*</span></label>
+                                        </div>
                                         <!-- Maternity Start Date -->
                                         <div class="form-floating col-md-4 mt-3" style="margin-bottom: 15px;">
                                             <input type="text" class="form-control flatpickr-input @error('maternity_start_date') is-invalid @enderror" 
                                                 id="maternity_start_date" name="maternity_start_date" placeholder="Select Maternity Start Date" 
                                                 value="{{ old('maternity_start_date', $maternity->maternity_start_date ?? '') }}" required>
-                                            <label for="maternity_start_date" class="ps-4">Maternity Start Date<span class="requiredClass"></span></label>
+                                            <label for="maternity_start_date" class="ps-4">Maternity Start Date<span class="requiredClass">*</span></label>
                                             @error('maternity_start_date')
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror
@@ -94,15 +108,39 @@
                                             <input type="text" class="form-control flatpickr-input @error('maternity_end_date') is-invalid @enderror" 
                                                 id="maternity_end_date" name="maternity_end_date" placeholder="Maternity End Date" 
                                                 value="{{ old('maternity_end_date', $maternity->maternity_end_date ?? '') }}" readonly required>
-                                            <label for="maternity_end_date" class="ps-4">Maternity End Date<span class="requiredClass"></span></label>
+                                            <label for="maternity_end_date" class="ps-4">Maternity End Date<span class="requiredClass">*</span></label>
                                             @error('maternity_end_date')
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror
                                         </div>
+                                                            <!-- Pre-Natal Confinement Date -->
+                                        <div class="form-floating col-md-4 mt-3" style="margin-bottom: 15px;">
+                                            <input type="text" class="form-control @error('pre_natal_confinement_date') is-invalid @enderror" 
+                                                id="pre_natal_confinement_date" name="pre_natal_confinement_date" 
+                                                value="{{ old('pre_natal_confinement_date', $maternity->pre_natal_confinement_date ?? '') }}">
+                                            <label for="pre_natal_confinement_date" class="ps-4">Pre-Natal Confinement Date</label>
+                                            @error('pre_natal_confinement_date')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+
+                                        <!-- Post-Natal Confinement Date -->
+                                        <div class="form-floating col-md-4 mt-3" style="margin-bottom: 15px;">
+                                            <input type="text" class="form-control @error('post_natal_confinement_date') is-invalid @enderror" 
+                                                id="post_natal_confinement_date" name="post_natal_confinement_date" 
+                                                value="{{ old('post_natal_confinement_date', $maternity->post_natal_confinement_date ?? '') }}">
+                                            <label for="post_natal_confinement_date" class="ps-4">Post-Natal Confinement Date</label>
+                                            @error('post_natal_confinement_date')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+                                        
+
+
 
                                         @php
                                             $fields = [
-                                                'discharge_date' => 'Discharge Date',
+                                                'discharge_date' => ' Hospital Discharge Date',
                                                 'women_notice_date' => 'Women Gives Notice Date',
                                                 'child_birth_date' => 'Child Birth Date',
                                                 'proof_of_delivery_date' => 'Proof of Delivery Date',
@@ -140,8 +178,23 @@
                                             @enderror
                                         </div>
 
+                                       
+                                        <!-- Is Women Died During Pregnancy? (Select Dropdown) -->
+                                        <div class="form-floating col-md-4 mt-3">
+                                            <select class="form-control" id="women_died" name="women_died" required>
+                                                <option value="" disabled {{ !isset($maternity) && old('women_died') === null ? 'selected' : '' }}>Select</option>
+                                                <option value="yes" {{ (isset($maternity) && $maternity->women_died === 'yes') || old('women_died') === 'yes' ? 'selected' : '' }}>Yes</option>
+                                                <option value="no" {{ old('women_died', isset($maternity) && $maternity->women_died === 'no' ? 'no' : null) === 'no' ? 'selected' : '' }}>No</option>
+                                            </select>
+                                            <label for="women_died" class="ps-4">Is Women Died During Pregnancy? <span class="requiredClass">*</span></label>
+                                        </div>
+
+
+                                       
+                
+
                                         <!-- Join Benefit One Name -->
-                                        <div class="form-floating col-md-4 mt-3" style="margin-bottom: 15px;">
+                                        <div class="form-floating col-md-4 mt-3 maternity-fields" style="margin-bottom: 15px; display: none;">
                                             <input type="text" class="form-control @error('join_benefit_one_name') is-invalid @enderror" 
                                                 id="join_benefit_one_name" name="join_benefit_one_name" placeholder="Enter Join Benefit One Name"
                                                 value="{{ old('join_benefit_one_name', $maternity->join_benefit_one_name ?? '') }}">
@@ -150,6 +203,30 @@
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror
                                         </div>
+
+                                        <!-- Join Benefit Two Name -->
+                                        <div class="form-floating col-md-4 mt-3 maternity-fields" style="margin-bottom: 15px; display: none;">
+                                            <input type="text" class="form-control @error('join_benefit_two_name') is-invalid @enderror" 
+                                                id="join_benefit_two_name" name="join_benefit_two_name" placeholder="Enter Join Benefit Two Name"
+                                                value="{{ old('join_benefit_two_name', $maternity->join_benefit_two_name ?? '') }}">
+                                            <label for="join_benefit_two_name" class="ps-4">If Women Dies, Child Survives, Maternity Benefit Paid To</label>
+                                            @error('join_benefit_two_name')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+                                        <!-- Women Died Date -->
+                                        <div class="form-floating col-md-4 mt-3 maternity-fields" style="margin-bottom: 15px; display: none;">
+                                            <input type="date" class="form-control @error('women_died_date') is-invalid @enderror" 
+                                                id="women_died_date" name="women_died_date" 
+                                                value="{{ old('women_died_date', $maternity->women_died_date ?? '') }}" max="{{ date('Y-m-d') }}">
+                                            <label for="women_died_date" class="ps-4">Women Died Date</label>
+                                            @error('women_died_date')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+
+
+                                        
 
                                         <!-- Maternity Remarks -->
                                         <div class="form-floating col-md-4 mt-3" style="margin-bottom: 15px;">
@@ -161,17 +238,9 @@
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror
                                         </div>
+                                        
 
-                                        <!-- Join Benefit Two Name -->
-                                        <div class="form-floating col-md-4 mt-3" style="margin-bottom: 15px;">
-                                            <input type="text" class="form-control @error('join_benefit_two_name') is-invalid @enderror" 
-                                                id="join_benefit_two_name" name="join_benefit_two_name" placeholder="Enter Join Benefit Two Name"
-                                                value="{{ old('join_benefit_two_name', $maternity->join_benefit_two_name ?? '') }}">
-                                            <label for="join_benefit_two_name" class="ps-4">If Women Dies, Maternity Benefit Paid To</label>
-                                            @error('join_benefit_two_name')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
-                                        </div>
+                                       
                                     </div>
 
 
@@ -192,12 +261,25 @@
         </div>
     </div>
 </div>
+<style>
+.requiredClass{
+    color: red;
+}
+</style>
 <script src="{{ asset('assets/js/maternity.js') }}"></script>
 <link href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" rel="stylesheet">
+<!-- jQuery & jQuery UI -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://code.jquery.com/ui/1.12.1/jquery-ui.js"></script>
+
+<!-- jQuery UI CSS -->
+<link rel="stylesheet" href="https://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <!-- Other HTML code -->
 <script src="{{ asset('assets/js/company-entity-branch.js') }}"></script>
 <script src="{{ asset('assets/js/payroll.js') }}"></script>
+<script src="{{ asset('assets/js/branch-code.js') }}"></script>
 
 
 <script>
@@ -213,7 +295,7 @@ let selectedBranchId = @json(old('branch', isset($maternity) ? $maternity->branc
     @include('company.select_company_details')
 
 <!-- Link to the custom JS for the maternity date picker -->
-<script src="../assets/js/maternity_datepicker.js"></script>
+<!-- <script src="../assets/js/maternity_datepicker.js"></script> -->
 
 <!-- Include Flatpickr JS -->
 
@@ -278,5 +360,46 @@ let selectedBranchId = @json(old('branch', isset($maternity) ? $maternity->branc
         document.getElementById("end-date-icon").addEventListener("click", function () {
             endDatePicker.open();
         });
+    });
+    document.addEventListener('DOMContentLoaded', function () {
+    const womenDiedSelect = document.getElementById('women_died');
+
+    function toggleMaternityFields() {
+        const showFields = womenDiedSelect.value === 'yes';
+        document.querySelectorAll('.maternity-fields').forEach(field => {
+            field.style.display = showFields ? 'block' : 'none';
+        });
+    }
+
+    // Run the function on page load (for edit mode)
+    toggleMaternityFields();
+
+    // Add event listener to select dropdown
+    womenDiedSelect.addEventListener('change', toggleMaternityFields);
+});
+
+
+
+</script>
+<script>
+    // Initialize Flatpickr on the date fields
+    flatpickr("#pre_natal_confinement_date", {
+        dateFormat: "Y-m-d", // Format for the date
+        maxDate: "today", // Limit to today's date
+    });
+
+    flatpickr("#post_natal_confinement_date", {
+        dateFormat: "Y-m-d", // Format for the date
+        maxDate: "today", // Limit to today's date
+    });
+      // Initialize Flatpickr on the date fields
+      flatpickr("#leave_sanctioned_date", {
+        dateFormat: "Y-m-d", // Format for the date
+        maxDate: "today", // Limit to today's date
+    });
+
+    flatpickr("#leave_rejected_date", {
+        dateFormat: "Y-m-d", // Format for the date
+        maxDate: "today", // Limit to today's date
     });
 </script>

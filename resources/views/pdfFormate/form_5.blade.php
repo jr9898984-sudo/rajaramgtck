@@ -37,7 +37,7 @@
                                         </tr>
                                         <tr>
                                             <td colspan="3" style="font-weight: bold;">Nature of work done by the Establishment</td>
-                                            <td colspan="8">{{ $details[0]['nature_of_work'] }}</td>
+                                            <td colspan="8">{{ $details[0]['work'] }}</td>
                                         </tr>
                                         <tr>
                                             <th colspan="2">Month & Year</th>
@@ -46,7 +46,7 @@
                                             <td colspan="5">
                                                 @if (isset($details) && count($details))
                                                     {{ $details[0]['city_name'] }}
-                                                @endifpay
+                                                @endif
                                             </td>
                                         </tr>
                                         <tr>

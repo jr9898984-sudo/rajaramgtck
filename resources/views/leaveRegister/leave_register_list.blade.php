@@ -86,6 +86,8 @@
                             <table id="leaveReg" class="table table-striped table-bordered mt-4">                                <thead>
                                     <tr>
                                         <th>SI No</th>
+                                        <th>State Name</th>
+                                        <th>Branch Code</th>
                                         <th>Branch Name</th>
                                         <th>Employee Name</th>
                                         <th>Employee ID</th>
@@ -95,25 +97,48 @@
                                 </thead>
                                 <tbody>
                                 <?php $i = 1; ?>
-                                    @foreach($detailsData as $detail)
-                                        <tr>
-                                            <td>{{$i++}}</td>
-                                            <td>{{ $detail->branch_name }}</td>
-                                            <td>{{ $detail->fullname }}</td>
-                                            <td>{{ $detail->employee_id }}</td>
-                                            <td>{{ \Carbon\Carbon::parse($detail->monthly_start_date)->format('Y') }}</td>
-                                            <td>
-                                            <a class="btn btn-primary btn-sm" href="{{ url('leave-register-formf-generate/leaveFormF/' . $detail->branch_entity_id . '/' . $detail->employee_id . '/' . \Carbon\Carbon::parse($detail->monthly_start_date)->format('Y')) }}">
+                                @foreach($detailsData as $detail)
+                                <tr>
+                                    <td>{{$i++}}</td>
+                                    <td>{{ $detail->state_name ?? '--' }}</td>
+                                    <td>{{ $detail->branch_prefix ?? '--' }}</td>
+                                    <td>{{ $detail->branch_name ?? '--' }}</td>
+
+                                    @if ($detail->id == 29)
+                                        <!-- Columns for state_id == 29 -->
+                                        <td>{{ $detail->fullname ?? '--' }}</td>
+                                        <td>{{ $detail->employee_id ?? '--' }}</td>
+                                        <td>{{ \Carbon\Carbon::parse($detail->monthly_start_date)->format('Y') ?? '--' }}</td>
+                                    @elseif ($detail->id == 31)
+                                        <!-- Columns for state_id == 31 (Month-Year) -->
+                                        <td>--</td> <!-- Placeholder for Employee Name -->
+                                        <td>--</td> <!-- Placeholder for Employee ID -->
+                                        <td>{{ $detail->monthly_start_date ? \Carbon\Carbon::parse($detail->monthly_start_date)->format('M-Y') : '--' }}</td>
+                                    @endif
+
+                                    <td>
+                                        @if ($detail->id == 29)
+                                            <a class="btn btn-primary btn-sm" 
+                                                href="{{ url('leave-register-formf-generate/leaveFormF/' . $detail->branch_entity_id . '/' . $detail->employee_id . '/' . (\Carbon\Carbon::parse($detail->monthly_start_date)->format('Y') ?? '--') . '/' . (\Carbon\Carbon::parse($detail->monthly_start_date)->format('m') ?? '--')) }}">
                                                 Download Form F
                                             </a>
 
-                                            <a class="btn btn-secondary btn-sm" href="{{ url('leave-register-formh-generate/leaveFormH/' . ($detail->branch_entity_id ) . '/' . $detail->employee_id . '/' . \Carbon\Carbon::parse($detail->monthly_start_date)->format('Y')) }}">
+                                            <a class="btn btn-secondary btn-sm" 
+                                                href="{{ url('leave-register-formh-generate/leaveFormH/' . $detail->branch_entity_id . '/' . $detail->employee_id . '/' . (\Carbon\Carbon::parse($detail->monthly_start_date)->format('Y') ?? '--') . '/' . (\Carbon\Carbon::parse($detail->monthly_start_date)->format('m') ?? '--')) }}">
                                                 Download Form H
                                             </a>
-                                            
-                                            </td>
-                                        </tr>
-                                    @endforeach
+
+                                        @elseif ($detail->id == 31)
+                                            <a class="btn btn-primary btn-sm" 
+                                                href="{{ url('leave-register-formf-generate/leaveFormF/' . $detail->branch_entity_id . '/' . $detail->employee_id . '/' . (\Carbon\Carbon::parse($detail->monthly_start_date)->format('Y') ?? '--') . '/' . (\Carbon\Carbon::parse($detail->monthly_start_date)->format('m') ?? '--')) }}">
+                                                Download Form X
+                                            </a>
+                                        @endif
+                                    </td>
+                                </tr>
+                                @endforeach
+
+
                                 </tbody>
                             </table>
                         </div>

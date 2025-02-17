@@ -71,11 +71,14 @@
                                     <thead>
                                         <tr>
                                             <th>Sno</th>
-                                            <th>Branch Name</th>
-                                            <th>Employee No</th>
+                                            <th>State Name</th>
+                                            <th>Branch Code</th>
+                                             <th>Branch Name</th>
+                                             <th>Employee No</th>
                                             <th>Gross Salary</th>
                                             <th>Deduction </th>
                                             <th>Net Salary</th>
+                                            <th>Periodic Cycle</th>
                                             <th>View </th>
 
                                     
@@ -87,12 +90,17 @@
                                             @foreach ($employees as $index => $item)
                                                 <tr>
                                                     <td>{{ $loop->iteration }}</td>
+                                                    <td>{{$item->state_name}}</td>
+                                                    <td>{{ $item->branch_prefix }}</td>
                                                     <td>{{ $item->branch_name }}</td>
                                                     <td>{{ $item->employee_id }}</td>
                                                     <td>{{ json_decode($item->emp_details)->{'EARNED_WAGES_TOTAL'} }}</td>
                                                     <td>{{ json_decode($item->emp_details)->{'DEDUCTIONS_TOTAL'} }}</td>
 
                                                     <td>{{ json_decode($item->emp_details)->{'NET_PAYABLE'} }}</td>
+                                                    <td>{{ \Carbon\Carbon::parse($item->monthly_start_date)->format('d M Y') }} TO 
+                                                    {{ \Carbon\Carbon::parse($item->monthly_end_date)->format('d M Y') }}
+                                                </td>
                                                     <td>
                                                     <button class="btn bg-primary" id="ViewAllButton" data-pay_reg_id="{{ $item->pay_reg_id }}">
                                                     View All
@@ -156,8 +164,14 @@ $(document).ready(function () {
                     return;
                 }
 
-                // Update modal title
-                $('#viewAllModalLabel').html(`<strong>${response.branch_name}</strong> - Employee Details`);
+                // Update modal title with Branch Name
+                $('#viewAllModalLabel').html(`<strong>${response.branch_name}</strong> - Employee Details <strong>${response.employee_id}</strong>`);
+
+                // Add Employee ID and Branch Name to the modal table
+                $('#employeeInfo').html(`
+                    <tr>
+                    </tr>
+                `);
 
                 // Parse emp_details JSON string
                 let empDetails = {};
@@ -168,7 +182,7 @@ $(document).ready(function () {
                     empDetails = { error: "Invalid data format" };
                 }
 
-                // Clear existing table content
+                // Clear existing table content for dynamic details
                 $('#detailsTable').empty();
 
                 // Prepare rows with 3 columns per row
@@ -194,3 +208,4 @@ $(document).ready(function () {
     });
 });
 </script>
+

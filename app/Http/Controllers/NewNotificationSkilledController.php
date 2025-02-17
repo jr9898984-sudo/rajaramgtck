@@ -6,6 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Models\NewNotificationSkillsModel;
 use App\Models\State;
 use Illuminate\Http\Request;
+use App\Exports\SkillWagesSampleExcel;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Models\ContentRegister;
+use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
+use PhpOffice\PhpSpreadsheet\Shared\Date;
+use App\Exports\MismatchedEmployeeExport;
+use Illuminate\Support\Facades\Log;
 
 class NewNotificationSkilledController extends Controller
 {
@@ -17,6 +25,9 @@ class NewNotificationSkilledController extends Controller
     }
     public function index()
     {
+        $data['modelPopFiles'] = [
+            'complianceRegister.skill_wages_uplaodFile_pop_up'
+        ];
         $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
         $data['skills']= NewNotificationSkillsModel::join('states', 'states.id', '=', 'new_notification_skilled_wages.state_id')
         ->select('states.state_name','new_notification_skilled_wages.*') // Explicitly select 'state_name' from the 'states' table
@@ -101,5 +112,156 @@ class NewNotificationSkilledController extends Controller
             return redirect()->route('new-skills.index')->with('error', 'An unexpected error occurred: ' . $e->getMessage());
         }
     }
+
+    public function downloadSkillsSample()
+    {
+        return Excel::download(new SkillWagesSampleExcel, 'sample_skills_ranges_format.xlsx');
+    }
+
+    public function uploadSkillsFile(Request $request)
+{
+    $request->validate([
+        'file' => 'required|mimes:csv,xlsx,xls|max:2048',
+    ]);
+
+    if (!$request->hasFile('file')) {
+        return back()->with('error', 'No file selected.');
+    }
+
+    // Get the uploaded file
+    $file = $request->file('file');
+    $fileName = $file->getClientOriginalName();
+    $filePath = $file->storeAs('uploads', $fileName, 'public');
+    $fullPath = storage_path('app/public/uploads/' . $fileName);
+
+    // Load Excel file into an array
+    $rows = Excel::toArray([], $file);
+    $sheet = $rows[0] ?? []; 
+
+    if (count($sheet) < 2) {
+        return back()->with('error', 'The file must contain a header row and at least one data row.');
+    }
+
+    // Extract headers (First row)
+    $headers = array_map('trim', $sheet[0]);
+    // Filter date and non-date columns
+    $dateColumnsExcel = array_filter($headers, fn($header) => preg_match('/^\d{2}-\d{2}-\d{4}$/', $header));
+    $nonDateColumnsExcel = array_diff($headers, $dateColumnsExcel);
+    
+    // Merge headers: non-date first, followed by date columns
+    $totalHeaders = array_merge($nonDateColumnsExcel, $dateColumnsExcel);
+
+       $contentRegisterValues = [];
+       $contentRegister = ContentRegister::where('page_name', 'compliance-skill-wages-range')
+           ->where('is_active', '1')
+           ->first();
+
+       if ($contentRegister) {
+           // Convert model to array and store values
+           foreach ($contentRegister->toArray() as $key => $value) {
+               $contentRegisterValues[] = $value;
+           }
+       }
+       
+       $decodedContents = [];
+       
+       // Decode JSON content and store in the array
+       foreach ($contentRegisterValues as $content) {
+           $decodedContent = json_decode($content, true);
+           $decodedContents[] = $decodedContent;
+       }
+
+       $decodedOneContents = [];
+       
+       // Process the third entry from decoded contents (assuming it's a multidimensional array)
+       foreach ($decodedContents[2] as $contentOne) {
+           $decodedOneContents[] = $contentOne;
+       }
+
+       $decodedContentsValues = [];
+       $decodedHeaders = [];
+       
+       // Loop through the decoded content and extract headers and values
+       foreach ($decodedOneContents as $index => $value) {
+           if ($index === 0) {
+               $decodedHeaders = array_keys($value); // Get the headers (keys)
+           }
+           $decodedContentsValues[] = $value; // Store the entire row of values
+       }
+         
+
+       // Separate keys and values for better handling
+       $separatedKeys = [];
+       $separatedValues = [];
+       
+       foreach ($decodedContentsValues as $entry) {
+           $separatedKeys[] = array_keys($entry);   // Get the keys (headers)
+           $separatedValues[] = array_values($entry); // Get the values for that entry
+       }
+       
+       // Ensure decoded headers are not empty
+       if (empty($decodedHeaders)) {
+           return back()->with('error', 'No headers found in the sample file.');
+       }
+       
+       // Check for mismatched columns between the Excel data and the decoded content
+       $mismatchedColumns = array_diff($nonDateColumnsExcel, $decodedHeaders);
+       $mismatchedColumns = array_filter($mismatchedColumns, function($value) {
+           return !empty($value);
+       });
+
+       if ($mismatchedColumns) {
+           return back()->with('error', 'Invalid header format. Mismatched columns: ' . implode(',', $mismatchedColumns));
+       }
+
+    try {
+      
+        foreach (array_slice($sheet, 1) as $row) {
+            $rowData = array_combine($headers, $row);
+            $stateId = DB::table('states')
+                ->where('state_name', $rowData['STATE'])
+                ->value('id');
+            $skill_wages_details = [
+                'state_id' => $stateId,
+                'highly_skilled' => $rowData['HIGHLY_SKILLED_RANGE'],
+                'skilled' => $rowData['SKILLED_RANGE'],
+                'semi_skilled' => $rowData['SEMI_SKILLED_RANGE'],
+                'unskilled' => $rowData['UNSKILLED_RANGE'],
+            ];
+
+            // Handle Other Date Fields
+            $dateFields = [
+                'NOTIFICATION_DATE' => 'notification_date',
+            ];
+
+            foreach ($dateFields as $excelColumn => $arrayKey) {
+                if (!empty($rowData[$excelColumn])) {
+                    if (is_numeric($rowData[$excelColumn])) {
+                        $skill_wages_details[$arrayKey] = Date::excelToDateTimeObject($rowData[$excelColumn])->format('Y-m-d');
+                    } else {
+                        try {
+                            $skill_wages_details[$arrayKey] = Carbon::parse($rowData[$excelColumn])->format('Y-m-d');
+                        } catch (\Exception $e) {
+                            $skill_wages_details[$arrayKey] = null;
+                        }
+                    }
+                } else {
+                    $skill_wages_details[$arrayKey] = null;
+                }
+            }
+            // Insert or update the record
+            DB::table('new_notification_skilled_wages')->insert(
+                $skill_wages_details
+            );
+        }
+
+        return redirect()->back()->with('success', 'File uploaded and processed successfully.');
+
+    } catch (\Exception $e) {
+        Log::error('Error during processing: ' . $e->getMessage());
+        return redirect()->back()->withErrors(['error' => $e->getMessage()]);
+    }
+}
+
 
 }

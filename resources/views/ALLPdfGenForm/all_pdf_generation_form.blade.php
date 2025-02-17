@@ -42,13 +42,14 @@
 
                                     <form action="{{ url('/All-pdf-generation-forms-list') }}" method="POST">
                                     @csrf <!-- CSRF token for protection -->
+                                    <meta name="csrf-token" content="{{ csrf_token() }}">
                                         <div class="row">
                                         <div class="form-floating col-md-4 mb-3">
                                         <select id="company" name="company" class="form-control @error('company') is-invalid @enderror" onchange="updateEntityDropdown()">
                                             <option value="">Select Group</option>
                                             <!-- Company options will be populated by JavaScript -->
                                         </select>
-                                        <label for="company"  class="ps-4">Group Name</label>
+                                        <label for="company"  class="ps-4">Group Name <span class="requiredClass">*</span></label>
                                         @error('company')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -59,7 +60,7 @@
                                             <option value="">Select Entity</option>
                                             <!-- Entity options will be populated based on selected company -->
                                         </select>
-                                        <label for="entity"  class="ps-4">Entity Name</label>
+                                        <label for="entity"  class="ps-4">Entity Name <span class="requiredClass">*</span></label>
                                         @error('entity')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -70,15 +71,25 @@
                                             <option value="">Select Branch</option>
                                             <!-- Branch options will be populated based on selected entity -->
                                         </select>
-                                        <label for="branch"  class="ps-4">Branch Name</label>
+                                        <label for="branch"  class="ps-4">Branch Name <span class="requiredClass">*</span></label>
                                         @error('branch')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <select id="branch_code" name="branch_code" class="form-control @error('branch_code') is-invalid @enderror">
+                                            <option value="">Select Branch Code</option>
+                                            <!-- Branch options will be populated based on selected entity -->
+                                        </select>
+                                        <label for="branch_code" class="ps-4">Branch Code<span class="requiredClass">*</span></label>
+                                        @error('branch_code')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
                                            
-                                            <div class="form-group col-md-3"><br>
-                                            <button type="submit" class="btn btn-primary mt-2">Search</button>
-                                            </div>
+                                    <div class="col-md-3 d-flex align-items-center">
+                                        <button type="submit" class="btn btn-primary">Search</button>
+                                    </div>
                                             
                                         </div>
                                     </form>
@@ -93,7 +104,12 @@
         </div>
     </div>
 </div>
-
+<style>
+.requiredClass {
+    color: red;
+    font-weight: bold;
+}
+</style>
 <!-- Include Flatpickr and Font Awesome -->
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
@@ -119,4 +135,5 @@ let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->b
 </script>
 
 <script src="{{ asset('assets/js/select-compines.js') }}"></script>
+<script src="{{ asset('assets/js/branch-code.js') }}"></script>
 

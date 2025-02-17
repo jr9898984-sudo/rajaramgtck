@@ -23,34 +23,40 @@ class EaseOfComplianceLWFController extends Controller
     
 
     public function index(Request $request)
-{
-    // Fetch company hierarchy
-    $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
-
-    // Build the compliance query
-    $query = EaseComplianceLWFModel::join('emp_company_table', 'ease_compliance_lwf.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
-        ->join('company_branch', 'ease_compliance_lwf.branch_entity_id', '=', 'company_branch.branch_entity_id')
-        ->select(
-            'ease_compliance_lwf.*',
-            'emp_company_table.employee_id',
-            'company_branch.branch_name'
-        )
-        ->where('ease_compliance_lwf.is_active', 1);
-
-    // Apply branch filter if the request has a branch parameter
-    if ($request->filled('branch')) {
-        $query->where('ease_compliance_lwf.branch_entity_id', $request->get('branch'));
+    {
+        // Fetch company hierarchy
+        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+    
+        // Build the compliance query
+        $query = EaseComplianceLWFModel::join('emp_company_table', 'ease_compliance_lwf.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
+            ->join('company_branch', 'ease_compliance_lwf.branch_entity_id', '=', 'company_branch.branch_entity_id')
+            ->join('pay_register', 'pay_register.employee_id', '=', 'emp_company_table.emp_comapny_job_id') // Added join to pay_register table
+            ->join('states', 'company_branch.branch_state_id', '=', 'states.id') // Joining the states table
+            ->select(
+                'ease_compliance_lwf.*',
+                'emp_company_table.employee_id',
+                'company_branch.branch_name',
+                'pay_register.emp_details->BRANCH_CODE as branch_code', // Extracting BRANCH_CODE from emp_details JSON
+                'states.id as state_id', // Selecting state ID from states table
+                'states.state_name' // Selecting state_name from states table
+            )
+            ->where('ease_compliance_lwf.is_active', 1);
+    
+        // Apply branch filter if the request has a branch parameter
+        if ($request->filled('branch')) {
+            $query->where('ease_compliance_lwf.branch_entity_id', $request->get('branch'));
+        }
+    
+        // Get the filtered results
+        $data['compliance'] = $query->get();
+    
+        // Specify the page for rendering
+        $data['page'] = 'complianceRegister.compliance_lwf';
+    
+        // Return the view with data
+        return view('admin-main-view')->with($data);
     }
-
-    // Get the filtered results
-    $data['compliance'] = $query->get();
-
-    // Specify the page for rendering
-    $data['page'] = 'complianceRegister.compliance_lwf';
-
-    // Return the view with data
-    return view('admin-main-view')->with($data);
-}
+    
 public function uploadFile(Request $request)
 {
     // Validate file and form inputs
@@ -107,6 +113,7 @@ public function uploadFile(Request $request)
     $processedEmployeeIds = [];
 
     foreach ($formattedData as $row) {
+        $branchCode = $row['BRANCH_CODE'] ?? null;
         $employeeId = $row['EMP_CODE'] ?? null;
         $category = $row['CATEGORY'] ?? null;
 
@@ -126,7 +133,7 @@ public function uploadFile(Request $request)
                 ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
                 ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
                 ->where('emp_company_table.employee_id', $employeeId)
-                ->select('pay_register.emp_details','emp_company_table.employee_personal_id')
+                ->select('pay_register.emp_details', 'emp_company_table.employee_personal_id')
                 ->first();
 
             $empDetails = json_decode($payRegister->emp_details ?? '{}', true);
@@ -135,16 +142,20 @@ public function uploadFile(Request $request)
             // Fetch minimum wages for the category
             $minWages = DB::table('new_notification_skilled_wages')
                 ->where('state_id', $stateId)
-                ->select($category)
                 ->first();
-                $minWageValue = $minWages->{$category} ?? 0;
-                
-            if ($empBasicWages < $minWageValue) {
-                $errors[] = "Employee ID {$employeeId} has wages lower than required for category '{$category}'. 
-                , Pay Register Basic Wages: {$empBasicWages}, Minimum Wages: {$minWageValue}.";
-                continue;
+
+            // Check if the category exists as a key in the fetched row
+            if ($minWages && isset($minWages->{$category})) {
+                $minWageValue = $minWages->{$category};
+            } else {
+                $minWageValue = 0; // Default if no category value is found
             }
 
+            if ($empBasicWages < $minWageValue) {
+                $errors[] = "Employee ID {$employeeId} has wages lower than required for category '{$category}'. 
+                Pay Register Basic Wages: {$empBasicWages}, Minimum Wages: {$minWageValue}.";
+                continue;
+            }
             $comparisonResults[] = array_merge($row, ['status' => 'Valid']);
         } else {
             $errors[] = "Employee ID {$employeeId} not found in the database.";

@@ -1,5 +1,10 @@
 <div class="content-page">
-    <div class="container-fluid">
+<div class="container-fluid px-4">
+            <!-- Welcome Section -->  
+            <h1 class="mt-4">Maternity </h1>
+            <ol class="breadcrumb mb-4">
+                <li class="breadcrumb-item active">Dashboard/Maternity View All </li>
+            </ol>
         @if ($errors->any())
             <div class="alert alert-danger shadow-lg">
                 <ul>
@@ -66,10 +71,46 @@
 
                             <!-- Row for Nominated Person Name -->
                             <tr>
-                                <td scope="row">Nominated Person Name:  <strong>{{ $maternity->nominated_person_name ?? 'N/A' }}</strong></td>
-                                <td scope="row">Join Benefit One Name:  <strong>{{ $maternity->join_benefit_one_name ?? 'N/A' }}</strong></td>
-                                <td scope="row">Maternity Remarks:  <strong>{{ $maternity->maternity_remarks ?? 'N/A' }}</strong></td>
+                                <td scope="row">Nominated Person Name: <strong>{{ $maternity->nominated_person_name ?? 'N/A' }}</strong></td>
+                                <td scope="row">Join Benefit One Name: <strong>{{ $maternity->join_benefit_one_name ?? 'N/A' }}</strong></td>
+                                <td scope="row">Maternity Remarks: <strong>{{ $maternity->maternity_remarks ?? 'N/A' }}</strong></td>
                             </tr>
+
+                            <!-- Illness Start Date -->
+                            <tr>
+                                <td scope="row">Illness Start Date: <strong>{{ $maternity->illness_start_date ?? 'N/A' }}</strong></td>
+                                <td scope="row">Illness End Date: <strong>{{ $maternity->illness_end_date ?? 'N/A' }}</strong></td>
+                                <td scope="row">Illness Leave Compensation Paid: <strong>{{ $maternity->illness_leave_compensation_paid ?? 'N/A' }}</strong></td>
+                            </tr>
+
+                            <!-- Confinement Start Date -->
+                            <tr>
+                                <td scope="row">Confinement Start Date: <strong>{{ $maternity->confinement_start_date ?? 'N/A' }}</strong></td>
+                                <td scope="row">Confinement End Date: <strong>{{ $maternity->confinement_end_date ?? 'N/A' }}</strong></td>
+                                <td scope="row">Confinement Leave Compensation Paid: <strong>{{ $maternity->confinement_leave_compensation_paid ?? 'N/A' }}</strong></td>
+                            </tr>
+
+                            <!-- Miscarriage Start Date -->
+                            <tr>
+                                <td scope="row">Miscarriage Start Date: <strong>{{ $maternity->miscarriage_start_date ?? 'N/A' }}</strong></td>
+                                <td scope="row">Miscarriage End Date: <strong>{{ $maternity->miscarriage_end_date ?? 'N/A' }}</strong></td>
+                                <td scope="row">Miscarriage Leave Compensation Paid: <strong>{{ $maternity->miscarriage_leave_compensation_paid ?? 'N/A' }}</strong></td>
+                            </tr>
+
+                            <!-- Leave Sanctioned Dates -->
+                            <tr>
+                                <td scope="row">Miscarriage Leave Sanctioned Date: <strong>{{ $maternity->miscarriage_leave_sanctioned_date ?? 'N/A' }}</strong></td>
+                                <td scope="row">Confinement Leave Sanctioned Date: <strong>{{ $maternity->confinement_leave_sanctioned_date ?? 'N/A' }}</strong></td>
+                                <td scope="row">Illness Leave Sanctioned Date: <strong>{{ $maternity->illness_leave_sanctioned_date ?? 'N/A' }}</strong></td>
+                            </tr>
+
+                            <!-- Leave Rejected Dates -->
+                            <tr>
+                                <td scope="row">Miscarriage Leave Rejected Date: <strong>{{ $maternity->miscarriage_leave_rejected_date ?? 'N/A' }}</strong></td>
+                                <td scope="row">Confinement Leave Rejected Date: <strong>{{ $maternity->confinement_leave_rejected_date ?? 'N/A' }}</strong></td>
+                                <td scope="row">Illness Leave Rejected Date: <strong>{{ $maternity->illness_leave_rejected_date ?? 'N/A' }}</strong></td>
+                            </tr>
+
 
                             <!-- Row for Join Benefit Two Name -->
                             <tr>

@@ -36,7 +36,7 @@
                                             <option value="" >Select Group</option>
                                             <!-- Company options will be populated by JavaScript -->
                                         </select>
-                                        <label for="company" class="ps-4">Group Name</label>
+                                        <label for="company" class="ps-4">Group Name<span class="requiredClass">*</span></label>
                                         @error('company')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -47,7 +47,7 @@
                                             <option value="" class="ps-4">Select Entity</option>
                                             <!-- Entity options will be populated based on selected company -->
                                         </select>
-                                        <label for="entity" class="ps-4">Entity Name</label>
+                                        <label for="entity" class="ps-4">Entity Name<span class="requiredClass">*</span></label>
                                         @error('entity')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -58,7 +58,7 @@
                                             <option value="">Select Branch</option>
                                             <!-- Branch options will be populated based on selected entity -->
                                         </select>
-                                        <label for="branch" class="ps-4">Branch Name</label>
+                                        <label for="branch" class="ps-4">Branch Name<span class="requiredClass">*</span></label>
                                         @error('branch')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
@@ -66,7 +66,7 @@
                                             <div class="form-floating col-md-4 position-relative mb-md-3">
                                                 <input type="text" class="form-control @error('department_name') is-invalid @enderror" id="department_name" name="department_name"
                                                     placeholder="Department Name" value="{{ isset($department) ? $department->department_name : old('department_name') }}">
-                                                    <label for="department_name" class="ps-4"> Department Name</label>
+                                                    <label for="department_name" class="ps-4"> Department Name<span class="requiredClass">*</span></label>
                                             </div>
                                         
                                             
@@ -85,7 +85,11 @@
         </div>
     </div>
 </div>
-
+<style>
+.requiredClass{
+    color: red;
+}
+</style>
 
 <script src="{{ asset('assets/js/company-hierarchy.js') }}"></script>
 <script src="{{ asset('assets/js/company-entity-branch.js') }}"></script>

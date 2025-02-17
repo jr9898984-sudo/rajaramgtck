@@ -52,7 +52,6 @@ class EmployeeController extends Controller
 
     protected $CompanyHierarchyController;
     protected $GeographicEntityController;
-
     // Single constructor that injects both controllers
     public function __construct(GeographicEntityController $GeographicEntityController, CompanyHierarchyController $CompanyHierarchyController)
     {
@@ -107,8 +106,8 @@ class EmployeeController extends Controller
             'employees.employee_pervious_exp_layouts',
             'employees.employee_job_layouts',
         ];
-
-
+        $data['ZoneData'] = $this->CompanyHierarchyController->getZoneHierarchy();
+        
         $data['modalFiles'] = [
             'employees.job_form_modal_pop_up',
             'employees.identity_form_modal_pop_up',
@@ -181,6 +180,12 @@ class EmployeeController extends Controller
                 'company_entity.entity_name as entity_name', // Company entity name
                 'company_branch.branch_name as branch_name', // Branch name
                 'company.company_name as company_name', // Company name
+                'working_zone.id as working_zone_id',
+                'working_states.id as working_state_id',
+                'working_cityes.id as working_city_id',
+                'statutory_zone.id as statutory_zone_id', 
+                'statutory_states.id as statutory_state_id', // Statutory state
+                'statutory_cityes.id as statutory_city_id',
                 'statutory_zone.zone_name as statutory_zone_name', // Statutory zone
                 'working_zone.zone_name as working_zone_name', // Working zone
                 'working_states.state_name as working_state_name', // Working state
@@ -356,6 +361,7 @@ class EmployeeController extends Controller
             'mother_name' => 'required|string|max:100',
             'marital_status' => 'nullable|in:single,married,divorced,widowed',
             'religion' => 'required|string',
+            'spouse_name' => 'required|string|max:100',
             'nationality' => 'required|string|max:50',
             'blood_group' => 'nullable|string|max:10',
             'physical_handicapped' => 'required|in:yes,no',
@@ -542,14 +548,29 @@ class EmployeeController extends Controller
 
     public function storeAddress(Request $request, $addr_id = null)
     {
+        $state = State::where('state_name', $request->StateSelect)->first();
+        $city = City::where('city_name', $request->CitySelect)
+                    ->orWhere('alternate_city_name', $request->CitySelect)
+                    ->first();
+        $permanentstate = State::where('state_name', $request->SecondStateSelect)->first();
+        $permanentcity = City::where('city_name', $request->SecondCitySelect)
+        ->orWhere('alternate_city_name', $request->SecondCitySelect)->first();
         // Validate incoming data
-        $validatedData = $request->validate([
-            'current_city' => 'nullable|exists:cities,id',
+        $validatedData = $request->merge([
+            'current_zip_code' => $request->input('pincode'),
+            'current_state' => $state ? $state->id : null,
+            'current_city' => $city ? $city->id : null,
+            'permanent_zip_code' => $request->input('Secondpincode'),
+            'permanent_state' => $permanentstate ? $permanentstate->id : null,
+            'permanent_city' => $permanentcity ? $permanentcity->id : null,
+
+        ])->validate([
+            'current_city' => 'nullable|exists:cityes,id',
             'current_state' => 'nullable|exists:states,id',
             'current_zip_code' => 'nullable|string|max:6|min:6|sometimes',
             'current_country' => 'required|string|max:100',
             'current_address_line1' => 'required|string|max:255',
-            'permanent_city' => 'nullable|exists:cities,id',
+            'permanent_city' => 'nullable|exists:cityes,id',
             'permanent_state' => 'nullable|exists:states,id',
             'permanent_zip_code' => 'nullable|string|max:6|min:6|sometimes',
             'permanent_country' => 'required|string|max:100',
@@ -557,45 +578,6 @@ class EmployeeController extends Controller
             'emp_personal_details_id' => 'required|integer',
         ]);
         
-        // Ensure `current_zip_code` is set
-        $validatedData['current_zip_code'] = $request->pincode ?? $validatedData['current_zip_code'] ?? null;
-        
-        $validatedData['permanent_zip_code'] = $request->Secondpincode ?? $validatedData['permanent_zip_code'] ?? null;
-
-   
-        // Retrieve the state and city for the current address
-        $currentState = State::where('state_name', $request->StateSelect)->first();
-        $currentCity = City::where('city_name', $request->CitySelect)
-                           ->orWhere('alternate_city_name', $request->CitySelect)
-                           ->first();
-    
-        // Log current address details for debugging
-        Log::info('Current Address:', [
-            'state' => $currentState ? $currentState->state_name : null,
-            'city' => $currentCity ? $currentCity->city_name : null,
-        ]);
-    
-        $validatedData['current_state'] = $currentState ? $currentState->id : null;
-        $validatedData['current_city'] = $currentCity ? $currentCity->id : null;
-    
-        // Retrieve the state and city for the permanent address
-        $permanentState = State::where('state_name', $request->SecondStateSelect)->first();
-        $permanentCity = City::where('city_name', $request->SecondCitySelect)
-                             ->orWhere('alternate_city_name', $request->SecondCitySelect)
-                             ->first();
-    
-        // Log permanent address details for debugging
-        Log::info('Permanent Address:', [
-            'state' => $permanentState ? $permanentState->state_name : null,
-            'city' => $permanentCity ? $permanentCity->city_name : null,
-        ]);
-    
-        $validatedData['permanent_state'] = $permanentState ? $permanentState->id : null;
-        $validatedData['permanent_city'] = $permanentCity ? $permanentCity->id : null;
-   
-        // Log the final validated data
-        Log::info('Validated Data:', $validatedData);
-    
         $user_id = $request->user()->id;
         $module = 'AddressDetail';
         $action = $addr_id ? 'UPDATED' : 'ADDED';
@@ -801,6 +783,7 @@ public function storeJobInfo(Request $request, $emp_company_job_id = null)
             'company_id' => 'required|integer',
             'company_entity_id' => 'required|integer',
             'company_branch_id' => 'required|integer',
+            'branch_code' => 'required|string',
 
             // Department and Role Information
             'department' => 'required|string|max:255',
@@ -808,7 +791,7 @@ public function storeJobInfo(Request $request, $emp_company_job_id = null)
             'band' => 'required|string|max:255',
             'designation' => 'required|string|max:255',
             'reporting_manager_name' => 'nullable|string|max:255',
-            'employment_type' => 'required|string|in:full_time,part_time,contract,internship',
+            'employment_type' => 'required|string|in:full_time,part_time,contract,internship,badli,temporary,casual,apprentice',
 
             // Joining Dates
             'group_date_of_joining' => 'nullable|date',
@@ -829,10 +812,14 @@ public function storeJobInfo(Request $request, $emp_company_job_id = null)
             'statutory_zone' => 'nullable|string|max:255',
 
             // Contract Information (for part-time, contract, internship)
-            'position_start_date' => 'nullable|date|required_if:employment_type,part_time,contract,internship',
+            'position_start_date' => 'nullable|date|required_if:employment_type,part_time,contract,internship,badli,temporary,casual,apprentice',
             'position_end_date' => 'nullable|date|',
 
             'business_unit' => 'nullable|string|max:255',
+
+            'shift_start_time' => 'nullable',
+            'shift_end_time' => 'nullable',
+            'total_break_hours' => 'nullable',
         ]);
 
         // Handle ESIC and PF membership conditions
@@ -863,6 +850,8 @@ public function storeJobInfo(Request $request, $emp_company_job_id = null)
                         'company_id' => $request->input('company_id'),
                         'company_entity_id' => $request->input('company_entity_id'),
                         'company_branch_id' => $request->input('company_branch_id'),
+                        'branch_code' => $request->input('branch_code'),
+
                     ];
 
                     // Check if the record exists and update or insert
@@ -898,6 +887,9 @@ public function storeJobInfo(Request $request, $emp_company_job_id = null)
                         'group_date_of_joining' => $request->input('group_date_of_joining'),
                         'position_start_date' => $request->input('position_start_date'),
                         'position_end_date' => $request->input('position_end_date'),
+                        'shift_start_time' => $request->input('shift_start_time'),
+                        'shift_end_time' => $request->input('shift_end_time'),
+                        'total_break_hours' => $request->input('total_break_hours'),
                     ];
 
                     // Update or insert job and department data
@@ -1356,31 +1348,32 @@ public function storeEducationInfo(Request $request, $education_id = null)
 
             public function storeExperienceInfo(Request $request, $exp_id = null)
             {
-                // Validate incoming request data
-                $validatedData = $request->validate([
+                try {
+                $state = State::where('state_name', $request->ExpStateSelect)->first();
+                $city = City::where('city_name', $request->ExpCitySelect)
+                            ->orWhere('alternate_city_name', $request->ExpCitySelect)
+                            ->first();
+               
+                $validatedData = $request->merge([
+                    'pincode' => $request->input('exppincode'),
+                    'state_id' => $state ? $state->id : null,
+                    'city_id' => $city ? $city->id : null,
+        
+                ])->validate([
                     'employee_personal_id' => 'required|integer|exists:employee_personal_details,emp_per_id',
                     'company_name' => 'nullable|string|max:255',
                     'job_title' => 'nullable|string|max:255',
                     'date_of_joining' => 'nullable|date|before_or_equal:today',
                     'date_of_relieving' => 'nullable|date|after_or_equal:date_of_joining',
                     'pincode' => 'nullable|string|max:6',
-                    'state_id' => 'nullable|string|max:255',
-                    'city_id' => 'nullable|string|max:255',
+                    'state_id' => 'nullable|exists:states,id',
+                    'city_id' => 'nullable|exists:cityes,id',
                     'exp_doc_path' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
                 ]);
-            
+
                 $validatedData['exp_doc_path'] = null;
             
-                try {
-                    // Fetch state and city IDs from the database
-                    $state = State::where('state_name', $request->StateSelect)->first();
-                    $city = City::where('city_name', $request->CitySelect)
-                                ->orWhere('alternate_city_name', $request->CitySelect)
-                                ->first();
-            
-                    // Merge the state_id and city_id into the validated data
-                    $validatedData['state_id'] = $state ? $state->id : null;
-                    $validatedData['city_id'] = $city ? $city->id : null;
+               
             
                     // Handle file upload if present
                     if ($request->hasFile('exp_doc_path')) {
@@ -1394,7 +1387,6 @@ public function storeEducationInfo(Request $request, $education_id = null)
                     $user_id = $request->user()->id; // Get the user ID
                     $module = 'Empexperienedetails';
                     $action = $exp_id ? 'UPDATED' : 'ADDED';
-            
                     if ($exp_id) {
                         // Update existing experience info
                         $experienceDetail = Empexperienedetails::findOrFail($exp_id);
