@@ -224,7 +224,11 @@
                      <div class="sb-nav-link-icon"><i class="fas fa-dollar-sign"></i></div>
                     OT Register List
                     </a>
-
+                    <a class="nav-link {{ Request::is('nf-register-list') ? 'active' : '' }}"
+                     href="{{ url('/nf-register-list') }}">
+                     <div class="sb-nav-link-icon"><i class="fas fa-dollar-sign"></i></div>
+                    NF Register List
+                    </a>
                 </div>
             </div>
             <div class="sb-sidenav-footer">

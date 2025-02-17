@@ -46,95 +46,96 @@
                                         </tr>
 
                                         <thead>
-    <tr style="text-align: center;">
-        <th rowspan="3">Sl.no</th>
-        <th rowspan="3">Name of the employee</th>
-        <th rowspan="3">Ticket No. or Father's Name</th>
-        <th colspan="16">
-            Days, dates, and months of the year on which National and Festival Holidays 
-            are allowed under section 3 of the Tamil Nadu Industrial Establishments 
-            (National and Festival Holidays) Act, 1958 (Tamil Nadu Act XXXIII of 1958)
-        </th>
-    </tr>
+                                        <tr style="text-align: center;">
+                                            <th rowspan="3">Sl.no</th>
+                                            <th rowspan="3">Name of the employee</th>
+                                            <th rowspan="3">Ticket No. or Father's Name</th>
+                                            <th colspan="16">
+                                                Days, dates, and months of the year on which National and Festival Holidays 
+                                                are allowed under section 3 of the Tamil Nadu Industrial Establishments 
+                                                (National and Festival Holidays) Act, 1958 (Tamil Nadu Act XXXIII of 1958)
+                                            </th>
+                                        </tr>
 
-    <tr style="text-align: center;">
-        @php
-            $holidayArray = [];
-            $holidayCount = 0;
-        @endphp
+                                        <tr style="text-align: center;">
+                                            @php
+                                                $holidayArray = [];
+                                                $holidayCount = 0;
+                                            @endphp
 
-        @if(isset($details[0]->holiday_details) && !empty($details[0]->holiday_details))
-            @php
-                $holidayArray = explode(', ', $details[0]->holiday_details);
-                $holidayCount = count($holidayArray);
-            @endphp
-            @foreach($holidayArray as $holiday)
-                @php
-                    $holidayParts = explode(' - ', $holiday);
-                    $holidayDate = $holidayParts[0] ?? '';
-                    $holidayName = $holidayParts[1] ?? ''; // Get the holiday name
-                @endphp
-                <th>{{ $holidayName }}<br>({{ $holidayDate }})</th>
-            @endforeach
-        @else
-            <th colspan="5">No Holidays This Month</th>
-        @endif
+                                            @if(!empty($details[0]->holiday_details ?? ''))
+                                                @php
+                                                    $holidayArray = explode(', ', $details[0]->holiday_details);
+                                                    $holidayCount = count($holidayArray);
+                                                @endphp
+                                                @foreach($holidayArray as $holiday)
+                                                    @php
+                                                        $holidayParts = explode(' - ', $holiday);
+                                                        $holidayDate = $holidayParts[0] ?? '';
+                                                        $holidayName = $holidayParts[1] ?? ''; // Get the holiday name
+                                                    @endphp
+                                                    <th>{{ $holidayName }}<br>({{ $holidayDate }})</th>
+                                                @endforeach
+                                            @endif
 
-        @for ($i = 0; $i < (15 - $holidayCount); $i++)
-            <th>NIL</th>
-        @endfor
+                                            <!-- Fill remaining columns with NIL if fewer than 15 holidays -->
+                                            @for ($i = $holidayCount; $i < 15; $i++)
+                                                <th>NIL</th>
+                                            @endfor
 
-        <th>Remarks</th>
-    </tr>
+                                            <th>Remarks</th>
+                                        </tr>
 
-    <tr style="text-align: center;">
-        @for ($i = 1; $i <= 15; $i++)
-            <th>{{ $i }}</th>
-        @endfor
-        <th></th>
-    </tr>
-</thead>
+                                        <tr style="text-align: center;">
+                                            @for ($i = 1; $i <= 15; $i++)
+                                                <th>{{ $i }}</th>
+                                            @endfor
+                                            <th></th>
+                                        </tr>
+                                    </thead>
 
-<tbody>
-    @if (isset($details) && count($details) > 0)
-        @foreach ($details as $index => $item)
-            <tr style="text-align: center;">
-                <td>{{ $loop->iteration }}</td>
-                <td>{{ $item->fullname }}</td>
-                <td>{{ $item->employee_id }} {{ $item->father_name }}</td>
+                                    <tbody>
+                                        @if (isset($details) && count($details) > 0)
+                                            @foreach ($details as $index => $item)
+                                                <tr style="text-align: center;">
+                                                    <td>{{ $loop->iteration }}</td>
+                                                    <td>{{ $item->fullname }}</td>
+                                                    <td>{{ $item->employee_id }} {{ $item->father_name }}</td>
 
-                @php
-                    $empDetails = json_decode($item->emp_details, true);
-                    $holidayClassifications = $item->holiday_classification ?? [];
-                    $displayedColumns = 0;
-                    $remarks = $empDetails['remarks'] ?? 'N/A'; // Fetch remarks from JSON, default to 'N/A' if not available
-                @endphp
+                                                    @php
+                                                        $empDetails = json_decode($item->emp_details, true);
+                                                        $holidayClassifications = $item->holiday_classification ?? [];
+                                                        $displayedColumns = 0;
+                                                        $remarks = $empDetails['remarks'] ?? 'N/A'; // Fetch remarks from JSON, default to 'N/A' if not available
+                                                    @endphp
 
-                <!-- Loop through holidays and display only if classification exists -->
-                @foreach($holidayArray as $holiday)
-                    @php
-                        $holidayParts = explode(' - ', $holiday);
-                        $holidayDate = $holidayParts[0] ?? null;
-                        $classification = $holidayClassifications[$holidayDate] ?? 'NIL';
-                    @endphp
-                    <td>{{ $classification }}</td>
-                    @php $displayedColumns++; @endphp
-                @endforeach
+                                                    @if (!empty($holidayArray))
+                                                        @foreach($holidayArray as $holiday)
+                                                            @php
+                                                                $holidayParts = explode(' - ', $holiday);
+                                                                $holidayDate = $holidayParts[0] ?? null;
+                                                                $classification = $holidayClassifications[$holidayDate] ?? 'NIL';
+                                                            @endphp
+                                                            <td>{{ $classification }}</td>
+                                                            @php $displayedColumns++; @endphp
+                                                        @endforeach
+                                                    @endif
 
-                <!-- Fill remaining columns with NIL to maintain table structure -->
-                @for ($i = $displayedColumns; $i < 15; $i++)
-                    <td>NIL</td>
-                @endfor
+                                                    <!-- Fill remaining columns with NIL to maintain table structure -->
+                                                    @for ($i = $displayedColumns; $i < 15; $i++)
+                                                        <td>NIL</td>
+                                                    @endfor
 
-                <td>{{ $remarks }}</td> <!-- Display Remarks Column -->
-            </tr>
-        @endforeach
-    @else
-        <tr>
-            <td colspan="19" style="text-align: center;">No records found</td>
-        </tr>
-    @endif
-</tbody>
+                                                    <td>{{ $remarks }}</td> <!-- Display Remarks Column -->
+                                                </tr>
+                                            @endforeach
+                                        @else
+                                            <tr>
+                                                <td colspan="19" style="text-align: center;">No records found</td>
+                                            </tr>
+                                        @endif
+                                    </tbody>
+
 
                                     <tr>
                                         <th colspan="19" style="text-align: left;"> 
