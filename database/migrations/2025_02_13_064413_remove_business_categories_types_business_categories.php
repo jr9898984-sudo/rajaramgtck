@@ -13,7 +13,11 @@ return new class extends Migration
     {
         Schema::table('business_categories', function (Blueprint $table) {
             //
-            $table->dropColumn('business_categories_types');
+            if (Schema::hasColumn('business_categories', 'business_categories_types')){
+                $table->dropColumn('business_categories_types');
+            }
+
+
 
         });
     }
