@@ -1889,14 +1889,14 @@ private function calculatePL($detailsData, $month, $employeeId)
         $stateIds = $detailsData->pluck('state_id')->unique();
     
         // Retrieve state-wise forms only if there are valid state IDs
-        if ($stateIds->isNotEmpty()) {
+       
             $stateWiseForms = StateWiseAllForms::whereIn('state_id', $stateIds)->get();
             // Group forms by state ID and map to their form prefixes
             $stateswiseprefix = $stateWiseForms->groupBy('state_id')->map(function ($forms) {
                 return $forms->pluck('form_prefix');
             });
             
-        } 
+
     
         // Prepare data to pass to the view
         $data = [
