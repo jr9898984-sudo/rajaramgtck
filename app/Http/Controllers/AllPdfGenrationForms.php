@@ -287,7 +287,7 @@ class AllPdfGenrationForms extends Controller
             return back()->withErrors(['error' => 'Invalid form name provided.']);
     }
 
-    if ($detailsData->isEmpty()) {
+    if ($detailsData->isEmpty()) { 
         return back()->withErrors(['error' => 'No data found for the given criteria.']);
     }
 
