@@ -373,12 +373,15 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/child-labour-form-generate/{name}/{branchId}', [AllPdfGenrationForms::class, 'generateChildLabour']);
 
     Route::get('/maternity-form', [AllPdfGenrationForms::class, 'maternityFormData']);
-    Route::get('/maternity-form-generate/{name}/{branchId}/{employeeId}/{year}/{month}', [AllPdfGenrationForms::class, 'generatematernitypdf']);
+    Route::get('/maternity-form-generate/{branchId}/{employeeId}/{year}/{month}/{prefix}', [AllPdfGenrationForms::class, 'generatematernitypdf']);
 
     Route::post('/get-branch-code-by-branch', [ChildLabourController::class, 'getBranchCodesByBranch']);
 
-    Route::get('/ot-register-list', [AllPdfGenrationForms::class, 'otFormData']);
-    Route::get('/ot-form-generate/{name}/{branchId}/{year}/{month}', [AllPdfGenrationForms::class, 'generateotpdf']);
+   Route::get('/ot-register-list', [AllPdfGenrationForms::class, 'otlist']);
+   Route::get('/ot-form-generate/{branchId}/{year}/{month}/{prefix}', [AllPdfGenrationForms::class, 'generateotpdf']);
+   
+   Route::get('/nf-register-list', [AllPdfGenrationForms::class, 'NFlist']);
+   Route::get('/nf-form-generate/{branchId}/{year}/{month}/{prefix}', [AllPdfGenrationForms::class, 'generatenfpdf']);
 
 
     Route::get('/lwf-monthly-list', [AllPdfGenrationForms::class, 'lwfFormData']);
@@ -398,7 +401,7 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/advance-amount-form-generate/{branchId}/{advanceDate}/{prefix}', [AllPdfGenrationForms::class, 'generateadvanceAmount']);
 
     Route::get('/ease-compliance-form', [EaseCompliancePdfController::class, 'easeComplianceData']);
-    Route::get('/ease-compliance-form-generate/{name}/{branchId}/{complianceDate}', [EaseCompliancePdfController::class, 'generateCompliancePdf']);
+    Route::get('/ease-compliance-form-generate/{branchId}/{complianceYear}/{complianceDate}/{prefix}', [EaseCompliancePdfController::class, 'generateCompliancePdf']);
     Route::get('/download-sample-compliance-lwf', [EaseOfComplianceLWFController::class, 'downloadSampleCompliance'])->name('downloadSampleCompliance');
 
 
@@ -552,6 +555,8 @@ Route::middleware([LoginAuth::class])->group(function () {
 Route::get('/maternity-list', [AllPdfGenrationForms::class, 'maternitylist']);
 Route::get('/lwf-monthly-list', [AllPdfGenrationForms::class, 'lwflist']);
 Route::get('/ot-register-list', [AllPdfGenrationForms::class, 'otlist']);
+Route::get('/nf-register-list', [AllPdfGenrationForms::class, 'NFlist']);
+
 
 Route::get('/formU-list', [FormUController::class, 'formU']);
 

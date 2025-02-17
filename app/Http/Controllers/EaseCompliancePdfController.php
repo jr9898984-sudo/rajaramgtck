@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Models\PayRegister;
 use Illuminate\Http\Request;
+use App\Models\StateWiseAllForms; 
+
 use Illuminate\Support\Facades\DB;
 use Barryvdh\DomPDF\Facade\Pdf;
 
@@ -35,9 +37,9 @@ class EaseCompliancePdfController extends Controller
                 'pay_register.emp_details->BRANCH_CODE as branch_code', // Extracting BRANCH_CODE from emp_details JSON
                 'company_branch.branch_name',
                 'company_branch.branch_entity_id',
-                'ease_compliance_lwf.ease_compliance_date', // Include only existing columns from ease_compliance_lwf
-                'states.id as state_id', // Selecting state ID from states table
-                'states.state_name' // Selecting state_name from states table
+                'ease_compliance_lwf.ease_compliance_date',
+                'states.id',
+                'states.state_name'
             );
     
         // Apply branch filter if a branch is specified in the request
@@ -55,14 +57,25 @@ class EaseCompliancePdfController extends Controller
             })->first(); // Get only one unique record per branch
         });
     
+        // Fetch state-wise forms for the compliance records
+        $collectid = collect($uniquePayRecords->pluck('id'));
+        $stateWiseForms  = StateWiseAllForms::whereIn('state_id', $collectid)->get();
+    
+        // Group the forms by state_id and map to prefixes
+        $stateWisePrefix = $stateWiseForms->groupBy('state_id')->map(function ($forms) {
+            return $forms->pluck('form_prefix'); 
+        });
+        // Prepare data for view
         $data = [
             'companies' => $companies,
             'compliance' => $uniquePayRecords->values(), // Reset keys to ensure a simple array structure
+            'stateswiseprefix' => $stateWisePrefix,
             'page' => "complianceRegister.compliance_pdf_generation",
         ];
     
-        return view('admin-main-view')->with($data);
+        return view('admin-main-view', $data);
     }
+    
     
     public function fetchPayData($branchSelect, $startDateCycle)
     {
@@ -201,47 +214,70 @@ class EaseCompliancePdfController extends Controller
     }
     
         
+    public function generateCompliancePdf($branchId, $year, $month, $prefix)
+    {
+        // Fetch the company hierarchy
+        $companies = $this->CompanyHierarchyController->getCompanyHierarchy();
     
-
-        public function generateCompliancePdf($name,$branchId,$date)
-    {  
-        // Fetching data based on form name (attendance or pay)
-        if ($name === 'complianceFormF') {
-        $detailsData = $this->fetchPayData($branchId,$date);
-        if (!$detailsData->isEmpty()) {
-            // Access the first element (since it's an array of items) and check its attributes
-            $data = $detailsData->first();
-            // Check for other condition if needed (for example 'id' value)
-        // dd( $detailsData);
-            if ($data['id'] == 31) {
-                $name = "TNPdfForms.tn_form_b_lwf_pdf_form"; 
-            }
-           
-            elseif($data['id'] == 29){
-                $name = "pdfFormate.form_6"; 
-
-            }
-        } else {
-        return back()->withErrors(['error' => 'Invalid form name specified.']);
-    }
-
-
-    // Check if $detailsData is null before calling isEmpty()
-    if (is_null($detailsData) || $detailsData->isEmpty()) {
-        return back()->withErrors(['error' => 'No records found for the given date range.']);
-    }
-    // Prepare the data for the PDF view
-    $data = [
-        'details' => $detailsData,
-        'page' => $name,
-        'is_pdf' => true,
+        // Fetch compliance data based on branchId, year, and month
+        $detailsData = $this->fetchPayData($branchId, $year, $month);  // Replace lwfFormData with the correct function to get compliance data
+    
+        if ($detailsData->isEmpty()) {
+            return back()->withErrors(['error' => 'No form data available for the given parameters.']);
+        }
+    
+        // Get the first record from the details data
+        $data = $detailsData->first();
+    
+        // Ensure that the 'id' exists in the data
+        if (!isset($data['id'])) {
+            return back()->withErrors(['error' => 'Invalid data received.']);
+        }
+    
+        // Fetch state-wise forms for the given state ID
+        $stwa = StateWiseAllForms::where('state_id', $data['id'])
+            ->where('form_prefix', $prefix)
+            ->where('is_active', 1)
+            ->first();
+    
+        if (!$stwa) {
+            // Check if no active form exists for the given state
+            return back()->withErrors(['error' => 'No active forms found for this state.']);
+        }
+    
+        // Set the form name and directory name
+        $pdfViewName = null;
+        $form_name = $stwa->html_form_name;
+        $directory_name = $stwa->directory_name;
+    
+        // Construct the PDF view name
+        $pdfViewName = "{$directory_name}.{$form_name}";
+    
+        // Check if the form view name is valid
+        if (!$pdfViewName) {
+            return back()->withErrors(['error' => 'No matching form found.']);
+        }
+    
+        // Convert detailsData to a collection if it's an array (in case it's not already a collection)
+        $detailsData = collect($detailsData);
+    
+        if ($detailsData->isEmpty()) {
+            return back()->withErrors(['error' => 'No records found for the given date range.']);
+        }
+    
+        // Prepare data for the PDF view
+        $data = [
+            'details' => $detailsData,
+            'companies' => $companies,
+            'page' => $pdfViewName,
+            'is_pdf' => true,
         ];
-    // Generate the PDF using DomPDF
-    $pdf = PDF::loadView($data['page'], $data)->setPaper('a2', 'landscape');
-
-    // Return the PDF as a stream
-    return $pdf->stream('pdf-generation.pdf');
+    
+        // Generate PDF using DomPDF (or your preferred PDF library)
+        $pdf = PDF::loadView($pdfViewName, $data)->setPaper('a3', 'landscape');
+    
+        // Return PDF as a stream
+        return $pdf->stream('compliance-form.pdf');
     }
-
+    
 }
-} 

@@ -2,9 +2,9 @@
     <div class="content-page">
     <div class="container-fluid px-4">
             <!-- Welcome Section -->  
-            <h1 class="mt-4">OverTime  Register</h1>
+            <h1 class="mt-4">PDF Genration</h1>
             <ol class="breadcrumb mb-4">
-                <li class="breadcrumb-item active">Dashboard/OverTime  Register</li>
+                <li class="breadcrumb-item active">Dashboard/PDF Genration</li>
             </ol>
             <!-- Success and Error Messages -->
             @if (session('success'))
@@ -28,16 +28,17 @@
                     <div class="card">
                         <div class="card-header d-flex justify-content-between">
                             <div class="header-title">
-                                <h4 class="card-title">OverTime  Register List</h4>
+                                <h4 class="card-title">OT PDF Genration</h4>
                             </div>
                         </div>
                                                 <div class="card-body">
                             
                             <form action="{{ url('/ot-register-list') }}" method="GET">
                             <div class="row">
-
+                                  
 
                             <div class="form-floating col-md-4 mb-3">
+                                
                                         <select id="company" name="company" class="form-control @error('company') is-invalid @enderror" onchange="updateEntityDropdown()">
                                             <option value="">Select Group</option>
                                             <!-- Company options will be populated by JavaScript -->
@@ -85,39 +86,51 @@
                                             <th>State Name</th>
                                             <th>Branch code</th>
                                             <th>Branch Name</th>
-                                        <th>Month and Year</th>
+                                        <th>Periodic Cycle</th>
                                             <th>Form Name</th>
                                             <th>Action</th>
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        @php $i = 1; @endphp
-                                        @foreach($otregister as $ot)
-                                            <tr>
-                                                <td>{{ $i++ }}</td>
-                                                <td> {{ $ot->state_name }}</td>
-                                                <td>{{ $ot->branch_code }}</td>
-                                                <td>{{ $ot->branch_name }}</td>
-                                                <td>{{ \Carbon\Carbon::parse($ot->monthly_start_date)->format('M Y') }}</td> <!-- Use $ot->monthly_start_date here -->
+    @php 
+        $i = 1; 
+        $processedStates = []; // Array to track processed states
+    @endphp
+    @foreach($otregister as $ot)
+        @if(!in_array($ot->state_name, $processedStates)) <!-- Check if the state has been processed -->
+            <tr>
+                <td>{{ $i++ }}</td>
+                <td>{{ $ot->state_name }}</td>
+                <td>{{ $ot->branch_code }}</td>
+                <td>{{ $ot->branch_name }}</td>
+                <td>{{ \Carbon\Carbon::parse($ot->monthly_start_date)->format('M Y') }}</td> <!-- Use $ot->monthly_start_date here -->
+                <td>Overtime Register for Workers</td>
+                <td>
+                    @if(isset($stateswiseprefix[$ot->id])) <!-- Check if the state has form prefixes -->
+                        @php 
+                            $formPrefixes = $stateswiseprefix[$ot->id]->toArray(); // Convert the Collection to an array
+                        @endphp
+                        
+                        <!-- Check for TNOT prefix and display the corresponding download button -->
+                        @if(in_array('TNOT', $formPrefixes))  <!-- Corrected this check -->
+                            <a class="btn btn-primary btn-sm" 
+                                href="{{ url('ot-form-generate/' . $ot->branch_entity_id . '/' . \Carbon\Carbon::parse($ot->monthly_start_date)->year . '/' . \Carbon\Carbon::parse($ot->monthly_start_date)->month . '/TNOT') }}">
+                                Download
+                            </a>
+                        @endif
+                    @endif
+                </td>
+            </tr>
+            
+            @php 
+                $processedStates[] = $ot->state_name; // Mark this state as processed
+            @endphp
+        @endif
+    @endforeach
+</tbody>
 
 
-                                                <td>OT register</td>
-                                              
-                                                     <td>
-                                                     <a class="btn btn-primary btn-sm" href="{{ url('ot-form-generate/otregister/' . $ot->branch_entity_id . '/' . \Carbon\Carbon::parse($ot->monthly_start_date)->year . '/' . \Carbon\Carbon::parse($ot->monthly_start_date)->month) }}">
-                                                                    Download
-                                                                </a>
 
-                                                    </a>
-
-
-                                                    <!-- Only show the second button when id is 31 -->
-                                                  
-                                                </td>
-
-                                            </tr>
-                                        @endforeach
-                                    </tbody>
                                 </table>
                             </div>
                         </div>

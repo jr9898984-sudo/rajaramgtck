@@ -5,7 +5,7 @@
                 <div class="col-sm-12">
                     <div class="card">
                         <div class="card-body">
-                        <style>
+                            <style>
                                 table, th, td {
                                     border: 1px solid black;
                                     border-collapse: collapse;
@@ -15,128 +15,135 @@
                                     text-align: center;
                                 }
                             </style>
+
                             <!-- Wage Register Table -->
                             <div class="table-responsive">
-                            <table border="1" style="border-collapse: collapse; width: 100%; font-size: 12px;">
-                                <thead>
+                                <table border="1" style="border-collapse: collapse; width: 100%; font-size: 12px;">
+                                    <thead>
+                                        <tr>
+                                            <th colspan="19" style="text-align: center; font-weight: bold; font-size: 18px; line-height: 1.5;">
+                                                Form No. VI<br>(See sub-rule (1) of rule 7)
+                                                <br>Register of National and Festival Holidays
+                                                <br>
+                                                <span style="font-weight: normal; font-size: 14px; font-weight: bold;">
+                                                    The Tamil Nadu Industrial Establishments (National and Festival Holidays) Act, 1958
+                                                </span>
+                                            </th>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="3" style="text-align: left;">
+                                                Name and Address of the Establishment
+                                            </td>
+                                            <td colspan="16" style="font-weight: bold; text-align: left;">
+                                                @if (isset($details) && count($details) > 0)
+                                                    {{ $details[0]['company_name'] ?? 'No company name available' }},<br>
+                                                    {{ $details[0]['branch_address'] ?? 'No branch name available' }} - {{ $details[0]['location_code'] ?? 'No location code available' }}, 
+                                                    {{ $details[0]['state_name'] ?? 'No State available'}}
+                                                @else
+                                                    No details available
+                                                @endif
+                                            </td>
+                                        </tr>
+
+                                        <thead>
+    <tr style="text-align: center;">
+        <th rowspan="3">Sl.no</th>
+        <th rowspan="3">Name of the employee</th>
+        <th rowspan="3">Ticket No. or Father's Name</th>
+        <th colspan="16">
+            Days, dates, and months of the year on which National and Festival Holidays 
+            are allowed under section 3 of the Tamil Nadu Industrial Establishments 
+            (National and Festival Holidays) Act, 1958 (Tamil Nadu Act XXXIII of 1958)
+        </th>
+    </tr>
+
+    <tr style="text-align: center;">
+        @php
+            $holidayArray = [];
+            $holidayCount = 0;
+        @endphp
+
+        @if(isset($details[0]->holiday_details) && !empty($details[0]->holiday_details))
+            @php
+                $holidayArray = explode(', ', $details[0]->holiday_details);
+                $holidayCount = count($holidayArray);
+            @endphp
+            @foreach($holidayArray as $holiday)
+                @php
+                    $holidayParts = explode(' - ', $holiday);
+                    $holidayDate = $holidayParts[0] ?? '';
+                    $holidayName = $holidayParts[1] ?? ''; // Get the holiday name
+                @endphp
+                <th>{{ $holidayName }}<br>({{ $holidayDate }})</th>
+            @endforeach
+        @else
+            <th colspan="5">No Holidays This Month</th>
+        @endif
+
+        @for ($i = 0; $i < (15 - $holidayCount); $i++)
+            <th>NIL</th>
+        @endfor
+
+        <th>Remarks</th>
+    </tr>
+
+    <tr style="text-align: center;">
+        @for ($i = 1; $i <= 15; $i++)
+            <th>{{ $i }}</th>
+        @endfor
+        <th></th>
+    </tr>
+</thead>
+
+<tbody>
+    @if (isset($details) && count($details) > 0)
+        @foreach ($details as $index => $item)
+            <tr style="text-align: center;">
+                <td>{{ $loop->iteration }}</td>
+                <td>{{ $item->fullname }}</td>
+                <td>{{ $item->employee_id }} {{ $item->father_name }}</td>
+
+                @php
+                    $empDetails = json_decode($item->emp_details, true);
+                    $holidayClassifications = $item->holiday_classification ?? [];
+                    $displayedColumns = 0;
+                    $remarks = $empDetails['remarks'] ?? 'N/A'; // Fetch remarks from JSON, default to 'N/A' if not available
+                @endphp
+
+                <!-- Loop through holidays and display only if classification exists -->
+                @foreach($holidayArray as $holiday)
+                    @php
+                        $holidayParts = explode(' - ', $holiday);
+                        $holidayDate = $holidayParts[0] ?? null;
+                        $classification = $holidayClassifications[$holidayDate] ?? 'NIL';
+                    @endphp
+                    <td>{{ $classification }}</td>
+                    @php $displayedColumns++; @endphp
+                @endforeach
+
+                <!-- Fill remaining columns with NIL to maintain table structure -->
+                @for ($i = $displayedColumns; $i < 15; $i++)
+                    <td>NIL</td>
+                @endfor
+
+                <td>{{ $remarks }}</td> <!-- Display Remarks Column -->
+            </tr>
+        @endforeach
+    @else
+        <tr>
+            <td colspan="19" style="text-align: center;">No records found</td>
+        </tr>
+    @endif
+</tbody>
+
                                     <tr>
-                                        <th colspan="19" style="text-align: center; font-weight: bold; font-size: 18px; line-height: 1.5;">
-                                        Form No. VI<br>&nbsp; (See sub-rule (1) of rule 7)
-                                        <br>
-                                        Register of National and Festival Holidays
-                                        <br>
-                                            <span style="font-weight: normal; font-size: 14px; font-weight: bold;">
-                                            The Tamil Nadu Industrial Establishments (National and Festival Holidays) Act, 1958
-                                            </span>
+                                        <th colspan="19" style="text-align: left;"> 
+                                            Note: To be marked as follows <br>
+                                            'H' - for holidays allowed, 'W/D' - for work on double wages, 
+                                            'W/H' - for work with substituted holiday, 'N/E' - if not eligible for the wages
                                         </th>
                                     </tr>
-                                  
-                                    <tr>
-                                        <td colspan="3" style="text-align: left;">Name and Address of the
-                                        establishment</td>
-                                        <td colspan="16" style="font-weight: bold;text-align: left;"> 
-                                        Granary Wholesale Private Limited,<br>
-                                        No.7/1 A and 7/1 B, Athivakkam Village, Thiruvallar District Puzal Chennai, Chennai - 600052,
-                                        Tamil Nadu.  
-                                                  
-                                            </td>
-                                    </tr>
-                                   
-                                        
-                                    <tr style="text-align: center;">
-                                        <th rowspan="3">Sl.no</th>
-                                        <th rowspan="3">Name of the employee</th>
-                                        <th rowspan="3">Ticket No.
-                                        or
-                                        father's name</th>
-                                        <th colspan="16">Days, dates and months of the year on which National and Festival Holidays are allowed under section 3 of the Tamil nadu Industrial establishments (National and Festival Holidays) Act, 1958
-                                        (Tamil Nadu Act XXXIII of 1958)</th>
-                                       
-                                    </tr>
-                                    <tr style="text-align: center;">
-                                        <th>Nupi-Lal/ Pa-Togan Nengminja Sangma 12/12/2023</th>
-                                        <th>Christmas 25/12/2023</th>
-                                        <th>Boxing Day /Christmas Celebration 26/12/2023</th>
-                                        <th>NIL</th>
-                                        <th>NIL</th>
-                                        <th>NIL</th>
-                                        <th>NIL</th>
-                                        <th>NIL</th>
-                                        <th>NIL</th>
-                                        <th>NIL</th>
-                                        <th>NIL</th>
-                                        <th>NIL</th>
-                                        <th>NIL</th>
-                                        <th>NIL</th>
-                                        <th>NIL</th>
-                                       
-                                       
-                                        <th>Remarks</th>
-                                        
-                                       
-
-                                    </tr>
-                                    <tr style="text-align: center;">
-                                        <th>1</th>
-                                        <th>2</th>
-                                        <th>3</th>
-                                        <th>4</th>
-                                        <th>5</th>
-                                        <th>6</th>
-                                        <th>7</th>
-                                        <th>8</th>
-                                        <th>9</th>
-                                        <th>10</th>
-                                        <th>11</th>
-                                        <th>12</th>
-                                        <th>13</th>
-                                        <th>14</th>
-                                        <th>15</th>
-                                        <th></th>
-                                    </tr>
-
-                                                    
-                                    
-                                          
-                                </thead>
-                                <tbody>
-                                <tr style="text-align: center;">
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                        <td>NIL</td>
-                                    </tr>
-
-                                    <tr>
-                                        <th colspan="19" style="text-align: left;"> Note :- To be marked as follows
- 'H' - for holidays allowed, 'W/D' - for work on double wages, 'W/H' - for work with substituted holiday, 'N/E' - if not eligible for the wages
-</th>
-
-                                    </tr>
-                                
-
-                                    
-                                </tbody>
-                            </table>
-                            
-
-
-
+                                </table>
                             </div> <!-- Table Responsive -->
                         </div> <!-- Card Body -->
                     </div> <!-- Card -->
@@ -145,4 +152,3 @@
         </div> <!-- Container -->
     </div> <!-- Content Page -->
 </div> <!-- Wrapper -->
-
