@@ -30,19 +30,27 @@
                                  
                                     <tr>
                                         <th  colspan="2"style="text-align: left;">Name of Establishment</th>
-                                        <td colspan="9"style="text-align: left;">Granary Wholesale Private Limited,<br>
-                                        No.7/1 A and 7/1 B, Athivakkam Village, Thiruvallar District Puzal Chennai, Chennai - 600052, Tamil Nadu </td>
+                                        <td colspan="9"style="text-align: left;">
+                                        @if (isset($details) && count($details))
+                                            {{ $details[0]['company_name'] }}, <br>
+                                            {{ $details[0]['branch_address'] }} - {{ $details[0]['location_code'] }}, {{ $details[0]['state_name'] }}
+                                        @endif        
+                                    </td>
                                       
                                     </tr>
                                     <tr>
                                         <th  colspan="2" style="text-align: left;">      Name and full postal address of the Employer</th>
-                                        <td colspan="9" style="text-align: left;">Mr. Tarun Mangal<br>
-                                        Khatha No. 458/660/ 641/3/1A, Harlur Main Road, Marathahalli, Sub Zone, Mahadevapura Zone, Ward No. 150, Bengaluru, Karnataka, 560103</td>
+                                        <td colspan="9" style="text-align: left;">
+                                        @if (isset($details) && count($details))
+                                                    {{ $details[0]['emp_name'] }} <br>
+                                                    {{ $details[0]['branch_address'] }} - {{ $details[0]['location_code'] }}, {{ $details[0]['state_name'] }}
+                                                @endif
+                                      </td>
                                     </tr>
                                   
                                     <tr>
                                         <th  colspan="2"style="text-align: left;">Month & Year</th>
-                                        <td colspan="9"style="text-align: left;">June 2023 </td>
+                                        <td colspan="9"style="text-align: left;">{{ \Carbon\Carbon::parse($details[0]['month_year'])->format('M - Y') }} </td>
                                       
                                     </tr>
                                     
@@ -66,36 +74,40 @@
                                     </tr>
 
                                     <tr style="text-align: center;">
-                                        <th colspan="1">1</th>
-                                        <th>2</th>
-                                        <th>3</th>
-                                        <th>4</th>
-                                        <th>5</th>
-                                        <th>6</th>
-                                        <th>7</th>
-                                        <th>8</th>
-                                        <th>9</th>
-                                        <th>10</th>
-                                        <th>11</th>
-                                    </tr>
+                                            @for ($i = 1; $i <= 11; $i++)
+                                                <th>{{ $i }}</th>
+                                            @endfor
+                                        </tr>
 
-                                    <tr style="text-align: center;">
-                                        <td colspan="1" >NIL</td>
-                                        <td  colspan="1">NIL</td>
-                                        <td >NIL</td>
-                                        <td >NIL</td>
-                                        <td >NIL</td>
-                                        <td >NIL</td>
-                                        <td >NIL</td>
-                                        <td >NIL</td>
-                                        <td >NIL </td>
-                                        <td >NIL
-                                        </td>
-                                        <td >NIL </td>
-                                        
-                                        
-                                    </tr> 
 
+                                        @php $i = 1; @endphp
+                                        @foreach($details as $detailsValue)
+                                            <tr>
+                                                <td  class="center-align"  style="font-weight: bold;">{{ $i++ }}</td>
+                                                <td class="center-align">
+                                                            {{ $detailsValue->child_name ?? 'NIL' }} and  {{ $detailsValue->permanent_address ?? 'NIL' }}
+                                                        </td>
+                                                <td  class="center-align">{{ $detailsValue->father_name ?? 'NIL' }}</td>
+                                                <td class="center-align">
+                                                    @php
+                                                        $dob = \Carbon\Carbon::parse($detailsValue->date_of_birth);
+                                                        $doj = \Carbon\Carbon::parse($detailsValue->date_of_joining);
+                                                        $ageAtJoining = round($dob->diffInYears($doj)); // Rounded Age at the time of joining
+                                                    @endphp
+                                                    {{ $dob->format('d M, Y') }} and {{ $ageAtJoining }} years
+                                                </td>
+
+                                                <td  class="center-align">{{ \Carbon\Carbon::parse($detailsValue->date_of_joining)->format('d M, Y') ?? 'NIL' }}</td>
+                                                <td  class="center-align">{{ $detailsValue->nature_of_work ?? 'NIL' }}</td>
+                                                <td  class="center-align">{{ $detailsValue->daily_hours_of_work ?? 'NIL' }}</td>
+                                                <td  class="center-align">{{ $detailsValue->intervals_of_rest ?? 'NIL' }}</td>
+                                                <td  class="center-align">{{ $detailsValue->wages_paid ?? 'NIL' }}</td>
+                                                <td  class="center-align">NIL</td>
+
+                                                <td  class="center-align">{{ $detailsValue->remarks ?? 'NIL' }}</td>
+                                            </tr>
+                                        @endforeach
+                                        
                                     
                                    
                                 </thead>

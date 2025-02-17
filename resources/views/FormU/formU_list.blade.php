@@ -92,29 +92,17 @@
                                                 $endYear = $currentYear + 10; // Allows selection of future years
                                             @endphp
 
-                                            <div class="form-floating col-md-4 mb-3">
-                                                <select class="form-control @error('year') is-invalid @enderror" id="year" name="year" required>
-                                                    <option value="">Select Year</option>
-                                                    @for ($year = $startYear; $year <= $endYear; $year++)
-                                                        <option value="{{ $year }}">{{ $year }}</option>
-                                                    @endfor
-                                                </select>
-                                                <label for="year" class="ps-4">Year<span class="requiredClass"></span></label>
-                                                @error('year')
-                                                    <div class="invalid-feedback">{{ $message }}</div>
-                                                @enderror
-                                            </div>
+                                            <div class="form-floating col-md-4 mb-3 d-flex align-items-center">
+                                            <button type="submit" class="btn btn-primary me-2 mt-2">Search</button>
+                                            @if(request()->has('entity'))
+                                                <a href="formU-list" class="btn btn-dark mt-2">List All</a>
+                                            @endif
+                                        </div>
 
-
-
-
-                                            <div class="form-floating col-md-4 mb-3">
-                                                <button type="submit" class="btn btn-primary mt-2">Search</button>
-                                            </div>
                                         </div>
                                     </form>
 
-                                    <div class="table-responsive mt-4"> <!-- Added margin-top class for spacing -->
+                                    <div class="table-responsive mt-4"> 
                                 <table id="datatablesSimple" class="table table-striped table-bordered">
                                     <thead>
                                         <tr>
@@ -128,55 +116,59 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        @php 
-                                            $i = 1; 
-                                            $processedStates = []; // Array to track processed states
-                                        @endphp
+                                            @php 
+                                                $i = 1; 
+                                                $processedStateYears = []; // Track processed state-year combinations
+                                            @endphp
 
-                                        @foreach($formu as $form)
-                                            @php $stateId = (int) $form->state_id; @endphp
-                                            @if(!in_array($stateId, $processedStates)) 
-                                                <tr>
-                                                    <td>{{ $i++ }}</td>
-                                                    <td>{{ $form->state_name }}</td>
-                                                    <td>{{ $form->branch_prefix }}</td>
-                                                    <td>{{ $form->branch_name }}</td>
-                                                    <td>Form U</td>
-                                                    <td>{{ $form->attendance_year }}</td>
-                                                    
-                                                    <td>
-                                                        @if(isset($stateswiseprefix[$form->state_id]))
-                                                            @php 
-                                                                $formPrefixes = $stateswiseprefix[$form->state_id]; 
-                                                            @endphp
-
-                                                            @if($formPrefixes->contains('KAFU'))
-                                                                        <a class="btn btn-primary btn-sm" 
-                                                                            href="{{ url('formU-form-generate/KAFU/' . $form->branch_entity_id . '/' . $form->attendance_year . '/' . $stateId) }}">
-                                                                            Download 
-                                                                        </a>
-                                                                    @endif
-
-                                                                    @if($formPrefixes->contains('TNFU'))
-                                                                        <a class="btn btn-primary btn-sm" 
-                                                                            href="{{ url('formU-form-generate/TNFU/' . $form->branch_entity_id . '/' . $form->attendance_year . '/' . $stateId) }}">
-                                                                            Download 
-                                                                        </a>
-                                                                    @endif
-                                                        @endif
-                                                    </td>
-                                                </tr>
+                                            @foreach($formu as $form)
                                                 @php 
-                                                    $processedStates[] = $stateId; // Mark this state as processed
+                                                    $stateId = (int) $form->state_id; 
+                                                    $year = $form->attendance_year; 
+                                                    $stateYearKey = $stateId . '-' . $year; // Create unique key for state-year
                                                 @endphp
-                                            @endif
-                                        @endforeach
-                                    </tbody>
 
+                                                @if(!in_array($stateYearKey, $processedStateYears)) 
+                                                    <tr>
+                                                        <td>{{ $i++ }}</td>
+                                                        <td>{{ $form->state_name }}</td>
+                                                        <td>{{ $form->branch_prefix }}</td>
+                                                        <td>{{ $form->branch_name }}</td>
+                                                        <td>Form U</td>
+                                                        <td>{{ $form->attendance_year }}</td>
+                                                        
+                                                        <td>
+                                                            @if(isset($stateswiseprefix[$stateId]))
+                                                                @php 
+                                                                    $formPrefixes = $stateswiseprefix[$stateId]; 
+                                                                @endphp
 
-                                    
-                                </table>
-                            </div>
+                                                                @if($formPrefixes->contains('KAFU'))
+                                                                    <a class="btn btn-primary btn-sm" 
+                                                                        href="{{ url('formU-form-generate/KAFU/' . $form->branch_entity_id . '/' . $form->attendance_year . '/' . $stateId) }}">
+                                                                        Download 
+                                                                    </a>
+                                                                @endif
+
+                                                                @if($formPrefixes->contains('TNFU'))
+                                                                    <a class="btn btn-primary btn-sm" 
+                                                                        href="{{ url('formU-form-generate-TN/TNFU/' . $form->branch_entity_id . '/' . $form->attendance_year . '/' . $stateId) }}">
+                                                                        Download 
+                                                                    </a>
+                                                                @endif
+                                                            @endif
+                                                        </td>
+                                                    </tr>
+
+                                                    @php 
+                                                        $processedStateYears[] = $stateYearKey; // Mark this state-year as processed
+                                                    @endphp
+                                                @endif
+                                            @endforeach
+                                        </tbody>
+
+                                            </table>
+                                        </div>
                                     </div>
 
                                 </div>

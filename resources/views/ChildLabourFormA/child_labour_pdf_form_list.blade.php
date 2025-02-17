@@ -98,23 +98,74 @@
                                         <th>Actions</th>
                                     </tr>
                                     </thead>
+                                    @php
+                                        $groupedByYear = $ChildLabour->groupBy(function($item) {
+                                            return \Carbon\Carbon::parse($item->month_year)->format('Y'); // Extract the year
+                                        });
+                                    @endphp
+
                                     <tbody>
-                                    @foreach($ChildLabour as $index => $ChildLabourdetails)
-                                        <tr>
-                                            <td>{{ $index + 1 }}</td>
-                                            <td>{{ $ChildLabourdetails->state_name ?? 'N/A' }}</td>
-                                            <td>{{ $ChildLabourdetails->branch_prefix ?? 'N/A' }}</td>
-                                            <td>{{ $ChildLabourdetails->branch_name ?? 'N/A' }}</td>
-                                            <td>Child Labour (Prohibition and Regulation) Rules, 1998</td>
-                                            <td>{{ \Carbon\Carbon::parse($ChildLabourdetails->month_year)->format(' M, Y') ?? 'N/A' }}</td>
-                                            <td>
-                                                <a class="btn btn-primary btn-sm" href="{{ url('child-labour/childLabour/' . $ChildLabourdetails->branch_entity_id . '/' . $ChildLabourdetails->month_year) }}">
-                                                Download
-                                                </a>
-                                            </td>
-                                        </tr>
-                                    @endforeach
+                                        @foreach($groupedByYear as $year => $records)
+                                           
+
+                                            @php 
+                                                $processedStates = [];
+                                            @endphp
+
+                                            @foreach($records as $index => $ChildLabourdetails)
+                                                @php 
+                                                    $stateId = (int) $ChildLabourdetails->state_id; 
+                                                @endphp
+
+                                                @if(!in_array($stateId, $processedStates))
+                                                    <tr>
+                                                        <td>{{ $index + 1 }}</td>
+                                                        <td>{{ $ChildLabourdetails->state_name ?? 'N/A' }}</td>
+                                                        <td>{{ $ChildLabourdetails->branch_prefix ?? 'N/A' }}</td>
+                                                        <td>{{ $ChildLabourdetails->branch_name ?? 'N/A' }}</td>
+
+                                                        {{-- Display Form Names --}}
+                                                        <td>
+                                                            @if(isset($stateswiseprefix[$stateId])) 
+                                                                @foreach($stateswiseprefix[$stateId] as $form)
+                                                                    {{ $form['form_name'] ?? 'N/A' }}<br>
+                                                                @endforeach
+                                                            @else
+                                                                N/A
+                                                            @endif
+                                                        </td>
+
+                                                        {{-- Format Month and Year --}}
+                                                        <td>{{ \Carbon\Carbon::parse($ChildLabourdetails->month_year)->format('M, Y') ?? 'N/A' }}</td>
+
+                                                        <td>
+                                                            @if(isset($stateswiseprefix[$stateId])) 
+                                                                @foreach($stateswiseprefix[$stateId] as $form)
+                                                                    @if($form['form_prefix'] === 'KACL')
+                                                                        <a class="btn btn-primary btn-sm" href="{{ url('child-labour/KACL/' . $ChildLabourdetails->branch_entity_id . '/' . $ChildLabourdetails->month_year .'/' . $form['state_id']) }}">
+                                                                            Download 
+                                                                        </a>
+                                                                    @endif
+
+                                                                    @if($form['form_prefix'] === 'TNCL')
+                                                                        <a class="btn btn-primary btn-sm" href="{{ url('child-labour/TNCL/' . $ChildLabourdetails->branch_entity_id . '/' . $ChildLabourdetails->month_year .'/' . $form['state_id']) }}">
+                                                                            Download 
+                                                                        </a>
+                                                                    @endif
+                                                                @endforeach
+                                                            @endif
+                                                        </td>
+                                                    </tr>
+
+                                                    @php 
+                                                        $processedStates[] = $stateId;
+                                                    @endphp
+                                                @endif
+                                            @endforeach
+                                        @endforeach
+
                                     </tbody>
+
                                 </table>
                             </div>
 

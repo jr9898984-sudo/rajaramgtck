@@ -1000,9 +1000,8 @@ class AllPdfGenrationForms extends Controller
     }
  
    
-    public function childLabour($branchSelect, $month_year)
+    public function childLabour($branch_entity_id, $month_year,$state_id)
     {
-        // Parse and format the month_year to match 'Y-m' format
         $month_year_check = Carbon::parse($month_year)->format('Y-m'); // Ensure this format matches the database column
     
         return ChildLabour::with(['company', 'companyEntity', 'branchEntity'])
@@ -1011,8 +1010,10 @@ class AllPdfGenrationForms extends Controller
             ->join('company_entity', 'company_entity.company_entity_id', '=', 'company_branch.company_entity_id')
             ->join('states', 'states.id', '=', 'company_branch.branch_state_id') 
             ->join('cityes', 'cityes.id', '=', 'company_branch.branch_city_id') // Ensure the join to the `states` table
-            ->where('child_labour.branch_entity_id', $branchSelect)
+            ->where('child_labour.branch_entity_id', $branch_entity_id)
             ->where('child_labour.month_year', $month_year_check)
+            ->where('company_branch.branch_state_id', $state_id)
+
             ->where('child_labour.is_active', 1)
             ->select(
                 'child_labour.*',
@@ -1021,7 +1022,7 @@ class AllPdfGenrationForms extends Controller
                 'company_branch.branch_name',
                 'company_branch.branch_address',
                 'company_branch.emp_name',
-                'company_entity.nature_of_work',
+                'company_entity.nature_of_work as work',
                 'cityes.city_name',
                 'states.state_name'
 
@@ -1963,7 +1964,6 @@ private function calculatePL($detailsData, $month, $employeeId)
         return view('admin-main-view')->with($data);
     }
     
-
     public function childLabourPdfList(Request $request) {
         $data['page'] = "ChildLabourFormA.child_labour_pdf_form_list";
     
@@ -1981,57 +1981,84 @@ private function calculatePL($detailsData, $month, $employeeId)
             ->join('states', 'states.id', '=', 'company_branch.branch_state_id') 
             ->where('child_labour.is_active', 1)
             ->select(
-                'child_labour.*',
-                'company.company_name',
-                'company_entity.entity_name',
+                'child_labour.branch_entity_id',
+                'child_labour.month_year',
                 'company_branch.branch_name',
-                'company_branch.branch_address',
-                'company_branch.emp_name',
-                'company_entity.nature_of_work',
-                'states.state_name' 
+                'states.id as state_id',
+                'states.state_name',
+                'company_branch.branch_prefix'
             );
     
-        // Apply branch filter if branchSelect is provided
+        // Apply branch filter if provided
         if ($branch) {
             $query->where('child_labour.branch_entity_id', $branch);
         }
     
-        // Execute the query to get child labour details
+        // Execute query and get results
         $data['ChildLabour'] = $query
-            ->select(
-                'child_labour.branch_entity_id',
-                'child_labour.month_year',
-                'company_branch.branch_name',
-                'states.state_name','company_branch.branch_prefix'
-            )
-            ->groupBy('child_labour.branch_entity_id','child_labour.month_year') // Added necessary fields for grouping
-            ->orderBy('child_labour.month_year', 'desc') 
+            ->groupBy('child_labour.branch_entity_id', 'child_labour.month_year') // Grouping properly
+            ->orderBy('child_labour.month_year', 'desc')
             ->get();
     
-        // Return the view with the data
+        // Fetch state-wise form prefixes
+        $stateIds = $data['ChildLabour']->pluck('state_id')->toArray();
+
+            // Fetch state-wise forms with filtering for specific form prefixes
+            $stateWiseForms = StateWiseAllForms::whereIn('state_id', $stateIds)
+                ->whereIn('form_prefix', ['TNCL', 'KACL']) // Apply filtering
+                ->select('state_id', 'form_prefix', 'form_name') // Ensure correct columns are selected
+                ->get();
+
+            // Group forms by state ID
+            $data['stateswiseprefix'] = $stateWiseForms->groupBy('state_id')->map(function ($forms) {
+                return $forms->map(function ($form) {
+                    return [
+                        'form_prefix' => $form->form_prefix,
+                        'form_name' => $form->form_name,
+                        'state_id' => $form->state_id
+                    ];
+                });
+            });
+
+
+        // Return the view with data
         return view('admin-main-view', $data);
     }
     
-    public function generateChildLabourForm($name, $branch_entity_id, $month_year)
+    public function generateChildLabourForm($prefix, $branch_entity_id, $month_year, $state_id)
     {
-        // Check if the form name is valid
-        if ($name === 'childLabour') {
-            $detailsData = $this->childLabour($branch_entity_id, $month_year);
-      
-        } else {
-            return back()->withErrors(['error' => 'Invalid form name specified.']);
+        $detailsData = $this->childLabour($branch_entity_id, $month_year, $state_id);
+        // Fetch the active form details
+        $stwa = StateWiseAllForms::where('state_id', $state_id)
+            ->where('form_prefix', $prefix)
+            ->where('is_active', 1)
+            ->first();
+    
+        if (!$stwa) { 
+            return back()->withErrors(['error' => 'No active forms found for this state.']);
         }
     
+        $form_name = $stwa->html_form_name;
+        $directory_name = $stwa->directory_name;
+        $pdfViewName = "{$directory_name}.{$form_name}";
+    
+        // Validate if the view exists
+        if (!view()->exists($pdfViewName)) {
+            return back()->withErrors(['error' => "The view '{$pdfViewName}' does not exist."]);
+        }
+    
+        // Prepare data for PDF
         $data = [
             'details' => $detailsData,
-            'page' => 'pdfFormate.form_5',  // Ensure this points to a valid Blade view
+            'page' => $pdfViewName,
             'is_pdf' => true,
         ];
-        // Generate the PDF using DomPDF
+    
+        // Generate PDF using DomPDF
         $pdf = PDF::loadView($data['page'], $data)->setPaper('a4', 'landscape');
     
-        // Return the PDF as a stream
-        return $pdf->stream('pdf-generation.pdf');
+        // Return PDF as a stream
+        return $pdf->stream('child-labour-report.pdf');
     }
     
 
@@ -2377,187 +2404,312 @@ private function calculatePL($detailsData, $month, $employeeId)
 
 
 
-        public function generateformUpdf($prefix, $branchId, $year, $State)
-        {
-
-         $collectedData = $this->formUData($State, $branchId, $year);
-           
-
-            $holidayCount = DB::table('company_holidays_list')
-                ->join('master_holidays', 'master_holidays.holiday_id', '=', 'company_holidays_list.holiday_id')
-                ->where('company_holidays_list.branch_id', $branchId)
-                ->where('company_holidays_list.is_active', 1)
-                ->whereYear('master_holidays.date', $year)
-                ->count();
-
-            $totalHolidays = $holidayCount;
-            $isLeapYear = Carbon::createFromDate($year, 1, 1)->isLeapYear();
-            $totalDays = $isLeapYear ? 366 : 365;
+                public function generateformUpdf($prefix, $branchId, $year, $State)
+                {
 
 
-            $totalSundays = 0;
-            $totalSaturdays = 0;
-            $sundays = [];
-            $saturdays = [];
 
-            for ($month = 1; $month <= 12; $month++) {
-                $daysInMonth = cal_days_in_month(CAL_GREGORIAN, $month, $year);
+                $collectedData = $this->formUData($State, $branchId, $year);
+                
 
-                for ($day = 1; $day <= $daysInMonth; $day++) {
-                    $date = Carbon::createFromDate($year, $month, $day);
-                    $dayName = $date->format('l');
+                    $holidayCount = DB::table('company_holidays_list')
+                        ->join('master_holidays', 'master_holidays.holiday_id', '=', 'company_holidays_list.holiday_id')
+                        ->where('company_holidays_list.branch_id', $branchId)
+                        ->where('company_holidays_list.is_active', 1)
+                        ->whereYear('master_holidays.date', $year)
+                        ->count();
 
-                    if ($dayName == 'Sunday') {
-                        $totalSundays++;
-                        $sundays[] = $date->format('Y-m-d');
-                    } elseif ($dayName == 'Saturday') {
-                        $totalSaturdays++;
-                        $saturdays[] = $date->format('Y-m-d');
-                    }
-                }
-            }
+                    $totalHolidays = $holidayCount;
+                    $isLeapYear = Carbon::createFromDate($year, 1, 1)->isLeapYear();
+                    $totalDays = $isLeapYear ? 366 : 365;
 
-            // Fetch all holiday dates for the given branch and year
-            $holidayDates = DB::table('company_holidays_list')
-                ->join('master_holidays', 'master_holidays.holiday_id', '=', 'company_holidays_list.holiday_id')
-                ->where('company_holidays_list.branch_id', $branchId)
-                ->where('company_holidays_list.is_active', 1)
-                ->whereYear('master_holidays.date', $year)
-                ->pluck('master_holidays.date')
-                ->map(fn($date) => Carbon::parse($date)->toDateString())
-                ->toArray();
 
-            // Calculate working days (excluding weekends and holidays)
-            $workingDays = [];
-            for ($dayNumber = 0; $dayNumber < $totalDays; $dayNumber++) {
-                $date = Carbon::createFromDate($year, 1, 1)->addDays($dayNumber);
+                    $totalSundays = 0;
+                    $totalSaturdays = 0;
+                    $sundays = [];
+                    $saturdays = [];
 
-                if (!in_array($date->toDateString(), $holidayDates) && !$date->isWeekend()) {
-                    $workingDays[] = $date->format('Y-m-d');
-                }
-            }
+                    for ($month = 1; $month <= 12; $month++) {
+                        $daysInMonth = cal_days_in_month(CAL_GREGORIAN, $month, $year);
 
-            $totalWorkingDays = count($workingDays);
-            $totalNonWorkingDays = $totalDays - $totalWorkingDays;
+                        for ($day = 1; $day <= $daysInMonth; $day++) {
+                            $date = Carbon::createFromDate($year, $month, $day);
+                            $dayName = $date->format('l');
 
-            // Initialize counters for total absences for the year
-            $totalMaleAbsencesYear = 0;
-            $totalFemaleAbsencesYear = 0;
-
-            $total_male_ot = 0;
-            $total_female_ot = 0;
-
-            // Merging Payroll and Attendance Data
-            $mergedData = [];
-
-            foreach ($collectedData['payrollData'] as $month => $monthData) {
-                foreach ($monthData as $day => $payroll) {
-                    $attendance = $collectedData['attendanceData'][$month][$day] ?? null;
-
-                    // If attendance data exists, track male and female absences separately
-                    if ($attendance) {
-                        // Add male and female absences for the current day to the yearly total
-                        $totalMaleAbsencesYear += $attendance['totalMaleAbsences'] ?? 0;
-                        $totalFemaleAbsencesYear += $attendance['totalFemaleAbsences'] ?? 0;
-                        $total_male_ot += $attendance['total_male_ot'] ?? 0;
-                        $total_female_ot += $attendance['total_female_ot'] ?? 0;
+                            if ($dayName == 'Sunday') {
+                                $totalSundays++;
+                                $sundays[] = $date->format('Y-m-d');
+                            } elseif ($dayName == 'Saturday') {
+                                $totalSaturdays++;
+                                $saturdays[] = $date->format('Y-m-d');
+                            }
+                        }
                     }
 
-                    $maternityBenefitmGSSum = $collectedData['maternityBenefitmGSSum'][$month] ?? 0;
+                    // Fetch all holiday dates for the given branch and year
+                    $holidayDates = DB::table('company_holidays_list')
+                        ->join('master_holidays', 'master_holidays.holiday_id', '=', 'company_holidays_list.holiday_id')
+                        ->where('company_holidays_list.branch_id', $branchId)
+                        ->where('company_holidays_list.is_active', 1)
+                        ->whereYear('master_holidays.date', $year)
+                        ->pluck('master_holidays.date')
+                        ->map(fn($date) => Carbon::parse($date)->toDateString())
+                        ->toArray();
 
-                    // Merging payroll and attendance data for each day
-                    $mergedData[$month][$day] = [
-                        'total_male_count' => $payroll['total_male_count'] ?? 0,
-                        'total_female_count' => $payroll['total_female_count'] ?? 0,
-                        'total_male_earned_wages' => $payroll['total_male_earned_wages'] ?? 0,
-                        'total_female_earned_wages' => $payroll['total_female_earned_wages'] ?? 0,
-                        'total_attendance_male' => $attendance['total_male_count'] ?? 0,
-                        'total_attendance_female' => $attendance['total_female_count'] ?? 0,
-                        'total_attendance_records' => $attendance['total_records'] ?? 0,
-                        'total_payroll_records' => $payroll['total_records'] ?? 0,
-                        'maternity_sum' => $maternityBenefitmGSSum,
-                        'details' => $payroll['details'] ?? collect(),
-                        'main_attendance_male' => $attendance['main_male_attendance'] ?? 0,
-                        'main_attendance_female' => $attendance['main_female_attendance'] ?? 0,
+                    // Calculate working days (excluding weekends and holidays)
+                    $workingDays = [];
+                    for ($dayNumber = 0; $dayNumber < $totalDays; $dayNumber++) {
+                        $date = Carbon::createFromDate($year, 1, 1)->addDays($dayNumber);
 
-                        
+                        if (!in_array($date->toDateString(), $holidayDates) && !$date->isWeekend()) {
+                            $workingDays[] = $date->format('Y-m-d');
+                        }
+                    }
+
+                    $totalWorkingDays = count($workingDays);
+                    $totalNonWorkingDays = $totalDays - $totalWorkingDays;
+
+                    // Initialize counters for total absences for the year
+                    $totalMaleAbsencesYear = 0;
+                    $totalFemaleAbsencesYear = 0;
+
+                    $total_male_ot = 0;
+                    $total_female_ot = 0;
+
+                    // Merging Payroll and Attendance Data
+                    $mergedData = [];
+
+                    foreach ($collectedData['payrollData'] as $month => $monthData) {
+                        foreach ($monthData as $day => $payroll) {
+                            $attendance = $collectedData['attendanceData'][$month][$day] ?? null;
+
+                            // If attendance data exists, track male and female absences separately
+                            if ($attendance) {
+                                // Add male and female absences for the current day to the yearly total
+                                $totalMaleAbsencesYear += $attendance['totalMaleAbsences'] ?? 0;
+                                $totalFemaleAbsencesYear += $attendance['totalFemaleAbsences'] ?? 0;
+                                $total_male_ot += $attendance['total_male_ot'] ?? 0;
+                                $total_female_ot += $attendance['total_female_ot'] ?? 0;
+                            }
+
+                            $maternityBenefitmGSSum = $collectedData['maternityBenefitmGSSum'][$month] ?? 0;
+
+                            // Merging payroll and attendance data for each day
+                            $mergedData[$month][$day] = [
+                                'total_male_count' => $payroll['total_male_count'] ?? 0,
+                                'total_female_count' => $payroll['total_female_count'] ?? 0,
+                                'total_male_earned_wages' => $payroll['total_male_earned_wages'] ?? 0,
+                                'total_female_earned_wages' => $payroll['total_female_earned_wages'] ?? 0,
+                                'total_attendance_male' => $attendance['total_male_count'] ?? 0,
+                                'total_attendance_female' => $attendance['total_female_count'] ?? 0,
+                                'total_attendance_records' => $attendance['total_records'] ?? 0,
+                                'total_payroll_records' => $payroll['total_records'] ?? 0,
+                                'maternity_sum' => $maternityBenefitmGSSum,
+                                'details' => $payroll['details'] ?? collect(),
+                                'main_attendance_male' => $attendance['main_male_attendance'] ?? 0,
+                                'main_attendance_female' => $attendance['main_female_attendance'] ?? 0,
+
+                                
+                            ];
+                        }
+                    }
+
+                    // Ensure Attendance records not in Payroll are included
+                    foreach ($collectedData['attendanceData'] as $month => $monthData) {
+                        foreach ($monthData as $day => $attendance) {
+                            // If attendance is not in merged data, add it
+                            if (!isset($mergedData[$month][$day])) {
+                                $mergedData[$month][$day] = [
+                                    'total_male_count' => 0,
+                                    'total_female_count' => 0,
+                                    'total_male_earned_wages' => 0,
+                                    'total_female_earned_wages' => 0,
+                                    'total_attendance_male' => $attendance['total_male_count'] ?? 0,
+                                    'total_attendance_female' => $attendance['total_female_count'] ?? 0,
+                                    'total_attendance_records' => $attendance['total_records'] ?? 0,
+                                    'total_payroll_records' => 0,
+                                    'maternity_sum' => 0,
+                                    'details' => $attendance['details'] ?? collect(),
+                                    'main_attendance_male' => $attendance['main_male_attendance'] ?? 0,
+                                    'main_attendance_female' => $attendance['main_female_attendance'] ?? 0,
+                                ];
+
+                                // Add to total absences
+                                $totalMaleAbsencesYear += $attendance['totalMaleAbsences'] ?? 0;
+                                $totalFemaleAbsencesYear += $attendance['totalFemaleAbsences'] ?? 0;
+
+                                // Add to total absences
+                                $total_male_ot += $attendance['total_male_ot'] ?? 0;
+                                $total_female_ot += $attendance['total_female_ot'] ?? 0;
+                            }
+                        }
+                    }
+                    $finalDeductions =$collectedData['finalDeductions'] ;
+                    $contractorLabourData =$collectedData['contractorLabourData'] ;
+                    $finalSuspendedandCompensationData =$collectedData['finalSuspendedandCompensationData'] ;
+                    $payrollDataonlyforearned =$collectedData['payrollDataonlyforearned'] ;
+                    $womenworkers160daysAfter =$collectedData['womenworkers160daysAfter'] ;
+                    $dischargedDismissedWomenWorkersCount =$collectedData['dischargedDismissedWomenWorkersCount'] ;
+                    $AdditionalLeaveANDMaternitybenefitpaid =$collectedData['AdditionalLeaveANDMaternitybenefitpaid'] ;
+                    $Establishmentdetails =$collectedData['Establishmentdetails'] ;
+
+
+                    $data = [
+                        'Establishmentdetails' =>$Establishmentdetails,
+                        'AdditionalLeaveANDMaternitybenefitpaid' =>$AdditionalLeaveANDMaternitybenefitpaid,
+                        'womenworkers160daysAfter' =>$womenworkers160daysAfter,
+                        'dischargedDismissedWomenWorkersCount'=>$dischargedDismissedWomenWorkersCount,
+                        'payrollDataonlyforearned' =>$payrollDataonlyforearned,
+                        'finalSuspendedandCompensationData' =>$finalSuspendedandCompensationData,
+                        'finalDeductions' => $finalDeductions, 
+                        'contractorLabourData' => $contractorLabourData, 
+                        'mergedData' => $mergedData, 
+                        'year' => $year,
+                        'totalMaleAbsencesYear' => $totalMaleAbsencesYear, 
+                        'totalFemaleAbsencesYear' => $totalFemaleAbsencesYear,  
+                        'total_male_ot' => $total_male_ot, 
+                        'total_female_ot' => $total_female_ot,  
+                        'totalDays' => $totalDays,
+                        'totalSundays' => $totalSundays,
+                        'totalSaturdays' => $totalSaturdays,
+                        'totalWorkingDays' => $totalWorkingDays,
+                        'totalHolidays' => $totalHolidays,
+                        'page' => 'pdfformate.pdfformU',
+                        'is_pdf' => true,
                     ];
+
+
+                
+                    // Generate the PDF
+                    $pdf = PDF::loadView($data['page'], $data)->setPaper('a4', 'landscape');
+
+                    return $pdf->stream('pdf-generation.pdf');
                 }
-            }
 
-            // Ensure Attendance records not in Payroll are included
-            foreach ($collectedData['attendanceData'] as $month => $monthData) {
-                foreach ($monthData as $day => $attendance) {
-                    // If attendance is not in merged data, add it
-                    if (!isset($mergedData[$month][$day])) {
-                        $mergedData[$month][$day] = [
-                            'total_male_count' => 0,
-                            'total_female_count' => 0,
-                            'total_male_earned_wages' => 0,
-                            'total_female_earned_wages' => 0,
-                            'total_attendance_male' => $attendance['total_male_count'] ?? 0,
-                            'total_attendance_female' => $attendance['total_female_count'] ?? 0,
-                            'total_attendance_records' => $attendance['total_records'] ?? 0,
-                            'total_payroll_records' => 0,
-                            'maternity_sum' => 0,
-                            'details' => $attendance['details'] ?? collect(),
-                            'main_attendance_male' => $attendance['main_male_attendance'] ?? 0,
-                            'main_attendance_female' => $attendance['main_female_attendance'] ?? 0,
-                        ];
 
-                        // Add to total absences
-                        $totalMaleAbsencesYear += $attendance['totalMaleAbsences'] ?? 0;
-                        $totalFemaleAbsencesYear += $attendance['totalFemaleAbsences'] ?? 0;
-
-                          // Add to total absences
-                          $total_male_ot += $attendance['total_male_ot'] ?? 0;
-                          $total_female_ot += $attendance['total_female_ot'] ?? 0;
+                public function generateforformTNFUDate($prefix, $branchId, $year, $State)
+                {
+                    $stwa = StateWiseAllForms::where('state_id', $State)
+                        ->where('form_prefix', $prefix)
+                        ->where('is_active', 1)
+                        ->first();
+                
+                    if (!$stwa) { 
+                        return back()->withErrors(['error' => 'No active forms found for this state.']);
                     }
+                
+                    $form_name = $stwa->html_form_name;
+                    $directory_name = $stwa->directory_name;
+                    $pdfViewName = "{$directory_name}.{$form_name}";
+                
+                    if (!$pdfViewName) {
+                        return back()->withErrors(['error' => 'No matching form found.']);
+                    }
+                
+                    $FHEDCData = collect();
+                    if ($prefix === "TNFU") {
+                        $FHEDCData = $this->getDetailsTNFU($prefix, $branchId, $year, $State);
+                    }
+                
+                    if ($FHEDCData->isEmpty()) {
+                        return back()->withErrors(['error' => 'No relevant data found for PDF generation.']);
+                    }
+                
+                    // Convert collection to array for PDF generation
+                    $data = [
+                        'page' => $pdfViewName,
+                        'FHEDCData' => $FHEDCData->toArray(),
+                        'is_pdf' => true,
+                    ];
+                
+                    // Generate PDF
+                    $pdf = PDF::loadView($pdfViewName, $data)->setPaper('a2', 'landscape');
+                
+                    return $pdf->stream('pdf-generation.pdf');
                 }
-            }
-            $finalDeductions =$collectedData['finalDeductions'] ;
-            $contractorLabourData =$collectedData['contractorLabourData'] ;
-            $finalSuspendedandCompensationData =$collectedData['finalSuspendedandCompensationData'] ;
-            $payrollDataonlyforearned =$collectedData['payrollDataonlyforearned'] ;
-            $womenworkers160daysAfter =$collectedData['womenworkers160daysAfter'] ;
-            $dischargedDismissedWomenWorkersCount =$collectedData['dischargedDismissedWomenWorkersCount'] ;
-            $AdditionalLeaveANDMaternitybenefitpaid =$collectedData['AdditionalLeaveANDMaternitybenefitpaid'] ;
-            $Establishmentdetails =$collectedData['Establishmentdetails'] ;
-
-
-            $data = [
-                'Establishmentdetails' =>$Establishmentdetails,
-                'AdditionalLeaveANDMaternitybenefitpaid' =>$AdditionalLeaveANDMaternitybenefitpaid,
-                'womenworkers160daysAfter' =>$womenworkers160daysAfter,
-                'dischargedDismissedWomenWorkersCount'=>$dischargedDismissedWomenWorkersCount,
-                'payrollDataonlyforearned' =>$payrollDataonlyforearned,
-                'finalSuspendedandCompensationData' =>$finalSuspendedandCompensationData,
-                'finalDeductions' => $finalDeductions, 
-                'contractorLabourData' => $contractorLabourData, 
-                'mergedData' => $mergedData, 
-                'year' => $year,
-                'totalMaleAbsencesYear' => $totalMaleAbsencesYear, 
-                'totalFemaleAbsencesYear' => $totalFemaleAbsencesYear,  
-                'total_male_ot' => $total_male_ot, 
-                'total_female_ot' => $total_female_ot,  
-                'totalDays' => $totalDays,
-                'totalSundays' => $totalSundays,
-                'totalSaturdays' => $totalSaturdays,
-                'totalWorkingDays' => $totalWorkingDays,
-                'totalHolidays' => $totalHolidays,
-                'page' => 'pdfformate.pdfformU',
-                'is_pdf' => true,
-            ];
-
-
-        
-            // Generate the PDF
-            $pdf = PDF::loadView($data['page'], $data)->setPaper('a4', 'landscape');
-
-            return $pdf->stream('pdf-generation.pdf');
-        }
-
-
+                
+                
+                public function getDetailsTNFU($prefix, $branchId, $year, $State)
+                {
+                    $lastMonthStartDate = Carbon::now()->subMonth()->startOfMonth()->format('Y-m-d');
+                    $minJoiningDate = Carbon::parse($lastMonthStartDate)->subDays(480)->format('Y-m-d');
+                
+                    $FHEDCData = DB::table('attendance_register')
+                        ->join('company_branch', 'company_branch.branch_entity_id', '=', 'attendance_register.branch_entity_id')
+                        ->join('company', 'company.company_id', '=', 'company_branch.company_id')
+                        ->join('service_types', 'service_types.service_type_id', '=', 'company_branch.branch_category_id')
+                        ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
+                        ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
+                        ->join('emp_jobs_dept_detail', 'employee_personal_details.emp_per_id', '=', 'emp_jobs_dept_detail.employee_personal_id')
+                        ->join('states', 'states.id', '=', 'company_branch.branch_state_id')
+                        ->leftJoin('employee_status', 'employee_status.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
+                        ->leftJoin('emp_contact_info', 'emp_contact_info.emp_personal_details_id', '=', 'employee_personal_details.emp_per_id')
+                        ->leftJoin('address_details', 'address_details.emp_personal_details_id', '=', 'employee_personal_details.emp_per_id')
+                        ->leftJoin('bank_detail', 'bank_detail.emp_personal_details_id', '=', 'employee_personal_details.emp_per_id')
+                        ->leftJoin('identity_information', 'identity_information.emp_personal_details_id', '=', 'employee_personal_details.emp_per_id')
+                        ->leftJoin('designation', 'designation.designation_id', '=', 'emp_jobs_dept_detail.designation')
+                        ->leftJoin('suspension', 'suspension.employee_id', '=', 'emp_company_table.employee_id')
+                
+                        ->where('attendance_register.is_active', 1)
+                        ->where(function ($query) {
+                            $query->whereNull('employee_status.is_active')
+                                ->orWhere('employee_status.is_active', '<>', 1);
+                        })
+                        ->whereNotIn(DB::raw('LOWER(service_types.service_type_name)'), ["factory", "industry", "manufacturing unit"])
+                
+                        ->where('attendance_register.branch_entity_id', $branchId)
+                        ->where('company_branch.branch_entity_id', $branchId)
+                        ->whereYear('attendance_register.monthly_start_date', $year)
+                        ->where('company_branch.branch_state_id', $State)
+                        ->whereRaw("emp_jobs_dept_detail.entity_date_of_joining <= ?", [$minJoiningDate])
+                        ->whereRaw("DATE(attendance_register.monthly_start_date) = ?", [$lastMonthStartDate])
+                
+                        ->selectRaw("
+                            company_branch.location_code,
+                            company_branch.branch_address,
+                            company_branch.reg_no,
+                            company_branch.branch_name,
+                            company.company_name,
+                            states.state_name, 
+                            states.id as state_id,
+                            emp_company_table.employee_id,
+                            employee_personal_details.first_name,
+                            employee_personal_details.middle_name,
+                            employee_personal_details.last_name,
+                            employee_personal_details.gender,
+                            employee_personal_details.spouse_name,
+                            employee_personal_details.date_of_birth,
+                            employee_personal_details.father_name,
+                            emp_jobs_dept_detail.entity_date_of_joining, 
+                            designation.designation_name,
+                            address_details.*,
+                            JSON_UNQUOTE(JSON_EXTRACT(attendance_register.emp_details, '$.ESI_NO')) AS ESI_NO,
+                            JSON_UNQUOTE(JSON_EXTRACT(attendance_register.emp_details, '$.PF_NO')) AS PF_NO,
+                            JSON_UNQUOTE(JSON_EXTRACT(attendance_register.emp_details, '$.REMARKS')) AS REMARKS,
+                            identity_information.aadhaar_card_number,
+                            DATE_ADD(emp_jobs_dept_detail.entity_date_of_joining, INTERVAL 480 DAY) AS completion_480_days,
+                            attendance_register.monthly_start_date,
+                            attendance_register.monthly_end_date,
+                            CASE 
+                                WHEN DATE_ADD(emp_jobs_dept_detail.entity_date_of_joining, INTERVAL 480 DAY) 
+                                BETWEEN attendance_register.monthly_start_date AND attendance_register.monthly_end_date 
+                                THEN DATE_ADD(emp_jobs_dept_detail.entity_date_of_joining, INTERVAL 480 DAY) 
+                                ELSE NULL 
+                            END AS completion_date_within_range,
+                            suspension.date_of_suspension,
+                            bank_detail.bank_account_number,
+                            bank_detail.bank_name,
+                            bank_detail.ifsc_code,
+                            emp_contact_info.mobile_number,
+                            emp_contact_info.official_email,
+                            employee_status.employee_status_date,
+                            employee_status.employee_status
+                        ")
+                        ->get();
+                
+                    return $FHEDCData;
+                }
+                
 
         public function formUData($State, $branchId, $year)
         {
@@ -2570,7 +2722,6 @@ private function calculatePL($detailsData, $month, $employeeId)
                 'company_branch.location_code',
                 'company_branch.branch_address',
                 'company_branch.reg_no',
-                'company_branch.branch_category_id',
 
                 'company.company_name',
                 'states.state_name', 

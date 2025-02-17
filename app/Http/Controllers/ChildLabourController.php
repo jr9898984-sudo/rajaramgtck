@@ -20,7 +20,6 @@ class ChildLabourController extends Controller
     }
    
 
-    // Display the list of child labour records
     public function index(Request $request)
 {
     // Get company hierarchy
@@ -41,7 +40,8 @@ class ChildLabourController extends Controller
 
     // Get the filtered records
     $data['ChildLabour'] = $query->get();
-    
+   
+
     // Set page title or any other data if needed
     $data['page'] = "ChildLabourFormA.child_labour_form_a_list";
 
@@ -73,6 +73,8 @@ class ChildLabourController extends Controller
         $data['page'] = "ChildLabourFormA.add_child_labour_form_a";
         return view('admin-main-view')->with($data);
     }
+
+    
     public function getBranchCodesByBranch(Request $request)
 {
     $branchId = $request->input('branch_entity_id');
@@ -118,7 +120,7 @@ class ChildLabourController extends Controller
             'wages_paid' => 'nullable|string|max:255',
             'remarks' => 'nullable|string|max:255',
             'permanent_address' => 'nullable|string|max:500',
-            'branch_entity_id' => 'required',  // Ensure branch_entity_id is validated after merge
+            'branch_entity_id' => 'required',  
         ]);
     
         // Check if it's an update or create operation

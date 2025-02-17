@@ -340,7 +340,7 @@ Route::middleware([LoginAuth::class])->group(function () {
 
     Route::get('/child-labour-pdf-list', [AllPdfGenrationForms::class, 'childLabourPdfList']);
 
-    Route::get('/child-labour/{name}/{branchId}/{month_year}', [AllPdfGenrationForms::class, 'generateChildLabourForm']);
+    Route::get('/child-labour/{prefix}/{branchId}/{month_year}/{stateid}', [AllPdfGenrationForms::class, 'generateChildLabourForm']);
 
 
 
@@ -390,6 +390,9 @@ Route::middleware([LoginAuth::class])->group(function () {
 
     Route::get('/formU-list', [FormUController::class, 'formUData']);
     Route::get('/formU-form-generate/{prefix}/{branchId}/{year}/{State}', [AllPdfGenrationForms::class, 'generateformUpdf']);
+
+    Route::get('/formU-form-generate-TN/{prefix}/{branchId}/{year}/{State}', [AllPdfGenrationForms::class, 'generateforformTNFUDate']);
+
 
     Route::get('/suspension-form', [AllPdfGenrationForms::class, 'supensionData']);
     Route::get('/suspension-form-generate/{branchId}/{supensionDate}/{prefix}', [AllPdfGenrationForms::class, 'generateSuspesion']);

@@ -130,6 +130,19 @@
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <textarea class="form-control @error('permanent_address') is-invalid @enderror" 
+                                                id="permanent_address" name="permanent_address" 
+                                                placeholder="Permanent Address" style="height: 50px;">{{ old('permanent_address', $childLabour->permanent_address ?? '') }}</textarea>
+                                        
+                                        <label for="permanent_address" class="ps-4">Permanent Address</label>
+
+                                        @error('permanent_address')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
+
 
                                     <!-- Date of Joining -->
                                     <div class="form-floating col-md-4 mb-3">
@@ -188,6 +201,7 @@
                                         @enderror
                                     </div>
                          
+
                                     <!-- Remarks -->
                                     <div class="form-floating col-md-4 mb-3">
                                         <input type="text" class="form-control @error('remarks') is-invalid @enderror" id="remarks" name="remarks" value="{{ old('remarks', $childLabour->remarks ?? '') }}" placeholder="Remarks">
