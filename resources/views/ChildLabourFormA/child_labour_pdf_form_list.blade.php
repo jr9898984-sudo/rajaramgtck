@@ -110,7 +110,7 @@
 
                                             @php 
                                                 $processedStates = [];
-                                            @endphp
+                                            @endphp 
 
                                             @foreach($records as $index => $ChildLabourdetails)
                                                 @php 
