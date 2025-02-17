@@ -97,7 +97,11 @@
                                                                 @foreach($suspensionRegister as $suspension)
                                                                         <tr>
                                                                             <td>{{ $i++ }}</td>
-                                                                            <td>{{ $attendance->branch_name }}</td>
+                                                                            <td>@if(isset($attendance->branch_name))
+                                                                                    {{ $attendance->branch_name }}
+
+                                                                                @endif
+                                                                                </td>
                                                                             <td>Form 1 Suspension Register </td>
                                                                             <td>{{ \Carbon\Carbon::parse($suspension->date_of_suspension)->format('M, Y') }}</td>
 
