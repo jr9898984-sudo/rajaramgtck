@@ -310,6 +310,7 @@ class ContentRegister extends Seeder
                     ],
                     'job_details' => [
                         'EMPLOYEE_ID' => 'CI0001',
+                        'BRANCH_CODE' => 'WMIS',
                         'BUSINESS_UNIT' => 'SALES',
                         'DEPARTMENT' => 'HR',
                         'DESIGNATION' => 'ENGINEER',
@@ -357,6 +358,7 @@ class ContentRegister extends Seeder
                     ],
                     'job_details' => [
                         'EMPLOYEE_ID' => 'CI0002',
+                        'BRANCH_CODE' => 'WMIS',
                         'BUSINESS_UNIT' => 'FINANCE',
                         'DEPARTMENT' => 'ACCOUNTS',
                         'DESIGNATION' => 'MANAGER',
