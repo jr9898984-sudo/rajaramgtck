@@ -331,6 +331,10 @@ class ContentRegister extends Seeder
                         'STATUTORY_ZONE' => 'SOUTH',
                         'STATUTORY_STATE' => 'KARNATAKA',
                         'STATUTORY_CITY' => 'SHIMOGA',
+                        'SHIFT_START_TIME' => '9:30',
+                        'SHIFT_END_TIME' => '17:30',
+                        'TOTAL_BREAK_HOURS' => '2',
+
                     ],
 
                 ],
@@ -374,6 +378,9 @@ class ContentRegister extends Seeder
                         'STATUTORY_ZONE' => 'NORTH',
                         'STATUTORY_STATE' => 'DELHI',
                         'STATUTORY_CITY' => 'NEW DELHI',
+                        'SHIFT_START_TIME' => '9:30',
+                        'SHIFT_END_TIME' => '17:30',
+                        'TOTAL_BREAK_HOURS' => '2',
                     ],
                     
                 ],
