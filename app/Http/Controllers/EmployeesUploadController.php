@@ -77,7 +77,6 @@ $combinedResults = []; // Store duplicate results for the Excel file
 try {
     foreach (array_slice($sheet, 2) as $row) {
         $rowData = array_combine($headers, $row); // Combine headers with row data
-       
         $employeeId = $rowData['EMPLOYEE_ID'] ?? null;
         // Check for missing required fields
         $requiredFields = [
@@ -112,6 +111,16 @@ try {
         $existingEmployee = DB::table('emp_company_table')
             ->where('employee_id', $employeeId)
             ->exists();
+        $branchPrefix = DB::table('company_branch')
+            ->where('branch_entity_id', $branchId)
+            ->value('branch_prefix');
+    
+        // Step 2: Validate BRANCH_CODE
+        if (!isset($rowData['BRANCH_CODE']) || strpos($rowData['BRANCH_CODE'], $branchPrefix) !== 0) {
+            return back()->with('error', 'Branch code not matching this Branch".');
+        
+
+        }
 
         if ($existingEmployee) {
             $combinedResults[] = ['EMPLOYEE_ID' => $employeeId, 'status' => 'Duplicate Employees Found'];
@@ -146,6 +155,7 @@ try {
         $emp_company_table = [
             'employee_id' => $employeeId,
             'employee_personal_id' => $emp_personal_id,
+            'branch_code' => $rowData['BRANCH_CODE'],
             'company_id' => $companyId,
             'company_entity_id' => $entityId,
             'company_branch_id' => $branchId,
@@ -156,14 +166,14 @@ try {
         $departmentId = DB::table('department')
         ->where('department_name', $rowData['DEPARTMENT'])
         ->value('department_id'); // Replace 'name' and 'id' with your actual column names in the departments table
-       
+      
         $designationId = DB::table('designation')
         ->where('designation_name', $rowData['DESIGNATION'])
         ->value('designation_id');
         
         $shiftStartTime = Carbon::createFromTimestamp(($rowData['SHIFT_START_TIME'] - 25569) * 86400)->format('H:i:s');
         $shiftEndTime = Carbon::createFromTimestamp(($rowData['SHIFT_END_TIME'] - 25569) * 86400)->format('H:i:s');
-      
+        
         // Step 3: Insert or update job and department-related data
         $emp_jobs_dept_detail = [
             'emp_comapny_job_id' => $SavedDataCompany,
