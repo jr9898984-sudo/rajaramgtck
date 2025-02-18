@@ -357,8 +357,8 @@ class EmployeeController extends Controller
             'date_of_birth' => 'required|date',
             'place_of_birth' => 'nullable|string|max:100',
             'gender' => 'required|in:male,female,other',
-            'father_name' => 'required|string|max:100',
-            'mother_name' => 'required|string|max:100',
+            'father_name' => 'nullable|string|max:100',
+            'mother_name' => 'nullable|string|max:100',
             'marital_status' => 'nullable|in:single,married,divorced,widowed',
             'religion' => 'required|string',
             'spouse_name' => 'required|string|max:100',
@@ -786,9 +786,9 @@ public function storeJobInfo(Request $request, $emp_company_job_id = null)
             'branch_code' => 'required|string',
 
             // Department and Role Information
-            'department' => 'required|string|max:255',
-            'grade' => 'required|string|max:255',
-            'band' => 'required|string|max:255',
+            'department' => 'nullable|string|max:255',
+            'grade' => 'nullable|string|max:255',
+            'band' => 'nullable|string|max:255',
             'designation' => 'required|string|max:255',
             'reporting_manager_name' => 'nullable|string|max:255',
             'employment_type' => 'required|string|in:full_time,part_time,contract,internship,badli,temporary,casual,apprentice',
