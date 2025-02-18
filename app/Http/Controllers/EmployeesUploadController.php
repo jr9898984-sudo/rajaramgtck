@@ -141,9 +141,11 @@ try {
             'mother_name' => $rowData['MOTHER_NAME'],
             'nationality' => $rowData['NATIONALITY'],
             'physical_handicapped' => $rowData['PHYSICAL_HANDICAPPED'],
-            'religion' => $rowData['RELIGION']
+            'religion' => $rowData['RELIGION'],
+            'marital_status' => $rowData['MARITAL_STATUS'],
+            'spouse_name' => $rowData['SPOUSE_NAME'],
+            'blood_group' => $rowData['BLOOD_GROUP'],
         ];
-
         $emp_personal_id = DB::table('employee_personal_details')->insertGetId($emp_personal_details);
         
         if (!$emp_personal_id) {
