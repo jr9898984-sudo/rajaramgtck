@@ -51,16 +51,22 @@
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
+                                    
                                     <div class="form-floating col-md-4 mb-3">
                                         <select id="branch_code" name="branch_code" class="form-control @error('branch_code') is-invalid @enderror">
+
                                             <option value="">Select Branch Code</option>
+                                            <option value="{{ old('branch_code', isset($_GET['branch_code']) ? $_GET['branch_code'] : (isset($job_data->branch_code) ? $job_data->branch_code : '')) }}"
+                                            {{ (old('branch_code', isset($_GET['branch_code']) ? $_GET['branch_code'] : (isset($job_data->branch_code) ? $job_data->branch_code : '')) == (isset($job_data->branch_code) ? $job_data->branch_code : '')) ? 'selected' : '' }}>
+                                            {{ isset($job_data->branch_code) ? $job_data->branch_code : 'Select Branch Code' }}
+                                        </option>
                                             <!-- Branch options will be populated based on selected entity -->
                                         </select>
                                         <label for="branch_code" class="ps-4">Branch Code<span class="requiredClass">*</span></label>
                                         @error('branch_code')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
-                                    </div>
+                                    </div>   
                                         <div class="form-floating col-md-4 mb-3">
                                                 <input type="text" class="form-control @error('employee_id') is-invalid @enderror" id="employee_id" name="employee_id" value="{{ old('employee_id', $job_data->employee_id ?? '') }}"  placeholder="Enter Employee ID"  required>
                                                 <label for="employee_id" class="ps-4">Employee ID : <span class="requiredClass">*</span></label>

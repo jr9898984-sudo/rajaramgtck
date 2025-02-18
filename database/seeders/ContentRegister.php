@@ -310,6 +310,7 @@ class ContentRegister extends Seeder
                     ],
                     'job_details' => [
                         'EMPLOYEE_ID' => 'CI0001',
+                        'BRANCH_CODE' => 'WMIS',
                         'BUSINESS_UNIT' => 'SALES',
                         'DEPARTMENT' => 'HR',
                         'DESIGNATION' => 'ENGINEER',
@@ -331,6 +332,10 @@ class ContentRegister extends Seeder
                         'STATUTORY_ZONE' => 'SOUTH',
                         'STATUTORY_STATE' => 'KARNATAKA',
                         'STATUTORY_CITY' => 'SHIMOGA',
+                        'SHIFT_START_TIME' => '9:30',
+                        'SHIFT_END_TIME' => '17:30',
+                        'TOTAL_BREAK_HOURS' => '2',
+
                     ],
 
                 ],
@@ -353,6 +358,7 @@ class ContentRegister extends Seeder
                     ],
                     'job_details' => [
                         'EMPLOYEE_ID' => 'CI0002',
+                        'BRANCH_CODE' => 'WMIS',
                         'BUSINESS_UNIT' => 'FINANCE',
                         'DEPARTMENT' => 'ACCOUNTS',
                         'DESIGNATION' => 'MANAGER',
@@ -374,6 +380,9 @@ class ContentRegister extends Seeder
                         'STATUTORY_ZONE' => 'NORTH',
                         'STATUTORY_STATE' => 'DELHI',
                         'STATUTORY_CITY' => 'NEW DELHI',
+                        'SHIFT_START_TIME' => '9:30',
+                        'SHIFT_END_TIME' => '17:30',
+                        'TOTAL_BREAK_HOURS' => '2',
                     ],
                     
                 ],
