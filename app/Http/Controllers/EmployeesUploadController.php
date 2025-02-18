@@ -117,10 +117,8 @@ try {
     
         // Step 2: Validate BRANCH_CODE
         if (!isset($rowData['BRANCH_CODE']) || strpos($rowData['BRANCH_CODE'], $branchPrefix) !== 0) {
-        $combinedResults[] = [
-            'EMPLOYEE_ID' => $employeeId,
-            'status' => "Invalid branch code. Must start with '$branchPrefix'"
-        ];
+            return back()->with('error', 'Branch code not matching this Branch".');
+        
 
         }
 

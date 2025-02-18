@@ -11,14 +11,10 @@
             {{ session('success') }}
         </div>
         @endif
-        @if ($errors->any())
-            <div class="alert alert-danger">
-                <ul>
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
+        @if(session('error'))
+                <div class="alert alert-danger">
+                    {{ session('error') }}
+                </div>
         @endif
         <div class="d-flex justify-content-end">
             <button class="btn bg-primary text-white mb-2" id="uploadFileButton" data-bs-toggle="modal" data-bs-target="#uploadModal">
