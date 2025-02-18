@@ -229,12 +229,12 @@
                                                 <div class="form-floating col-md-4 mb-3" id="gst_number_field" 
                                                     style="display: {{ (isset($companyData) && $companyData->gst_registered == 'Yes') || old('gst_registered') == 'Yes' ? 'block' : 'none' }};">
                                                     <input type="text" class="form-control @error('gst_number') is-invalid @enderror" 
-                                                        id="gst_number" name="gst_number" placeholder="L1234567"
+                                                        id="gst_number" name="gst_number" placeholder=""
                                                         value="{{ isset($companyData) ? $companyData->gst_number : old('gst_number') }}"
-                                                        pattern="^[0-9]{2}[A-Z]{4}[0-9]{4}[A-Z]{1}[1-9]{1}[A-Z]{1}[0-9]{1}$" maxlength="14" required
+                                                           required
                                                         oninput="this.value = this.value.toUpperCase();">
                                                     <label for="gst_number" class="ps-4">GST <span class="requiredClass">*</span></label>
-                                                    <div class="invalid-feedback">Please provide a valid GST Number (e.g., 55RRRR4546T6T6).</div>
+                                                    <div class="invalid-feedback">Please provide a valid GST Number (e.g., 29AACFW4991L1ZD).</div>
                                                 </div>
 
 
@@ -281,9 +281,9 @@
                                                 <div class="form-floating col-md-4 mb-3" id="esic_number_field" 
                                                     style="display: {{ (isset($companyData) && $companyData->esic_registered == 'Yes') || old('esic_registered') == 'Yes' ? 'block' : 'none' }};">
                                                     <input type="text" class="form-control @error('esic_number') is-invalid @enderror" 
-                                                        id="esic_number" name="esic_number" placeholder="GG999999999999999"
+                                                        id="esic_number" name="esic_number" placeholder=""
                                                         value="{{ isset($companyData) ? $companyData->esic_number : old('esic_number') }}"
-                                                        pattern="^[A-Z]{2}\d{15}$"  maxlength="17" required
+                                                 required
                                                         oninput="this.value = this.value.toUpperCase();">
                                                     <label for="esic_number" class="ps-4"> <span class="requiredClass">*</span>ESIC</label>
                                                     <div class="invalid-feedback">Please provide a valid ESIC Number (e.g., GG999999999999999).</div>
@@ -342,7 +342,7 @@
                                                     <input type="text" class="form-control @error('pf_code_number') is-invalid @enderror" 
                                                         id="pf_code_number" name="pf_code_number" placeholder="AAABC1234567X1"
                                                         value="{{ isset($companyData) ? $companyData->pf_code_number : old('pf_code_number') }}"
-                                                        pattern="^[A-Z]{2}[A-Z]{3}[0-9]{7}[A-Z0-9]{0,3}$"  maxlength="15" required
+                                                         required
                                                         oninput="this.value = this.value.toUpperCase();">
                                                     <label for="pf_code_number" class="ps-4" > <span class="requiredClass">*</span>PF </label>
                                                     <div class="invalid-feedback">Please provide a valid PF Number (e.g., AAABC1234567X1).</div>
@@ -388,7 +388,7 @@
                                                             <input type="text" class="form-control @error('pan') is-invalid @enderror" 
                                                                 id="pan" name="pan" placeholder="PAN Code Number"
                                                                 value="{{ isset($companyData) ? $companyData->pan : old('pan') }}"
-                                                                pattern="[A-Z]{5}[0-9]{4}[A-Z]{1}" maxlength="10" required 
+                                                               required 
                                                                 oninput="this.value = this.value.toUpperCase();">
                                                             <div id="panCodeError" class="text-dark" style="display: none;">Invalid PAN Code format. Correct format: AAAAA1234A</div>
                                                             <div class="invalid-feedback">Please provide a valid PAN Number (e.g., AAAAA1234A). <span class="requiredClass">*</span></div>
