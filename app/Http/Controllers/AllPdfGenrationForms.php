@@ -3260,13 +3260,12 @@ public function otFormData($branchSelect, $year, $month)
             }
         }
 
-        // Return only employees who have "P/OT" in their attendance
+        // If "P/OT" is found, return the employee details, else return NIL for OT data
         if (!empty($otDates)) {
             return [
                 'employee_id' => $item->employee_id,
                 'fullname' => $item->fullname,
                 'gender' => $item->gender,
-                'id' => $item->id,
                 'department_name' => $item->department_name,
                 'designation_name' => $item->designation_name,
                 'father_name' => $item->father_name,
@@ -3278,9 +3277,6 @@ public function otFormData($branchSelect, $year, $month)
                 'ot' => $empDetails['OT'] ?? 0,
                 'earned_wages_total' => $empDetails['EARNED_WAGES_TOTAL'] ?? 0,
                 'date_of_payment' => $empDetails['DATE_OF_PAYMENT'] ?? 0,
-                'date_of_payment' => $empDetails['DATE_OF_PAYMENT'] ?? 0,
-
-                
                 'company_name' => $item->company_name,
                 'branch_address' => $item->branch_address,
                 'emp_name' => $item->emp_name,
@@ -3289,18 +3285,99 @@ public function otFormData($branchSelect, $year, $month)
                 'state_name' => $item->state_name,
                 'total_ot_hours_worked' => $attendanceDetails['TOTAL_OT_HOURS_WORKED'] ?? 0, // Extract from attendance data
                 'no_of_payable_days' => $attendanceDetails['NO_OF_PAYABLE_DAYS'] ?? 0, // Extract from attendance data
-
+            ];
+        } else {
+            return [
+                'employee_id' => $item->employee_id,
+                'fullname' => $item->fullname,
+                'gender' => $item->gender,
+                'department_name' => $item->department_name,
                 'designation_name' => $item->designation_name,
-                'ot_dates' => $otDates, // Store extracted OT dates
-    
+                'father_name' => $item->father_name,
+                'pay_reg_id' => $item->pay_reg_id,
+                'emp_details' => $empDetails,
+                'attendance_details' => $attendanceDetails,
+                'ot_dates' => [], // No P/OT, set to empty array
+                'total_basic' => 0, // Set OT-related fields to NIL
+                'ot' => 0,
+                'earned_wages_total' => 0,
+                'date_of_payment' => 'NIL',
+                'company_name' => $item->company_name,
+                'branch_address' => $item->branch_address,
+                'emp_name' => $item->emp_name,
+                'monthly_start_date' => $item->monthly_start_date,
+                'location_code' => $item->location_code,
+                'state_name' => $item->state_name,
+                'total_ot_hours_worked' => 'NIL', // NIL if no OT data
+                'no_of_payable_days' => 'NIL', // NIL if no OT data
             ];
         }
-
-        return null; // Exclude employees without "P/OT"
     })->filter(); // Remove null values (employees without P/OT)
 
     return $filteredEmployees->values(); // Reset array keys
 }
+
+// public function otlist(Request $request) {
+//     $data['page'] = "OTRegister.ot_list";
+
+//     // Fetch the branchSelect parameter from the request or default to null
+//     $branch = $request->query('branch', null);
+
+//     // Fetch company hierarchy
+//     $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+
+//     // Base query for fetching pay register and related data
+//     $query = PayRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
+//         ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
+//         ->join('company_branch', 'company_branch.branch_entity_id', '=', 'pay_register.branch_entity_id')
+//         ->join('states', 'company_branch.branch_state_id', '=', 'states.id') // Joining the states table
+//         ->leftJoin('attendance_register', 'attendance_register.employee_id', '=', 'pay_register.employee_id') // Join attendance_register
+//         ->where('pay_register.is_active', 1)
+//         ->where('states.id', 31) // Add condition for filtering states.id == 31
+//         ->select(
+//             DB::raw("CONCAT(
+//                           IFNULL(employee_personal_details.first_name, ''), ' ', 
+//                           IFNULL(employee_personal_details.middle_name, ''), ' ', 
+//                           IFNULL(employee_personal_details.last_name, '')
+//                       ) as fullname"),
+//             'pay_register.*',
+//             'pay_register.branch_entity_id',
+//             'pay_register.emp_details',
+//             'emp_company_table.employee_id',
+//             'company_branch.branch_name',
+//             'company_branch.location_code',
+//             'company_branch.branch_address',
+//             'states.id',        // Selecting states.id
+//             'states.state_name', // Selecting states.state_name
+//             DB::raw("JSON_UNQUOTE(JSON_EXTRACT(pay_register.emp_details, '$.BRANCH_CODE')) AS branch_code") // Extracting BRANCH_CODE from the JSON column
+//         )
+//         ->groupBy('pay_register.monthly_start_date', 'pay_register.branch_entity_id');
+
+//     // Apply branch filter if branchSelect is provided
+//     if ($branch) {
+//         $query->where('pay_register.branch_entity_id', $branch);
+//     }
+
+//     // Execute the query to get pay register details
+//     $payRecords = $query->get();
+
+//     // Collect unique state IDs from the pay register details (although only one state id will be available in this case)
+//     $stateIds = $payRecords->pluck('id')->unique();
+
+//     // Retrieve state-wise forms for the collected state IDs (filtering by state 31)
+//     $stateWiseForms = StateWiseAllForms::whereIn('state_id', $stateIds)->get();
+
+//     // Group forms by state ID and map to their form prefixes
+//     $data['stateswiseprefix'] = $stateWiseForms->groupBy('state_id')->map(function ($forms) {
+//         return $forms->pluck('form_prefix');
+//     });
+
+//     // Assign pay register details to the data array
+//     $data['otregister'] = $payRecords;
+
+//     // Return the view with the data
+//     return view('admin-main-view', $data);
+// }
 public function otlist(Request $request) {
     $data['page'] = "OTRegister.ot_list";
 
@@ -3314,14 +3391,10 @@ public function otlist(Request $request) {
     $query = PayRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
         ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
         ->join('company_branch', 'company_branch.branch_entity_id', '=', 'pay_register.branch_entity_id')
-        ->join('states', 'company_branch.branch_state_id', '=', 'states.id') // Joining the states table
-        ->leftJoin('attendance_register', 'attendance_register.employee_id', '=', 'pay_register.employee_id') // Join attendance_register
+        ->join('states', 'company_branch.branch_state_id', '=', 'states.id')
+        ->leftJoin('attendance_register', 'attendance_register.employee_id', '=', 'pay_register.employee_id')
         ->where('pay_register.is_active', 1)
-        ->where('states.id', 31) // Add condition for filtering states.id == 31
-        ->where(function ($query) {
-            // Filter where emp_details contains 'P/OT' in the attendance_register table
-            $query->where('attendance_register.emp_details', 'LIKE', '%P/OT%');
-        })
+        ->where('states.id', 31)
         ->select(
             DB::raw("CONCAT(
                           IFNULL(employee_personal_details.first_name, ''), ' ', 
@@ -3335,9 +3408,9 @@ public function otlist(Request $request) {
             'company_branch.branch_name',
             'company_branch.location_code',
             'company_branch.branch_address',
-            'states.id',        // Selecting states.id
-            'states.state_name', // Selecting states.state_name
-            DB::raw("JSON_UNQUOTE(JSON_EXTRACT(pay_register.emp_details, '$.BRANCH_CODE')) AS branch_code") // Extracting BRANCH_CODE from the JSON column
+            'states.id',
+            'states.state_name',
+            DB::raw("JSON_UNQUOTE(JSON_EXTRACT(pay_register.emp_details, '$.BRANCH_CODE')) AS branch_code")
         )
         ->groupBy('pay_register.monthly_start_date', 'pay_register.branch_entity_id');
 
@@ -3349,10 +3422,23 @@ public function otlist(Request $request) {
     // Execute the query to get pay register details
     $payRecords = $query->get();
 
-    // Collect unique state IDs from the pay register details (although only one state id will be available in this case)
+    // If no records are found, return an empty array to the view
+    if ($payRecords->isEmpty()) {
+        $payRecords = collect([[
+            'employee_id' => 'NIL',
+            'fullname' => 'NIL',
+            'branch_name' => 'NIL',
+            'branch_address' => 'NIL',
+            'location_code' => 'NIL',
+            'state_name' => 'NIL',
+            'emp_details' => json_encode(['BASIC' => 0, 'OT' => 0]), // Default empty values
+        ]]);
+    }
+
+    // Collect unique state IDs from the pay register details
     $stateIds = $payRecords->pluck('id')->unique();
 
-    // Retrieve state-wise forms for the collected state IDs (filtering by state 31)
+    // Retrieve state-wise forms for the collected state IDs
     $stateWiseForms = StateWiseAllForms::whereIn('state_id', $stateIds)->get();
 
     // Group forms by state ID and map to their form prefixes
@@ -3366,48 +3452,46 @@ public function otlist(Request $request) {
     // Return the view with the data
     return view('admin-main-view', $data);
 }
-
 public function generateotpdf($branchId, $year, $month, $prefix)
-{    // Fetch company hierarchy
-
+{    
     // Fetch OT form data
     $detailsData = $this->otFormData($branchId, $year, $month);
-    // Check if details data is empty
+
+    // If detailsData is empty, return NIL values for the PDF
     if ($detailsData->isEmpty()) {
-        return back()->withErrors(['error' => 'No form data available for the given parameters.']);
+        $detailsData = collect([[ 
+            'employee_id' => 'NIL', 
+            'fullname' => 'NIL', 
+            'father_name' => 'NIL', 
+            'gender' => 'NIL', 
+            'designation_name' => 'NIL', 
+            'department_name' => 'NIL', 
+            'ot_dates' => [], 
+            'total_ot_hours_worked' => 'NIL', 
+            'date_of_payment' => 'NIL',
+            'company_name' => 'NIL',
+            'branch_address' => 'NIL',
+            'location_code' => 'NIL',
+            'state_name' => 'NIL',
+            'monthly_start_date' => 'NIL',
+        ]]);
     }
 
     // Get the first record
-    $data = $detailsData->first(); 
-    // Ensure 'id' exists
-
-    if (!isset($data['id'])) {
-        return back()->withErrors(['error' => 'Invalid data received.']);
-    }
-
+    $data = $detailsData->first();
 
     // Fetch state-wise forms for the given state ID and prefix
-    $stwa = StateWiseAllForms::where('state_id', $data['id'])
-        ->where('form_prefix', $prefix) // Use the correct prefix dynamically
+    $stwa = StateWiseAllForms::where('state_id', $data['id'] ?? 31) // Default state ID if missing
+        ->where('form_prefix', $prefix)
         ->where('is_active', 1)
         ->first();
+
     if (!$stwa) { 
         return back()->withErrors(['error' => 'No active forms found for this state.']);
     }
 
     // Generate PDF view name
     $pdfViewName = "{$stwa->directory_name}.{$stwa->html_form_name}";
-
-    if (!$pdfViewName) {
-        return back()->withErrors(['error' => 'No matching form found.']);
-    }
-
-    // Convert detailsData to collection
-    $detailsData = collect($detailsData);
-
-    if ($detailsData->isEmpty()) {
-        return back()->withErrors(['error' => 'No records found for the given date range.']);
-    }
 
     // Prepare data for the PDF view
     $data = [
@@ -3422,6 +3506,8 @@ public function generateotpdf($branchId, $year, $month, $prefix)
     // Return the PDF as a stream
     return $pdf->stream('ot-form-generation.pdf');
 }
+
+
 
 public function NFlist(Request $request) {
     $data['page'] = "TNNFRegister.tn_national_holidays_pdf_form";
