@@ -22,7 +22,7 @@ class EmployeesUploadController extends Controller
     public function uploadEmployeeFile(Request $request)
 {
     $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
-    
+
     // Validate the request
     $request->validate([
         'file' => 'required|mimes:csv,xlsx,xls|max:2048',
@@ -30,46 +30,78 @@ class EmployeesUploadController extends Controller
         'entitySelect' => 'required',
         'branchSelect' => 'required',
     ]);
-    
+
     // Extract company, entity, and branch from the form
     $companyId = $request->input('companySelect');
     $entityId = $request->input('entitySelect');
     $branchId = $request->input('branchSelect');
-    
+
     // Check if the file is uploaded
     if (!$request->hasFile('file')) {
         return back()->with('error', 'No file selected.');
     }
-    
+
     // Get the uploaded file and its details
     $file = $request->file('file');
     $fileName = $file->getClientOriginalName();
-    $extension = $file->getClientOriginalExtension();
-    
+
     // Store the uploaded file
     $filePath = $file->storeAs('uploads', $fileName, 'public');
     $fullPath = storage_path('app/public/uploads/' . $fileName);
+
     // Load the Excel file into an array
     $rows = Excel::toArray([], $file);
-    $sheet = $rows[0] ?? []; // Assuming single sheet
+    $sheet = $rows[0] ?? []; // Assuming a single sheet
+
     // Validate sheet content
     if (count($sheet) < 2) {
         return back()->with('error', 'The file must contain a header row and at least one data row.');
     }
-    
-    // Extract headers (First row)
-    $headers = array_map('trim', $sheet[1]);
 
-    // Check the Content Register for the expected headers
-    $ContentRegister = ContentRegister::where('page_name', 'employee-details')
+    // Extract headers (First row)
+    $headers = array_map('strtoupper', array_map('trim', $sheet[1])); // Convert to uppercase
+
+    // Fetch the expected headers from ContentRegister
+    $databaseHeaders = [];
+    $contentRegister = ContentRegister::where('page_name', 'employee-details')
         ->where('is_active', '1')
         ->first();
-    if (!$ContentRegister) {
+
+    if (!$contentRegister) {
         return back()->with('error', 'Content register not found or inactive for the page "employee-details".');
     }
 
-    // Convert the Content Register model to an array
-    $expectedHeaders = array_map('trim', explode(',', $ContentRegister->expected_headers)); // Assuming it's stored as a CSV of expected headers
+    if (!empty($contentRegister->header_details)) {
+        $data = json_decode($contentRegister->header_details, true);
+
+        if ($data) {
+            foreach ($data as $entry) {
+                foreach ($entry as $section => $values) {
+                    if (is_array($values)) {
+                        $databaseHeaders = array_merge($databaseHeaders, array_keys($values));
+                    }
+                }
+            }
+        }
+    }
+   
+    // Convert database headers to uppercase and remove duplicates
+    $databaseHeaders = array_unique(array_map('strtoupper', $databaseHeaders));
+   
+    if (empty($databaseHeaders)) {
+        return back()->with('error', 'No headers found in the content register.');
+    }
+
+    // Validate headers
+    $missingHeaders = array_diff($databaseHeaders, $headers);
+    $extraHeaders = array_diff($headers, $databaseHeaders);
+    if (!empty($missingHeaders)) {
+        return back()->with('error', 'Missing headers in Excel file: ' . implode(', ', $missingHeaders));
+    }
+
+    if (!empty($extraHeaders)) {
+        return back()->with('error', 'Unexpected headers in Excel file: ' . implode(', ', $extraHeaders));
+    }
 
 $duplicateEmployeeIds = []; // To track duplicate employee IDs in the file
 $combinedResults = []; // Store duplicate results for the Excel file
@@ -77,6 +109,7 @@ $combinedResults = []; // Store duplicate results for the Excel file
 try {
     foreach (array_slice($sheet, 2) as $row) {
         $rowData = array_combine($headers, $row); // Combine headers with row data
+       
         $employeeId = $rowData['EMPLOYEE_ID'] ?? null;
         // Check for missing required fields
         $requiredFields = [
@@ -141,7 +174,10 @@ try {
             'mother_name' => $rowData['MOTHER_NAME'],
             'nationality' => $rowData['NATIONALITY'],
             'physical_handicapped' => $rowData['PHYSICAL_HANDICAPPED'],
-            'religion' => $rowData['RELIGION']
+            'religion' => $rowData['RELIGION'],
+            'blood_group' => $rowData['BLOOD_GROUP'],
+            'marital_status' => $rowData['MARITAL_STATUS'],
+            'spouse_name' => $rowData['SPOUSE_NAME']
         ];
 
         $emp_personal_id = DB::table('employee_personal_details')->insertGetId($emp_personal_details);
