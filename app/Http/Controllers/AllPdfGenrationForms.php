@@ -3459,21 +3459,16 @@ public function generateotpdf($branchId, $year, $month, $prefix)
 
     // If detailsData is empty, return NIL values for the PDF
     if ($detailsData->isEmpty()) {
-        $detailsData = collect([[ 
-            'employee_id' => 'NIL', 
-            'fullname' => 'NIL', 
-            'father_name' => 'NIL', 
-            'gender' => 'NIL', 
-            'designation_name' => 'NIL', 
-            'department_name' => 'NIL', 
-            'ot_dates' => [], 
-            'total_ot_hours_worked' => 'NIL', 
+        $detailsData = collect([[
+            'employee_id' => 'NIL',
+            'fullname' => 'NIL',
+            'father_name' => 'NIL',
+            'gender' => 'NIL',
+            'designation_name' => 'NIL',
+            'department_name' => 'NIL',
+            'ot_dates' => [],
+            'total_ot_hours_worked' => 'NIL',
             'date_of_payment' => 'NIL',
-            'company_name' => 'NIL',
-            'branch_address' => 'NIL',
-            'location_code' => 'NIL',
-            'state_name' => 'NIL',
-            'monthly_start_date' => 'NIL',
         ]]);
     }
 

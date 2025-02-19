@@ -33,11 +33,9 @@
                                             <th colspan="6" style="text-align: left;">Name of Establishment</th>
                                             <td colspan="10" style="text-align: left;">
                                                 @if (isset($details) && count($details))
-                                                    {{ $details[0]['company_name'] ?? 'NIL' }},<br>
-                                                    {{ $details[0]['branch_address'] ?? 'NIL' }} - {{ $details[0]['location_code'] ?? 'NIL' }},
-                                                    {{ $details[0]['state_name'] ?? 'NIL' }}
-                                                @else
-                                                    NIL
+                                                    {{ $details[0]['company_name'] ?? 'No company name available' }},<br>
+                                                    {{ $details[0]['branch_address'] ?? 'No branch name available' }} - {{ $details[0]['location_code'] ?? 'No location code available' }}, 
+                                                    {{ $details[0]['state_name'] ?? 'No State available'}}
                                                 @endif
                                             </td>
                                         </tr>
@@ -45,9 +43,19 @@
                                             <th colspan="6" style="text-align: left;">Monthly ending</th>
                                             <td colspan="10" style="text-align: left;">
                                                 @if (isset($details) && count($details) && isset($details[0]['monthly_start_date']))
-                                                    {{ \Carbon\Carbon::parse($details[0]['monthly_start_date'])->format('M Y') }}
+                                                    @php
+                                                        $monthlyStartDate = $details[0]['monthly_start_date'] ?? 'No registered available';
+                                                        try {
+                                                            // Attempt to parse the date and format it
+                                                            $formattedDate = \Carbon\Carbon::parse($monthlyStartDate)->format('M Y');
+                                                        } catch (\Exception $e) {
+                                                            // If parsing fails, use a fallback value
+                                                            $formattedDate = 'Invalid Date';
+                                                        }
+                                                    @endphp
+                                                    {{ $formattedDate }}
                                                 @else
-                                                    NIL
+                                                    NILs
                                                 @endif
                                             </td>
                                         </tr>
@@ -113,10 +121,13 @@
                                                 $no_of_payable_days = (float) ($employeeWithPOT['no_of_payable_days'] ?? 1); // Default to 1 if zero to avoid division by zero
                                                 $total_ot_hours_worked = (float) ($employeeWithPOT['total_ot_hours_worked'] ?? 0);
 
-                                                // Calculate normal rate and overtime rate safely
-                                                if ($no_of_payable_days > 0) {
-                                                    $normalrate = $earned_wages_total / ($no_of_payable_days * 8);
-                                                    $overtimerate = ($earned_wages_total * 2) / ($no_of_payable_days * 8);
+                                                    // If no payable days, set normal rate, overtime rate, and earnings to NIL to avoid division by zero
+                                                    if ($no_of_payable_days <= 0) {
+                                                        $normalrate = $overtimerate = $normalearnings = $overtimeearnings = $totalearnings = 'NIL';
+                                                    } else {
+                                                        // Calculate normal rate and overtime rate
+                                                        $normalrate = $earned_wages_total / ($no_of_payable_days * 8);
+                                                        $overtimerate = ($earned_wages_total * 2) / ($no_of_payable_days * 8);
 
                                                     // Calculate earnings
                                                     $normalearnings = $normalrate * 8;
