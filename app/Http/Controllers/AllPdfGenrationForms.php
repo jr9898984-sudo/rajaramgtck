@@ -111,7 +111,7 @@ class AllPdfGenrationForms extends Controller
 
 
 
-    public function SetgeneratePdforms()
+    public function SetgeneratePdforms(Request $request)
     {
         // Extract inputs
         $companySelect = $request->input('company');

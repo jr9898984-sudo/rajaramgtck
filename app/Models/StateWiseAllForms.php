@@ -18,6 +18,7 @@ class StateWiseAllForms extends Model
         'html_form_name',
         'directory_name',
         'is_active',
+        'view_file_name',
     ];
     public function state()
     {
