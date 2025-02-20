@@ -91,27 +91,26 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        @php 
-                                            $i = 1; 
-                                            $processedStates = []; // Array to track processed states
-                                        @endphp
-                                        @foreach($nfregister as $nf)
-                                            @if(!in_array($nf->state_name, $processedStates)) <!-- Check if the state has been processed -->
+                                    @php 
+                                        $i = 1; 
+                                        $processedStates = []; // Track processed states
+                                    @endphp
+                                    @foreach($nfregister as $nf)
+                                        @if($nf->id == 31) <!-- Apply condition here -->
+                                            @if(!in_array($nf->state_name, $processedStates)) <!-- Check if state is already processed -->
                                                 <tr>
                                                     <td>{{ $i++ }}</td>
                                                     <td>{{ $nf->state_name }}</td>
                                                     <td>{{ $nf->branch_code }}</td>
                                                     <td>{{ $nf->branch_name }}</td>
-                                                    <td>{{ \Carbon\Carbon::parse($nf->monthly_start_date)->format('M Y') }}</td> <!-- Use $ot->monthly_start_date here -->
+                                                    <td>{{ \Carbon\Carbon::parse($nf->monthly_start_date)->format('M Y') }}</td>
                                                     <td>National Holidays Register</td>
                                                     <td>
                                                         @if(isset($stateswiseprefix[$nf->id])) <!-- Check if the state has form prefixes -->
                                                             @php 
-                                                                $formPrefixes = $stateswiseprefix[$nf->id]->toArray(); // Convert the Collection to an array
+                                                                $formPrefixes = $stateswiseprefix[$nf->id]->toArray(); // Convert collection to array
                                                             @endphp
-                                                            
-                                                            <!-- Check for TNOT prefix and display the corresponding download button -->
-                                                            @if(in_array('TNOT', $formPrefixes))  <!-- Corrected this check -->
+                                                            @if(in_array('TNOT', $formPrefixes)) <!-- Check for TNOT prefix -->
                                                                 <a class="btn btn-primary btn-sm" 
                                                                     href="{{ url('nf-form-generate/' . $nf->branch_entity_id . '/' . \Carbon\Carbon::parse($nf->monthly_start_date)->year . '/' . \Carbon\Carbon::parse($nf->monthly_start_date)->month . '/TNNF') }}">
                                                                     Download
@@ -120,13 +119,14 @@
                                                         @endif
                                                     </td>
                                                 </tr>
-                                                
                                                 @php 
-                                                    $processedStates[] = $nf->state_name; // Mark this state as processed
+                                                    $processedStates[] = $nf->state_name; // Mark state as processed
                                                 @endphp
                                             @endif
-                                        @endforeach
-                                    </tbody>
+                                        @endif
+                                    @endforeach
+                                </tbody>
+
 
 
                                 </table>
