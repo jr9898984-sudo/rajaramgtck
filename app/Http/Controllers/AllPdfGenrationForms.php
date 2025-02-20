@@ -27,10 +27,13 @@ class AllPdfGenrationForms extends Controller
 {
     protected $CompanyHierarchyController;
     protected $GeographicEntityController;
+    protected  $FormUController;
 
     public function __construct(
         GeographicEntityController $GeographicEntityController,
-        CompanyHierarchyController $CompanyHierarchyController
+        CompanyHierarchyController $CompanyHierarchyController,
+        FormUController $FormUController
+
     ) {
         $this->GeographicEntityController = $GeographicEntityController;
         $this->CompanyHierarchyController = $CompanyHierarchyController;
@@ -53,13 +56,20 @@ class AllPdfGenrationForms extends Controller
 
     public function StateWiseFormGeneration(Request $request)
     {
-
         $data['page'] = "ALLPdfGenForm.state_wise_form_genration";
 
         $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
 
+        $companySelect = $request->input('company');
+        $entitySelect = $request->input('entity');
+        $branchSelect = $request->input('branch');
+        $state_id = $request->input('state');
+
+        $data['FormsData'] = $this->statewiseallforms($state_id, $branchSelect);
+
         return view('admin-main-view')->with($data);
     }
+
 
     public function SetStateWiseFormGeneration(Request $request)
     {
@@ -101,7 +111,7 @@ class AllPdfGenrationForms extends Controller
 
 
 
-    public function SetgeneratePdforms(Request $request)
+    public function SetgeneratePdforms()
     {
         // Extract inputs
         $companySelect = $request->input('company');
@@ -176,7 +186,6 @@ class AllPdfGenrationForms extends Controller
         // Fetch attendance and pay registers for the selected branch
         $attendanceReg = AttendanceRegister::join('company_branch', 'company_branch.branch_entity_id', '=', 'attendance_register.branch_entity_id')
         ->join('states', 'company_branch.branch_state_id', '=', 'states.id')
-        ->where('attendance_register.branch_entity_id', $branchSelect)
         ->where('attendance_register.is_active', 1)
     ->select(
         'attendance_register.monthly_start_date',
@@ -192,7 +201,6 @@ class AllPdfGenrationForms extends Controller
 
     $payReg = PayRegister::join('company_branch', 'company_branch.branch_entity_id', '=', 'pay_register.branch_entity_id')
     ->join('states', 'company_branch.branch_state_id', '=', 'states.id')
-    ->where('pay_register.branch_entity_id', $branchSelect)
     ->where('pay_register.is_active', 1)
     ->select(
         'pay_register.monthly_start_date',
@@ -978,7 +986,6 @@ class AllPdfGenrationForms extends Controller
     public function leaveRegister($branchSelect){
         return CompanyModel::join('company_branch', 'company_branch.company_id', '=', 'company.company_id')
         ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
-        ->where('company_branch.branch_entity_id', $branchSelect)
         ->select(
             'company.company_name', // This is inferred from CompanyModel
             'company_branch.branch_address',
@@ -3658,4 +3665,45 @@ public function generatenfpdf($branchId, $year, $month, $prefix)
     // Return the PDF as a stream
     return $pdf->stream('ot-form-generation.pdf');
 }
+
+public function statewiseallforms($state_id = null, $branchSelect = null)
+    {
+
+    $StateWiseAllForms = StateWiseAllForms::join('company_branch', 'state_wise_forms.state_id', '=', 'company_branch.branch_state_id')
+        ->leftJoin('states', 'states.id', '=', 'company_branch.branch_state_id')
+        ->where('state_wise_forms.is_active', 1)
+        ->where('company_branch.is_active', 1);
+
+        if ($state_id) {
+            $StateWiseAllForms->where('company_branch.branch_state_id', $state_id);
+        }
+
+        if ($branchSelect) {
+            $StateWiseAllForms->where('company_branch.branch_entity_id', $branchSelect);
+        }
+        $StateWiseAllForms = $StateWiseAllForms->distinct()
+        ->get()
+        ->groupBy('state_id')
+        ->map(function ($forms) {
+            return $forms->map(function ($form) {
+                return [
+                    'form_name'         => $form->form_name,
+                    'view_file_name'    => $form->view_file_name,
+                    'under_the_form_id' => $form->under_the_form_id,
+                    'form_prefix'       => $form->form_prefix,
+                    'branch_name'       => $form->branch_name,
+                    'branch_prefix'     => $form->branch_prefix,
+                    'branch_entity_id'  => $form->branch_entity_id,
+                    'branch_state_id'   => $form->branch_state_id,
+                    'state_name'        => $form->state_name,
+                ];
+            });
+        })->values();
+
+
+
+        return $StateWiseAllForms;
+    }
+
+
 }
