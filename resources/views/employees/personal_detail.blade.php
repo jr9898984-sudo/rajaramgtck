@@ -18,7 +18,7 @@
         @endif
         <div class="d-flex justify-content-end">
             <button class="btn bg-primary text-white mb-2" id="uploadFileButton" data-bs-toggle="modal" data-bs-target="#uploadModal">
-                Personal & Job Details Upload File
+                Employees Details Upload File
             </button>
         </div>
 
