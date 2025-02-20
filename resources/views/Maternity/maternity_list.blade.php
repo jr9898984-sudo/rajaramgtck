@@ -74,8 +74,19 @@
                                         @enderror
                                     </div>             
                                     <div class="form-floating col-md-4 mb-3">
-                                        <input type="text" id="yearPicker" name="year" class="form-control" placeholder="Select Year" value="{{ request('year') }}">
-                                        <label for="year"  class="ps-4">Year:</label>
+                                        <select id="yearPicker" name="year" class="form-control">
+                                            <option value="">Select Year</option>
+                                            @php
+                                                $currentYear = date('Y');
+                                                $startYear = 2000; // Adjust this to your desired start year
+                                            @endphp
+                                            @for ($year = $currentYear; $year >= $startYear; $year--)
+                                                <option value="{{ $year }}" {{ request('year') == $year ? 'selected' : '' }}>
+                                                    {{ $year }}
+                                                </option>
+                                            @endfor
+                                        </select>
+                                        <label for="yearPicker" class="ps-4">Year:</label>
 
                                         @error('year')
                                             <div class="invalid-feedback">{{ $message }}</div>
@@ -83,11 +94,13 @@
                                     </div>
 
                                     <div class="form-group mb-4">
-                                        <button class="btn btn-primary" type="submit">Search</button>
-                                        @if (request()->has('branchSelect'))
-                                            <a href="{{ url('maternity-list') }}" class="btn btn-dark ms-2">List All</a>
-                                        @endif
-                                    </div>
+                                    <button class="btn btn-primary" type="submit">Search</button>
+
+                                    @if (request()->has('branch') || request()->has('entity') || request()->has('company') || request()->has('year'))
+                                        <a href="{{ url('maternity-list') }}" class="btn btn-dark ms-2">List All</a>
+                                    @endif
+                                </div>
+
                                 </div>
                             </form>
 
@@ -108,49 +121,48 @@
                                             <th>Action</th>
                                         </tr>
                                     </thead>
-                                    <tbody>
-    @php 
-        $i = 1; 
-        $processedStates = []; // Array to track processed states
-    @endphp
+                                    <body>
+                                    @php 
+                                            $i = 1;
+                                        @endphp
 
-    @foreach($maternity as $maternary)
-        @if(!in_array($maternary->state_name, $processedStates)) 
-            <tr>
-                <td>{{ $i++ }}</td>
-                <td>{{ $maternary->state_name }}</td>
-                <td>{{ $maternary->branch_prefix }}</td>
-                <td>{{ $maternary->branch_name }}</td>
-                <td>{{ $maternary->employee_id ?? 'N/A' }}</td>
-                <td>Maternity</td>
-                <td>{{ $maternary->maternity_start_date ? \Carbon\Carbon::parse($maternary->maternity_start_date)->format('Y') : 'N/A' }}</td>
+                                        @foreach($maternity as $maternary)
+                                            <tr>
+                                                <td>{{ $i++ }}</td>
+                                                <td>{{ $maternary->state_name }}</td>
+                                                <td>{{ $maternary->branch_prefix }}</td>
+                                                <td>{{ $maternary->branch_name }}</td>
+                                                <td>{{ $maternary->employee_id ?? 'N/A' }}</td>
+                                                <td>Maternity</td>
+                                                <td>{{ $maternary->maternity_start_date ? \Carbon\Carbon::parse($maternary->maternity_start_date)->format('Y') : 'N/A' }}</td>
 
-                <td>
-                    @if(isset($stateswiseprefix[$maternary->id]) && is_iterable($stateswiseprefix[$maternary->id]))
-                        @php 
-                            $formPrefixes = collect($stateswiseprefix[$maternary->id]); 
-                            $processedStates[] = $maternary->state_name; // Mark this state as processed
-                        @endphp
+                                                <td>
+                                                    @if(isset($stateswiseprefix[$maternary->state_id]) && is_iterable($stateswiseprefix[$maternary->state_id]))
+                                                        @php 
+                                                            $formPrefixes = collect($stateswiseprefix[$maternary->state_id]); 
+                                                        @endphp
 
-                        @if($formPrefixes->contains('KAMF'))
-                            <a class="btn btn-primary btn-sm" 
-                               href="{{ url('maternity-form-generate/' . $maternary->branch_entity_id . '/' . $maternary->employee_id . '/' . \Carbon\Carbon::parse($maternary->maternity_start_date)->year . '/' . \Carbon\Carbon::parse($maternary->maternity_start_date)->month . '/KAMF') }}">
-                                Download (KAMF)
-                            </a>
-                        @endif
+                                                        @if($formPrefixes->contains('KAMF'))
+                                                            <a class="btn btn-primary btn-sm" 
+                                                            href="{{ url('maternity-form-generate/' . $maternary->branch_entity_id . '/' . $maternary->employee_id . '/' . \Carbon\Carbon::parse($maternary->maternity_start_date)->year . '/' . \Carbon\Carbon::parse($maternary->maternity_start_date)->month . '/KAMF') }}">
+                                                                Download 
+                                                            </a>
+                                                        @endif
 
-                        @if($formPrefixes->contains('TNMF'))
-                            <a class="btn btn-primary btn-sm" 
-                               href="{{ url('maternity-form-generate/' . $maternary->branch_entity_id . '/' . $maternary->employee_id . '/' . \Carbon\Carbon::parse($maternary->maternity_start_date)->year . '/' . \Carbon\Carbon::parse($maternary->maternity_start_date)->month . '/TNMF') }}">
-                                Download (TNMF)
-                            </a>
-                        @endif
-                    @endif
-                </td>
-            </tr>
-        @endif
-    @endforeach
-</tbody>
+                                                        @if($formPrefixes->contains('TNMF'))
+                                                            <a class="btn btn-primary btn-sm" 
+                                                            href="{{ url('maternity-form-generate/' . $maternary->branch_entity_id . '/' . $maternary->employee_id . '/' . \Carbon\Carbon::parse($maternary->maternity_start_date)->year . '/' . \Carbon\Carbon::parse($maternary->maternity_start_date)->month . '/TNMF') }}">
+                                                                Download 
+                                                            </a>
+                                                        @endif
+                                                    @else
+                                                        <span class="text-danger">No Forms Available</span>
+                                                    @endif
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+
 
                                 </table>
                             </div>

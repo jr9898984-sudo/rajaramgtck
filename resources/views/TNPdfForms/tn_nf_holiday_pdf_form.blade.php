@@ -93,48 +93,87 @@
                                             <th></th>
                                         </tr>
                                     </thead>
-
                                     <tbody>
                                         @if (isset($details) && count($details) > 0)
+                                            @php
+                                                $hasValidData = false; // Track if any employee meets the condition
+                                            @endphp
                                             @foreach ($details as $index => $item)
-                                                <tr style="text-align: center;">
-                                                    <td>{{ $loop->iteration }}</td>
-                                                    <td>{{ $item->fullname }}</td>
-                                                    <td>{{ $item->employee_id }} {{ $item->father_name }}</td>
+                                                @php
+                                                    $empDetails = json_decode($item->emp_details, true); // Convert JSON to an array
+                                                    $holidayClassifications = $item->holiday_classification ?? [];
+                                                    $displayedColumns = 0;
+                                                    $remarks = $empDetails['remarks'] ?? 'N/A'; 
+                                                    $validHolidayFound = false;
+                                                @endphp
 
-                                                    @php
-                                                        $empDetails = json_decode($item->emp_details, true);
-                                                        $holidayClassifications = $item->holiday_classification ?? [];
-                                                        $displayedColumns = 0;
-                                                        $remarks = $empDetails['remarks'] ?? 'N/A'; // Fetch remarks from JSON, default to 'N/A' if not available
-                                                    @endphp
-
-                                                    @if (!empty($holidayArray))
-                                                        @foreach($holidayArray as $holiday)
-                                                            @php
-                                                                $holidayParts = explode(' - ', $holiday);
-                                                                $holidayDate = $holidayParts[0] ?? null;
-                                                                $classification = $holidayClassifications[$holidayDate] ?? 'NIL';
-                                                            @endphp
-                                                            <td>{{ $classification }}</td>
-                                                            @php $displayedColumns++; @endphp
-                                                        @endforeach
+                                                @foreach($holidayClassifications as $classification)
+                                                    @if(in_array($classification, ['H', 'W/D', 'W/H', 'N/E']))
+                                                        @php $validHolidayFound = true; $hasValidData = true; @endphp
+                                                        @break
                                                     @endif
+                                                @endforeach
 
-                                                    <!-- Fill remaining columns with NIL to maintain table structure -->
-                                                    @for ($i = $displayedColumns; $i < 15; $i++)
-                                                        <td>NIL</td>
-                                                    @endfor
+                                                @if($validHolidayFound)
+                                                    <tr style="text-align: center;">
+                                                        <td>{{ $loop->iteration }}</td>
+                                                        <td>{{ $item->fullname }}</td> <!-- FIXED: Using -> instead of [] -->
+                                                        <td>{{ $item->employee_id }}</td> <!-- FIXED -->
 
-                                                    <td>{{ $remarks }}</td> <!-- Display Remarks Column -->
-                                                </tr>
+                                                        @if (!empty($holidayArray))
+                                                            @foreach($holidayArray as $holiday)
+                                                                @php
+                                                                    $holidayParts = explode(' - ', $holiday);
+                                                                    $holidayDate = $holidayParts[0] ?? null;
+                                                                    $classification = $holidayClassifications[$holidayDate] ?? 'NIL';
+                                                                @endphp
+                                                                <td>{{ $classification }}</td>
+                                                                @php $displayedColumns++; @endphp
+                                                            @endforeach
+                                                        @endif
+
+                                                        @for ($i = $displayedColumns; $i < 15; $i++)
+                                                            <td>NIL</td>
+                                                        @endfor
+
+                                                        <td>{{ $remarks }}</td>
+                                                    </tr>
+                                                @endif
                                             @endforeach
+
+                                            @if (!$hasValidData)
+                                                <tr>
+                                                    <td colspan="1" style="text-align: center;">NIL</td>
+                                                    <td colspan="1" style="text-align: center;">NIL</td>
+                                                    <td colspan="1" style="text-align: center;">NIL</td>
+                                                    <td colspan="1" style="text-align: center;">NIL</td>
+                                                    <td colspan="1" style="text-align: center;">NIL</td>
+                                                    <td colspan="1" style="text-align: center;">NIL</td>
+                                                    <td colspan="1" style="text-align: center;">NIL</td>
+                                                    <td colspan="1" style="text-align: center;">NIL</td>
+                                                    <td colspan="1" style="text-align: center;">NIL</td>
+                                                    <td colspan="1" style="text-align: center;">NIL</td>
+                                                    <td colspan="1" style="text-align: center;">NIL</td>
+                                                    <td colspan="1" style="text-align: center;">NIL</td>
+                                                    <td colspan="1" style="text-align: center;">NIL</td>
+                                                    <td colspan="1" style="text-align: center;">NIL</td>
+                                                    <td colspan="1" style="text-align: center;">NIL</td>
+                                                    <td colspan="1" style="text-align: center;">NIL</td>
+                                                    <td colspan="1" style="text-align: center;">NIL</td>
+                                                    <td colspan="1" style="text-align: center;">NIL</td>
+                                                    <td colspan="1" style="text-align: center;">NIL</td>
+                                                
+
+
+                                                </tr>
+                                            @endif
                                         @else
                                             <tr>
                                                 <td colspan="19" style="text-align: center;">No records found</td>
                                             </tr>
                                         @endif
                                     </tbody>
+
 
 
                                     <tr>
