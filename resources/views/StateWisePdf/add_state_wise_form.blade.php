@@ -97,7 +97,18 @@
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror
                                         </div>
-                                       
+                                        <div class="form-floating col-md-4 mt-3" style="margin-bottom: 15px;">
+                                            <input type="text" class="form-control @error('view_file_name') is-invalid @enderror" 
+                                                id="view_file_name" name="view_file_name" placeholder="Enter View File Name"
+                                                value="{{ old('view_file_name', $statewise->view_file_name ?? '') }}">
+                                            <label for="view_file_name" class="ps-4">View File Name</label>
+                                            @error('view_file_name')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+
+                                    
+
 
                                        
                                     </div>
