@@ -80,12 +80,12 @@ try {
         $employeeId = $rowData['EMPLOYEE_ID'] ?? null;
         // Check for missing required fields
         $requiredFields = [
-            'EMPLOYEE_ID', 'DEPARTMENT', 'DESIGNATION', 'GRADE', 'BAND',
+            'EMPLOYEE_ID','DESIGNATION',
             'EMPLOYMENT_TYPE', 'WORKING_STATE', 'WORKING_CITY', 'WORKING_ZONE',
-            'STATUATORY_LOCATION_CODE', 'STATUATORY_LOCATION_NAME',
-            'STATUATORY_STATE', 'STATUATORY_CITY', 'STATUATORY_ZONE',
+            'STATUTORY_LOCATION_CODE', 'STATUTORY_LOCATION_NAME',
+            'STATUTORY_STATE', 'STATUTORY_CITY', 'STATUTORY_ZONE',
             'TITLE', 'FIRST_NAME', 'LAST_NAME', 'DATE_OF_BIRTH',
-            'GENDER', 'FATHER_NAME', 'MOTHER_NAME', 'NATIONALITY',
+            'GENDER', 'NATIONALITY',
             'PHYSICAL_HANDICAPPED', 'RELIGION'
         ];
         
@@ -111,6 +111,16 @@ try {
         $existingEmployee = DB::table('emp_company_table')
             ->where('employee_id', $employeeId)
             ->exists();
+        $branchPrefix = DB::table('company_branch')
+            ->where('branch_entity_id', $branchId)
+            ->value('branch_prefix');
+    
+        // Step 2: Validate BRANCH_CODE
+        if (!isset($rowData['BRANCH_CODE']) || strpos($rowData['BRANCH_CODE'], $branchPrefix) !== 0) {
+            return back()->with('error', 'Branch code not matching this Branch".');
+        
+
+        }
 
         if ($existingEmployee) {
             $combinedResults[] = ['EMPLOYEE_ID' => $employeeId, 'status' => 'Duplicate Employees Found'];
@@ -131,11 +141,13 @@ try {
             'mother_name' => $rowData['MOTHER_NAME'],
             'nationality' => $rowData['NATIONALITY'],
             'physical_handicapped' => $rowData['PHYSICAL_HANDICAPPED'],
-            'religion' => $rowData['RELIGION']
+            'religion' => $rowData['RELIGION'],
+            'marital_status' => $rowData['MARITAL_STATUS'],
+            'spouse_name' => $rowData['SPOUSE_NAME'],
+            'blood_group' => $rowData['BLOOD_GROUP'],
         ];
-
         $emp_personal_id = DB::table('employee_personal_details')->insertGetId($emp_personal_details);
-
+        
         if (!$emp_personal_id) {
             $combinedResults[] = ['EMPLOYEE_ID' => $employeeId, 'status' => 'Failed to insert personal details'];
             continue;
@@ -145,20 +157,25 @@ try {
         $emp_company_table = [
             'employee_id' => $employeeId,
             'employee_personal_id' => $emp_personal_id,
+            'branch_code' => $rowData['BRANCH_CODE'],
             'company_id' => $companyId,
             'company_entity_id' => $entityId,
             'company_branch_id' => $branchId,
         ];
-
+        
         $SavedDataCompany = DB::table('emp_company_table')->insertGetId($emp_company_table);
-
+        
         $departmentId = DB::table('department')
         ->where('department_name', $rowData['DEPARTMENT'])
         ->value('department_id'); // Replace 'name' and 'id' with your actual column names in the departments table
-
+      
         $designationId = DB::table('designation')
         ->where('designation_name', $rowData['DESIGNATION'])
         ->value('designation_id');
+        
+        $shiftStartTime = Carbon::createFromTimestamp(($rowData['SHIFT_START_TIME'] - 25569) * 86400)->format('H:i:s');
+        $shiftEndTime = Carbon::createFromTimestamp(($rowData['SHIFT_END_TIME'] - 25569) * 86400)->format('H:i:s');
+        
         // Step 3: Insert or update job and department-related data
         $emp_jobs_dept_detail = [
             'emp_comapny_job_id' => $SavedDataCompany,
@@ -167,13 +184,22 @@ try {
             'grade' => $rowData['GRADE'],
             'band' => $rowData['BAND'],
             'designation' => $designationId,
-            'business_unit' => $rowData['BUSSINESS_UNIT'],
+            'business_unit' => $rowData['BUSINESS_UNIT'],
             'reporting_manager_name' => $rowData['REPORTING_MANAGER_NAME'],
             'employment_type' => $rowData['EMPLOYMENT_TYPE'],
             'entity_date_of_joining' => Carbon::createFromFormat('Y-m-d', date('Y-m-d', strtotime('1899-12-30') + ($rowData['ENTITY_DATE_OF_JOINING'] * 86400)))->format('Y-m-d'),
             'group_date_of_joining' => Carbon::createFromFormat('Y-m-d', date('Y-m-d', strtotime('1899-12-30') + ($rowData['GROUP_DATE_OF_JOINING'] * 86400)))->format('Y-m-d'),
-            'position_start_date' => Carbon::createFromFormat('Y-m-d', date('Y-m-d', strtotime('1899-12-30') + ($rowData['POSITION_START_DATE'] * 86400)))->format('Y-m-d'),
-            'position_end_date' => Carbon::createFromFormat('Y-m-d', date('Y-m-d', strtotime('1899-12-30') + ($rowData['POSITION_END_DATE'] * 86400)))->format('Y-m-d'),
+           'position_start_date' => !empty($rowData['POSITION_START_DATE']) 
+            ? Carbon::createFromFormat('Y-m-d', date('Y-m-d', strtotime('1899-12-30') + ($rowData['POSITION_START_DATE'] * 86400)))->format('Y-m-d') 
+            : null,
+
+            'position_end_date' => !empty($rowData['POSITION_END_DATE']) 
+                ? Carbon::createFromFormat('Y-m-d', date('Y-m-d', strtotime('1899-12-30') + ($rowData['POSITION_END_DATE'] * 86400)))->format('Y-m-d') 
+                : null,
+
+            'shift_start_time' => $shiftStartTime,
+            'shift_end_time' => $shiftEndTime,
+            'total_break_hours' => $rowData['TOTAL_BREAK_HOURS'],
         ];
 
         // Update or insert job and department data
@@ -199,15 +225,15 @@ try {
         ->where('zone_name', $rowData['WORKING_ZONE'])
         ->value('id');
         $statutoryStateId = DB::table('states')
-        ->where('state_name', $rowData['STATUATORY_STATE'])
+        ->where('state_name', $rowData['STATUTORY_STATE'])
         ->value('id'); // Replace 'name' and 'id' with the actual column names in your states table
 
         $statutoryCityId = DB::table('cityes')
-        ->where('city_name', $rowData['STATUATORY_CITY'])
+        ->where('city_name', $rowData['STATUTORY_CITY'])
         ->value('id'); // Replace 'name' and 'id' with the actual column names in your cities table
 
         $statutoryZoneId = DB::table('zones')
-        ->where('zone_name', $rowData['STATUATORY_ZONE'])
+        ->where('zone_name', $rowData['STATUTORY_ZONE'])
         ->value('id');
         // Step 4: Insert or update work location data
         $emp_work_location = [
@@ -218,10 +244,11 @@ try {
             'working_state' => $workingStateId,
             'working_city' => $workingCityId ,
             'working_zone' => $workingZoneId,
-            'statutory_location_code' => $rowData['STATUATORY_LOCATION_CODE'],
-            'statutory_location_name' => $rowData['STATUATORY_LOCATION_NAME'],
+            'statutory_location_code' => $rowData['STATUTORY_LOCATION_CODE'],
+            'statutory_location_name' => $rowData['STATUTORY_LOCATION_NAME'],
             'statutory_state' => $statutoryStateId,
             'statutory_city' => $statutoryCityId ,
+            'statutory_zone' => $statutoryZoneId,
             'statutory_zone' => $statutoryZoneId,
         ];
 

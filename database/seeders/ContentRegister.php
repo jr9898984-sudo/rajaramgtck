@@ -303,6 +303,7 @@ class ContentRegister extends Seeder
                         'FATHER_NAME' => 'Shiva',
                         'MOTHER_NAME' => 'Asha',
                         'MARITAL_STATUS' => 'Single',
+                        'SPOUSE_NAME' => '',
                         'RELIGION' => 'Hindu',
                         'NATIONALITY' => 'Indian',
                         'BLOOD_GROUP' => 'O+',
@@ -310,6 +311,7 @@ class ContentRegister extends Seeder
                     ],
                     'job_details' => [
                         'EMPLOYEE_ID' => 'CI0001',
+                        'BRANCH_CODE' => 'WMIS',
                         'BUSINESS_UNIT' => 'SALES',
                         'DEPARTMENT' => 'HR',
                         'DESIGNATION' => 'ENGINEER',
@@ -331,6 +333,10 @@ class ContentRegister extends Seeder
                         'STATUTORY_ZONE' => 'SOUTH',
                         'STATUTORY_STATE' => 'KARNATAKA',
                         'STATUTORY_CITY' => 'SHIMOGA',
+                        'SHIFT_START_TIME' => '9:30',
+                        'SHIFT_END_TIME' => '17:30',
+                        'TOTAL_BREAK_HOURS' => '2',
+
                     ],
 
                 ],
@@ -346,6 +352,7 @@ class ContentRegister extends Seeder
                         'FATHER_NAME' => 'Mahesh',
                         'MOTHER_NAME' => 'Kavita',
                         'MARITAL_STATUS' => 'Married',
+                        'SPOUSE_NAME' => 'Divya',
                         'RELIGION' => 'Hindu',
                         'NATIONALITY' => 'Indian',
                         'BLOOD_GROUP' => 'A+',
@@ -353,6 +360,7 @@ class ContentRegister extends Seeder
                     ],
                     'job_details' => [
                         'EMPLOYEE_ID' => 'CI0002',
+                        'BRANCH_CODE' => 'WMIS',
                         'BUSINESS_UNIT' => 'FINANCE',
                         'DEPARTMENT' => 'ACCOUNTS',
                         'DESIGNATION' => 'MANAGER',
@@ -374,6 +382,9 @@ class ContentRegister extends Seeder
                         'STATUTORY_ZONE' => 'NORTH',
                         'STATUTORY_STATE' => 'DELHI',
                         'STATUTORY_CITY' => 'NEW DELHI',
+                        'SHIFT_START_TIME' => '9:30',
+                        'SHIFT_END_TIME' => '17:30',
+                        'TOTAL_BREAK_HOURS' => '2',
                     ],
                     
                 ],
