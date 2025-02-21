@@ -119,7 +119,7 @@ try {
             'STATUTORY_STATE', 'STATUTORY_CITY', 'STATUTORY_ZONE',
             'TITLE', 'FIRST_NAME', 'LAST_NAME', 'DATE_OF_BIRTH',
             'GENDER', 'NATIONALITY',
-            'PHYSICAL_HANDICAPPED', 'RELIGION'
+            'PHYSICAL_HANDICAPPED', 'RELIGION','OFFICIAL_EMAIL_ID'
         ];
 
         $missingFields = array_filter($requiredFields, function ($field) use ($rowData) {

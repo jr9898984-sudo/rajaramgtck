@@ -27,65 +27,72 @@
                 </div>
                 <div class="row mt-2">
                     <div class="col-sm-6">
-                        <blockquote class="blockquote">
-                            <h5>Aadhaar Card Document Uploaded
-                                {!! isset($identity_data['aadhaar_card_number']) && !empty($identity_data['aadhaar_card_number'])
-                                    ? '<i class="las la-check text-success" style="font-size: 30px;"></i>'
-                                    : '<i class="las la-times text-danger" style="font-size: 30px;"></i>' !!}
-                            </h5>
-                        </blockquote>
-                        <div class="card-body image-thumb">
-                            <div class="mb-4 text-center p-3 rounded iq-thumb">
-                                @if(isset($identity_data['aadhaar_card_number']) && !empty($identity_data['aadhaar_card_number']))
+                    <blockquote class="blockquote">
+                        <h5>Aadhaar Card Document Uploaded
+                            {!! isset($aadhaar_image_path) && !empty($aadhaar_image_path)
+                                ? '<i class="las la-check text-success" style="font-size: 30px;"></i>'
+                                : '<i class="las la-times text-danger" style="font-size: 30px;"></i>' !!}
+                        </h5>
+                    </blockquote>
+                    <div class="card-body image-thumb">
+                        <div class="mb-4 text-center p-3 rounded iq-thumb">
+                            @php
+                                $defaultImage = asset('assets/images/layouts/page-7/nofiles.png');
+                                $imagePath = !empty($aadhaar_image_path) ? asset($aadhaar_image_path) : $defaultImage;
+                            @endphp
+
+                            @if(isset($identity_data['aadhaar_card_number']) && !empty($identity_data['aadhaar_card_number']))
+                                @if(!empty($aadhaar_image_path))
                                     <a href="{{ route('downloadAadhaarFile', ['aadhaar_card_number' => $identity_data['aadhaar_card_number']]) }}" target="_blank">
-                                        <img src="{{$aadhaar_image_path ?? '../assets/images/layouts/page-7/default.png' }}"
-                                             style="width: 80px; height: 80px;" <!-- Adjusted size -->
-                                            
+                                        <img src="{{ $imagePath }}" class="img-fluid" style="width: 80px; height: 80px;" alt="Aadhaar Image"/>
                                         <h5 class="mt-2">
                                             {{ 'aadhaar_' . $identity_data['aadhaar_card_number'] }}
                                         </h5>
                                     </a>
                                 @else
-                                    <img src="../assets/images/layouts/page-1/file.png"
-                                         style="width: 80px; height: 80px;" 
-                                         alt="No Document Icon" />
-                                    <h5 class="mt-2">
-                                        NOT SET
-                                    </h5>
+                                    <img src="{{ $imagePath }}" class="img-fluid" style="width: 80px; height: 80px;" alt="No Aadhaar Image"/>
+                                    <h5 class="mt-2">No Document</h5>
                                 @endif
-                            </div>
+                            @endif
                         </div>
                     </div>
+                </div>
+
+
+
                     <div class="col-sm-6">
                         <blockquote class="blockquote">
                             <h5>PAN Card Document Uploaded
-                                {!! isset($identity_data['pan_card_number']) && !empty($identity_data['pan_card_number'])
+                                {!! isset($pan_image_path) && !empty($pan_image_path)
                                     ? '<i class="las la-check text-success" style="font-size: 30px;"></i>'
                                     : '<i class="las la-times text-danger" style="font-size: 30px;"></i>' !!}
                             </h5>
                         </blockquote>
                         <div class="card-body image-thumb">
                             <div class="mb-4 text-center p-3 rounded iq-thumb">
+                                @php
+                                    $defaultImage = asset('assets/images/layouts/page-7/nofiles.png');
+                                    $imagePath = !empty($pan_image_path) ? asset($pan_image_path) : $defaultImage;
+                                @endphp
+
                                 @if(isset($identity_data['pan_card_number']) && !empty($identity_data['pan_card_number']))
-                                    <a href="{{ route('downloadPanCardFile', ['pan_card_number' => $identity_data['pan_card_number']]) }}" target="_blank">
-                                        <img src="{{ $pan_image_path ?? '../assets/images/layouts/page-7/default.png' }}"
-                                             style="width: 80px; height: 80px;" <!-- Adjusted size -->
-                                            
-                                        <h5 class="mt-2">
-                                            {{ 'pan_' . $identity_data['pan_card_number'] }}
-                                        </h5>
-                                    </a>
-                                @else
-                                    <img src="../assets/images/layouts/page-1/file.png"
-                                         style="width: 80px; height: 80px;" <!-- Adjusted size -->
-                                         alt="No Document Icon" />
-                                    <h5 class="mt-2">
-                                        NOT SET
-                                    </h5>
+                                    @if(!empty($pan_image_path))
+                                        <a href="{{ route('downloadPanCardFile', ['pan_card_number' => $identity_data['pan_card_number']]) }}" target="_blank">
+                                            <img src="{{ $imagePath }}" class="img-fluid" style="width: 80px; height: 80px;" alt="PAN Image"/>
+                                            <h5 class="mt-2">
+                                                {{ 'pan_' . $identity_data['pan_card_number'] }}
+                                            </h5>
+                                        </a>
+                                    @else
+                                        <img src="{{ $imagePath }}" class="img-fluid" style="width: 80px; height: 80px;" alt="No PAN Image"/>
+                                        <h5 class="mt-2">No Document</h5>
+                                    @endif
                                 @endif
                             </div>
                         </div>
                     </div>
+
+
                 </div>
             @else
                 <p>No identity information available.</p>
