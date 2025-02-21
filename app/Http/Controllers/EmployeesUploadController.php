@@ -232,12 +232,12 @@ try {
         $permanentCityId = DB::table('cityes')->where('city_name', $rowData['PERMANENT_CITY'])->value('id');
         $emp_address_table = [
             'emp_personal_details_id' => $emp_personal_id,
-            'current_address_line1' => $rowData['CURRENT_STREET_ADDRESS'],
+            'current_address_line1' => $rowData['CURRENT_ADDRESS'],
             'current_country' => $rowData['CURRENT_COUNTRY'],
             'current_zip_code' => $rowData['CURRENT_PINCODE'],
             'current_state' => $currentStateId,
             'current_city' => $currentCityId,
-            'permanent_address_line1' => $rowData['PERMANENT_STREET_ADDRESS'],
+            'permanent_address_line1' => $rowData['PERMANENT_ADDRESS'],
             'permanent_country' => $rowData['PERMANENT_COUNTRY'],
             'permanent_zip_code' => $rowData['PERMANENT_PINCODE'],
             'permanent_state' => $permanentStateId,
