@@ -333,7 +333,7 @@ Route::middleware([LoginAuth::class])->group(function () {
 
     Route::get('/All-pdf-generation-forms', [AllPdfGenrationForms::class, 'generatePdforms'])->name('pdf-generation-forms');
 
-    Route::post('/All-pdf-generation-forms-list', [AllPdfGenrationForms::class, 'setgeneratePdforms']);
+    Route::get('/All-pdf-generation-forms-list', [AllPdfGenrationForms::class, 'setgeneratePdforms']);
 
     Route::get('/form-b-lwf-list', [AllPdfGenrationForms::class, 'formblwfdetail']);
     Route::get('/formb/{branchId}/{year}/{prefix}', [AllPdfGenrationForms::class, 'generateFormB']);
