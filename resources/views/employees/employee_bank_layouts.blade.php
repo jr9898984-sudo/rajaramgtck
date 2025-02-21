@@ -48,26 +48,36 @@
 
 
                     <div class="row mt-2">
-                        <div class="col-sm-6">
-                            <blockquote class="blockquote">
-                                <h5>
-                                    Bank Document Uploaded      {{ isset($payment_data) && !empty($payment_data) ? 'Edit' : 'Add' }}                                                                        <i class="las la-check  text-success" style="font-size: 30px;"></i>
-                                </h5>
-                            </blockquote>
+                    <div class="col-sm-6">
+                    <blockquote class="blockquote">
+                        <h5>
+                            Bank Document Uploaded 
+                            {!! isset($bank_img_path) && !empty($bank_img_path) ? 'Edit' : 'Add' !!} 
+                            <i class="las {{ isset($bank_img_path) && !empty($bank_img_path) ? 'la-check text-success' : 'la-times text-danger' }}" style="font-size: 30px;"></i>
+                        </h5>
+                    </blockquote>
 
-                            <div class="card-body image-thumb">
-                                <div class="mb-4 text-center p-3 rounded iq-thumb"style="padding-left: 6px;right: 200px;margin-bottom: 4px;bottom: 30px;"  >
-                                    <a href="{{ route('downloadBankFile', ['bank_account_number' => $payment_data['bank_account_number']]) }}" target= '_blank'>
-                                    <img src="{{ $bank_img_path ?? '../assets/images/layouts/page-7/default.png' }}" class="img-fluid" alt="Bank Image"  style="width: 80px; height: 80px;"/>
-                                    <h6>
-                                            {{ 'bank_' . ($payment_data['bank_account_number'] ?? 'N/A') }}
-                                        </h6>
-                                    </a>
-                                </div>
+                    <div class="card-body image-thumb">
+                        <div class="mb-4 text-center p-3 rounded iq-thumb" style="padding-left: 6px; margin-bottom: 4px;">
+                            @php
+                                $defaultImage = asset('assets/images/layouts/page-7/nofiles.png');
+                                $imagePath = !empty($bank_img_path) ? asset($bank_img_path) : $defaultImage;
+                                $hasDocument = !empty($bank_img_path);
+                            @endphp
 
-                            </div>
+                            @if($hasDocument && isset($payment_data['bank_account_number']) && !empty($payment_data['bank_account_number']))
+                                <a href="{{ route('downloadBankFile', ['bank_account_number' => $payment_data['bank_account_number']]) }}" target="_blank">
+                                    <img src="{{ $imagePath }}" class="img-fluid" alt="Bank Image" style="width: 80px; height: 80px;"/>
+                                    <h6 class="mt-2">{{ 'bank_' . $payment_data['bank_account_number'] }}</h6>
+                                </a>
+                            @else
+                                <img src="{{ $defaultImage }}" class="img-fluid" alt="No Bank Document" style="width: 80px; height: 80px;"/>
+                                <h6>No Document</h6>
+                            @endif
                         </div>
                     </div>
+                </div>
+                </div>
                 @else
                     <p>No Bank information available.</p>
                 @endif
@@ -127,17 +137,34 @@
                     @if(isset($payment_data['bank_id']))
                     <div class="form-group col-md-6" style="height: 200px; bottom: 20px;">
                         <div class="card-body image-thumb">
-                            <label class="mb-4 text-center" class="ps-4" style="margin-left: 60px;">Bank Document Uploaded <i class="las la-check text-success" style="font-size: 50px;"></i></label>
+                            <label class="text-center" class="ps-4" style="margin-left: 60px;">
+                                Bank Document Uploaded 
+                                @if(!empty($bank_img_path))
+                                    <i class="las la-check text-success" style="font-size: 40px;"></i>
+                                @else
+                                    <i class="las la-times text-danger" style="font-size: 40px;"></i>
+                                @endif
+                            </label>
 
-                            <div class="mb-4 text-center p-3 rounded iq-thumb">
-                                <a href="{{ route('downloadBankFile', ['bank_account_number' => $payment_data['bank_account_number']]) }}" target="_blank">
-                                    <img src="{{ $bank_img_path ?? '../assets/images/layouts/page-7/default.png' }}" class="img-fluid" alt="Bank Image" style="width: 100px; height: 100px; margin-top: 5px;"/>
-                                    <h6>{{ 'bank_' . ($payment_data['bank_account_number'] ?? 'N/A') }}</h6>
-                                </a>
+                            <div class="text-center p-3 rounded iq-thumb">
+                                @php
+                                    $defaultImage = asset('assets/images/layouts/page-7/nofiles.png');
+                                    $imagePath = !empty($bank_img_path) ? asset($bank_img_path) : $defaultImage;
+                                @endphp
+
+                                @if(!empty($bank_img_path))
+                                    <a href="{{ route('downloadBankFile', ['bank_account_number' => $payment_data['bank_account_number']]) }}" target="_blank">
+                                        <img src="{{ $imagePath }}" class="img-fluid" alt="Bank Image" style="width: 100px; height: 100px;"/>
+                                        <h6>{{ 'bank_' . ($payment_data['bank_account_number'] ?? 'N/A') }}</h6>
+                                    </a>
+                                @else
+                                    <img src="{{ $defaultImage }}" class="img-fluid" alt="No Bank Document" style="width: 80px; height: 70px;"/>
+                                    <h6>No Document</h6>
+                                @endif
                             </div>
                         </div>
                     </div>
-                    @endif
+                @endif
                 </div>
 
 

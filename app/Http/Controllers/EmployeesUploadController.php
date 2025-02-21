@@ -105,11 +105,11 @@ class EmployeesUploadController extends Controller
 
 $duplicateEmployeeIds = []; // To track duplicate employee IDs in the file
 $combinedResults = []; // Store duplicate results for the Excel file
+$duplicateErrors = [];
 
 try {
     foreach (array_slice($sheet, 2) as $row) {
         $rowData = array_combine($headers, $row); // Combine headers with row data
-
         $employeeId = $rowData['EMPLOYEE_ID'] ?? null;
         // Check for missing required fields
         $requiredFields = [
@@ -119,7 +119,7 @@ try {
             'STATUTORY_STATE', 'STATUTORY_CITY', 'STATUTORY_ZONE',
             'TITLE', 'FIRST_NAME', 'LAST_NAME', 'DATE_OF_BIRTH',
             'GENDER', 'NATIONALITY',
-            'PHYSICAL_HANDICAPPED', 'RELIGION'
+            'PHYSICAL_HANDICAPPED', 'RELIGION','OFFICIAL_EMAIL_ID'
         ];
 
         $missingFields = array_filter($requiredFields, function ($field) use ($rowData) {
@@ -140,26 +140,54 @@ try {
 
         $duplicateEmployeeIds[] = $employeeId;
 
-        // Check for duplicates in emp_company_table
-        $existingEmployee = DB::table('emp_company_table')
-            ->where('employee_id', $employeeId)
-            ->exists();
+        $duplicateErrors = []; // Initialize error array
+
+        // Fetch branch prefix for validation
         $branchPrefix = DB::table('company_branch')
             ->where('branch_entity_id', $branchId)
             ->value('branch_prefix');
-
-        // Step 2: Validate BRANCH_CODE
+        
+        // Step 1: Validate BRANCH_CODE first
         if (!isset($rowData['BRANCH_CODE']) || strpos($rowData['BRANCH_CODE'], $branchPrefix) !== 0) {
-            return back()->with('error', 'Branch code not matching this Branch".');
-
-
+            return back()->with('error', 'Branch code not matching this Branch.');
         }
-
+        
+        // Step 2: Check if Employee ID already exists
+        $existingEmployee = DB::table('emp_company_table')
+            ->where('employee_id', $employeeId)
+            ->exists();
+        
         if ($existingEmployee) {
-            $combinedResults[] = ['EMPLOYEE_ID' => $employeeId, 'status' => 'Duplicate Employees Found'];
+            $combinedResults[] = [
+                'EMPLOYEE_ID' => $employeeId,
+                'status' => 'Duplicate Employee Found'
+            ];
             continue;
         }
-
+        
+        // Step 3: Check for unique fields
+        if (DB::table('emp_contact_info')->where('official_email', $rowData['OFFICIAL_EMAIL_ID'])->exists()) {
+            $duplicateErrors[] = "Official Email '{$rowData['OFFICIAL_EMAIL_ID']}' is already in use.";
+        }     
+        if (DB::table('bank_detail')->where('bank_account_number', $rowData['BANK_ACCOUNT_NUMBER'])->exists()) {
+            $duplicateErrors[] = "Bank Account Number '{$rowData['BANK_ACCOUNT_NUMBER']}' is already assigned to another employee.";
+        }     
+        if (DB::table('identity_information')->where('aadhaar_card_number', $rowData['AADHAAR_CARD_NUMBER'])->exists()) {
+            $duplicateErrors[] = "Aadhaar Card Number '{$rowData['AADHAAR_CARD_NUMBER']}' is already linked to another employee.";
+        }      
+        if (DB::table('identity_information')->where('pan_card_number', $rowData['PAN_CARD_NUMBER'])->exists()) {
+            $duplicateErrors[] = "PAN Card Number '{$rowData['PAN_CARD_NUMBER']}' is already linked to another employee.";
+        }
+        
+        // Step 4: If any duplicates are found, store the error and skip insertion
+        if (!empty($duplicateErrors)) {
+            $combinedResults[] = [
+                'EMPLOYEE_ID' => $employeeId,
+                'status' => implode(" ", $duplicateErrors)
+            ];
+            continue;
+        }
+        
         // Step 1: Insert into employee_personal_details
         $emp_personal_details = [
             'title' => $rowData['TITLE'],
@@ -185,6 +213,88 @@ try {
             $combinedResults[] = ['EMPLOYEE_ID' => $employeeId, 'status' => 'Failed to insert personal details'];
             continue;
         }
+
+        $emp_contact_table = [
+            'emp_personal_details_id' => $emp_personal_id,
+            'mobile_number' => strval($rowData['MOBILE_NUMBER']),
+            'alternate_mobile_number' => !empty($rowData['ALTERNATE_MOBILE_NUMBER']) ? strval($rowData['ALTERNATE_MOBILE_NUMBER']) : null,
+            'official_email' => $rowData['OFFICIAL_EMAIL_ID'],
+            'personal_email' => $rowData['PERSONAL_EMAIL_ID'],
+            'work_phone_number' => strval($rowData['WORK_PHONE_NUMBER']),
+        ];
+        
+            DB::table('emp_contact_info')->insert($emp_contact_table);
+        
+        
+        $currentStateId = DB::table('states')->where('state_name', $rowData['CURRENT_STATE'])->value('id');
+        $currentCityId = DB::table('cityes')->where('city_name', $rowData['CURRENT_CITY'])->value('id');
+        $permanentStateId = DB::table('states')->where('state_name', $rowData['PERMANENT_STATE'])->value('id');
+        $permanentCityId = DB::table('cityes')->where('city_name', $rowData['PERMANENT_CITY'])->value('id');
+        $emp_address_table = [
+            'emp_personal_details_id' => $emp_personal_id,
+            'current_address_line1' => $rowData['CURRENT_ADDRESS'],
+            'current_country' => $rowData['CURRENT_COUNTRY'],
+            'current_zip_code' => $rowData['CURRENT_PINCODE'],
+            'current_state' => $currentStateId,
+            'current_city' => $currentCityId,
+            'permanent_address_line1' => $rowData['PERMANENT_ADDRESS'],
+            'permanent_country' => $rowData['PERMANENT_COUNTRY'],
+            'permanent_zip_code' => $rowData['PERMANENT_PINCODE'],
+            'permanent_state' => $permanentStateId,
+            'permanent_city' => $permanentCityId,
+        ];
+        DB::table('address_details')->insert($emp_address_table);
+        
+        $emp_bank_table = [
+            'emp_personal_details_id' => $emp_personal_id,
+            'bank_name' => $rowData['BANK_NAME'],
+            'account_holder_name' => $rowData['ACCOUNT_HOLDER_NAME'],
+            'bank_account_number' => $rowData['BANK_ACCOUNT_NUMBER'],
+            'ifsc_code' => $rowData['IFSC_CODE'],
+        ];
+        DB::table('bank_detail')->insert($emp_bank_table);
+        
+        $emp_identity_table = [
+            'emp_personal_details_id' => $emp_personal_id,
+            'aadhaar_card_number' => $rowData['AADHAAR_CARD_NUMBER'],
+            'pan_card_number' => $rowData['PAN_CARD_NUMBER'],
+        ];
+        
+        DB::table('identity_information')->insert($emp_identity_table);
+        $emp_education_table = [
+            'employee_personal_id' => $emp_personal_id,
+            'degree_name' => $rowData['DEGREE'],
+            'college_name' => $rowData['COLLEGE'],
+            'branch_name' => $rowData['BRANCH'],
+            'degree_joining_date' => !empty($rowData['DEGREE_JOINING_DATE'])
+            ? Carbon::createFromFormat('Y-m-d', date('Y-m-d', strtotime('1899-12-30') + ($rowData['DEGREE_JOINING_DATE'] * 86400)))->format('Y-m-d')
+            : null,
+            'degree_ending_date' => !empty($rowData['DEGREE_ENDING_DATE'])
+            ? Carbon::createFromFormat('Y-m-d', date('Y-m-d', strtotime('1899-12-30') + ($rowData['DEGREE_ENDING_DATE'] * 86400)))->format('Y-m-d')
+            : null,
+            'degree_status' => $rowData['DEGREE_STATUS'],
+            'cgpa' => $rowData['CGPA'],
+        ];
+        DB::table('emp_education_details')->insert($emp_education_table);
+        
+        $expStateId = DB::table('states')->where('state_name', $rowData['STATE'])->value('id');
+        $expCityId = DB::table('cityes')->where('city_name', $rowData['CITY'])->value('id');
+        $emp_experience_table = [
+            'employee_personal_id' => $emp_personal_id,
+            'company_name' => $rowData['COMPANY_NAME'],
+            'job_title' => $rowData['JOB_TITLE'],
+            'date_of_joining' => !empty($rowData['DATE_OF_JOINING'])
+            ? Carbon::createFromFormat('Y-m-d', date('Y-m-d', strtotime('1899-12-30') + ($rowData['DATE_OF_JOINING'] * 86400)))->format('Y-m-d')
+            : null,
+            'date_of_relieving' => !empty($rowData['DATE_OF_RELIEVING'])
+            ? Carbon::createFromFormat('Y-m-d', date('Y-m-d', strtotime('1899-12-30') + ($rowData['DATE_OF_RELIEVING'] * 86400)))->format('Y-m-d')
+            : null,
+            'pincode' => $rowData['PINCODE'],
+            'state_id' => $expStateId,
+            'city_id' => $expCityId,
+        ];
+        DB::table('emp_experience_details')->insert($emp_experience_table);
+
 
         // Step 2: Insert into emp_company_table
         $emp_company_table = [
