@@ -109,8 +109,6 @@ class AllPdfGenrationForms extends Controller
 
 
 
-
-
     public function SetgeneratePdforms(Request $request)
     {
         // Extract inputs
@@ -120,104 +118,98 @@ class AllPdfGenrationForms extends Controller
         $branchCode = $request->input('branch_code');
 
         // Check if attendance and pay registers exist
-        [$attendanceRegExists, $payRegExists] = $this->checkDataExists($branchSelect);
+        $attendanceRegExists = $this->checkDataExists($branchSelect) ;
 
-        if ($attendanceRegExists->isEmpty() && $payRegExists->isEmpty()) {
-            return back()->withErrors(['error' => 'Required data does not exist for the selected branch']);
-        }
-        // Collect unique state IDs from the pay register details
-        $stateIds = $attendanceRegExists->pluck('id')->unique();
-
-        // Retrieve state-wise forms for the collected state IDs
-        $stateWiseAttendanceForms = StateWiseAllForms::whereIn('state_id', $stateIds)->get();
-        // Group forms by state ID and map to their form prefixes
-        $stateswiseAttendanveprefix = $stateWiseAttendanceForms->groupBy('state_id')->map(function ($forms) {
-            return $forms->pluck('form_prefix');
-        });
-
-        // Collect unique state IDs from the pay register details
-        $statePayIds = $payRegExists->pluck('id')->unique();
-
-        // Retrieve state-wise forms for the collected state IDs
-        $stateWisePayForms = StateWiseAllForms::whereIn('state_id', $stateIds)->get();
-        // Group forms by state ID and map to their form prefixes
-        $stateswisePayprefix = $stateWisePayForms->groupBy('state_id')->map(function ($forms) {
-            return $forms->pluck('form_prefix');
-        });
-        // Define the data collections
-        $dataCollections = [
-            'attendance' => $attendanceRegExists,
-            'pay' => $payRegExists
-        ];
-        // $formB=$this->fetchFormBData($branchSelect);
-        $leaveregister=$this->leaveRegister($branchSelect);
-
-        $uniqueData = [];
-        foreach ($dataCollections as $key => $data) {
-            $uniqueData[$key] = $data->unique(function ($item) {
-                return $item->monthly_start_date . '-' . $item->monthly_end_date;
-            });
-        }
-
-        // Access the unique records
-        $uniqueAttendance = $uniqueData['attendance'];
-        $uniquePayRecords = $uniqueData['pay'];
-
-        // Prepare data to pass to the view
         $data = [
-            'attendanceRegExists' => $uniqueAttendance,
-            'payRegExists' => $uniquePayRecords,
-            'stateswiseAttendanveprefix' => $stateswiseAttendanveprefix,
-            'stateswisePayprefix' => $stateswisePayprefix,
+            'attendanceRegExists' => $attendanceRegExists,
             'page' => "ALLPdfGenForm.all_pdf_generation_form_list",
-
         ];
-
-
 
         // Return the view with the data
         return view('admin-main-view')->with($data);
     }
 
 
-
     private function checkDataExists($branchSelect)
     {
         // Fetch attendance and pay registers for the selected branch
         $attendanceReg = AttendanceRegister::join('company_branch', 'company_branch.branch_entity_id', '=', 'attendance_register.branch_entity_id')
-        ->join('states', 'company_branch.branch_state_id', '=', 'states.id')
-        ->where('attendance_register.is_active', 1)
-    ->select(
-        'attendance_register.monthly_start_date',
-        'attendance_register.monthly_end_date',
-        'attendance_register.branch_entity_id',
-        'company_branch.branch_name',
-        'company_branch.branch_prefix',
-        'states.state_name','states.id',
-    )
-    ->groupBy('company_branch.branch_state_id','company_branch.branch_prefix','attendance_register.monthly_end_date','attendance_register.monthly_end_date')
-    ->get();
+            ->join('states', 'company_branch.branch_state_id', '=', 'states.id')
+            ->where('attendance_register.is_active', 1)
+            ->select([
+                'attendance_register.monthly_start_date',
+                'attendance_register.monthly_end_date',
+                'attendance_register.branch_entity_id',
+                'company_branch.branch_name',
+                'company_branch.branch_prefix',
+                'states.state_name',
+                'states.id as state_id'
+            ])
+            ->get();
 
+        $payReg = PayRegister::join('company_branch', 'company_branch.branch_entity_id', '=', 'pay_register.branch_entity_id')
+            ->join('states', 'company_branch.branch_state_id', '=', 'states.id')
+            ->where('pay_register.is_active', 1)
+            ->select([
+                'pay_register.monthly_start_date',
+                'pay_register.monthly_end_date',
+                'pay_register.branch_entity_id',
+                'company_branch.branch_name',
+                'company_branch.branch_prefix',
+                'states.state_name',
+                'states.id as state_id'
+            ])
+            ->get();
 
-    $payReg = PayRegister::join('company_branch', 'company_branch.branch_entity_id', '=', 'pay_register.branch_entity_id')
-    ->join('states', 'company_branch.branch_state_id', '=', 'states.id')
-    ->where('pay_register.is_active', 1)
-    ->select(
-        'pay_register.monthly_start_date',
-        'pay_register.monthly_end_date',
-        'pay_register.branch_entity_id',
-        'company_branch.branch_name',
-        'company_branch.branch_prefix',
-        'states.state_name','states.id',
-    )
-    ->groupBy('company_branch.branch_state_id','company_branch.branch_prefix','pay_register.monthly_start_date','pay_register.monthly_end_date')
-    ->get();
+        // Merge and group data by state_id
+        $mergedData = collect([$attendanceReg, $payReg])->collapse()->groupBy('state_id');
 
+        // Fetch State-wise Forms for both Attendance (AR) and Pay (PR)
+        $stateForms = StateWiseAllForms::whereIn('state_id', $mergedData->keys())
+            ->where(function ($query) {
+                $query->where('form_prefix', 'LIKE', '%AR%')
+                    ->orWhere('form_prefix', 'LIKE', '%PR%');
+            })
+            ->select('state_id', 'form_name', 'form_prefix')
+            ->get()
+            ->groupBy('state_id');
 
+        // Structure the final output
+        $result = $mergedData->map(function ($stateGroup, $stateId) use ($stateForms) {
+            return [
+                'state_id' => $stateId,
+                'state_name' => $stateGroup->first()->state_name,
+                'branches' => $stateGroup->groupBy('branch_prefix')->map(function ($branchGroup) use ($stateForms, $stateId) {
+                    return [
+                        'branch_name' => $branchGroup->first()->branch_name,
+                        'branch_prefix' => $branchGroup->first()->branch_prefix,
+                        'branch_entity_id' => $branchGroup->first()->branch_entity_id,
 
+                        'attendance_registers' => $branchGroup->whereInstanceOf(AttendanceRegister::class)->map(function ($item) use ($stateForms, $stateId) {
+                            return [
+                                'start_date' => $item->monthly_start_date,
+                                'end_date' => $item->monthly_end_date,
+                                'forms' => optional($stateForms->get($stateId, collect())->first(function ($form) {
+                                    return str_contains($form->form_prefix, 'AR');
+                                })),
+                            ];
+                        })->unique(fn($item) => $item['forms']['form_name'] . $item['start_date'])->values(), // ✅ Remove duplicates
 
-        // Return the fetched data
-        return [$attendanceReg, $payReg];
+                        'pay_registers' => $branchGroup->whereInstanceOf(PayRegister::class)->map(function ($item) use ($stateForms, $stateId) {
+                            return [
+                                'start_date' => $item->monthly_start_date,
+                                'end_date' => $item->monthly_end_date,
+                                'forms' => optional($stateForms->get($stateId, collect())->first(function ($form) {
+                                    return str_contains($form->form_prefix, 'PR');
+                                })),
+                            ];
+                        })->unique(fn($item) => $item['forms']['form_name'] . $item['start_date'])->values(), // ✅ Remove duplicates
+                    ];
+                })->values(),
+            ];
+        })->values();
+
+        return $result;
     }
 
     private function fetchJoinData($generateFormName, $branchSelect, $startDateCycle, $endDateCycle)
@@ -274,6 +266,7 @@ class AllPdfGenrationForms extends Controller
     if (count($dateParts) !== 2) {
         return back()->withErrors(['error' => 'Invalid date range format.']);
     }
+
 
     // Trim and parse dates
     try {
@@ -334,7 +327,8 @@ class AllPdfGenrationForms extends Controller
     ];
 
     // Generate and return the PDF
-    $pdf = PDF::loadView($data['page'], $data)->setPaper('a2', 'landscape');
+    $pdf = PDF::loadView($data['page'], $data)
+    ->setPaper( 'a1' ,'landscape');
     return $pdf->stream('pdf-generation.pdf');
 }
 
