@@ -54,73 +54,52 @@
                                                     </thead>
                                                     <tbody>
                                                         <?php $i = 1; ?>
+                                                        @php
+                                                            use Carbon\Carbon;
+                                                        @endphp
                                                         @foreach($attendanceRegExists as $attendance)
-                                                        <tr>
-                                                            <td>{{ $i++ }}</td>
-                                                            <td>{{ $attendance->state_name }}</td>
-                                                            <td>{{ $attendance->branch_prefix }}</td>
-                                                            <td>{{ $attendance->branch_name }}</td>
-                                                            <td>Form 'T' Attendance Register</td>
-                                                            <td>{{ \Carbon\Carbon::parse($attendance->monthly_start_date)->format('d M, Y') }} TO {{ \Carbon\Carbon::parse($attendance->monthly_end_date)->format('d M, Y') }}
-                                                            </td>
-                                                            <td>
-                                                           
-                                                                @if(isset($stateswiseAttendanveprefix[$attendance->id]))
-                                                                @php 
-                                                                    $formPrefixes = $stateswiseAttendanveprefix[$attendance->id]; 
-                                                                    $processedStates[] = $attendance->state_name; 
-                                                                @endphp
+                                                            @foreach($attendance['branches'] as $branch)
+                                                                {{-- Attendance Registers --}}
+                                                                @foreach($branch['attendance_registers'] as $register)
+                                                                    <tr>
+                                                                        <td>{{ $i++ }}</td>
+                                                                        <td>{{ $attendance['state_name'] }}</td>
+                                                                        <td>{{ $branch['branch_prefix'] }}</td>
+                                                                        <td>{{ $branch['branch_name'] }}</td>
+                                                                        <td>{{ optional($register['forms'])->form_name ?? 'N/A' }}</td>
+                                                                   
 
-                                                                @if($formPrefixes->contains('TNAR'))
-                                                                    <a class="btn btn-primary btn-sm" href="{{ url('pdf-generate/attendance/' . $attendance->branch_entity_id . '/' . $attendance->monthly_start_date . ' to ' . $attendance->monthly_end_date. '/' . $attendance->branch_prefix. '/TNAR') }}">
-                                                                    Download
-                                                                        </a>
-                                                                @endif
-                                                                @if($formPrefixes->contains('KAAR'))
-                                                                    <a class="btn btn-primary btn-sm" href="{{ url('pdf-generate/attendance/' . $attendance->branch_entity_id . '/' . $attendance->monthly_start_date . ' to ' . $attendance->monthly_end_date. '/' . $attendance->branch_prefix. '/KAAR') }}">
-                                                                    Download
-                                                                        </a>
-                                                                @endif
-                                                            @endif
-                                                            </td>
+                                                                        <td>{{ Carbon::parse($register['start_date'])->format('d M Y') }} to {{ Carbon::parse($register['end_date'])->format('d M Y') }}</td>
+                                                                        <td>
+                                                                            <a class="btn btn-primary btn-sm" 
+                                                                            href="{{ url('pdf-generate/attendance/' . $branch['branch_entity_id'] . '/' . $register['start_date'] . ' to ' . $register['end_date'] . '/' . $branch['branch_prefix'] . '/' . optional($register['forms'])->form_prefix ) }}">
+                                                                                View PDF
+                                                                            </a>
+                                                                        </td>
+                                                                    </tr>
+                                                                @endforeach
 
-                                                        </tr>
-                                                    @endforeach
-                                                    @foreach($payRegExists as $pay)
-                                                        <tr>
-                                                            <td>{{ $i++ }}</td>
-                                                            <td>{{ $pay->state_name }}</td>
-                                                            <td>{{ $pay->branch_prefix }}</td>
-                                                            <td>{{ $pay->branch_name }}</td>
-                                                            <td>Form 'T' Pay Register</td>
-                                                            <td>{{ \Carbon\Carbon::parse($pay->monthly_start_date)->format('d M, Y') }} TO {{ \Carbon\Carbon::parse($pay->monthly_end_date)->format('d M, Y') }}
-                                                            </td>
-                                                            <td>
-                                                            
-                                                                @if(isset($stateswisePayprefix[$pay->id]))
-                                                                @php 
-                                                                    $formPrefixes = $stateswisePayprefix[$pay->id]; 
-                                                                    $processedStates[] = $pay->state_name; 
-                                                                @endphp
+                                                                {{-- Pay Registers --}}
+                                                                @foreach($branch['pay_registers'] as $pay)
+                                                                    <tr>
+                                                                        <td>{{ $i++ }}</td>
+                                                                        <td>{{ $attendance['state_name'] }}</td>
+                                                                        <td>{{ $branch['branch_prefix'] }}</td>
+                                                                        <td>{{ $branch['branch_name'] }}</td>
+                                                                        <td>{{ optional($pay['forms'])->form_name ?? 'N/A' }}</td>
+                                                                        <td>{{ \Carbon\Carbon::parse($pay['start_date'])->format('d M Y') }} to {{ \Carbon\Carbon::parse($pay['end_date'])->format('d M Y') }}</td>
+                                                                        <td>
+                                                                            <a class="btn btn-primary btn-sm" 
+                                                                            href="{{ url('pdf-generate/pay/' . $branch['branch_entity_id'] . '/' . $pay['start_date'] . ' to ' . $pay['end_date'] . '/' . $branch['branch_prefix'] . '/' . optional($pay['forms'])->form_prefix ) }}">
+                                                                                View PDF
+                                                                            </a>
+                                                                        </td>
+                                                                    </tr>
+                                                                @endforeach
 
-                                                                @if($formPrefixes->contains('TNPR'))
-                                                                        <a class="btn btn-primary btn-sm" href="{{ url('pdf-generate/pay/' . $pay->branch_entity_id . '/' . $pay->monthly_start_date . ' to ' . $pay->monthly_end_date . '/' . $pay->branch_prefix. '/TNPR') }}">
-                                                                    Download
-                                                                        </a>
-                                                                @endif
-                                                                @if($formPrefixes->contains('KAPR'))
-                                                                        <a class="btn btn-primary btn-sm" href="{{ url('pdf-generate/pay/' . $pay->branch_entity_id . '/' . $pay->monthly_start_date . ' to ' . $pay->monthly_end_date . '/' . $pay->branch_prefix. '/KAPR') }}">
-                                                                    Download
-                                                                        </a>
-                                                                @endif
-                                                            @endif
-                                                            </td>
+                                                            @endforeach
+                                                        @endforeach
 
-                                                        </tr>
-                                                    @endforeach
-                                                  
-                                                  
-                                                   
                                                     </tbody>
                                                 </table>
                                             </div>
