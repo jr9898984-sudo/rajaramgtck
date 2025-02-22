@@ -108,8 +108,8 @@ class WorkmenForm1Controller extends Controller
         $currentMonthYear = $monthYear 
             ? Carbon::createFromFormat('Y-m', $monthYear)->format('Y-m')
             : now()->format('Y-m'); // Get current year-month
-    
-        return DB::table('emp_company_table as ec')
+        // Fetch employee-related data
+        $result = DB::table('emp_company_table as ec')
             ->join('employee_personal_details as ep', 'ec.employee_personal_id', '=', 'ep.emp_per_id')
             ->join('company as com', 'com.company_id', '=', 'ec.company_id')
             ->join('company_branch as cb', 'ec.company_branch_id', '=', 'cb.branch_entity_id')
@@ -118,12 +118,12 @@ class WorkmenForm1Controller extends Controller
             ->join('address_details', 'address_details.emp_personal_details_id', '=', 'ec.employee_personal_id')
             ->leftJoin('designation', 'designation.designation_id', '=', 'ej.designation')
             ->join('states as sta', 'cb.branch_state_id', '=', 'sta.id')
-            ->leftJoin('employee_status as es', 'es.employee_id', '=', 'ec.emp_comapny_job_id') // Joining emp_status table
+            ->leftJoin('employee_status as es', 'es.employee_id', '=', 'ec.emp_comapny_job_id')
             ->where('ec.company_branch_id', $branchSelect)
             ->where('cb.branch_state_id', 31)
             ->where(function ($query) use ($currentMonthYear) {
-                $query->whereNull('es.employee_status_date') // Include active employees
-                      ->orWhere(DB::raw("DATE_FORMAT(es.employee_status_date, '%Y-%m')"), '>=', $currentMonthYear); // Show terminated employees only up to termination month
+                $query->whereNull('es.employee_status_date')
+                      ->orWhere(DB::raw("DATE_FORMAT(es.employee_status_date, '%Y-%m')"), '>=', $currentMonthYear);
             })
             ->whereBetween(DB::raw("DATE_FORMAT(ej.entity_date_of_joining, '%Y-%m')"), ['1900-01', $currentMonthYear]) 
             ->select(
@@ -150,11 +150,45 @@ class WorkmenForm1Controller extends Controller
                 'designation.designation_name',  
                 'address_details.current_address_line1',
                 'ej.employment_type',
-                'es.employee_status_date' // Include termination date for reference
+                'es.employee_status_date'
             )
             ->groupBy('ec.employee_id')
             ->orderBy('ej.entity_date_of_joining', 'asc')
             ->get();
+        // If no employees found, return only branch & company details
+        if ($result->isEmpty()) {
+            $branchDetails = DB::table('company_branch as cb')
+                ->join('company as com', 'com.company_id', '=', 'cb.company_id')
+                ->join('states as sta', 'cb.branch_state_id', '=', 'sta.id')
+                ->where('cb.branch_entity_id', $branchSelect)
+                ->select(
+                    'cb.branch_name',
+                    'cb.branch_prefix',
+                    'com.company_name',
+                    'sta.state_name',
+                    'cb.branch_address',
+                    'cb.location_code',
+                    'sta.id'
+                )
+                ->first();
+    
+            if ($branchDetails) {
+                return collect([
+                    (object) array_merge((array) $branchDetails, [
+                        'fullname' => 'NIL',
+                        'employee_id' => 'NIL',
+                        'entity_date_of_joining' => 'NIL',
+                        'completion_480_days' => 'NIL',
+                        'designation_name' => 'NIL',
+                        'current_address_line1' => 'NIL',
+                        'employment_type' => 'NIL',
+                        'employee_status_date' => 'NIL',
+                    ])
+                ]);
+            }
+        }
+    
+        return $result;
     }
     
     
