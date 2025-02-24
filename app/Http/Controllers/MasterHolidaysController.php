@@ -200,7 +200,16 @@ class MasterHolidaysController extends Controller
                 ->value('id');
 
             
-            $date = isset($rowData['DATE']) ? Carbon::parse($rowData['DATE'])->format('Y-m-d') : null;
+            if (!empty($rowData['DATE'])) {
+                // Check if DATE is in DD-MM-YYYY format (e.g., 31-12-2024)
+                if (preg_match('/^\d{2}-\d{2}-\d{4}$/', $rowData['DATE'])) {
+                    $date = Carbon::createFromFormat('d-m-Y', $rowData['DATE'])->format('Y-m-d'); // Convert to YYYY-MM-DD
+                } elseif (is_numeric($rowData['DATE'])) {
+                    // Convert from Excel serial number
+                    $timestamp = ($rowData['DATE'] - 25569) * 86400;
+                    $date = Carbon::createFromTimestampUTC($timestamp)->format('Y-m-d'); // Ensure YYYY-MM-DD format
+                }
+            }
 
             // Prepare data for insertion or updating
             $master_holiday_details = [

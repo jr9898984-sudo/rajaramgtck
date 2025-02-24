@@ -133,8 +133,14 @@ $(document).ready(function () {
     $('#uploadFileButton').on('click', function () {
         $('#uploadModal').modal('show');
     });
-    
+
+    // Ensure modal is properly removed on close
+    $('#uploadModal').on('hidden.bs.modal', function () {
+        $('.modal-backdrop').remove(); // Remove any leftover backdrop
+        $('body').removeClass('modal-open'); // Remove body class that prevents scrolling
+    });
 });
+
 $(document).ready(function () {
     $('#AddNewButton').on('click', function () {
         $('#addNewModal').modal('show');
