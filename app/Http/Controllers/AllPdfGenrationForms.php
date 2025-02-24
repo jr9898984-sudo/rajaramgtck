@@ -1954,66 +1954,81 @@ private function calculatePL($detailsData, $month, $employeeId)
         return view('admin-main-view')->with($data);
     }
 
-    public function childLabourPdfList(Request $request) {
-        $data['page'] = "ChildLabourFormA.child_labour_pdf_form_list";
-
-        // Fetch the branchSelect parameter from the request or default to null
-        $branch = $request->query('branch', null);
-
-        // Fetch company hierarchy
-        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
-
-        // Start the query for fetching the child labour data
-        $query = ChildLabour::with(['company', 'companyEntity', 'branchEntity'])
-            ->join('company_branch', 'company_branch.branch_entity_id', '=', 'child_labour.branch_entity_id')
-            ->join('company', 'company.company_id', '=', 'company_branch.company_id')
-            ->join('company_entity', 'company_entity.company_entity_id', '=', 'company_branch.company_entity_id')
-            ->join('states', 'states.id', '=', 'company_branch.branch_state_id')
-            ->where('child_labour.is_active', 1)
-            ->select(
-                'child_labour.branch_entity_id',
-                'child_labour.month_year',
-                'company_branch.branch_name',
-                'states.id as state_id',
-                'states.state_name',
-                'company_branch.branch_prefix'
-            );
-
-        // Apply branch filter if provided
-        if ($branch) {
-            $query->where('child_labour.branch_entity_id', $branch);
-        }
-
-        // Execute query and get results
-        $data['ChildLabour'] = $query
-            ->groupBy('child_labour.branch_entity_id', 'child_labour.month_year') // Grouping properly
-            ->orderBy('child_labour.month_year', 'desc')
-            ->get();
-
-        // Fetch state-wise form prefixes
-        $stateIds = $data['ChildLabour']->pluck('state_id')->toArray();
-
-            // Fetch state-wise forms with filtering for specific form prefixes
-            $stateWiseForms = StateWiseAllForms::whereIn('state_id', $stateIds)
-                ->whereIn('form_prefix', ['TNCL', 'KACL']) // Apply filtering
-                ->select('state_id', 'form_prefix', 'form_name') // Ensure correct columns are selected
+        public function childLabourPdfList(Request $request) {
+            $data['page'] = "ChildLabourFormA.child_labour_pdf_form_list";
+        
+            // Fetch branch filter
+            $branch = $request->query('branch', null);
+        
+            // Fetch company hierarchy
+            $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+        
+            // Query for fetching child labour data
+            $query = ChildLabour::with(['company', 'companyEntity', 'branchEntity'])
+                ->join('company_branch', 'company_branch.branch_entity_id', '=', 'child_labour.branch_entity_id')
+                ->join('company', 'company.company_id', '=', 'company_branch.company_id')
+                ->join('company_entity', 'company_entity.company_entity_id', '=', 'company_branch.company_entity_id')
+                ->join('states', 'states.id', '=', 'company_branch.branch_state_id')
+                ->where('child_labour.is_active', 1)
+                ->select(
+                    'child_labour.branch_entity_id',
+                    'child_labour.month_year',
+                    'company_branch.branch_name',
+                    'states.id as state_id',
+                    'states.state_name',
+                    'company_branch.branch_prefix'
+                );
+        
+            // Apply branch filter if provided
+            if ($branch) {
+                $query->where('child_labour.branch_entity_id', $branch);
+            }
+        
+            // Execute query and get results
+            $childLabourData = $query
+                ->groupBy('child_labour.branch_entity_id', 'child_labour.month_year') // Proper grouping
+                ->orderBy('child_labour.month_year', 'desc')
                 ->get();
+        
+            // Fetch state-wise form prefixes
+            $stateIds = $childLabourData->pluck('state_id')->toArray();
+            $stateWiseForms = StateWiseAllForms::whereIn('state_id', $stateIds)
+                ->where('form_prefix', 'LIKE', '%CL%') // Apply filtering
+                ->select('state_id', 'form_prefix', 'form_name') 
+                ->get()
+                ->groupBy('state_id');
+        
 
-            // Group forms by state ID
-            $data['stateswiseprefix'] = $stateWiseForms->groupBy('state_id')->map(function ($forms) {
-                return $forms->map(function ($form) {
-                    return [
-                        'form_prefix' => $form->form_prefix,
-                        'form_name' => $form->form_name,
-                        'state_id' => $form->state_id
-                    ];
-                });
+            // Merge data and group by state and branch
+            $data['ChildLabour'] = $childLabourData->groupBy('state_id')->map(function ($branches, $stateId) use ($stateWiseForms) {
+                $stateForms = $stateWiseForms[$stateId] ?? collect();
+                $firstForm = $stateForms->first(); // Get the first matching form
+        
+                return [
+                    'state_id' => $stateId,
+                    'state_name' => $branches->first()->state_name,
+                    'branches' => $branches->groupBy('branch_entity_id')->map(function ($branchData) use ($firstForm, $stateId, $branches) {
+                        return $branchData->map(function ($child) use ($firstForm, $stateId, $branches) {
+                            return [
+                                'form_prefix' => $firstForm->form_prefix ?? null,
+                                'form_name' => $firstForm->form_name ?? null,
+                                'branch_entity_id' => $child->branch_entity_id,
+                                'branch_name'      => $child->branch_name,
+                                'branch_prefix'    => $child->branch_prefix,
+                                'month_year'       => $child->month_year,
+                                'state_id' => $stateId,
+                                'state_name' => $branches->first()->state_name,
+                            ];
+                        });
+                    }),
+                ];
             });
-
-
-        // Return the view with data
-        return view('admin-main-view', $data);
-    }
+        
+        
+            // Return the view with data
+            return view('admin-main-view', $data);
+        }
+    
 
     public function generateChildLabourForm($prefix, $branch_entity_id, $month_year, $state_id)
     {
