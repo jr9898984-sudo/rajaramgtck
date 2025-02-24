@@ -77,14 +77,7 @@
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>                                </div>
-                                        <div class="form-floating col-md-4 mb-3">
-                                            <input type="month" class="form-control @error('month') is-invalid @enderror" id="month" name="month" value="{{ old('month') ?: '' }}" required>
-                                            @error('month')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
-                                            <label for="month">Select month<span class="requiredClass">*</span>:</label>
-
-                                        </div>
+                                        
                                         <div class="form-group mb-4">
                                             <button class="btn btn-primary" type="submit">Search</button>
                                             @if (request()->has('branch'))
