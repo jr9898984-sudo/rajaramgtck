@@ -1314,7 +1314,7 @@ public function supensionData($branchSelect, $supensionDate) {
         }
 
 
-        public function maternityFormData($branchSelect, $employeeId, $year, $month)
+        public function maternityFormData($branchSelect, $employeeId, $year, $month, $state_id)
         {
             $data = Maternity_Benefit::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'maternity_benefit.employee_id')
                 ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
@@ -1328,8 +1328,7 @@ public function supensionData($branchSelect, $supensionDate) {
                 ->leftJoin('attendance_register', 'attendance_register.employee_id', '=', 'maternity_benefit.employee_id')
                 ->where('maternity_benefit.branch_entity_id', $branchSelect)
                 ->where('emp_company_table.employee_id', $employeeId)
-                ->whereYear('maternity_benefit.maternity_start_date', $year)
-                ->whereMonth('maternity_benefit.maternity_start_date', $month)
+                
                 ->where('maternity_benefit.is_active', 1)
                 ->select(
                     DB::raw("CONCAT(
@@ -1377,8 +1376,7 @@ public function supensionData($branchSelect, $supensionDate) {
                     'attendance_register.is_active'
                 )
                 ->get();
-
-            // Process data
+            // Process the fetched data  
             $data = $data->map(function ($item) {
                 if (isset($item->emp_details)) {
                     $decodedDetails = json_decode($item->emp_details, true);
@@ -1388,14 +1386,14 @@ public function supensionData($branchSelect, $supensionDate) {
                             array_keys($decodedDetails),
                             fn($key) => preg_match('/^\d{2}-\d{2}-\d{4}$/', $key)
                         );
-
+        
                         $pCount = 0;
                         $mlCount = 0;
                         $loCount = 0;
-
+        
                         foreach ($dateKeys as $dateKey) {
                             $value = $decodedDetails[$dateKey];
-
+        
                             if ($value === 'P' || $value === 'P/OT') {
                                 $pCount++;
                             } elseif ($value === 'ML') {
@@ -1404,7 +1402,7 @@ public function supensionData($branchSelect, $supensionDate) {
                                 $loCount++;
                             }
                         }
-
+        
                         // If attendance is inactive, show NIL for laid-off and employment days
                         if ($item->attendance_status == 0) {
                             $item->laid_off_days = 'NIL';
@@ -1413,7 +1411,7 @@ public function supensionData($branchSelect, $supensionDate) {
                             $item->laid_off_days = $pCount + $mlCount;
                             $item->lo_count = $loCount;
                         }
-
+        
                         $item->emp_details = array_intersect_key($decodedDetails, array_flip($dateKeys));
                     } else {
                         $item->emp_details = [];
@@ -1421,75 +1419,59 @@ public function supensionData($branchSelect, $supensionDate) {
                         $item->lo_count = 'NIL';
                     }
                 }
-
+        
                 return $item;
             });
-
+        
             return $data;
         }
-
-        public function generatematernitypdf($branchId, $employeeId, $year, $month, $prefix)
+        
+        public function generatematernitypdf($prefix, $branch_entity_id, $employeeId, $month,$year, $state_id)
         {
-            $companies = $this->CompanyHierarchyController->getCompanyHierarchy();
-
-            // Fetching data based on form name (attendance or pay)
-            $detailsData = $this->maternityFormData($branchId, $employeeId, $year, $month);
-
-            if ($detailsData->isEmpty()) {
-                return back()->withErrors(['error' => 'No form data available for the given parameters.']);
-            }
-            $data = $detailsData->first();
-            if (!isset($data->id)) {
-                return back()->withErrors(['error' => 'Invalid data received.']);
-            }
-
-            // Fetch state-wise forms for the given state ID and prefix
-            $stwa = StateWiseAllForms::where('state_id', $data->id)
-                ->where('form_prefix', $prefix) // Use the correct prefix dynamically
+            $detailsData = $this->maternityFormData($branch_entity_id, $employeeId, $year,$month,$state_id);
+            // Fetch the active form details
+            $stwa = StateWiseAllForms::where('state_id', $state_id)
+                ->where('form_prefix', $prefix)
                 ->where('is_active', 1)
                 ->first();
-
-            if (!$stwa) { // Check if no active form exists
+    
+            if (!$stwa) {
                 return back()->withErrors(['error' => 'No active forms found for this state.']);
             }
 
-            $pdfViewName = "{$stwa->directory_name}.{$stwa->html_form_name}";
-
-            if (!$pdfViewName) {
-                return back()->withErrors(['error' => 'No matching form found.']);
+            $form_name = $stwa->html_form_name;
+            $directory_name = $stwa->directory_name;
+            $pdfViewName = "{$directory_name}.{$form_name}";
+    
+            // Validate if the view exists
+            if (!view()->exists($pdfViewName)) {
+                return back()->withErrors(['error' => "The view '{$pdfViewName}' does not exist."]);
             }
-
-            // Convert detailsData to collection if it's an array
-            $detailsData = collect($detailsData);
-
-            if ($detailsData->isEmpty()) {
-                return back()->withErrors(['error' => 'No records found for the given date range.']);
-            }
-
-            // Prepare data for the PDF view
+    
+            // Prepare data for PDF
             $data = [
                 'details' => $detailsData,
                 'page' => $pdfViewName,
                 'is_pdf' => true,
             ];
-
+    
             // Generate PDF using DomPDF
-            $pdf = PDF::loadView($pdfViewName, $data)->setPaper('a4', 'landscape');
-
-            // Return the PDF as a stream
-            return $pdf->stream('pdf-generation.pdf'); // Return the PDF as a stream
+            $pdf = PDF::loadView($data['page'], $data)->setPaper('a4', 'landscape');
+    
+            // Return PDF as a stream
+            return $pdf->stream('maternity-report.pdf');
         }
-
+    
         public function maternitylist(Request $request)
         {
             $data['page'] = "Maternity.maternity_list";
-
-            // Initialize the query for maternity benefits
+        
+            // Query to fetch all maternity benefit records along with related employee and branch details
             $query = Maternity_Benefit::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'maternity_benefit.employee_id')
                 ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
                 ->join('company_entity', 'company_entity.company_entity_id', '=', 'maternity_benefit.company_entity_id')
                 ->join('company_branch', 'company_branch.branch_entity_id', '=', 'maternity_benefit.branch_entity_id')
-                ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id') // Corrected alias reference
+                ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id') // Left join to include all states
                 ->where('maternity_benefit.is_active', 1)
                 ->select(
                     DB::raw("CONCAT(
@@ -1499,49 +1481,69 @@ public function supensionData($branchSelect, $supensionDate) {
                     'maternity_benefit.branch_entity_id',
                     'company_branch.branch_prefix',
                     'states.state_name',
-                    'states.id as state_id',  // Use 'state_id' to avoid conflicts
+                    'states.id as state_id',  // Alias for clarity
                     'maternity_benefit.company_entity_id',
                     'maternity_benefit.maternity_start_date',
                     'emp_company_table.employee_id',
                     'company_branch.branch_name'
-                );  // Removed 'groupBy' to ensure all employees appear properly
-
-            // Apply filters based on the request
+                );
+        
+            // Apply optional filters
             if ($request->filled('branch')) {
                 $query->where('company_branch.branch_entity_id', $request->get('branch'));
             }
-
             if ($request->filled('entity')) {
                 $query->where('company_entity.company_entity_id', $request->get('entity'));
             }
-
             if ($request->filled('company')) {
                 $query->where('emp_company_table.company_id', $request->get('company'));
             }
-
-            // Filter by year
             if ($request->filled('year')) {
                 $query->whereYear('maternity_benefit.maternity_start_date', $request->get('year'));
             }
-
-            // Execute the query for maternity benefits
+        
+            // Fetch results
             $maternityRecords = $query->get();
-
+        
             // Fetch company hierarchy
             $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
-
-            // Fetch state-wise form prefixes for maternity
-            $stateIds = $maternityRecords->pluck('state_id')->unique(); // Extracting state IDs instead of branch IDs
-            $stateWiseForms = StateWiseAllForms::whereIn('state_id', $stateIds)->get();
-            $data['stateswiseprefix'] = $stateWiseForms->groupBy('state_id')->map(function ($forms) {
-                return $forms->pluck('form_prefix');
+        
+            // Fetch state-wise form prefixes
+            $stateIds = $maternityRecords->pluck('state_id')->unique();
+            $stateWiseForms = StateWiseAllForms::whereIn('state_id', $stateIds)
+                ->where('form_prefix', 'LIKE', '%MF%') // Filter maternity benefit forms
+                ->select('state_id', 'form_prefix', 'form_name')
+                ->get()
+                ->groupBy('state_id');
+            // Organize data by state and branch
+            $data['maternity'] = $maternityRecords->groupBy('state_id')->map(function ($branches, $stateId) use ($stateWiseForms) {
+                $stateForms = $stateWiseForms[$stateId] ?? collect();
+                $firstForm = $stateForms->first();
+        
+                return [
+                    'state_id' => $stateId,
+                    'state_name' => $branches->first()->state_name,
+                    'branches' => $branches->groupBy('branch_entity_id')->map(function ($branchData) use ($firstForm, $stateId, $branches) {
+                        return $branchData->map(function ($maternity) use ($firstForm, $stateId, $branches) {
+                            return [
+                                'form_prefix' => $firstForm->form_prefix ?? null,
+                                'form_name' => $firstForm->form_name ?? null,
+                                'branch_entity_id' => $maternity->branch_entity_id,
+                                'branch_name' => $maternity->branch_name,
+                                'branch_prefix' => $maternity->branch_prefix,
+                                'employee_id' => $maternity->employee_id,
+                                'employee_name' => $maternity->fullname,
+                                'maternity_start_date' => $maternity->maternity_start_date,
+                                'state_id' => $stateId,
+                                'state_name' => $branches->first()->state_name,
+                            ];
+                        });
+                    }),
+                ];
             });
-
-            // Assign the maternity records to the data array
-            $data['maternity'] = $maternityRecords;
-
-            // Return the view with the data
-            return view('admin-main-view')->with($data);
+        
+            // Return the view with structured data
+            return view('admin-main-view', $data);
         }
 public function leaveRegisterData(Request $request)
 {
