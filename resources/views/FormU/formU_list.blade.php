@@ -116,56 +116,30 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                            @php 
-                                                $i = 1; 
-                                                $processedStateYears = []; // Track processed state-year combinations
-                                            @endphp
+                                                    @php $serialNumber = 1; @endphp
 
-                                            @foreach($formu as $form)
-                                                @php 
-                                                    $stateId = (int) $form->state_id; 
-                                                    $year = $form->attendance_year; 
-                                                    $stateYearKey = $stateId . '-' . $year; // Create unique key for state-year
-                                                @endphp
+                                                    @foreach($FormuData as $state)
+                                                        @foreach($state['branches'] as $branches)
+                                                            @foreach($branches as $branch)
+                                                                <tr>
+                                                                    <td>{{ $serialNumber++ }}</td>
+                                                                    <td>{{ $state['state_name'] }}</td>
+                                                                    <td>{{ $branch['branch_prefix'] ?? 'N/A' }}</td>
+                                                                    <td>{{ $branch['branch_name'] ?? 'N/A' }}</td>
+                                                                    <td>{{ $branch['form_name'] ?? 'N/A' }}</td>
+                                                                    <td>{{ $branch['year'] ?? 'N/A' }}</td>
+                                                                    <td>
+                                                                        <a class="btn btn-primary btn-sm" 
+                                                                        href="{{ url(($branch['function_url_name'] ?? '') . '/' . ($branch['form_prefix'] ?? '') . '/' . ($branch['branch_entity_id'] ?? '') . '/' . ($branch['year'] ?? '') . '/' . ($state['state_id'] ?? '')) }}">
+                                                                            Download
+                                                                        </a>
+                                                                    </td>
+                                                                </tr>
+                                                            @endforeach
+                                                        @endforeach
+                                                    @endforeach
+                                                </tbody>
 
-                                                @if(!in_array($stateYearKey, $processedStateYears)) 
-                                                    <tr>
-                                                        <td>{{ $i++ }}</td>
-                                                        <td>{{ $form->state_name }}</td>
-                                                        <td>{{ $form->branch_prefix }}</td>
-                                                        <td>{{ $form->branch_name }}</td>
-                                                        <td>Form U</td>
-                                                        <td>{{ $form->attendance_year }}</td>
-                                                        
-                                                        <td>
-                                                            @if(isset($stateswiseprefix[$stateId]))
-                                                                @php 
-                                                                    $formPrefixes = $stateswiseprefix[$stateId]; 
-                                                                @endphp
-
-                                                                @if($formPrefixes->contains('KAFU'))
-                                                                    <a class="btn btn-primary btn-sm" 
-                                                                        href="{{ url('formU-form-generate/KAFU/' . $form->branch_entity_id . '/' . $form->attendance_year . '/' . $stateId) }}">
-                                                                        Download 
-                                                                    </a>
-                                                                @endif
-
-                                                                @if($formPrefixes->contains('TNFU'))
-                                                                    <a class="btn btn-primary btn-sm" 
-                                                                        href="{{ url('formU-form-generate-TN/TNFU/' . $form->branch_entity_id . '/' . $form->attendance_year . '/' . $stateId) }}">
-                                                                        Download 
-                                                                    </a>
-                                                                @endif
-                                                            @endif
-                                                        </td>
-                                                    </tr>
-
-                                                    @php 
-                                                        $processedStateYears[] = $stateYearKey; // Mark this state-year as processed
-                                                    @endphp
-                                                @endif
-                                            @endforeach
-                                        </tbody>
 
                                             </table>
                                         </div>

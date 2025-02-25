@@ -36,19 +36,20 @@ class FormUController extends Controller
         $state_id = $request->input('state');
         $month_data = $request->input('month');
     
-        // Parse the month data to get the year and month
-        $date = Carbon::parse($month_data);
-        $year = $date->year;
-        $month = $date->month;
+        // Ensure month data exists before parsing
+        if ($month_data) {
+            $date = Carbon::parse($month_data);
+            $year = $date->year;
+            $month = $date->month;
+        }
     
         // Build Query
         $query = AttendanceRegister::join('pay_register', function ($join) {
             $join->on('pay_register.branch_entity_id', '=', 'attendance_register.branch_entity_id')
-                 ->whereRaw('YEAR(pay_register.monthly_start_date) = YEAR(attendance_register.monthly_start_date)'); // Ensure both are in the same year
+                 ->whereRaw('YEAR(pay_register.monthly_start_date) = YEAR(attendance_register.monthly_start_date)'); 
         })
         ->join('company_branch', 'company_branch.branch_entity_id', '=', 'pay_register.branch_entity_id')
         ->join('states', 'states.id', '=', 'company_branch.branch_state_id')
-
         ->where('attendance_register.is_active', 1)
         ->where('pay_register.is_active', 1)
         ->select(
@@ -72,28 +73,55 @@ class FormUController extends Controller
         ->orderBy('attendance_year', 'desc')
         ->orderBy('company_branch.branch_name');
     
-    
-        // **Apply Filters BEFORE `get()`**
+        // **Apply Filters**
         if ($branchSelect) {
-            $query->where('company_branch.branch_entity_id', $branchSelect); // Filter by branch_entity_id
+            $query->where('company_branch.branch_entity_id', $branchSelect);
         }
         if ($state_id) {
-            $query->where('company_branch.branch_state_id', $state_id); // Filter by branch_state_id (state_id)
+            $query->where('company_branch.branch_state_id', $state_id);
         }
     
+        // **Fetch Results**
+        $formu = $query->get();
     
-        // **Now fetch results**
-        $data['formu'] = $query->get(); 
+        // Collect state IDs
+        $collectid = collect($formu->pluck('state_id'));
     
-
-        $collectid = collect($data['formu'] ->pluck('state_id')); // Ensure it's a collection
-        $stateWiseForms  = StateWiseAllForms::whereIn('state_id', $collectid)->get();
-        $data['stateswiseprefix'] = $stateWiseForms->groupBy('state_id')->map(function ($forms) {
-            return $forms->pluck('form_prefix'); 
+        // Fetch forms associated with states
+        $stateWiseForms = StateWiseAllForms::whereIn('state_id', $collectid)
+            ->where('form_prefix', 'LIKE', '%FU%') // Filtering for "Form U"
+            ->select('state_id', 'form_prefix', 'form_name','function_url_name') 
+            ->get()
+            ->groupBy('state_id');
+    
+        // Process and structure the data
+        $data['FormuData'] = $formu->groupBy('state_id')->map(function ($branches, $stateId) use ($stateWiseForms) {
+    
+            $stateForms = $stateWiseForms[$stateId] ?? collect();
+            $firstForm = $stateForms->first(); // Get the first matching form
+            
+            return [
+                'state_id' => $stateId,
+                'state_name' => $branches->first()->state_name,
+                'branches' => $branches->groupBy('branch_entity_id')->map(function ($branchData) use ($firstForm, $stateId, $branches) {
+                    return $branchData->map(function ($formu) use ($firstForm, $stateId, $branches) {
+                        return [
+                            'form_prefix' => $firstForm->form_prefix ?? null,
+                            'form_name' => $firstForm->form_name ?? null,
+                            'function_url_name'=> $firstForm->function_url_name?? null,
+                            'branch_entity_id' => $formu->branch_entity_id,
+                            'branch_name'      => $formu->branch_name,
+                            'branch_prefix'    => $formu->branch_prefix,
+                            'year' => Carbon::createFromFormat('Y', $formu->attendance_year)->format('Y'),
+                            'state_id' => $stateId,
+                            'state_name' => $branches->first()->state_name,
+                        ];
+                    });
+                }),
+            ];
         });
-
-        // Return the view with the data
+    
         return view('admin-main-view', $data);
     }
-}
+}    
     
