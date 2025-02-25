@@ -2312,7 +2312,6 @@ private function calculatePL($detailsData, $month, $employeeId)
                         return back()->withErrors(['error' => 'No records found for the given date range.']);
                     }
 
-                    // Prepare data for the PDF view
                     $data = [
                         'details' => $detailsData,
                         'companies' => $companies,
@@ -2409,9 +2408,31 @@ private function calculatePL($detailsData, $month, $employeeId)
 
 
 
-                public function generateformUpdf($prefix, $branchId, $year, $State)
-                {
+            public function generateformUpdf($prefix, $branchId, $year, $State)
+            {
 
+                    $stwa = StateWiseAllForms::where('state_id', $State)
+                    ->where('form_prefix', $prefix)
+                    ->where('is_active', 1)
+                    ->first();
+
+                    if (!$stwa) {
+                        return back()->withErrors(['error' => 'No active forms found for this state.']);
+                    }
+
+                    $form_name = $stwa->html_form_name;
+                    $directory_name = $stwa->directory_name;
+                    $pdfViewName = "{$directory_name}.{$form_name}";
+
+                    if (!$pdfViewName) {
+                        return back()->withErrors(['error' => 'No matching form found.']);
+                    }
+
+                
+                    $data = [
+                        'page' => $pdfViewName,
+                        'is_pdf' => true,
+                    ];
 
 
                 $collectedData = $this->formUData($State, $branchId, $year);
@@ -2578,13 +2599,10 @@ private function calculatePL($detailsData, $month, $employeeId)
                         'totalSaturdays' => $totalSaturdays,
                         'totalWorkingDays' => $totalWorkingDays,
                         'totalHolidays' => $totalHolidays,
-                        'page' => 'pdfformate.pdfformU',
-                        'is_pdf' => true,
+                    
                     ];
 
-
-                    // Generate the PDF
-                    $pdf = PDF::loadView($data['page'], $data)->setPaper('a4', 'landscape');
+                    $pdf = PDF::loadView($pdfViewName, $data)->setPaper('a4', 'landscape');
 
                     return $pdf->stream('pdf-generation.pdf');
                 }
@@ -2593,44 +2611,44 @@ private function calculatePL($detailsData, $month, $employeeId)
                 public function generateforformTNFUDate($prefix, $branchId, $year, $State)
                 {
                     $stwa = StateWiseAllForms::where('state_id', $State)
-                            ->where('form_prefix', $prefix)
+                        ->where('form_prefix', $prefix)
                         ->where('is_active', 1)
                         ->first();
-
+                
                     if (!$stwa) {
                         return back()->withErrors(['error' => 'No active forms found for this state.']);
                     }
-
+                
                     $form_name = $stwa->html_form_name;
                     $directory_name = $stwa->directory_name;
-                    $pdfViewName = "{$directory_name}.{$form_name}";
-
-                    if (!$pdfViewName) {
+                
+                    // Ensure form name and directory name are not empty
+                    if (empty($form_name) || empty($directory_name)) {
                         return back()->withErrors(['error' => 'No matching form found.']);
                     }
-
-                    $FHEDCData = collect();
-                    if ($prefix === "TNFU") {
-                        $FHEDCData = $this->getDetailsTNFU($prefix, $branchId, $year, $State);
-                    }
-
+                
+                    $pdfViewName = "{$directory_name}.{$form_name}";
+                
+                    // Fetch data
+                    $FHEDCData = $this->getDetailsTNFU($prefix, $branchId, $year, $State);
+                
                     if ($FHEDCData->isEmpty()) {
                         return back()->withErrors(['error' => 'No relevant data found for PDF generation.']);
                     }
-
+                
                     // Convert collection to array for PDF generation
                     $data = [
                         'page' => $pdfViewName,
                         'FHEDCData' => $FHEDCData->toArray(),
                         'is_pdf' => true,
                     ];
-
+                
                     // Generate PDF
                     $pdf = PDF::loadView($pdfViewName, $data)->setPaper('a2', 'landscape');
-
+                
                     return $pdf->stream('pdf-generation.pdf');
                 }
-
+                
 
                 public function getDetailsTNFU($prefix, $branchId, $year, $State)
                 {
