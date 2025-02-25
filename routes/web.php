@@ -373,7 +373,9 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/child-labour-form-generate/{name}/{branchId}', [AllPdfGenrationForms::class, 'generateChildLabour']);
 
     Route::get('/maternity-form', [AllPdfGenrationForms::class, 'maternityFormData']);
-    Route::get('/maternity-form-generate/{branchId}/{employeeId}/{year}/{month}/{prefix}', [AllPdfGenrationForms::class, 'generatematernitypdf']);
+    // Route::get('/maternity-form-generate/{branchId}/{employeeId}/{year}/{month}/{prefix}', [AllPdfGenrationForms::class, 'generatematernitypdf']);
+    Route::get('/maternity-form-generate/{prefix}/{branchId}/{employeeId}/{year}/{month}/{stateId}', 
+    [AllPdfGenrationForms::class, 'generatematernitypdf']);
 
     Route::post('/get-branch-code-by-branch', [ChildLabourController::class, 'getBranchCodesByBranch']);
 
