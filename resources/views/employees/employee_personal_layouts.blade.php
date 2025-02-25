@@ -1,4 +1,4 @@
-<div class="tab-pane fade show" id="contact-three" role="tabpanel" aria-labelledby="contact-tab-three">
+<div class="tab-pane fade show" id="profile-three" role="tabpanel" aria-labelledby="profile-tab-three">
     <div class="col-md-12 col-sm-12"  style="margin-top: 20px ;">
         <div class="card">
         <div class="card-header blur-shadow p-2 shadow-showcase d-flex justify-content-between align-items-center">
@@ -62,7 +62,7 @@
                     <blockquote class="blockquote">
                         <h5>Date of Birth</h5>
                     </blockquote>
-                    <p class="text-muted">{{ isset($personal_data['date_of_birth']) ? $personal_data['date_of_birth'] : 'Not set' }}</p>
+                    <p class="text-muted">{{ isset($personal_data['date_of_birth']) ? \Carbon\Carbon::parse($personal_data['date_of_birth'])->format('d M, Y') : 'Not set' }}</p>
                 </div>
             </div>
             <div class="row mt-2">
