@@ -44,16 +44,18 @@
                                         <tr>
                                             <td style="border: 1px solid black;" colspan="2">Name of the Establishment</td>
                                             <td colspan="7" style="text-align: left; border: 1px solid black;">
-                                                  @if ($Establishmentdetails->isNotEmpty())
-                                                    @php
-                                                        $branch = $Establishmentdetails->first();
-                                                    @endphp
-                                                    {{ $branch->company_name }}, 
-                                                    {{ $branch->branch_address }} - {{ $branch->location_code }}, 
-                                                    {{ $branch->state_name }}
-                                                @else
-                                                    No establishment details available
-                                                @endif
+                                            @if (isset($Establishmentdetails) && $Establishmentdetails->isNotEmpty())
+                                            @php
+                                                $branch = $Establishmentdetails->first();
+                                            @endphp
+                                            {{ isset($branch->company_name) ? $branch->company_name : '' }}, 
+                                            {{ isset($branch->branch_address) ? $branch->branch_address : '' }} - 
+                                            {{ isset($branch->location_code) ? $branch->location_code : '' }}, 
+                                            {{ isset($branch->state_name) ? $branch->state_name : '' }}
+                                        @else
+                                            No establishment details available
+                                        @endif
+
                                             </td>
                                         </tr>
 
@@ -82,43 +84,48 @@
                                             <th style="text-align: center; border: 1px solid black;" colspan="2">Men</th>
                                             <th style="text-align: center; border: 1px solid black;" colspan="2">Women</th>
                                             <th style="text-align: center; border: 1px solid black;" colspan="2">Total</th>
-                                                                                            @php
-                                                    // Calculate total days in the year
-                                                    $totalDaysInYear = \Carbon\Carbon::createFromDate($year, 1, 1)->isLeapYear() ? 366 : 365;
+                                            @php
+                                            // Calculate total days in the year
+                                            $totalDaysInYear = \Carbon\Carbon::createFromDate($year, 1, 1)->isLeapYear() ? 366 : 365;
 
-                                                    // Initialize overall total counters
-                                                    $totalMaleDays = 0;
-                                                    $totalFemaleDays = 0;
-                                                    $totalMaleHours = 0;
-                                                    $totalFemaleHours = 0;
-                                                    $totalMaleGross = 0;
-                                                    $totalFemaleGross = 0;
-                                                @endphp
+                                            // Initialize overall total counters
+                                            $totalMaleDays = 0;
+                                            $totalFemaleDays = 0;
+                                            $totalMaleHours = 0;
+                                            $totalFemaleHours = 0;
+                                            $totalMaleGross = 0;
+                                            $totalFemaleGross = 0;
+                                        @endphp
 
-                                                @for ($month = 1; $month <= 12; $month++)
-                                                    <!-- Days in Month Column -->
+                                        @for ($month = 1; $month <= 12; $month++)
+                                            <!-- Days in Month Column -->
+                                            @php
+                                                $monthnumber = \Carbon\Carbon::createFromDate($year, $month, 1)->daysInMonth;
+                                                $attPayDetails = isset($mergedData["$year-" . str_pad($month, 2, '0', STR_PAD_LEFT)]) 
+                                                    ? $mergedData["$year-" . str_pad($month, 2, '0', STR_PAD_LEFT)] 
+                                                    : [];
+                                            @endphp
+
+                                            @if (!empty($attPayDetails))
+                                                @foreach ($attPayDetails as $details)
                                                     @php
-                                                        $monthnumber = \Carbon\Carbon::createFromDate($year, $month, 1)->daysInMonth;
-                                                    @endphp
+                                                        $maleCount = isset($details['total_male_count']) ? $details['total_male_count'] : 0;
+                                                        $femaleCount = isset($details['total_female_count']) ? $details['total_female_count'] : 0;
+                                                        $maleWages = isset($details['total_male_earned_wages']) ? $details['total_male_earned_wages'] : 0;
+                                                        $femaleWages = isset($details['total_female_earned_wages']) ? $details['total_female_earned_wages'] : 0;
 
-                                                    @php
-                                                        $attPayDetails = $mergedData["$year-" . str_pad($month, 2, '0', STR_PAD_LEFT)] ?? [];
+                                                        // Calculate totals using isset values
+                                                        $totalMaleDays += $maleCount * $monthnumber;
+                                                        $totalMaleHours += $maleCount * $monthnumber * 8; // 8 hours per day for males
+                                                        $totalFemaleDays += $femaleCount * $monthnumber;
+                                                        $totalFemaleHours += $femaleCount * $monthnumber * 8; // 8 hours per day for females
+                                                        $totalMaleGross += $maleWages;
+                                                        $totalFemaleGross += $femaleWages;
                                                     @endphp
+                                                @endforeach
+                                            @endif
+                                        @endfor
 
-                                                    @if($attPayDetails)
-                                                        @foreach ($attPayDetails as $details)
-                                                            <!-- Add Male Days -->
-                                                            @php
-                                                                $totalMaleDays += ($details['total_male_count'] ?? 0) * $monthnumber;
-                                                                $totalMaleHours += ($details['total_male_count'] ?? 0) * $monthnumber * 8; // 8 hours per day for males
-                                                                $totalFemaleDays += ($details['total_female_count'] ?? 0) * $monthnumber;
-                                                                $totalFemaleHours += ($details['total_female_count'] ?? 0) * $monthnumber * 8; // 8 hours per day for females
-                                                                $totalMaleGross += ($details['total_male_earned_wages'] ?? 0);
-                                                                $totalFemaleGross += ($details['total_female_earned_wages'] ?? 0);
-                                                            @endphp
-                                                        @endforeach
-                                                    @endif
-                                                @endfor
 
                                                 <!-- Display Total Days -->
                                                 <tr>
@@ -134,19 +141,23 @@
                                                     </td>
                                                 </tr>
 
-                                                <!-- Display Total Man Hours Worked -->
-                                                <tr>
-                                                    <td style="text-align: left; border: 1px solid black;" colspan="3">No of man hours worked during the year</td>
-                                                    <td style="text-align: center; border: 1px solid black;" colspan="2">
-                                                        {{ $totalMaleHours !== 0 ? $totalMaleHours : 'NIL' }}
-                                                    </td>
-                                                    <td style="text-align: center; border: 1px solid black;" colspan="2">
-                                                        {{ $totalFemaleHours !== 0 ? $totalFemaleHours : 'NIL' }}
-                                                    </td>
-                                                    <td style="text-align: center; border: 1px solid black;" colspan="2">
-                                                        {{ ($totalMaleHours !== 0 ? $totalMaleHours : 0) + ($totalFemaleHours !== 0 ? $totalFemaleHours : 0) }}
-                                                    </td>
-                                                </tr>
+                                             <!-- Display Total Man Hours Worked -->
+                                                        <tr>
+                                                            <td style="text-align: left; border: 1px solid black;" colspan="3">No of man hours worked during the year</td>
+                                                            
+                                                            <td style="text-align: center; border: 1px solid black;" colspan="2">
+                                                                {{ isset($totalMaleHours) && $totalMaleHours !== 0 ? $totalMaleHours : 'NIL' }}
+                                                            </td>
+                                                            
+                                                            <td style="text-align: center; border: 1px solid black;" colspan="2">
+                                                                {{ isset($totalFemaleHours) && $totalFemaleHours !== 0 ? $totalFemaleHours : 'NIL' }}
+                                                            </td>
+                                                            
+                                                            <td style="text-align: center; border: 1px solid black;" colspan="2">
+                                                                {{ (isset($totalMaleHours) ? $totalMaleHours : 0) + (isset($totalFemaleHours) ? $totalFemaleHours : 0) }}
+                                                            </td>
+                                                        </tr>
+
 
                                                 <!-- Display Total Hours Worked including OT -->
                                                 <tr>
@@ -189,7 +200,7 @@
                                                     $femaleCountDec31 = 0;
                                                     $totalCountDec31 = 0;
 
-                                                    // Get the Carbon date object for January 1st of the given year
+                                                    // Get the Carbon date object for January 1st and December 31st of the given year
                                                     $janFirstDate = \Carbon\Carbon::createFromDate($year, 1, 1);
                                                     $decLastDate = \Carbon\Carbon::createFromDate($year, 12, 31);
                                                 @endphp
@@ -205,8 +216,8 @@
                                                             <!-- For January 1st, count the number of males and females -->
                                                             @if ($janFirstDate->month == $month)
                                                                 @php
-                                                                    $maleCountJan1 += $details['total_male_count'] ?? 0;
-                                                                    $femaleCountJan1 += $details['total_female_count'] ?? 0;
+                                                                    $maleCountJan1 += isset($details['total_male_count']) ? $details['total_male_count'] : 0;
+                                                                    $femaleCountJan1 += isset($details['total_female_count']) ? $details['total_female_count'] : 0;
                                                                     $totalCountJan1 = $maleCountJan1 + $femaleCountJan1;
                                                                 @endphp
                                                             @endif
@@ -214,8 +225,8 @@
                                                             <!-- For December 31st, count the number of males and females -->
                                                             @if ($decLastDate->month == $month)
                                                                 @php
-                                                                    $maleCountDec31 += $details['total_male_count'] ?? 0;
-                                                                    $femaleCountDec31 += $details['total_female_count'] ?? 0;
+                                                                    $maleCountDec31 += isset($details['total_male_count']) ? $details['total_male_count'] : 0;
+                                                                    $femaleCountDec31 += isset($details['total_female_count']) ? $details['total_female_count'] : 0;
                                                                     $totalCountDec31 = $maleCountDec31 + $femaleCountDec31;
                                                                 @endphp
                                                             @endif
@@ -232,31 +243,31 @@
                                                 </tr>
 
                                                 <tr>
-                                                    <td style="text-align: left; border: 1px solid black;" colspan="3">As on 1st Jan-{{ $year }}</td>
-                                                    <td style="text-align: center; border: 1px solid black;" colspan="2">
-                                                        {{ $maleCountJan1 !== 0 ? $maleCountJan1 : 'NIL' }}
-                                                    </td>
-                                                    <td style="text-align: center; border: 1px solid black;" colspan="2">
-                                                        {{ $femaleCountJan1 !== 0 ? $femaleCountJan1 : 'NIL' }}
-                                                    </td>
-                                                    <td style="text-align: center; border: 1px solid black;" colspan="2">
-                                                        {{ $totalCountJan1 !== 0 ? $totalCountJan1 : 'NIL' }}
-                                                    </td>
-                                                </tr>
+                                                <td style="text-align: left; border: 1px solid black;" colspan="3">As on 1st Jan-{{ $year }}</td>
+                                                <td style="text-align: center; border: 1px solid black;" colspan="2">
+                                                    {{ isset($maleCountJan1) && $maleCountJan1 !== 0 ? $maleCountJan1 : 'NIL' }}
+                                                </td>
+                                                <td style="text-align: center; border: 1px solid black;" colspan="2">
+                                                    {{ isset($femaleCountJan1) && $femaleCountJan1 !== 0 ? $femaleCountJan1 : 'NIL' }}
+                                                </td>
+                                                <td style="text-align: center; border: 1px solid black;" colspan="2">
+                                                    {{ isset($totalCountJan1) && $totalCountJan1 !== 0 ? $totalCountJan1 : 'NIL' }}
+                                                </td>
+                                            </tr>
 
-                                                <!-- Display Employee Counts for December 31st -->
-                                                <tr>
-                                                    <td style="text-align: left; border: 1px solid black;" colspan="3">As on 31st Dec-{{ $year }}</td>
-                                                    <td style="text-align: center; border: 1px solid black;" colspan="2">
-                                                        {{ $maleCountDec31 !== 0 ? $maleCountDec31 : 'NIL' }}
-                                                    </td>
-                                                    <td style="text-align: center; border: 1px solid black;" colspan="2">
-                                                        {{ $femaleCountDec31 !== 0 ? $femaleCountDec31 : 'NIL' }}
-                                                    </td>
-                                                    <td style="text-align: center; border: 1px solid black;" colspan="2">
-                                                        {{ $totalCountDec31 !== 0 ? $totalCountDec31 : 'NIL' }}
-                                                    </td>
-                                                </tr>
+                                            <!-- Display Employee Counts for December 31st -->
+                                            <tr>
+                                                <td style="text-align: left; border: 1px solid black;" colspan="3">As on 31st Dec-{{ $year }}</td>
+                                                <td style="text-align: center; border: 1px solid black;" colspan="2">
+                                                    {{ isset($maleCountDec31) && $maleCountDec31 !== 0 ? $maleCountDec31 : 'NIL' }}
+                                                </td>
+                                                <td style="text-align: center; border: 1px solid black;" colspan="2">
+                                                    {{ isset($femaleCountDec31) && $femaleCountDec31 !== 0 ? $femaleCountDec31 : 'NIL' }}
+                                                </td>
+                                                <td style="text-align: center; border: 1px solid black;" colspan="2">
+                                                    {{ isset($totalCountDec31) && $totalCountDec31 !== 0 ? $totalCountDec31 : 'NIL' }}
+                                                </td>
+                                            </tr>
 
 
 
@@ -274,117 +285,127 @@
                                                     <th style="text-align: center; border: 1px solid black;">Female Gross</th>
                                                     <th style="text-align: center; border: 1px solid black;">Maternity</th>
                                                 </tr>
-
                                                 @php
-                                                    // Initialize overall total counters
-                                                    $totalMalecount = 0;
-                                                    $totalFeMalecount = 0;
-                                                    $totalMaleDays = 0;
-                                                    $totalFemaleDays = 0;
-                                                    $totalMaleGross = 0;
-                                                    $totalFemaleGross = 0;
-                                                    $totalMaternitySum = 0;
-                                                @endphp
+                                                // Initialize overall total counters
+                                                $totalMalecount = 0;
+                                                $totalFeMalecount = 0;
+                                                $totalMaleDays = 0;
+                                                $totalFemaleDays = 0;
+                                                $totalMaleGross = 0;
+                                                $totalFemaleGross = 0;
+                                                $totalMaternitySum = 0;
+                                            @endphp
 
-                                                @for ($month = 1; $month <= 12; $month++)
-                                                    <tr>
-                                                        <!-- Month Column -->
-                                                        <th style="text-align: left; border: 1px solid black;">
-                                                            {{ \Carbon\Carbon::createFromDate($year, $month, 1)->format('M-y') }}
-                                                        </th>
-
-                                                        <!-- Days in Month Column -->
-                                                        @php
-                                                            $monthnumber = \Carbon\Carbon::createFromDate($year, $month, 1)->daysInMonth;
-                                                        @endphp
-                                                        <td style="text-align: center; border: 1px solid black;">{{ $monthnumber }}</td>
-
-                                                        <!-- Monthly Counters -->
-                                                        @php
-                                                            $monthlyMaternitySum = 0;
-                                                            $monthlyMaleCount = 0;
-                                                            $monthlyFemaleCount = 0;
-                                                            $monthlyMaleDays = 0;
-                                                            $monthlyFemaleDays = 0;
-                                                            $monthlyMaleGross = 0;
-                                                            $monthlyFemaleGross = 0;
-                                                        @endphp
-
-                                                        @php
-                                                            $attPayDetails = $mergedData["$year-" . str_pad($month, 2, '0', STR_PAD_LEFT)] ?? [];
-                                                        @endphp
-
-                                                        @if($attPayDetails)
-                                                            @foreach ($attPayDetails as $details)
-                                                                <!-- Male Count -->
-                                                                @php
-                                                                    $monthlyMaleCount += $details['total_male_count'] ?? 0;
-                                                                    $monthlyMaleDays += ($details['total_male_count'] ?? 0) * $monthnumber;
-                                                                    $monthlyMaleGross += $details['total_male_earned_wages'] ?? 0;
-                                                                @endphp
-                                                                <td style="text-align: center; border: 1px solid black;">
-                                                                    {{ ($details['total_male_count'] ?? 0) > 0 ? $details['total_male_count'] : 'NIL' }}
-                                                                </td>             
-                                                                <td style="text-align: center; border: 1px solid black;">{{ $monthlyMaleDays !== 0 ? $monthlyMaleDays : 'NIL' }}</td>
-
-                                                                <!-- Female Count -->
-                                                                @php
-                                                                    $monthlyFemaleCount += $details['total_female_count'] ?? 0;
-                                                                    $monthlyFemaleDays += ($details['total_female_count'] ?? 0) * $monthnumber;
-                                                                    $monthlyFemaleGross += $details['total_female_earned_wages'] ?? 0;
-                                                                    $monthlyMaternitySum += $details['maternity_sum'] ?? 0;
-                                                                @endphp
-                                                                <td style="text-align: center; border: 1px solid black;">{{ $details['total_female_count'] ?? 'NIL' }}</td>
-                                                                <td style="text-align: center; border: 1px solid black;">{{ $monthlyFemaleDays !== 0 ? $monthlyFemaleDays : 'NIL' }}</td>
-
-                                                                <!-- Male Gross Wages -->
-                                                                <td style="text-align: center; border: 1px solid black;">
-                                                                    {{ ($details['total_male_earned_wages'] ?? 0) > 0 ? $details['total_male_earned_wages'] : 'NIL' }}
-                                                                </td> 
-                                                                <!-- <td style="text-align: center; border: 1px solid black;">{{ $details['total_male_earned_wages'] ?? 'NIL' }}</td> -->
-
-                                                                <!-- Female Gross Wages -->
-                                                                <td style="text-align: center; border: 1px solid black;">{{ $details['total_female_earned_wages'] ?? 'NIL' }}</td>
-
-                                                                <!-- Maternity -->
-                                                                <td style="text-align: center; border: 1px solid black;">{{ $details['maternity_sum'] ?? 'NIL' }}</td>
-                                                            @endforeach
-                                                        @else
-                                                            <!-- No Data for the Month -->
-                                                            <td style="text-align: center; border: 1px solid black;">NIL</td>
-                                                            <td style="text-align: center; border: 1px solid black;">NIL</td>
-                                                            <td style="text-align: center; border: 1px solid black;">NIL</td>
-                                                            <td style="text-align: center; border: 1px solid black;">NIL</td>
-                                                            <td style="text-align: center; border: 1px solid black;">NIL</td>
-                                                            <td style="text-align: center; border: 1px solid black;">NIL</td>
-                                                            <td style="text-align: center; border: 1px solid black;">NIL</td>
-                                                        @endif
-
-                                                        <!-- Add Monthly Totals to Overall Totals -->
-                                                        @php
-                                                            $totalMalecount += $monthlyMaleCount;
-                                                            $totalFeMalecount += $monthlyFemaleCount;
-                                                            $totalMaleDays += $monthlyMaleDays;
-                                                            $totalFemaleDays += $monthlyFemaleDays;
-                                                            $totalMaleGross += $monthlyMaleGross;
-                                                            $totalFemaleGross += $monthlyFemaleGross;
-                                                            $totalMaternitySum  +=  $monthlyMaternitySum;
-                                                        @endphp
-                                                    </tr>
-                                                @endfor
-
-                                                <!-- Total Row for the Year -->
+                                            @for ($month = 1; $month <= 12; $month++)
                                                 <tr>
-                                                    <th style="text-align: left; border: 1px solid black;">Total</th>
-                                                    <td style="text-align: center; border: 1px solid black;">{{ $totalDaysInYear }}</td>
-                                                    <td style="text-align: center; border: 1px solid black;">{{ $totalMalecount !== 0 ? $totalMalecount : 'NIL' }}</td>
-                                                    <td style="text-align: center; border: 1px solid black;">{{ $totalMaleDays !== 0 ? $totalMaleDays : 'NIL' }}</td>
-                                                    <td style="text-align: center; border: 1px solid black;">{{ $totalFeMalecount !== 0 ? $totalFeMalecount : 'NIL' }}</td>
-                                                    <td style="text-align: center; border: 1px solid black;">{{ $totalFemaleDays !== 0 ? $totalFemaleDays : 'NIL' }}</td>
-                                                    <td style="text-align: center; border: 1px solid black;">{{ $totalMaleGross !== 0 ? $totalMaleGross : 'NIL' }}</td>
-                                                    <td style="text-align: center; border: 1px solid black;">{{ $totalFemaleGross !== 0 ? $totalFemaleGross : 'NIL' }}</td>
-                                                    <td style="text-align: center; border: 1px solid black;">{{ $totalMaternitySum !== 0 ? $totalMaternitySum : 'NIL' }}</td>
+                                                    <!-- Month Column -->
+                                                    <th style="text-align: left; border: 1px solid black;">
+                                                        {{ \Carbon\Carbon::createFromDate($year, $month, 1)->format('M-y') }}
+                                                    </th>
+
+                                                    <!-- Days in Month Column -->
+                                                    @php
+                                                        $monthnumber = \Carbon\Carbon::createFromDate($year, $month, 1)->daysInMonth;
+                                                    @endphp
+                                                    <td style="text-align: center; border: 1px solid black;">{{ $monthnumber }}</td>
+
+                                                    <!-- Monthly Counters -->
+                                                    @php
+                                                        $monthlyMaternitySum = 0;
+                                                        $monthlyMaleCount = 0;
+                                                        $monthlyFemaleCount = 0;
+                                                        $monthlyMaleDays = 0;
+                                                        $monthlyFemaleDays = 0;
+                                                        $monthlyMaleGross = 0;
+                                                        $monthlyFemaleGross = 0;
+                                                    @endphp
+
+                                                    @php
+                                                        $attPayDetails = $mergedData["$year-" . str_pad($month, 2, '0', STR_PAD_LEFT)] ?? [];
+                                                    @endphp
+
+                                                    @if(!empty($attPayDetails))
+                                                        @foreach ($attPayDetails as $details)
+                                                            <!-- Male Count -->
+                                                            @php
+                                                                $maleCount = isset($details['total_male_count']) ? $details['total_male_count'] : 0;
+                                                                $maleEarnedWages = isset($details['total_male_earned_wages']) ? $details['total_male_earned_wages'] : 0;
+
+                                                                $monthlyMaleCount += $maleCount;
+                                                                $monthlyMaleDays += $maleCount * $monthnumber;
+                                                                $monthlyMaleGross += $maleEarnedWages;
+                                                            @endphp
+                                                            <td style="text-align: center; border: 1px solid black;">
+                                                                {{ $maleCount > 0 ? $maleCount : 'NIL' }}
+                                                            </td>             
+                                                            <td style="text-align: center; border: 1px solid black;">{{ $monthlyMaleDays !== 0 ? $monthlyMaleDays : 'NIL' }}</td>
+
+                                                            <!-- Female Count -->
+                                                            @php
+                                                                $femaleCount = isset($details['total_female_count']) ? $details['total_female_count'] : 0;
+                                                                $femaleEarnedWages = isset($details['total_female_earned_wages']) ? $details['total_female_earned_wages'] : 0;
+                                                                $maternitySum = isset($details['maternity_sum']) ? $details['maternity_sum'] : 0;
+
+                                                                $monthlyFemaleCount += $femaleCount;
+                                                                $monthlyFemaleDays += $femaleCount * $monthnumber;
+                                                                $monthlyFemaleGross += $femaleEarnedWages;
+                                                                $monthlyMaternitySum += $maternitySum;
+                                                            @endphp
+                                                            <td style="text-align: center; border: 1px solid black;">{{ $femaleCount > 0 ? $femaleCount : 'NIL' }}</td>
+                                                            <td style="text-align: center; border: 1px solid black;">{{ $monthlyFemaleDays !== 0 ? $monthlyFemaleDays : 'NIL' }}</td>
+
+                                                            <!-- Male Gross Wages -->
+                                                            <td style="text-align: center; border: 1px solid black;">
+                                                                {{ $maleEarnedWages > 0 ? $maleEarnedWages : 'NIL' }}
+                                                            </td> 
+
+                                                            <!-- Female Gross Wages -->
+                                                            <td style="text-align: center; border: 1px solid black;">
+                                                                {{ $femaleEarnedWages > 0 ? $femaleEarnedWages : 'NIL' }}
+                                                            </td>
+
+                                                            <!-- Maternity -->
+                                                            <td style="text-align: center; border: 1px solid black;">
+                                                                {{ $maternitySum > 0 ? $maternitySum : 'NIL' }}
+                                                            </td>
+                                                        @endforeach
+                                                    @else
+                                                        <!-- No Data for the Month -->
+                                                        <td style="text-align: center; border: 1px solid black;">NIL</td>
+                                                        <td style="text-align: center; border: 1px solid black;">NIL</td>
+                                                        <td style="text-align: center; border: 1px solid black;">NIL</td>
+                                                        <td style="text-align: center; border: 1px solid black;">NIL</td>
+                                                        <td style="text-align: center; border: 1px solid black;">NIL</td>
+                                                        <td style="text-align: center; border: 1px solid black;">NIL</td>
+                                                        <td style="text-align: center; border: 1px solid black;">NIL</td>
+                                                    @endif
+
+                                                    <!-- Add Monthly Totals to Overall Totals -->
+                                                    @php
+                                                        $totalMalecount += $monthlyMaleCount;
+                                                        $totalFeMalecount += $monthlyFemaleCount;
+                                                        $totalMaleDays += $monthlyMaleDays;
+                                                        $totalFemaleDays += $monthlyFemaleDays;
+                                                        $totalMaleGross += $monthlyMaleGross;
+                                                        $totalFemaleGross += $monthlyFemaleGross;
+                                                        $totalMaternitySum  +=  $monthlyMaternitySum;
+                                                    @endphp
                                                 </tr>
+                                            @endfor
+
+
+                                            <tr>
+                                                <th style="text-align: left; border: 1px solid black;">Total</th>
+                                                <td style="text-align: center; border: 1px solid black;">{{ $totalDaysInYear }}</td>
+                                                <td style="text-align: center; border: 1px solid black;">{{ isset($totalMalecount) && $totalMalecount !== 0 ? $totalMalecount : 'NIL' }}</td>
+                                                <td style="text-align: center; border: 1px solid black;">{{ isset($totalMaleDays) && $totalMaleDays !== 0 ? $totalMaleDays : 'NIL' }}</td>
+                                                <td style="text-align: center; border: 1px solid black;">{{ isset($totalFeMalecount) && $totalFeMalecount !== 0 ? $totalFeMalecount : 'NIL' }}</td>
+                                                <td style="text-align: center; border: 1px solid black;">{{ isset($totalFemaleDays) && $totalFemaleDays !== 0 ? $totalFemaleDays : 'NIL' }}</td>
+                                                <td style="text-align: center; border: 1px solid black;">{{ isset($totalMaleGross) && $totalMaleGross !== 0 ? $totalMaleGross : 'NIL' }}</td>
+                                                <td style="text-align: center; border: 1px solid black;">{{ isset($totalFemaleGross) && $totalFemaleGross !== 0 ? $totalFemaleGross : 'NIL' }}</td>
+                                                <td style="text-align: center; border: 1px solid black;">{{ isset($totalMaternitySum) && $totalMaternitySum !== 0 ? $totalMaternitySum : 'NIL' }}</td>
+                                            </tr>
+
 
                                                 <tr>
                                                     <th style="text-align: left; border: 1px solid black;" colspan="2"></th>
@@ -417,31 +438,41 @@
                                                 </tr>
 
                                                 <tr>
-                                                    <th style="text-align: left; border: 1px solid black;" colspan="2"></th>
-                                                    <th style="text-align: center; border: 1px solid black;">Total</th>
-                                                    @php
-                                                        $hS = ($totalSundays ?? 0) + ($totalHolidays ?? 0);
-                                                    @endphp
-                                                    <td style="text-align: center; border: 1px solid black;">
-                                                        {{ $totalMaleDays - $hS - ($totalMaleAbsencesYear ?? 0) !== 0 ? $totalMaleDays - $hS - ($totalMaleAbsencesYear ?? 0) : 'NIL' }}
-                                                    </td>
-                                                    <td style="text-align: center; border: 1px solid black;"></td>
-                                                    <td style="text-align: center; border: 1px solid black;">
-                                                        {{ $totalFemaleDays - $hS - ($totalFemaleAbsencesYear ?? 0) !== 0 ? $totalFemaleDays - $hS - ($totalFemaleAbsencesYear ?? 0) : 'NIL' }}
-                                                    </td>
-                                                    <td style="text-align: center; border: 1px solid black;"></td>
-                                                    <td style="text-align: center; border: 1px solid black;"></td>
-                                                    <td style="text-align: center; border: 1px solid black;">{{ $totalMaternitySum !== 0 ? $totalMaternitySum : 'NIL' }}</td>
-                                                </tr>
+                                                <th style="text-align: left; border: 1px solid black;" colspan="2"></th>
+                                                <th style="text-align: center; border: 1px solid black;">Total</th>
+                                                @php
+                                                    $hS = (isset($totalSundays) ? $totalSundays : 0) + (isset($totalHolidays) ? $totalHolidays : 0);
+                                                    $totalMaleDays = isset($totalMaleDays) ? $totalMaleDays : 0;
+                                                    $totalFemaleDays = isset($totalFemaleDays) ? $totalFemaleDays : 0;
+                                                    $totalMaleAbsencesYear = isset($totalMaleAbsencesYear) ? $totalMaleAbsencesYear : 0;
+                                                    $totalFemaleAbsencesYear = isset($totalFemaleAbsencesYear) ? $totalFemaleAbsencesYear : 0;
+                                                    $totalMaternitySum = isset($totalMaternitySum) ? $totalMaternitySum : 0;
+
+                                                    $adjustedMaleDays = $totalMaleDays - $hS - $totalMaleAbsencesYear;
+                                                    $adjustedFemaleDays = $totalFemaleDays - $hS - $totalFemaleAbsencesYear;
+                                                @endphp
+                                                <td style="text-align: center; border: 1px solid black;">
+                                                    {{ $adjustedMaleDays !== 0 ? $adjustedMaleDays : 'NIL' }}
+                                                </td>
+                                                <td style="text-align: center; border: 1px solid black;"></td>
+                                                <td style="text-align: center; border: 1px solid black;">
+                                                    {{ $adjustedFemaleDays !== 0 ? $adjustedFemaleDays : 'NIL' }}
+                                                </td>
+                                                <td style="text-align: center; border: 1px solid black;"></td>
+                                                <td style="text-align: center; border: 1px solid black;"></td>
+                                                <td style="text-align: center; border: 1px solid black;">
+                                                    {{ $totalMaternitySum !== 0 ? $totalMaternitySum : 'NIL' }}
+                                                </td>
+                                            </tr>
 
 
 
 
-                                                                                        <tr>
-                                                                                            <td style="" colspan="9"></td>
-                                                                                        </tr>
-                                                                                    
-                                                                                        <tr>
+                                                    <tr>
+                                                        <td style="" colspan="9"></td>
+                                                    </tr>
+                                                
+                                                    <tr>
                                                     <th style="text-align: left; border: 1px solid black;" colspan="9">No. of employees whose employment is ceased :</th>
                                                 </tr>
 
@@ -478,345 +509,348 @@
                                                     </tr>
                                                 @endforeach
 
-                                                            <td style="" colspan="9"></td>
-                                                        </tr>	
-                                                        <tr>
-                                                        <th style="text-align: left; border: 1px solid black;"  colspan="9">Particulars of Earned Leave with Wages :</th>
+                                                    <td style="" colspan="9"></td>
+                                                </tr>	
+                                                <tr>
+                                                <th style="text-align: left; border: 1px solid black;"  colspan="9">Particulars of Earned Leave with Wages :</th>
 
-                                                        </tr>
-                                                        <tr>
-                                                            <th style="text-align: left; border: 1px solid black;"  colspan="1"> </th>
-                                                            <th style="text-align: center; border: 1px solid black;" colspan="1">Category of Employees	</th>
-                                                            <th style="text-align: center; border: 1px solid black;" colspan="1">Total No. of Persons Employed</th>
-                                                            <th style="text-align: center; border: 1px solid black;" colspan="2">No. of employees eligible for Earned Leave</th>
-                                                            <th style="text-align: center; border: 1px solid black;" colspan="2">No. of employees availed / granted Earned Leave</th>
-                                                            <th style="text-align: center; border: 1px solid black;" colspan="2">No. of employees paid wages / salary in lieu of Earned Leave</th>
+                                                </tr>
+                                                <tr>
+                                                    <th style="text-align: left; border: 1px solid black;"  colspan="1"> </th>
+                                                    <th style="text-align: center; border: 1px solid black;" colspan="1">Category of Employees	</th>
+                                                    <th style="text-align: center; border: 1px solid black;" colspan="1">Total No. of Persons Employed</th>
+                                                    <th style="text-align: center; border: 1px solid black;" colspan="2">No. of employees eligible for Earned Leave</th>
+                                                    <th style="text-align: center; border: 1px solid black;" colspan="2">No. of employees availed / granted Earned Leave</th>
+                                                    <th style="text-align: center; border: 1px solid black;" colspan="2">No. of employees paid wages / salary in lieu of Earned Leave</th>
 
-                                                        </tr>
-                                                    
+                                                </tr>
+                                            
                                                     
                                                 
 
-                                                        <!-- Display the accumulated totals after the loop -->
-                                                        <tr>
-                                                            <td style="text-align: center; border: 1px solid black;" colspan="1">i)</td>
-                                                            <td style="text-align: left; border: 1px solid black;" colspan="1">Men</td>
-                                                            <td style="text-align: center; border: 1px solid black;" colspan="1">
-                                                                {{ isset($payrollDataonlyforearned['male_count']) && $payrollDataonlyforearned['male_count'] != 0 ? $payrollDataonlyforearned['male_count'] : 'NIL' }}
-                                                            </td>
-                                                            <td style="text-align: center; border: 1px solid black;" colspan="2">
-                                                                {{ isset($payrollDataonlyforearned['male_count']) && $payrollDataonlyforearned['male_count'] != 0 ? $payrollDataonlyforearned['male_count'] : 'NIL' }}
-                                                            </td>
+                                                <!-- Display the accumulated totals after the loop -->
+                                                <tr>
+                                                    <td style="text-align: center; border: 1px solid black;" colspan="1">i)</td>
+                                                    <td style="text-align: left; border: 1px solid black;" colspan="1">Men</td>
+                                                    <td style="text-align: center; border: 1px solid black;" colspan="1">
+                                                        {{ isset($payrollDataonlyforearned['male_count']) && $payrollDataonlyforearned['male_count'] != 0 ? $payrollDataonlyforearned['male_count'] : 'NIL' }}
+                                                    </td>
+                                                    <td style="text-align: center; border: 1px solid black;" colspan="2">
+                                                        {{ isset($payrollDataonlyforearned['male_count']) && $payrollDataonlyforearned['male_count'] != 0 ? $payrollDataonlyforearned['male_count'] : 'NIL' }}
+                                                    </td>
 
-                                                            <td style="text-align: center; border: 1px solid black;" colspan="2">
-                                                                {{ isset($payrollDataonlyforearned['male_pl_leaves_taken']) ? $payrollDataonlyforearned['male_pl_leaves_taken'] : 'NIL' }}
-                                                            </td>
-                                                            <td style="text-align: center; border: 1px solid black;" colspan="2">
-                                                                {{ isset($payrollDataonlyforearned['male_total_compensation']) ? $payrollDataonlyforearned['male_total_compensation'] : 'NIL' }}
-                                                            </td>
-                                                        </tr>
-
-                                                        <tr>
-                                                            <td style="text-align: center; border: 1px solid black;" colspan="1">ii)</td>
-                                                            <td style="text-align: left; border: 1px solid black;" colspan="1">Women</td>
-                                                            <td style="text-align: center; border: 1px solid black;" colspan="1">
-                                                                {{ isset($payrollDataonlyforearned['female_count']) && $payrollDataonlyforearned['female_count'] != 0 ? $payrollDataonlyforearned['female_count'] : 'NIL' }}
-                                                            </td>
-                                                            <td style="text-align: center; border: 1px solid black;" colspan="2">
-                                                                {{ isset($payrollDataonlyforearned['female_count']) && $payrollDataonlyforearned['female_count'] != 0 ? $payrollDataonlyforearned['female_count'] : 'NIL' }}
-                                                            </td>
-
-                                                            <td style="text-align: center; border: 1px solid black;" colspan="2">
-                                                                {{ isset($payrollDataonlyforearned['female_pl_leaves_taken']) ? $payrollDataonlyforearned['female_pl_leaves_taken'] : 'NIL' }}
-                                                            </td>
-                                                            <td style="text-align: center; border: 1px solid black;" colspan="2">
-                                                                {{ isset($payrollDataonlyforearned['female_total_compensation']) ? $payrollDataonlyforearned['female_total_compensation'] : 'NIL' }}
-                                                            </td>
-                                                        </tr>
-
-
-                                                        <tr>
-                                                            <td style="" colspan="9"></td>
-                                                        </tr>	
-                                                        <tr>
-                                                        <th style="text-align: left; border: 1px solid black;"  colspan="9">Whether the following Welfare Measures are provided ? </th>
-
-                                                        </tr>
-                                                        <tr>
-                                                            <td style="text-align: center; border: 1px solid black;"  colspan="1"> i)</td>
-                                                            <th style="text-align: left; border: 1px solid black;" colspan="4">Canteen	</th>
-                                                            <td style="text-align: center; border: 1px solid black;" colspan="4">Not Applicable</td>
-                                                        
-                                                        </tr>
-                                                        </tr>
-                                                        <tr>
-                                                            <td style="text-align: center; border: 1px solid black;"  colspan="1">ii) </td>
-                                                            <th style="text-align: left; border: 1px solid black;" colspan="4">Crenches	</th>
-                                                            <td style="text-align: center; border: 1px solid black;" colspan="4"> Not Applicable</td>
-                                                        </tr>
-                                                        </tr>
-                                                        <tr>
-                                                            <td style="text-align: center; border: 1px solid black;"  colspan="1">iii) </td>
-                                                            <th style="text-align: left; border: 1px solid black;" colspan="4">	Shelter,Rest Rooms ad Lunch Rooms</th>
-                                                            <td style="text-align: center; border: 1px solid black;" colspan="4">Yes </td>
-                                                        
-                                                        </tr>
-                                                        <tr>
-                                                            <td style="" colspan="9"></td>
-                                                        </tr>	
-                                                        <tr>
-                                                        <th style="text-align: left; border: 1px solid black;"  colspan="9">Maternity Benefits : 9-A) Particulars of Maternity Benefits : </th>
-
-                                                        </tr>
-                                                        <tr>
-                                                    <td style="text-align: center; border: 1px solid black;" colspan="1">1</td>
-                                                    <th style="text-align: left; border: 1px solid black;" colspan="4">
-                                                        Total number of Women workers who worked for a period of 160 days in the last 12 months immediately preceding the date of delivery
-                                                    </th>
-                                                    <td style="text-align: center; border: 1px solid black;" colspan="4">
-                                                        {{ isset($womenworkers160daysAfter['employees_not_present_but_had_attendance']) && $womenworkers160daysAfter['employees_not_present_but_had_attendance'] != 0 
-                                                            ? $womenworkers160daysAfter['employees_not_present_but_had_attendance'] 
-                                                            : 'NIL' }}
+                                                    <td style="text-align: center; border: 1px solid black;" colspan="2">
+                                                        {{ isset($payrollDataonlyforearned['male_pl_leaves_taken']) ? $payrollDataonlyforearned['male_pl_leaves_taken'] : 'NIL' }}
+                                                    </td>
+                                                    <td style="text-align: center; border: 1px solid black;" colspan="2">
+                                                        {{ isset($payrollDataonlyforearned['male_total_compensation']) ? $payrollDataonlyforearned['male_total_compensation'] : 'NIL' }}
                                                     </td>
                                                 </tr>
 
                                                 <tr>
-                                                    <td style="text-align: center; border: 1px solid black;" colspan="1">2</td>
-                                                    <th style="text-align: left; border: 1px solid black;" colspan="4">
-                                                        Number of Women workers discharged / dismissed in the last 12 months
-                                                    </th>
-                                                    <td style="text-align: center; border: 1px solid black;" colspan="4">
-                                                        {{ isset($dischargedDismissedWomenWorkersCount) && $dischargedDismissedWomenWorkersCount != 0 
-                                                            ? $dischargedDismissedWomenWorkersCount 
-                                                            : 'NIL' }}
+                                                    <td style="text-align: center; border: 1px solid black;" colspan="1">ii)</td>
+                                                    <td style="text-align: left; border: 1px solid black;" colspan="1">Women</td>
+                                                    <td style="text-align: center; border: 1px solid black;" colspan="1">
+                                                        {{ isset($payrollDataonlyforearned['female_count']) && $payrollDataonlyforearned['female_count'] != 0 ? $payrollDataonlyforearned['female_count'] : 'NIL' }}
+                                                    </td>
+                                                    <td style="text-align: center; border: 1px solid black;" colspan="2">
+                                                        {{ isset($payrollDataonlyforearned['female_count']) && $payrollDataonlyforearned['female_count'] != 0 ? $payrollDataonlyforearned['female_count'] : 'NIL' }}
+                                                    </td>
+
+                                                    <td style="text-align: center; border: 1px solid black;" colspan="2">
+                                                        {{ isset($payrollDataonlyforearned['female_pl_leaves_taken']) ? $payrollDataonlyforearned['female_pl_leaves_taken'] : 'NIL' }}
+                                                    </td>
+                                                    <td style="text-align: center; border: 1px solid black;" colspan="2">
+                                                        {{ isset($payrollDataonlyforearned['female_total_compensation']) ? $payrollDataonlyforearned['female_total_compensation'] : 'NIL' }}
                                                     </td>
                                                 </tr>
+
 
                                                 <tr>
-                                                    <td style="text-align: center; border: 1px solid black;" colspan="1">3</td>
-                                                    <th style="text-align: left; border: 1px solid black;" colspan="4">
-                                                        Number of Women workers for whom pre-natal confinement and post-natal confinement is provided by the employer free of cost
-                                                    </th>
-                                                    <td style="text-align: center; border: 1px solid black;" colspan="4">
-                                                        {{ isset($womenworkers160daysAfter['total_pre_post_natal_employees']) && $womenworkers160daysAfter['total_pre_post_natal_employees'] != 0 
-                                                            ? $womenworkers160daysAfter['total_pre_post_natal_employees'] 
-                                                            : 'NIL' }}
-                                                    </td>
-                                                </tr>
-
-                                                <tr>
-                                                    <td style="text-align: center; border: 1px solid black;" colspan="1">4</td>
-                                                    <th style="text-align: left; border: 1px solid black;" colspan="2" rowspan="2">Number of Women Died</th>
-                                                    <th style="text-align: left; border: 1px solid black;" colspan="2">a. Before Delivery</th>
-                                                    <td style="text-align: center; border: 1px solid black;" colspan="4">
-                                                        {{ isset($womenworkers160daysAfter['women_died_before_delivery']) && $womenworkers160daysAfter['women_died_before_delivery'] != 0 
-                                                            ? $womenworkers160daysAfter['women_died_before_delivery'] 
-                                                            : 'NIL' }}
-                                                    </td>
-                                                </tr>
-
-                                                <tr>
-                                                    <td style="text-align: center; border: 1px solid black;" colspan="1"></td>
-                                                    <th style="text-align: left; border: 1px solid black;" colspan="2">b. After Delivery</th>
-                                                    <td style="text-align: center; border: 1px solid black;" colspan="4">
-                                                        {{ isset($womenworkers160daysAfter['women_died_after_delivery']) && $womenworkers160daysAfter['women_died_after_delivery'] != 0 
-                                                            ? $womenworkers160daysAfter['women_died_after_delivery'] 
-                                                            : 'NIL' }}
-                                                    </td>
-                                                </tr>
-
-                                                <tr>
-                                                    <th style="text-align: left; border: 1px solid black;" colspan="9">9-B) Leave / Additional Leave details :</th>
-                                                </tr>
-
-                                                <tr>
-                                                    <th style="text-align: left; border: 1px solid black;" colspan="1">Item</th>
-                                                    <th style="text-align: center; border: 1px solid black;" colspan="4">No. of women applied for leave</th>
-                                                    <th style="text-align: center; border: 1px solid black;" colspan="2">Leave sanctioned</th>
-                                                    <th style="text-align: center; border: 1px solid black;" colspan="2">Leave rejected</th>
-                                                </tr>
-
-                                                <tr>
-                                                    <td style="text-align: left; border: 1px solid black;" colspan="1">Illness (Additional Leave under Sec 10)</td>
-                                                    <td style="text-align: center; border: 1px solid black;" colspan="4">
-                                                        {{ isset($AdditionalLeaveANDMaternitybenefitpaid->illness_claimed_employees) && is_numeric($AdditionalLeaveANDMaternitybenefitpaid->illness_claimed_employees) && $AdditionalLeaveANDMaternitybenefitpaid->illness_claimed_employees != 0 
-                                                            ? number_format((float)$AdditionalLeaveANDMaternitybenefitpaid->illness_claimed_employees) 
-                                                            : 'NIL' }}
-                                                    </td>
-                                                    <td style="text-align: center; border: 1px solid black;" colspan="2">
-                                                        {{ isset($AdditionalLeaveANDMaternitybenefitpaid->illness_leaves_sanctioned) && is_numeric($AdditionalLeaveANDMaternitybenefitpaid->illness_leaves_sanctioned) && $AdditionalLeaveANDMaternitybenefitpaid->illness_leaves_sanctioned != 0 
-                                                            ? number_format((float)$AdditionalLeaveANDMaternitybenefitpaid->illness_leaves_sanctioned) 
-                                                            : 'NIL' }}
-                                                    </td>
-                                                    <td style="text-align: center; border: 1px solid black;" colspan="2">
-                                                        {{ isset($AdditionalLeaveANDMaternitybenefitpaid->illness_claims_rejected) && is_numeric($AdditionalLeaveANDMaternitybenefitpaid->illness_claims_rejected) && $AdditionalLeaveANDMaternitybenefitpaid->illness_claims_rejected != 0 
-                                                            ? number_format((float)$AdditionalLeaveANDMaternitybenefitpaid->illness_claims_rejected) 
-                                                            : 'NIL' }}
-                                                    </td>
-                                                </tr>
-                                                    
-                                                                                    
-                                                                                        <tr>
-                                                    <th style="text-align: left; border: 1px solid black;" colspan="9">C) Maternity benefit paid :</th>
-                                                </tr>
-                                                <tr>
-                                                    <th style="text-align: center; border: 1px solid black;" colspan="1">Item</th>
-                                                    <th style="text-align: center; border: 1px solid black;" colspan="2">No. of claims received</th>
-                                                    <th style="text-align: center; border: 1px solid black;" colspan="2">No. of Leaves sanctioned</th>
-                                                    <th style="text-align: center; border: 1px solid black;" colspan="2">No. of claims rejected</th>
-                                                    <th style="text-align: center; border: 1px solid black;" colspan="2">Total benefit paid in Rupees</th>
-                                                </tr>
-
-                                                <tr>
-                                                    <td style="text-align: left; border: 1px solid black;" colspan="1">Confinement</td>
-                                                    <td style="text-align: center; border: 1px solid black;" colspan="2">
-                                                        {{ isset($AdditionalLeaveANDMaternitybenefitpaid->confinement_claimed_employees) && is_numeric($AdditionalLeaveANDMaternitybenefitpaid->confinement_claimed_employees) && $AdditionalLeaveANDMaternitybenefitpaid->confinement_claimed_employees != 0 ? number_format($AdditionalLeaveANDMaternitybenefitpaid->confinement_claimed_employees) : 'NIL' }}
-                                                    </td>
-                                                    <td style="text-align: center; border: 1px solid black;" colspan="2">
-                                                        {{ isset($AdditionalLeaveANDMaternitybenefitpaid->confinement_leaves_sanctioned) && is_numeric($AdditionalLeaveANDMaternitybenefitpaid->confinement_leaves_sanctioned) && $AdditionalLeaveANDMaternitybenefitpaid->confinement_leaves_sanctioned != 0 ? number_format($AdditionalLeaveANDMaternitybenefitpaid->confinement_leaves_sanctioned) : 'NIL' }}
-                                                    </td>
-                                                    <td style="text-align: center; border: 1px solid black;" colspan="2">
-                                                        {{ isset($AdditionalLeaveANDMaternitybenefitpaid->confinement_claims_rejected) && is_numeric($AdditionalLeaveANDMaternitybenefitpaid->confinement_claims_rejected) && $AdditionalLeaveANDMaternitybenefitpaid->confinement_claims_rejected != 0 ? number_format($AdditionalLeaveANDMaternitybenefitpaid->confinement_claims_rejected) : 'NIL' }}
-                                                    </td>
-                                                    <td style="text-align: center; border: 1px solid black;" colspan="2">
-                                                        {{ isset($AdditionalLeaveANDMaternitybenefitpaid->confinement_total_compensation_paid) && is_numeric($AdditionalLeaveANDMaternitybenefitpaid->confinement_total_compensation_paid) && $AdditionalLeaveANDMaternitybenefitpaid->confinement_total_compensation_paid != 0 ? number_format($AdditionalLeaveANDMaternitybenefitpaid->confinement_total_compensation_paid) : 'NIL' }}
-                                                    </td>
-                                                </tr>
-
-                                                <tr>
-                                                    <td style="text-align: left; border: 1px solid black;" colspan="1">Miscarriage</td>
-                                                    <td style="text-align: center; border: 1px solid black;" colspan="2">
-                                                        {{ isset($AdditionalLeaveANDMaternitybenefitpaid->miscarriage_claimed_employees) && is_numeric($AdditionalLeaveANDMaternitybenefitpaid->miscarriage_claimed_employees) && $AdditionalLeaveANDMaternitybenefitpaid->miscarriage_claimed_employees != 0 ? number_format($AdditionalLeaveANDMaternitybenefitpaid->miscarriage_claimed_employees) : 'NIL' }}
-                                                    </td>
-                                                    <td style="text-align: center; border: 1px solid black;" colspan="2">
-                                                        {{ isset($AdditionalLeaveANDMaternitybenefitpaid->miscarriage_leaves_sanctioned) && is_numeric($AdditionalLeaveANDMaternitybenefitpaid->miscarriage_leaves_sanctioned) && $AdditionalLeaveANDMaternitybenefitpaid->miscarriage_leaves_sanctioned != 0 ? number_format($AdditionalLeaveANDMaternitybenefitpaid->miscarriage_leaves_sanctioned) : 'NIL' }}
-                                                    </td>
-                                                    <td style="text-align: center; border: 1px solid black;" colspan="2">
-                                                        {{ isset($AdditionalLeaveANDMaternitybenefitpaid->miscarriage_claims_rejected) && is_numeric($AdditionalLeaveANDMaternitybenefitpaid->miscarriage_claims_rejected) && $AdditionalLeaveANDMaternitybenefitpaid->miscarriage_claims_rejected != 0 ? number_format($AdditionalLeaveANDMaternitybenefitpaid->miscarriage_claims_rejected) : 'NIL' }}
-                                                    </td>
-                                                    <td style="text-align: center; border: 1px solid black;" colspan="2">
-                                                        {{ isset($AdditionalLeaveANDMaternitybenefitpaid->miscarriage_total_compensation_paid) && is_numeric($AdditionalLeaveANDMaternitybenefitpaid->miscarriage_total_compensation_paid) && $AdditionalLeaveANDMaternitybenefitpaid->miscarriage_total_compensation_paid != 0 ? number_format($AdditionalLeaveANDMaternitybenefitpaid->miscarriage_total_compensation_paid) : 'NIL' }}
-                                                    </td>
-                                                </tr>
-
-                                                <tr>
-                                                    <td style="text-align: left; border: 1px solid black;" colspan="1">Illness</td>
-                                                    <td style="text-align: center; border: 1px solid black;" colspan="2">
-                                                        {{ isset($AdditionalLeaveANDMaternitybenefitpaid->illness_claimed_employees) && is_numeric($AdditionalLeaveANDMaternitybenefitpaid->illness_claimed_employees) && $AdditionalLeaveANDMaternitybenefitpaid->illness_claimed_employees != 0 ? number_format($AdditionalLeaveANDMaternitybenefitpaid->illness_claimed_employees) : 'NIL' }}
-                                                    </td>
-                                                    <td style="text-align: center; border: 1px solid black;" colspan="2">
-                                                        {{ isset($AdditionalLeaveANDMaternitybenefitpaid->illness_leaves_sanctioned) && is_numeric($AdditionalLeaveANDMaternitybenefitpaid->illness_leaves_sanctioned) && $AdditionalLeaveANDMaternitybenefitpaid->illness_leaves_sanctioned != 0 ? number_format($AdditionalLeaveANDMaternitybenefitpaid->illness_leaves_sanctioned) : 'NIL' }}
-                                                    </td>
-                                                    <td style="text-align: center; border: 1px solid black;" colspan="2">
-                                                        {{ isset($AdditionalLeaveANDMaternitybenefitpaid->illness_claims_rejected) && is_numeric($AdditionalLeaveANDMaternitybenefitpaid->illness_claims_rejected) && $AdditionalLeaveANDMaternitybenefitpaid->illness_claims_rejected != 0 ? number_format($AdditionalLeaveANDMaternitybenefitpaid->illness_claims_rejected) : 'NIL' }}
-                                                    </td>
-                                                    <td style="text-align: center; border: 1px solid black;" colspan="2">
-                                                        {{ isset($AdditionalLeaveANDMaternitybenefitpaid->illness_total_compensation_paid) && is_numeric($AdditionalLeaveANDMaternitybenefitpaid->illness_total_compensation_paid) && $AdditionalLeaveANDMaternitybenefitpaid->illness_total_compensation_paid != 0 ? number_format($AdditionalLeaveANDMaternitybenefitpaid->illness_total_compensation_paid) : 'NIL' }}
-                                                    </td>
-                                                </tr>
-
-                                                <tr>
-                                                    <td style="text-align: left; border: 1px solid black;" colspan="1">Medical Bonus</td>
-                                                    <td style="text-align: center; border: 1px solid black;" colspan="2">
-                                                        {{ isset($AdditionalLeaveANDMaternitybenefitpaid->medical_bons_claimed_employees) && is_numeric($AdditionalLeaveANDMaternitybenefitpaid->medical_bons_claimed_employees) && $AdditionalLeaveANDMaternitybenefitpaid->medical_bons_claimed_employees != 0 ? number_format($AdditionalLeaveANDMaternitybenefitpaid->medical_bons_claimed_employees) : 'NIL' }}
-                                                    </td>
-                                                    <td style="text-align: center; border: 1px solid black;" colspan="2">
-                                                        {{ isset($AdditionalLeaveANDMaternitybenefitpaid->medical_bons_claimed_employees) && is_numeric($AdditionalLeaveANDMaternitybenefitpaid->medical_bons_claimed_employees) && $AdditionalLeaveANDMaternitybenefitpaid->medical_bons_claimed_employees != 0 ? number_format($AdditionalLeaveANDMaternitybenefitpaid->medical_bons_claimed_employees) : 'NIL' }}
-                                                    </td>
-                                                    <td style="text-align: center; border: 1px solid black;" colspan="2">NIL</td>
-                                                    <td style="text-align: center; border: 1px solid black;" colspan="2">
-                                                        {{ isset($AdditionalLeaveANDMaternitybenefitpaid->total_compensation_medical_bonus_paid) && is_numeric($AdditionalLeaveANDMaternitybenefitpaid->total_compensation_medical_bonus_paid) && $AdditionalLeaveANDMaternitybenefitpaid->total_compensation_medical_bonus_paid != 0 ? number_format($AdditionalLeaveANDMaternitybenefitpaid->total_compensation_medical_bonus_paid) : 'NIL' }}
-                                                    </td>
-                                                </tr>
-
-
-                                                        <tr>
                                                     <td style="" colspan="9"></td>
+                                                </tr>	
+                                                <tr>
+                                                <th style="text-align: left; border: 1px solid black;"  colspan="9">Whether the following Welfare Measures are provided ? </th>
+
                                                 </tr>
+                                                <tr>
+                                                    <td style="text-align: center; border: 1px solid black;"  colspan="1"> i)</td>
+                                                    <th style="text-align: left; border: 1px solid black;" colspan="4">Canteen	</th>
+                                                    <td style="text-align: center; border: 1px solid black;" colspan="4">Not Applicable</td>
+                                                
+                                                </tr>
+                                                </tr>
+                                                <tr>
+                                                    <td style="text-align: center; border: 1px solid black;"  colspan="1">ii) </td>
+                                                    <th style="text-align: left; border: 1px solid black;" colspan="4">Crenches	</th>
+                                                    <td style="text-align: center; border: 1px solid black;" colspan="4"> Not Applicable</td>
+                                                </tr>
+                                                </tr>
+                                                <tr>
+                                                    <td style="text-align: center; border: 1px solid black;"  colspan="1">iii) </td>
+                                                    <th style="text-align: left; border: 1px solid black;" colspan="4">	Shelter,Rest Rooms ad Lunch Rooms</th>
+                                                    <td style="text-align: center; border: 1px solid black;" colspan="4">Yes </td>
+                                                
+                                                </tr>
+                                                <tr>
+                                                    <td style="" colspan="9"></td>
+                                                </tr>	
+                                                <tr>
+                                                <th style="text-align: left; border: 1px solid black;"  colspan="9">Maternity Benefits : 9-A) Particulars of Maternity Benefits : </th>
+
+                                                </tr>
+                                                <tr>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="1">1</td>
+                                            <th style="text-align: left; border: 1px solid black;" colspan="4">
+                                                Total number of Women workers who worked for a period of 160 days in the last 12 months immediately preceding the date of delivery
+                                            </th>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="4">
+                                                {{ isset($womenworkers160daysAfter['employees_not_present_but_had_attendance']) && $womenworkers160daysAfter['employees_not_present_but_had_attendance'] != 0 
+                                                    ? $womenworkers160daysAfter['employees_not_present_but_had_attendance'] 
+                                                    : 'NIL' }}
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="1">2</td>
+                                            <th style="text-align: left; border: 1px solid black;" colspan="4">
+                                                Number of Women workers discharged / dismissed in the last 12 months
+                                            </th>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="4">
+                                                {{ isset($dischargedDismissedWomenWorkersCount) && $dischargedDismissedWomenWorkersCount != 0 
+                                                    ? $dischargedDismissedWomenWorkersCount 
+                                                    : 'NIL' }}
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="1">3</td>
+                                            <th style="text-align: left; border: 1px solid black;" colspan="4">
+                                                Number of Women workers for whom pre-natal confinement and post-natal confinement is provided by the employer free of cost
+                                            </th>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="4">
+                                                {{ isset($womenworkers160daysAfter['total_pre_post_natal_employees']) && $womenworkers160daysAfter['total_pre_post_natal_employees'] != 0 
+                                                    ? $womenworkers160daysAfter['total_pre_post_natal_employees'] 
+                                                    : 'NIL' }}
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="1">4</td>
+                                            <th style="text-align: left; border: 1px solid black;" colspan="2" rowspan="2">Number of Women Died</th>
+                                            <th style="text-align: left; border: 1px solid black;" colspan="2">a. Before Delivery</th>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="4">
+                                                {{ isset($womenworkers160daysAfter['women_died_before_delivery']) && $womenworkers160daysAfter['women_died_before_delivery'] != 0 
+                                                    ? $womenworkers160daysAfter['women_died_before_delivery'] 
+                                                    : 'NIL' }}
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="1"></td>
+                                            <th style="text-align: left; border: 1px solid black;" colspan="2">b. After Delivery</th>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="4">
+                                                {{ isset($womenworkers160daysAfter['women_died_after_delivery']) && $womenworkers160daysAfter['women_died_after_delivery'] != 0 
+                                                    ? $womenworkers160daysAfter['women_died_after_delivery'] 
+                                                    : 'NIL' }}
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <th style="text-align: left; border: 1px solid black;" colspan="9">9-B) Leave / Additional Leave details :</th>
+                                        </tr>
+
+                                        <tr>
+                                            <th style="text-align: left; border: 1px solid black;" colspan="1">Item</th>
+                                            <th style="text-align: center; border: 1px solid black;" colspan="4">No. of women applied for leave</th>
+                                            <th style="text-align: center; border: 1px solid black;" colspan="2">Leave sanctioned</th>
+                                            <th style="text-align: center; border: 1px solid black;" colspan="2">Leave rejected</th>
+                                        </tr>
+
+                                        <tr>
+                                            <td style="text-align: left; border: 1px solid black;" colspan="1">Illness (Additional Leave under Sec 10)</td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="4">
+                                                {{ isset($AdditionalLeaveANDMaternitybenefitpaid->illness_claimed_employees) && is_numeric($AdditionalLeaveANDMaternitybenefitpaid->illness_claimed_employees) && $AdditionalLeaveANDMaternitybenefitpaid->illness_claimed_employees != 0 
+                                                    ? number_format((float)$AdditionalLeaveANDMaternitybenefitpaid->illness_claimed_employees) 
+                                                    : 'NIL' }}
+                                            </td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="2">
+                                                {{ isset($AdditionalLeaveANDMaternitybenefitpaid->illness_leaves_sanctioned) && is_numeric($AdditionalLeaveANDMaternitybenefitpaid->illness_leaves_sanctioned) && $AdditionalLeaveANDMaternitybenefitpaid->illness_leaves_sanctioned != 0 
+                                                    ? number_format((float)$AdditionalLeaveANDMaternitybenefitpaid->illness_leaves_sanctioned) 
+                                                    : 'NIL' }}
+                                            </td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="2">
+                                                {{ isset($AdditionalLeaveANDMaternitybenefitpaid->illness_claims_rejected) && is_numeric($AdditionalLeaveANDMaternitybenefitpaid->illness_claims_rejected) && $AdditionalLeaveANDMaternitybenefitpaid->illness_claims_rejected != 0 
+                                                    ? number_format((float)$AdditionalLeaveANDMaternitybenefitpaid->illness_claims_rejected) 
+                                                    : 'NIL' }}
+                                            </td>
+                                        </tr>
                                             
+                                                                            
+                                                                                <tr>
+                                            <th style="text-align: left; border: 1px solid black;" colspan="9">C) Maternity benefit paid :</th>
+                                        </tr>
+                                        <tr>
+                                            <th style="text-align: center; border: 1px solid black;" colspan="1">Item</th>
+                                            <th style="text-align: center; border: 1px solid black;" colspan="2">No. of claims received</th>
+                                            <th style="text-align: center; border: 1px solid black;" colspan="2">No. of Leaves sanctioned</th>
+                                            <th style="text-align: center; border: 1px solid black;" colspan="2">No. of claims rejected</th>
+                                            <th style="text-align: center; border: 1px solid black;" colspan="2">Total benefit paid in Rupees</th>
+                                        </tr>
+
+                                        <tr>
+                                            <td style="text-align: left; border: 1px solid black;" colspan="1">Confinement</td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="2">
+                                                {{ isset($AdditionalLeaveANDMaternitybenefitpaid->confinement_claimed_employees) && is_numeric($AdditionalLeaveANDMaternitybenefitpaid->confinement_claimed_employees) && $AdditionalLeaveANDMaternitybenefitpaid->confinement_claimed_employees != 0 ? number_format($AdditionalLeaveANDMaternitybenefitpaid->confinement_claimed_employees) : 'NIL' }}
+                                            </td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="2">
+                                                {{ isset($AdditionalLeaveANDMaternitybenefitpaid->confinement_leaves_sanctioned) && is_numeric($AdditionalLeaveANDMaternitybenefitpaid->confinement_leaves_sanctioned) && $AdditionalLeaveANDMaternitybenefitpaid->confinement_leaves_sanctioned != 0 ? number_format($AdditionalLeaveANDMaternitybenefitpaid->confinement_leaves_sanctioned) : 'NIL' }}
+                                            </td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="2">
+                                                {{ isset($AdditionalLeaveANDMaternitybenefitpaid->confinement_claims_rejected) && is_numeric($AdditionalLeaveANDMaternitybenefitpaid->confinement_claims_rejected) && $AdditionalLeaveANDMaternitybenefitpaid->confinement_claims_rejected != 0 ? number_format($AdditionalLeaveANDMaternitybenefitpaid->confinement_claims_rejected) : 'NIL' }}
+                                            </td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="2">
+                                                {{ isset($AdditionalLeaveANDMaternitybenefitpaid->confinement_total_compensation_paid) && is_numeric($AdditionalLeaveANDMaternitybenefitpaid->confinement_total_compensation_paid) && $AdditionalLeaveANDMaternitybenefitpaid->confinement_total_compensation_paid != 0 ? number_format($AdditionalLeaveANDMaternitybenefitpaid->confinement_total_compensation_paid) : 'NIL' }}
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td style="text-align: left; border: 1px solid black;" colspan="1">Miscarriage</td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="2">
+                                                {{ isset($AdditionalLeaveANDMaternitybenefitpaid->miscarriage_claimed_employees) && is_numeric($AdditionalLeaveANDMaternitybenefitpaid->miscarriage_claimed_employees) && $AdditionalLeaveANDMaternitybenefitpaid->miscarriage_claimed_employees != 0 ? number_format($AdditionalLeaveANDMaternitybenefitpaid->miscarriage_claimed_employees) : 'NIL' }}
+                                            </td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="2">
+                                                {{ isset($AdditionalLeaveANDMaternitybenefitpaid->miscarriage_leaves_sanctioned) && is_numeric($AdditionalLeaveANDMaternitybenefitpaid->miscarriage_leaves_sanctioned) && $AdditionalLeaveANDMaternitybenefitpaid->miscarriage_leaves_sanctioned != 0 ? number_format($AdditionalLeaveANDMaternitybenefitpaid->miscarriage_leaves_sanctioned) : 'NIL' }}
+                                            </td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="2">
+                                                {{ isset($AdditionalLeaveANDMaternitybenefitpaid->miscarriage_claims_rejected) && is_numeric($AdditionalLeaveANDMaternitybenefitpaid->miscarriage_claims_rejected) && $AdditionalLeaveANDMaternitybenefitpaid->miscarriage_claims_rejected != 0 ? number_format($AdditionalLeaveANDMaternitybenefitpaid->miscarriage_claims_rejected) : 'NIL' }}
+                                            </td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="2">
+                                                {{ isset($AdditionalLeaveANDMaternitybenefitpaid->miscarriage_total_compensation_paid) && is_numeric($AdditionalLeaveANDMaternitybenefitpaid->miscarriage_total_compensation_paid) && $AdditionalLeaveANDMaternitybenefitpaid->miscarriage_total_compensation_paid != 0 ? number_format($AdditionalLeaveANDMaternitybenefitpaid->miscarriage_total_compensation_paid) : 'NIL' }}
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td style="text-align: left; border: 1px solid black;" colspan="1">Illness</td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="2">
+                                                {{ isset($AdditionalLeaveANDMaternitybenefitpaid->illness_claimed_employees) && is_numeric($AdditionalLeaveANDMaternitybenefitpaid->illness_claimed_employees) && $AdditionalLeaveANDMaternitybenefitpaid->illness_claimed_employees != 0 ? number_format($AdditionalLeaveANDMaternitybenefitpaid->illness_claimed_employees) : 'NIL' }}
+                                            </td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="2">
+                                                {{ isset($AdditionalLeaveANDMaternitybenefitpaid->illness_leaves_sanctioned) && is_numeric($AdditionalLeaveANDMaternitybenefitpaid->illness_leaves_sanctioned) && $AdditionalLeaveANDMaternitybenefitpaid->illness_leaves_sanctioned != 0 ? number_format($AdditionalLeaveANDMaternitybenefitpaid->illness_leaves_sanctioned) : 'NIL' }}
+                                            </td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="2">
+                                                {{ isset($AdditionalLeaveANDMaternitybenefitpaid->illness_claims_rejected) && is_numeric($AdditionalLeaveANDMaternitybenefitpaid->illness_claims_rejected) && $AdditionalLeaveANDMaternitybenefitpaid->illness_claims_rejected != 0 ? number_format($AdditionalLeaveANDMaternitybenefitpaid->illness_claims_rejected) : 'NIL' }}
+                                            </td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="2">
+                                                {{ isset($AdditionalLeaveANDMaternitybenefitpaid->illness_total_compensation_paid) && is_numeric($AdditionalLeaveANDMaternitybenefitpaid->illness_total_compensation_paid) && $AdditionalLeaveANDMaternitybenefitpaid->illness_total_compensation_paid != 0 ? number_format($AdditionalLeaveANDMaternitybenefitpaid->illness_total_compensation_paid) : 'NIL' }}
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <td style="text-align: left; border: 1px solid black;" colspan="1">Medical Bonus</td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="2">
+                                                {{ isset($AdditionalLeaveANDMaternitybenefitpaid->medical_bons_claimed_employees) && is_numeric($AdditionalLeaveANDMaternitybenefitpaid->medical_bons_claimed_employees) && $AdditionalLeaveANDMaternitybenefitpaid->medical_bons_claimed_employees != 0 ? number_format($AdditionalLeaveANDMaternitybenefitpaid->medical_bons_claimed_employees) : 'NIL' }}
+                                            </td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="2">
+                                                {{ isset($AdditionalLeaveANDMaternitybenefitpaid->medical_bons_claimed_employees) && is_numeric($AdditionalLeaveANDMaternitybenefitpaid->medical_bons_claimed_employees) && $AdditionalLeaveANDMaternitybenefitpaid->medical_bons_claimed_employees != 0 ? number_format($AdditionalLeaveANDMaternitybenefitpaid->medical_bons_claimed_employees) : 'NIL' }}
+                                            </td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="2">NIL</td>
+                                            <td style="text-align: center; border: 1px solid black;" colspan="2">
+                                                {{ isset($AdditionalLeaveANDMaternitybenefitpaid->total_compensation_medical_bonus_paid) && is_numeric($AdditionalLeaveANDMaternitybenefitpaid->total_compensation_medical_bonus_paid) && $AdditionalLeaveANDMaternitybenefitpaid->total_compensation_medical_bonus_paid != 0 ? number_format($AdditionalLeaveANDMaternitybenefitpaid->total_compensation_medical_bonus_paid) : 'NIL' }}
+                                            </td>
+                                        </tr>
+
+
                                                 <tr>
-                                                    <th style="text-align: left; border: 1px solid black;" colspan="9">Particulars of Deductions made from Salary (Wages):</th>
-                                                </tr>
+                                            <td style="" colspan="9"></td>
+                                        </tr>
+                                
+                                            <tr>
+                                                <th style="text-align: left; border: 1px solid black;" colspan="9">Particulars of Deductions made from Salary (Wages):</th>
+                                            </tr>
+                                            <tr>
+                                                <th style="text-align: center; border: 1px solid black;" colspan="2"></th>
+                                                <th style="text-align: center; border: 1px solid black;" colspan="3">No. of Employees involved</th>
+                                                <th style="text-align: center; border: 1px solid black;" colspan="4">Total amount of Deductions made</th>
+                                            </tr>
+                                            @php
+                                                // Handling fines, damages, and other deductions
+                                                $totalFines = isset($finalFinesdamgesallGroupedData['total_fines']) ? $finalFinesdamgesallGroupedData['total_fines'] : 0;
+                                                $totalDamages = isset($finalFinesdamgesallGroupedData['total_damages']) ? $finalFinesdamgesallGroupedData['total_damages'] : 0;
+                                                $totalOtherDeductions = isset($finalFinesdamgesallGroupedData['total_other_deductions']) ? $finalFinesdamgesallGroupedData['total_other_deductions'] : 0;
+
+                                                $totalEmployeesWithFines = isset($finalFinesdamgesallGroupedData['total_employees_with_fines']) ? $finalFinesdamgesallGroupedData['total_employees_with_fines'] : 0;
+                                                $totalEmployeesWithDamages = isset($finalFinesdamgesallGroupedData['total_employees_with_damages']) ? $finalFinesdamgesallGroupedData['total_employees_with_damages'] : 0;
+                                                $totalEmployeesWithOtherDeductions = isset($finalFinesdamgesallGroupedData['total_employees_with_other_deductions']) ? $finalFinesdamgesallGroupedData['total_employees_with_other_deductions'] : 0;
+
+                                                // Handling breach of contract and compensation
+                                                $totaBreachOfContract = isset($finalSuspendedandCompensationData[0]) && isset($finalSuspendedandCompensationData[0]['total_breach_of_contract_count']) 
+                                                    ? $finalSuspendedandCompensationData[0]['total_breach_of_contract_count'] 
+                                                    : 0;
+
+                                                $totaBreachOfContractCompensation = isset($finalSuspendedandCompensationData[0]) && isset($finalSuspendedandCompensationData[0]['total_breach_of_contract_compensation']) 
+                                                    ? $finalSuspendedandCompensationData[0]['total_breach_of_contract_compensation'] 
+                                                    : 0;
+
+                                                // Calculating totals
+                                                $grandTotalEmployees = $totalEmployeesWithFines + $totalEmployeesWithDamages + $totalEmployeesWithOtherDeductions + $totaBreachOfContract;
+                                                $grandTotalDeductions = $totalFines + $totalDamages + $totalOtherDeductions + $totaBreachOfContractCompensation;
+                                            @endphp
+
                                                 <tr>
-                                                    <th style="text-align: center; border: 1px solid black;" colspan="2"></th>
-                                                    <th style="text-align: center; border: 1px solid black;" colspan="3">No. of Employees involved</th>
-                                                    <th style="text-align: center; border: 1px solid black;" colspan="4">Total amount of Deductions made</th>
-                                                </tr>
-                                                @php
-
-
-
-                                                    $totalFines = $finalFinesdamgesallGroupedData['total_fines'] ?? 0;
-                                                    $totalDamages = $finalFinesdamgesallGroupedData['total_damages'] ?? 0;
-                                                    $totalOtherDeductions = $finalFinesdamgesallGroupedData['total_other_deductions'] ?? 0;
-
-                                                    $totalEmployeesWithFines = $finalFinesdamgesallGroupedData['total_employees_with_fines'] ?? 0;
-                                                    $totalEmployeesWithDamages = $finalFinesdamgesallGroupedData['total_employees_with_damages'] ?? 0;
-                                                    $totalEmployeesWithOtherDeductions = $finalFinesdamgesallGroupedData['total_employees_with_other_deductions'] ?? 0;
-
-                                                    $totalNotDiedRetiredResigned = $totalNotDiedRetiredResigned ?? 0;
-                                                    $totalNotDiedRetiredResignedCompensation = $totalNotDiedRetiredResignedCompensation ?? 0;
-
-                                                    // Calculating totals
-                                                    $grandTotalEmployees = $totalEmployeesWithFines + $totalEmployeesWithDamages + $totalEmployeesWithOtherDeductions + $totalNotDiedRetiredResigned;
-                                                    $grandTotalDeductions = $totalFines + $totalDamages + $totalOtherDeductions + $totalNotDiedRetiredResignedCompensation;
-                                                @endphp
-
-                                                <tr>
-                                                    <td style="text-align: left; border: 1px solid black;" colspan="2">i) Fines</td>
-                                                    <td style="text-align: center; border: 1px solid black;" colspan="3">
+                                                    <td style="text-align: left;" colspan="2">i) Fines</td>
+                                                    <td style="text-align: center;" colspan="3">
                                                         {{ $totalEmployeesWithFines > 0 ? $totalEmployeesWithFines : 'NIL' }}
                                                     </td>
-                                                    <td style="text-align: center; border: 1px solid black;" colspan="4">
+                                                    <td style="text-align: center;" colspan="4">
                                                         {{ $totalFines > 0 ? number_format($totalFines, 2) : 'NIL' }}
                                                     </td>
                                                 </tr>
 
                                                 <tr>
-                                                    <td style="text-align: left; border: 1px solid black;" colspan="2">ii) Damages / Loss</td>
-                                                    <td style="text-align: center; border: 1px solid black;" colspan="3">
+                                                    <td style="text-align: left;" colspan="2">ii) Damages / Loss</td>
+                                                    <td style="text-align: center;" colspan="3">
                                                         {{ $totalEmployeesWithDamages > 0 ? $totalEmployeesWithDamages : 'NIL' }}
                                                     </td>
-                                                    <td style="text-align: center; border: 1px solid black;" colspan="4">
+                                                    <td style="text-align: center;" colspan="4">
                                                         {{ $totalDamages > 0 ? number_format($totalDamages, 2) : 'NIL' }}
                                                     </td>
                                                 </tr>
 
                                                 <tr>
-                                                    <td style="text-align: left; border: 1px solid black;" colspan="2">iii) Breach of Contract</td>
-                                                    <td style="text-align: center; border: 1px solid black;" colspan="3">
-                                                        {{ $totalNotDiedRetiredResigned > 0 ? number_format($totalNotDiedRetiredResigned) : 'NIL' }}
+                                                    <td style="text-align: left;" colspan="2">iii) Breach of Contract</td>
+                                                    <td style="text-align: center;" colspan="3">
+                                                        {{ $totaBreachOfContract > 0 ? number_format($totaBreachOfContract) : 'NIL' }}
                                                     </td>
-                                                    <td style="text-align: center; border: 1px solid black;" colspan="4">
-                                                        {{ $totalNotDiedRetiredResignedCompensation > 0 ? number_format($totalNotDiedRetiredResignedCompensation, 2) : 'NIL' }}
+                                                    <td style="text-align: center;" colspan="4">
+                                                        {{ $totaBreachOfContractCompensation > 0 ? number_format($totaBreachOfContractCompensation, 2) : 'NIL' }}
                                                     </td>
                                                 </tr>
 
                                                 <tr>
-                                                    <td style="text-align: left; border: 1px solid black;" colspan="2">iv) Others</td>
-                                                    <td style="text-align: center; border: 1px solid black;" colspan="3">
+                                                    <td style="text-align: left;" colspan="2">iv) Others</td>
+                                                    <td style="text-align: center;" colspan="3">
                                                         {{ $totalEmployeesWithOtherDeductions > 0 ? $totalEmployeesWithOtherDeductions : 'NIL' }}
                                                     </td>
-                                                    <td style="text-align: center; border: 1px solid black;" colspan="4">
+                                                    <td style="text-align: center;" colspan="4">
                                                         {{ $totalOtherDeductions > 0 ? number_format($totalOtherDeductions, 2) : 'NIL' }}
                                                     </td>
                                                 </tr>
 
                                                 <tr>
-                                                    <td style="text-align: left; border: 1px solid black;" colspan="2"><b>Total</b></td>
-                                                    <td style="text-align: center; border: 1px solid black;" colspan="3">
+                                                    <td style="text-align: left;" colspan="2"><b>Total</b></td>
+                                                    <td style="text-align: center;" colspan="3">
                                                         <b>{{ $grandTotalEmployees > 0 ? $grandTotalEmployees : 'NIL' }}</b>
                                                     </td>
-                                                    <td style="text-align: center; border: 1px solid black;" colspan="4">
+                                                    <td style="text-align: center;" colspan="4">
                                                         <b>{{ $grandTotalDeductions > 0 ? number_format($grandTotalDeductions, 2) : 'NIL' }}</b>
                                                     </td>
                                                 </tr>
 
-
-                                                <tr>
-                                                    <td style="" colspan="9"></td>
-                                                </tr>
-                                                                                        <tr>
+                                            <tr>
+                                                <td style="" colspan="9"></td>
+                                            </tr>
+                                             <tr>
                                                     <th style="text-align: left; border: 1px solid black;" colspan="9">Contract Labour :</th>
                                                 </tr>
                                                 <tr>
@@ -878,8 +912,6 @@
                                                     </tr>
                                                     @php $romanIndex++; @endphp
                                                 @endforeach
-
-                                            
                                         </tbody>
                                     </table>
                                 </div> <!-- Table Responsive -->
