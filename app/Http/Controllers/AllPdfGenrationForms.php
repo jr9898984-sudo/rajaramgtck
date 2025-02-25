@@ -2483,7 +2483,6 @@ private function calculatePL($detailsData, $month, $employeeId)
 
                     // Merging Payroll and Attendance Data
                     $mergedData = [];
-
                     foreach ($collectedData['payrollData'] as $month => $monthData) {
                         foreach ($monthData as $day => $payroll) {
                             $attendance = $collectedData['attendanceData'][$month][$day] ?? null;
@@ -2549,7 +2548,6 @@ private function calculatePL($detailsData, $month, $employeeId)
                             }
                         }
                     }
-                    $finalDeductions =$collectedData['finalDeductions'] ;
                     $contractorLabourData =$collectedData['contractorLabourData'] ;
                     $finalSuspendedandCompensationData =$collectedData['finalSuspendedandCompensationData'] ;
                     $payrollDataonlyforearned =$collectedData['payrollDataonlyforearned'] ;
@@ -2557,16 +2555,17 @@ private function calculatePL($detailsData, $month, $employeeId)
                     $dischargedDismissedWomenWorkersCount =$collectedData['dischargedDismissedWomenWorkersCount'] ;
                     $AdditionalLeaveANDMaternitybenefitpaid =$collectedData['AdditionalLeaveANDMaternitybenefitpaid'] ;
                     $Establishmentdetails =$collectedData['Establishmentdetails'] ;
+                    $finalFinesdamgesallGroupedData =$collectedData['finalFinesdamgesallGroupedData'] ;
 
 
                     $data = [
                         'Establishmentdetails' =>$Establishmentdetails,
+                        'finalFinesdamgesallGroupedData' => $finalFinesdamgesallGroupedData,
                         'AdditionalLeaveANDMaternitybenefitpaid' =>$AdditionalLeaveANDMaternitybenefitpaid,
                         'womenworkers160daysAfter' =>$womenworkers160daysAfter,
                         'dischargedDismissedWomenWorkersCount'=>$dischargedDismissedWomenWorkersCount,
                         'payrollDataonlyforearned' =>$payrollDataonlyforearned,
                         'finalSuspendedandCompensationData' =>$finalSuspendedandCompensationData,
-                        'finalDeductions' => $finalDeductions,
                         'contractorLabourData' => $contractorLabourData,
                         'mergedData' => $mergedData,
                         'year' => $year,
@@ -2584,7 +2583,6 @@ private function calculatePL($detailsData, $month, $employeeId)
                     ];
 
 
-
                     // Generate the PDF
                     $pdf = PDF::loadView($data['page'], $data)->setPaper('a4', 'landscape');
 
@@ -2595,7 +2593,7 @@ private function calculatePL($detailsData, $month, $employeeId)
                 public function generateforformTNFUDate($prefix, $branchId, $year, $State)
                 {
                     $stwa = StateWiseAllForms::where('state_id', $State)
-                        ->where('form_prefix', $prefix)
+                            ->where('form_prefix', $prefix)
                         ->where('is_active', 1)
                         ->first();
 
@@ -2973,6 +2971,8 @@ private function calculatePL($detailsData, $month, $employeeId)
                     'contract_labour.no_of_mandays_worked'
                 )
                 ->get();
+
+
                 $EmployeeStatusData = EmployeeStatus::join('company_branch', 'company_branch.branch_entity_id', '=', 'employee_status.branch_entity_id')
                 ->where('employee_status.is_active', 1)
                 ->where('employee_status.branch_entity_id', $branchId)
@@ -2982,17 +2982,23 @@ private function calculatePL($detailsData, $month, $employeeId)
                     YEAR(employee_status.employee_status_date) as year,
                     COUNT(*) as total_employees,
                     SUM(employee_status.compensation_amount) as total_compensation,
-                    COUNT(CASE
-                        WHEN employee_status.employee_status NOT IN ("died", "retired", "resigned")
+                    COUNT(CASE 
+                        WHEN employee_status.employee_status NOT IN ("died", "retired", "resigned") 
                         THEN 1 ELSE NULL END) as total_not_died_retired_resigned,
-                    SUM(CASE
-                        WHEN employee_status.employee_status NOT IN ("died", "retired", "resigned")
-                        THEN employee_status.compensation_amount ELSE 0 END) as total_not_died_retired_resigned_compensation
+                    SUM(CASE 
+                        WHEN employee_status.employee_status NOT IN ("died", "retired", "resigned") 
+                        THEN employee_status.compensation_amount ELSE 0 END) as total_not_died_retired_resigned_compensation,
+                    SUM(CASE 
+                        WHEN employee_status.employee_status = "breach_of_contract" 
+                        THEN employee_status.compensation_amount ELSE 0 END) as total_breach_of_contract_compensation,
+                    COUNT(CASE 
+                        WHEN employee_status.employee_status = "breach_of_contract" 
+                        THEN 1 ELSE NULL END) as total_breach_of_contract_count
                 ')
                 ->groupBy('year')
                 ->get()
                 ->keyBy('year'); // Store by year for easy merging
-
+            
             $SuspensionModelData = SuspensionModel::join('company_branch', 'company_branch.branch_entity_id', '=', 'suspension.branch_entity_id')
                 ->where('suspension.is_active', 1)
                 ->where('suspension.branch_entity_id', $branchId)
@@ -3016,6 +3022,8 @@ private function calculatePL($detailsData, $month, $employeeId)
             foreach ($years as $year) {
                 $finalData[$year] = [
                     'year' => $year,
+                    'total_breach_of_contract_compensation' => $EmployeeStatusData[$year]->total_breach_of_contract_compensation ?? 0,
+                    'total_breach_of_contract_count' => $EmployeeStatusData[$year]->total_breach_of_contract_count ?? 0,
                     'total_not_died_retired_resigned' => $EmployeeStatusData[$year]->total_not_died_retired_resigned ?? 0,
                     'total_not_died_retired_resigned_compensation' => $EmployeeStatusData[$year]->total_not_died_retired_resigned_compensation ?? 0,
                     'total_employees' => $EmployeeStatusData[$year]->total_employees ?? 0,
@@ -3065,69 +3073,115 @@ private function calculatePL($detailsData, $month, $employeeId)
                 // **Group by Month and Date**
                 $groupedByMonthAndDate = $payrollDetails->groupBy(['month', 'date']);
 
-                // **Aggregate gender counts per date and month**
-                $finalGroupedDataPay = $groupedByMonthAndDate->map(function ($dates) {
-                    return $dates->map(function ($items) {
+                $totalFines = 0;
+                $totalDamages = 0;
+                $totalOtherDeductions = 0;
+                
+                $totalEmployeesWithFines = 0;
+                $totalEmployeesWithDamages = 0;
+                $totalEmployeesWithOtherDeductions = 0;
+                
+                // Aggregate payroll data per month and date
+                $finalGroupedDataPay = $groupedByMonthAndDate->map(function ($dates) use (
+                    &$totalFines, &$totalDamages, &$totalOtherDeductions,
+                    &$totalEmployeesWithFines, &$totalEmployeesWithDamages, &$totalEmployeesWithOtherDeductions
+                ) {
+                    return $dates->map(function ($items) use (
+                        &$totalFines, &$totalDamages, &$totalOtherDeductions,
+                        &$totalEmployeesWithFines, &$totalEmployeesWithDamages, &$totalEmployeesWithOtherDeductions
+                    ) {
+                        // Count employees with fines
+                        $employeesWithFines = $items->filter(function ($item) {
+                            $empDetails = $item['emp_details'];
+                            return is_array($empDetails) && !empty($empDetails['FINES']) &&
+                                $empDetails['FINES'] != 0 && $empDetails['FINES'] != 'Nil' && $empDetails['FINES'] != 'NIL';
+                        })->count();
+                
+                        // Sum total fines amount
+                        $finesTotal = $items->sum(function ($item) {
+                            $empDetails = $item['emp_details'];
+                            return is_array($empDetails) && !empty($empDetails['FINES']) &&
+                                $empDetails['FINES'] != 'Nil' && $empDetails['FINES'] != 'NIL'
+                                ? (float)$empDetails['FINES']
+                                : 0;
+                        });
+                
+                        // Count employees with damages
+                        $employeesWithDamages = $items->filter(function ($item) {
+                            $empDetails = $item['emp_details'];
+                            return is_array($empDetails) && !empty($empDetails['DAMAGES_LOSS']) &&
+                                $empDetails['DAMAGES_LOSS'] != 0 && $empDetails['DAMAGES_LOSS'] != 'Nil' && $empDetails['DAMAGES_LOSS'] != 'NIL';
+                        })->count();
+                
+                        // Sum total damages amount
+                        $damagesTotal = $items->sum(function ($item) {
+                            $empDetails = $item['emp_details'];
+                            return is_array($empDetails) && !empty($empDetails['DAMAGES_LOSS']) &&
+                                $empDetails['DAMAGES_LOSS'] != 'Nil' && $empDetails['DAMAGES_LOSS'] != 'NIL'
+                                ? (float)$empDetails['DAMAGES_LOSS']
+                                : 0;
+                        });
+                
+                        // Count employees with other deductions
+                        $employeesWithOtherDeductions = $items->filter(function ($item) {
+                            $empDetails = $item['emp_details'];
+                            return is_array($empDetails) && !empty($empDetails['OTHERS']) &&
+                                $empDetails['OTHERS'] != 0 && $empDetails['OTHERS'] != 'Nil' && $empDetails['OTHERS'] != 'NIL';
+                        })->count();
+                
+                        // Sum total other deductions amount
+                        $otherDeductionsTotal = $items->sum(function ($item) {
+                            $empDetails = $item['emp_details'];
+                            return is_array($empDetails) && !empty($empDetails['OTHERS']) &&
+                                $empDetails['OTHERS'] != 'Nil' && $empDetails['OTHERS'] != 'NIL'
+                                ? (float)$empDetails['OTHERS']
+                                : 0;
+                        });
+                
+                        // Accumulate totals for all months
+                        $totalFines += $finesTotal;
+                        $totalDamages += $damagesTotal;
+                        $totalOtherDeductions += $otherDeductionsTotal;
+                
+                        // Accumulate employee counts
+                        $totalEmployeesWithFines += $employeesWithFines;
+                        $totalEmployeesWithDamages += $employeesWithDamages;
+                        $totalEmployeesWithOtherDeductions += $employeesWithOtherDeductions;
+                
                         return [
                             'total_male_count' => $items->sum('male_count'),
                             'total_female_count' => $items->sum('female_count'),
                             'total_male_earned_wages' => $items->sum('male_earned_wages_total'),
                             'total_female_earned_wages' => $items->sum('female_earned_wages_total'),
                             'total_records' => $items->count(),
-
-                            // Employees with non-null, non-zero, non-empty FINES
-                            'employees_with_fines' => $items->filter(function ($item) {
-                                $empDetails = $item['emp_details'];
-                                return is_array($empDetails) && !empty($empDetails['FINES']) && $empDetails['FINES'] != 0 && $empDetails['FINES'] != 'Nil'&& $empDetails['FINES'] != 'NIL';
-                            })->count(),
-
-                            // Employees with non-null, non-zero, non-empty DAMAGES_LOSS
-                            'employees_with_damages' => $items->filter(function ($item) {
-                                $empDetails = $item['emp_details'];
-                                return is_array($empDetails) && !empty($empDetails['DAMAGES_LOSS']) && $empDetails['DAMAGES_LOSS'] != 0 && $empDetails['DAMAGES_LOSS'] != 'Nil' && $empDetails['DAMAGES_LOSS'] != 'NIL';
-                            })->count(),
-
-                            // Employees with non-null, non-zero, non-empty OTHERS
-                            'employees_with_other_deductions' => $items->filter(function ($item) {
-                                $empDetails = $item['emp_details'];
-                                return is_array($empDetails) && !empty($empDetails['OTHERS']) && $empDetails['OTHERS'] != 0 && $empDetails['OTHERS'] != 'Nil' && $empDetails['OTHERS'] != 'NIL';
-                            })->count(),
-
+                
+                            'employees_with_fines' => $employeesWithFines,
+                            'employees_with_fines_total_amount' => $finesTotal,
+                
+                            'employees_with_damages' => $employeesWithDamages,
+                            'employees_with_damages_total_amount' => $damagesTotal,
+                
+                            'employees_with_other_deductions' => $employeesWithOtherDeductions,
+                            'employees_with_other_deductions_total_amount' => $otherDeductionsTotal,
+                
                             'details' => $items // Include detailed records
                         ];
                     });
                 });
-
-
-                    // **Group by Year for Fines, Damages, and Others (Ignoring Date)**
-                $groupedByYear = $payrollDetails->map(function ($item) {
-                    $item['year'] = substr($item['month'], 0, 4); // Extract year from the month (assuming month format is YYYY-MM)
-                    return $item;
-                })->groupBy('year'); // Only group by year
-
-                // **Aggregate Fines, Damages, and Other Deductions Year-wise (Unique Employee Count)**
-                $finalDeductions = $groupedByYear->map(function ($items) {
-                    return [
-                        // Employees with non-null, non-zero, non-empty FINES (Unique employees)
-                        'employees_with_fines' => $items->filter(function ($item) {
-                            $empDetails = $item['emp_details'];
-                            return is_array($empDetails) && !empty($empDetails['FINES']) && $empDetails['FINES'] != 0 && $empDetails['FINES'] != 'Nil' && $empDetails['FINES'] != 'NIL';
-                        })->pluck('employee_id')->unique()->count(),
-
-                        // Employees with non-null, non-zero, non-empty DAMAGES_LOSS (Unique employees)
-                        'employees_with_damages' => $items->filter(function ($item) {
-                            $empDetails = $item['emp_details'];
-                            return is_array($empDetails) && !empty($empDetails['DAMAGES_LOSS']) && $empDetails['DAMAGES_LOSS'] != 0 && $empDetails['DAMAGES_LOSS'] != 'Nil' && $empDetails['DAMAGES_LOSS'] != 'NIL';
-                        })->pluck('employee_id')->unique()->count(),
-
-                        // Employees with non-null, non-zero, non-empty OTHERS (Unique employees)
-                        'employees_with_other_deductions' => $items->filter(function ($item) {
-                            $empDetails = $item['emp_details'];
-                            return is_array($empDetails) && !empty($empDetails['OTHERS']) && $empDetails['OTHERS'] != 0 && $empDetails['OTHERS'] != 'Nil' && $empDetails['OTHERS'] != 'NIL';
-                        })->pluck('employee_id')->unique()->count(),
-                    ];
-                });
-
+                
+                // **Attach cumulative totals at the end**
+                $finalGroupedData['cumulative_totals'] = [
+                    'total_fines' => $totalFines,
+                    'total_damages' => $totalDamages,
+                    'total_other_deductions' => $totalOtherDeductions,
+                
+                    'total_employees_with_fines' => $totalEmployeesWithFines,
+                    'total_employees_with_damages' => $totalEmployeesWithDamages,
+                    'total_employees_with_other_deductions' => $totalEmployeesWithOtherDeductions,
+                ];
+                
+                $finalFinesdamgesallGroupedData = $finalGroupedData['cumulative_totals'];
+            
 
 
 
@@ -3198,8 +3252,8 @@ private function calculatePL($detailsData, $month, $employeeId)
                 'dischargedDismissedWomenWorkersCount'=>$dischargedDismissedWomenWorkersCount,
                 'payrollDataonlyforearned' =>$payrollDataonlyforearned,
                 'finalSuspendedandCompensationData' =>$finalSuspendedandCompensationData,
-                'finalDeductions' => $finalDeductions,
                 'payrollData' => $finalGroupedDataPay,
+                'finalFinesdamgesallGroupedData' => $finalFinesdamgesallGroupedData,
                 'attendanceData' => $finalGroupedDataAttendance,
                 'maternityBenefitmGSSum' => $monthlyGrossSalarySum,
                 'contractorLabourData' => $contractorLabourData,

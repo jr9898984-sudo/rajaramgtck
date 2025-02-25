@@ -730,11 +730,11 @@
                                                 </tr>
 
 
-                                                            <tr>
-                                                                                            <td style="" colspan="9"></td>
-                                                                                        </tr>
-                                                                                    
-                                                                                        <tr>
+                                                        <tr>
+                                                    <td style="" colspan="9"></td>
+                                                </tr>
+                                            
+                                                <tr>
                                                     <th style="text-align: left; border: 1px solid black;" colspan="9">Particulars of Deductions made from Salary (Wages):</th>
                                                 </tr>
                                                 <tr>
@@ -742,66 +742,76 @@
                                                     <th style="text-align: center; border: 1px solid black;" colspan="3">No. of Employees involved</th>
                                                     <th style="text-align: center; border: 1px solid black;" colspan="4">Total amount of Deductions made</th>
                                                 </tr>
+                                                @php
+
+
+
+                                                    $totalFines = $finalFinesdamgesallGroupedData['total_fines'] ?? 0;
+                                                    $totalDamages = $finalFinesdamgesallGroupedData['total_damages'] ?? 0;
+                                                    $totalOtherDeductions = $finalFinesdamgesallGroupedData['total_other_deductions'] ?? 0;
+
+                                                    $totalEmployeesWithFines = $finalFinesdamgesallGroupedData['total_employees_with_fines'] ?? 0;
+                                                    $totalEmployeesWithDamages = $finalFinesdamgesallGroupedData['total_employees_with_damages'] ?? 0;
+                                                    $totalEmployeesWithOtherDeductions = $finalFinesdamgesallGroupedData['total_employees_with_other_deductions'] ?? 0;
+
+                                                    $totalNotDiedRetiredResigned = $totalNotDiedRetiredResigned ?? 0;
+                                                    $totalNotDiedRetiredResignedCompensation = $totalNotDiedRetiredResignedCompensation ?? 0;
+
+                                                    // Calculating totals
+                                                    $grandTotalEmployees = $totalEmployeesWithFines + $totalEmployeesWithDamages + $totalEmployeesWithOtherDeductions + $totalNotDiedRetiredResigned;
+                                                    $grandTotalDeductions = $totalFines + $totalDamages + $totalOtherDeductions + $totalNotDiedRetiredResignedCompensation;
+                                                @endphp
 
                                                 <tr>
                                                     <td style="text-align: left; border: 1px solid black;" colspan="2">i) Fines</td>
                                                     <td style="text-align: center; border: 1px solid black;" colspan="3">
-                                                        {{ isset($employeesWithFines) && $employeesWithFines != 0 ? $employeesWithFines : 'NIL' }}
+                                                        {{ $totalEmployeesWithFines > 0 ? $totalEmployeesWithFines : 'NIL' }}
                                                     </td>
                                                     <td style="text-align: center; border: 1px solid black;" colspan="4">
-                                                        {{ isset($totalFines) && $totalFines != 0 ? number_format($totalFines, 2) : 'NIL' }}
+                                                        {{ $totalFines > 0 ? number_format($totalFines, 2) : 'NIL' }}
                                                     </td>
                                                 </tr>
 
                                                 <tr>
                                                     <td style="text-align: left; border: 1px solid black;" colspan="2">ii) Damages / Loss</td>
                                                     <td style="text-align: center; border: 1px solid black;" colspan="3">
-                                                        {{ isset($employeesWithDamages) && $employeesWithDamages != 0 ? $employeesWithDamages : 'NIL' }}
+                                                        {{ $totalEmployeesWithDamages > 0 ? $totalEmployeesWithDamages : 'NIL' }}
                                                     </td>
                                                     <td style="text-align: center; border: 1px solid black;" colspan="4">
-                                                        {{ isset($totalDamages) && $totalDamages != 0 ? number_format($totalDamages, 2) : 'NIL' }}
+                                                        {{ $totalDamages > 0 ? number_format($totalDamages, 2) : 'NIL' }}
                                                     </td>
                                                 </tr>
 
                                                 <tr>
                                                     <td style="text-align: left; border: 1px solid black;" colspan="2">iii) Breach of Contract</td>
                                                     <td style="text-align: center; border: 1px solid black;" colspan="3">
-                                                        {{ isset($totalNotDiedRetiredResigned) && $totalNotDiedRetiredResigned != 0 ? number_format($totalNotDiedRetiredResigned) : 'NIL' }}
+                                                        {{ $totalNotDiedRetiredResigned > 0 ? number_format($totalNotDiedRetiredResigned) : 'NIL' }}
                                                     </td>
                                                     <td style="text-align: center; border: 1px solid black;" colspan="4">
-                                                        {{ isset($totalNotDiedRetiredResignedCompensation) && $totalNotDiedRetiredResignedCompensation != 0 ? number_format($totalNotDiedRetiredResignedCompensation, 2) : 'NIL' }}
+                                                        {{ $totalNotDiedRetiredResignedCompensation > 0 ? number_format($totalNotDiedRetiredResignedCompensation, 2) : 'NIL' }}
                                                     </td>
                                                 </tr>
 
                                                 <tr>
                                                     <td style="text-align: left; border: 1px solid black;" colspan="2">iv) Others</td>
                                                     <td style="text-align: center; border: 1px solid black;" colspan="3">
-                                                        {{ isset($employeesWithOtherDeductions) && $employeesWithOtherDeductions != 0 ? $employeesWithOtherDeductions : 'NIL' }}
+                                                        {{ $totalEmployeesWithOtherDeductions > 0 ? $totalEmployeesWithOtherDeductions : 'NIL' }}
                                                     </td>
                                                     <td style="text-align: center; border: 1px solid black;" colspan="4">
-                                                        {{ isset($totalOthers) && $totalOthers != 0 ? number_format($totalOthers, 2) : 'NIL' }}
+                                                        {{ $totalOtherDeductions > 0 ? number_format($totalOtherDeductions, 2) : 'NIL' }}
                                                     </td>
                                                 </tr>
 
                                                 <tr>
                                                     <td style="text-align: left; border: 1px solid black;" colspan="2"><b>Total</b></td>
                                                     <td style="text-align: center; border: 1px solid black;" colspan="3">
-                                                        <b>
-                                                            {{ isset($employeesWithFines, $employeesWithDamages, $employeesWithOtherDeductions, $totalNotDiedRetiredResigned) 
-                                                                && ($employeesWithFines + $employeesWithDamages + $employeesWithOtherDeductions + $totalNotDiedRetiredResigned) != 0 
-                                                                ? ($employeesWithFines + $employeesWithDamages + $employeesWithOtherDeductions + $totalNotDiedRetiredResigned) 
-                                                                : 'NIL' }}
-                                                        </b>
+                                                        <b>{{ $grandTotalEmployees > 0 ? $grandTotalEmployees : 'NIL' }}</b>
                                                     </td>
                                                     <td style="text-align: center; border: 1px solid black;" colspan="4">
-                                                        <b>
-                                                            {{ isset($grandTotal, $totalNotDiedRetiredResignedCompensation) 
-                                                                && ($grandTotal + $totalNotDiedRetiredResignedCompensation) != 0 
-                                                                ? number_format($grandTotal + $totalNotDiedRetiredResignedCompensation, 2) 
-                                                                : 'NIL' }}
-                                                        </b>
+                                                        <b>{{ $grandTotalDeductions > 0 ? number_format($grandTotalDeductions, 2) : 'NIL' }}</b>
                                                     </td>
                                                 </tr>
+
 
                                                 <tr>
                                                     <td style="" colspan="9"></td>

@@ -94,12 +94,16 @@
                                     <div class="form-floating col-md-4 mb-3">
                                         <select class="form-control @error('employee_status') is-invalid @enderror" id="employee_status" name="employee_status" required>
                                             <option value="">Select Employee Status</option>
-                                            <option value="discharged" {{ old('employee_status', $status->employee_status ?? '') == 'discharged' ? 'selected' : '' }}>Discharged</option>
-                                            <option value="dismissed" {{ old('employee_status', $status->employee_status ?? '') == 'dismissed' ? 'selected' : '' }}>Dismissed</option>
                                             <option value="terminated" {{ old('employee_status', $status->employee_status ?? '') == 'terminated' ? 'selected' : '' }}>Terminated</option>
                                             <option value="retrenched" {{ old('employee_status', $status->employee_status ?? '') == 'retrenched' ? 'selected' : '' }}>Retrenched</option>
                                             <option value="resigned" {{ old('employee_status', $status->employee_status ?? '') == 'resigned' ? 'selected' : '' }}>Resigned</option>
                                             <option value="retired" {{ old('employee_status', $status->employee_status ?? '') == 'retired' ? 'selected' : '' }}>Retired</option>
+                                            <option value="breach_of_contract" {{ old('employee_status', $status->employee_status ?? '') == 'breach_of_contract' ? 'selected' : '' }}>Breach of Contract</option>
+                                            <option value="abscond" {{ old('employee_status', $status->employee_status ?? '') == 'abscond' ? 'selected' : '' }}>Abscond</option>
+                                            <option value="employee_exit" {{ old('employee_status', $status->employee_status ?? '') == 'employee_exit' ? 'selected' : '' }}>Employee Exit</option>
+                                            <option value="died" {{ old('employee_status', $status->employee_status ?? '') == 'died' ? 'selected' : '' }}>Died</option>
+
+
                                         </select>
                                         <label for="employee_status" class="ps-4">Employee Status<span class="requiredClass">*</span></label>
                                         @error('employee_status')
