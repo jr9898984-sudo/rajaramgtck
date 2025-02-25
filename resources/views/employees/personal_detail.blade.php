@@ -17,8 +17,14 @@
                 </div>
         @endif
         <div class="d-flex justify-content-end">
-            <button class="btn bg-primary text-white mb-2" id="uploadFileButton" data-bs-toggle="modal" data-bs-target="#uploadModal">
+            <button class="btn bg-primary text-white mb-2 me-2" id="uploadFileButton" data-bs-toggle="modal" data-bs-target="#uploadModal">
                 Employees Details Upload File
+            </button>
+            <button class="btn bg-warning text-white mb-2 me-2" id="uploadEducationFileButton" data-bs-toggle="modal" data-bs-target="#uploadEducationModal">
+                Employees Education Details Upload File
+            </button>
+            <button class="btn bg-secondary text-white mb-2 me-2" id="uploadExperienceFileButton" data-bs-toggle="modal" data-bs-target="#uploadExperienceModal">
+                Employees Experience Details Upload File
             </button>
         </div>
 
