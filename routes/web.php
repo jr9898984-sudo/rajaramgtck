@@ -373,7 +373,6 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/child-labour-form-generate/{name}/{branchId}', [AllPdfGenrationForms::class, 'generateChildLabour']);
 
     Route::get('/maternity-form', [AllPdfGenrationForms::class, 'maternityFormData']);
-    // Route::get('/maternity-form-generate/{branchId}/{employeeId}/{year}/{month}/{prefix}', [AllPdfGenrationForms::class, 'generatematernitypdf']);
     Route::get('/maternity-form-generate/{prefix}/{branchId}/{employeeId}/{year}/{month}/{stateId}', 
     [AllPdfGenrationForms::class, 'generatematernitypdf']);
 
@@ -382,8 +381,11 @@ Route::middleware([LoginAuth::class])->group(function () {
    Route::get('/ot-register-list', [AllPdfGenrationForms::class, 'otlist']);
    Route::get('/ot-form-generate/{branchId}/{year}/{month}/{prefix}', [AllPdfGenrationForms::class, 'generateotpdf']);
    
-   Route::get('/nf-register-list', [AllPdfGenrationForms::class, 'NFlist']);
-   Route::get('/nf-form-generate/{branchId}/{year}/{month}/{prefix}', [AllPdfGenrationForms::class, 'generatenfpdf']);
+//    Route::get('/nf-register-list', [AllPdfGenrationForms::class, 'NFlist']);
+//    Route::get('/nf-form-generate/{branchId}/{year}/{month}/{prefix}', [AllPdfGenrationForms::class, 'generatenfpdf']);
+ 
+Route::get('/nf-register-list', [AllPdfGenrationForms::class, 'NFlist']);
+Route::get('/nf-form-generate/{branchId}/{year}/{month}/{prefix}/{stateId}', [AllPdfGenrationForms::class, 'generatenfpdf']);
 
 
     Route::get('/lwf-monthly-list', [AllPdfGenrationForms::class, 'lwfFormData']);
