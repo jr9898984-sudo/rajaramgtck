@@ -6,7 +6,9 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="editDirectorModalLabel">Edit Directors</h5>
-                <button type="button" class="btn btn-dark" data-dismiss="modal">  <span aria-hidden="true">&times;</span></button>
+                <button type="button" class="btn btn-dark" id="manualCloseBtn">
+    <span aria-hidden="true">&times;</span>
+</button>
 
                   
                
@@ -46,11 +48,25 @@
                         </a>
                         
                         <!-- Button for 'Cancel' with the same size -->
-                        <button type="button" class="btn btn-dark btn-sm" data-dismiss="modal">Cancel</button>
-                    </div>
+                        <a id="closeModalBtn" class="btn btn-dark btn-sm" href="#">Cancel</a>
+                        </div>
 
                 </form>
             </div>
         </div>
     </div>
 </div>   
+<script>
+    $(document).ready(function () {
+        // Close modal when Cancel button is clicked
+        $("#closeModalBtn").click(function (e) {
+            e.preventDefault();
+            $("#editDirectorModal").modal("hide"); 
+        });
+
+        // Close modal when close (×) button is clicked
+        $("#manualCloseBtn").click(function () {
+            $("#editDirectorModal").modal("hide");
+        });
+    });
+</script>
