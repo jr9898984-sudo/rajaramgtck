@@ -109,39 +109,33 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                <?php $i = 1; ?>
-                                    @foreach($detailsData as $detail)
-                                        <tr>
-                                            <td>{{$i++}}</td>
-                                            <td>{{ $detail->state_name }}</td>
-                                            <td>{{ $detail->branch_prefix }}</td>
-                                            <td>{{ $detail->branch_name }}</td>
-                                            <td>Advance Register Form</td>
-                                            <td>{{ \Carbon\Carbon::parse($detail->month)->format('M, Y') }}</td>
-                                            <td>
-                                            
-                                            @if(isset($stateswiseprefix[$detail->id]))
-                                                @php 
-                                                    $formPrefixes = $stateswiseprefix[$detail->id]; 
-                                                    $processedStates[] = $detail->state_name; 
-                                                @endphp
 
-                                                @if($formPrefixes->contains('KAAD'))
-                                                    <a class="btn btn-primary btn-sm" 
-                                                    href="{{ url('advance-amount-form-generate/' . $detail->branch_entity_id . '/' . $detail->month . '/KAAD') }}">
-                                                        Download
-                                                    </a>
-                                                @endif
-                                            @endif
 
-                                            </td>
-                                        </tr>
+                                @php $serialNumber = 1; @endphp
+
+                                    @foreach($advanceamount as $state)
+                                        @foreach($state['branches'] as $branches)
+                                            @foreach($branches as $branch)
+                                                <tr>
+                                                    <td>{{ $serialNumber++ }}</td>
+                                                    <td>{{ $state['state_name'] ?? 'N/A' }}</td>
+                                                    <td>{{ $branch['branch_prefix'] ?? 'N/A' }}</td>
+                                                    <td>{{ $branch['branch_name'] ?? 'N/A' }}</td>
+                                                    <td>{{ $branch['form_name'] ?? 'N/A' }}</td>
+                                                    <td>{{ isset($branch['month']) ? \Carbon\Carbon::parse($branch['month'])->format('M, Y') : 'N/A' }}</td>
+                                                    <td>
+                                                        <a class="btn btn-primary btn-sm" 
+                                                        href="{{ url($branch['function_url_name'] ?? '#' , [$branch['branch_entity_id'], $branch['month'], $branch['form_prefix']]) }}">
+                                                            Download
+                                                        </a>
+                                                    </td>
+                                                </tr>
+                                            @endforeach
+                                        @endforeach
                                     @endforeach
                                 </tbody>
                             </table>
                         </div>
-                
-
 
                     </div>
                 </div>
