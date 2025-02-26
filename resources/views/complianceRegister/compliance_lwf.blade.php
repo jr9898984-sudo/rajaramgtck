@@ -125,20 +125,20 @@
                                                 <td>{{ $lwf->state_name ?? 'N/A' }}</td>
                                                 <td>{{ $lwf->branch_name ?? 'N/A' }}</td>
                                                 <td>{{ $lwf->branch_code ?? 'N/A' }}</td>
-                                                    <td>{{ $lwf->employee_id ?? 'N/A' }}</td>
-                                                    <td>{{ $lwf->category ?? 'N/A' }}</td>
+                                                <td>{{ $lwf->employee_id ?? 'N/A' }}</td>
+                                                <td>{{ $lwf->category ?? 'N/A' }}</td>
                                                     
                                                 </tr>
                                             @endforeach
                                     
-                                </tbody>
+                                    </tbody>
                                  
                                 </table>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
+              </div>
 
         </div>
     </div>

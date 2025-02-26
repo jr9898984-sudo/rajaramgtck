@@ -407,7 +407,7 @@ Route::get('/nf-form-generate/{branchId}/{year}/{month}/{prefix}/{stateId}', [Al
     Route::get('/advance-amount-form-generate/{branchId}/{advanceDate}/{prefix}', [AllPdfGenrationForms::class, 'generateadvanceAmount']);
 
     Route::get('/ease-compliance-form', [EaseCompliancePdfController::class, 'easeComplianceData']);
-    Route::get('/ease-compliance-form-generate/{branchId}/{complianceYear}/{complianceDate}/{prefix}', [EaseCompliancePdfController::class, 'generateCompliancePdf']);
+    Route::get('/ease-compliance-form-generate/{branchId}/{complianceYear}/{complianceDate}/{prefix}/{stateId}', [EaseCompliancePdfController::class, 'generateCompliancePdf']);
     Route::get('/download-sample-compliance-lwf', [EaseOfComplianceLWFController::class, 'downloadSampleCompliance'])->name('downloadSampleCompliance');
 
 
