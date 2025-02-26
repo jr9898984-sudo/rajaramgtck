@@ -82,7 +82,7 @@
                                             <input type="text" class="form-control @error('directory_name') is-invalid @enderror" 
                                                 id="directory_name" name="directory_name" placeholder="Enter Directory Name"
                                                 value="{{ old('directory_name', $statewise->directory_name ?? '') }}">
-                                            <label for="directory_name" class="ps-4">Directory Name</label>
+                                            <label for="directory_name" class="ps-4"> PDF Directory Name</label>
                                             @error('directory_name')
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror
@@ -92,7 +92,7 @@
                                             <input type="text" class="form-control @error('html_form_name') is-invalid @enderror" 
                                                 id="html_form_name" name="html_form_name" placeholder="Enter Nominated Person Name"
                                                 value="{{ old('html_form_name', $statewise->html_form_name ?? '') }}">
-                                            <label for="html_form_name" class="ps-4">HTML Form Name</label>
+                                            <label for="html_form_name" class="ps-4"> PDF HTML Form Name</label>
                                             @error('html_form_name')
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror
