@@ -1262,56 +1262,81 @@ public function supensionData($branchSelect, $supensionDate) {
             return $pdf->stream('pdf-generation.pdf');
 
         }
+        
+        
+        public function formblwfdetail(Request $request)
+                {
+                    // Define the view page
+                    $data['page'] = "FormBLWF.form_b_lwf_list";
 
-        public function formblwfdetail(Request $request) {
-            $data['page'] = "FormBLWF.form_b_lwf_list";
+                    // Fetch the branch parameter from the request (default to null)
+                    $branch = $request->query('branch', null);
 
-            // Fetch the branch parameter from the request or default to null
-            $branch = $request->query('branch', null);
+                    // Fetch company hierarchy data
+                    $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
 
-            // Fetch company hierarchy
-            $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+                    // Build the base query for pay register details
+                    $query = PayRegister::join('company_branch', 'company_branch.branch_entity_id', '=', 'pay_register.branch_entity_id')
+                        ->join('states', 'company_branch.branch_state_id', '=', 'states.id')
+                        ->where('pay_register.is_active', 1);
 
-            // Build the query for pay register details
-            $query = PayRegister::join('company_branch', 'company_branch.branch_entity_id', '=', 'pay_register.branch_entity_id')
-                ->join('states', 'company_branch.branch_state_id', '=', 'states.id')
-                ->where('pay_register.is_active', 1);
+                    // Apply branch filter if provided
+                    if ($branch) {
+                        $query->where('pay_register.branch_entity_id', $branch);
+                    }
 
-            // Apply branch filter if branch is provided
-            if ($branch) {
-                $query->where('pay_register.branch_entity_id', $branch);
-            }
+                    // Execute the query and fetch pay register details
+                    $payRegisterDetails = $query
+                        ->select(
+                            'pay_register.branch_entity_id',
+                            'company_branch.branch_name',
+                            'company_branch.branch_prefix',
+                            'states.state_name',
+                            'states.id as state_id'
+                        )
+                        ->selectRaw('YEAR(pay_register.monthly_start_date) as year')
+                        ->groupBy('pay_register.branch_entity_id', 'year')
+                        ->orderBy('year', 'desc') // Order by year descending
+                        ->get();
 
-            // Execute the query to get pay register details
-            $payRegisterDetails = $query
-                ->select(
-                    'pay_register.branch_entity_id',
-                    'company_branch.branch_name',
-                    'company_branch.branch_prefix',
-                    'states.state_name',
-                    'states.id as state_id' // Select state ID for later use
-                )
-                ->selectRaw('YEAR(pay_register.monthly_start_date) as year')
-                ->groupBy('pay_register.branch_entity_id', 'year')
-                ->orderBy('year', 'desc') // Order results by year in descending order
-                ->get();
+                    // Fetch state-wise form prefixes
+                    $stateIds = $payRegisterDetails->pluck('state_id')->toArray();
+                    $stateWiseForms = StateWiseAllForms::whereIn('state_id', $stateIds)
+                        ->where('form_prefix', 'LIKE', '%QF%') // Filter forms with "QF" prefix
+                        ->select('state_id', 'form_prefix', 'form_name','function_url_name') 
+                        ->get()
+                        ->groupBy('state_id');
 
-            // Collect unique state IDs from the pay register details
-            $stateIds = $payRegisterDetails->pluck('state_id')->unique();
+                    // Merge data and group by state and branch
+                    $data['formblwfdata'] = $payRegisterDetails->groupBy('state_id')->map(function ($branches, $stateId) use ($stateWiseForms) {
+                        $stateForms = $stateWiseForms[$stateId] ?? collect();
+                        $firstForm = $stateForms->first(); // Get the first matching form
 
-            // Retrieve state-wise forms for the collected state IDs
-            $stateWiseForms = StateWiseAllForms::whereIn('state_id', $stateIds)->get();
+                        return [
+                            'state_id' => $stateId,
+                            'state_name' => $branches->first()->state_name,
+                            'branches' => $branches->groupBy('branch_entity_id')->map(function ($branchData) use ($firstForm, $stateId) {
+                                return $branchData->map(function ($formblwf) use ($firstForm, $stateId) {
+                                    return [
+                                        'form_prefix' => $firstForm->form_prefix ?? null,
+                                        'form_name'   => $firstForm->form_name ?? null,
+                                        'function_url_name'   => $firstForm->function_url_name ?? null,
+                                        'branch_entity_id' => $formblwf->branch_entity_id,
+                                        'branch_name' => $formblwf->branch_name,
+                                        'branch_prefix' => $formblwf->branch_prefix,
+                                        'year' => $formblwf->year, // Already extracted in query
+                                        'state_id' => $stateId,
+                                        'state_name' => $formblwf->state_name, // Fetch from branch data
+                                    ];
+                                });
+                            }),
+                        ];
+                    });
 
-            // Group forms by state ID and map to their form prefixes
-            $data['stateswiseprefix'] = $stateWiseForms->groupBy('state_id')->map(function ($forms) {
-                return $forms->pluck('form_prefix');
-            });
+                    // Return the view with data
+                    return view('admin-main-view', $data);
+                }
 
-            // Assign pay register details to the data array
-            $data['payRegisterDetails'] = $payRegisterDetails;
-            // Return the view with the data
-            return view('admin-main-view', $data);
-        }
 
 
         public function maternityFormData($branchSelect, $employeeId, $year, $month, $state_id)
@@ -2014,31 +2039,43 @@ private function calculatePL($detailsData, $month, $employeeId)
         }
 
         // Execute query and get results
-        $data['ChildLabour'] = $query
-            ->groupBy('child_labour.branch_entity_id', 'child_labour.month_year') // Grouping properly
-            ->orderBy('child_labour.month_year', 'desc')
-            ->get();
-
+        $childLabourData = $query
+        ->groupBy('child_labour.branch_entity_id', 'child_labour.month_year') // Proper grouping
+        ->orderBy('child_labour.month_year', 'desc')
+        ->get();
         // Fetch state-wise form prefixes
-        $stateIds = $data['ChildLabour']->pluck('state_id')->toArray();
-
-            // Fetch state-wise forms with filtering for specific form prefixes
-            $stateWiseForms = StateWiseAllForms::whereIn('state_id', $stateIds)
-                ->whereIn('form_prefix', ['TNCL', 'KACL']) // Apply filtering
-                ->select('state_id', 'form_prefix', 'form_name') // Ensure correct columns are selected
-                ->get();
-
-            // Group forms by state ID
-            $data['stateswiseprefix'] = $stateWiseForms->groupBy('state_id')->map(function ($forms) {
-                return $forms->map(function ($form) {
-                    return [
-                        'form_prefix' => $form->form_prefix,
-                        'form_name' => $form->form_name,
-                        'state_id' => $form->state_id
-                    ];
-                });
-            });
-
+        $stateIds = $childLabourData->pluck('state_id')->toArray();
+        $stateWiseForms = StateWiseAllForms::whereIn('state_id', $stateIds)
+            ->where('form_prefix', 'LIKE', '%CL%') // Apply filtering
+            ->select('state_id', 'form_prefix', 'form_name') 
+            ->get()
+            ->groupBy('state_id');
+    
+        // Merge data and group by state and branch
+        $data['ChildLabour'] = $childLabourData->groupBy('state_id')->map(function ($branches, $stateId) use ($stateWiseForms) {
+            $stateForms = $stateWiseForms[$stateId] ?? collect();
+            $firstForm = $stateForms->first(); // Get the first matching form
+    
+            return [
+                'state_id' => $stateId,
+                'state_name' => $branches->first()->state_name,
+                'branches' => $branches->groupBy('branch_entity_id')->map(function ($branchData) use ($firstForm, $stateId, $branches) {
+                    return $branchData->map(function ($child) use ($firstForm, $stateId, $branches) {
+                        return [
+                            'form_prefix' => $firstForm->form_prefix ?? null,
+                            'form_name' => $firstForm->form_name ?? null,
+                            'branch_entity_id' => $child->branch_entity_id,
+                            'branch_name'      => $child->branch_name,
+                            'branch_prefix'    => $child->branch_prefix,
+                            'month_year'       => $child->month_year,
+                            'state_id' => $stateId,
+                            'state_name' => $branches->first()->state_name,
+                        ];
+                    });
+                }),
+            ];
+        });
+    // Return the view with data
 
         // Return the view with data
         return view('admin-main-view', $data);

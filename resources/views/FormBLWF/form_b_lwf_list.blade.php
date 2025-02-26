@@ -94,42 +94,33 @@
                                             <th>Action</th>
                                         </tr>
                                     </thead>
+
                                     <tbody>
-                                    @php $i = 1; @endphp
-                                    @foreach($payRegisterDetails as $payRegister)
-                                        <tr>
-                                            <td>{{ $i++ }}</td>
-                                            <td>{{ $payRegister->state_name ?? 'N/A' }}</td>
-                                            <td>{{ $payRegister->branch_prefix ?? 'N/A' }}</td>
-                                            <td>{{ $payRegister->branch_name ?? 'N/A' }}</td>
-                                            <td>Form 'B' LWF Quarterly</td>
-                                            <td>{{ $payRegister->year ?? 'N/A' }}</td>
-                                            <td>
-                                           
-                                            
-                                                @if(isset($stateswiseprefix[$payRegister->state_id]))
-                                                            @php 
-                                                                $formPrefixes = $stateswiseprefix[$payRegister->state_id]; 
-                                                                $processedStates[] = $payRegister->state_name; // Mark this state as processed
-                                                            @endphp
 
-                                                            @if($formPrefixes->contains('KAQF'))
-                                                            <a class="btn btn-primary btn-sm" href="{{ url('formb/' . $payRegister->branch_entity_id . '/' . $payRegister->year. '/KAQF') }}">
-                                                                Download
-                                                                    </a>
-                                                            @endif
+                                        @php $serialNumber = 1; @endphp
 
-                                                            @if($formPrefixes->contains('TNQF'))
-                                                            <a class="btn btn-primary btn-sm" href="{{ url('formb/' . $payRegister->branch_entity_id . '/' . $payRegister->year. '/TNQF') }}">
+                                        @foreach($formblwfdata as $state)
+                                            @foreach($state['branches'] as $branches)
+                                                @foreach($branches as $branch)
+                                                    <tr>
+                                                        <td>{{ $serialNumber++ }}</td>
+                                                        <td>{{ $state['state_name'] }}</td>
+                                                        <td>{{ $branch['branch_prefix'] ?? 'N/A' }}</td>
+                                                        <td>{{ $branch['branch_name'] ?? 'N/A' }}</td>
+                                                        <td>{{ $branch['form_name'] ?? 'N/A' }}</td>
+                                                        <td>{{ $branch['year'] }}</td>
+                                                        <td>
+                                                            <a class="btn btn-primary btn-sm" 
+                                                            href="{{ url($branch['function_url_name'] .  '/' . $branch['branch_entity_id'] . '/' . $branch['year'] . '/' . $branch['form_prefix']) }}">
                                                                 Download
                                                             </a>
-                                                                @endif
+                                                        </td>
+                                                    </tr>
+                                                @endforeach
+                                            @endforeach
+                                        @endforeach
 
-                                                        @endif
-                                            </td>
-                                        </tr>
-                                    @endforeach
-                                    </tbody>
+                                        </tbody>
                                 </table>
                             </div>
 
