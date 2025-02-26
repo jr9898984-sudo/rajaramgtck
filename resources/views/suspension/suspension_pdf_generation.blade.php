@@ -95,59 +95,55 @@
                                     </form>
 
                                     <div class="table-responsive">
-                                <table id="suspensionpdf" class="table table-striped table-bordered mt-4">
-                                      <thead>
-                                    <tr>
-                                        <th>SI No</th>
-                                        <th>State Name</th>
-                                        <th>Branch Code</th>
-                                        <th>Branch Name</th>
-                                        <th>Form Name</th>
-                                        <th>Periodic Cycle</th>
-                                        <th>Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                <?php $i = 1; ?>
-                                    @foreach($detailsData as $detail)
+                                    <table id="suspensionpdf" class="table table-striped table-bordered mt-4">
+                                    <thead>
                                         <tr>
-                                            <td>{{$i++}}</td>
-                                            <td>{{ $detail->state_name ?? 'N/A' }}</td>
-                                            <td>{{ $detail->branch_prefix ?? 'N/A' }}</td>
-                                            <td>{{ $detail->branch_name ?? 'N/A' }}</td>
-                                            <td>Suspension Register Form</td>
-                                            <td>{{ \Carbon\Carbon::parse($detail->date_of_suspension)->format('M, Y') }}</td>
-                                            <td>
-
-                                            @if(isset($stateswiseprefix[$detail->state_id]))
-                                                @php 
-                                                    $formPrefixes = $stateswiseprefix[$detail->state_id]; 
-                                                    $processedStates[] = $detail->state_name; // Mark this state as processed
-                                                @endphp
-
-                                                @if($formPrefixes->contains('TNSF'))
-                                                        <a class="btn btn-primary btn-sm" href="{{ url('suspension-form-generate/' . ($detail->branch_entity_id ? $detail->branch_entity_id : '') . '/' . $detail->month. '/TNSF') }}">
-                                                            Download
-                                                    </a>
-                                                @endif
-
-                                                @if($formPrefixes->contains('KASF'))
-                                                <a class="btn btn-primary btn-sm" href="{{ url('suspension-form-generate/' . ($detail->branch_entity_id ? $detail->branch_entity_id : '') . '/' . $detail->month. '/KASF') }}">
-                                                            Download
-                                            </a>
-                                                    @endif
-
-                                            @endif
-                     
-                                            </td>
+                                            <th>SI No</th>
+                                            <th>State Name</th>
+                                            <th>Branch Code</th>
+                                            <th>Branch Name</th>
+                                            <th>Form Name</th>
+                                            <th>Periodic Cycle</th>
+                                            <th>Action</th>
                                         </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-                
+                                    </thead>
+                                    <tbody>
+                                        @php $serialNumber = 1; @endphp
 
-                
+                                        @foreach($SuspensionData as $state)
+                                            @foreach($state['branches'] as $branches)
+                                                @foreach($branches as $branch)
+                                                    <tr>
+                                                        <td>{{ $serialNumber++ }}</td>
+                                                        <td>{{ $state['state_name'] ?? 'N/A' }}</td>
+                                                        <td>{{ $branch['branch_prefix'] ?? 'N/A' }}</td>
+                                                        <td>{{ $branch['branch_name'] ?? 'N/A' }}</td>
+                                                        <td>{{ $branch['form_name'] ?? 'N/A' }}</td>
+                                                        <td>
+                                                            @if(!empty($branch['date_of_suspension']))
+                                                                {{ \Carbon\Carbon::parse($branch['date_of_suspension'])->format('M, Y') }}
+                                                                @php
+                                                                    $month = \Carbon\Carbon::parse($branch['date_of_suspension'])->format('n');
+                                                                @endphp                                                  
+                                                                @else
+                                                                N/A
+                                                            @endif
+                                                        </td>
+                                                        <td>
+
+                                                            <a class="btn btn-primary btn-sm"
+                                                            href="{{ url($branch['function_url_name'] . '/' . $branch['branch_entity_id'] . '/' . ($month ?? '') . '/' . $branch['form_prefix']) }}">
+                                                            Download
+                                                            </a>
+                                                        </td>
+                                                    </tr>
+                                                @endforeach
+                                            @endforeach
+                                        @endforeach
+                                    </tbody>
+                                </table>
+
+                        </div>
 
                     </div>
                 </div>

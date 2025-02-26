@@ -1826,6 +1826,9 @@ private function calculatePL($detailsData, $month, $employeeId)
     // Return the PDF as a stream
     return $pdf->stream('pdf-generation.pdf');
     }
+       
+    
+    
     public function suspensionRegisterData(Request $request)
     {
         // Fetch company hierarchy data
@@ -1862,16 +1865,17 @@ private function calculatePL($detailsData, $month, $employeeId)
             )
             ->selectRaw('MONTH(suspension.date_of_suspension) as month')
             ->selectRaw('YEAR(suspension.date_of_suspension) as year')
-            ->groupBy('suspension.branch_entity_id', 'month', 'year'); // Group by branch, month, and year if necessary
+            ->selectRaw("DATE_FORMAT(suspension.date_of_suspension, '%Y-%m') as month_year") // Add month_year column
+            ->groupBy('suspension.branch_entity_id', 'month', 'year'); // Group by branch, month, and year
 
         // Apply filters
         if ($branchSelect) {
-            $query->where('branch_entity_id', $branchSelect);
+            $query->where('suspension.branch_entity_id', $branchSelect);
         }
 
         if ($monthYear) {
-            $query->whereRaw('MONTH(date_of_suspension) = ?', [$currentMonth])
-                  ->whereRaw('YEAR(date_of_suspension) = ?', [$currentYear]);
+            $query->whereRaw('MONTH(suspension.date_of_suspension) = ?', [$currentMonth])
+                ->whereRaw('YEAR(suspension.date_of_suspension) = ?', [$currentYear]);
         }
 
         // Execute the query
@@ -1880,23 +1884,46 @@ private function calculatePL($detailsData, $month, $employeeId)
         // Collect unique state IDs from the suspension details
         $stateIds = $detailsData->pluck('state_id')->unique();
 
-        // Retrieve state-wise forms only if there are valid state IDs
+        // Get form details for each state
+        $stateWiseForms = StateWiseAllForms::whereIn('state_id', $stateIds)
+            ->where('form_prefix', 'LIKE', '%SF%')
+            ->select('state_id', 'form_prefix', 'form_name', 'function_url_name')
+            ->get()
+            ->groupBy('state_id');
 
-            $stateWiseForms = StateWiseAllForms::whereIn('state_id', $stateIds)->get();
-            // Group forms by state ID and map to their form prefixes
-            $stateswiseprefix = $stateWiseForms->groupBy('state_id')->map(function ($forms) {
-                return $forms->pluck('form_prefix');
-            });
-
-
+        // Structure the data properly
+        $suspensionData = $detailsData->groupBy('state_id')->map(function ($branches, $stateId) use ($stateWiseForms) {
+            // Get forms for the specific state
+            $stateForms = $stateWiseForms[$stateId] ?? collect();
+            $firstForm = $stateForms->first(); // Get the first form (if available)
+            return [
+                'state_id' => $stateId,
+                'state_name' => $branches->first()->state_name,
+                'branches' => $branches->groupBy('branch_entity_id')->map(function ($branchData) use ($firstForm, $stateId) {
+                    return $branchData->map(function ($supension) use ($firstForm, $stateId) {
+                        return [
+                            'form_prefix' => $firstForm->form_prefix ?? null,
+                            'function_url_name' => $firstForm->function_url_name ?? null,
+                            'form_name' => $firstForm->form_name ?? null,
+                            'branch_entity_id' => $supension->branch_entity_id,
+                            'branch_name' => $supension->branch_name,
+                            'branch_prefix' => $supension->branch_prefix,
+                            'date_of_suspension' => $supension->date_of_suspension, // Now properly included
+                            'state_id' => $stateId,
+                            'state_name' => $supension->state_name,
+                        ];
+                    });
+                }),
+            ];
+        });
 
         // Prepare data to pass to the view
         $data = [
-            'detailsData' => $detailsData,
-            'stateswiseprefix' => $stateswiseprefix,
             'companies' => $companies,
+            'SuspensionData' => $suspensionData,
             'page' => "suspension.suspension_pdf_generation",
         ];
+
         // Return view with data
         return view('admin-main-view')->with($data);
     }
