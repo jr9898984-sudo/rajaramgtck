@@ -48,9 +48,6 @@
                             <!-- Include the form for employee details -->
                             @include('employees.employee_all_form_cards')
                         </div>
-                    </div>
-                </div>
-                </div>
             </div>
         </div>
     </div>

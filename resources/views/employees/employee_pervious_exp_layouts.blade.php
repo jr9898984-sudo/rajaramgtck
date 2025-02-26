@@ -65,7 +65,7 @@
     </div>
 </div>
 
-
+</div>
 </div> <!-- End of ROW  -->
 </div> <!-- End of ROW  -->
 

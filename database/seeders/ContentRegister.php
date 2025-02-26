@@ -303,10 +303,40 @@ class ContentRegister extends Seeder
                         'FATHER_NAME' => 'Shiva',
                         'MOTHER_NAME' => 'Asha',
                         'MARITAL_STATUS' => 'Single',
+                        'SPOUSE_NAME' => '',
                         'RELIGION' => 'Hindu',
                         'NATIONALITY' => 'Indian',
                         'BLOOD_GROUP' => 'O+',
                         'PHYSICAL_HANDICAPPED' => 'Yes',
+                    ],
+                    'contact_details' => [
+                        'MOBILE_NUMBER' => '9753245678',
+                        'ALTERNATE_MOBILE_NUMBER' => '8907646574',
+                        'OFFICIAL_EMAIL_ID' => 'dilip123@gmail.com',
+                        'PERSONAL_EMAIL_ID' => 'dilip123@gmail.com',
+                        'WORK_PHONE_NUMBER' => '3456789098',
+                    ],
+                    'address_details' => [
+                        'CURRENT_ADDRESS' => '123 Main Street',
+                        'CURRENT_COUNTRY' => 'India',
+                        'CURRENT_PINCODE' => '560001',
+                        'CURRENT_STATE' => 'Karnataka',
+                        'CURRENT_CITY' => 'Bengaluru',
+                        'PERMANENT_ADDRESS' => '456 Elm Street',
+                        'PERMANENT_COUNTRY' => 'India',
+                        'PERMANENT_PINCODE' => '110001',
+                        'PERMANENT_STATE' => 'Delhi',
+                        'PERMANENT_CITY' => 'New Delhi',
+                    ],
+                    'bank_details' => [
+                        'BANK_NAME' => 'XYZ Bank',
+                        'ACCOUNT_HOLDER_NAME' => 'Dilip Dhara',
+                        'BANK_ACCOUNT_NUMBER' => '1234567890123456',
+                        'IFSC_CODE' => 'XYZB0001234',
+                    ],
+                    'identity_information' => [
+                        'AADHAAR_CARD_NUMBER' => '345676568987',
+                        'PAN_CARD_NUMBER' => 'ABCDE1234F',
                     ],
                     'job_details' => [
                         'EMPLOYEE_ID' => 'CI0001',
@@ -351,10 +381,40 @@ class ContentRegister extends Seeder
                         'FATHER_NAME' => 'Mahesh',
                         'MOTHER_NAME' => 'Kavita',
                         'MARITAL_STATUS' => 'Married',
+                        'SPOUSE_NAME' => 'Divya',
                         'RELIGION' => 'Hindu',
                         'NATIONALITY' => 'Indian',
                         'BLOOD_GROUP' => 'A+',
                         'PHYSICAL_HANDICAPPED' => 'No',
+                    ],
+                    'contact_details' => [
+                        'MOBILE_NUMBER' => '9876543212',
+                        'ALTERNATE_MOBILE_NUMBER' => '9876543212',
+                        'OFFICIAL_EMAIL_ID' => 'raj123@gmail.com',
+                        'PERSONAL_EMAIL_ID' => 'raj123@gmail.com',
+                        'WORK_PHONE_NUMBER' => '8776444599',
+                    ],
+                    'address_details' => [
+                        'CURRENT_ADDRESS' => '123 Main Street',
+                        'CURRENT_COUNTRY' => 'India',
+                        'CURRENT_PINCODE' => '560001',
+                        'CURRENT_STATE' => 'Karnataka',
+                        'CURRENT_CITY' => 'Bengaluru',
+                        'PERMANENT_ADDRESS' => '456 Elm Street',
+                        'PERMANENT_COUNTRY' => 'India',
+                        'PERMANENT_PINCODE' => '110001',
+                        'PERMANENT_STATE' => 'Delhi',
+                        'PERMANENT_CITY' => 'New Delhi',
+                    ],
+                    'bank_details' => [
+                        'BANK_NAME' => 'XYZ Bank',
+                        'ACCOUNT_HOLDER_NAME' => 'Raj Kumar',
+                        'BANK_ACCOUNT_NUMBER' => '1234567890123456',
+                        'IFSC_CODE' => 'XYZB0001234',
+                    ],
+                    'identity_information' => [
+                        'AADHAAR_CARD_NUMBER' => '977655446',
+                        'PAN_CARD_NUMBER' => 'ABCDE1234F',
                     ],
                     'job_details' => [
                         'EMPLOYEE_ID' => 'CI0002',
@@ -627,5 +687,74 @@ class ContentRegister extends Seeder
             'updated_at' => Carbon::now(),
         ]);
         
+        DB::table('content_register')->insert([
+            'page_name' => 'employee-education-details',
+            'header_details' => json_encode([
+                [
+                    'education_details' => [
+                        'EMPLOYEE_ID' => 'CI0001',
+                        'DEGREE' => 'B.Tech',
+                        'COLLEGE' => 'XYZ University',
+                        'BRANCH' => 'Computer Science',
+                        'DEGREE_JOINING_DATE' => '01-08-2018',
+                        'DEGREE_ENDING_DATE' => '31-05-2022',
+                        'DEGREE_STATUS' => 'Completed',
+                        'CGPA' => '8.5',
+                    ],
+
+                ],
+                [
+                    'education_details' => [
+                        'EMPLOYEE_ID' => 'CI0011',
+                        'DEGREE' => 'B.Tech',
+                        'COLLEGE' => 'XYZ University',
+                        'BRANCH' => 'Computer Science',
+                        'DEGREE_JOINING_DATE' => '01-01-2018',
+                        'DEGREE_ENDING_DATE' => '31-05-2022',
+                        'DEGREE_STATUS' => 'Completed',
+                        'CGPA' => '8.5',
+                    ],
+                    
+                ],
+                // Add other records similarly
+            ]),
+            'created_at' => Carbon::now(),
+            'updated_at' => Carbon::now(),
+        ]);
+
+        DB::table('content_register')->insert([
+            'page_name' => 'employee-experience-details',
+            'header_details' => json_encode([
+                [
+                    'experience_details' => [
+                        'EMPLOYEE_ID' => 'CI0011',
+                        'COMPANY_NAME' => 'ABC Technologies',
+                        'JOB_TITLE' => 'Software Engineer',
+                        'DATE_OF_JOINING' => '01-06-2022',
+                        'DATE_OF_RELIEVING' => '15-01-2024',
+                        'PINCODE' => '560100',
+                        'STATE' => 'Karnataka',
+                        'CITY' => 'Bangalore',
+                    ],
+
+                ],
+                [
+                    'experience_details' => [
+                        'EMPLOYEE_ID' => 'CI0001',
+                        'COMPANY_NAME' => 'ABC Technologies',
+                        'JOB_TITLE' => 'Software Engineer',
+                        'DATE_OF_JOINING' => '01-06-2020',
+                        'DATE_OF_RELIEVING' => '15-01-2023',
+                        'PINCODE' => '560100',
+                        'STATE' => 'Karnataka',
+                        'CITY' => 'Bangalore',
+                    ],
+                    
+                ],
+                // Add other records similarly
+            ]),
+            'created_at' => Carbon::now(),
+            'updated_at' => Carbon::now(),
+        ]);
     }
   }

@@ -87,46 +87,60 @@
                                             <th>Branch code</th>
                                             <th>Branch Name</th>
                                             <th>Form Name</th>
+                                            <th> Periodic cycle</th>
                                             <th>Action</th>
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        @php 
-                                            $i = 1; 
-                                            $processedStates = []; // Array to track processed states
-                                        @endphp
-                                        @foreach($nfregister as $nf)
-                                            @if(!in_array($nf->state_name, $processedStates)) <!-- Check if the state has been processed -->
-                                                <tr>
-                                                    <td>{{ $i++ }}</td>
-                                                    <td>{{ $nf->state_name }}</td>
-                                                    <td>{{ $nf->branch_code }}</td>
-                                                    <td>{{ $nf->branch_name }}</td>
-                                                    <td>{{ \Carbon\Carbon::parse($nf->monthly_start_date)->format('M Y') }}</td> <!-- Use $ot->monthly_start_date here -->
-                                                    <td>National Holidays Register</td>
-                                                    <td>
-                                                        @if(isset($stateswiseprefix[$nf->id])) <!-- Check if the state has form prefixes -->
-                                                            @php 
-                                                                $formPrefixes = $stateswiseprefix[$nf->id]->toArray(); // Convert the Collection to an array
-                                                            @endphp
-                                                            
-                                                            <!-- Check for TNOT prefix and display the corresponding download button -->
-                                                            @if(in_array('TNOT', $formPrefixes))  <!-- Corrected this check -->
-                                                                <a class="btn btn-primary btn-sm" 
-                                                                    href="{{ url('nf-form-generate/' . $nf->branch_entity_id . '/' . \Carbon\Carbon::parse($nf->monthly_start_date)->year . '/' . \Carbon\Carbon::parse($nf->monthly_start_date)->month . '/TNNF') }}">
-                                                                    Download
-                                                                </a>
-                                                            @endif
-                                                        @endif
-                                                    </td>
-                                                </tr>
-                                                
-                                                @php 
-                                                    $processedStates[] = $nf->state_name; // Mark this state as processed
-                                                @endphp
-                                            @endif
-                                        @endforeach
-                                    </tbody>
+    @php 
+        $serialNumber = 1; 
+        $processedStates = []; // Track processed states
+    @endphp
+
+    @if(!empty($nfregister) && is_iterable($nfregister))
+        @foreach($nfregister as $nf)
+            @if(!in_array($nf->state_name, $processedStates)) 
+                <tr>
+                    <td>{{ $serialNumber++ }}</td>
+                    <td>{{ $nf->state_name }}</td>
+                    <td>{{ $nf->branch_code ?? 'N/A' }}</td>
+                    <td>{{ $nf->branch_name ?? 'N/A' }}</td>
+                    <td>National Holidays Register</td>
+                    <td>{{ isset($nf->monthly_start_date) ? \Carbon\Carbon::parse($nf->monthly_start_date)->format('M Y') : 'N/A' }}</td>
+                 
+                    <td>
+                        @php 
+                            $hasForm = isset($stateswiseprefix[$nf->state_id]); 
+                            $formPrefix = $hasForm ? $stateswiseprefix[$nf->state_id] : null;
+                        @endphp
+
+                        @if($hasForm && $formPrefix)
+                        <a class="btn btn-primary btn-sm" 
+     href="{{ url('nf-form-generate/' . $nf->branch_entity_id . '/' . \Carbon\Carbon::parse($nf->monthly_start_date)->year . '/' . \Carbon\Carbon::parse($nf->monthly_start_date)->format('m') . '/' . $formPrefix . '/' . $nf->state_id) }}">
+     Download
+</a>
+
+                        @else
+                            <span class="text-muted">No form available</span>
+                        @endif
+                    </td>
+                </tr>
+                @php 
+                    $processedStates[] = $nf->state_name; 
+                @endphp
+            @endif
+        @endforeach
+    @else
+        <tr>
+            <td colspan="7" class="text-center text-danger">No records found</td>
+        </tr>
+    @endif
+</tbody>
+
+
+
+
+
 
 
                                 </table>

@@ -164,8 +164,8 @@
                         State Wise  All PDF Generation
                     </a>
  
-                    <a class="nav-link {{ Request::is('All-pdf-generation-forms') ? 'active' : '' }}"
-                        href="{{ url('/All-pdf-generation-forms') }}">
+                    <a class="nav-link {{ Request::is('All-pdf-generation-forms-list') ? 'active' : '' }}"
+                        href="{{ url('/All-pdf-generation-forms-list') }}">
                         <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
                         Attendance & Payroll List
                     </a>

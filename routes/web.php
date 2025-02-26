@@ -331,9 +331,9 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::post('/State-wise-form-generation-list', [AllPdfGenrationForms::class, 'SetStateWiseFormGeneration']);
 
 
-    Route::get('/All-pdf-generation-forms', [AllPdfGenrationForms::class, 'generatePdforms'])->name('pdf-generation-forms');
+    // Route::get('/All-pdf-generation-forms', [AllPdfGenrationForms::class, 'generatePdforms'])->name('pdf-generation-forms');
 
-    Route::post('/All-pdf-generation-forms-list', [AllPdfGenrationForms::class, 'setgeneratePdforms']);
+    Route::get('/All-pdf-generation-forms-list', [AllPdfGenrationForms::class, 'setgeneratePdforms']);
 
     Route::get('/form-b-lwf-list', [AllPdfGenrationForms::class, 'formblwfdetail']);
     Route::get('/formb/{branchId}/{year}/{prefix}', [AllPdfGenrationForms::class, 'generateFormB']);
@@ -373,22 +373,25 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/child-labour-form-generate/{name}/{branchId}', [AllPdfGenrationForms::class, 'generateChildLabour']);
 
     Route::get('/maternity-form', [AllPdfGenrationForms::class, 'maternityFormData']);
-    Route::get('/maternity-form-generate/{branchId}/{employeeId}/{year}/{month}/{prefix}', [AllPdfGenrationForms::class, 'generatematernitypdf']);
+    Route::get('/maternity-form-generate/{prefix}/{branchId}/{employeeId}/{year}/{month}/{stateId}', 
+    [AllPdfGenrationForms::class, 'generatematernitypdf']);
 
     Route::post('/get-branch-code-by-branch', [ChildLabourController::class, 'getBranchCodesByBranch']);
 
    Route::get('/ot-register-list', [AllPdfGenrationForms::class, 'otlist']);
    Route::get('/ot-form-generate/{branchId}/{year}/{month}/{prefix}', [AllPdfGenrationForms::class, 'generateotpdf']);
    
-   Route::get('/nf-register-list', [AllPdfGenrationForms::class, 'NFlist']);
-   Route::get('/nf-form-generate/{branchId}/{year}/{month}/{prefix}', [AllPdfGenrationForms::class, 'generatenfpdf']);
+//    Route::get('/nf-register-list', [AllPdfGenrationForms::class, 'NFlist']);
+//    Route::get('/nf-form-generate/{branchId}/{year}/{month}/{prefix}', [AllPdfGenrationForms::class, 'generatenfpdf']);
+ 
+Route::get('/nf-register-list', [AllPdfGenrationForms::class, 'NFlist']);
+Route::get('/nf-form-generate/{branchId}/{year}/{month}/{prefix}/{stateId}', [AllPdfGenrationForms::class, 'generatenfpdf']);
 
 
     Route::get('/lwf-monthly-list', [AllPdfGenrationForms::class, 'lwfFormData']);
     Route::get('/lwf-form-generate/{branchId}/{year}/{month}/{prefix}', [AllPdfGenrationForms::class, 'generatelwfpdf']);
 
 
-    Route::get('/formU-list', [FormUController::class, 'formUData']);
     Route::get('/formU-form-generate/{prefix}/{branchId}/{year}/{State}', [AllPdfGenrationForms::class, 'generateformUpdf']);
 
     Route::get('/formU-form-generate-TN/{prefix}/{branchId}/{year}/{State}', [AllPdfGenrationForms::class, 'generateforformTNFUDate']);
@@ -675,6 +678,10 @@ Route::get('/view-employee', [EmployeeController::class, 'view'])->name('view-em
 Route::get('/employees/create', [EmployeeController::class, 'create'])->name('employees.create'); // Route to show the form for creating a new employee
 Route::post('/employees-store', [EmployeesUploadController::class, 'uploadEmployeeFile'])->name('uploadEmployeeFile');
 Route::get('/download-sample-personal-job', [EmployeesUploadController::class, 'PersonalandJobSampleExcel'])->name('PersonalandJobSampleExcel');
+Route::post('/employees-education-store', [EmployeesUploadController::class, 'uploadEmployeeEducation'])->name('uploadEmployeeEducation');
+Route::get('/download-sample-education', [EmployeesUploadController::class, 'EducationSampleExcel'])->name('EducationSampleExcel');
+Route::post('/employees-experience-store', [EmployeesUploadController::class, 'uploadEmployeeExperience'])->name('uploadEmployeeExperience');
+Route::get('/download-sample-experience', [EmployeesUploadController::class, 'experienceSampleExcel'])->name('experienceSampleExcel');
 
 Route::post('/employees/store', [EmployeeController::class, 'store'])->name('employees.store'); // Route to store the new employee data
 // Personal Details

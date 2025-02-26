@@ -50,8 +50,8 @@
                                             <td colspan="5">Month and Year</td>
                                             <td colspan="38"> @if (isset($details) && count($details))
                                             {{ \Carbon\Carbon::parse(
-                                            optional($details[0]->first())->monthly_start_date ?? 
-                                            optional($details[0][0])->monthly_start_date ?? 
+                                            optional($details[0])->monthly_start_date ?? 
+                                            optional($details[0])->monthly_start_date ?? 
                                             'No Date available'
                                         )->format('F-Y') }}
                                          @endif</td>
@@ -91,26 +91,31 @@
                                         </tr>
 
                                         <tr>
-                                            @foreach($dates as $date)
-                                                <td>{{ \Carbon\Carbon::parse($date)->format('d') }}</td> <!-- Show the day for each date -->
-                                            @endforeach
-
-                                            @if (count($dates) < 31) 
-                                                <td></td> <!-- Add extra space for months with 30 days -->
+                                        @foreach($dates as $index => $date)
+                                            @if ($index == count($dates) - 1 && count($dates) == 28)
+                                                <td colspan="4">{{ \Carbon\Carbon::parse($date)->format('d') }}</td> <!-- Last column spans 4 if total dates are 28 -->
+                                            @else
+                                                <td>{{ \Carbon\Carbon::parse($date)->format('d') }}</td> <!-- Normal case -->
                                             @endif
+                                        @endforeach
+
+
+
                                         </tr>
 
 
 
                                         <tr>
-                                            @foreach($dates as $date)
-                                                <td>{{ \Carbon\Carbon::parse($date)->format('D') }}</td> <!-- Show the short form of the weekday -->
-                                            @endforeach
+                                                @foreach($dates as $index => $date)
+                                                    @if ($index == count($dates) - 1 && count($dates) == 28)
+                                                        <td colspan="4">{{ \Carbon\Carbon::parse($date)->format('D') }}</td> <!-- Last column spans 4 if count is 28 -->
+                                                    @else
+                                                        <td>{{ \Carbon\Carbon::parse($date)->format('D') }}</td> <!-- Normal case -->
+                                                    @endif
+                                                @endforeach
 
-                                            @if (count($dates) < 31)
-                                                <td></td> <!-- Add extra space for months with 30 days -->
-                                            @endif
-                                        </tr>
+                                            
+                                            </tr>
 
 
                                                 <?php $i=1; ?>
@@ -169,21 +174,29 @@
                                             <td>{{ $attendance['ESI_NO'] ?? '-' }}</td>
                                             <td>{{ $attendance['PF_NO'] ?? '-' }}</td>
                                             <td>{{ isset($attendance['EAGES_fIXED_INCLUDING_VDA']) ? $attendance['EAGES_fIXED_INCLUDING_VDA'] : '-' }}</td>
+                                                @php $dateCount = 0; @endphp
+                                                @foreach ($attendance as $date => $status)
+                                                    @if (preg_match('/^\d{2}-\d{2}-\d{4}$/', $date))
+                                                        @if ($dateCount == count($attendance) - 1) 
+                                                            @php
+                                                                // Define colspan based on total attendance count
+                                                                $colspan = (count($attendance) == 28) ? 4 : ((count($attendance) == 30) ? 2 : 1);
+                                                            @endphp
+                                                            <td colspan="{{ $colspan }}">{{ $status }}</td> <!-- Increase colspan for 28 and 30 days -->
+                                                        @else
+                                                            <td>{{ $status }}</td>
+                                                        @endif
+                                                        @php $dateCount++; @endphp
+                                                    @endif
+                                                @endforeach
 
-                                            @php $dateCount = 0; @endphp
-                                            @foreach ($attendance as $date => $status)
-                                                @if (preg_match('/^\d{2}-\d{2}-\d{4}$/', $date))
 
-                                                    <td>{{ $status }}</td>
-                                                    @php $dateCount++; @endphp
-                                                @endif
-                                            @endforeach
-
-                                            @if ($dateCount < 31)
+                                                @if ($dateCount < 31)
                                                 @for ($i = $dateCount; $i < 31; $i++)
-                                                    <td></td> <!-- Add extra blank cells for missing days -->
+                                                    <td></td>
                                                 @endfor
                                             @endif
+                                          
 
                                             <td>{{ isset($attendance['NO_OF_PAYABLE_DAYS']) ? $attendance['NO_OF_PAYABLE_DAYS'] : '-' }}</td>
                                             <td>{{ $attendance['TOTAL_OT_HOURS_WORKED'] ?? '-' }}</td>
@@ -192,23 +205,27 @@
                                                                             @endforeach
 
                                                                             <!-- Display Totals Row -->
-                                                                            <tr style="height: 80px;">
+                                        <tr style="height: 80px;">
                                             <th colspan="9">Total</th>
                                             <th>{{ $eagesFixedTotal }}</th> <!-- Total of EAGES_fIXED_INCLUDING_VDA -->
 
                                             <!-- Loop to display the count of 'P' for each date -->
                                             @php $dateCount = 0; @endphp
                                             @foreach ($overallPresentCounts as $date => $count)
-                                                <th>{{ $count }}</th>
+                                                @if ($dateCount == count($overallPresentCounts) - 1) 
+                                                    @php
+                                                        // Define colspan based on total count of overallPresentCounts
+                                                        $colspan = (count($overallPresentCounts) == 28) ? 4 : ((count($overallPresentCounts) == 30) ? 2 : 1);
+                                                    @endphp
+                                                    <th colspan="{{ $colspan }}">{{ $count }}</th> <!-- Increase colspan for 28 and 30 days -->
+                                                @else
+                                                    <th>{{ $count }}</th>
+                                                @endif
                                                 @php $dateCount++; @endphp
                                             @endforeach
 
-                                            <!-- Add blank cells for the remaining days if less than 31 -->
-                                            @if ($dateCount < 31)
-                                                @for ($i = $dateCount; $i < 31; $i++)
-                                                    <th></th>
-                                                @endfor
-                                            @endif
+
+                                       
 
                                             <th>{{ $payableDaysTotal }}</th> <!-- Total of NO_OF_PAYABLE_DAYS -->
                                             <th>{{ $attendance['TOTAL_OT_HOURS_WORKED'] ?? '-' }}</th> <!-- OT Hours -->

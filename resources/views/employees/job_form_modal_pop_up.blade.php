@@ -11,7 +11,7 @@
              <div class="modal-body">
                     <form id="jobForm" method="POST" action="{{ isset($job_data['emp_comapny_job_id']) ? route('storeJobInfo', $job_data['emp_comapny_job_id']) : route('storeJobInfo') }}" enctype="multipart/form-data" novalidate>
                     @csrf
-                    <meta name="csrf-token" content="{{ csrf_token() }}">;
+                    <meta name="csrf-token" content="{{ csrf_token() }}">
                     <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0'}}">
                     <!-- Hidden field for employee personal details -->
                     <input type="hidden" name="employee_personal_id" value="{{ $personal_data['emp_per_id'] ?? '' }}"required>

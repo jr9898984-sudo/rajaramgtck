@@ -67,7 +67,7 @@
                                                 <th>Date on which
                                                     made
                                                     permanent</th>
-                                                <th>PRemarks</th>
+                                                <th>Remarks</th>
                                                 <th>Signature of the
                                                         workman with date (to
                                                         attest the entries)</th>
@@ -89,38 +89,44 @@
                                             </tr>
                                             <?php $i=1; ?>  
                                             @foreach($details as $detail)
-    
                                             <tr style="text-align: center;">
                                                 <td>{{ $i++ }}</td>
                                                 <td>{{ $detail->employee_id ?? 'Nill' }}</td>
                                                 <td>{{ $detail->fullname ?? 'Nill' }} and {{ $detail->current_address_line1 ?? 'Nill' }}</td>
                                                 <td>{{ $detail->designation_name ?? 'Nill' }}</td>
-                                                <td>{{ $detail->employment_type ?? 'Nill' }}</td>
+                                                <td>{{ isset($detail->employment_type) ? ucwords(str_replace('_', ' ', $detail->employment_type)) : 'Nill' }}</td>
+                                                
+                                                <!-- Joining Date -->
                                                 <td>
-                                                    @if(!empty($detail->entity_date_of_joining))
+                                                    @if(!empty($detail->entity_date_of_joining) && $detail->entity_date_of_joining != 'NIL')
                                                         {{ \Carbon\Carbon::parse($detail->entity_date_of_joining)->format('d M, Y') }}
                                                     @else
                                                         Nill
                                                     @endif
                                                 </td>
+
+                                                <!-- Completion of 480 Days -->
                                                 <td>
-                                                    @if(!empty($detail->completion_480_days))
+                                                    @if(!empty($detail->completion_480_days) && $detail->completion_480_days != 'NIL')
                                                         {{ \Carbon\Carbon::parse($detail->completion_480_days)->format('d M, Y') }}
                                                     @else
                                                         Nill
                                                     @endif
                                                 </td>
+
                                                 <td>
-                                                    @if(!empty($detail->completion_480_days))
+                                                    @if(!empty($detail->completion_480_days) && $detail->completion_480_days != 'NIL')
                                                         {{ \Carbon\Carbon::parse($detail->completion_480_days)->format('d M, Y') }}
                                                     @else
                                                         Nill
                                                     @endif
                                                 </td>
-                                                <td></td>
+
+                                                <td>Nill</td>
                                                 <td></td>
                                             </tr>
-                                        @endforeach
+                                            @endforeach
+
 
                                         
                                        

@@ -106,7 +106,11 @@ class StateWiseFormsController extends Controller
             'state_id'    => 'required|exists:states,id',
             'form_prefix' => $formPrefixRules,  // Apply conditional unique validation for form_prefix
             'html_form_name' => 'required|string|max:255',
-            'directory_name' => 'required|string|max:255'
+            'directory_name' => 'required|string|max:255',
+            'view_file_name' => 'required|string|max:255',
+            'function_url_name' => 'required|string|max:255'
+
+
 
         ]);
         if ($id) {

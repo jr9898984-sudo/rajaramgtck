@@ -51,8 +51,7 @@
                                             <div class="table-responsive" id="other-table">
                                             <table id="Att_PAYTable" class="table table-striped table-bordered mt-4">
                                                     <thead>
-                                                        <tr>
-                                                            <th scope="col">S.No</th>
+                                                                    <th scope="col">S.No</th>
                                                             <th scope="col">Branch Name</th>
                                                             <th scope="col">Form Name</th>
                                                             <th scope="col">Periodic Cycle</th>
@@ -82,6 +81,8 @@
                                                                         <tr>
                                                                             <td>{{ $i++ }}</td>
                                                                             <td>{{ $pay->branch_name }}</td>
+                                                 <td>{{ $attendance->branch_code }}</td>
+
                                                                             <td>Form 'T' Pay Register</td>
                                                                             <td>{{ \Carbon\Carbon::parse($pay->monthly_start_date)->format('d M, Y') }} TO {{ \Carbon\Carbon::parse($pay->monthly_end_date)->format('d M, Y') }}</td>
                                                                             <td>

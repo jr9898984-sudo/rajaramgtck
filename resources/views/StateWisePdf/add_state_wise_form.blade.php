@@ -97,7 +97,28 @@
                                                 <div class="invalid-feedback">{{ $message }}</div>
                                             @enderror
                                         </div>
-                                       
+                                        <div class="form-floating col-md-4 mt-3" style="margin-bottom: 15px;">
+                                            <input type="text" class="form-control @error('view_file_name') is-invalid @enderror" 
+                                                id="view_file_name" name="view_file_name" placeholder="Enter View File Name"
+                                                value="{{ old('view_file_name', $statewise->view_file_name ?? '') }}">
+                                            <label for="view_file_name" class="ps-4"> PDF View File URL</label>
+                                            @error('view_file_name')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+
+                                        <div class="form-floating col-md-4 mt-3" style="margin-bottom: 15px;">
+                                            <input type="text" class="form-control @error('function_url_name') is-invalid @enderror" 
+                                                id="function_url_name" name="function_url_name" placeholder="Enter PDF View Function URL"
+                                                value="{{ old('function_url_name', $statewise->function_url_name ?? '') }}">
+                                            <label for="function_url_name" class="ps-4">PDF View Function URL</label>
+                                            @error('function_url_name')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+
+                                    
+
 
                                        
                                     </div>
