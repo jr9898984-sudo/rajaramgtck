@@ -332,7 +332,7 @@ class EmployeeController extends Controller
     public function personal()
     {
         $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
-        $data['modelPopFiles'] = ['employees.employees_upload_modal_pop_up'];
+        $data['modelPopFiles'] = ['employees.employees_upload_modal_pop_up','employees.education_modal_pop_up','employees.experience_modal_pop_up'];
 
         $data['page'] = "employees.personal_detail";
         $data['bloodgroup'] = BloodGroup::where('is_active', 1)->get(['blood_group_name', 'id']);

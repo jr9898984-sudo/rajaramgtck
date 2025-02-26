@@ -338,24 +338,6 @@ class ContentRegister extends Seeder
                         'AADHAAR_CARD_NUMBER' => '345676568987',
                         'PAN_CARD_NUMBER' => 'ABCDE1234F',
                     ],
-                    'education_details' => [
-                        'DEGREE' => 'B.Tech',
-                        'COLLEGE' => 'XYZ University',
-                        'BRANCH' => 'Computer Science',
-                        'DEGREE_JOINING_DATE' => '2018-08-01',
-                        'DEGREE_ENDING_DATE' => '2022-05-31',
-                        'DEGREE_STATUS' => 'Completed',
-                        'CGPA' => '8.5',
-                    ],
-                    'experience_details' => [
-                        'COMPANY_NAME' => 'ABC Technologies',
-                        'JOB_TITLE' => 'Software Engineer',
-                        'DATE_OF_JOINING' => '2022-06-01',
-                        'DATE_OF_RELIEVING' => '2024-01-15',
-                        'PINCODE' => '560100',
-                        'STATE' => 'Karnataka',
-                        'CITY' => 'Bangalore',
-                    ],
                     'job_details' => [
                         'EMPLOYEE_ID' => 'CI0001',
                         'BRANCH_CODE' => 'WMIS',
@@ -433,24 +415,6 @@ class ContentRegister extends Seeder
                     'identity_information' => [
                         'AADHAAR_CARD_NUMBER' => '977655446',
                         'PAN_CARD_NUMBER' => 'ABCDE1234F',
-                    ],
-                    'education_details' => [
-                        'DEGREE' => 'B.Tech',
-                        'COLLEGE' => 'XYZ University',
-                        'BRANCH' => 'Computer Science',
-                        'DEGREE_JOINING_DATE' => '2018-01-01',
-                        'DEGREE_ENDING_DATE' => '2022-05-31',
-                        'DEGREE_STATUS' => 'Completed',
-                        'CGPA' => '8.5',
-                    ],
-                    'experience_details' => [
-                        'COMPANY_NAME' => 'ABC Technologies',
-                        'JOB_TITLE' => 'Software Engineer',
-                        'DATE_OF_JOINING' => '2020-06-01',
-                        'DATE_OF_RELIEVING' => '2023-01-15',
-                        'PINCODE' => '560100',
-                        'STATE' => 'Karnataka',
-                        'CITY' => 'Bangalore',
                     ],
                     'job_details' => [
                         'EMPLOYEE_ID' => 'CI0002',
@@ -723,5 +687,74 @@ class ContentRegister extends Seeder
             'updated_at' => Carbon::now(),
         ]);
         
+        DB::table('content_register')->insert([
+            'page_name' => 'employee-education-details',
+            'header_details' => json_encode([
+                [
+                    'education_details' => [
+                        'EMPLOYEE_ID' => 'CI0001',
+                        'DEGREE' => 'B.Tech',
+                        'COLLEGE' => 'XYZ University',
+                        'BRANCH' => 'Computer Science',
+                        'DEGREE_JOINING_DATE' => '01-08-2018',
+                        'DEGREE_ENDING_DATE' => '31-05-2022',
+                        'DEGREE_STATUS' => 'Completed',
+                        'CGPA' => '8.5',
+                    ],
+
+                ],
+                [
+                    'education_details' => [
+                        'EMPLOYEE_ID' => 'CI0011',
+                        'DEGREE' => 'B.Tech',
+                        'COLLEGE' => 'XYZ University',
+                        'BRANCH' => 'Computer Science',
+                        'DEGREE_JOINING_DATE' => '01-01-2018',
+                        'DEGREE_ENDING_DATE' => '31-05-2022',
+                        'DEGREE_STATUS' => 'Completed',
+                        'CGPA' => '8.5',
+                    ],
+                    
+                ],
+                // Add other records similarly
+            ]),
+            'created_at' => Carbon::now(),
+            'updated_at' => Carbon::now(),
+        ]);
+
+        DB::table('content_register')->insert([
+            'page_name' => 'employee-experience-details',
+            'header_details' => json_encode([
+                [
+                    'experience_details' => [
+                        'EMPLOYEE_ID' => 'CI0011',
+                        'COMPANY_NAME' => 'ABC Technologies',
+                        'JOB_TITLE' => 'Software Engineer',
+                        'DATE_OF_JOINING' => '01-06-2022',
+                        'DATE_OF_RELIEVING' => '15-01-2024',
+                        'PINCODE' => '560100',
+                        'STATE' => 'Karnataka',
+                        'CITY' => 'Bangalore',
+                    ],
+
+                ],
+                [
+                    'experience_details' => [
+                        'EMPLOYEE_ID' => 'CI0001',
+                        'COMPANY_NAME' => 'ABC Technologies',
+                        'JOB_TITLE' => 'Software Engineer',
+                        'DATE_OF_JOINING' => '01-06-2020',
+                        'DATE_OF_RELIEVING' => '15-01-2023',
+                        'PINCODE' => '560100',
+                        'STATE' => 'Karnataka',
+                        'CITY' => 'Bangalore',
+                    ],
+                    
+                ],
+                // Add other records similarly
+            ]),
+            'created_at' => Carbon::now(),
+            'updated_at' => Carbon::now(),
+        ]);
     }
   }
