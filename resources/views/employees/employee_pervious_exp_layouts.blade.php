@@ -21,7 +21,7 @@
                             <th colspan="5" class="text-dark text-center" style="font-size: 1.25rem; white-space: nowrap;">
                                 <div class="d-flex justify-content-between align-items-center">
                                     <span class="mx-auto">
-                                        {{ $experience->company_name ?? 'N/A' }} ( {{ $experience['job_title'] ?? 'Not Set' }} )
+                                        {{ $experience->company_name ?? 'N/A' }}
                                     </span>
                                     <a href="#" class="btn btn-primary btn-sm"
                                     data-toggle="modal"
@@ -38,17 +38,18 @@
                                         
                                         <td>
                                         <td>
-                                        <strong>Duration</strong><br>
-                                        {{ isset($experience->date_of_joining) ? \Carbon\Carbon::parse($experience->date_of_joining)->format('d M Y') : 'N/A' }}
-                                        <strong>TO</strong>
-                                        {{ isset($experience->date_of_relieving) ? \Carbon\Carbon::parse($experience->date_of_relieving)->format('d M Y') : 'Present' }}
+                                        <strong>Designation</strong><br>
+                                        {{ $experience['job_title'] ?? 'Not Set' }}
                                     </td>
+                                    <td>
+                                        <strong>Duration</strong><br>
+                                        {{ isset($experience->date_of_joining) ? \Carbon\Carbon::parse($experience->date_of_joining)->format('M Y') : 'N/A' }}
+                                        <strong>TO</strong>
+                                        {{ isset($experience->date_of_relieving) ? \Carbon\Carbon::parse($experience->date_of_relieving)->format('M Y') : 'Present' }}
+                                    </td>
+                                  
+                                        
 
-
-
-                                        <td><strong>Pincode</strong><br>{{ $experience->pincode ?? 'N/A' }}</td>
-                                        <td><strong>State </strong><br>{{ $experience->state_name ?? 'N/A' }}</td>
-                                        <td><strong>city </strong><br>{{ $experience->city_name ?? 'N/A' }}</td>
                                         </tr>
                                     </tbody>
                                 </table>

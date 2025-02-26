@@ -43,7 +43,7 @@
                     </div>
 
                     <div class="form-floating col-md-6 mb-3">
-                        <input type="date" class="form-control @error('date_of_joining') is-invalid @enderror"
+                        <input type="month" class="form-control @error('date_of_joining') is-invalid @enderror"
                             id="date_of_joining" name="date_of_joining" placeholder="Enter Date of Joining"
                             value="" required>
                         <label for="date_of_joining" class="ps-4">Date of Joining:<span class="requiredClass">*</span></label>
@@ -51,14 +51,13 @@
                     </div>
 
                     <div class="form-floating col-md-6 mb-3">
-                        <input type="date" class="form-control @error('date_of_relieving') is-invalid @enderror"
+                        <input type="month" class="form-control @error('date_of_relieving') is-invalid @enderror"
                             id="date_of_relieving" name="date_of_relieving"
                             placeholder="Enter Date of Relieving"
                             value="" required>
                         <label for="date_of_relieving" class="ps-4">Date of Relieving:<span class="requiredClass">*</span></label>
                         <div class="invalid-feedback">Date of Relieving is required.</div>
                     </div>
-                    @include('pincode.exp_pincode')
                     <div class="form-floating col-md-6 mb-3">
                         <input type="file" class="form-control-file" id="exp_doc_path" name="exp_doc_path"
                             accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
