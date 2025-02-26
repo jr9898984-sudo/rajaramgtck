@@ -92,42 +92,50 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                    @php 
-                                        $i = 1; 
-                                        $processedStates = []; // Array to track processed states
-                                    @endphp
-                                    @foreach($otregister as $ot)
-                                        @if($ot->id == 31 && !in_array($ot->state_name, $processedStates)) <!-- Show only state_id 31 -->
-                                            <tr>
-                                                <td>{{ $i++ }}</td>
-                                                <td>{{ $ot->state_name }}</td>
-                                                <td>{{ $ot->branch_code }}</td>
-                                                <td>{{ $ot->branch_name }}</td>
-                                                <td>{{ \Carbon\Carbon::parse($ot->monthly_start_date)->format('M Y') }}</td> <!-- Use $ot->monthly_start_date here -->
-                                                <td>Overtime Register for Workers</td>
-                                                <td>
-                                                    @if(isset($stateswiseprefix[$ot->id])) <!-- Check if the state has form prefixes -->
-                                                        @php 
-                                                            $formPrefixes = $stateswiseprefix[$ot->id]->toArray(); // Convert the Collection to an array
-                                                        @endphp
-                                                        
-                                                        <!-- Check for TNOT prefix and display the corresponding download button -->
-                                                        @if(in_array('TNOT', $formPrefixes))  <!-- Corrected this check -->
-                                                            <a class="btn btn-primary btn-sm" 
-                                                                href="{{ url('ot-form-generate/' . $ot->branch_entity_id . '/' . \Carbon\Carbon::parse($ot->monthly_start_date)->year . '/' . \Carbon\Carbon::parse($ot->monthly_start_date)->month . '/TNOT') }}">
-                                                                Download
-                                                            </a>
-                                                        @endif
-                                                    @endif
-                                                </td>
-                                            </tr>
-                                            
-                                            @php 
-                                                $processedStates[] = $ot->state_name; // Mark this state as processed
-                                            @endphp
-                                        @endif
-                                    @endforeach
-                                </tbody>
+    @php 
+        $serialNumber = 1; 
+        $processedStates = []; // Track processed states
+    @endphp
+
+    @if(!empty($otregister) && is_iterable($otregister))
+        @foreach($otregister as $ot)
+            @if(!in_array($ot->state_name, $processedStates)) 
+                <tr>
+                    <td>{{ $serialNumber++ }}</td>
+                    <td>{{ $ot->state_name }}</td>
+                    <td>{{ $ot->branch_code ?? 'N/A' }}</td>
+                    <td>{{ $ot->branch_name ?? 'N/A' }}</td>
+                    <td>Overtime Register for Workers</td>
+                    <td>{{ isset($ot->monthly_start_date) ? \Carbon\Carbon::parse($ot->monthly_start_date)->format('M Y') : 'N/A' }}</td>
+                 
+                    <td>
+                        @php 
+                            $hasForm = isset($stateswiseprefix[$ot->state_id]); 
+                            $formPrefix = $hasForm ? $stateswiseprefix[$ot->state_id] : null;
+                        @endphp
+
+                        @if($hasForm && $formPrefix)
+                        <a class="btn btn-primary btn-sm" 
+     href="{{ url('ot-form-generate/' . $ot->branch_entity_id . '/' . \Carbon\Carbon::parse($ot->monthly_start_date)->year . '/' . \Carbon\Carbon::parse($ot->monthly_start_date)->format('m') . '/' . $formPrefix . '/' . $ot->state_id) }}">
+     Download
+</a>
+
+                        @else
+                            <span class="text-muted">No form available</span>
+                        @endif
+                    </td>
+                </tr>
+                @php 
+                    $processedStates[] = $ot->state_name; 
+                @endphp
+            @endif
+        @endforeach
+    @else
+        <tr>
+            <td colspan="7" class="text-center text-danger">No records found</td>
+        </tr>
+    @endif
+</tbody>
 
 
 
