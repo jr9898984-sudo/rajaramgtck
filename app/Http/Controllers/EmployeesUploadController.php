@@ -647,17 +647,25 @@ try {
                 $emp_personal_id = $employeeRecord->employee_personal_id;
 
                 $expStateId = DB::table('states')->where('state_name', $rowData['STATE'])->value('id');
-                $expCityId = DB::table('cityes')->where('city_name', $rowData['CITY'])->orWhere('alternate_city_name', $rowData['STATE'])->value('id');
+                $expCityId = DB::table('cityes') ->where('city_name', $rowData['CITY'])
+                ->orWhere(function ($query) use ($rowData) {
+                    $query->whereNotNull('alternate_city_name')
+                          ->where('alternate_city_name', $rowData['CITY']);
+                })
+                ->value('id');
+                
                 $JoiningDate = $rowData['DATE_OF_JOINING'] ?? null;
                 $relievingDate = $rowData['DATE_OF_RELIEVING'] ?? null;
                 function convertToDate($dateValue) {
                     if (is_numeric($dateValue)) {
                         // Convert from Excel serial number
-                        return Carbon::parse(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($dateValue))->format('Y-m-d');
-                    } elseif (Carbon::hasFormat($dateValue, 'd-m-Y')) {
+                        return Carbon::parse(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($dateValue))->format('Y-m');
+                    } elseif (Carbon::hasFormat($dateValue, 'm-Y')) {
                         // Convert from DD-MM-YYYY format
-                        return Carbon::createFromFormat('d-m-Y', $dateValue)->format('Y-m-d');
-                    } elseif (Carbon::hasFormat($dateValue, 'Y-m-d')) {
+                        return Carbon::createFromFormat('m-Y', $dateValue)->format('Y-m');
+                    } elseif(preg_match('/^[A-Za-z]+\-\d{4}$/', $dateValue)) {
+                        return Carbon::createFromFormat('F-Y', $dateValue)->format('Y-m');
+                    }elseif (Carbon::hasFormat($dateValue, 'Y-m')) {
                         // Already in correct format, return as is
                         return $dateValue;
                     }
