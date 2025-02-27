@@ -645,6 +645,14 @@ try {
 
                 // Fetch emp_personal_id from emp_company_table
                 $emp_personal_id = $employeeRecord->employee_personal_id;
+
+                $expStateId = DB::table('states')->where('state_name', $rowData['STATE'])->value('id');
+                $expCityId = DB::table('cityes') ->where('city_name', $rowData['CITY'])
+                ->orWhere(function ($query) use ($rowData) {
+                    $query->whereNotNull('alternate_city_name')
+                          ->where('alternate_city_name', $rowData['CITY']);
+                })
+                ->value('id');
                 
                 $JoiningDate = $rowData['DATE_OF_JOINING'] ?? null;
                 $relievingDate = $rowData['DATE_OF_RELIEVING'] ?? null;
@@ -655,7 +663,9 @@ try {
                     } elseif (Carbon::hasFormat($dateValue, 'm-Y')) {
                         // Convert from DD-MM-YYYY format
                         return Carbon::createFromFormat('m-Y', $dateValue)->format('Y-m');
-                    } elseif (Carbon::hasFormat($dateValue, 'Y-m')) {
+                    } elseif(preg_match('/^[A-Za-z]+\-\d{4}$/', $dateValue)) {
+                        return Carbon::createFromFormat('F-Y', $dateValue)->format('Y-m');
+                    }elseif (Carbon::hasFormat($dateValue, 'Y-m')) {
                         // Already in correct format, return as is
                         return $dateValue;
                     }
@@ -670,6 +680,9 @@ try {
                     'job_title' => $rowData['JOB_TITLE'],
                     'date_of_joining' => $JoiningDate,
                     'date_of_relieving' => $relievingDate,
+                    'pincode' => $rowData['PINCODE'],
+                    'state_id' => $expStateId,
+                    'city_id' => $expCityId,
                 ];
                 DB::table('emp_experience_details')->insert($emp_experience_table);
             }

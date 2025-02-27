@@ -58,6 +58,7 @@
                         <label for="date_of_relieving" class="ps-4">Date of Relieving:<span class="requiredClass">*</span></label>
                         <div class="invalid-feedback">Date of Relieving is required.</div>
                     </div>
+                    @include('pincode.exp_pincode')
                     <div class="form-floating col-md-6 mb-3">
                         <input type="file" class="form-control-file" id="exp_doc_path" name="exp_doc_path"
                             accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">

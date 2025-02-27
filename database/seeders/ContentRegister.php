@@ -732,6 +732,9 @@ class ContentRegister extends Seeder
                         'JOB_TITLE' => 'Software Engineer',
                         'DATE_OF_JOINING' => 'September-2014',
                         'DATE_OF_RELIEVING' => 'January-2016',
+                        'PINCODE' => '560100',
+                        'STATE' => 'Karnataka',
+                        'CITY' => 'Bangalore',
                     ],
 
                 ],
@@ -742,6 +745,9 @@ class ContentRegister extends Seeder
                         'JOB_TITLE' => 'Software Engineer',
                         'DATE_OF_JOINING' => 'February-2020',
                         'DATE_OF_RELIEVING' => 'June-2023',
+                        'PINCODE' => '560100',
+                        'STATE' => 'Karnataka',
+                        'CITY' => 'Bangalore',
                     ],
                     
                 ],
