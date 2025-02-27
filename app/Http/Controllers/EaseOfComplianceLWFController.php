@@ -21,7 +21,6 @@ class EaseOfComplianceLWFController extends Controller
         $this->CompanyHierarchyController = $CompanyHierarchyController;
     }
     
-
     public function index(Request $request)
     {
         // Fetch company hierarchy
@@ -30,19 +29,33 @@ class EaseOfComplianceLWFController extends Controller
         // Build the compliance query
         $query = EaseComplianceLWFModel::join('emp_company_table', 'ease_compliance_lwf.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
             ->join('company_branch', 'ease_compliance_lwf.branch_entity_id', '=', 'company_branch.branch_entity_id')
-            ->join('pay_register', 'pay_register.employee_id', '=', 'emp_company_table.emp_comapny_job_id') // Added join to pay_register table
-            ->join('states', 'company_branch.branch_state_id', '=', 'states.id') // Joining the states table
+            ->join('states', 'company_branch.branch_state_id', '=', 'states.id') // Joining states table
+            ->leftJoin('pay_register', function ($join) {
+                $join->on('pay_register.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
+                     ->where('pay_register.is_active', 1);
+            }) // Using LEFT JOIN to prevent duplication issues
             ->select(
-                'ease_compliance_lwf.*',
+                'ease_compliance_lwf.branch_entity_id',
+                'ease_compliance_lwf.ease_compliance_date',
+                'ease_compliance_lwf.category',
+
                 'emp_company_table.employee_id',
                 'company_branch.branch_name',
-                'pay_register.emp_details->BRANCH_CODE as branch_code', // Extracting BRANCH_CODE from emp_details JSON
-                'states.id as state_id', // Selecting state ID from states table
-                'states.state_name' // Selecting state_name from states table
+                DB::raw("JSON_UNQUOTE(JSON_EXTRACT(pay_register.emp_details, '$.BRANCH_CODE')) as branch_code"), // Extracting BRANCH_CODE from JSON
+                'states.id as state_id',
+                'states.state_name'
             )
-            ->where('ease_compliance_lwf.is_active', 1);
+            ->where('ease_compliance_lwf.is_active', 1)
+            ->groupBy(
+                'ease_compliance_lwf.branch_entity_id',
+                'ease_compliance_lwf.ease_compliance_date',
+                'emp_company_table.employee_id',
+                'company_branch.branch_name',
+                'states.id',
+                'states.state_name'
+            ); // Grouping to prevent duplication
     
-        // Apply branch filter if the request has a branch parameter
+        // Apply branch filter if provided
         if ($request->filled('branch')) {
             $query->where('ease_compliance_lwf.branch_entity_id', $request->get('branch'));
         }
@@ -54,7 +67,7 @@ class EaseOfComplianceLWFController extends Controller
         $data['page'] = 'complianceRegister.compliance_lwf';
     
         // Return the view with data
-        return view('admin-main-view')->with($data);
+        return view('admin-main-view', $data);
     }
     
 public function uploadFile(Request $request)
