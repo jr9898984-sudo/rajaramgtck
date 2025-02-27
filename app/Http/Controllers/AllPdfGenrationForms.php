@@ -1952,61 +1952,87 @@ private function calculatePL($detailsData, $month, $employeeId)
         // Return view with data
         return view('admin-main-view')->with($data);
     }
-
-
     public function advanceRegisterData(Request $request)
     {
         // Get the current month and year
         $currentMonth = now()->format('Y-m'); // Example: 2025-01
-
+    
         // Fetch company hierarchy data
         $companies = $this->CompanyHierarchyController->getCompanyHierarchy();
-
+    
         // Retrieve inputs from the request
         $companySelect = $request->input('company');
         $entitySelect = $request->input('entity');
         $branchSelect = $request->input('branch');
         $monthYear = $request->input('month');
-
+    
         // Build the query
         $query = AdvanceAmountModel::join('company_branch', 'company_branch.branch_entity_id', '=', 'advance_amount.branch_entity_id')
-        ->join('states', 'states.id', '=', 'company_branch.branch_state_id')
-        ->where('advance_amount.is_active', 1)
+            ->join('states', 'states.id', '=', 'company_branch.branch_state_id')
+            ->where('advance_amount.is_active', 1)
             ->select('advance_amount.month', 'advance_amount.branch_entity_id',
-            'company_branch.branch_name','company_branch.branch_prefix','states.state_name','states.id')
-            ->groupBy('advance_amount.month', 'advance_amount.branch_entity_id'); // Include 'branch_entity_id' in groupBy if needed
-
+                'company_branch.branch_name', 'company_branch.branch_prefix', 
+                'states.state_name', 'states.id as state_id')
+            ->groupBy('advance_amount.month', 'advance_amount.branch_entity_id', 
+                      'company_branch.branch_name', 'company_branch.branch_prefix', 
+                      'states.state_name', 'states.id'); 
+    
         // Apply filters
         if ($branchSelect) {
-            $query->where('branch_entity_id', $branchSelect);
+            $query->where('advance_amount.branch_entity_id', $branchSelect);
         }
         if ($monthYear) {
-            $query->where('month', $monthYear);
+            $query->where('advance_amount.month', $monthYear);
         }
-
+    
         // Execute the query
         $detailsData = $query->get();
-
-        $stateIds = $detailsData->pluck('id')->unique();
-
-        // Retrieve state-wise forms for the collected state IDs
-        $stateWiseForms = StateWiseAllForms::whereIn('state_id', $stateIds)->get();
-
-        // Group forms by state ID and map to their form prefixes
-        $stateswiseprefix = $stateWiseForms->groupBy('state_id')->map(function ($forms) {
-            return $forms->pluck('form_prefix');
+    
+        // Fetch state-wise form prefixes
+        $stateIds = $detailsData->pluck('state_id')->toArray();
+        $stateWiseForms = StateWiseAllForms::whereIn('state_id', $stateIds)
+            ->where('form_prefix', 'LIKE', '%AD%') // Filter forms with "AD" prefix
+            ->select('state_id', 'form_prefix', 'form_name', 'function_url_name') 
+            ->get()
+            ->groupBy('state_id');
+    
+        // Merge data and group by state and branch
+        $advanceamountData = $detailsData->groupBy('state_id')->map(function ($branches, $stateId) use ($stateWiseForms) {
+            $stateForms = $stateWiseForms[$stateId] ?? collect();
+            $firstForm = $stateForms->first(); // Get the first matching form
+    
+            return [
+                'state_id' => $stateId,
+                'state_name' => $branches->first()->state_name,
+                'branches' => $branches->groupBy('branch_entity_id')->map(function ($branchData) use ($firstForm) {
+                    return $branchData->map(function ($advanceamount) use ($firstForm) {
+                        return [
+                            'form_prefix' => $firstForm->form_prefix ?? null,
+                            'form_name'   => $firstForm->form_name ?? null,
+                            'function_url_name'   => $firstForm->function_url_name ?? null,
+                            'branch_entity_id' => $advanceamount->branch_entity_id,
+                            'branch_name' => $advanceamount->branch_name,
+                            'branch_prefix' => $advanceamount->branch_prefix,
+                            'month' => $advanceamount->month,
+                            'state_id' => $advanceamount->state_id,
+                            'state_name' => $advanceamount->state_name,
+                        ];
+                    });
+                }),
+            ];
         });
-        // Prepare data to pass to the view
+    
+        // Prepare data for the view
         $data = [
-            'detailsData' => $detailsData,
-            'stateswiseprefix' => $stateswiseprefix,
             'companies' => $companies,
+            'advanceamount' => $advanceamountData,
             'page' => "advanceAmount.advance_pdf_generation",
         ];
-
+    
         // Return view with data
         return view('admin-main-view')->with($data);
     }
+    
 
     public function childLabourPdfList(Request $request) {
         $data['page'] = "ChildLabourFormA.child_labour_pdf_form_list";
