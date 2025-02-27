@@ -170,6 +170,40 @@ class CompanyHierarchyController extends Controller
 }
 
 
+public function getStateWiseForms()
+{
+    $data['StatesData'] = DB::table('states')
+        ->leftJoin('state_wise_forms', 'state_wise_forms.state_id', '=', 'states.id')
+        ->select(
+            'states.id as state_id',
+            'states.state_name',
+            'state_wise_forms.id as state_wise_id',
+            'state_wise_forms.form_name'
+        )
+        ->where('states.is_active', 1)
+        ->where('state_wise_forms.is_active', 1)
+        ->get()
+        ->groupBy('state_id') // Group by state_id for hierarchical structure
+        ->map(function ($stateGroup) {
+            $firstState = $stateGroup->first(); // Get the first item in the group
+
+            return [
+                'state_id'   => $firstState->state_id,
+                'state_name' => $firstState->state_name,
+                'forms'      => $stateGroup->map(function ($form) {
+                    return [
+                        'form_id'   => $form->state_wise_id,
+                        'form_name' => $form->form_name,
+                    ];
+                })->unique()->values()->toArray(),
+            ];
+        })->values()->toArray();
+
+    return $data['StatesData']; // Return the structured data
+}
+
+
+
     
 
 }
