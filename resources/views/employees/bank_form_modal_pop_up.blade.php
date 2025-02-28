@@ -49,20 +49,23 @@
                         <div class="invalid-feedback">Please upload a valid document.</div>
                     </div>
 
-                    @if(isset($payment_data['bank_id']))
+                    @if(isset($payment_data['bank_id']) && isset($payment_data['bank_account_number']))
                     <div class="form-group col-md-6" style="height: 200px; bottom: 20px;">
                         <div class="card-body image-thumb">
-                            <label class="mb-4 text-center" class="ps-4" style="margin-left: 60px;">Bank Document Uploaded <i class="las la-check text-success" style="font-size: 50px;"></i></label>
+                            <label class="mb-4 text-center" style="margin-left: 60px;">
+                                Bank Document Uploaded <i class="las la-check text-success" style="font-size: 50px;"></i>
+                            </label>
 
                             <div class="mb-4 text-center p-3 rounded iq-thumb">
                                 <a href="{{ route('downloadBankFile', ['bank_account_number' => $payment_data['bank_account_number']]) }}" target="_blank">
                                     <img src="{{ $bank_img_path ?? '../assets/images/layouts/page-7/default.png' }}" class="img-fluid" alt="Bank Image" style="width: 100px; height: 100px;"/>
-                                    <h6>{{ 'bank_' . ($payment_data['bank_account_number'] ?? 'N/A') }}</h6>
+                                    <h6>{{ 'bank_' . $payment_data['bank_account_number'] }}</h6>
                                 </a>
                             </div>
                         </div>
                     </div>
-                    @endif
+                @endif
+
                 </div>
 
                 </div>

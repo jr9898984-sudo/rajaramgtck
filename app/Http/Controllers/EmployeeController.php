@@ -131,6 +131,7 @@ class EmployeeController extends Controller
             $data['exp_data'] = Empexperienedetails::select('emp_experience_details.*', 'states.state_name', 'cityes.city_name')
             ->leftJoin('states', 'emp_experience_details.state_id', '=', 'states.id')
             ->leftJoin('cityes', 'emp_experience_details.city_id', '=', 'cityes.id')
+            ->where('emp_experience_details.employee_personal_id', $employeeId)
             ->get();
 
         // If there are any documents associated with experience

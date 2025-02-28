@@ -168,16 +168,16 @@ try {
         }
         
         // Step 3: Check for unique fields
-        if (DB::table('emp_contact_info')->where('official_email', $rowData['OFFICIAL_EMAIL_ID'])->exists()) {
+        if (!empty($rowData['OFFICIAL_EMAIL_ID']) && DB::table('emp_contact_info')->where('official_email', $rowData['OFFICIAL_EMAIL_ID'])->exists()) {
             $duplicateErrors[] = "Official Email '{$rowData['OFFICIAL_EMAIL_ID']}' is already in use.";
-        }     
-        if (DB::table('bank_detail')->where('bank_account_number', $rowData['BANK_ACCOUNT_NUMBER'])->exists()) {
+        }       
+        if (!empty($rowData['BANK_ACCOUNT_NUMBER']) && DB::table('bank_detail')->where('bank_account_number', $rowData['BANK_ACCOUNT_NUMBER'])->exists()) {
             $duplicateErrors[] = "Bank Account Number '{$rowData['BANK_ACCOUNT_NUMBER']}' is already assigned to another employee.";
-        }     
-        if (DB::table('identity_information')->where('aadhaar_card_number', $rowData['AADHAAR_CARD_NUMBER'])->exists()) {
+        }       
+        if (!empty($rowData['AADHAAR_CARD_NUMBER']) && DB::table('identity_information')->where('aadhaar_card_number', $rowData['AADHAAR_CARD_NUMBER'])->exists()) {
             $duplicateErrors[] = "Aadhaar Card Number '{$rowData['AADHAAR_CARD_NUMBER']}' is already linked to another employee.";
-        }      
-        if (DB::table('identity_information')->where('pan_card_number', $rowData['PAN_CARD_NUMBER'])->exists()) {
+        }       
+        if (!empty($rowData['PAN_CARD_NUMBER']) && DB::table('identity_information')->where('pan_card_number', $rowData['PAN_CARD_NUMBER'])->exists()) {
             $duplicateErrors[] = "PAN Card Number '{$rowData['PAN_CARD_NUMBER']}' is already linked to another employee.";
         }
         
@@ -476,6 +476,26 @@ try {
 
         try {
             $missingEmployees = [];
+            function convertToDate($dateValue) {
+                if (empty($dateValue)) {
+                    return null; // If null or empty, return null
+                }
+            
+                if (is_numeric($dateValue)) {
+                    // Convert from Excel serial number
+                    return Carbon::parse(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($dateValue))->format('Y-m-d');
+                } elseif (is_string($dateValue)) {
+                    if (Carbon::hasFormat($dateValue, 'd-m-Y')) {
+                        // Convert from DD-MM-YYYY format
+                        return Carbon::createFromFormat('d-m-Y', $dateValue)->format('Y-m-d');
+                    } elseif (Carbon::hasFormat($dateValue, 'Y-m-d')) {
+                        // Already in correct format, return as is
+                        return $dateValue;
+                    }
+                }
+            
+                return null; // Handle invalid values
+            }
 
             foreach (array_slice($sheet, 2) as $row) {
                 $rowData = array_combine($headers, $row); // Combine headers with row data
@@ -493,30 +513,10 @@ try {
 
                 // Fetch emp_personal_id from emp_company_table
                 $emp_personal_id = $employeeRecord->employee_personal_id;
-
-                // Convert Excel numeric dates properly
-                $degreeJoiningDate = $rowData['DEGREE_JOINING_DATE'] ?? null;
-                $degreeEndingDate = $rowData['DEGREE_ENDING_DATE'] ?? null;
-
-                function convertToDate($dateValue) {
-                    if (is_numeric($dateValue)) {
-                        // Convert from Excel serial number
-                        return Carbon::parse(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($dateValue))->format('Y-m-d');
-                    } elseif (Carbon::hasFormat($dateValue, 'd-m-Y')) {
-                        // Convert from DD-MM-YYYY format
-                        return Carbon::createFromFormat('d-m-Y', $dateValue)->format('Y-m-d');
-                    } elseif (Carbon::hasFormat($dateValue, 'Y-m-d')) {
-                        // Already in correct format, return as is
-                        return $dateValue;
-                    }
-                    return null; // Handle invalid or empty values
-                }
                 
+                $degreeJoiningDate = convertToDate($rowData['DEGREE_JOINING_DATE'] ?? null);
+                $degreeEndingDate = convertToDate($rowData['DEGREE_ENDING_DATE'] ?? null);
                 
-                $degreeJoiningDate = convertToDate($degreeJoiningDate);
-                $degreeEndingDate = convertToDate($degreeEndingDate);
-                
-
                 // Prepare education details array
                 $educationData = [
                     'employee_personal_id' => $emp_personal_id,
@@ -629,63 +629,67 @@ try {
         try {
             $missingEmployees = [];
 
-            foreach (array_slice($sheet, 2) as $row) {
-                $rowData = array_combine($headers, $row); // Combine headers with row data
-                $employeeId = $rowData['EMPLOYEE_ID'] ?? null;
-
-                $employeeRecord = DB::table('emp_company_table')
-                    ->where('employee_id', $employeeId)
-                    ->where('company_branch_id', $branchId) // Ensure employee belongs to the selected branch
-                    ->first();
-
-                if (!$employeeRecord) {
-                    $missingEmployees[] = $employeeId;
-                    continue;
+            function convertToDate($dateValue) {
+                if (empty($dateValue)) {
+                    return null; // If null or empty, return null
                 }
+            
+                if (is_numeric($dateValue)) {
+                    // Convert from Excel serial number
+                    return Carbon::parse(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($dateValue))->format('Y-m-d');
+                } elseif (is_string($dateValue)) {
+                    if (Carbon::hasFormat($dateValue, 'd-m-Y')) {
+                        // Convert from DD-MM-YYYY format
+                        return Carbon::createFromFormat('d-m-Y', $dateValue)->format('Y-m-d');
+                    } elseif (Carbon::hasFormat($dateValue, 'Y-m-d')) {
+                        // Already in correct format, return as is
+                        return $dateValue;
+                    }
+                }
+            
+                return null; // Handle invalid values
+            }
+        foreach (array_slice($sheet, 2) as $row) {
+            $rowData = array_combine($headers, $row); // Combine headers with row data
+            $employeeId = $rowData['EMPLOYEE_ID'] ?? null;
 
-                // Fetch emp_personal_id from emp_company_table
-                $emp_personal_id = $employeeRecord->employee_personal_id;
+            $employeeRecord = DB::table('emp_company_table')
+                ->where('employee_id', $employeeId)
+                ->where('company_branch_id', $branchId) // Ensure employee belongs to the selected branch
+                ->first();
 
-                $expStateId = DB::table('states')->where('state_name', $rowData['STATE'])->value('id');
-                $expCityId = DB::table('cityes') ->where('city_name', $rowData['CITY'])
+            if (!$employeeRecord) {
+                $missingEmployees[] = $employeeId;
+                continue;
+            }
+
+            // Fetch emp_personal_id from emp_company_table
+            $emp_personal_id = $employeeRecord->employee_personal_id;
+
+            $expStateId = DB::table('states')->where('state_name', $rowData['STATE'])->value('id');
+            $expCityId = DB::table('cityes')
+                ->where('city_name', $rowData['CITY'])
                 ->orWhere(function ($query) use ($rowData) {
                     $query->whereNotNull('alternate_city_name')
                           ->where('alternate_city_name', $rowData['CITY']);
                 })
                 ->value('id');
-                
-                $JoiningDate = $rowData['DATE_OF_JOINING'] ?? null;
-                $relievingDate = $rowData['DATE_OF_RELIEVING'] ?? null;
-                function convertToDate($dateValue) {
-                    if (is_numeric($dateValue)) {
-                        // Convert from Excel serial number
-                        return Carbon::parse(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($dateValue))->format('Y-m');
-                    } elseif (Carbon::hasFormat($dateValue, 'm-Y')) {
-                        // Convert from DD-MM-YYYY format
-                        return Carbon::createFromFormat('m-Y', $dateValue)->format('Y-m');
-                    } elseif(preg_match('/^[A-Za-z]+\-\d{4}$/', $dateValue)) {
-                        return Carbon::createFromFormat('F-Y', $dateValue)->format('Y-m');
-                    }elseif (Carbon::hasFormat($dateValue, 'Y-m')) {
-                        // Already in correct format, return as is
-                        return $dateValue;
-                    }
-                    return null; // Handle invalid or empty values
-                }
-                $JoiningDate = convertToDate($JoiningDate);
-                $relievingDate = convertToDate($relievingDate);
 
-                $emp_experience_table = [
-                    'employee_personal_id' => $emp_personal_id,
-                    'company_name' => $rowData['COMPANY_NAME'],
-                    'job_title' => $rowData['JOB_TITLE'],
-                    'date_of_joining' => $JoiningDate,
-                    'date_of_relieving' => $relievingDate,
-                    'pincode' => $rowData['PINCODE'],
-                    'state_id' => $expStateId,
-                    'city_id' => $expCityId,
-                ];
-                DB::table('emp_experience_details')->insert($emp_experience_table);
-            }
+            $JoiningDate = convertToDate($rowData['DATE_OF_JOINING'] ?? null);
+            $relievingDate = convertToDate($rowData['DATE_OF_RELIEVING'] ?? null);
+
+            $emp_experience_table = [
+                'employee_personal_id' => $emp_personal_id,
+                'company_name' => $rowData['COMPANY_NAME'],
+                'job_title' => $rowData['JOB_TITLE'],
+                'date_of_joining' => $JoiningDate,
+                'date_of_relieving' => $relievingDate,
+                'pincode' => $rowData['PINCODE'],
+                'state_id' => $expStateId,
+                'city_id' => $expCityId,
+            ];
+            DB::table('emp_experience_details')->insert($emp_experience_table);
+        }
 
             // Handle errors after processing all rows
             if (!empty($missingEmployees)) {
