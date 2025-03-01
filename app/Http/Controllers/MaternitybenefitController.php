@@ -63,10 +63,7 @@ class MaternitybenefitController extends Controller
         return view('admin-main-view')->with($data);
     }
     
-    
 
-    
-   
     public function create(Request $request)
     {
         $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
@@ -114,9 +111,6 @@ class MaternitybenefitController extends Controller
         return view('admin-main-view')->with($data);
     }
     
-    
-
-
     public function getEmployeesByBranch(Request $request)
     {
         $branchId = $request->branch_id;
@@ -144,8 +138,7 @@ class MaternitybenefitController extends Controller
        
     public function storeOrUpdate(Request $request, $maternity_id = null)
     {
-       
-        // Merge additional fields into the request
+         // Merge additional fields into the request
         $validated = $request->merge([
             'company_id' => $request->input('company'),
             'company_entity_id' => $request->input('entity'),
@@ -182,9 +175,6 @@ class MaternitybenefitController extends Controller
           'leave_sanctioned_date' => 'nullable|date',
           'leave_rejected_date' => 'nullable|date',
           'leave_compensation_paid' => 'nullable|integer',
-
-
-
         ]);
        
         if ($maternity_id) {
