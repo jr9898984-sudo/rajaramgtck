@@ -102,16 +102,16 @@ class WorkmenForm1Controller extends Controller
                 'state_id' => $stateId,
                 'state_name' => $branches->first()->state_name,
                 'branches' => $branches->groupBy('branch_entity_id')->map(function ($branchData) use ($firstForm) {
-                    return $branchData->map(function ($child) use ($firstForm) {
+                    return $branchData->map(function ($workmen) use ($firstForm) {
                         return [
                             'form_prefix'       => optional($firstForm)->form_prefix,
                             'form_name'         => optional($firstForm)->form_name,
-                            'branch_entity_id'  => $child->branch_entity_id,
-                            'branch_name'       => $child->branch_name,
-                            'branch_prefix'     => $child->branch_prefix,
-                            'state_id'          => $child->state_id,
-                            'state_name'        => $child->state_name,
-                            'month'             => $child->month,
+                            'branch_entity_id'  => $workmen->branch_entity_id,
+                            'branch_name'       => $workmen->branch_name,
+                            'branch_prefix'     => $workmen->branch_prefix,
+                            'state_id'          => $workmen->state_id,
+                            'state_name'        => $workmen->state_name,
+                            'month'             => $workmen->month,
                         ];
                     });
                 }),
