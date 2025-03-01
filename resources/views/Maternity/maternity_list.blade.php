@@ -150,7 +150,7 @@
                                                 @endforeach
                                             @endforeach
                                         @endforeach
-                                    </tbody>
+                                    </tbody>     
                                 </table>
                             </div>
 

@@ -62,8 +62,6 @@ class MaternitybenefitController extends Controller
         $data['page'] = "Maternity.maternity_benefit_list";
         return view('admin-main-view')->with($data);
     }
-    
-
     public function create(Request $request)
     {
         $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
@@ -133,9 +131,7 @@ class MaternitybenefitController extends Controller
         }
     
         return response()->json($employees);
-    }
-    
-       
+    }   
     public function storeOrUpdate(Request $request, $maternity_id = null)
     {
          // Merge additional fields into the request
