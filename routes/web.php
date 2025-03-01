@@ -389,7 +389,7 @@ Route::get('/nf-form-generate/{branchId}/{year}/{month}/{prefix}/{stateId}', [Al
 
 
     Route::get('/lwf-monthly-list', [AllPdfGenrationForms::class, 'lwfFormData']);
-    Route::get('/lwf-form-generate/{branchId}/{year}/{month}/{prefix}', [AllPdfGenrationForms::class, 'generatelwfpdf']);
+    Route::get('/lwf-form-generate/{branchId}/{year}/{month}/{prefix}/{stateId}', [AllPdfGenrationForms::class, 'generatelwfpdf']);
 
 
     Route::get('/formU-form-generate/{prefix}/{branchId}/{year}/{State}', [AllPdfGenrationForms::class, 'generateformUpdf']);
