@@ -31,13 +31,10 @@
                                 <h4 class="card-title">Register of National and Festival Holidays PDF Genration</h4>
                             </div>
                         </div>
-                                                <div class="card-body">
-                            
-                            <form action="{{ url('/ot-register-list') }}" method="GET">
-                            <div class="row">
-                                  
-
-                            <div class="form-floating col-md-4 mb-3">
+                       <div class="card-body">
+                             <form action="{{ url('/nf-register-list') }}" method="GET">
+                                <div class="row">
+                                    <div class="form-floating col-md-4 mb-3">
                                 
                                         <select id="company" name="company" class="form-control @error('company') is-invalid @enderror" onchange="updateEntityDropdown()">
                                             <option value="">Select Group</option>
@@ -86,68 +83,60 @@
                                             <th>State Name</th>
                                             <th>Branch code</th>
                                             <th>Branch Name</th>
-                                            <th>Form Name</th>
                                             <th> Periodic cycle</th>
+                                            <th>Form Name</th>
                                             <th>Action</th>
                                         </tr>
                                     </thead>
                                     <tbody>
-    @php 
-        $serialNumber = 1; 
-        $processedStates = []; // Track processed states
-    @endphp
+                                        @php 
+                                            $serialNumber = 1;
+                                        @endphp
 
-    @if(!empty($nfregister) && is_iterable($nfregister))
-        @foreach($nfregister as $nf)
-            @if(!in_array($nf->state_name, $processedStates)) 
-                <tr>
-                    <td>{{ $serialNumber++ }}</td>
-                    <td>{{ $nf->state_name }}</td>
-                    <td>{{ $nf->branch_code ?? 'N/A' }}</td>
-                    <td>{{ $nf->branch_name ?? 'N/A' }}</td>
-                    <td>National Holidays Register</td>
-                    <td>{{ isset($nf->monthly_start_date) ? \Carbon\Carbon::parse($nf->monthly_start_date)->format('M Y') : 'N/A' }}</td>
-                 
-                    <td>
-                        @php 
-                            $hasForm = isset($stateswiseprefix[$nf->state_id]); 
-                            $formPrefix = $hasForm ? $stateswiseprefix[$nf->state_id] : null;
-                        @endphp
+                                        @foreach($nfregister as $nf)
+                                            <tr>
+                                                <td>{{ $serialNumber++ }}</td> <!-- Serial Number Column -->
+                                                <td>{{ $nf->state_name }}</td>
+                                                <td>{{ $nf->branch_prefix ?? 'N/A' }}</td>
+                                                <td>{{ $nf->branch_name ?? 'N/A' }}</td>
+                                                <td>{{ isset($nf->monthly_start_date) ? \Carbon\Carbon::parse($nf->monthly_start_date)->format('M Y') : 'N/A' }}</td>
 
-                        @if($hasForm && $formPrefix)
-                        <a class="btn btn-primary btn-sm" 
-     href="{{ url('nf-form-generate/' . $nf->branch_entity_id . '/' . \Carbon\Carbon::parse($nf->monthly_start_date)->year . '/' . \Carbon\Carbon::parse($nf->monthly_start_date)->format('m') . '/' . $formPrefix . '/' . $nf->state_id) }}">
-     Download
-</a>
+                                                <!-- Display form name only if NF form exists -->
+                                                <td>
+                                                    @if($nf->has_nf_form)
+                                                        {{ $nf->nf_form_name }} ({{ $nf->nf_form_prefix }})
+                                                    @else
+                                                        <span class="text-muted">N/A</span>
+                                                    @endif
+                                                </td>
 
-                        @else
-                            <span class="text-muted">No form available</span>
-                        @endif
-                    </td>
-                </tr>
-                @php 
-                    $processedStates[] = $nf->state_name; 
-                @endphp
-            @endif
-        @endforeach
-    @else
-        <tr>
-            <td colspan="7" class="text-center text-danger">No records found</td>
-        </tr>
-    @endif
-</tbody>
+                                                <!-- Show the "Download" button only if NF form exists -->
+                                                <td>
+                                                    @if($nf->has_nf_form)
+                                                        @php
+                                                            $year = \Carbon\Carbon::parse($nf->monthly_start_date)->year;
+                                                            $month = \Carbon\Carbon::parse($nf->monthly_start_date)->format('m');
+                                                        @endphp
+                                                        <a href="{{ url('nf-form-generate/' . $nf->branch_entity_id . '/' . $year . '/' . $month . '/' . $nf->nf_form_prefix . '/' . $nf->state_id) }}" class="btn btn-primary">
+                                                            Download
+                                                        </a>
+                                                    @else
+                                                        <span class="text-muted">No form available</span>
+                                                    @endif
+                                                </td>
+                                            </tr>
+                                        @endforeach
 
-
-
-
-
-
-
+                                        @if(empty($nfregister) || count($nfregister) === 0)
+                                            <tr>
+                                                <td colspan="7" class="text-center text-danger">No records found</td>
+                                            </tr>
+                                        @endif
+                                    </tbody>
                                 </table>
                             </div>
                         </div>
-
-                    </div>
+                  </div>
                 </div>
             </div>
         </div>

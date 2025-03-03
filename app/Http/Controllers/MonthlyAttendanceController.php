@@ -26,108 +26,103 @@ class MonthlyAttendanceController extends Controller
     {
         $this->CompanyHierarchyController = $CompanyHierarchyController;
     }
-    public function showUploadForm()
-    {
-        // Setting the page for the view
-        $data['page'] = "AttendanceRegister.attendance_register_list";
-    
-        // Fetching company hierarchy data
-        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
-    
-        // Fetching employee data from the database
-        $employees = DB::table('attendance_register as ag')
-            ->join('emp_company_table as ec', 'ag.employee_id', '=', 'ec.emp_comapny_job_id')
-            ->join('company_branch as eb', 'ec.company_branch_id', '=', 'eb.branch_entity_id')
-            ->join('states', 'eb.branch_state_id', '=', 'states.id')
-            ->where('ag.is_active', 1)
-            ->select(
-                'ag.attendance_reg_id',
-                'ag.emp_details',
-                'ag.monthly_start_date',
-                'ag.monthly_end_date',
-                'ec.employee_id',
-                'eb.branch_name',
-                'eb.branch_prefix',
-                'states.state_name'
-            )
-            ->get();
 
-        // Iterate over the employees to decode 'emp_details' and add 'NO_OF_PAYABLE_DAYS'
-        foreach ($employees as $employee) {
-            // Decode the 'emp_details' JSON string if it exists
-            $empDetails = isset($employee->emp_details) ? json_decode($employee->emp_details, true) : null;
-    
-            // Check if 'NO_OF_PAYABLE_DAYS' exists in the decoded data, else assign 'N/A'
-            if ($empDetails && isset($empDetails['NO_OF_PAYABLE_DAYS'])) {
-                $employee->NO_OF_PAYABLE_DAYS = is_array($empDetails['NO_OF_PAYABLE_DAYS']) 
-                    ? $empDetails['NO_OF_PAYABLE_DAYS'] 
-                    : $empDetails['NO_OF_PAYABLE_DAYS'];
-            } else {
-                $employee->NO_OF_PAYABLE_DAYS = 'N/A';
+ 
+            public function attendanceregisterdetails($attendanceRegId)
+            {
+                $attendanceData = $this->getAttendanceDetails($attendanceRegId);
+            
+                $data = [
+                    'attendanceDetails' => $attendanceData['attendanceDetails'],
+                    'empDetails' => $attendanceData['empDetails'],
+                ];
+            
+                return view('admin-main-view', array_merge(
+                    ['page' => 'AttendanceRegister.attendance_register_view_all'], 
+                    $data, 
+                    $this->Pdetails($attendanceData['empDetails'])
+                ));
             }
-        }
-    
-        // Pass the data to the view
-        $data['attendance'] = $employees;
+                public function showUploadForm(Request $request)
+            {
+                // Setting the page for the view
+                $data['page'] = "AttendanceRegister.attendance_register_list";
+                $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
 
-    
-        // Include any additional popup files for the view
-        $data['modelPopFiles'] = ['AttendanceRegister.attendance_register_upload_pop_up'];
-    
-        // Return the view with the populated data
-        return view('admin-main-view')->with($data);
-    }
-    
+                // Fetching company hierarchy data
+                $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
 
-    public function attendanceregisterdetails($attendanceRegId)
+                // Fetching employee data from the database
+                $query = DB::table('attendance_register as ag')
+                    ->join('emp_company_table as ec', 'ag.employee_id', '=', 'ec.emp_comapny_job_id')
+                    ->join('company_branch as eb', 'ec.company_branch_id', '=', 'eb.branch_entity_id')
+                    ->join('states', 'eb.branch_state_id', '=', 'states.id')
+                    ->where('ag.is_active', 1)
+                    ->select(
+                        'ag.attendance_reg_id',
+                        'ag.emp_details',
+                        'ag.monthly_start_date',
+                        'ag.monthly_end_date',
+                        'ec.employee_id',
+                        'eb.branch_name',
+                        'eb.branch_prefix',
+                        'states.state_name'
+                    );
+
+                // Apply filters if provided in the request
+                if ($request->filled('state')) {
+                    $query->where('eb.branch_state_id', $request->get('state'));
+                }
+
+                if ($request->filled('branch')) {
+                    $query->where('eb.branch_entity_id', $request->get('branch'));
+                }
+
+                // Get the filtered records
+                $employees = $query->get();
+
+                // Iterate over the employees to decode 'emp_details' and add 'NO_OF_PAYABLE_DAYS'
+                foreach ($employees as $employee) {
+                    // Decode the 'emp_details' JSON string
+                    $empDetails = !empty($employee->emp_details) ? json_decode($employee->emp_details, true) : [];
+
+                    // Check if 'NO_OF_PAYABLE_DAYS' exists, else assign 'N/A'
+                    $employee->NO_OF_PAYABLE_DAYS = $empDetails['NO_OF_PAYABLE_DAYS'] ?? 'N/A';
+                }
+
+                // Pass the data to the view
+                $data['attendance'] = $employees;
+
+                // Include any additional popup files for the view
+                $data['modelPopFiles'] = ['AttendanceRegister.attendance_register_upload_pop_up'];
+
+                // Return the view with the populated data
+                return view('admin-main-view', $data);
+            }
+
+
+    private function fetchAttendanceDetails($attendanceRegId)
     {
-       
-    
-        $attendanceDetails = DB::table('attendance_register')
-        ->join('emp_company_table as ect', 'attendance_register.employee_id', '=', 'ect.emp_comapny_job_id') // Join with emp_company_table using alias 'ect'
-        ->join('company_branch', 'ect.company_branch_id', '=', 'company_branch.branch_entity_id') // Join with company_branch
-        ->join('employee_personal_details as ep', 'ect.employee_personal_id', '=', 'ep.emp_per_id') // Join with employee personal details to get the name fields
-        ->leftJoin('emp_jobs_dept_detail as ejd', 'ejd.emp_comapny_job_id', '=', 'ect.emp_comapny_job_id') // Join with emp_jobs_dept_detail using alias 'ejd'
-        ->leftJoin('designation', 'designation.designation_id', '=', 'ejd.designation') // Join with designation table based on emp_jobs_dept_detail
-        ->where('attendance_register.attendance_reg_id', $attendanceRegId)  // Filter by attendance register ID
-        ->where('attendance_register.is_active', 1)  // Ensure the record is active
-        ->select(
-            'attendance_register.attendance_reg_id',  
-            'attendance_register.emp_details',        
-            'ect.employee_id',                    
-            'company_branch.branch_name',             // Branch name
-            'designation.designation_name',           // Display the designation name
-            DB::raw('CONCAT(COALESCE(ep.first_name, ""), " ", COALESCE(ep.middle_name, ""), " ", COALESCE(ep.last_name, "")) as full_name')  // Full name of employee
-        )
-        ->first(); // Retrieve the first matching record
-    
- // Retrieve the first matching record
-    
-    
-    
-        // Check if attendance details are found
-        if ($attendanceDetails) {
-           
-            // Prepare data for the view
-            $data['userDetails'] = session('user_details');
-            $data['attendanceDetails'] = $attendanceDetails;
-            $data['empDetails'] = json_decode($attendanceDetails->emp_details); // Add decoded employee details to the data array
-            // dd( $data['empDetails']);
-            // Set the view page (this will be used to render the details view)
-            $data['page'] = "AttendanceRegister.attendance_register_view_all";
-           
-            // Return the view with the attendance details
-            return view('admin-main-view')->with($data);
-        } else {
-            // If no attendance details found, return an error message
-            return redirect()->route('attendance.index')->with('error', 'Attendance record not found.');
-        }
+        return DB::table('attendance_register as a')
+            ->join('emp_company_table as e', fn ($j) => $j->on('a.employee_id', '=', 'e.emp_comapny_job_id'))
+            ->join('company_branch as c', fn ($j) => $j->on('e.company_branch_id', '=', 'c.branch_entity_id'))
+            ->join('employee_personal_details as p', fn ($j) => $j->on('e.employee_personal_id', '=', 'p.emp_per_id'))
+            ->leftJoin('emp_jobs_dept_detail as j', fn ($j) => $j->on('j.emp_comapny_job_id', '=', 'e.emp_comapny_job_id'))
+            ->leftJoin('designation as d', fn ($j) => $j->on('d.designation_id', '=', 'j.designation'))
+            ->where([['a.attendance_reg_id', '=', $attendanceRegId], ['a.is_active', '=', 1]])
+            ->select([
+                'a.attendance_reg_id', 'a.emp_details', 'e.employee_id', 'c.branch_name', 'd.designation_name',
+                DB::raw('TRIM(CONCAT(COALESCE(p.first_name, ""), " ", COALESCE(p.middle_name, ""), " ", COALESCE(p.last_name, ""))) AS full_name')
+            ])
+            ->first() ?: abort(404, 'No record found.');
     }
+    
 
 
-
-
-
+    private function Pdetails($decodedEmpDetails)
+    {
+        return $this->processDetails($decodedEmpDetails);
+    }
     
 
     public function uploadAttendanceFile(Request $request)
@@ -609,10 +604,31 @@ class MonthlyAttendanceController extends Controller
     }
 
 
+    public function getAttendanceDetails($attendanceRegId)
+    {
+        $details = $this->fetchAttendanceDetails($attendanceRegId);
+        return [
+            'attendanceDetails' => $details,
+            'empDetails' => json_decode($details->emp_details, true) ?: []
+        ];
+    }
+    
     public function downloadSampleEmployee()
     {
         return Excel::download(new SampleEmployeeExport, 'sample_employees_format.xlsx');
     }
     
+    private function processDetails($empDetails)
+    {
+        return array_reduce(
+            array_keys($empDetails),
+            function ($carry, $key) use ($empDetails) {
+                $carry[preg_match('/^\d{2}-\d{2}-\d{4}$/', $key) ? 'dateColumns' : 'nonDateColumns'][$key] = $empDetails[$key];
+                return $carry;
+            },
+            ['dateColumns' => [], 'nonDateColumns' => []]
+        );
+    }
+
 
 }

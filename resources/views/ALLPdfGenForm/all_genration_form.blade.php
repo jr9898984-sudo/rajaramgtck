@@ -95,12 +95,12 @@
                                                             <i class="fas fa-calendar-alt"></i>
                                                         </span>
                                                     </div>
-                                                    <input type="text" 
-                                                           class="form-control flatpickr-input @error('date_range') is-invalid @enderror" 
-                                                           id="date_range" 
-                                                           name="date_range" 
-                                                           placeholder="Select Date Range" 
-                                                           value="{{ old('date_range', $attendance->date_range ?? '') }}" 
+                                                    <input type="text"
+                                                           class="form-control flatpickr-input @error('date_range') is-invalid @enderror"
+                                                           id="date_range"
+                                                           name="date_range"
+                                                           placeholder="Select Date Range"
+                                                           value="{{ old('date_range', $attendance->date_range ?? '') }}"
                                                            required>
                                                 </div>
                                             </div>
@@ -130,4 +130,4 @@
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-<script src="../assets/js/datepicker.js"></script>
+<script src="../assets/js/datepicker.js?v1"></script>

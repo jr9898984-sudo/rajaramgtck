@@ -379,7 +379,7 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::post('/get-branch-code-by-branch', [ChildLabourController::class, 'getBranchCodesByBranch']);
 
    Route::get('/ot-register-list', [AllPdfGenrationForms::class, 'otlist']);
-   Route::get('/ot-form-generate/{branchId}/{year}/{month}/{prefix}', [AllPdfGenrationForms::class, 'generateotpdf']);
+   Route::get('/ot-form-generate/{branchId}/{year}/{month}/{prefix}/{stateid}', [AllPdfGenrationForms::class, 'generateotpdf']);
    
 //    Route::get('/nf-register-list', [AllPdfGenrationForms::class, 'NFlist']);
 //    Route::get('/nf-form-generate/{branchId}/{year}/{month}/{prefix}', [AllPdfGenrationForms::class, 'generatenfpdf']);
@@ -389,7 +389,7 @@ Route::get('/nf-form-generate/{branchId}/{year}/{month}/{prefix}/{stateId}', [Al
 
 
     Route::get('/lwf-monthly-list', [AllPdfGenrationForms::class, 'lwfFormData']);
-    Route::get('/lwf-form-generate/{branchId}/{year}/{month}/{prefix}', [AllPdfGenrationForms::class, 'generatelwfpdf']);
+    Route::get('/lwf-form-generate/{branchId}/{year}/{month}/{prefix}/{stateId}', [AllPdfGenrationForms::class, 'generatelwfpdf']);
 
 
     Route::get('/formU-form-generate/{prefix}/{branchId}/{year}/{State}', [AllPdfGenrationForms::class, 'generateformUpdf']);
@@ -401,13 +401,13 @@ Route::get('/nf-form-generate/{branchId}/{year}/{month}/{prefix}/{stateId}', [Al
     Route::get('/suspension-form-generate/{branchId}/{supensionDate}/{prefix}', [AllPdfGenrationForms::class, 'generateSuspesion']);
 
     Route::get('/workmen-form', [WorkmenForm1Controller::class, 'workmenData']);
-    Route::get('/workmen-form-generate/{branchId}/{month}/{prefix}', [WorkmenForm1Controller::class, 'generateWorkmen']);
+    Route::get('/workmen-form-generate/{prefix}/{branchId}/{month}/{stateid}', [WorkmenForm1Controller::class, 'generateWorkmen']);
 
     Route::get('/advance-amount-form', [AllPdfGenrationForms::class, 'advanceAmountData']);
     Route::get('/advance-amount-form-generate/{branchId}/{advanceDate}/{prefix}', [AllPdfGenrationForms::class, 'generateadvanceAmount']);
 
     Route::get('/ease-compliance-form', [EaseCompliancePdfController::class, 'easeComplianceData']);
-    Route::get('/ease-compliance-form-generate/{branchId}/{complianceYear}/{complianceDate}/{prefix}', [EaseCompliancePdfController::class, 'generateCompliancePdf']);
+    Route::get('/ease-compliance-form-generate/{branchId}/{complianceYear}/{complianceDate}/{prefix}/{stateId}', [EaseCompliancePdfController::class, 'generateCompliancePdf']);
     Route::get('/download-sample-compliance-lwf', [EaseOfComplianceLWFController::class, 'downloadSampleCompliance'])->name('downloadSampleCompliance');
 
 

@@ -33,48 +33,12 @@
                             <a href="{{ route('statewise-form.create') }}" class="btn btn-primary">Add State Wise Forms</a>
                            
                             </div>
-                            <form action="{{ url('statewise-form') }}" method="GET">
-                                <div class="row">
 
-                                    <!-- State Filter -->
-                                    <div class="form-floating col-md-4 mt-3">
-                                        <select class="form-control" id="state_id" name="state_id">
-                                            <option value="">Select State</option>
-                                            @foreach($states as $state)
-                                                <option value="{{ $state->id }}" 
-                                                    {{ request('state_id') == $state->id ? 'selected' : '' }}>
-                                                    {{ $state->state_name }}
-                                                </option>
-                                            @endforeach
-                                        </select>
-                                        <label for="state_id" class="ps-4">State</label>
-                                    </div>
 
-                                    <!-- Form Name Filter -->
-                                    <div class="form-floating col-md-4 mt-3">
-                                        <select class="form-control" id="form_name" name="form_name">
-                                            <option value="">Select Form Name</option>
-                                            @foreach($formNames as $form)
-                                                <option value="{{ $form->form_name }}" 
-                                                    {{ request('form_name') == $form->form_name ? 'selected' : '' }}>
-                                                    {{ $form->form_name }}
-                                                </option>
-                                            @endforeach
-                                        </select>
-                                        <label for="form_name" class="ps-4">Form Name</label>
-                                    </div>
+                            <div class="card-body">
+                       
+                            @includeWhen(isset($includeFiles), $includeFiles)
 
-                                </div>
-                            <br>
-                                <!-- Submit Button -->
-                                <div class="form-group mb-4">
-                                    <button class="btn btn-primary" type="submit">Search</button>
-                                    <a href="{{ url('statewise-form') }}" class="btn btn-dark ms-2">List All</a>
-                                </div>
-
-                            </form>
-
-                         
 
                             <div class="table-responsive">
                                 <table id="datatablesSimple" class="table table-striped table-bordered mt-4">
@@ -184,6 +148,9 @@ function deletestatewiseforms(sId) {
 
 
 </script>
+
+
+
         </div>
     </div>
 </div>

@@ -84,53 +84,55 @@
                                         <tr>
                                             <th>SI No</th>
                                             <th>State Name</th>
-                                            <th>Branch code</th>
                                             <th>Branch Name</th>
+                                            <th>Branch code</th>
+                                            
                                         <th>Periodic Cycle</th>
-                                            <th>Form Name</th>
+                                        <th>Form Name</th>
+
                                             <th>Action</th>
                                         </tr>
                                     </thead>
                                     <tbody>
-                                    @php 
-                                        $i = 1; 
-                                        $processedStates = []; // Array to track processed states
-                                    @endphp
-                                    @foreach($otregister as $ot)
-                                        @if($ot->id == 31 && !in_array($ot->state_name, $processedStates)) <!-- Show only state_id 31 -->
+                                        @php 
+                                            $serialNumber = 1;
+                                        @endphp
+
+                                        @foreach($otregister as $register)
                                             <tr>
-                                                <td>{{ $i++ }}</td>
-                                                <td>{{ $ot->state_name }}</td>
-                                                <td>{{ $ot->branch_code }}</td>
-                                                <td>{{ $ot->branch_name }}</td>
-                                                <td>{{ \Carbon\Carbon::parse($ot->monthly_start_date)->format('M Y') }}</td> <!-- Use $ot->monthly_start_date here -->
-                                                <td>Overtime Register for Workers</td>
+                                                <td>{{ $serialNumber++ }}</td> <!-- Serial Number Column -->
+                                                <td>{{ $register->state_name }}</td>
+                                                <td>{{ $register->branch_name }}</td>
+                                                <td>{{ $register->branch_prefix }}</td>
+                                                <td>{{ \Carbon\Carbon::parse($register->monthly_start_date)->format('M Y') }}</td>
+
+                                                <!-- Display form name only if OT form exists -->
                                                 <td>
-                                                    @if(isset($stateswiseprefix[$ot->id])) <!-- Check if the state has form prefixes -->
-                                                        @php 
-                                                            $formPrefixes = $stateswiseprefix[$ot->id]->toArray(); // Convert the Collection to an array
+                                                    @if($register->has_ot_form)
+                                                        {{ $register->ot_form_name }} ({{ $register->ot_form_prefix }})
+                                                    @else
+                                                        <span class="text-muted">N/A</span>
+                                                    @endif
+                                                </td>
+
+                                                <!-- Show the "Download" button only if OT form exists -->
+                                                <td>
+                                                    @if($register->has_ot_form)
+                                                        @php
+                                                            $year = \Carbon\Carbon::parse($register->monthly_start_date)->year;
+                                                            $month = \Carbon\Carbon::parse($register->monthly_start_date)->format('m');
                                                         @endphp
-                                                        
-                                                        <!-- Check for TNOT prefix and display the corresponding download button -->
-                                                        @if(in_array('TNOT', $formPrefixes))  <!-- Corrected this check -->
-                                                            <a class="btn btn-primary btn-sm" 
-                                                                href="{{ url('ot-form-generate/' . $ot->branch_entity_id . '/' . \Carbon\Carbon::parse($ot->monthly_start_date)->year . '/' . \Carbon\Carbon::parse($ot->monthly_start_date)->month . '/TNOT') }}">
-                                                                Download
-                                                            </a>
-                                                        @endif
+
+                                                        <a href="{{ url('ot-form-generate/' . $register->branch_entity_id . '/' . $year . '/' . $month . '/' . $register->ot_form_prefix . '/' . $register->state_id) }}" class="btn btn-primary">
+                                                            Download
+                                                        </a>
+                                                    @else
+                                                        <span class="text-muted">No form Available</span>
                                                     @endif
                                                 </td>
                                             </tr>
-                                            
-                                            @php 
-                                                $processedStates[] = $ot->state_name; // Mark this state as processed
-                                            @endphp
-                                        @endif
-                                    @endforeach
-                                </tbody>
-
-
-
+                                        @endforeach
+                                  </tbody>
 
                                 </table>
                             </div>

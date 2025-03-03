@@ -51,8 +51,6 @@
                                         Upload File
                                     </button>
                                 </div>
-
-
                                 </div>
                                  <br><br>
                                  <script src="{{ asset('assets/js/company-entity-branch-fliteration.js') }}"></script>
@@ -68,8 +66,7 @@
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
-
-                                    <div class="form-floating col-md-4 mb-3">
+                                   <div class="form-floating col-md-4 mb-3">
                                         <select id="entity" name="entity" class="form-control @error('entity') is-invalid @enderror" onchange="updateBranchDropdown()">
                                             <option value="">Select Entity</option>
                                             <!-- Entity options will be populated based on selected company -->
@@ -90,7 +87,7 @@
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
-                                </div>
+                                  </div>
 
 
                                     <div class="form-group mb-4">
@@ -125,21 +122,17 @@
                                                 <td>{{ $lwf->state_name ?? 'N/A' }}</td>
                                                 <td>{{ $lwf->branch_name ?? 'N/A' }}</td>
                                                 <td>{{ $lwf->branch_code ?? 'N/A' }}</td>
-                                                    <td>{{ $lwf->employee_id ?? 'N/A' }}</td>
-                                                    <td>{{ $lwf->category ?? 'N/A' }}</td>
-                                                    
+                                                <td>{{ $lwf->employee_id ?? 'N/A' }}</td>
+                                                <td>{{ $lwf->category ?? 'N/A' }}</td>                                                 
                                                 </tr>
-                                            @endforeach
-                                    
-                                </tbody>
-                                 
+                                            @endforeach                                 
+                                    </tbody>                               
                                 </table>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
-
+              </div>
         </div>
     </div>
 </div>
@@ -179,21 +172,3 @@ let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->b
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
 
-<!-- DataTable Initialization -->
-<script>
-$(document).ready(function() {
-    $('#user-list-table').DataTable({
-        "paging": true,
-        "searching": true,
-        "ordering": true,
-        "info": true,
-        "lengthChange": false,
-        "pageLength": 10 // Default number of rows per page
-    });
-});
-
-</script>
-
- fpr
-
-compliance_lwf.blade.php

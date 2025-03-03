@@ -51,7 +51,6 @@ class WorkmenForm1Controller extends Controller
                 ->join('states as sta', 'cb.branch_state_id', '=', 'sta.id')
                 ->join('department as ed', 'ed.department_id', '=', 'ej.department')
                 ->join('designation as des', 'des.designation_id', '=', 'ej.designation')
-                ->where('cb.branch_state_id', 31)
                 ->whereRaw("DATE_FORMAT(cb.commencement_date, '%Y-%m') <= ?", [$currentMonthYear]) // Only fetch branches that started before or in the current month
                 ->selectRaw("
                     sta.state_name,
@@ -83,28 +82,51 @@ class WorkmenForm1Controller extends Controller
             
             // **Get Results**
             $employees = $query->get();
-            // Collect unique state IDs from the pay register details
-            $stateIds = $employees->pluck('state_id')->unique();
-        
-            // Retrieve state-wise forms for the collected state IDs
-            $stateWiseForms = StateWiseAllForms::whereIn('state_id', $stateIds)->get();
-        
-            // Group forms by state ID and map to their form prefixes
-            $stateswiseprefix = $stateWiseForms->groupBy('state_id')->map(function ($forms) {
-                return $forms->pluck('form_prefix');
-            });
-                
+       
+           // Collect unique state IDs from employees data
+        $stateIds = $employees->pluck('state_id')->unique();
+
+        // Fetch state-wise forms efficiently in a single query
+        $stateWiseForms = StateWiseAllForms::whereIn('state_id', $stateIds)
+            ->where('form_prefix', 'LIKE', '%WM%')
+            ->select('state_id', 'form_prefix', 'form_name')
+            ->get()
+            ->groupBy('state_id');
+
+        // Merge data and group by state and branch
+        $detailsData = $employees->groupBy('state_id')->map(function ($branches, $stateId) use ($stateWiseForms) {
+            $stateForms = $stateWiseForms[$stateId] ?? collect();
+            $firstForm = $stateForms->first(); // Fetch first form for the state
+
+            return [
+                'state_id' => $stateId,
+                'state_name' => $branches->first()->state_name,
+                'branches' => $branches->groupBy('branch_entity_id')->map(function ($branchData) use ($firstForm) {
+                    return $branchData->map(function ($workmen) use ($firstForm) {
+                        return [
+                            'form_prefix'       => optional($firstForm)->form_prefix,
+                            'form_name'         => optional($firstForm)->form_name,
+                            'branch_entity_id'  => $workmen->branch_entity_id,
+                            'branch_name'       => $workmen->branch_name,
+                            'branch_prefix'     => $workmen->branch_prefix,
+                            'state_id'          => $workmen->state_id,
+                            'state_name'        => $workmen->state_name,
+                            'month'             => $workmen->month,
+                        ];
+                    });
+                }),
+            ];
+        });
         // Prepare data to pass to the view
         $data = [
-            'detailsData' => $employees,
-            'stateswiseprefix' => $stateswiseprefix,
+            'detailsData' => $detailsData,
             'companies' => $companies,
-            'page' => "workmenForm1.workmen_pdf_generation",
+            'page' => "workmenForm1.workmen_pdf_list",
         ];
         // Return view with data
         return view('admin-main-view')->with($data);
     }
-    public function workmenData($branchSelect, $monthYear) {
+    public function workmenData($branchSelect, $monthYear,$stateid) {
         $currentMonthYear = $monthYear 
             ? Carbon::createFromFormat('Y-m', $monthYear)->format('Y-m')
             : now()->format('Y-m'); // Get current year-month
@@ -120,7 +142,7 @@ class WorkmenForm1Controller extends Controller
             ->join('states as sta', 'cb.branch_state_id', '=', 'sta.id')
             ->leftJoin('employee_status as es', 'es.employee_id', '=', 'ec.emp_comapny_job_id')
             ->where('ec.company_branch_id', $branchSelect)
-            ->where('cb.branch_state_id', 31)
+            ->where('cb.branch_state_id', $stateid)
             ->where(function ($query) use ($currentMonthYear) {
                 $query->whereNull('es.employee_status_date')
                       ->orWhere(DB::raw("DATE_FORMAT(es.employee_status_date, '%Y-%m')"), '>=', $currentMonthYear);
@@ -194,10 +216,10 @@ class WorkmenForm1Controller extends Controller
     
     
      
-    public function generateWorkmen($branchId, $month,$prefix)
+    public function generateWorkmen($prefix,$branchId, $month,$stateid)
     {   
         // Fetch data based on form name
-        $detailsData = $this->workmenData($branchId, $month);
+        $detailsData = $this->workmenData($branchId, $month,$stateid);
         if ($detailsData->isEmpty()) {
             return back()->withErrors(['error' => 'No form data available for the given parameters.']);
         }

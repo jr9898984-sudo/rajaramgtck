@@ -20,7 +20,7 @@
         },
         allowInput: true, // Allow manual input
         disableMobile: true, // Disable mobile-specific view
-        minDate: previousMonthStart, // Start from the first day of the previous month
+       // minDate: previousMonthStart, // Start from the first day of the previous month
         maxDate: currentDateLimit, // Restrict to today's date
         onChange: function (selectedDates) {
             if (selectedDates.length === 2) {

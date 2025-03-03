@@ -11,17 +11,11 @@
     <ol class=" mb-4" style="padding-left: 0;">
         <li class="breadcrumb-item active">Dashboard/Attendance Register</li>
     </ol>
-
-
-
-
         @if (session('error'))
                 <div class="alert alert-danger">
                     {{ session('error') }}
                 </div>
             @endif
-
-
             <!-- Success and Error Messages -->
             @if (session('success'))
                 <div class="alert alert-success">
@@ -47,6 +41,8 @@
                                 <h4 class="card-title">Attendance Register List</h4>
                             </div>
                         </div>
+
+                        
                         <div class="card-body">
                             <div class="row justify-content-between">
                                 <!-- Action Buttons -->
@@ -59,10 +55,14 @@
 
                                 </div>
 
+                                <form action="{{ route('file-display_view') }}" method="GET">
+                                @include('states.state_wise_format')
+
+                                </form>
+
+
                                 </div>
                             </div><br>
-
-                            <!-- DataTable -->
                             <div class="table-responsive">
                                 <table id="datatablesSimple" class="table table-striped table-bordered mt-4">
                                     <thead>
@@ -135,6 +135,8 @@ $(document).ready(function () {
 
 
 </script>
+@include('states.select_state_wise_company_details')
+
 <!-- Bootstrap CSS -->
 <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
 <!-- jQuery -->

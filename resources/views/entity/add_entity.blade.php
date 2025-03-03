@@ -80,12 +80,8 @@
                                             @enderror
                                         </div>
 
-
-
-                                                                              
-                                        <div class="form-floating col-md-4 mb-3">
-
-                                            <input 
+                                         <div class="form-floating col-md-4 mb-3">
+                                          <input 
                                                 type="text" 
                                                 class="form-control @error('entity_reg_office_address') is-invalid @enderror" 
                                                 id="entity_reg_office_address" 
@@ -101,14 +97,8 @@
                                             @enderror
                                         </div>
 
-                               
-
-                                      @include('pincode.pincode')
-                                   
-
- 
-                                        <!-- TAN Registration -->
-                                                                                <!-- TAN Registered Dropdown -->
+                                         @include('pincode.pincode')
+                                       <!-- TAN Registered Dropdown -->
                                             <div class="form-floating col-md-4 mb-3">
                                                 <select class="form-control" id="tan_registered" name="tan_registered" onchange="toggleTanDocumentField()">
                                                     <option value="" disabled {{ !isset($companyData) && old('tan_registered') === null ? 'selected' : '' }}>Select</option>
@@ -132,12 +122,7 @@
                                                 
                                                 <div class="invalid-feedback">Please provide a valid TAN Number.</div>
                                             </div>
-
-
-
-
-
-                                                                                    <!-- LIN Registered Dropdown -->
+                                          <!-- LIN Registered Dropdown -->
                                             <div class="form-floating col-md-4 mb-3">
                                                 <select class="form-control" id="lin_registered" name="lin_registered" onchange="toggleLinDocumentField()">
                                                     <option value="" disabled {{ !isset($companyData) && old('lin_registered') === null ? 'selected' : '' }}>Select</option>
@@ -156,20 +141,12 @@
                                                     value="{{ isset($companyData) ? $companyData->lin_number : old('lin_number') }}"
                                                     pattern="^[A-Z]{1}[0-9]{7}$" maxlength="8"
                                                     oninput="this.value = this.value.toUpperCase();">
-                                                
-                                                <label for="lin_number" class="ps-4">LIN <span class="requiredClass>*</span></label>
-                                                
+                                                   <label for="lin_number" class="ps-4">LIN <span class="requiredClass>*</span></label>                                              
                                                 <div class="invalid-feedback">Please provide a valid LIN Number (e.g., L1234567). </div>
 
 
-
-
-
-
-
                                             <div class="form-floating col-md-4 mb-3">
-
-                                                <input type="date"
+                                            <input type="date"
                                                     class="form-control  @error('commencement_date') is-invalid @enderror"
                                                     id="commencement_date" name="commencement_date"
                                                     value="{{ isset($companyData) ? $companyData->commencement_date : old('commencement_date') }}">
@@ -180,52 +157,35 @@
                                                 @enderror
                                             </div>
 
-
-
                                             <!-- Nature of Work -->
-                                     <div class="form-floating col-md-4 mb-3">
+                                                <div class="form-floating col-md-4 mb-3">
 
                                                 <input type="text"
                                                     class="form-control @error('nature_of_work') is-invalid @enderror"
                                                     id="nature_of_work"
                                                     name="nature_of_work"
                                                     placeholder="Nature of Work"
-                                                    value="{{ isset($companyData) ? $companyData->nature_of_work : old('nature_of_work') }}">
-                                              
-                                              
+                                                    value="{{ isset($companyData) ? $companyData->nature_of_work : old('nature_of_work') }}">                                              
                                                     <label for="nature_of_work"  class="ps-4"> Nature of work <span class="requiredClass">*</span></label>
-
                                                     @error('nature_of_work')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                                @enderror
-                                            </div>
-
-
-                                            @if(isset($edit) && isset($companyData) && $companyData->gst_number)
-                                           </div >
-                                            <div class="row">
-                                            @endif
+                                                    <div class="invalid-feedback">{{ $message }}</div>
+                                                    @enderror
+                                                </div>
+                                                    @if(isset($edit) && isset($companyData) && $companyData->gst_number)
+                                                    </div >
+                                                        <div class="row">
+                                                        @endif
 
                                                 <div class="form-floating col-md-4 mb-3">
-
                                                 <select class="form-control" id="gst_registered" name="gst_registered" data-pre-selected="{{ old('gst_registered') }}" >
                                                     <option value="">  </option>
                                                     <option value="Yes" {{ (isset($companyData) && $companyData->pf_code_number) || old('pf_code_number') ? 'selected' : '' }}>Yes</option>
                                                     <option value="No" {{ old('pf_registered', isset($companyData) && !$companyData->pf_code_number ? 'No' : null) === 'No' ? 'selected' : '' }}>No </option>
-                                                         
-                                                </select>
+                                               </select>
                                                 <label for="gst_registered" class="ps-4">Do you have a GST  ? <span class="requiredClass">*</span></label>
                                             </div>
 
-                                            <!-- GST Number Field -->
-                                            <!-- <div class="form-floating col-md-4 mb-3" id="gst_number_field" style="display: {{ isset($companyData) && $companyData->gst_registered == 'Yes' ? 'block' : (old('gst_registered') == 'Yes' ? 'block' : 'none') }};">
-                                                <input type="text" class="form-control @error('gst_number') is-invalid @enderror" id="gst_number" name="gst_number" placeholder="GG999999999999999"
-                                                    value="{{ isset($companyData) ? $companyData->gst_number : old('esic_number') }}">
-                                                    <div class="invalid-feedback">Please provide a valid ESIC Number.</div>
-                                                    <input type="hidden" id="original_esic_number" value="{{ isset($companyData) ? $companyData->gst_number : '' }}">
-                                                    <label for="gst_number"  class="ps-4">ESIC Number</label>
-
-                                                </div> -->
+                                          
                                                 <div class="form-floating col-md-4 mb-3" id="gst_number_field" 
                                                     style="display: {{ (isset($companyData) && $companyData->gst_registered == 'Yes') || old('gst_registered') == 'Yes' ? 'block' : 'none' }};">
                                                     <input type="text" class="form-control @error('gst_number') is-invalid @enderror" 
@@ -239,42 +199,41 @@
 
 
                                             <!-- GST Document Upload -->
-                                            <div class="form-floating col-md-4 mb-3" id="gst_document_field"
-                                                style="display: {{ isset($companyData) && $companyData->gst_registered === 'Yes' ? 'block' : (old('gst_registered') === 'Yes' ? 'block' : 'none') }};">
-                                                <input type="file" class="form-control @error('gst_document') is-invalid @enderror" id="gst_document" name="gst_document">
+                                                <div class="form-floating col-md-4 mb-3" id="gst_document_field"
+                                                    style="display: {{ isset($companyData) && $companyData->gst_registered === 'Yes' ? 'block' : (old('gst_registered') === 'Yes' ? 'block' : 'none') }};">
+                                                    <input type="file" class="form-control @error('gst_document') is-invalid @enderror" id="gst_document" name="gst_document">
 
-                                                <div class="invalid-feedback">Please upload the document . <span class="requiredClass">*</span></div>
+                                                    <div class="invalid-feedback">Please upload the document . <span class="requiredClass">*</span></div>
 
-                                                @error('gst_document')
-                                                    <div class="invalid-feedback">{{ $message }}</div>
-                                                @enderror
-                                            </div>
+                                                    @error('gst_document')
+                                                        <div class="invalid-feedback">{{ $message }}</div>
+                                                    @enderror
+                                                </div>
 
                                             <!-- Existing GST Document (Edit View Only) -->
-                                            @if(isset($companyData) && !empty($companyData['gst_number']))
-                                                <div class="form-floating col-md-4 mb-3" id="update_gst_document_field">
-                                                    <a href="{{ route('downloadEntityGst', ['gst_number' => $companyData['gst_number']]) }}" target="_blank">
-                                                        <img class="form-control-image" src="{{ $gst_img_path ?? asset('assets/images/layouts/page-7/nofiles.png') }}" 
-                                                            alt="GST Document" style="width: 80px; height: auto;" ><span class="requiredClass">*</span>
-                                                        <h6 class="mt-2">{{ 'gst_number_' . $companyData['gst_number'] }} </h6>
-                                                    </a>
-                                                </div>
-                                            @endif
-                                            @if(isset($edit) && isset($companyData) && $companyData->esic_number)
+                                                    @if(isset($companyData) && !empty($companyData['gst_number']))
+                                                        <div class="form-floating col-md-4 mb-3" id="update_gst_document_field">
+                                                            <a href="{{ route('downloadEntityGst', ['gst_number' => $companyData['gst_number']]) }}" target="_blank">
+                                                                <img class="form-control-image" src="{{ $gst_img_path ?? asset('assets/images/layouts/page-7/nofiles.png') }}" 
+                                                                    alt="GST Document" style="width: 80px; height: auto;" ><span class="requiredClass">*</span>
+                                                                <h6 class="mt-2">{{ 'gst_number_' . $companyData['gst_number'] }} </h6>
+                                                            </a>
+                                                        </div>
+                                                    @endif
+                                                    @if(isset($edit) && isset($companyData) && $companyData->esic_number)
 
-                                            </div>
-                                            <div class  = "row">
-                                            @endif
+                                                    </div>
+                                                    <div class  = "row">
+                                                    @endif
 
                                           <!-- ESIC Registration -->
-                                            <div class="form-floating col-md-4 mb-3">
+                                                <div class="form-floating col-md-4 mb-3">
                                                     <select class="form-control" id="esic_registered" name="esic_registered" data-pre-selected="{{ old('esic_registered') }}" >
                                                     <option value=""></option>
                                                         <option value="Yes" {{ (isset($companyData) && $companyData->esic_number) || old('esic_registered') === 'Yes' ? 'selected' : '' }}>Yes</option>
                                                         <option value="No" {{ old('esic_registered', isset($companyData) && !$companyData->esic_number ? 'No' : null) === 'No' ? 'selected' : '' }}>No </option>
                                                     </select>
                                                     <label for="esic_registered" class="ps-4">Do you have a ESIC  ? <span class="requiredClass">*</span></label>
-
                                                 </div>
 
 
@@ -283,7 +242,7 @@
                                                     <input type="text" class="form-control @error('esic_number') is-invalid @enderror" 
                                                         id="esic_number" name="esic_number" placeholder=""
                                                         value="{{ isset($companyData) ? $companyData->esic_number : old('esic_number') }}"
-                                                 required
+                                                      required
                                                         oninput="this.value = this.value.toUpperCase();">
                                                     <label for="esic_number" class="ps-4"> <span class="requiredClass">*</span>ESIC</label>
                                                     <div class="invalid-feedback">Please provide a valid ESIC Number (e.g., GG999999999999999).</div>
@@ -317,9 +276,6 @@
                                                 </div>
                                             @endif
 
-
-
-
                                             @if(isset($edit) && isset($companyData) && $companyData->pf_code_number)
                                                     </div>
                                                     <div class = "row">
@@ -327,11 +283,10 @@
 
                                                 <div class="form-floating col-md-4 mb-3">
                                                         <select class="form-control" id="pf_registered" name="pf_registered" data-pre-selected="{{ old('pf_registered') }}" >
-                                                        <option value=""></option>
-                                                        <option value="Yes" {{ (isset($companyData) && $companyData->pf_code_number) || old('pf_code_number') ? 'selected' : '' }}>Yes</option>
+                                                         <option value=""></option>
+                                                         <option value="Yes" {{ (isset($companyData) && $companyData->pf_code_number) || old('pf_code_number') ? 'selected' : '' }}>Yes</option>
                                                             <option value="No" {{ old('pf_registered', isset($companyData) && !$companyData->pf_code_number ? 'No' : null) === 'No' ? 'selected' : '' }}>No </option>
-
-                                                        </select>
+                                                       </select>
                                                         <label for="pf_registered" class="ps-4">Do you have a PF  ? <span class="requiredClass">*</span></label>
 
                                                     </div>
@@ -367,7 +322,7 @@
                                                                     <h5 class="mt-2">{{ 'pf_code_number_' . $companyData['pf_code_number'] }} <span class="requiredClass">*</span></h5>
                                                                     </a>
                                                                 </div>
-                                                            @endif
+                                                     @endif
 
                                                     <div class="form-floating col-md-4 mb-3">
                                                         <select class="form-control" id="pan_registered" name="pan_registered"   data-pre-selected="{{ old('pan_registered') }}" >
@@ -420,21 +375,17 @@
                                                             {{ 'pan_' . $companyData['pan'] }}<span class="requiredClass">*</span>
                                                         </h5>
                                                     </a>
-                                                </div>
-                                                @endif
-                                                @if(isset($edit) && isset($companyData) && $companyData->incorporation_date)
+                                                        </div>
+                                                        @endif
+                                                        @if(isset($edit) && isset($companyData) && $companyData->incorporation_date)
 
-                                                    </div>
-                                                    <div class  = "row">
-                                                    @endif
-
-
-
+                                                            </div>
+                                                            <div class  = "row">
+                                                            @endif
 
                                                 <!-- Incorporation Date Field -->
                                                 <div class="form-floating col-md-4 mb-3" id="incorp_date_field">
-
-                                                    <input type="date" class="form-control @error('incorporation_date') is-invalid @enderror" id="incorporation_date" name="incorporation_date"
+                                                       <input type="date" class="form-control @error('incorporation_date') is-invalid @enderror" id="incorporation_date" name="incorporation_date"
                                                         value="{{ isset($companyData) ? $companyData->incorporation_date : old('incorporation_date') }}">
                                                         <input type="hidden" id="original_incorporation_number" value="{{ isset($companyData) ? $companyData->incorporation_date : '' }}">
                                                         <label for="incorporation_date"  class="ps-4">Incorporation Date <span class="requiredClass">*</span></label>
@@ -467,14 +418,14 @@
                                                     </div>
 
 
-                                                            @if(isset($companyData) && !empty($companyData['incorporation_date']))
+                                                     @if(isset($companyData) && !empty($companyData['incorporation_date']))
                                                         <div class="form-floating col-md-4 mb-3">
 
                                                             <a href="{{ route('downloadEntityIncorporationDocument', ['entity_name' => $companyData['entity_name']]) }}" target="_blank">
                                                             <img src="{{ $incor_img_path ?? asset('assets/images/layouts/page-7/nofiles.png') }}" class="img-fluid" alt="Incorporation  Image" style="width: 80px; height: auto;"/>
-                                                                <h5 class="mt-2">
-                                                                    {{ 'incorporation_' . $companyData['entity_name'] }}<span class="requiredClass">*</span>
-                                                                </h5>
+                                                            <h5 class="mt-2">
+                                                                {{ 'incorporation_' . $companyData['entity_name'] }}<span class="requiredClass">*</span>
+                                                            </h5>
                                                             </a>
                                                         </div>
                                                     </div>
@@ -511,9 +462,7 @@
         <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.inputmask/5.0.6/jquery.inputmask.min.js"></script>
 
-    <script src="{{ asset('assets/js/company-entity.js') }}"></script> 
-
-    <script src="{{ asset('assets/js/pincode-apicall.js') }}"></script>
+<script src="{{ asset('assets/js/pincode-apicall.js') }}"></script>
    
      @if(isset($companies) && !empty($companies))
     <script>

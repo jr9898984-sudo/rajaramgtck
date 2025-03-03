@@ -77,12 +77,12 @@
                                         
                                         <div class="form-group mb-4">
                                             <button class="btn btn-primary" type="submit">Search</button>
-                                            @if (request()->has('branchSelectFilter'))
-                                                <a href="{{ url('form-b-lwf-list') }}" class="btn btn-dark ms-2">List All</a>
+                                            @if (request()->has('branch'))
+                                                <a href="{{ url('ease-compliance-form') }}" class="btn btn-dark ms-2">List All</a>
                                             @endif
                                         </div>
                                         
-                                    </form>
+                                   </form>
 
 
                                     <div class="table-responsive">
@@ -98,58 +98,35 @@
                                         <th>Action</th>
                                     </tr>
                                 </thead>
-                                <tbody>
-                                @php 
-                                    $i = 1; 
-                                    $processedStates = []; // Array to track processed states
-                                @endphp
+                                    <tbody>
+                                        @php $serialNumber = 1; @endphp
 
-                                @foreach($compliance as $lwf)
-                                    @if(!in_array($lwf->state_name, $processedStates))
-                                        <tr>
-                                            <td>{{ $i++ }}</td>
-                                            <td>{{ $lwf->state_name }}</td>
-                                            <td>{{ $lwf->branch_code ?? 'N/A' }}</td>
-                                            <td>{{ $lwf->branch_name }}</td>
-                                            <td>Ease of Compliance to Maintain Registers under various Labour Laws</td>
-                                            <td>
-                                                {{ $lwf->monthly_start_date ? \Carbon\Carbon::parse($lwf->monthly_start_date)->format('d, M Y') : 'N/A' }}
-                                            </td>
-                                            <td>
-                                                @if(isset($stateswiseprefix[$lwf->id]) && is_iterable($stateswiseprefix[$lwf->id]))
-                                                    @php 
-                                                        $formPrefixes = collect($stateswiseprefix[$lwf->id]); 
-                                                        $processedStates[] = $lwf->state_name; // Mark this state as processed
-                                                    @endphp
-
-                                                    <!-- Download link for KAEC -->
-                                                    @if($formPrefixes->contains('KAEC'))
-                                                        <a class="btn btn-primary btn-sm" 
-                                                        href="{{ url('ease-compliance-form-generate/' . $lwf->branch_entity_id . '/' . \Carbon\Carbon::parse($lwf->monthly_start_date)->year . '/' . \Carbon\Carbon::parse($lwf->monthly_start_date)->month . '/KAEC') }}">
-                                                            Download (KAEC)
-                                                        </a>
-                                                    @endif
-
-                                                    <!-- Download link for TNEC -->
-                                                    @if($formPrefixes->contains('TNEC'))
-                                                        <a class="btn btn-primary btn-sm" 
-                                                        href="{{ url('ease-compliance-form-generate/' . $lwf->branch_entity_id . '/' . \Carbon\Carbon::parse($lwf->monthly_start_date)->year . '/' . \Carbon\Carbon::parse($lwf->monthly_start_date)->month . '/TNEC') }}">
-                                                            Download (TNEC)
-                                                        </a>
-                                                    @endif
-                                                @endif
-                                            </td>
-                                        </tr>
-                                    @endif
-                                @endforeach
-                            </tbody>
-
+                                        @foreach($compliance as $state)
+                                            @foreach($state['branches'] as $branchEntityId => $branches)
+                                                @foreach($branches as $branch)
+                                                    <tr>
+                                                        <td>{{ $serialNumber++ }}</td>
+                                                        <td>{{ $state['state_name'] }}</td>
+                                                        <td>{{ $branch['branch_code'] ?? 'N/A' }}</td>
+                                                        <td>{{ $branch['branch_name'] ?? 'N/A' }}</td>
+                                                        <td>{{ $branch['form_name'] ?? 'N/A' }}</td>
+                                                        <td>{{ isset($branch['month_year']) ? \Carbon\Carbon::parse($branch['month_year'])->format('M, Y') : 'N/A' }}</td>
+                                                        <td>
+                                                            @if(isset($branch['form_prefix']) && !empty($branch['form_prefix']))
+                                                                <a class="btn btn-primary btn-sm" 
+                                                                href="{{ url('ease-compliance-form-generate/' . $branch['branch_entity_id'] . '/' . \Carbon\Carbon::parse($branch['month_year'])->year . '/' . \Carbon\Carbon::parse($branch['month_year'])->month . '/' . $branch['form_prefix'] . '/' . $state['state_id']) }}">
+                                                                    Download
+                                                                </a>
+                                                            @endif
+                                                        </td>
+                                                    </tr>
+                                                @endforeach
+                                            @endforeach
+                                        @endforeach
+                                    </tbody>
                             </table>
                         </div>
-                
-
-
-                    </div>
+                     </div>
                 </div>
             </div>
         </div>

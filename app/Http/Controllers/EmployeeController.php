@@ -1349,27 +1349,34 @@ public function storeEducationInfo(Request $request, $education_id = null)
             public function storeExperienceInfo(Request $request, $exp_id = null)
             {
                 try {
-                $state = State::where('state_name', $request->ExpStateSelect)->first();
-                $city = City::where('city_name', $request->ExpCitySelect)
-                            ->orWhere('alternate_city_name', $request->ExpCitySelect)
-                            ->first();
+
                
-                $validatedData = $request->merge([
-                    'pincode' => $request->input('exppincode'),
-                    'state_id' => $state ? $state->id : null,
-                    'city_id' => $city ? $city->id : null,
-        
-                ])->validate([
-                    'employee_personal_id' => 'required|integer|exists:employee_personal_details,emp_per_id',
-                    'company_name' => 'nullable|string|max:255',
-                    'job_title' => 'nullable|string|max:255',
-                    'date_of_joining' => 'nullable|date|before_or_equal:today',
-                    'date_of_relieving' => 'nullable|date|after_or_equal:date_of_joining',
-                    'pincode' => 'nullable|string|max:6',
-                    'state_id' => 'nullable|exists:states,id',
-                    'city_id' => 'nullable|exists:cityes,id',
-                    'exp_doc_path' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
-                ]);
+                    $state = State::where('state_name', $request->ExpStateSelect)->first();
+                    $city = City::where('city_name', $request->ExpCitySelect)
+                        ->orWhere(function ($query) use ($request) {
+                            $query->whereNotNull('alternate_city_name')
+                                ->where('alternate_city_name', $request->ExpCitySelect);
+                        })
+                        ->first();
+
+                    $city_id = optional($city)->id;
+                   
+                    $validatedData = $request->merge([
+                        'pincode' => $request->input('exppincode'),
+                        'state_id' => $state ? $state->id : null,
+                        'city_id' => $city ? $city->id : null,
+            
+                    ])->validate([
+                        'employee_personal_id' => 'required|integer|exists:employee_personal_details,emp_per_id',
+                        'company_name' => 'nullable|string|max:255',
+                        'job_title' => 'nullable|string|max:255',
+                        'date_of_joining' => 'nullable|date|before_or_equal:today',
+                        'date_of_relieving' => 'nullable|date|after_or_equal:date_of_joining',
+                        'pincode' => 'nullable|string|max:6',
+                        'state_id' => 'nullable|exists:states,id',
+                        'city_id' => 'nullable|exists:cityes,id',
+                        'exp_doc_path' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
+                    ]);
 
                 $validatedData['exp_doc_path'] = null;
             
