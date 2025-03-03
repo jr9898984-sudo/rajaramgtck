@@ -70,78 +70,78 @@ class EaseOfComplianceLWFController extends Controller
         return view('admin-main-view', $data);
     }
     
-public function uploadFile(Request $request)
-{
-    // Validate file and form inputs
-    $request->validate([
-        'file' => 'required|mimes:csv,xlsx,xls|max:2048',
-        'companySelect' => 'required',
-        'entitySelect' => 'required',
-        'branchSelect' => 'required',
-        'ease_compliance_date' => 'required',
-    ]);
+    public function uploadFile(Request $request)
+    {
+        // Validate file and form inputs
+        $request->validate([
+            'file' => 'required|mimes:csv,xlsx,xls|max:2048',
+            'companySelect' => 'required',
+            'entitySelect' => 'required',
+            'branchSelect' => 'required',
+            'ease_compliance_date' => 'required',
+        ]);
 
-    $companyId = $request->input('companySelect');
-    $entityId = $request->input('entitySelect');
-    $branchId = $request->input('branchSelect');
-    $ease_compliance_date = $request->input('ease_compliance_date');
+        $companyId = $request->input('companySelect');
+        $entityId = $request->input('entitySelect');
+        $branchId = $request->input('branchSelect');
+        $ease_compliance_date = $request->input('ease_compliance_date');
 
-    if (!$request->hasFile('file')) {
-        return back()->with('error', 'No file selected.');
-    }
-
-    $file = $request->file('file');
-    $fileName = $file->getClientOriginalName();
-    $filePath = $file->storeAs('uploads/PayRegister/', $fileName, 'public');
-    $fullPath = storage_path('app/public/uploads/PayRegister/' . $fileName);
-
-    $rows = Excel::toArray([], $fullPath);
-    $sheet = $rows[0] ?? [];
-
-    if (count($sheet) < 2) {
-        return back()->with('error', 'The file must contain a header row and at least one data row.');
-    }
-
-    $headers = array_map('trim', $sheet[0]);
-    $formattedData = [];
-    foreach (array_slice($sheet, 1) as $row) {
-        $formattedData[] = array_combine($headers, $row);
-    }
-
-    // Fetch employees from the database
-    $employees = DB::table('emp_company_table as ec')
-        ->join('employee_personal_details as ep', 'ec.employee_personal_id', '=', 'ep.emp_per_id')
-        ->join('company_branch as cb', 'ec.company_branch_id', '=', 'cb.branch_entity_id')
-        ->where([
-            ['ec.company_id', $companyId],
-            ['ec.company_entity_id', $entityId],
-            ['ec.company_branch_id', $branchId],
-        ])
-        ->select('ec.employee_id', 'cb.branch_state_id')
-        ->get()
-        ->keyBy('employee_id');
-
-    $comparisonResults = [];
-    $errors = [];
-    $processedEmployeeIds = [];
-
-    foreach ($formattedData as $row) {
-        $branchCode = $row['BRANCH_CODE'] ?? null;
-        $employeeId = $row['EMP_CODE'] ?? null;
-        $category = $row['CATEGORY'] ?? null;
-
-        if ($employeeId && in_array($employeeId, $processedEmployeeIds)) {
-            $errors[] = "Duplicate employee ID: $employeeId";
-            continue;
+        if (!$request->hasFile('file')) {
+            return back()->with('error', 'No file selected.');
         }
 
-        $processedEmployeeIds[] = $employeeId;
+        $file = $request->file('file');
+        $fileName = $file->getClientOriginalName();
+        $filePath = $file->storeAs('uploads/PayRegister/', $fileName, 'public');
+        $fullPath = storage_path('app/public/uploads/PayRegister/' . $fileName);
 
-        if ($employeeId && isset($employees[$employeeId])) {
-            $employee = $employees[$employeeId];
-            $stateId = $employee->branch_state_id;
+        $rows = Excel::toArray([], $fullPath);
+        $sheet = $rows[0] ?? [];
 
-            // Fetch pay register JSON data
+        if (count($sheet) < 2) {
+            return back()->with('error', 'The file must contain a header row and at least one data row.');
+        }
+
+        $headers = array_map('trim', $sheet[0]);
+        $formattedData = [];
+        foreach (array_slice($sheet, 1) as $row) {
+            $formattedData[] = array_combine($headers, $row);
+        }
+
+        // Fetch employees from the database
+        $employees = DB::table('emp_company_table as ec')
+            ->join('employee_personal_details as ep', 'ec.employee_personal_id', '=', 'ep.emp_per_id')
+            ->join('company_branch as cb', 'ec.company_branch_id', '=', 'cb.branch_entity_id')
+            ->where([
+                ['ec.company_id', $companyId],
+                ['ec.company_entity_id', $entityId],
+                ['ec.company_branch_id', $branchId],
+            ])
+            ->select('ec.employee_id', 'cb.branch_state_id')
+            ->get()
+            ->keyBy('employee_id');
+
+        $comparisonResults = [];
+        $errors = [];
+        $processedEmployeeIds = [];
+
+        foreach ($formattedData as $row) {
+            $branchCode = $row['BRANCH_CODE'] ?? null;
+            $employeeId = $row['EMP_CODE'] ?? null;
+            $category = $row['CATEGORY'] ?? null;
+
+            if ($employeeId && in_array($employeeId, $processedEmployeeIds)) {
+                $errors[] = "Duplicate employee ID: $employeeId";
+                continue;
+            }
+
+            $processedEmployeeIds[] = $employeeId;
+
+            if ($employeeId && isset($employees[$employeeId])) {
+                $employee = $employees[$employeeId];
+                $stateId = $employee->branch_state_id;
+
+                // Fetch pay register JSON data
             $payRegister = DB::table('pay_register')
                 ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
                 ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
@@ -208,8 +208,8 @@ public function uploadFile(Request $request)
     return back()->with('success', 'Data successfully uploaded.');
 }
 
-private function processEmployeeData($data, $employees)
-{
+  private function processEmployeeData($data, $employees)
+  {
     $comparisonResults = [];
     $duplicates = [];
     $notFound = [];
