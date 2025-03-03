@@ -3,9 +3,9 @@
    
             <div class="container-fluid px-4">
             <!-- Welcome Section -->  
-            <h1 class="mt-4">Maternity </h1>
+            <h1 class="mt-4"> PDF Genration </h1>
             <ol class="breadcrumb mb-4">
-                <li class="breadcrumb-item active">Dashboard/Maternity </li>
+                <li class="breadcrumb-item active">Dashboard/ PDF Genration </li>
             </ol>
 
             <div class="content-page">
@@ -32,7 +32,7 @@
                     <div class="card">
                         <div class="card-header d-flex justify-content-between">
                             <div class="header-title">
-                                <h4 class="card-title"> Maternity List</h4>
+                                <h4 class="card-title">Maternity PDF Genration </h4>
                             </div>
                         </div>
 
@@ -133,7 +133,7 @@
                                                         <td>{{ $branch['branch_prefix'] ?? 'N/A' }}</td>
                                                         <td>{{ $branch['branch_name'] ?? 'N/A' }}</td>
                                                         <td>{{ $branch['employee_id'] ?? 'N/A' }}</td>
-                                                        <td>Maternity</td>
+                                                        <td> {{ $branch['form_name'] ?? 'N/A' }}</td>
                                                         <td>{{ \Carbon\Carbon::parse($branch['maternity_start_date'])->format('M, Y') ?? 'N/A' }}</td>
                                                         <td>
                                                             @if(!empty($branch['form_prefix']))
@@ -150,12 +150,7 @@
                                                 @endforeach
                                             @endforeach
                                         @endforeach
-                                    </tbody>
-
-
-                        
-
-
+                                    </tbody>     
                                 </table>
                             </div>
 
