@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use App\Models\State;
 
 
 class StateWiseFormsController extends Controller
@@ -21,23 +22,8 @@ class StateWiseFormsController extends Controller
   
     public function index(Request $request)
     {
-        // Fetch only states that exist in state_wise_forms
-        $data['states'] = DB::table('states')
-            ->join('state_wise_forms', 'states.id', '=', 'state_wise_forms.state_id')
-            ->where('state_wise_forms.is_active', 1)
-            ->select('states.id', 'states.state_name')
-            ->distinct()
-            ->get();
-    
-        // Fetch only form names that exist in state_wise_forms
-        $data['formNames'] = DB::table('state_wise_forms')
-            ->where('is_active', 1)
-            ->select('form_name')
-            ->distinct()
-            ->get();
-    
-        // Fetch companies if needed
-        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+        // Fetch state-wise form data (assuming this method provides necessary data)
+        $data['stateWiseFormsdata'] = $this->CompanyHierarchyController->getStateWiseForms();
     
         // Query to fetch data with filters applied
         $query = DB::table('state_wise_forms')
@@ -45,20 +31,23 @@ class StateWiseFormsController extends Controller
             ->join('states', 'state_wise_forms.state_id', '=', 'states.id')
             ->where('state_wise_forms.is_active', 1);
     
-        // Apply state_id filter if provided
-        if ($request->filled('state_id')) {
-            $query->where('state_wise_forms.state_id', $request->get('state_id'));
+        // Apply filters if present in request
+        if ($request->filled('State')) {
+            $query->where('state_wise_forms.state_id', $request->get('State')); 
         }
     
-        // Apply form_name filter if provided
-        if ($request->filled('form_name')) {
-            $query->where('state_wise_forms.form_name', 'like', '%' . $request->get('form_name') . '%');
+        if ($request->filled('FormName')) {
+            $query->where('state_wise_forms.id', $request->get('FormName'));
         }
     
-        // Execute the query and get the results
+        // Get the filtered results
         $data['statewise'] = $query->get();
-        $data['page'] = "StateWisePdf.state_wise_list";
     
+        // View files to include
+        $data['page'] = "StateWisePdf.state_wise_list";
+        $data['includeFiles'] = "StateWisePdf.statewiseformsfliternation";
+    
+        // Return the main Blade view with the filtered data
         return view('admin-main-view', $data);
     }
     
