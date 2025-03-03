@@ -2144,7 +2144,7 @@ private function calculatePL($detailsData, $month, $employeeId)
     }
 
 
-    public function lwfFormData($branchSelect, $year, $month)
+    public function lwfFormData($branchSelect, $year, $month,$state_id)
     {
         // Fetch employee details
         $payRegisterDetails = PayRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
@@ -2287,20 +2287,74 @@ private function calculatePL($detailsData, $month, $employeeId)
         });
     }
 
+        // public function lwflist(Request $request) {
+        //     // $data['page'] = "FormBLWF.lwf_monthly_wise";
+        //     $data['page'] = "FormBLWF.lwf_monthly_pdf_list";
+
+        //     // Fetch the branchSelect parameter from the request or default to null
+        //     $branch = $request->query('branch', null);
+
+        //     // Fetch company hierarchy
+        //     $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+
+        //     // Base query for fetching pay register and related data
+        //     $query = PayRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
+        //         ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
+        //         ->join('company_branch', 'company_branch.branch_entity_id', '=', 'pay_register.branch_entity_id')
+        //         ->join('states', 'company_branch.branch_state_id', '=', 'states.id') // Joining the states table
+        //         ->where('pay_register.is_active', 1)
+        //         ->select(
+        //             DB::raw("CONCAT(
+        //                         IFNULL(employee_personal_details.first_name, ''), ' ',
+        //                         IFNULL(employee_personal_details.middle_name, ''), ' ',
+        //                         IFNULL(employee_personal_details.last_name, '')
+        //                     ) as fullname"),
+        //             'pay_register.*',
+        //             'pay_register.branch_entity_id',
+        //             'pay_register.emp_details',
+        //             'emp_company_table.employee_id',
+        //             'company_branch.branch_name',
+        //             'states.id',        // Selecting states.id
+        //             'states.state_name', // Selecting states.state_name
+        //             DB::raw("JSON_UNQUOTE(JSON_EXTRACT(pay_register.emp_details, '$.BRANCH_CODE')) AS branch_code") // Extracting BRANCH_CODE from the JSON column
+        //         )
+        //         ->groupBy('pay_register.monthly_start_date', 'pay_register.branch_entity_id');
+
+        //     // Apply branch filter if branchSelect is provided
+        //     if ($branch) {
+        //         $query->where('pay_register.branch_entity_id', $branch);
+        //     }
+
+
+        //     // Execute the query and fetch the results
+        //     $payRecords = $query->get();
+        //     $collectid = collect($payRecords->pluck('id')); // Ensure it's a collection
+        //     $stateWiseForms  = StateWiseAllForms::whereIn('state_id', $collectid)->get();
+        //     $data['stateswiseprefix'] = $stateWiseForms->groupBy('state_id')->map(function ($forms) {
+        //         return $forms->pluck('form_prefix');
+        //     });
+
+        //     // Debug the output
+
+
+        //     $data['lwfwages'] = $payRecords;
+        //     // Return the view with the data
+        //     return view('admin-main-view', $data);
+        // }
         public function lwflist(Request $request) {
-            $data['page'] = "FormBLWF.lwf_monthly_wise";
-
-            // Fetch the branchSelect parameter from the request or default to null
+            $data['page'] = "FormBLWF.lwf_monthly_pdf_list";
+            
+            // Fetch the branch parameter from the request
             $branch = $request->query('branch', null);
-
+        
             // Fetch company hierarchy
-            $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
-
+             $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+        
             // Base query for fetching pay register and related data
             $query = PayRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
                 ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
                 ->join('company_branch', 'company_branch.branch_entity_id', '=', 'pay_register.branch_entity_id')
-                ->join('states', 'company_branch.branch_state_id', '=', 'states.id') // Joining the states table
+                ->join('states', 'company_branch.branch_state_id', '=', 'states.id')
                 ->where('pay_register.is_active', 1)
                 ->select(
                     DB::raw("CONCAT(
@@ -2311,99 +2365,113 @@ private function calculatePL($detailsData, $month, $employeeId)
                     'pay_register.*',
                     'pay_register.branch_entity_id',
                     'pay_register.emp_details',
+                    'pay_register.monthly_start_date',
+
                     'emp_company_table.employee_id',
                     'company_branch.branch_name',
-                    'states.id',        // Selecting states.id
-                    'states.state_name', // Selecting states.state_name
-                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(pay_register.emp_details, '$.BRANCH_CODE')) AS branch_code") // Extracting BRANCH_CODE from the JSON column
+                    'states.id as state_id',
+                    'states.state_name',
+                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(pay_register.emp_details, '$.BRANCH_CODE')) AS branch_code")
                 )
                 ->groupBy('pay_register.monthly_start_date', 'pay_register.branch_entity_id');
-
-            // Apply branch filter if branchSelect is provided
+        
+            // Apply branch filter if provided
             if ($branch) {
                 $query->where('pay_register.branch_entity_id', $branch);
             }
-
-
+        
             // Execute the query and fetch the results
             $payRecords = $query->get();
-            $collectid = collect($payRecords->pluck('id')); // Ensure it's a collection
-            $stateWiseForms  = StateWiseAllForms::whereIn('state_id', $collectid)->get();
-            $data['stateswiseprefix'] = $stateWiseForms->groupBy('state_id')->map(function ($forms) {
-                return $forms->pluck('form_prefix');
-            });
-
-            // Debug the output
-
-
-            $data['lwfwages'] = $payRecords;
+            // Fetch state-wise form prefixes
+            $stateIds = $payRecords->pluck('state_id')->toArray();
+            $stateWiseForms = StateWiseAllForms::whereIn('state_id', $stateIds)
+            ->where(function ($query) {
+                $query->where('form_prefix', 'LIKE', '%LW%')
+                      ->orWhere('form_prefix', 'LIKE', '%LJ%');
+            })
+            ->select('state_id', 'form_prefix', 'form_name') 
+            ->get()
+            ->groupBy('state_id');
+        
+        $data['lwfwages'] = $payRecords->groupBy('state_id')->map(function ($branches, $stateId) use ($stateWiseForms) {
+            $stateForms = $stateWiseForms[$stateId] ?? collect();
+            return [
+                'state_id' => $stateId,
+                'state_name' => $branches->first()->state_name,
+                'branches' => $branches->groupBy('branch_entity_id')->map(function ($branchData) use ($stateForms) {
+                    return $branchData->map(function ($payRecord) use ($stateForms) {
+                        $matchingForms = $stateForms->pluck('form_prefix')->toArray();
+                        $matchingFormNames = $stateForms->pluck('form_name')->toArray(); // Fetch form names
+        
+                        return [
+                            'branch_entity_id' => $payRecord->branch_entity_id,
+                            'branch_name'      => $payRecord->branch_name,
+                            'branch_code'      => $payRecord->branch_code,
+                            'state_id'         => $payRecord->state_id,
+                            'state_name'       => $payRecord->state_name,
+                            'monthly_start_date' => $payRecord->monthly_start_date,
+                            'form_prefixes'    => $matchingForms,
+                            'form_name'        => implode(', ', $matchingFormNames), // Ensure form_name is available
+                        ];
+                    });
+                }),
+            ];
+        });
+        
             // Return the view with the data
             return view('admin-main-view', $data);
         }
-
-            public function generatelwfpdf( $branchId, $year, $month,$prefix)
+        
+            public function generatelwfpdf ($branchId, $year, $month,$prefix,$state_id)
             {
-                $companies = $this->CompanyHierarchyController->getCompanyHierarchy();
-
-
-                $detailsData = $this->lwfFormData($branchId, $year, $month);
-
-                    if ($detailsData->isEmpty()) {
-                        return back()->withErrors(['error' => 'No form data available for the given parameters.']);
-                    }
-
-                    $data = $detailsData->first();
-
-
-                    if (!isset($data['id'])) {
-                        return back()->withErrors(['error' => 'Invalid data received.']);
-                    }
-
-                    // Fetch state-wise forms for the given state ID
-                    $stwa = StateWiseAllForms::where('state_id', $data['id'])
+            
+                // Ensure $state_id is valid before proceeding
+                if (!$state_id) {
+                    return back()->withErrors(['error' => 'State ID not found for the given branch.']);
+                }
+            
+                // Fetch LWF form data
+                $detailsData = $this->lwfFormData($branchId, $year, $month, $state_id); // Use $branchId instead of $branch_entity_id
+            
+                // Validate if data exists
+                if ($detailsData->isEmpty()) {
+                    return back()->withErrors(['error' => 'No form data available for the given parameters.']);
+                }
+            
+                // Fetch the active form details
+                $stwa = StateWiseAllForms::where('state_id', $state_id)
                     ->where('form_prefix', $prefix)
                     ->where('is_active', 1)
                     ->first();
-
-                    if (!$stwa) { // Check if no active form exists
-                        return back()->withErrors(['error' => 'No active forms found for this state.']);
-                    }
-
-                    $pdfViewName = null;
-
-                    $form_name = $stwa->html_form_name;
-                    $directory_name = $stwa->directory_name;
-
-                    $pdfViewName = "{$directory_name}.{$form_name}";
-
-
-
-                    if (!$pdfViewName) {
-                        return back()->withErrors(['error' => 'No matching form found.']);
-                    }
-
-                    // Convert detailsData to collection if it's an array
-                    $detailsData = collect($detailsData);
-
-                    if ($detailsData->isEmpty()) {
-                        return back()->withErrors(['error' => 'No records found for the given date range.']);
-                    }
-
-                    // Prepare data for the PDF view
-                    $data = [
-                        'details' => $detailsData,
-                        'companies' => $companies,
-                        'page' => $pdfViewName,
-                        'is_pdf' => true,
-                    ];
-
-                    // Generate PDF using DomPDF
-                    $pdf = PDF::loadView($pdfViewName, $data)->setPaper('a4', 'landscape');
-
-                    // Return PDF as a stream
-                    return $pdf->stream('pdf-generation.pdf');
-
+            
+                if (!$stwa) {
+                    return back()->withErrors(['error' => 'No active forms found for this state.']);
+                }
+            
+                // Construct view name
+                $form_name = $stwa->html_form_name;
+                $directory_name = $stwa->directory_name;
+                $pdfViewName = "{$directory_name}.{$form_name}";
+            
+                // Validate if the view exists
+                if (!view()->exists($pdfViewName)) {
+                    return back()->withErrors(['error' => "The view '{$pdfViewName}' does not exist."]);
+                }
+            
+                // Prepare data for PDF
+                $data = [
+                    'details' => $detailsData,
+                    'page' => $pdfViewName,
+                    'is_pdf' => true,
+                ];
+            
+                // Generate PDF using DomPDF
+                $pdf = PDF::loadView($data['page'], $data)->setPaper('a4', 'landscape');
+            
+                // Return PDF as a stream
+                return $pdf->stream('lwf-report.pdf');
             }
+            
 
             private function StateWisecheckDataExists($branchSelect, $year, $month)
             {
