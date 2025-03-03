@@ -84,61 +84,55 @@
                                         <tr>
                                             <th>SI No</th>
                                             <th>State Name</th>
-                                            <th>Branch code</th>
                                             <th>Branch Name</th>
+                                            <th>Branch code</th>
+                                            
                                         <th>Periodic Cycle</th>
-                                            <th>Form Name</th>
+                                        <th>Form Name</th>
+
                                             <th>Action</th>
                                         </tr>
                                     </thead>
                                     <tbody>
-    @php 
-        $serialNumber = 1; 
-        $processedStates = []; // Track processed states
-    @endphp
+                                        @php 
+                                            $serialNumber = 1;
+                                        @endphp
 
-    @if(!empty($otregister) && is_iterable($otregister))
-        @foreach($otregister as $ot)
-            @if(!in_array($ot->state_name, $processedStates)) 
-                <tr>
-                    <td>{{ $serialNumber++ }}</td>
-                    <td>{{ $ot->state_name }}</td>
-                    <td>{{ $ot->branch_code ?? 'N/A' }}</td>
-                    <td>{{ $ot->branch_name ?? 'N/A' }}</td>
-                    <td>Overtime Register for Workers</td>
-                    <td>{{ isset($ot->monthly_start_date) ? \Carbon\Carbon::parse($ot->monthly_start_date)->format('M Y') : 'N/A' }}</td>
-                 
-                    <td>
-                        @php 
-                            $hasForm = isset($stateswiseprefix[$ot->state_id]); 
-                            $formPrefix = $hasForm ? $stateswiseprefix[$ot->state_id] : null;
-                        @endphp
+                                        @foreach($otregister as $register)
+                                            <tr>
+                                                <td>{{ $serialNumber++ }}</td> <!-- Serial Number Column -->
+                                                <td>{{ $register->state_name }}</td>
+                                                <td>{{ $register->branch_name }}</td>
+                                                <td>{{ $register->branch_prefix }}</td>
+                                                <td>{{ \Carbon\Carbon::parse($register->monthly_start_date)->format('M Y') }}</td>
 
-                        @if($hasForm && $formPrefix)
-                        <a class="btn btn-primary btn-sm" 
-     href="{{ url('ot-form-generate/' . $ot->branch_entity_id . '/' . \Carbon\Carbon::parse($ot->monthly_start_date)->year . '/' . \Carbon\Carbon::parse($ot->monthly_start_date)->format('m') . '/' . $formPrefix . '/' . $ot->state_id) }}">
-     Download
-</a>
+                                                <!-- Display form name only if OT form exists -->
+                                                <td>
+                                                    @if($register->has_ot_form)
+                                                        {{ $register->ot_form_name }} ({{ $register->ot_form_prefix }})
+                                                    @else
+                                                        <span class="text-muted">N/A</span>
+                                                    @endif
+                                                </td>
 
-                        @else
-                            <span class="text-muted">No form available</span>
-                        @endif
-                    </td>
-                </tr>
-                @php 
-                    $processedStates[] = $ot->state_name; 
-                @endphp
-            @endif
-        @endforeach
-    @else
-        <tr>
-            <td colspan="7" class="text-center text-danger">No records found</td>
-        </tr>
-    @endif
-</tbody>
+                                                <!-- Show the "Download" button only if OT form exists -->
+                                                <td>
+                                                    @if($register->has_ot_form)
+                                                        @php
+                                                            $year = \Carbon\Carbon::parse($register->monthly_start_date)->year;
+                                                            $month = \Carbon\Carbon::parse($register->monthly_start_date)->format('m');
+                                                        @endphp
 
-
-
+                                                        <a href="{{ url('ot-form-generate/' . $register->branch_entity_id . '/' . $year . '/' . $month . '/' . $register->ot_form_prefix . '/' . $register->state_id) }}" class="btn btn-primary">
+                                                            Download
+                                                        </a>
+                                                    @else
+                                                        <span class="text-muted">No form Available</span>
+                                                    @endif
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                  </tbody>
 
                                 </table>
                             </div>
