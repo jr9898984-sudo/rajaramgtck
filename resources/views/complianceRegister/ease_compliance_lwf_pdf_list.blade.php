@@ -77,12 +77,12 @@
                                         
                                         <div class="form-group mb-4">
                                             <button class="btn btn-primary" type="submit">Search</button>
-                                            @if (request()->has('branchSelectFilter'))
-                                                <a href="{{ url('form-b-lwf-list') }}" class="btn btn-dark ms-2">List All</a>
+                                            @if (request()->has('branch'))
+                                                <a href="{{ url('ease-compliance-form') }}" class="btn btn-dark ms-2">List All</a>
                                             @endif
                                         </div>
                                         
-                                    </form>
+                                   </form>
 
 
                                     <div class="table-responsive">
@@ -109,7 +109,7 @@
                                                         <td>{{ $state['state_name'] }}</td>
                                                         <td>{{ $branch['branch_code'] ?? 'N/A' }}</td>
                                                         <td>{{ $branch['branch_name'] ?? 'N/A' }}</td>
-                                                        <td>Ease of Compliance to Maintain Registers under various Labour Laws</td>
+                                                        <td>{{ $branch['form_name'] ?? 'N/A' }}</td>
                                                         <td>{{ isset($branch['month_year']) ? \Carbon\Carbon::parse($branch['month_year'])->format('M, Y') : 'N/A' }}</td>
                                                         <td>
                                                             @if(isset($branch['form_prefix']) && !empty($branch['form_prefix']))
@@ -124,8 +124,6 @@
                                             @endforeach
                                         @endforeach
                                     </tbody>
-
-
                             </table>
                         </div>
                      </div>

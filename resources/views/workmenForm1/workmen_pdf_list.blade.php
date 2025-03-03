@@ -33,7 +33,7 @@
                     <div class="card">
                         <div class="card-header d-flex justify-content-between">
                             <div class="header-title">
-                                <h4 class="card-title">Workmen PDF Genration</h4>
+                                <h4 class="card-title">Workmen PDF List</h4>
                             </div>
                         </div>
 
@@ -101,34 +101,34 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                <?php $i = 1; ?>
-                                @php $i = 1; @endphp <!-- Initialize counter before loop -->
-                                    @foreach($detailsData as $detail)
-                                        <tr>
-                                            <td>{{ $i++ }}</td>
-                                            <td>{{ $detail->state_name }}</td>
-                                            <td>{{ $detail->branch_prefix }}</td>
-                                            <td>{{ $detail->branch_name }}</td>
-                                            <td>Workmen Register Form</td>
-                                            <td>{{ \Carbon\Carbon::parse($detail->month . '-01')->format('F Y') }}</td>
-                                            <td>
-                                                @if(isset($stateswiseprefix[$detail->state_id]))
-                                                            @php 
-                                                                $formPrefixes = $stateswiseprefix[$detail->state_id]; 
-                                                                $processedStates[] = $detail->state_name; // Mark this state as processed
-                                                            @endphp
-
-                                                            @if($formPrefixes->contains('TNWM'))
-                                                                <a class="btn btn-primary btn-sm" href="{{ url('workmen-form-generate/' . ($detail->branch_entity_id ?? '') . '/' . $detail->month. '/TNWM') }}">
-                                                                    Download
-                                                                </a>
-                                                            @endif
-
-                                                        @endif
                                 
-                                            </td>
-                                        </tr>
+
+                                @php $serialNumber = 1; @endphp
+
+                                @foreach($detailsData as $detail)
+                                    @foreach($detail['branches'] as $branches)
+                                        @foreach($branches as $branch)
+                                            <tr>
+                                                <td>{{ $serialNumber++ }}</td>
+                                                <td>{{ $detail['state_name'] }}</td>
+                                                <td>{{ $branch['branch_prefix'] ?? 'N/A' }}</td>
+                                                <td>{{ $branch['branch_name'] ?? 'N/A' }}</td>
+                                                <td>{{ $branch['form_name'] ?? 'N/A' }}</td>
+                                                <td>{{ \Carbon\Carbon::parse($branch['month'])->format('F Y') }}</td>
+                                                <td>
+                                                    @if(!empty($branch['form_prefix']))
+                                                        <a class="btn btn-primary btn-sm" 
+                                                        href="{{ url('workmen-form-generate/' . $branch['form_prefix'] . '/' . $branch['branch_entity_id'] . '/' . $branch['month'] . '/' . $detail['state_id']) }}">
+                                                            Download
+                                                        </a>
+                                                    @else
+                                                        <span>Not Available</span>
+                                                    @endif
+                                                </td>
+                                            </tr>
+                                        @endforeach
                                     @endforeach
+                                @endforeach
 
                                 </tbody>
                             </table>

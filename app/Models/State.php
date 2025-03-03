@@ -11,48 +11,73 @@ class State extends Model
 
     protected $table = 'states';
 
-    protected $fillable = ['zone_id', 'state_name','is_active'];
-
-    // Specify the primary key
     protected $primaryKey = 'id';
 
+    protected $fillable = ['zone_id', 'state_name', 'is_active'];
+
+    /**
+     * Relationship with Zone
+     */
     public function zone()
     {
-        return $this->belongsTo(Zone::class, 'zone_id');  // Specifying 'zone_id' as the foreign key
+        return $this->belongsTo(Zone::class, 'zone_id');
     }
+
+    /**
+     * Relationship with Cities
+     */
     public function cities()
     {
-        return $this->hasMany(City::class);
+        return $this->hasMany(City::class, 'state_id');
     }
 
-    public function getStates(){
-        return State::where('is_active', '1')->get(['id as state_id', 'state_name']);
+    /**
+     * Get all active states
+     */
+    public static function getStates()
+    {
+        return self::where('is_active', 1)->get(['id as state_id', 'state_name']);
     }
 
-    public function getstatesByName($state_name){
-        return State::where('is_active', '1')->whereLike('state_name',$state_name)->get(['id as state_id', 'state_name']);
+    /**
+     * Get states by name (using 'like' query)
+     */
+    public static function getStatesByName($state_name)
+    {
+        return self::where('is_active', 1)
+                   ->where('state_name', 'LIKE', "%{$state_name}%")
+                   ->get(['id as state_id', 'state_name']);
     }
 
-
-    
+    /**
+     * Relationship with Company
+     */
     public function company()
     {
-        // Ensure that we are selecting the 'company_name' along with the id
-        return $this->belongsTo(CompanyModel::class, 'company_id')->select('company_id', 'company_name');
+        return $this->belongsTo(CompanyModel::class, 'company_id')
+                    ->select(['company_id', 'company_name']);
     }
 
-    // Company Entity relationship
+    /**
+     * Relationship with Company Entity
+     */
     public function companyEntity()
     {
-        // Select 'company_entity_name' along with the id
-        return $this->belongsTo(CompanyEntity::class, 'company_entity_id')->select('company_entity_id', 'entity_name');
+        return $this->belongsTo(CompanyEntity::class, 'company_entity_id')
+                    ->select(['company_entity_id', 'entity_name']);
     }
 
-    // Branch Entity relationship
+    /**
+     * Relationship with StateWiseAllForms (State has many forms)
+     */
+
+
+    /**
+     * Relationship with BranchEntity
+     */
     public function branchEntity()
     {
-        // Select 'branch_entity_name' along with the id
-        return $this->belongsTo(BranchEntity::class, 'branch_entity_id')->select('branch_entity_id', 'branch_name');
+        return $this->belongsTo(BranchEntity::class, 'branch_entity_id')
+                    ->select(['branch_entity_id', 'branch_name']);
     }
-
 }

@@ -86,62 +86,32 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                    @php 
-                                            $i = 1; 
-                                            $processedStates = []; // Array to track processed states
-                                        @endphp
+                                        @php $serialNumber = 1; @endphp
 
-                                        @foreach($lwfwages as $lwf)
-                                            @if(!in_array($lwf->state_name, $processedStates)) 
-                                                <tr>
-                                                    <td>{{ $i++ }}</td>
-                                                    <td>{{ $lwf->state_name }}</td>
-                                                    <td>{{ $lwf->branch_code }}</td>
-                                                    <td>{{ $lwf->branch_name }}</td>
-                                                    <td>LWF Wages</td>
-                                                    <td>
-                                                        @if($lwf->id == 29)
-                                                            {{ \Carbon\Carbon::parse($lwf->monthly_start_date)->format('M Y') }}
-                                                        @elseif($lwf->id == 31)
-                                                            {{ \Carbon\Carbon::parse($lwf->monthly_start_date)->format('Y') }}
-                                                        @else
-                                                            {{ \Carbon\Carbon::parse($lwf->monthly_start_date)->format('M Y') }}
-                                                        @endif
-                                                    </td>
-                                                    <td>
-                                                        @if(isset($stateswiseprefix[$lwf->id]))
-                                                            @php 
-                                                                $formPrefixes = $stateswiseprefix[$lwf->id]; 
-                                                                $processedStates[] = $lwf->state_name; // Mark this state as processed
-                                                            @endphp
-
-                                                            @if($formPrefixes->contains('KALW'))
-                                                                <a class="btn btn-primary btn-sm" 
-                                                                    href="{{ url('lwf-form-generate/' . $lwf->branch_entity_id . '/' . \Carbon\Carbon::parse($lwf->monthly_start_date)->year . '/' . \Carbon\Carbon::parse($lwf->monthly_start_date)->month . '/KALW') }}">
-                                                                    Download
-                                                                </a>
+                                        @foreach($lwfwages as $state)
+                                            @foreach($state['branches'] as $branches)
+                                                @foreach($branches as $branch)
+                                                    <tr>
+                                                        <td>{{ $serialNumber++ }}</td>
+                                                        <td>{{ $state['state_name'] }}</td>
+                                                        <td>{{ $branch['branch_code'] ?? 'N/A' }}</td>
+                                                        <td>{{ $branch['branch_name'] ?? 'N/A' }}</td>
+                                                        <td>{{ $branch['form_name'] ?? 'N/A' }}</td>
+                                                        <td>{{ isset($branch['monthly_start_date']) ? \Carbon\Carbon::parse($branch['monthly_start_date'])->format('M Y') : 'N/A' }}</td>
+                                                        <td>
+                                                            @if(!empty($branch['form_prefixes'])) {{-- Only show button if form_prefix exists --}}
+                                                                @foreach($branch['form_prefixes'] as $prefix)
+                                                                    <a class="btn btn-primary btn-sm" 
+                                                                        href="{{ url('lwf-form-generate/' . $branch['branch_entity_id'] . '/' . \Carbon\Carbon::parse($branch['monthly_start_date'])->year . '/' . \Carbon\Carbon::parse($branch['monthly_start_date'])->month . '/' . $prefix . '/' . $branch['state_id']) }}">
+                                                                        Download {{ $branch['form_names'][$prefix] ?? '' }}
+                                                                        </a>
+                                                                @endforeach
                                                             @endif
-
-                                                            @if($formPrefixes->contains('TNLW'))
-                                                                <a class="btn btn-primary btn-sm" 
-                                                                    href="{{ url('lwf-form-generate/' . $lwf->branch_entity_id . '/' . \Carbon\Carbon::parse($lwf->monthly_start_date)->year . '/' . \Carbon\Carbon::parse($lwf->monthly_start_date)->month . '/TNLW') }}">
-                                                                    Download (Jan-June)
-                                                                </a>
-                                                                @endif
-
-                                                                @if($formPrefixes->contains('TNLJ'))
-
-                                                                <a class="btn btn-primary btn-sm" 
-                                                                    href="{{ url('lwf-form-generate/' . $lwf->branch_entity_id . '/' . \Carbon\Carbon::parse($lwf->monthly_start_date)->year . '/' . \Carbon\Carbon::parse($lwf->monthly_start_date)->month . '/TNLJ') }}">
-                                                                    Download (Jul-Dec)
-                                                                </a>
-                                                            @endif
-                                                        @endif
-                                                    </td>
-                                                </tr>
-                                            @endif
+                                                        </td>
+                                                    </tr>
+                                                @endforeach
+                                            @endforeach
                                         @endforeach
-
                                     </tbody>
                                 </table>
                             </div>
