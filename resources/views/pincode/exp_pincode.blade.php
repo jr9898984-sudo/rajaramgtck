@@ -7,7 +7,7 @@
         maxlength="6"
         placeholder="Enter 6-digit Pincode"
         data-pre-selected="{{ old('exppincode') ?? ($companyData->exppincode ?? $exp_data['pincode'] ?? '') }}">
-    <label class="required ps-4" for="exppincode">Pin Code<span class="requiredClass">*</span>:</label>
+    <label class="required ps-4" for="exppincode">Pin Code</label>
     @error('exppincode')
         <div class="invalid-feedback">{{ $message }}</div>
     @enderror
@@ -26,7 +26,7 @@
             </option>
         @endif
     </select>
-    <label for="ExpStateSelect" class="required ps-4">State <span class="requiredClass">*</span></label>
+    <label for="ExpStateSelect" class="required ps-4">State</label>
 </div>
 
 <div class="form-floating col-md-4 mb-3">
@@ -42,7 +42,7 @@
             </option>
         @endif
     </select>
-    <label for="ExpCitySelect" class="required ps-4">City <span class="requiredClass">*</span></label>
+    <label for="ExpCitySelect" class="required ps-4">City</label>
 </div>
 
 

@@ -98,9 +98,7 @@
     const preselectEntity = entitySelect?.value || preselectedEntityId || entitySelect?.getAttribute('data-preselect');
     const preselectBranch = document.getElementById('branchSelect')?.value || preselectedBranchId || document.getElementById('branchSelect')?.getAttribute('data-preselect');
 
-    console.log('Preselected Company:', preselectCompany);
-    console.log('Preselected Entity:', preselectEntity);
-    console.log('Preselected Branch:', preselectBranch);
+  
 
     // Set preselect values for company, entity, and branch
     if (preselectCompany) {
@@ -222,9 +220,7 @@
     const preselectEntity = entitySelect?.value || preselectedEntityId || entitySelect?.getAttribute('data-preselect');
     const preselectBranch = document.getElementById('branchNames')?.value || preselectedBranchId || document.getElementById('branchNames')?.getAttribute('data-preselect');
 
-    console.log('Preselected Company:', preselectCompany);
-    console.log('Preselected Entity:', preselectEntity);
-    console.log('Preselected Branch:', preselectBranch);
+
 
     // Set preselect values for company, entity, and branch
     if (preselectCompany) {
@@ -346,9 +342,7 @@
     const preselectEntity = entitySelect?.value || preselectedEntityId || entitySelect?.getAttribute('data-preselect');
     const preselectBranch = document.getElementById('branchName')?.value || preselectedBranchId || document.getElementById('branchName')?.getAttribute('data-preselect');
 
-    console.log('Preselected Company:', preselectCompany);
-    console.log('Preselected Entity:', preselectEntity);
-    console.log('Preselected Branch:', preselectBranch);
+
 
     // Set preselect values for company, entity, and branch
     if (preselectCompany) {
