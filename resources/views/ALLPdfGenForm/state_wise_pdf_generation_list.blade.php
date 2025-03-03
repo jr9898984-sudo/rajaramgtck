@@ -81,7 +81,7 @@
                                                                         <tr>
                                                                             <td>{{ $i++ }}</td>
                                                                             <td>{{ $pay->branch_name }}</td>
-                                                 <td>{{ $attendance->branch_code }}</td>
+                                                                            <td>{{ $attendance->branch_code }}</td>
 
                                                                             <td>Form 'T' Pay Register</td>
                                                                             <td>{{ \Carbon\Carbon::parse($pay->monthly_start_date)->format('d M, Y') }} TO {{ \Carbon\Carbon::parse($pay->monthly_end_date)->format('d M, Y') }}</td>
