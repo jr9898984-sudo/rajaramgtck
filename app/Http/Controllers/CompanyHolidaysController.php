@@ -23,7 +23,7 @@ class CompanyHolidaysController extends Controller
     {
         $this->CompanyHierarchyController = $CompanyHierarchyController;
     }
-    
+
 
 
         public function index(Request $request)
@@ -33,18 +33,6 @@ class CompanyHolidaysController extends Controller
 
         $data['userDetails'] = session('user_details');
         $data['page'] = "holidays.company_holidays_list";
-
-            // Fetch data from the database
-            // $companies = DB::table('company')
-            // ->join('company_entity', 'company.company_id', '=', 'company_entity.company_id')
-            // ->join('company_branch', 'company_entity.company_entity_id', '=', 'company_branch.company_entity_id')
-            // ->select('company.company_name', 'company_entity.entity_name', 'company_branch.branch_name')
-            // ->where('company.is_active', 1)          // Filter only active companies
-            // ->where('company_entity.is_active', 1)   // Filter only active entities
-            // ->where('company_branch.is_active', 1)   // Filter only active branches
-            // ->get();
-
-           
 
 
     $query = CompanyHolidaysModel::select(
@@ -59,7 +47,8 @@ class CompanyHolidaysController extends Controller
         ->leftJoin('company_entity', 'company_holidays_list.entity_id', '=', 'company_entity.company_entity_id')
         ->leftJoin('company_branch', 'company_holidays_list.branch_id', '=', 'company_branch.branch_entity_id')
         ->leftJoin('master_holidays', 'company_holidays_list.holiday_id', '=', 'master_holidays.holiday_id')
-        ->where('company_holidays_list.is_active', 1);
+        ->where('company_holidays_list.is_active', 1)
+        ->whereBetween('master_holidays.date', [date('Y-01-01'),date('Y-12-t')]);
 
         // Apply search filters
         if ($request->filled('branch')) {
@@ -72,7 +61,7 @@ class CompanyHolidaysController extends Controller
             $query->where('company_holidays_list.company_id', $request->get('company'));
         }
         $data['companyholiday'] = $query->get();
-        
+
         return view('admin-main-view')->with($data);
     }
 
@@ -81,9 +70,12 @@ class CompanyHolidaysController extends Controller
         $branchStateId = $request->get('branch_state_id');
 
         if ($branchStateId) {
-            $holidays = HolidayModel::where('state_id', $branchStateId)
-                ->where('is_active', 1)
-                ->orderBy('holiday_id', 'asc')
+            $holidays = HolidayModel::select('master_holidays.*','company_holidays_list.company_holidays_id')
+            ->where('state_id', $branchStateId)
+            ->leftJoin('company_holidays_list','company_holidays_list.holiday_id','=','master_holidays.holiday_id')
+                ->where('master_holidays.is_active', 1)
+                ->whereBetween('date', [date('Y-01-01'),date('Y-12-t')])
+                ->orderBy('master_holidays.holiday_id', 'asc')
                 ->get()
                 ->map(function ($holiday) {
                     $holiday->date = \Carbon\Carbon::parse($holiday->date)->toDateString(); // Ensure consistent format
@@ -116,7 +108,7 @@ class CompanyHolidaysController extends Controller
 
         $data['userDetails'] = session('user_details');
         $data['page'] = "holidays.add_company_holidays";
-        
+
         return view('admin-main-view')->with($data);
     }
 
@@ -150,7 +142,7 @@ class CompanyHolidaysController extends Controller
                 ->where('branch_id', $branchId)
                 ->pluck('holiday_id')
                 ->toArray();
-                
+
             // Identify holidays that are not yet added (i.e., not present in existing holidays)
             $holidaysToAdd = array_diff($selectedHolidays, $existingHolidayIds);
 
@@ -233,7 +225,7 @@ public function show(string $id)
     // Fetch related dropdown data if needed
     $data['companies'] = CompanyModel::where('is_active', 1)->orderBy('company_name', 'asc')->get();
     $data['branches'] = BranchEntity::where('company_id', $data['holidayData']->company_id)->get(); // Branches for the company
-    
+
     // Return the view with the fetched data
     return view('admin-main-view')->with($data);
 }
