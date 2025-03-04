@@ -135,7 +135,6 @@ class MonthlyAttendanceController extends Controller
         'branchSelect' => 'required',
         'date_range' => 'required'
     ]);
-
     // Extract the date range input
     $dateRange = $request->input('date_range');
     if (!$dateRange) {
@@ -352,8 +351,8 @@ class MonthlyAttendanceController extends Controller
         ->join('emp_work_location as ewk', 'ec.employee_personal_id', '=', 'ewk.employee_personal_id')
         ->join('states as sta', 'ewk.working_state', '=', 'sta.id')
         ->join('cityes as city', 'ewk.working_city', '=', 'city.id')
-        ->join('department as ed', 'ed.department_id', '=', 'ej.department')
-        ->join('designation as des', 'des.designation_id', '=', 'ej.designation')
+        ->leftJoin('department as ed', 'ed.department_id', '=', 'ej.department')
+        ->leftJoin('designation as des', 'des.designation_id', '=', 'ej.designation')
         ->where([
             ['ec.company_id', $companyId],
             ['ec.company_entity_id', $entityId],
@@ -371,7 +370,6 @@ class MonthlyAttendanceController extends Controller
         )
         ->get()
         ->keyBy('employee_id');
-
         if ($employees->isEmpty()) {
         return back()->with('error', 'No employees found for Branch.');
         }       
