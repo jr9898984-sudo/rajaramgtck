@@ -1852,31 +1852,28 @@ private function calculatePL($detailsData, $month, $employeeId)
     return $pdf->stream('pdf-generation.pdf');
     }
 
-
-
     public function suspensionRegisterData(Request $request)
     {
         // Fetch company hierarchy data
-        $companies = $this->CompanyHierarchyController->getCompanyHierarchy();
-
-        // Retrieve inputs from the request
-        $companySelect = $request->input('company');
-        $entitySelect = $request->input('entity');
+        $StatesData = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
+    
+        // Retrieve filter inputs
+        $state = $request->input('state');
         $branchSelect = $request->input('branch');
         $monthYear = $request->input('month');
-
-        // Initialize default current month and year
+    
+        // Set default month and year as current
         $currentMonth = now()->month;
         $currentYear = now()->year;
-
+    
+        // If monthYear is provided, parse it into month and year
         if ($monthYear) {
-            // Parse monthYear into month and year
             $parsedDate = Carbon::createFromFormat('Y-m', $monthYear);
             $currentMonth = $parsedDate->month;
             $currentYear = $parsedDate->year;
         }
-
-        // Build the query
+    
+        // Build query for fetching suspension data
         $query = SuspensionModel::join('company_branch', 'company_branch.branch_entity_id', '=', 'suspension.branch_entity_id')
             ->join('states', 'states.id', '=', 'company_branch.branch_state_id')
             ->where('suspension.is_active', 1)
@@ -1886,72 +1883,76 @@ private function calculatePL($detailsData, $month, $employeeId)
                 'company_branch.branch_name',
                 'company_branch.branch_prefix',
                 'states.state_name',
-                'states.id as state_id' // Select state ID for later use
+                'states.id as state_id'
             )
             ->selectRaw('MONTH(suspension.date_of_suspension) as month')
             ->selectRaw('YEAR(suspension.date_of_suspension) as year')
-            ->selectRaw("DATE_FORMAT(suspension.date_of_suspension, '%Y-%m') as month_year") // Add month_year column
-            ->groupBy('suspension.branch_entity_id', 'month', 'year'); // Group by branch, month, and year
-
-        // Apply filters
-        if ($branchSelect) {
+            ->selectRaw("DATE_FORMAT(suspension.date_of_suspension, '%Y-%m') as month_year")
+            ->groupBy('suspension.branch_entity_id', 'month', 'year');
+    
+        // Apply filters based on user selection
+        if (!empty($branchSelect)) {
             $query->where('suspension.branch_entity_id', $branchSelect);
         }
-
-        if ($monthYear) {
-            $query->whereRaw('MONTH(suspension.date_of_suspension) = ?', [$currentMonth])
-                ->whereRaw('YEAR(suspension.date_of_suspension) = ?', [$currentYear]);
+    
+        if (!empty($state)) {
+            $query->where('company_branch.branch_state_id', $state);
         }
-
-        // Execute the query
+        if (!empty($monthYear)) {
+            $query->whereRaw('MONTH(suspension.date_of_suspension) = ?', [$currentMonth])
+                  ->whereRaw('YEAR(suspension.date_of_suspension) = ?', [$currentYear]);
+        }
+    
+        // Execute the query and fetch results
         $detailsData = $query->get();
-
-        // Collect unique state IDs from the suspension details
+    
+        // Collect unique state IDs for filtering forms
         $stateIds = $detailsData->pluck('state_id')->unique();
-
-        // Get form details for each state
+    
+        // Fetch state-wise forms related to suspension
         $stateWiseForms = StateWiseAllForms::whereIn('state_id', $stateIds)
             ->where('form_prefix', 'LIKE', '%SF%')
             ->select('state_id', 'form_prefix', 'form_name', 'function_url_name')
             ->get()
             ->groupBy('state_id');
-
-        // Structure the data properly
+    
+        // Organize the data structure for view
         $suspensionData = $detailsData->groupBy('state_id')->map(function ($branches, $stateId) use ($stateWiseForms) {
-            // Get forms for the specific state
-            $stateForms = $stateWiseForms[$stateId] ?? collect();
-            $firstForm = $stateForms->first(); // Get the first form (if available)
+            $stateForms = $stateWiseForms[$stateId] ?? collect(); // Fetch state forms, default to empty if not found
+            $firstForm = $stateForms->first(); // Pick the first available form
+            
             return [
                 'state_id' => $stateId,
                 'state_name' => $branches->first()->state_name,
                 'branches' => $branches->groupBy('branch_entity_id')->map(function ($branchData) use ($firstForm, $stateId) {
-                    return $branchData->map(function ($supension) use ($firstForm, $stateId) {
+                    return $branchData->map(function ($suspension) use ($firstForm, $stateId) {
                         return [
                             'form_prefix' => $firstForm->form_prefix ?? null,
                             'function_url_name' => $firstForm->function_url_name ?? null,
                             'form_name' => $firstForm->form_name ?? null,
-                            'branch_entity_id' => $supension->branch_entity_id,
-                            'branch_name' => $supension->branch_name,
-                            'branch_prefix' => $supension->branch_prefix,
-                            'date_of_suspension' => $supension->date_of_suspension, // Now properly included
+                            'branch_entity_id' => $suspension->branch_entity_id,
+                            'branch_name' => $suspension->branch_name,
+                            'branch_prefix' => $suspension->branch_prefix,
+                            'date_of_suspension' => $suspension->date_of_suspension,
                             'state_id' => $stateId,
-                            'state_name' => $supension->state_name,
+                            'state_name' => $suspension->state_name,
                         ];
                     });
                 }),
             ];
         });
-
-        // Prepare data to pass to the view
+    
+        // Prepare data for view
         $data = [
-            'companies' => $companies,
+            'StatesData' => $StatesData,
             'SuspensionData' => $suspensionData,
             'page' => "suspension.suspension_pdf_generation",
         ];
-
+    
         // Return view with data
         return view('admin-main-view')->with($data);
     }
+    
     public function advanceRegisterData(Request $request)
     {
         // Get the current month and year
