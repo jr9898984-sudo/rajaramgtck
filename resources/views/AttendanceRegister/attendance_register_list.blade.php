@@ -55,7 +55,7 @@
 
                                 </div>
 
-                                <form action="{{ route('file-display_view') }}" method="GET">
+                                <form action="{{ url('attendance') }}" method="GET">
                                 @include('states.state_wise_format')
 
                                 </form>
