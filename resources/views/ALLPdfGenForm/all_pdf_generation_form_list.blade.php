@@ -36,6 +36,9 @@
                         <div class="card-body">
                             <div class="row justify-content-between">
                                 <div class="col-sm-8 col-md-12">
+                                <form action="{{ url('All-pdf-generation-forms-list') }}" method="GET">
+                                    @include('states.state_wise_format')
+                                    </form>
                                     <div id="user_list_datatable_info" class="dataTables_filter">
                                         
                                         
