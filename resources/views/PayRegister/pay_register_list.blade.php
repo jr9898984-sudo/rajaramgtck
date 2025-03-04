@@ -53,15 +53,20 @@
                                 <!-- Action Buttons -->
                                 <div class="col-sm-12">
 
-                                <div class="user-list-files d-flex justify-content-end">
+                                <div class="mt-4 mb-2 text-end">
                                     <!-- Button to Trigger Upload File Modal -->
                                     <button class="btn bg-primary" id="uploadFileButton" data-toggle="modal" data-target="#uploadModal">
                                         Upload File
                                     </button>
                                 </div>
+                                <form action="{{ url('pay-register') }}" method="GET">
+                                   @include('states.state_wise_format')
 
+                                </form>
 
                                 </div>
+                                
+                            
                             </div><br>
                           
 

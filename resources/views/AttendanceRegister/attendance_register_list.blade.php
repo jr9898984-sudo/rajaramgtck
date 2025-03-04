@@ -55,7 +55,7 @@
 
                                 </div>
 
-                                <form action="{{ route('file-display_view') }}" method="GET">
+                                <form action="{{ url('attendance') }}" method="GET">
                                 @include('states.state_wise_format')
 
                                 </form>
@@ -135,7 +135,6 @@ $(document).ready(function () {
 
 
 </script>
-@include('states.select_state_wise_company_details')
 
 <!-- Bootstrap CSS -->
 <link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet">
