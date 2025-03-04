@@ -337,8 +337,8 @@ if ($startDateCycle && $endDateCycle) {
         ->join('emp_work_location as ewk', 'ec.employee_personal_id', '=', 'ewk.employee_personal_id')
         ->join('states as sta', 'ewk.working_state', '=', 'sta.id')
         ->join('cityes as city', 'ewk.working_city', '=', 'city.id')
-        ->join('department as ed', 'ed.department_id', '=', 'ej.department')
-        ->join('designation as des', 'des.designation_id', '=', 'ej.designation')
+        ->leftJoin('department as ed', 'ed.department_id', '=', 'ej.department')
+        ->leftJoin('designation as des', 'des.designation_id', '=', 'ej.designation')
         ->where([
             ['ec.company_id', $request->companySelect],
             ['ec.company_entity_id', $request->entitySelect],
