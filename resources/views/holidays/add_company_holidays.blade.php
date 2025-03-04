@@ -64,11 +64,11 @@
                                                     @error('branch')
                                                         <div class="invalid-feedback">{{ $message }}</div>
                                                     @enderror
-                                                 </div>            
-                                    
+                                                 </div>
+
 
                                                 <div class="table-responsive" id="holiday-table" style="display: none;">
-                                                
+
                                                     <table id="datatablesSimple" class="table table-striped table-bordered mt-4" role="grid">
                                                         <thead>
                                                             <tr>
@@ -87,13 +87,13 @@
                                                 </div>
 
 
-                               
-                                                                    
+
+
                                 </form>
-                                
+
                             </div>
                                 </div>
-                               
+
                             </div>
                         </div>
                     </div>
@@ -117,8 +117,8 @@ let selectedBranchId = @json(old('branch', isset($holidayData) ? $holidayData->b
 
 
 </script>
-    
-    
+
+
     @include('company.select_company_details')
 
 <script>
@@ -271,14 +271,14 @@ document.addEventListener('DOMContentLoaded', function () {
                                             } catch (error) {
                                                 console.error('Invalid date format:', holiday.date);
                                             }
-
+                                            var isChecked=holiday.company_holidays_id==null?'':'checked';
                                             rows += `
                                                 <tr>
                                                     <td>${index + 1}</td>
                                                     <td>${holiday.holiday_name}</td>
                                                     <td>${formattedDate}</td>
                                                     <td>
-                                                        <input type="checkbox" name="select_row[]" value="${holiday.holiday_id}" checked>
+                                                        <input type="checkbox" name="select_row[]" value="${holiday.holiday_id}" ${isChecked}>
                                                     </td>
                                                 </tr>
                                             `;
@@ -309,7 +309,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
 
 <script>window.addEventListener('DOMContentLoaded', event => {
-    
+
     const datatablesSimple = document.getElementById('datatablesSimple');
     if (datatablesSimple) {
         new simpleDatatables.DataTable(datatablesSimple);
