@@ -68,21 +68,22 @@ class MasterHolidaysController extends Controller
         // Fetch holiday data, joined with states
         $data['insertedData'] = HolidayModel::join('states', 'master_holidays.state_id', '=', 'states.id')
         ->select('master_holidays.*', 'states.state_name as state_name')
-        ->where('master_holidays.is_active', 1)  // Only get active holidays
+        ->where('master_holidays.is_active', 1)
+        ->whereBetween('master_holidays.date',  [date('Y-01-01'),date('Y-12-t')]) // Only get active holidays
         ->orderBy('states.state_name', 'asc')  // First order by state_name
         ->orderBy('master_holidays.date', 'asc')  // Then order by date
         ->get();
-        
-    
+
+
         // Specify files for modal pop-ups
         $data['modelPopFiles'] = ['masterHoliday.master-holiday-UploadFile-pop-up', 'masterHoliday.master-holiday-AddNew-pop-up'];
-    
+
         // Fetch state data
         $data['stateData'] = State::orderBy('state_name', 'asc')->get(['id', 'state_name']);
-    
+
         // Add current date and time using Carbon
         $data['carbon'] = Carbon::now();  // Current date and time
-    
+
         // Pass the data to the view
         $data['page'] = "masterHoliday.master-holiday";
         return view('admin-main-view')->with($data);
@@ -117,46 +118,46 @@ class MasterHolidaysController extends Controller
     if (count($sheet) < 2) {
         return back()->with('error', 'The file must contain a header row and at least one data row.');
     }
-    
+
     // Extract headers (First row)
-    $headers = array_map('trim', $sheet[0]);     
-        
+    $headers = array_map('trim', $sheet[0]);
+
      // Filter date and non-date columns
      $dateColumnsExcel = array_filter($headers, fn($header) => preg_match('/^\d{2}-\d{2}-\d{4}$/', $header));
      $nonDateColumnsExcel = array_diff($headers, $dateColumnsExcel);
-     
+
      // Merge headers: non-date first, followed by date columns
      $totalHeaders = array_merge($nonDateColumnsExcel, $dateColumnsExcel);
     $contentRegisterValues = [];
         $contentRegister = ContentRegister::where('page_name', 'master-holidays')
             ->where('is_active', '1')
             ->first();
-        
+
         if ($contentRegister) {
             // Convert model to array and store values
             foreach ($contentRegister->toArray() as $key => $value) {
                 $contentRegisterValues[] = $value;
             }
         }
-        
+
         $decodedContents = [];
-        
+
         // Decode JSON content and store in the array
         foreach ($contentRegisterValues as $content) {
             $decodedContent = json_decode($content, true);
             $decodedContents[] = $decodedContent;
         }
-        
+
         $decodedOneContents = [];
-        
+
         // Process the third entry from decoded contents (assuming it's a multidimensional array)
         foreach ($decodedContents[2] as $contentOne) {
             $decodedOneContents[] = $contentOne;
         }
-        
+
         $decodedContentsValues = [];
         $decodedHeaders = [];
-        
+
         // Loop through the decoded content and extract headers and values
         foreach ($decodedOneContents as $index => $value) {
             if ($index === 0) {
@@ -164,21 +165,21 @@ class MasterHolidaysController extends Controller
             }
             $decodedContentsValues[] = $value; // Store the entire row of values
         }
-        
+
         // Separate keys and values for better handling
         $separatedKeys = [];
         $separatedValues = [];
-        
+
         foreach ($decodedContentsValues as $entry) {
             $separatedKeys[] = array_keys($entry);   // Get the keys (headers)
             $separatedValues[] = array_values($entry); // Get the values for that entry
         }
-        
+
         // Ensure decoded headers are not empty
         if (empty($decodedHeaders)) {
             return back()->with('error', 'No headers found in the sample file.');
         }
-        
+
         $mismatchedColumns = array_diff($nonDateColumnsExcel, $decodedHeaders);
         $mismatchedColumns = array_filter($mismatchedColumns, function($value) {
             return !empty($value);
@@ -188,8 +189,8 @@ class MasterHolidaysController extends Controller
             return back()->with('error', 'Invalid header format. Mismatched columns: ' . implode(',', $mismatchedColumns));
         }
 
-   
-    
+
+
 
     try {
         foreach (array_slice($sheet, 1) as $row) {
@@ -199,7 +200,7 @@ class MasterHolidaysController extends Controller
                 ->where('state_name', $rowData['STATE'])
                 ->value('id');
 
-            
+
             if (!empty($rowData['DATE'])) {
                 // Check if DATE is in DD-MM-YYYY format (e.g., 31-12-2024)
                 if (preg_match('/^\d{2}-\d{2}-\d{4}$/', $rowData['DATE'])) {
@@ -257,7 +258,7 @@ class MasterHolidaysController extends Controller
         try {
             // Find the holiday by its ID, or throw a ModelNotFoundException if not found
             $holiday = HolidayModel::findOrFail($holiday_id);
-    
+
             // Check if the holiday is already inactive
             if ($holiday->is_active == 0) {
                 return response()->json([
@@ -265,17 +266,17 @@ class MasterHolidaysController extends Controller
                     'message' => 'The holiday is already inactive.'
                 ], 400);
             }
-    
+
             // Mark the holiday as inactive (set is_active to 0)
             $holiday->is_active = 0;
             $holiday->save();
-    
+
             // Respond with a success message
             return response()->json([
                 'success' => true,
                 'message' => 'The holiday has been marked as inactive successfully.'
             ]);
-    
+
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             // Handle the case where the holiday is not found
             return response()->json([
@@ -296,7 +297,7 @@ class MasterHolidaysController extends Controller
             ], 500);
         }
     }
-    
+
     public function downloadHolidayMaster()
     {
         return Excel::download(new MasterHolidaysSampleExcel, 'sample_holiday_master_format.xlsx');
@@ -304,6 +305,6 @@ class MasterHolidaysController extends Controller
 
 
 
-    
-    
+
+
 }
