@@ -20,7 +20,7 @@
         },
         allowInput: true, // Allow manual input
         disableMobile: true, // Disable mobile-specific view
-        minDate: previousMonthStart, // Start from the first day of the previous month
+       // minDate: previousMonthStart, // Start from the first day of the previous month
         maxDate: currentDateLimit, // Restrict to today's date
         onChange: function (selectedDates) {
             if (selectedDates.length === 2) {
@@ -28,10 +28,10 @@
                 const endDate = selectedDates[1];
                 const dayDifference = (endDate - startDate) / (1000 * 60 * 60 * 24);
 
-                if (dayDifference < 30 || dayDifference > 31) {
-                    alert("The date range must be between 30 and 31 days.");
-                    flatpickrInstance.clear(); // Clear invalid selection
-                }
+                // if (dayDifference < 30 || dayDifference > 31) {
+                //     alert("The date range must be between 30 and 31 days.");
+                //     flatpickrInstance.clear(); // Clear invalid selection
+                // }
             }
         }
     });

@@ -31,7 +31,7 @@
                         <x-company_hierarchy_dropdown
                             label="Entity Names"
                             name="entitySelect"
-                            :options="[]"  
+                            :options="[]"
                             valueKey="company_entity_id"
                             displayKey="entity_name"
                             defaultOption="Select Entity Name"
@@ -46,7 +46,7 @@
                         <x-company_hierarchy_dropdown
                             label="Branch Names"
                             name="branchSelect"
-                            :options="[]" 
+                            :options="[]"
                             valueKey="branch_entity_id"
                             displayKey="branch_name"
                             defaultOption="Select Branch Name"
@@ -58,10 +58,10 @@
 
                     <div class="form-group col-md-4">
                             <label for="month_year">Select Month <span class="requiredClass">*</span>:</label>
-                            <input type="month" class="form-control @error('month_year') is-invalid @enderror" 
-                                id="month_year" 
-                                name="month_year" 
-                                value="{{ old('month_year', $childLabour->month_year ?? '') }}" 
+                            <input type="month" class="form-control @error('month_year') is-invalid @enderror"
+                                id="month_year"
+                                name="month_year"
+                                value="{{ old('month_year', $childLabour->month_year ?? '') }}"
                                 required>
                             @error('month_year')
                                 <div class="invalid-feedback">{{ $message }}</div>
@@ -72,10 +72,10 @@
                         <!-- File Input -->
                         <div class="form-group col-md-6">
                             <label for="fileInput">Upload File:</label>
-                            <input type="file" 
-                                   name="file" 
-                                   class="form-control-file @error('file') is-invalid @enderror" 
-                                   id="fileInput" 
+                            <input type="file"
+                                   name="file"
+                                   class="form-control-file @error('file') is-invalid @enderror"
+                                   id="fileInput"
                                    required>
                             @error('file')
                                 <div class="invalid-feedback">{{ $message }}</div>
@@ -104,5 +104,5 @@
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-<script src="../assets/js/datepicker.js"></script>
+<script src="../assets/js/datepicker.js?v1"></script>
 <script src="{{ asset('assets/js/company-entity-branch.js') }}"></script>
