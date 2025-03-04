@@ -56,11 +56,15 @@ function updateBranchDropdown() {
     }
 }
 
-// Initialize the dropdowns on page load
+
 window.onload = function() {
     populateCompanyDropdown(); // Populate the company dropdown on load
-    populateZoneDropdown(); // Populate the zone dropdown on load
-    populateStatutoryZoneDropdown(); 
+    if (typeof populateZoneDropdown === "function") {
+        populateZoneDropdown();
+    }
+    if (typeof populateStatutoryZoneDropdown === "function") {
+        populateStatutoryZoneDropdown();
+    }
 };
 
 

@@ -59,13 +59,7 @@
                                                 @endif
                                               </td>
                                     </tr>
-                                    <!-- <tr>
-                                        <th colspan="2" style="text-align: left;">DA</th>
-                                        <td colspan="6"></td>
-                                        <td colspan="7"></td>
-                                        <td colspan="7"></td>
-                                        <td colspan="6"></td>
-                                    </tr> -->
+                                 
                                     <tr>
                                         <th colspan="2" style="text-align: left;">Overtime</th>
                                         <th colspan="6" style="text-align: left;">Double the wages</th>
@@ -191,14 +185,7 @@
                                             @endforeach
                                         @endif
                                 </thead>
-                                <tbody>
-                                
-                                    
-                               
-                               
-
-                                                                            
-
+                                <tbody>                                                       
                                 <tr style="text-align: center;">
                                 <td colspan="2" >Total</td>
                                             <th>{{ $details->sum('total_basic') }}</th>
@@ -226,10 +213,7 @@
                                             <th>{{ $details->sum('net_payable') }}</th>                                                <td></td>
                                                 <td>-</td>  
                                                 <td></td>
-                                                <td></td>
-                                                
-                                            
-                                        
+                                                <td></td>                                       
                                     </tr>
                                     <tr style="text-align: left;">
                                         <th colspan="28" style="text-align: left;">5/06/2023 - Yma Day /Raja Sankranti, 29/06/2023 - Bakrid, 30/06/2023 - Hui Diwas/Id-Ul-Zuha/Remna Ni
