@@ -52,7 +52,7 @@
             <button type="submit" class="btn btn-primary me-2 mt-2">Search</button>
 
             @if(request()->has('entity'))
-                <a href="{{ url('attendance') }}" class="btn btn-dark mt-2">List All</a>
+            <a href="javascript:history.back()" class="btn btn-dark mt-2">Back</a>
             @endif
         </div>
     </div>

@@ -42,9 +42,10 @@ class PayRegisterController extends Controller
 
         ];
     
-     
+        $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
+
         // Fetch employee details related to the pay register
-        $employees = DB::table('pay_register as pg')
+        $query = DB::table('pay_register as pg')
         ->join('emp_company_table as ec', 'pg.employee_id', '=', 'ec.emp_comapny_job_id')
         ->join('company_branch as eb', 'ec.company_branch_id', '=', 'eb.branch_entity_id')
         ->join('states', 'eb.branch_state_id', '=', 'states.id') // Adjust according to actual column names
@@ -58,12 +59,21 @@ class PayRegisterController extends Controller
             'eb.branch_name',
             'eb.branch_prefix',
             'states.state_name' // Include state name
-        )
-        ->get();
+        );
+      
     
     
-        $data['employees'] = $employees;
-    
+        if ($request->filled('state')) {
+            $query->where('eb.branch_state_id', $request->get('state'));
+        }
+
+        if ($request->filled('branch')) {
+            $query->where('eb.branch_entity_id', $request->get('branch'));
+        }
+
+        // Get the filtered records
+        $data['employees']  = $query->get();
+
           // $data['companies'] = CompanyModel::where('is_active', 1)->orderBy('company_name', 'asc')->get();
           $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
 
@@ -337,8 +347,8 @@ if ($startDateCycle && $endDateCycle) {
         ->join('emp_work_location as ewk', 'ec.employee_personal_id', '=', 'ewk.employee_personal_id')
         ->join('states as sta', 'ewk.working_state', '=', 'sta.id')
         ->join('cityes as city', 'ewk.working_city', '=', 'city.id')
-        ->join('department as ed', 'ed.department_id', '=', 'ej.department')
-        ->join('designation as des', 'des.designation_id', '=', 'ej.designation')
+        ->leftJoin('department as ed', 'ed.department_id', '=', 'ej.department')
+        ->leftJoin('designation as des', 'des.designation_id', '=', 'ej.designation')
         ->where([
             ['ec.company_id', $request->companySelect],
             ['ec.company_entity_id', $request->entitySelect],
