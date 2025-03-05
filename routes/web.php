@@ -560,7 +560,6 @@ Route::get('/nf-form-generate/{branchId}/{year}/{month}/{prefix}/{stateId}', [Al
 
 Route::get('/maternity-list', [AllPdfGenrationForms::class, 'maternitylist']);
 Route::get('/lwf-monthly-list', [AllPdfGenrationForms::class, 'lwflist']);
-Route::get('/ot-register-list', [AllPdfGenrationForms::class, 'otlist']);
 Route::get('/nf-register-list', [AllPdfGenrationForms::class, 'NFlist']);
 
 

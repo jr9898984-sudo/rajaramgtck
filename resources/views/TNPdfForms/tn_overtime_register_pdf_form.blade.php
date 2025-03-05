@@ -77,24 +77,11 @@
                                             <th>Dates on which overtime payments</th>
                                         </tr>
                                         <tr style="text-align: center;">
-                                            <th>1</th>
-                                            <th>1A</th>
-                                            <th>2</th>
-                                            <th>3</th>
-                                            <th>4</th>
-                                            <th>5</th>
-                                            <th>6</th>
-                                            <th>7</th>
-                                            <th>8</th>
-                                            <th>9</th>
-                                            <th>10</th>
-                                            <th>11</th>
-                                            <th>12</th>
-                                            <th>13</th>
-                                            <th>14</th>
-                                            <th>15</th>
-
+                                            @for ($i = 1; $i <= 15; $i++)
+                                                <th>{{ $i }}{{ $i == 1 ? '' : ($i == 2 ? 'A' : '') }}</th>
+                                            @endfor
                                         </tr>
+
                                     </thead>
 
                                     <tbody>
@@ -156,23 +143,11 @@
                                                 @else
                                                     <!-- Show NIL row if no employees have OT -->
                                                     <tr style="text-align: center;">
-                                                        <td>1</td>
-                                                        <td>NIL</td>
-                                                        <td>NIL</td>
-                                                        <td>NIL</td>
-                                                        <td>NIL</td>
-                                                        <td>NIL</td>
-                                                        <td>NIL</td>
-                                                        <td>NIL</td>
-                                                        <td>NIL</td>
-                                                        <td>NIL</td>
-                                                        <td>NIL</td>
-                                                        <td>NIL</td>
-                                                        <td>NIL</td>
-                                                        <td>NIL</td>
-                                                        <td>NIL</td>
-                                                        <td>NIL</td>
+                                                        @for ($i = 1; $i <= 15; $i++)
+                                                            <td>{{ $i == 1 ? 1 : 'NIL' }}</td>
+                                                        @endfor
                                                     </tr>
+
                                                 @endif
                                     </tbody>
                                 </table>
