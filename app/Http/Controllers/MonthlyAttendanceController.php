@@ -513,7 +513,7 @@ class MonthlyAttendanceController extends Controller
 
 
         } else {
-            return back()->with('error', 'The file must contain a total header count ' . $headerCount . ' and but its only ' . sizeof($sheet[0]));
+            return back()->with('error', 'The file must contain a total header count ' . count(value: $systemHeader) . ' and but its only ' . count($headers));
         }
         if (count($sheet) < 2) {
             return back()->with('error', 'The file must contain a header row and at least one data row.');
