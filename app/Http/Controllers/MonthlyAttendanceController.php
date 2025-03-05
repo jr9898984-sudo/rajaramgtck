@@ -513,7 +513,16 @@ class MonthlyAttendanceController extends Controller
 
 
         } else {
-            return back()->with('error', 'The file must contain a total header count ' . $headerCount . ' and but its only ' . sizeof($sheet[0]));
+
+            if(!empty(array_diff($systemHeader,$headers)))
+            {
+                foreach($systemHeader as $value)
+                if(!in_array($value,$headers)){
+                    $missing_column[]=$value;
+                }
+                return back()->with('error', 'Invalid header format. Mismatched columns: ' . implode(', ', $missing_column));
+            }
+            return back()->with('error', 'The file must contain a total header count ' . count(value: $systemHeader) . ' and but its only ' . count($headers).' missing column '.implode(",",$missing_column));
         }
         if (count($sheet) < 2) {
             return back()->with('error', 'The file must contain a header row and at least one data row.');
