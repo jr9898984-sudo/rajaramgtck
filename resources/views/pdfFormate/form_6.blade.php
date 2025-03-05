@@ -200,22 +200,15 @@
                                             <th>{{ $details->sum('net_payable') }}</th>                                                <td></td>
                                                 <td></td>  
                                                 <td></td>
-                                                <td></td>
-                                           
-                                            
-                                        
+                                                <td></td>                                      
                                     </tr>
 
                                     <tr style="text-align: left;">
                                         <th colspan="28" style="text-align: left;">5/06/2023 - Yma Day /Raja Sankranti, 29/06/2023 - Bakrid, 30/06/2023 - Hui Diwas/Id-Ul-Zuha/Remna Ni
                                         </th>
-
                                     </tr>
-                                </tbody>
-                            </table>
-
-
-
+                                  </tbody>
+                                </table>
                             </div> <!-- Table Responsive -->
                         </div> <!-- Card Body -->
                     </div> <!-- Card -->

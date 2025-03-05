@@ -28,6 +28,8 @@ class SuspensionController extends Controller
         $data['modelPopFiles'] = [
             'suspension.suspension_uploadFile_pop_up','suspension.suspension_view_all_pop_up'
         ];
+        $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
+
         $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
         $query = SuspensionModel::with(['company', 'companyEntity', 'branchEntity'])
         ->join('company_branch', 'company_branch.branch_entity_id', '=', 'suspension.branch_entity_id') // Correct join with company_branch
@@ -42,6 +44,10 @@ class SuspensionController extends Controller
             'emp_company_table.employee_id',
             'states.state_name','company_branch.branch_prefix'
         ); // Select employee name along with suspension data
+        if ($request->filled('state')) {
+            $query->where('company_branch.branch_state_id', $request->get('state'));
+        }
+
         if ($request->filled('branch')) {
             $query->where('suspension.branch_entity_id', $request->get('branch'));
         }
