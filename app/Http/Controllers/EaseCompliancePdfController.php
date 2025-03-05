@@ -23,9 +23,12 @@ class EaseCompliancePdfController extends Controller
     {
         // Fetch company hierarchy
         $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
-    
+        $data['states'] = DB::table('states')->select('id', 'state_name')->get();
+
         // Fetch branch filter from request
         $branch = $request->query('branch', null);
+        $year = $request->get('year');
+
     
         // Query to fetch pay register records with relevant joins
         $query = PayRegister::join('company_branch', 'company_branch.branch_entity_id', '=', 'pay_register.branch_entity_id')
@@ -47,18 +50,21 @@ class EaseCompliancePdfController extends Controller
                 'ease_compliance_lwf.ease_compliance_date',
                 DB::raw("JSON_UNQUOTE(JSON_EXTRACT(pay_register.emp_details, '$.BRANCH_CODE')) as branch_code") // Extracting branch_code from emp_details JSON
             );
-    
+        if ($request->filled('State')) {
+            $query->where('state_wise_forms.state_id', $request->get('State')); 
+        }
         // Apply branch filter if provided
         if ($branch) {
             $query->where('ease_compliance_lwf.branch_entity_id', $branch);
         }
-    
+        if ($year) {
+            $query->whereYear('pay_register.monthly_start_date', $year);
+        }         
         // Execute query and get results, ensuring unique records per branch per month
         $payRegData = $query
             ->groupBy('pay_register.branch_entity_id', 'pay_register.monthly_start_date')
             ->orderBy('pay_register.monthly_start_date', 'desc')
             ->get();
-            // dd($payRegData);
 
         // Fetch state-wise form prefixes
         $stateIds = $payRegData->pluck('state_id')->toArray();
