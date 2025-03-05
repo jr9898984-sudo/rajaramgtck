@@ -27,19 +27,19 @@ class MonthlyAttendanceController extends Controller
         $this->CompanyHierarchyController = $CompanyHierarchyController;
     }
 
- 
+
             public function attendanceregisterdetails($attendanceRegId)
             {
                 $attendanceData = $this->getAttendanceDetails($attendanceRegId);
-            
+
                 $data = [
                     'attendanceDetails' => $attendanceData['attendanceDetails'],
                     'empDetails' => $attendanceData['empDetails'],
                 ];
-            
+
                 return view('admin-main-view', array_merge(
-                    ['page' => 'AttendanceRegister.attendance_register_view_all'], 
-                    $data, 
+                    ['page' => 'AttendanceRegister.attendance_register_view_all'],
+                    $data,
                     $this->Pdetails($attendanceData['empDetails'])
                 ));
             }
@@ -116,17 +116,18 @@ class MonthlyAttendanceController extends Controller
             ])
             ->first() ?: abort(404, 'No record found.');
     }
-    
+
 
 
     private function Pdetails($decodedEmpDetails)
     {
         return $this->processDetails($decodedEmpDetails);
     }
-    
+
 
     public function uploadAttendanceFile(Request $request)
 {
+
     // Validate the form inputs
     $request->validate([
         'file' => 'required|mimes:csv,xlsx,xls|max:2048',
@@ -152,19 +153,29 @@ class MonthlyAttendanceController extends Controller
         return back()->with('error', 'Invalid date range format. Please use the format "dd-mm-yyyy - dd-mm-yyyy".');
     }
 
+
     // Assign start and end dates
     [$starting_date, $ending_date] = $dateParts;
 
     // Clean the dates (remove extra spaces)
     $starting_date = trim($starting_date);
     $ending_date = trim($ending_date);
+    echo $starting_date," ",$ending_date;
+    $totalDays= round((strtotime($ending_date. ' 23:59:59')-strtotime($starting_date.' 00:00:00'))/((60 * 60 * 24)));
+
+
+    $headerCount=6; //fixed row before date start;
+    $headerCount=$headerCount+$totalDays+8;  // 8 is row count after date end;
 
     try {
         $startDateCycle = Carbon::createFromFormat('Y-m-d', $starting_date)->format('d-m-Y');
         $endDateCycle = Carbon::createFromFormat('Y-m-d', $ending_date)->format('d-m-Y');
+
     } catch (\Exception $e) {
         return back()->with('error', 'Invalid date format. Please ensure the dates are in "dd-mm-yyyy" format.');
     }
+
+
 
     // Extract company, entity, and branch from the form
     $companyId = $request->input('companySelect');
@@ -190,12 +201,11 @@ class MonthlyAttendanceController extends Controller
     $sheet = $rows[0] ?? []; // Assuming single sheet
 
     // Validate sheet content
-    if (count($sheet) < 2) {
-        return back()->with('error', 'The file must contain a header row and at least one data row.');
-    }
-
-    // Extract headers
+    if($headerCount==sizeof($sheet[0]))
+    {
+        // Extract headers
     $headers = array_map('trim', $sheet[0]);
+    var_dump($headers);
 
     // Function to convert Excel numeric dates and categorize columns
     $convertAndCategorizeHeaders = function ($headers) {
@@ -221,60 +231,63 @@ class MonthlyAttendanceController extends Controller
         }, $headers);
     };
 
+    var_dump($headers);
+    exit;
+
     // Convert and categorize uploaded file headers
     $convertedHeaders = $convertAndCategorizeHeaders($headers);
 
     // Extract date columns using updated regex for 'DD-MMM-YY'
     $dateColumnsExcel = array_filter($convertedHeaders, fn($header) => preg_match('/^\d{2}-\d{2}-\d{4}$/', $header));
-    
+
     // Get non-date columns
     $nonDateColumnsExcel = array_diff($convertedHeaders, $dateColumnsExcel);
-    
+
     $totalHeaders = array_merge($nonDateColumnsExcel,$dateColumnsExcel);
 
-  
+
     $conetentregistevalues = [];
 
     $ContentRegister = ContentRegister::where('page_name', 'attendance-register')
         ->where('is_active', '1')
         ->first();
-    
+
     if ($ContentRegister) {
         // Convert the model to an array and store the values
         foreach ($ContentRegister->toArray() as $key => $value) {
             $conetentregistevalues[] = $value; // Store the value
         }
     }
-    
+
     $decodedContents = []; // Initialize an array to store decoded content
 
     // Loop through the values and process them with json_decode
     foreach ($conetentregistevalues as $content) {
         $decodedContent = json_decode($content, true); // Decode as an associative array
-    
+
             $decodedContents[] = $decodedContent; // Append decoded content to the array
-        
+
     }
-    
+
     $decodedContentsValues = [];
     $decodedHeaders = [];
-    
+
     foreach ($decodedContents[2][0] as $index => $value) {
         $decodedContentsValues[] = $value;
         $decodedHeaders[] = $index;
     }
-    
+
     // Ensure that the decoded headers are not empty
     if (empty($decodedHeaders)) {
         return back()->with('error', 'No headers found in the sample file.');
     }
-    
+
     // Process the headers using the convertAndCategorizeHeaders function
     $convertedSampleHeaders = $convertAndCategorizeHeaders($decodedHeaders);
-    
+
     // Filter date columns by regex (assuming the date format is dd-mm-yyyy)
     $dateColumnsSampleExcel = array_filter($convertedSampleHeaders, fn($header) => preg_match('/^\d{2}-\d{2}-\d{4}$/', $header));
-    
+
 
     // Get non-date columns by removing date columns from the headers
     $nonDateColumnsSampleExcel = array_diff($convertedSampleHeaders, $dateColumnsSampleExcel);
@@ -282,13 +295,13 @@ class MonthlyAttendanceController extends Controller
 
     // Check if the non-date columns match
     $mismatchedColumns = array_diff($nonDateColumnsExcel, $nonDateColumnsSampleExcel);
-    
+
     if ($mismatchedColumns) {
         return back()->with('error', 'Invalid header format. Mismatched columns: ' . implode(', ', $mismatchedColumns));
     }
-    
-    
-    
+
+
+
 
     $startDateExcel = reset($dateColumnsExcel);
     $endDateExcel = end($dateColumnsExcel);
@@ -299,21 +312,21 @@ class MonthlyAttendanceController extends Controller
     $duplicates = array_filter($dateCounts, function ($count) {
         return $count > 1;
     });
-    
+
     // Get the duplicate dates (keys of the $duplicates array)
     $duplicateDates = array_keys($duplicates);
 
     if ($duplicateDates) {
         // Join the duplicate dates into a comma-separated string for display
         $duplicateDatesList = implode(', ', $duplicateDates);
-    
+
         return back()->with('error', 'The provided Excel dates contain duplicates. Please recheck the uploaded file. Duplicate Dates: ' . $duplicateDatesList);
     }
     $startDateCycleNormalized = Carbon::parse($startDateCycle)->format('Y-m-d');
     $endDateCycleNormalized = Carbon::parse($endDateCycle)->format('Y-m-d');
     $startDateExcelNormalized = Carbon::parse($startDateExcel)->format('Y-m-d');
     $endDateExcelNormalized = Carbon::parse($endDateExcel)->format('Y-m-d');
-    
+
     // Compare the normalized dates
     if ($startDateCycleNormalized !== $startDateExcelNormalized || $endDateCycleNormalized !== $endDateExcelNormalized) {
         return back()->with('error', 'Selected Dates Range do not match the Provided Excel dates. ( Cycle Dates: ' . $startDateCycle . ' - ' . $endDateCycle . ', Excel Dates: ' . $startDateExcel . ' - ' . $endDateExcel . ')');
@@ -341,7 +354,7 @@ class MonthlyAttendanceController extends Controller
         return back()->with('error', 'Branch Code in Excel (' . $branchPrefixExcel . ') does not match for Selected Branch.');
     }
 
-    
+
 
                 // Fetch employee details from the database
         $employees = DB::table('emp_company_table as ec')
@@ -372,8 +385,8 @@ class MonthlyAttendanceController extends Controller
         ->keyBy('employee_id');
         if ($employees->isEmpty()) {
         return back()->with('error', 'No employees found for Branch.');
-        }       
-        
+        }
+
 
 
         // Format data rows
@@ -399,13 +412,13 @@ class MonthlyAttendanceController extends Controller
             // Add the formatted row to the final formatted data array
             $formattedData[] = $formattedRow;
         }
-        $combinedArrayValues = []; 
-        $combinedArrayValues1 = []; 
+        $combinedArrayValues = [];
+        $combinedArrayValues1 = [];
 
         foreach ($formattedData as $key => $values) {
             // Format the date from the serial number
             $formattedDataValues = []; // Initialize for each date iteration
-            
+
             // Loop through the values array to format dates and associate data
             foreach ($values as $keys => $value) {
                 // Convert the serial number to a date
@@ -413,7 +426,7 @@ class MonthlyAttendanceController extends Controller
                 $formattedDate = Carbon::createFromFormat('Y-m-d', '1900-01-01')
                     ->addDays($dateSerial - 2)
                     ->format('d-m-Y');
-                    
+
                 // Create a new associative array with the formatted date as the key
                 $formattedDataValues[] = [$formattedDate => $value];
             }
@@ -451,7 +464,7 @@ class MonthlyAttendanceController extends Controller
                 return $value !== null && !is_numeric($key); // Remove entries with numeric keys (dates)
             }, ARRAY_FILTER_USE_BOTH);
         }, $formattedData);
-        
+
 
 
 
@@ -465,18 +478,18 @@ class MonthlyAttendanceController extends Controller
         foreach ($filteredDataformattedData as $index => $data) {
             $finalMergedData[$index] = array_merge($data, $filteredData[$index] ?? []);
         }
-        
+
 
 
         $comparisonResults = [];
         $notFoundEmployees = [];
         $duplicateEmployeeIds = [];
         $processedEmployeeIds = [];
-        
+
         foreach ($finalMergedData as $row) {
             $employeeId = $row['EMPLOYEE_ID'] ?? null;
             $status = 'EmployeeNotFound';
-        
+
             // Handle duplicates
             if ($employeeId) {
                 if (in_array($employeeId, $processedEmployeeIds)) {
@@ -485,7 +498,7 @@ class MonthlyAttendanceController extends Controller
                 }
                 $processedEmployeeIds[] = $employeeId;
             }
-        
+
             // Check if employee exists
             if ($employeeId && isset($employees[$employeeId])) {
                 $employee = $employees[$employeeId];
@@ -496,10 +509,10 @@ class MonthlyAttendanceController extends Controller
                 $notFoundEmployees[] = $employeeId ?? 'Unknown';
             }
         }
-        
+
         $matchedResults = array_filter($comparisonResults, fn($result) => $result['status'] !== 'EmployeeNotFound');
 
- 
+
 
 
         // Step 2: Handle duplicates and mismatches
@@ -510,18 +523,18 @@ class MonthlyAttendanceController extends Controller
                 array_map(fn($employeeId) => ['EMPLOYEE_ID' => $employeeId, 'status' => 'Duplicate'], $duplicateEmployeeIds),
                 array_map(fn($employeeId) => ['EMPLOYEE_ID' => $employeeId, 'status' => 'EmployeeNotFound'], $notFoundEmployees)
             );
-        
+
             // Flash error message if duplicates exist
             if (!empty($duplicateEmployeeIds)) {
                 $duplicateIds = implode(', ', array_unique($duplicateEmployeeIds));
                 session()->flash('error', 'Duplicate employee IDs found ');
             }
-        
+
             // Generate Excel file and download
             $export = new MismatchedEmployeeExport($combinedResults);
             return Excel::download($export, 'mismatched_and_duplicates_employees.xlsx');
         }
-                
+
         // Handle employee count mismatch
         if (count($matchedResults) !== $employees->count()) {
             return back()->with(
@@ -530,37 +543,37 @@ class MonthlyAttendanceController extends Controller
                 ' employees for the Branch, but matched ' . count($matchedResults) . '.'
             );
         }
-        
-        
+
+
         $branchEntityId = $employees->first()->company_branch_id ?? null;  // Assuming all employees in the branch have the same branch_entity_id
         $branch_name_value = $employees->first()->branch_name ?? null;  // Assuming all employees in the branch have the same branch_entity_id
-        
+
         if ($starting_date && $ending_date && $branchEntityId) {
             // Check if the dates already exist in PayRegister
             $checkingOnOneTimeUpload = AttendanceRegister::where('branch_entity_id', $branchEntityId)
                 ->where('is_active', '1')
                 ->select('monthly_start_date', 'monthly_end_date')
                 ->first();
-            
+
             if ($checkingOnOneTimeUpload) {
                 $monthly_start_date = $checkingOnOneTimeUpload->monthly_start_date;
                 $monthly_end_date = $checkingOnOneTimeUpload->monthly_end_date;
-                
+
                 // Check if the provided dates overlap with the already uploaded month
-                if (($starting_date >= $monthly_start_date && $starting_date <= $monthly_end_date) || 
+                if (($starting_date >= $monthly_start_date && $starting_date <= $monthly_end_date) ||
                     ($ending_date >= $monthly_start_date && $ending_date <= $monthly_end_date)) {
                     // Redirect back with an error message
                     return back()->with('error', "The dates fall within an already uploaded month. You cannot proceed for this month for this Branch: {$branch_name_value}.");
                 }
             }
-        
+
             // Check if attendance data already exists for the given dates and branch
             $existingData = AttendanceRegister::where('monthly_start_date', $starting_date)
                 ->where('monthly_end_date', $ending_date)
-                ->where('branch_entity_id', $branchEntityId)  
+                ->where('branch_entity_id', $branchEntityId)
                 ->where('is_active', '1')
                 ->exists();
-            
+
             if ($existingData) {
                 return back()->with('error', "Attendance Register from {$starting_date} to {$ending_date} for this branch has already been uploaded.");
             } else {
@@ -590,13 +603,21 @@ class MonthlyAttendanceController extends Controller
                         'branch_entity_id' => $branchEntityId ?? null,
                     ]);
                 }
-        
+
                 return back()->with('success', 'Data successfully uploaded.');
             }
         } else {
             return back()->with('error', 'Data not uploaded. Missing required parameters.');
         }
-        
+
+
+    }else{
+        return back()->with('error', 'The file must contain a total header count '.$headerCount.' and but its only '.sizeof($sheet[0]));
+    }
+    if (count($sheet) < 2) {
+        return back()->with('error', 'The file must contain a header row and at least one data row.');
+    }
+
 
 
     }
@@ -610,12 +631,12 @@ class MonthlyAttendanceController extends Controller
             'empDetails' => json_decode($details->emp_details, true) ?: []
         ];
     }
-    
+
     public function downloadSampleEmployee()
     {
         return Excel::download(new SampleEmployeeExport, 'sample_employees_format.xlsx');
     }
-    
+
     private function processDetails($empDetails)
     {
         return array_reduce(
