@@ -3498,9 +3498,12 @@ private function calculatePL($detailsData, $month, $employeeId)
 
             // Fetch the branch filter from the request
             $branch = $request->query('branch', null);
+            $year = $request->get('year');
+
 
             // Fetch company hierarchy
             $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+            $data['states'] = DB::table('states')->select('id', 'state_name')->get();
 
             // Query to fetch required data
             $query = PayRegister::with(['company', 'companyEntity', 'branchEntity'])
@@ -3530,10 +3533,15 @@ private function calculatePL($detailsData, $month, $employeeId)
                     'company_branch.branch_prefix'
                 )
                 ->orderBy('monthly_start_date', 'asc');
-
+                if ($request->filled('State')) {
+                    $query->where('state_wise_forms.state_id', $request->get('State')); 
+                }
             // Apply branch filter if provided
             if ($branch) {
                 $query->where('pay_register.branch_entity_id', $branch);
+            }
+            if ($year) {
+                $query->whereYear('pay_register.monthly_start_date', $year);
             }
 
             // Retrieve data

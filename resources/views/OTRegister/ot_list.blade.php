@@ -31,13 +31,22 @@
                                 <h4 class="card-title">OT PDF Genration</h4>
                             </div>
                         </div>
-                                                <div class="card-body">
-                            
+                          <div class="card-body">                    
                             <form action="{{ url('/ot-register-list') }}" method="GET">
-                            <div class="row">
-                                  
-
-                            <div class="form-floating col-md-4 mb-3">
+                            <div class="row">           
+                                        <div class="form-floating col-md-4 mb-3">
+                                            <select class="form-control" id="state_id" name="state_id">
+                                                <option value="">Select State</option>
+                                                @foreach($states as $state)
+                                                    <option value="{{ $state->id }}" 
+                                                        {{ old('state_id', $statewise->state_id ?? '') == $state->id ? 'selected' : '' }}>
+                                                        {{ $state->state_name }}
+                                                    </option>
+                                                @endforeach
+                                            </select>
+                                                <label for="state_id" class="ps-4">State</label>
+                                            </div>
+                                        <div class="form-floating col-md-4 mb-3">
                                 
                                         <select id="company" name="company" class="form-control @error('company') is-invalid @enderror" onchange="updateEntityDropdown()">
                                             <option value="">Select Group</option>
@@ -69,10 +78,33 @@
                                         @error('branch')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
-                                    </div>                            </div>
+                                    </div>       
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <select id="yearPicker" name="year" class="form-control">
+                                            <option value="">Select Year</option>
+                                            @php
+                                                $currentYear = date('Y');
+                                                $startYear = 2000; // Adjust this to your desired start year
+                                            @endphp
+                                            @for ($year = $currentYear; $year >= $startYear; $year--)
+                                                <option value="{{ $year }}" {{ request('year') == $year ? 'selected' : '' }}>
+                                                    {{ $year }}
+                                                </option>
+                                            @endfor
+                                        </select>
+                                        <label for="yearPicker" class="ps-4">Year:</label>
+
+                                        @error('year')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>                    
+                                 </div>
                             
-                            <div class="form-group mb-4">
-                                <button class="btn btn-primary" type="submit">Search</button>
+                                    <div class="form-group mb-4">
+                                        <button class="btn btn-primary" type="submit">Search</button>
+                                        @if (request()->has('branch') || request()->has('entity') || request()->has('company') || request()->has('year') || request()->has('state_id'))
+                                            <a href="{{ url('ot-register-list') }}" class="btn btn-dark ms-2">List All</a>
+                                        @endif
                                 </div>
                             </form>
                          
@@ -94,11 +126,12 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        @php 
-                                            $serialNumber = 1;
-                                        @endphp
+                                    @php 
+                                        $serialNumber = 1;
+                                    @endphp
 
-                                        @foreach($otregister as $register)
+                                    @foreach($otregister as $register)
+                                        @if($register->has_ot_form) <!-- Only display if OT form is available -->
                                             <tr>
                                                 <td>{{ $serialNumber++ }}</td> <!-- Serial Number Column -->
                                                 <td>{{ $register->state_name }}</td>
@@ -106,38 +139,29 @@
                                                 <td>{{ $register->branch_prefix }}</td>
                                                 <td>{{ \Carbon\Carbon::parse($register->monthly_start_date)->format('M Y') }}</td>
 
-                                                <!-- Display form name only if OT form exists -->
+                                                <!-- Display OT form name -->
                                                 <td>
-                                                    @if($register->has_ot_form)
-                                                        {{ $register->ot_form_name }} ({{ $register->ot_form_prefix }})
-                                                    @else
-                                                        <span class="text-muted">N/A</span>
-                                                    @endif
+                                                    {{ $register->ot_form_name }} ({{ $register->ot_form_prefix }})
                                                 </td>
 
-                                                <!-- Show the "Download" button only if OT form exists -->
+                                                <!-- Show the "Download" button -->
                                                 <td>
-                                                    @if($register->has_ot_form)
-                                                        @php
-                                                            $year = \Carbon\Carbon::parse($register->monthly_start_date)->year;
-                                                            $month = \Carbon\Carbon::parse($register->monthly_start_date)->format('m');
-                                                        @endphp
+                                                    @php
+                                                        $year = \Carbon\Carbon::parse($register->monthly_start_date)->year;
+                                                        $month = \Carbon\Carbon::parse($register->monthly_start_date)->format('m');
+                                                    @endphp
 
-                                                        <a href="{{ url('ot-form-generate/' . $register->branch_entity_id . '/' . $year . '/' . $month . '/' . $register->ot_form_prefix . '/' . $register->state_id) }}" class="btn btn-primary">
-                                                            Download
-                                                        </a>
-                                                    @else
-                                                        <span class="text-muted">No form Available</span>
-                                                    @endif
+                                                    <a href="{{ url('ot-form-generate/' . $register->branch_entity_id . '/' . $year . '/' . $month . '/' . $register->ot_form_prefix . '/' . $register->state_id) }}" class="btn btn-primary">
+                                                        Download
+                                                    </a>
                                                 </td>
                                             </tr>
-                                        @endforeach
-                                  </tbody>
-
+                                        @endif
+                                    @endforeach
+                                     </tbody>
                                 </table>
                             </div>
                         </div>
-
                     </div>
                 </div>
             </div>
