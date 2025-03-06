@@ -9,8 +9,10 @@ class BusinessCategorySeeder extends Seeder
 {
     /**
      * Run the database seeds.
+     *
+     * @return void
      */
-    public function run(): void
+    public function run()
     {
         // Sample data for business categories
         $businessCategories = [
@@ -21,7 +23,12 @@ class BusinessCategorySeeder extends Seeder
             ['category_name' => 'Others', 'is_active' => 1],
         ];
 
-        // Insert sample data into the business_categories table
-         DB::table('business_categories')->insertOrIgnore($businessCategories);
+        // Loop through the categories and insert or update
+        foreach ($businessCategories as $category) {
+            DB::table('business_categories')->updateOrInsert(
+                ['category_name' => $category['category_name']], // Unique identifier
+                $category // Data to insert or update
+            );
+        }
     }
 }

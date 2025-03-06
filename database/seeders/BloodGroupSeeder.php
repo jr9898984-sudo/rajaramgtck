@@ -25,6 +25,11 @@ class BloodGroupSeeder extends Seeder
             ['blood_group_name' => 'O-', 'is_active' => 1],
         ];
 
-        DB::table('blood_group')->insertOrIgnore($bloodGroups);
+        foreach ($bloodGroups as $bloodGroup) {
+            DB::table('blood_group')->updateOrInsert(
+                ['blood_group_name' => $bloodGroup['blood_group_name']], // Unique identifier
+                $bloodGroup // Data to insert or update
+            );
+        }
     }
 }
