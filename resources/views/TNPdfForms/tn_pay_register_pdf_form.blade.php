@@ -194,9 +194,7 @@
                                                 </td>
                                             <?php } ?>
 
-                                            <!-- Manually adding columns for "Any Other Deductions" (23) and "Total Deductions" (24) -->
-                                            <!-- <td style="border: 1px solid black; text-align: center;">23</td>
-                                            <td style="border: 1px solid black; text-align: center;">24</td> -->
+                                        
 
                                             <!-- Remaining columns -->
                                             <td style="border: 1px solid black;">25</td>
@@ -210,7 +208,7 @@
                                             @foreach ($details as $index => $item)
                                         <tr>
                                             <td style="border: 1px solid black;">{{ $loop->iteration }}</td>
-                                            <td style="border: 1px solid black;">{{ $item['fullname'] }}</td>
+                                            <td style="border: 1px solid black; text-align: left;" >{{ $item['fullname'] }}</td>
                                             <td style="border: 1px solid black;">{{ $item['employee_id'] }}</td>
                                             <td style="border: 1px solid black;">{{ $item['p_count'] }}</td>
                                             <td style="border: 1px solid black;">{{ $item['emp_details']['BASIC'] }}</td>
@@ -260,8 +258,6 @@
                                        
                                         <tr>
                                             <td style="border: 1px solid black;" colspan="3">Total</td>
-                                            <!-- <td style="border: 1px solid black;">NIL</td>
-                                            <td style="border: 1px solid black;">NIL</td> -->
                                             <td style="border: 1px solid black;">{{ $details->sum('p_count') }}</td>
                                             <td style="border: 1px solid black;">{{ $details->sum('total_basic') }}</td>
                                             <td style="border: 1px solid black;">{{ $details->sum('da_vda') }}</td>

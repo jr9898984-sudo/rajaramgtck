@@ -125,7 +125,7 @@
                                             @endphp
                                             
                                         <tr style="text-align: center;">
-                                            <th>{{ $monthName }}-{{ $year }}</th>
+                                            <th  style="text-align: left;">{{ $monthName }}-{{ $year }}</th>
                                             @if ($isCurrentMonth)
                                                 <td>{{ $employeeCountForState }}</td> <!-- Display employee count -->
                                                 <td>{{ $totalEmolumentsPayable }}</td> <!-- Total emoluments -->

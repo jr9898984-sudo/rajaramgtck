@@ -99,7 +99,7 @@
                                             <tr>
                                                 <td>{{ $loop->iteration }}</td>
                                                 <td>{{ $item['employee_id'] }}</td>
-                                                <td>{{ $item['fullname'] }}</td>
+                                                <td style="text-align: left;">{{ $item['fullname'] }}</td>
 
                                                 <!-- Access the decoded emp_details properties correctly -->
                                                 <td>{{ $item['emp_details']['BASIC'] }}</td>
