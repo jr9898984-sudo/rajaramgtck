@@ -428,14 +428,7 @@ class MonthlyAttendanceController extends Controller
             return Excel::download($export, 'mismatched_and_duplicates_employees.xlsx');
         }
 
-        // Handle employee count mismatch
-        // if (count($matchedResults) !== $employees->count()) {
-        //     return back()->with(
-        //         'error',
-        //         'Employee(s) count mismatch. Found ' . $employees->count() .
-        //         ' employees for the Branch, but matched ' . count($matchedResults) . '.'
-        //     );
-        // }
+      
 
 
         $branchEntityId = $employees->first()->company_branch_id ?? null;  // Assuming all employees in the branch have the same branch_entity_id
