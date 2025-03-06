@@ -65,8 +65,8 @@
                                         <tr style="text-align: center;">
                                             <td>{{ $i++ }}</td>
                                             <td>{{ $detail->employee_id }}</td>
-                                            <td>{{ $detail->fullname }}</td>
-                                            <td>{{ $detail->designation_name }}</td>
+                                            <td style="text-align: left;">{{ $detail->fullname }}</td>
+                                            <td style="text-align: left;">{{ $detail->designation_name }}</td>
                                             <td>{{ $detail->BASIC }}</td>
                                             <td>{{ $detail->nature_of_misconduct }} and {{ \Carbon\Carbon::parse($detail->date_of_suspension)->format('d M, Y') }}</td>
                                             <td>{{ \Carbon\Carbon::parse($detail->commencement_start_date)->format('d M, Y') }}</td>

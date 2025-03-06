@@ -9,7 +9,7 @@ class ReligionSeeder extends Seeder
 {
     public function run()
     {
-        DB::table('religions')->insertOrIgnore([
+        $religions = [
             ['name' => 'Hinduism', 'is_active' => 1],
             ['name' => 'Islam', 'is_active' => 1],
             ['name' => 'Christianity', 'is_active' => 1],
@@ -19,7 +19,15 @@ class ReligionSeeder extends Seeder
             ['name' => 'Zoroastrianism', 'is_active' => 1],
             ['name' => 'Judaism', 'is_active' => 1],
             ['name' => 'Baháʼí', 'is_active' => 1],
-            ['name' => 'Tribal or indigenous religions', 'is_active' => 1],
-        ]);
+            ['name' => 'Tribal or Indigenous Religions', 'is_active' => 1],
+        ];
+
+        // Insert or update religions to prevent duplicates
+        foreach ($religions as $religion) {
+            DB::table('religions')->updateOrInsert(
+                ['name' => $religion['name']], // Unique identifier
+                $religion // Data to insert or update
+            );
+        }
     }
 }

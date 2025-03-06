@@ -130,7 +130,7 @@
                                             <tr style="text-align: center;">
                                                 <!-- Display the month-year in the "Months" column -->
                                                 <td></td>
-                                                <td>{{ $monthName }} - {{ $year }}</td>
+                                                <td style="text-align: left;">{{ $monthName }} - {{ $year }}</td>
 
                                                 <!-- Conditionally display data only for the start month -->
                                                 @php
@@ -156,9 +156,6 @@
                                                     }
                                                 }
                                             @endphp
-
-
-
 
                                             <tr>
                                                 <th>6</th>
@@ -186,7 +183,7 @@
                                                 <th colspan="4" style="text-align: left;">Date of production of proof of death, if any</th>
                                                 <td colspan="2"> @if (isset($details) && count($details))
                                         {{ $details[0]['women_died_date'] ?? ($details[0][0]['women_died_date'] ?? 'No Employer name available') }} @endif</td>                       
-                   </td>                       
+                               </td>                       
                                             </tr>
                                             <tr>
                                                 <th>10</th>
@@ -216,7 +213,7 @@
                                                 <td colspan="1">NIL</td>  
                                                 <td colspan="1"> @if (isset($details) && count($details))
                                         {{ $details[0]['bonus_date'] ?? ($details[0][0]['bonus_date'] ?? 'No Employer name available') }} @endif</td>                       
-                                </td>                                      
+                                    </td>                                      
                                             </tr>
                                             <tr>
                                                 <th>(d)</th>
@@ -232,7 +229,7 @@
                                                 <td colspan="1">NIL</td>  
                                                 <td colspan="1">@if (isset($details) && count($details))
                                         {{ $details[0]['leave_granted_date'] ?? ($details[0][0]['leave_granted_date'] ?? 'No Employer name available') }} @endif</td> 
-                           </td>                                      
+                                    </td>                                      
                                             </tr>
 
                                         <td colspan="7" style="font-weight: bold;text-align: left;">Note * TF - Transfer From , TT - Transfer To , DOL - Date of Leaving</td>                       

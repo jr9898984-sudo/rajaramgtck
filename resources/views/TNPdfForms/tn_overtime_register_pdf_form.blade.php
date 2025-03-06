@@ -76,11 +76,19 @@
                                             <th>Total earnings</th>
                                             <th>Dates on which overtime payments</th>
                                         </tr>
-                                        <tr style="text-align: center;">
-                                            @for ($i = 1; $i <= 15; $i++)
-                                                <th>{{ $i }}{{ $i == 1 ? '' : ($i == 2 ? 'A' : '') }}</th>
-                                            @endfor
-                                        </tr>
+                                        @php
+                                                $columns = [1, '1A'];
+                                                for ($i = 2; $i <= 15; $i++) {
+                                                    $columns[] = $i;
+                                                }
+                                            @endphp
+
+                                            <tr style="text-align: center;">
+                                                @foreach ($columns as $col)
+                                                    <th>{{ $col }}</th>
+                                                @endforeach
+                                            </tr>
+
 
                                     </thead>
 
@@ -119,10 +127,10 @@
                                                     <tr style="text-align: center;">
                                                         <td>{{ $loop->iteration }}</td>
                                                         <td>{{ $item['employee_id'] }}</td>
-                                                        <td>{{ $item['fullname'] }}</td>
-                                                        <td>{{ $item['father_name'] }}</td>
-                                                        <td>{{ $item['gender'] }}</td>
-                                                        <td>{{ $item['designation_name'] }} & {{ $item['department_name'] }}</td>
+                                                        <td  style="text-align: left;">{{ $item['fullname'] }}</td>
+                                                        <td  style="text-align: left;">{{ $item['father_name'] }}</td>
+                                                        <td  style="text-align: left;">{{ $item['gender'] }}</td>
+                                                        <td  style="text-align: left;">{{ $item['designation_name'] }} & {{ $item['department_name'] }}</td>
                                                         <td>
                                                             @foreach ($item['ot_dates'] as $date)
                                                                 {{ \Carbon\Carbon::parse($date)->format('d, M Y') }}<br>
@@ -143,7 +151,7 @@
                                                 @else
                                                     <!-- Show NIL row if no employees have OT -->
                                                     <tr style="text-align: center;">
-                                                        @for ($i = 1; $i <= 15; $i++)
+                                                        @for ($i = 1; $i <= 16; $i++)
                                                             <td>{{ $i == 1 ? 1 : 'NIL' }}</td>
                                                         @endfor
                                                     </tr>

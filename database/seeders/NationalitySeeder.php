@@ -12,7 +12,7 @@ class NationalitySeeder extends Seeder
      */
     public function run(): void
     {
-        DB::table('nationalities')->insertOrIgnore([
+        $nationalities = [
             ['country_code' => 'AF', 'nationality_name' => 'Afghan'],
             ['country_code' => 'AL', 'nationality_name' => 'Albanian'],
             ['country_code' => 'DZ', 'nationality_name' => 'Algerian'],
@@ -79,6 +79,12 @@ class NationalitySeeder extends Seeder
             ['country_code' => 'VE', 'nationality_name' => 'Venezuelan'],
             ['country_code' => 'VN', 'nationality_name' => 'Vietnamese'],
             ['country_code' => 'ZW', 'nationality_name' => 'Zimbabwean'],
-        ]);
+        ];
+        foreach ($nationalities as $nationality) {
+            DB::table('nationalities')->updateOrInsert(
+                ['country_code' => $nationality['country_code']], // Unique identifier
+                $nationality // Data to insert or update
+            );
+        }
     }
 }

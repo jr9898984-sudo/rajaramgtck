@@ -98,13 +98,7 @@
                                                 <td>{{ \Carbon\Carbon::parse($date)->format('d') }}</td> <!-- Normal case -->
                                             @endif
                                         @endforeach
-
-
-
                                         </tr>
-
-
-
                                         <tr>
                                                 @foreach($dates as $index => $date)
                                                     @if ($index == count($dates) - 1 && count($dates) == 28)
@@ -164,12 +158,12 @@
                                             }
                                         @endphp
                                         <tr>
-                                            <td>{{ $i++ }}</td>
+                                            <td >{{ $i++ }}</td>
                                             <td>{{ $detail->employee_id }}</td>
-                                            <td>{{ $detail->fullname }}</td>
-                                            <td>{{ $detail->father_name }}</td>
-                                            <td>{{ $detail->gender }}</td>
-                                            <td>{{ $detail->designation_name }}</td>
+                                            <td style="text-align: left;">{{ $detail->fullname }}</td>
+                                            <td style="text-align: left;">{{ $detail->father_name }}</td>
+                                            <td style="text-align: left;">{{ $detail->gender }}</td>
+                                            <td style="text-align: left;">{{ $detail->designation_name }}</td>
                                             <td>{{ \Carbon\Carbon::parse($detail->group_date_of_joining)->format('d M, Y') }}</td>
                                             <td>{{ $attendance['ESI_NO'] ?? '-' }}</td>
                                             <td>{{ $attendance['PF_NO'] ?? '-' }}</td>
@@ -223,10 +217,6 @@
                                                 @endif
                                                 @php $dateCount++; @endphp
                                             @endforeach
-
-
-                                       
-
                                             <th>{{ $payableDaysTotal }}</th> <!-- Total of NO_OF_PAYABLE_DAYS -->
                                             <th>{{ $attendance['TOTAL_OT_HOURS_WORKED'] ?? '-' }}</th> <!-- OT Hours -->
                                         </tr>

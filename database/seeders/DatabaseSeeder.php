@@ -23,7 +23,7 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         // Create or update user with Admin GreenTickHR
-        User::updateOrCreate(
+        User::firstOrCreate(
             ['email' => 'admin@greentickhr.com'], // Match by email
             [
                 'name' => 'Admin GreenTickHR',
@@ -36,7 +36,7 @@ class DatabaseSeeder extends Seeder
         );
 
         // Create or update user with Jane Smith
-        User::updateOrCreate(
+        User::firstOrCreate(
             ['email' => 'janesmith@example.com'], // Match by email
             [
                 'name' => 'Jane Smith',
@@ -58,9 +58,6 @@ class DatabaseSeeder extends Seeder
             CompanyTypeSeeder::class,
             NationalitySeeder::class,
             ReligionSeeder::class,
-            AlterCityNamesSeeder::class,
-            AddStateNamesSeeder::class,
-            AddCityNamesSeeder::class,
             ContentRegister::class,
             StateWiseAllFormsDataSeeder::class,
         ]);
