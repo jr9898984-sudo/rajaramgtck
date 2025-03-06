@@ -31,24 +31,14 @@
                                     (To be maintained by the employer of Industrial establishment)
                                     </th>
                                 </span>
-                                    </tr>
-                                   
+                                    </tr>                                 
                                     <tr>
                                         <th  colspan="3" style="text-align: left;">Name of Establishment and postal address</th>
                                         <td colspan="7" style="text-align: left;"> {{ $details[0]->company_name ?? 'No company name available' }},<br>
                                             {{ $details[0]->branch_address ?? 'No branch address available' }} - 
                                             {{ $details[0]->location_code ?? 'No location code available' }}, 
-                                            {{ $details[0]->state_name ?? 'No state available' }}</td>
-                                        
-                                      
-                                    </tr>
-                                  
-                                    
-                                    
-                    
-
-                                
-                                    
+                                            {{ $details[0]->state_name ?? 'No state available' }}</td>                                                                    
+                                    </tr>                                       
                                                 <tr style="text-align: center;">
                                                 <th colspan="1">SL No.</th>
                                                 <th colspan="1">E.code </th>
@@ -71,28 +61,18 @@
                                                 <th>Signature of the
                                                         workman with date (to
                                                         attest the entries)</th>
-                                               
-
                                             </tr>
+                                            @php $columns = [1, '1A', ...range(2, 9)]; @endphp
                                             <tr style="text-align: center;">
-                                                <th colspan="1">1</th>
-                                                <th>1A</th>
-                                                <th>2</th>
-                                                <th>3</th>
-                                                <th>4</th>
-                                                <th>5</th>
-                                                <th>6</th>
-                                                <th>7</th>
-                                                <th>8</th>
-                                                <th>9</th>
-                                               
+                                                @foreach ($columns as $col) <th>{{ $col }}</th> @endforeach
                                             </tr>
+
                                             <?php $i=1; ?>  
                                             @foreach($details as $detail)
                                             <tr style="text-align: center;">
                                                 <td>{{ $i++ }}</td>
                                                 <td>{{ $detail->employee_id ?? 'Nill' }}</td>
-                                                <td>{{ $detail->fullname ?? 'Nill' }} and {{ $detail->current_address_line1 ?? 'Nill' }}</td>
+                                                <td style="text-align: left;">{{ $detail->fullname ?? 'Nill' }} and {{ $detail->current_address_line1 ?? 'Nill' }}</td>
                                                 <td>{{ $detail->designation_name ?? 'Nill' }}</td>
                                                 <td>{{ isset($detail->employment_type) ? ucwords(str_replace('_', ' ', $detail->employment_type)) : 'Nill' }}</td>
                                                 
@@ -127,15 +107,7 @@
                                             </tr>
                                             @endforeach
 
-
-                                        
-                                       
-                                        
-                                        
-                                    </tr> 
-
-                                    
-                                   
+                                           </tr>                                  
                                 </thead>
                                 
                             </table>

@@ -212,7 +212,7 @@
                                                     <td>{{ max(0, $balancedLeaves) }}</td>
 
                                                     <!-- Display these only on the first row of a group -->
-                                                    @if($index % 3 == 0)
+                                                    @if($index % 12 == 0)
                                                         <td rowspan="{{ $groupCount }}">Leave wages paid along with salary</td>
                                                         <td rowspan="{{ $groupCount }}">{{ \Carbon\Carbon::parse($detail['monthly_start_date'])->format('Y') }}</td>
                                                         <td rowspan="{{ $groupCount }}">12</td>

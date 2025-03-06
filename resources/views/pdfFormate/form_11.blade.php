@@ -82,23 +82,11 @@
                                             </tr>
 
                                             <tr style="text-align: center;">
-                                                <td>[1]</td>
-                                                <td>[2]</td>
-                                                <td>[3]</td>
-                                                <td>[4]</td>
-                                                <td>[5]</td>
-                                                <td>[6]</td>
-                                                <td>[7]</td>
-                                                <td>[8]</td>
-                                                <td>[9]</td>
-                                                <td>[10]</td>
-                                                <td>[11]</td>
-                                                <td>[12]</td>
-                                                <td>[13]</td>
-                                                <td>[14]</td>
-                                                <td>[15]</td>
-                                                <td>[16]</td>
+                                                @for ($i = 1; $i <= 16; $i++)
+                                                    <td>[{{ $i }}]</td>
+                                                @endfor
                                             </tr>
+
                                             @php
                                                 // Initialize cumulative totals for summation
                                                 $totalWorkedDaysSum = 0;
@@ -192,7 +180,7 @@
                                                     <td>{{ max(0, $balancedLeaves) }}</td>
 
                                                     <!-- Display these only on the first row of a group -->
-                                                    @if($index % 3 == 0)
+                                                    @if($index % 12 == 0)
                                                         <td rowspan="{{ $groupCount }}">Leave wages paid along with salary</td>
                                                         <td rowspan="{{ $groupCount }}">{{ \Carbon\Carbon::parse($detail['monthly_start_date'])->format('Y') }}</td>
                                                         <td rowspan="{{ $groupCount }}">12</td>
@@ -204,8 +192,6 @@
                                                 </tr>
 
                                             @endforeach
-
-                                            
 
                                             <!-- Add a final row for the totals -->
                                             <tr style="text-align: center;">
@@ -219,10 +205,7 @@
                                                 <td>-</td>
                                                 <td>{{ max(0, $remainingLeaves) }}</td>
                                                 <td>-</td>
-                                            </tr>
-
-
-                                           
+                                            </tr>                                      
                                         </tbody>
                                     </table>
 

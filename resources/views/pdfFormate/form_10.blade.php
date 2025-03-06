@@ -103,10 +103,10 @@
                                                         $isSameMonth = $month->format('m') == $startMonth;
                                             @endphp
 
-                                            <tr style="text-align: center;">
+                                            <tr  style="text-align: center ;">
                                                 <!-- Display the month-year in the "Months" column -->
                                                 <td></td>
-                                                <td>{{ $monthName }} - {{ $year }}</td>
+                                                <td  style="text-align: left;">{{ $monthName }} - {{ $year }}</td>
 
                                                 <!-- Conditionally display data only for the start month -->
                                                 @php
