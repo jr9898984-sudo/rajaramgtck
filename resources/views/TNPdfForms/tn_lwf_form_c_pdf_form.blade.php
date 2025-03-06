@@ -40,49 +40,20 @@
                                                 {{ $payRegisterDetails->isNotEmpty() ? $payRegisterDetails->first()->state_name : 'NIL' }} </td>
                                       
                                     </tr>
-                                    <!-- <tr>
-                                        <th  colspan="5" style="text-align: left;">    Name and residential address of the employer including the Managing Agent /
-                                            Managing Director in-charge of day-to-day affairs of the establishment owned
-                                            by a body corporate or Association</th>
-                                        <td colspan="8" style="text-align: left;">Nil </td>
-                                    </tr> -->
-                                  
-                                    <!-- <tr>
-                                        <th  colspan="5" style="text-align: left;">Month </th>
-                                        <td colspan="8" style="text-align: left;">June 2023 </td>
-                                      
-                                    </tr> -->
-                                    
-                                    
-                    
-
                                 
-                                    
                                                 <tr style="text-align: center;">
                                                 <th colspan="1">SL No.</th>
-                                                <th colspan="1">Details of fine and unpaid
-                                                    accumulations
-                                                    </th>
-                                                <th>Quarter ending 31st
-                                                    March
-                                                    </th>
-                                                <th>Quarter ending 30th
-                                                        June
-                                                        </th>
-                                                <th>Quarter ending 30th
-                                                September</th>
-                                                <th>Quarter ending 31st
-                                                December</th>
+                                                <th colspan="1">Details of fine and unpaid accumulations</th>
+                                                <th>Quarter ending 31st March</th>
+                                                <th>Quarter ending 30th June</th>
+                                                <th>Quarter ending 30th September</th>
+                                                <th>Quarter ending 31st December</th>
                                                
                                             </tr>
                                             <tr style="text-align: center;">
-                                                <th colspan="1">1</th>
-                                                <th>2</th>
-                                                <th>3</th>
-                                                <th>4</th>
-                                                <th>5</th>
-                                                <th>6</th>
-                                               
+                                                @for ($i = 1; $i <= 6; $i++)
+                                                    <td>{{ $i }}</td>
+                                                @endfor
                                             </tr>
                                             <tr style="text-align: center;">
                                                 <th colspan="1">1</th>
@@ -182,22 +153,14 @@
                                                
                                             </tr>
 
-                                    <tr style="text-align: center;">
-                                        <th colspan="2" >Total</th>
-                                                <td>{{ isset($totals['Quarter_ending_march_total']) && $totals['Quarter_ending_march_total'] != 0 ? number_format($totals['Quarter_ending_march_total'], 2) : 'NIL' }}</td>
-                                                <td>{{ isset($totals['Quarter_ending_june_total']) && $totals['Quarter_ending_june_total'] != 0 ? number_format($totals['Quarter_ending_june_total'], 2) : 'NIL' }}</td>
-                                                <td>{{ isset($totals['Quarter_ending_september_total']) && $totals['Quarter_ending_september_total'] != 0 ? number_format($totals['Quarter_ending_september_total'], 2) : 'NIL' }}</td>
-                                                <td>{{ isset($totals['Quarter_ending_december_total']) && $totals['Quarter_ending_december_total'] != 0 ? number_format($totals['Quarter_ending_december_total'], 2) : 'NIL' }}</td>
-                                        
-                                      
-                                        
-                                        
-                                    </tr> 
-
-                                    
-                                   
-                                </thead>
-                               
+                                            <tr style="text-align: center;">
+                                                <th colspan="2" >Total</th>
+                                                        <td>{{ isset($totals['Quarter_ending_march_total']) && $totals['Quarter_ending_march_total'] != 0 ? number_format($totals['Quarter_ending_march_total'], 2) : 'NIL' }}</td>
+                                                        <td>{{ isset($totals['Quarter_ending_june_total']) && $totals['Quarter_ending_june_total'] != 0 ? number_format($totals['Quarter_ending_june_total'], 2) : 'NIL' }}</td>
+                                                        <td>{{ isset($totals['Quarter_ending_september_total']) && $totals['Quarter_ending_september_total'] != 0 ? number_format($totals['Quarter_ending_september_total'], 2) : 'NIL' }}</td>
+                                                        <td>{{ isset($totals['Quarter_ending_december_total']) && $totals['Quarter_ending_december_total'] != 0 ? number_format($totals['Quarter_ending_december_total'], 2) : 'NIL' }}</td>                                    
+                                            </tr>   
+                                </thead>                  
                             </table>
 
 

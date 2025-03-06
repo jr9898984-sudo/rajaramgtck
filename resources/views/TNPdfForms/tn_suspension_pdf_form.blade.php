@@ -77,19 +77,9 @@
                                                 <th>Signature of employee with date for receiving money or postal acknowledgement of money order</th>
                                             </tr>
                                             <tr style="text-align: center;">
-                                                <th colspan="1">1</th>
-                                                <th>2</th>
-                                                <th>3</th>
-                                                <th>4</th>
-                                                <th>5</th>
-                                                <th>6</th>
-                                                <th>7</th>
-                                                <th>8</th>
-                                                <th>9</th>
-                                                <th>10</th>
-                                                <th>11</th>
-                                                <th>12</th>
-                                                <th>13</th>
+                                                @for ($i = 1; $i <= 13; $i++)
+                                                    <td>{{ $i }}</td>
+                                                @endfor
                                             </tr>
 
                                             <?php $i=1; ?>  
@@ -97,7 +87,7 @@
                                         <tr style="text-align: center;">
                                             <td>{{ $i++ }}</td>
                                             <td>{{ $detail->employee_id }}</td>
-                                            <td>{{ $detail->fullname }} and {{ $detail->current_address_line1 }}</td>
+                                            <td style="text-align: left;">{{ $detail->fullname }} and {{ $detail->current_address_line1 }}</td>
                                             <td>{{ $detail->BASIC }}</td>
                                             <td>{{ $detail->designation_name }} and {{ $detail->department_name }}</td>
                                             <td>{{ $detail->nature_of_misconduct }} and {{ \Carbon\Carbon::parse($detail->date_of_offence)->format('d M, Y') }}</td>

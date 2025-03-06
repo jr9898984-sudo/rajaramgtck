@@ -60,9 +60,9 @@
                                         <tr style="text-align: center;">
                                             <td>{{ $i++ }}</td>
                                             <td>{{ $detail->employee_id }}</td>
-                                            <td>{{ $detail->fullname }}</td>
-                                            <td>{{ $detail->father_name }}</td>
-                                            <td>{{ $detail->department_name }}</td>
+                                            <td style="text-align: left;">{{ $detail->fullname }}</td>
+                                            <td style="text-align: left;">{{ $detail->father_name }}</td>
+                                            <td style="text-align: left;">{{ $detail->department_name }}</td>
                                             <td>{{ $detail->advance_amount_paid }} and {{ \Carbon\Carbon::parse($detail->advance_amount_date)->format('d M, Y') }}</td>
                                             <td>{{ $detail->advance_purpose }}</td>
                                             <td>{{ $detail->no_of_advance_installment }}</td>

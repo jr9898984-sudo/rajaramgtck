@@ -93,10 +93,10 @@
                                     @foreach($FHEDCData as $index => $details)
                                         <tr>
                                             <td>{{ $index + 1 }}</td>
-                                            <td>{{ formatValue(optional($details)->first_name) }} {{ formatValue(optional($details)->middle_name) }} {{ formatValue(optional($details)->last_name) }}</td>
+                                            <td style="text-align: left;">{{ formatValue(optional($details)->first_name) }} {{ formatValue(optional($details)->middle_name) }} {{ formatValue(optional($details)->last_name) }}</td>
                                             <td>{{ formatValue(optional($details)->employee_id) }}</td>
-                                            <td>{{ formatValue(optional($details)->gender) }}</td>
-                                            <td>{{ formatValue(optional($details)->father_name ?: optional($details)->spouse_name) }}</td>
+                                            <td style="text-align: left;">{{ formatValue(optional($details)->gender) }}</td>
+                                            <td style="text-align: left;">{{ formatValue(optional($details)->father_name ?: optional($details)->spouse_name) }}</td>
                                             <td>{{ formatValue(optional($details)->date_of_birth) }}</td>
                                             <td>{{ formatValue(optional($details)->entity_date_of_joining) }}</td>
                                             <td>{{ formatValue(optional($details)->designation_name) }}</td>
