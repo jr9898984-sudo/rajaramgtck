@@ -84,10 +84,10 @@
                                         @foreach($details as $detailsValue)
                                             <tr>
                                                 <td  class="center-align"  style="font-weight: bold;">{{ $i++ }}</td>
-                                                <td class="center-align">
+                                                <td class="left-align">
                                                             {{ $detailsValue->child_name ?? 'NIL' }} and  {{ $detailsValue->permanent_address ?? 'NIL' }}
                                                         </td>
-                                                <td  class="center-align">{{ $detailsValue->father_name ?? 'NIL' }}</td>
+                                                <td  class="left-align">{{ $detailsValue->father_name ?? 'NIL' }}</td>
                                                 <td class="center-align">
                                                     @php
                                                         $dob = \Carbon\Carbon::parse($detailsValue->date_of_birth);

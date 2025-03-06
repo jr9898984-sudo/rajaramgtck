@@ -117,7 +117,7 @@
                                                 @if($validHolidayFound)
                                                     <tr style="text-align: center;">
                                                         <td>{{ $loop->iteration }}</td>
-                                                        <td>{{ $item->fullname }}</td> <!-- FIXED: Using -> instead of [] -->
+                                                        <td style="text-align: left;">{{ $item->fullname }}</td> <!-- FIXED: Using -> instead of [] -->
                                                         <td>{{ $item->employee_id }}</td> <!-- FIXED -->
 
                                                         @if (!empty($holidayArray))
@@ -142,30 +142,12 @@
                                             @endforeach
 
                                             @if (!$hasValidData)
-                                                <tr>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                
+                                            <tr class="text-center">
+                                                @for ($i = 0; $i < 19; $i++)
+                                                    <td>NIL</td>
+                                                @endfor
+                                            </tr>
 
-
-                                                </tr>
                                             @endif
                                         @else
                                             <tr>

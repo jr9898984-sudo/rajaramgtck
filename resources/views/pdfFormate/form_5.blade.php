@@ -65,14 +65,18 @@
                                     </thead>
                                     <tbody>
                                     <tr>
-                                            <th class="center-align">1</th><th class="center-align">2</th><th class="center-align">3</th><th class="center-align">4</th><th class="center-align">5</th><th class="center-align">6</th><th class="center-align">7</th><th class="center-align">8</th><th class="center-align">9</th><th class="center-align">10</th><th class="center-align">11</th>
+                                    <tr style="text-align: center;">
+                                        @for ($i = 1; $i <= 11; $i++)
+                                            <td>{{ $i }}</td>
+                                        @endfor
+                                    </tr>
                                         </tr>
                                         @php $i = 1; @endphp
                                         @foreach($details as $detailsValue)
                                             <tr>
                                                 <td  class="center-align"  style="font-weight: bold;">{{ $i++ }}</td>
-                                                <td  class="center-align">{{ $detailsValue->child_name ?? 'NIL' }}</td>
-                                                <td  class="center-align">{{ $detailsValue->father_name ?? 'NIL' }}</td>
+                                                <td  class="left-align">{{ $detailsValue->child_name ?? 'NIL' }}</td>
+                                                <td  class="left-align">{{ $detailsValue->father_name ?? 'NIL' }}</td>
                                                 <td  class="center-align">{{ \Carbon\Carbon::parse($detailsValue->date_of_birth)->format('d M, Y') ?? 'NIL' }}</td>
                                                 <td  class="center-align">{{ $detailsValue->permanent_address ?? 'NIL' }}</td>
                                                 <td  class="center-align">{{ \Carbon\Carbon::parse($detailsValue->date_of_joining)->format('d M, Y') ?? 'NIL' }}</td>

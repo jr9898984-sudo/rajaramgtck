@@ -82,7 +82,7 @@
                                             </th>
 
                                             <!-- Holiday Headers -->
-                                            <th style="border: 1px solid black; text-align: center;" colspan="4">(1)</th>
+                                            <th style="border: 1px solid black; text-align: center;" colspan="3">(1)</th>
                                             <th style="border: 1px solid black; text-align: center;" colspan="4">(2)</th>
                                             <th style="border: 1px solid black; text-align: center;" colspan="4">(3)</th>
                                             <th style="border: 1px solid black; text-align: center;" colspan="4">(4)</th>
@@ -111,7 +111,7 @@
                                                 @php $i = 0; @endphp
                                                 @foreach($allHolidays as $name => $date)
                                                     @if ($i < 5)
-                                                        <td style="border: 1px solid black; text-align: center;" colspan="4">
+                                                        <td style="border: 1px solid black; text-align: center;" colspan="3">
                                                             {{ \Carbon\Carbon::parse($date)->format('d/m/Y') }} - {{ $name }}
                                                         </td>
                                                         @php $i++; @endphp
@@ -131,7 +131,7 @@
                                         {{-- If no holidays were added, print a row with only hyphens --}}
                                         @if (empty($allHolidays))
                                         <tr>
-                                            <td style="border: 1px solid black; text-align: center;" colspan="4">-</td>
+                                            <td style="border: 1px solid black; text-align: center;" colspan="3">-</td>
                                             <td style="border: 1px solid black; text-align: center;" colspan="4">-</td>
                                             <td style="border: 1px solid black; text-align: center;" colspan="4">-</td>
                                             <td style="border: 1px solid black; text-align: center;" colspan="4">-</td>
