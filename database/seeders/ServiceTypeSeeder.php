@@ -9,12 +9,14 @@ class ServiceTypeSeeder extends Seeder
 {
     /**
      * Run the database seeds.
+     *
+     * @return void
      */
-    public function run(): void
+    public function run()
     {
         // Sample data for service types
         $serviceTypes = [
-            ['service_type_name' => 'Factort', 'is_active' => 1],
+            ['service_type_name' => 'Factory', 'is_active' => 1],
             ['service_type_name' => 'Office', 'is_active' => 1],
             ['service_type_name' => 'Manufacturing Unit', 'is_active' => 1],
             ['service_type_name' => 'Parking Space', 'is_active' => 1],
@@ -26,7 +28,12 @@ class ServiceTypeSeeder extends Seeder
             ['service_type_name' => 'Transportation', 'is_active' => 1],
         ];
 
-        // Insert sample data into the service_types table
-        DB::table('service_types')->insertOrIgnore($serviceTypes);
+        // Loop through service types and insert or update
+        foreach ($serviceTypes as $serviceType) {
+            DB::table('service_types')->updateOrInsert(
+                ['service_type_name' => $serviceType['service_type_name']], // Unique identifier
+                $serviceType // Data to insert or update
+            );
+        }
     }
 }

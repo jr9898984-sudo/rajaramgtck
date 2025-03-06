@@ -10,10 +10,10 @@ class ZoneSeeder extends Seeder
 {
     public function run()
     {
-        Zone::updateOrCreate(['zone_name' => 'North Zone']);
-        Zone::updateOrCreate(['zone_name' => 'South Zone']);
-        Zone::updateOrCreate(['zone_name' => 'East Zone']);
-        Zone::updateOrCreate(['zone_name' => 'West Zone']);
-        Zone::updateOrCreate(['zone_name' => 'Central Zone']);
+        Zone::firstOrCreate(['zone_name' => 'North Zone']);
+        Zone::firstOrCreate(['zone_name' => 'South Zone']);
+        Zone::firstOrCreate(['zone_name' => 'East Zone']);
+        Zone::firstOrCreate(['zone_name' => 'West Zone']);
+        Zone::firstOrCreate(['zone_name' => 'Central Zone']);
     }
 }

@@ -42,7 +42,12 @@ class StateWiseAllFormsDataSeeder extends Seeder
             ['form_name' => 'FORM-U Combined Annual Return Karnataka Shops and Establishment', 'state_id' => '29','form_prefix' => 'KAFU','html_form_name' => 'pdfformU','directory_name' => 'pdfFormate','is_active' => 1],
         ];
         
-        // Insert sample data into the service_types table
-        DB::table('state_wise_forms')->insertOrIgnore($stateWiseAllData);
+
+        // Loop through service types and insert or update
+        foreach ($stateWiseAllData as $stateWiseAllDatas) {
+            DB::table('state_wise_forms')->updateOrInsert(
+                $stateWiseAllDatas // Data to insert or update
+            );
+        }
     }
 }
