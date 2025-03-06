@@ -40,6 +40,19 @@
                             
                             <form action="{{ url('/maternity-list') }}" method="GET">
                                 <div class="row">
+                                <div class="form-floating col-md-4 mb-3">
+                                            <select class="form-control" id="state_id" name="state_id">
+                                                <option value="">Select State</option>
+                                                @foreach($states as $state)
+                                                    <option value="{{ $state->id }}" 
+                                                        {{ old('state_id', $statewise->state_id ?? '') == $state->id ? 'selected' : '' }}>
+                                                        {{ $state->state_name }}
+                                                    </option>
+                                                @endforeach
+                                            </select>
+                                                <label for="state_id" class="ps-4">State</label>
+                                            </div>
+
                                     <!-- Include company entity and branch selection -->
                                     <div class="form-floating col-md-4 mb-3">
                                         <select id="company" name="company" class="form-control @error('company') is-invalid @enderror" onchange="updateEntityDropdown()">
@@ -137,10 +150,11 @@
                                                         <td>{{ \Carbon\Carbon::parse($branch['maternity_start_date'])->format('M, Y') ?? 'N/A' }}</td>
                                                         <td>
                                                             @if(!empty($branch['form_prefix']))
-                                                        <a class="btn btn-primary btn-sm" 
-                                                        href="{{ url('maternity-form-generate/' . ($branch['form_prefix'] ?? 'N/A') . '/' . $branch['branch_entity_id'] . '/' . ($branch['employee_id'] ?? 'N/A') . '/' . \Carbon\Carbon::parse($branch['maternity_start_date'])->year . '/' . \Carbon\Carbon::parse($branch['maternity_start_date'])->month . '/' . ($branch['state_id'] ?? 'N/A')) }}">
-                                                            Download
-                                                        </a>
+                                                            <a class="btn btn-primary btn-sm" 
+                               href="{{ url('maternity-form-generate/' . ($branch['form_prefix'] ?? 'N/A') . '/' . $branch['branch_entity_id'] . '/' . ($branch['employee_id'] ?? 'N/A') . '/' . \Carbon\Carbon::parse($branch['maternity_start_date'])->year . '/' . ($branch['state_id'] ?? 'N/A')) }}">
+                                Download
+                            </a>
+
 
                                                             @else
                                                                 <span class="text-danger">No Forms Available</span>

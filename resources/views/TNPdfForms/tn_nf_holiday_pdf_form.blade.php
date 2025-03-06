@@ -142,30 +142,12 @@
                                             @endforeach
 
                                             @if (!$hasValidData)
-                                                <tr>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                
+                                            <tr>
+                                                @for ($i = 0; $i < 19; $i++)
+                                                    <td style="text-align: center;">NIL</td>
+                                                @endfor
+                                            </tr>
 
-
-                                                </tr>
                                             @endif
                                         @else
                                             <tr>

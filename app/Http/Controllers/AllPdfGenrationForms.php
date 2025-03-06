@@ -16,9 +16,12 @@ use App\Models\ContractorLabour;
 use App\Models\EmployeeStatus;
 use App\Models\StateWiseAllForms;
 use App\Models\FormPrefixMapping;
-
-
+use DateTime;
+use DatePeriod;
+use DateInterval;
 use Carbon\Carbon;
+use Carbon\CarbonPeriod;
+
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -1356,122 +1359,285 @@ public function supensionData($branchSelect, $supensionDate) {
 
 
 
-        public function maternityFormData($branchSelect, $employeeId, $year, $month, $state_id)
-        {
-            $data = Maternity_Benefit::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'maternity_benefit.employee_id')
-                ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
-                ->join('company', 'company.company_id', '=', 'maternity_benefit.company_id')
-                ->join('company_entity', 'company_entity.company_entity_id', '=', 'maternity_benefit.company_entity_id')
-                ->join('company_branch', 'company_branch.branch_entity_id', '=', 'maternity_benefit.branch_entity_id')
-                ->join('emp_jobs_dept_detail as ej', 'emp_company_table.employee_personal_id', '=', 'ej.employee_personal_id')
-                ->join('pay_register', 'pay_register.employee_id', '=', 'maternity_benefit.employee_id')
-                ->leftJoin('designation', 'designation.designation_id', '=', 'ej.designation')
-                ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
-                ->leftJoin('attendance_register', 'attendance_register.employee_id', '=', 'maternity_benefit.employee_id')
-                ->where('maternity_benefit.branch_entity_id', $branchSelect)
-                ->where('emp_company_table.employee_id', $employeeId)
-
-                ->where('maternity_benefit.is_active', 1)
-                ->select(
-                    DB::raw("CONCAT(
-                                IFNULL(employee_personal_details.first_name, ''), ' ',
-                                IFNULL(employee_personal_details.middle_name, ''), ' ',
-                                IFNULL(employee_personal_details.last_name, '')
-                            ) as fullname"),
-                    'maternity_benefit.*',
-                    'employee_personal_details.father_name',
-                    'company_entity.nature_of_work',
-                    'attendance_register.emp_details',
-                    'attendance_register.is_active as attendance_status', // Include is_active
-                    'ej.group_date_of_joining',
-                    'company.company_name',
-                    'emp_company_table.employee_id',
-                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(pay_register.emp_details, '$.BASIC')) as BASIC"),
-                    'company_branch.branch_address',
-                    'company_branch.location_code',
-                    'states.id',
-                    'states.state_name',
-                    'designation.designation_name',
-                    'maternity_benefit.maternity_start_date',
-                    DB::raw('YEAR(pay_register.monthly_start_date) as year'),
-                    DB::raw('MONTH(pay_register.monthly_start_date) as month')
-                )
-                ->groupBy(
-                    'emp_company_table.employee_id',
-                    'maternity_benefit.maternity_start_date',
-                    'maternity_benefit.maternity_end_date',
-                    'maternity_benefit.women_notice_date',
-                    'employee_personal_details.first_name',
-                    'employee_personal_details.middle_name',
-                    'employee_personal_details.last_name',
-                    'company_entity.nature_of_work',
-                    'ej.group_date_of_joining',
-                    'company.company_name',
-                    'emp_company_table.employee_id',
-                    'company_branch.branch_address',
-                    'company_branch.location_code',
-                    'states.state_name',
-                    'states.id',
-                    'designation.designation_name',
-                    'maternity_benefit.maternity_start_date',
-                    'attendance_register.emp_details',
-                    'attendance_register.is_active'
-                )
-                ->get();
-            // Process the fetched data
-            $data = $data->map(function ($item) {
-                if (isset($item->emp_details)) {
-                    $decodedDetails = json_decode($item->emp_details, true);
-                    if (json_last_error() === JSON_ERROR_NONE) {
-                        // Filter date keys in emp_details
-                        $dateKeys = array_filter(
-                            array_keys($decodedDetails),
-                            fn($key) => preg_match('/^\d{2}-\d{2}-\d{4}$/', $key)
-                        );
-
+                public function maternityFormData($branchSelect, $employeeId, $year, $state_id)
+                {
+                    $data = Maternity_Benefit::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'maternity_benefit.employee_id')
+                        ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
+                        ->join('company', 'company.company_id', '=', 'maternity_benefit.company_id')
+                        ->join('company_entity', 'company_entity.company_entity_id', '=', 'maternity_benefit.company_entity_id')
+                        ->join('company_branch', 'company_branch.branch_entity_id', '=', 'maternity_benefit.branch_entity_id')
+                        ->join('emp_jobs_dept_detail as ej', 'emp_company_table.employee_personal_id', '=', 'ej.employee_personal_id')
+                        ->join('pay_register', 'pay_register.employee_id', '=', 'maternity_benefit.employee_id')
+                        ->leftJoin('designation', 'designation.designation_id', '=', 'ej.designation')
+                        ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
+                        ->leftJoin('attendance_register', 'attendance_register.employee_id', '=', 'maternity_benefit.employee_id')
+                        ->where('maternity_benefit.branch_entity_id', $branchSelect)
+                        ->where('emp_company_table.employee_id', $employeeId)
+                        ->where('maternity_benefit.is_active', 1)
+                        ->select(
+                            DB::raw("CONCAT(
+                                        IFNULL(employee_personal_details.first_name, ''), ' ',
+                                        IFNULL(employee_personal_details.middle_name, ''), ' ',
+                                        IFNULL(employee_personal_details.last_name, '')
+                                    ) as fullname"),
+                            'maternity_benefit.*',
+                            'employee_personal_details.father_name',
+                            'company_entity.nature_of_work',
+                            'attendance_register.emp_details',
+                            'attendance_register.is_active as attendance_status', // Include is_active
+                            'ej.group_date_of_joining',
+                            'company.company_name',
+                            'emp_company_table.employee_id',
+                            DB::raw("JSON_UNQUOTE(JSON_EXTRACT(pay_register.emp_details, '$.BASIC')) as BASIC"),
+                            'company_branch.branch_address',
+                            'company_branch.location_code',
+                            'states.id',
+                            'states.state_name',
+                            'designation.designation_name',
+                            'maternity_benefit.maternity_start_date',
+                            DB::raw('YEAR(pay_register.monthly_start_date) as year'),
+                            DB::raw('MONTH(pay_register.monthly_start_date) as month')
+                        )
+                        ->groupBy(
+                            'emp_company_table.employee_id',
+                            'maternity_benefit.maternity_start_date',
+                            'maternity_benefit.maternity_end_date',
+                            'maternity_benefit.women_notice_date',
+                            'employee_personal_details.first_name',
+                            'employee_personal_details.middle_name',
+                            'employee_personal_details.last_name',
+                            'company_entity.nature_of_work',
+                            'ej.group_date_of_joining',
+                            'company.company_name',
+                            'emp_company_table.employee_id',
+                            'company_branch.branch_address',
+                            'company_branch.location_code',
+                            'states.state_name',
+                            'states.id',
+                            'designation.designation_name',
+                            'maternity_benefit.maternity_start_date',
+                            'attendance_register.emp_details',
+                            'attendance_register.is_active'
+                        )
+                        ->get();
+                
+                 // Map over results to calculate attendance details
+                 $data = $data->map(function ($item) { 
+                    $employeeRecord = DB::table('emp_company_table')
+                        ->whereRaw('CAST(emp_company_table.employee_id AS UNSIGNED) = ?', [(int) $item->employee_id])
+                        ->first();
+                
+                    if (!$employeeRecord) {
+                        return $item;
+                    }
+                
+                    $jobId = $employeeRecord->emp_comapny_job_id;
+                    $branchId = $employeeRecord->company_branch_id; // Get branch ID for filtering
+                
+                    // Fetch attendance records only for this employee and their branch
+                    $attendanceRecords = DB::table('attendance_register')
+                        ->where('employee_id', $jobId)
+                        ->where('branch_entity_id', $branchId) // Ensure branch-based filtering
+                        ->select('monthly_start_date', 'emp_details')
+                        ->get();
+                
+                    $monthsData = [];
+                
+                    foreach ($attendanceRecords as $record) {
+                        $monthYear = Carbon::parse($record->monthly_start_date)->format('Y-m');
+                
+                        $decodedDetails = json_decode($record->emp_details, true);
+                        if (json_last_error() !== JSON_ERROR_NONE || !is_array($decodedDetails)) {
+                            $decodedDetails = [];
+                        }
+                
                         $pCount = 0;
                         $mlCount = 0;
                         $loCount = 0;
-
-                        foreach ($dateKeys as $dateKey) {
-                            $value = $decodedDetails[$dateKey];
-
-                            if ($value === 'P' || $value === 'P/OT') {
+                
+                        foreach ($decodedDetails as $date => $status) {
+                            if ($status === 'P' || $status === 'P/OT') {
                                 $pCount++;
-                            } elseif ($value === 'ML') {
+                            } elseif ($status === 'ML') {
                                 $mlCount++;
-                            } elseif ($value === 'LO') {
+                            } elseif ($status === 'LO') {
                                 $loCount++;
                             }
                         }
-
-                        // If attendance is inactive, show NIL for laid-off and employment days
+                
+                        $monthsData[$monthYear] = [
+                            'details' => $decodedDetails,
+                            'laid_off_days' => $pCount + $mlCount,
+                            'lo_count' => $loCount,
+                        ];
+                
                         if ($item->attendance_status == 0) {
-                            $item->laid_off_days = 'NIL';
-                            $item->lo_count = 'NIL';
-                        } else {
-                            $item->laid_off_days = $pCount + $mlCount;
-                            $item->lo_count = $loCount;
+                            $monthsData[$monthYear]['laid_off_days'] = 'NIL';
+                            $monthsData[$monthYear]['lo_count'] = 'NIL';
                         }
-
-                        $item->emp_details = array_intersect_key($decodedDetails, array_flip($dateKeys));
-                    } else {
-                        $item->emp_details = [];
-                        $item->laid_off_days = 'NIL';
-                        $item->lo_count = 'NIL';
                     }
+                
+                    // Assign only this employee's filtered attendance details
+                    $item->emp_details = $monthsData;
+                
+                    // Debugging
+                    dd($item->emp_details); 
+                
+                    return $item;
+                });
+                
+                    // This will include 'details', 'laid_off_days', and 'lo_count' in final output
+                    // dd($data); 
+                
+                    return $data;
                 }
+                
+                // dd($data);
 
-                return $item;
-            });
+            
+                
+                // $data = $data->map(function ($item) {
+                //     // ✅ Get employee record from `emp_company_table`
+                //     $employeeRecord = DB::table('emp_company_table')
+                //         ->whereRaw('CAST(emp_company_table.employee_id AS UNSIGNED) = ?', [(int) $item->employee_id])
+                //         ->first();
+                
+                //     if (!$employeeRecord) {
+                //         return $item; // No matching employee, return unchanged
+                //     }
+                
+                //     $jobId = $employeeRecord->emp_comapny_job_id;
+                
+                //     // ✅ Fetch attendance register data (Get month and emp_details)
+                //     $attendanceRecords = DB::table('attendance_register')
+                //         ->where('employee_id', $jobId)
+                //         ->select('monthly_start_date', 'emp_details') // Get emp_details for each month
+                //         ->get();
+                
+                //     // ✅ Store monthly-wise attendance datas
+                //     $monthsData = [];
+                // // dd($monthsData);
+                //     // ✅ Loop through each attendance record
+                //     foreach ($attendanceRecords as $record) {
+                //         $monthYear = Carbon::parse($record->monthly_start_date)->format('Y-m'); // Convert to YYYY-MM
+                
+                //         // ✅ Decode emp_details for this month
+                //         $decodedDetails = json_decode($record->emp_details, true);
+                
+                //         if (json_last_error() !== JSON_ERROR_NONE || !is_array($decodedDetails)) {
+                //             $decodedDetails = [];
+                //         }
+                
+                //         // ✅ Store details for each month
+                //         $monthsData[$monthYear] = [
+                //             'details' => $decodedDetails,
+                //             'laid_off_days' => 0,
+                //             'lo_count' => 0,
+                //         ];
+                
+                //         // ✅ Calculate Laid-Off Days & LO Count
+                //         $pCount = 0;
+                //         $mlCount = 0;
+                //         $loCount = 0;
+                
+                //         foreach ($decodedDetails as $date => $status) {
+                //             if ($status === 'P' || $status === 'P/OT') {
+                //                 $pCount++;
+                //             } elseif ($status === 'ML') {
+                //                 $mlCount++;
+                //             } elseif ($status === 'LO') {
+                //                 $loCount++;
+                //             }
+                //         }
+                
+                //         $monthsData[$monthYear]['laid_off_days'] = $pCount + $mlCount;
+                //         $monthsData[$monthYear]['lo_count'] = $loCount;
+                
+                //         // ✅ If `attendance_status` is 0, set NIL
+                //         if ($item->attendance_status == 0) {
+                //             $monthsData[$monthYear]['laid_off_days'] = 'NIL';
+                //             $monthsData[$monthYear]['lo_count'] = 'NIL';
+                //         }
+                //     }
+                
+                //     // ✅ Store updated attendance details in the item
+                //     $item->emp_details = $monthsData;
+                
+                //     // ✅ Debugging: Check if data is fetched correctly
+                //     // dd($monthsData);
+                
+                //     return $item;
+                // });
+//             $data = $data->map(function ($item) {
+//     $employeeRecord = DB::table('emp_company_table')
+//         ->whereRaw('CAST(emp_company_table.employee_id AS UNSIGNED) = ?', [(int) $item->employee_id])
+//         ->first();
 
-            return $data;
-        }
+//     if (!$employeeRecord) {
+//         return $item;
+//     }
 
-        public function generatematernitypdf($prefix, $branch_entity_id, $employeeId, $month,$year, $state_id)
+//     $jobId = $employeeRecord->emp_comapny_job_id;
+
+//     $attendanceRecords = DB::table('attendance_register')
+//         ->where('employee_id', $jobId)
+//         ->select('monthly_start_date', 'emp_details')
+//         ->get();
+
+//     $monthsData = [];
+
+//     foreach ($attendanceRecords as $record) {
+//         $monthYear = Carbon::parse($record->monthly_start_date)->format('Y-m');
+
+//         $decodedDetails = json_decode($record->emp_details, true);
+//         if (json_last_error() !== JSON_ERROR_NONE || !is_array($decodedDetails)) {
+//             $decodedDetails = [];
+//         }
+
+//         $pCount = 0;
+//         $mlCount = 0;
+//         $loCount = 0;
+
+//         foreach ($decodedDetails as $date => $status) {
+//             if ($status === 'P' || $status === 'P/OT') {
+//                 $pCount++;
+//             } elseif ($status === 'ML') {
+//                 $mlCount++;
+//             } elseif ($status === 'LO') {
+//                 $loCount++;
+//             }
+//         }
+
+//         $monthsData[$monthYear] = [
+//             'details' => $decodedDetails,
+//             'laid_off_days' => $pCount + $mlCount,
+//             'lo_count' => $loCount,
+//         ];
+
+//         if ($item->attendance_status == 0) {
+//             $monthsData[$monthYear]['laid_off_days'] = 'NIL';
+//             $monthsData[$monthYear]['lo_count'] = 'NIL';
+//         }
+//     }
+
+//     $item->emp_details = $monthsData;
+
+//     return $item;
+// });
+
+// // Move the dd() statement here to inspect final results
+// dd($data);
+
+
+//             return $data;
+          
+//         }
+
+        public function generatematernitypdf($prefix, $branch_entity_id, $employeeId,$year, $state_id)
         {
-            $detailsData = $this->maternityFormData($branch_entity_id, $employeeId, $year,$month,$state_id);
+            $detailsData = $this->maternityFormData($branch_entity_id, $employeeId, $year,$state_id);
             // Fetch the active form details
+            // dd($detailsData);
             $stwa = StateWiseAllForms::where('state_id', $state_id)
                 ->where('form_prefix', $prefix)
                 ->where('is_active', 1)
@@ -1503,11 +1669,14 @@ public function supensionData($branchSelect, $supensionDate) {
             // Return PDF as a stream
             return $pdf->stream('maternity-report.pdf');
         }
-
+     
+        
+      
         public function maternitylist(Request $request)
         {
             $data['page'] = "Maternity.maternity_list";
             $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+            $data['states'] = DB::table('states')->select('id', 'state_name')->get();
 
             // Extract filters
             $branch = $request->get('branch');
@@ -1532,6 +1701,10 @@ public function supensionData($branchSelect, $supensionDate) {
                     'emp_company_table.employee_id',
                     'company_branch.branch_name'
                 );
+
+            if ($request->filled('State')) {
+                $query->where('state_wise_forms.state_id', $request->get('State')); 
+            }
 
             // Apply branch filter if provided
             if ($branch) {
@@ -3597,74 +3770,75 @@ private function calculatePL($detailsData, $month, $employeeId)
     return PDF::loadView($pdfViewName, $pdfData)->setPaper('a3', 'landscape')->stream('ot-form-generation.pdf');
 }
 
-public function NFlist(Request $request) {
-    $data['page'] = "TNNFRegister.tn_national_holidays_pdf_form";
+        public function NFlist(Request $request) {
+            $data['page'] = "TNNFRegister.tn_national_holidays_pdf_form";
+            // Fetch the branch filter from the request
+            $branch = $request->query('branch', null);
+            $year = $request->get('year');
+            // Fetch company hierarchy
+            $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+            $data['states'] = DB::table('states')->select('id', 'state_name')->get();
 
-    // Fetch the branch filter from the request
-    $branch = $request->query('branch', null);
+            // Query to fetch required data
+            $query = PayRegister::with(['company', 'companyEntity', 'branchEntity'])
+                ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
+                ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
+                ->join('company_branch', 'company_branch.branch_entity_id', '=', 'pay_register.branch_entity_id')
+                ->join('states', 'company_branch.branch_state_id', '=', 'states.id')
+                ->leftJoin('attendance_register', function ($join) {
+                    $join->on('attendance_register.employee_id', '=', 'pay_register.employee_id')
+                        ->on('attendance_register.monthly_start_date', '=', 'pay_register.monthly_start_date');
+                })
+                ->where('pay_register.is_active', 1)
+                ->selectRaw('
+                    pay_register.branch_entity_id,
+                    COALESCE(attendance_register.monthly_start_date, pay_register.monthly_start_date) as monthly_start_date,
+                    company_branch.branch_name,
+                    states.id as state_id,
+                    states.state_name,
+                    company_branch.branch_prefix
+                ')
+                ->groupBy(
+                    'pay_register.branch_entity_id',
+                    'monthly_start_date',
+                    'company_branch.branch_name',
+                    'states.id',
+                    'states.state_name',
+                    'company_branch.branch_prefix'
+                )
+                ->orderBy('monthly_start_date', 'desc');
 
-    // Fetch company hierarchy
-    $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+            // Apply branch filter if provided
+            if ($branch) {
+                $query->where('pay_register.branch_entity_id', $branch);
+            }
+            if ($year) {
+                $query->whereYear('pay_register.monthly_start_date', $year);
+            }
+            // Retrieve NF register data
+            $nfregister = $query->get();
+            // Fetch state-wise NF form prefixes and names
+            $stateWiseForms = StateWiseAllForms::whereIn('state_id', $nfregister->pluck('state_id')->toArray())
+                ->where('form_prefix', 'LIKE', '%NF%')
+                ->select('state_id', 'form_prefix', 'form_name')
+                ->get()
+                ->groupBy('state_id')
+                ->map(fn($forms) => $forms->first()); // Get the first form per state
 
-    // Query to fetch required data
-    $query = PayRegister::with(['company', 'companyEntity', 'branchEntity'])
-        ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
-        ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
-        ->join('company_branch', 'company_branch.branch_entity_id', '=', 'pay_register.branch_entity_id')
-        ->join('states', 'company_branch.branch_state_id', '=', 'states.id')
-        ->leftJoin('attendance_register', function ($join) {
-            $join->on('attendance_register.employee_id', '=', 'pay_register.employee_id')
-                ->on('attendance_register.monthly_start_date', '=', 'pay_register.monthly_start_date');
-        })
-        ->where('pay_register.is_active', 1)
-        ->selectRaw('
-            pay_register.branch_entity_id,
-            COALESCE(attendance_register.monthly_start_date, pay_register.monthly_start_date) as monthly_start_date,
-            company_branch.branch_name,
-            states.id as state_id,
-            states.state_name,
-            company_branch.branch_prefix
-        ')
-        ->groupBy(
-            'pay_register.branch_entity_id',
-            'monthly_start_date',
-            'company_branch.branch_name',
-            'states.id',
-            'states.state_name',
-            'company_branch.branch_prefix'
-        )
-        ->orderBy('monthly_start_date', 'desc');
+            // Process data and check if NF form exists
+            $data['nfregister'] = $nfregister->map(function ($register) use ($stateWiseForms) {
+                $register->has_nf_form = isset($stateWiseForms[$register->state_id]);
+                $register->nf_form_name = $register->has_nf_form ? $stateWiseForms[$register->state_id]->form_name : null;
+                $register->nf_form_prefix = $register->has_nf_form ? $stateWiseForms[$register->state_id]->form_prefix : null;
 
-    // Apply branch filter if provided
-    if ($branch) {
-        $query->where('pay_register.branch_entity_id', $branch);
-    }
+                return $register;
+            });
 
-    // Retrieve NF register data
-    $nfregister = $query->get();
+            // Assign state-wise prefixes and names
+            $data['stateswiseprefix'] = $stateWiseForms;
 
-    // Fetch state-wise NF form prefixes and names
-    $stateWiseForms = StateWiseAllForms::whereIn('state_id', $nfregister->pluck('state_id')->toArray())
-        ->where('form_prefix', 'LIKE', '%NF%')
-        ->select('state_id', 'form_prefix', 'form_name')
-        ->get()
-        ->groupBy('state_id')
-        ->map(fn($forms) => $forms->first()); // Get the first form per state
-
-    // Process data and check if NF form exists
-    $data['nfregister'] = $nfregister->map(function ($register) use ($stateWiseForms) {
-        $register->has_nf_form = isset($stateWiseForms[$register->state_id]);
-        $register->nf_form_name = $register->has_nf_form ? $stateWiseForms[$register->state_id]->form_name : null;
-        $register->nf_form_prefix = $register->has_nf_form ? $stateWiseForms[$register->state_id]->form_prefix : null;
-
-        return $register;
-    });
-
-    // Assign state-wise prefixes and names
-    $data['stateswiseprefix'] = $stateWiseForms;
-
-    return view('admin-main-view', $data);
-}
+            return view('admin-main-view', $data);
+        }
 
 
 public function nfFormData($branchSelect, $year, $month ,$state_id)
