@@ -228,307 +228,282 @@ class MonthlyAttendanceController extends Controller
 
         // Validate sheet content
         $headers = array_map('trim', $sheet[0]);
-        $missing_column=[];
-        if (count(value: $systemHeader) == count($headers)) {
+        $missing_column = [];
 
-            // Extract headers
-
-            if(!empty(array_diff($systemHeader,$headers)))
-            {
-                foreach($systemHeader as $value)
-                if(!in_array($value,$headers)){
-                    $missing_column[]=$value;
+        if (!empty(array_diff($systemHeader, $headers))) {
+            foreach ($systemHeader as $value)
+                if (!in_array($value, $headers)) {
+                    $missing_column[] = $value;
                 }
-                return back()->with('error', 'Invalid header format. Mismatched columns: ' . implode(', ', $missing_column));
-            }
+            return back()->with('error', 'Invalid header format. Mismatched columns: ' . implode(', ', $missing_column));
+        }
 
-            $branchPrefixColumnIndex=array_search('BRANCH_CODE',$headers);
+        $branchPrefixColumnIndex = array_search('BRANCH_CODE', $headers);
 
-            $branchPrefixExcel = trim($sheet[1][$branchPrefixColumnIndex]);
+        $branchPrefixExcel = trim($sheet[1][$branchPrefixColumnIndex]);
 
 
-            $validBranchPrefixes = DB::table('company_branch')
-                ->where([
+        $validBranchPrefixes = DB::table('company_branch')
+            ->where([
                     ['branch_entity_id', $branchId]
                 ])
-                ->pluck('branch_prefix') // Get an array of branch prefixes
-                ->toArray();
-            // Check if the extracted prefix exists in the database
+            ->pluck('branch_prefix') // Get an array of branch prefixes
+            ->toArray();
+        // Check if the extracted prefix exists in the database
 
-            if (!in_array($branchPrefixExcel, $validBranchPrefixes)) {
-                return back()->with('error', 'Branch Code in Excel (' . $branchPrefixExcel . ') does not match for Selected Branch.');
-            }
+        if (!in_array($branchPrefixExcel, $validBranchPrefixes)) {
+            return back()->with('error', 'Branch Code in Excel (' . $branchPrefixExcel . ') does not match for Selected Branch.');
+        }
 
 
 
-            // Fetch employee details from the database
-            $employees = DB::table('emp_company_table as ec')
-                ->join('employee_personal_details as ep', 'ec.employee_personal_id', '=', 'ep.emp_per_id')
-                ->join('company_branch as cb', 'ec.company_branch_id', '=', 'cb.branch_entity_id')
-                ->join('emp_jobs_dept_detail as ej', 'ec.employee_personal_id', '=', 'ej.employee_personal_id')
-                ->join('emp_work_location as ewk', 'ec.employee_personal_id', '=', 'ewk.employee_personal_id')
-                ->join('states as sta', 'ewk.working_state', '=', 'sta.id')
-                ->join('cityes as city', 'ewk.working_city', '=', 'city.id')
-                ->leftJoin('department as ed', 'ed.department_id', '=', 'ej.department')
-                ->leftJoin('designation as des', 'des.designation_id', '=', 'ej.designation')
-                ->where([
+        // Fetch employee details from the database
+        $employees = DB::table('emp_company_table as ec')
+            ->join('employee_personal_details as ep', 'ec.employee_personal_id', '=', 'ep.emp_per_id')
+            ->join('company_branch as cb', 'ec.company_branch_id', '=', 'cb.branch_entity_id')
+            ->join('emp_jobs_dept_detail as ej', 'ec.employee_personal_id', '=', 'ej.employee_personal_id')
+            ->join('emp_work_location as ewk', 'ec.employee_personal_id', '=', 'ewk.employee_personal_id')
+            ->join('states as sta', 'ewk.working_state', '=', 'sta.id')
+            ->join('cityes as city', 'ewk.working_city', '=', 'city.id')
+            ->leftJoin('department as ed', 'ed.department_id', '=', 'ej.department')
+            ->leftJoin('designation as des', 'des.designation_id', '=', 'ej.designation')
+            ->where([
                     ['ec.company_id', $companyId],
                     ['ec.company_entity_id', $entityId],
                     ['ec.company_branch_id', $branchId],
                     ['cb.branch_prefix', $branchPrefixExcel],
                 ])
-                ->select(
-                    'ec.emp_comapny_job_id',
-                    'ec.employee_id',
-                    'ec.company_branch_id',
-                    'cb.branch_name',
-                    'ed.department_name',
-                    'sta.state_name',
-                    'city.city_name'
-                )
-                ->get()
-                ->keyBy('employee_id');
-            if ($employees->isEmpty()) {
-                return back()->with('error', 'No employees found for Branch.');
+            ->select(
+                'ec.emp_comapny_job_id',
+                'ec.employee_id',
+                'ec.company_branch_id',
+                'cb.branch_name',
+                'ed.department_name',
+                'sta.state_name',
+                'city.city_name'
+            )
+            ->get()
+            ->keyBy('employee_id');
+        if ($employees->isEmpty()) {
+            return back()->with('error', 'No employees found for Branch.');
+        }
+
+        // Format data rows
+        $formattedData = [];
+        foreach (array_slice($sheet, 1) as $index => $row) {
+            // Combine the headers with the row data
+            $formattedRow = array_combine($headers, $row);
+
+            // Unset the specified keys from each row
+            unset($formattedRow['BRANCH_CODE']);
+            unset($formattedRow['EMPLOYEE_ID']);
+            unset($formattedRow['EMPLOYEE_NAME']);
+            unset($formattedRow['ESI_NO']);
+            unset($formattedRow['PF_NO']);
+            unset($formattedRow['EAGES_fIXED_INCLUDING_VDA']);
+            unset($formattedRow['ABSENT']);
+            unset($formattedRow['LEAVES']);
+            unset($formattedRow['PRESENT']);
+            unset($formattedRow['HD']);
+            unset($formattedRow['NO_OF_PAYABLE_DAYS']);
+            unset($formattedRow['TOTAL_OT_HOURS_WORKED']);
+
+            // Add the formatted row to the final formatted data array
+            $formattedData[] = $formattedRow;
+        }
+
+        $combinedArrayValues = [];
+        $combinedArrayValues1 = [];
+
+        foreach ($formattedData as $key => $values) {
+            // Format the date from the serial number
+            $formattedDataValues = []; // Initialize for each date iteration
+
+            // Loop through the values array to format dates and associate data
+            foreach ($values as $keys => $value) {
+                $formattedDataValues[] = [$keys => $value];
             }
 
+            // Merge the arrays from this iteration into the combined array
+            $combinedArrayValues = array_merge($combinedArrayValues, ...$formattedDataValues);
+            array_push($combinedArrayValues1, $combinedArrayValues);
+        }
 
 
-            // Format data rows
-            $formattedData = [];
-            foreach (array_slice($sheet, 1) as $index => $row) {
-                // Combine the headers with the row data
-                $formattedRow = array_combine($headers, $row);
+        // Filter out null values from the first element of $combinedArrayValues1
 
-                // Unset the specified keys from each row
-                unset($formattedRow['BRANCH_CODE']);
-                unset($formattedRow['EMPLOYEE_ID']);
-                unset($formattedRow['EMPLOYEE_NAME']);
-                unset($formattedRow['ESI_NO']);
-                unset($formattedRow['PF_NO']);
-                unset($formattedRow['EAGES_fIXED_INCLUDING_VDA']);
-                unset($formattedRow['ABSENT']);
-                unset($formattedRow['LEAVES']);
-                unset($formattedRow['PRESENT']);
-                unset($formattedRow['HD']);
-                unset($formattedRow['NO_OF_PAYABLE_DAYS']);
-                unset($formattedRow['TOTAL_OT_HOURS_WORKED']);
-
-                // Add the formatted row to the final formatted data array
-                $formattedData[] = $formattedRow;
-            }
-
-            $combinedArrayValues = [];
-            $combinedArrayValues1 = [];
-
-            foreach ($formattedData as $key => $values) {
-                // Format the date from the serial number
-                $formattedDataValues = []; // Initialize for each date iteration
-
-                // Loop through the values array to format dates and associate data
-                foreach ($values as $keys => $value) {
-                    $formattedDataValues[] = [$keys => $value];
-                }
-
-                // Merge the arrays from this iteration into the combined array
-                $combinedArrayValues = array_merge($combinedArrayValues, ...$formattedDataValues);
-                array_push($combinedArrayValues1, $combinedArrayValues);
-            }
-
-
-            // Filter out null values from the first element of $combinedArrayValues1
-
-            $filteredData = array_map(function ($array) {
-                return array_filter($array, function ($value) {
-                    return $value !== null; // Remove entries with null values
-                });
-            }, $combinedArrayValues1);
-
-            // Remove any empty arrays from the filtered data
-            $filteredData = array_filter($filteredData, function ($array) {
-                return !empty($array); // Keep only non-empty arrays
+        $filteredData = array_map(function ($array) {
+            return array_filter($array, function ($value) {
+                return $value !== null; // Remove entries with null values
             });
+        }, $combinedArrayValues1);
+
+        // Remove any empty arrays from the filtered data
+        $filteredData = array_filter($filteredData, function ($array) {
+            return !empty($array); // Keep only non-empty arrays
+        });
 
 
 
-            // Format data rows
-            $formattedData = [];
-            foreach (array_slice($sheet, 1) as $row) {
+        // Format data rows
+        $formattedData = [];
+        foreach (array_slice($sheet, 1) as $row) {
 
-                $formattedData[] = array_combine($headers, $row);
+            $formattedData[] = array_combine($headers, $row);
+        }
+
+        $filteredDataformattedData = array_map(function ($array) {
+            return array_filter($array, function ($value, $key) {
+                return $value !== null && !is_numeric($key); // Remove entries with numeric keys (dates)
+            }, ARRAY_FILTER_USE_BOTH);
+        }, $formattedData);
+
+
+
+
+        // Remove any empty arrays from the filtered data
+        $filteredDataformattedData = array_filter($filteredDataformattedData, function ($array) {
+            return !empty($array); // Keep only non-empty arrays
+        });
+
+        $finalMergedData = [];
+
+        foreach ($filteredDataformattedData as $index => $data) {
+            $finalMergedData[$index] = array_merge($data, $filteredData[$index] ?? []);
+        }
+
+
+
+        $comparisonResults = [];
+        $notFoundEmployees = [];
+        $duplicateEmployeeIds = [];
+        $processedEmployeeIds = [];
+
+        foreach ($finalMergedData as $row) {
+            $employeeId = $row['EMPLOYEE_ID'] ?? null;
+            $status = 'EmployeeNotFound';
+
+            // Handle duplicates
+            if ($employeeId) {
+                if (in_array($employeeId, $processedEmployeeIds)) {
+                    $duplicateEmployeeIds[] = $employeeId;  // Track duplicate IDs
+                    continue;  // Skip further processing for this row
+                }
+                $processedEmployeeIds[] = $employeeId;
             }
 
-            $filteredDataformattedData = array_map(function ($array) {
-                return array_filter($array, function ($value, $key) {
-                    return $value !== null && !is_numeric($key); // Remove entries with numeric keys (dates)
-                }, ARRAY_FILTER_USE_BOTH);
-            }, $formattedData);
-
-
-
-
-            // Remove any empty arrays from the filtered data
-            $filteredDataformattedData = array_filter($filteredDataformattedData, function ($array) {
-                return !empty($array); // Keep only non-empty arrays
-            });
-
-            $finalMergedData = [];
-
-            foreach ($filteredDataformattedData as $index => $data) {
-                $finalMergedData[$index] = array_merge($data, $filteredData[$index] ?? []);
-            }
-
-
-
-            $comparisonResults = [];
-            $notFoundEmployees = [];
-            $duplicateEmployeeIds = [];
-            $processedEmployeeIds = [];
-
-            foreach ($finalMergedData as $row) {
-                $employeeId = $row['EMPLOYEE_ID'] ?? null;
-                $status = 'EmployeeNotFound';
-
-                // Handle duplicates
-                if ($employeeId) {
-                    if (in_array($employeeId, $processedEmployeeIds)) {
-                        $duplicateEmployeeIds[] = $employeeId;  // Track duplicate IDs
-                        continue;  // Skip further processing for this row
-                    }
-                    $processedEmployeeIds[] = $employeeId;
-                }
-
-                // Check if employee exists
-                if ($employeeId && isset($employees[$employeeId])) {
-                    $employee = $employees[$employeeId];
-                    $status = 'EmployeeFound';
-                    $comparisonResults[] = array_merge($row, ['emp_company_job_id' => $employee->emp_comapny_job_id, 'status' => $status]);
-                } else {
-                    $comparisonResults[] = array_merge($row, ['status' => $status]);
-                    $notFoundEmployees[] = $employeeId ?? 'Unknown';
-                }
-            }
-
-            $matchedResults = array_filter($comparisonResults, fn($result) => $result['status'] !== 'EmployeeNotFound');
-
-
-
-
-            // Step 2: Handle duplicates and mismatches
-            if (!empty($duplicateEmployeeIds) || !empty($notFoundEmployees)) {
-                // Prepare the combined result for export (duplicates + mismatched)
-                $combinedResults = array_merge(
-                    $mismatchedResults ?? [],
-                    array_map(fn($employeeId) => ['EMPLOYEE_ID' => $employeeId, 'status' => 'Duplicate'], $duplicateEmployeeIds),
-                    array_map(fn($employeeId) => ['EMPLOYEE_ID' => $employeeId, 'status' => 'EmployeeNotFound'], $notFoundEmployees)
-                );
-
-                // Flash error message if duplicates exist
-                if (!empty($duplicateEmployeeIds)) {
-                    $duplicateIds = implode(', ', array_unique($duplicateEmployeeIds));
-                    session()->flash('error', 'Duplicate employee IDs found ');
-                }
-
-                // Generate Excel file and download
-                $export = new MismatchedEmployeeExport($combinedResults);
-                return Excel::download($export, 'mismatched_and_duplicates_employees.xlsx');
-            }
-
-            // Handle employee count mismatch
-            if (count($matchedResults) !== $employees->count()) {
-                return back()->with(
-                    'error',
-                    'Employee(s) count mismatch. Found ' . $employees->count() .
-                    ' employees for the Branch, but matched ' . count($matchedResults) . '.'
-                );
-            }
-
-
-            $branchEntityId = $employees->first()->company_branch_id ?? null;  // Assuming all employees in the branch have the same branch_entity_id
-            $branch_name_value = $employees->first()->branch_name ?? null;  // Assuming all employees in the branch have the same branch_entity_id
-
-            if ($starting_date && $ending_date && $branchEntityId) {
-                // Check if the dates already exist in PayRegister
-                $checkingOnOneTimeUpload = AttendanceRegister::where('branch_entity_id', $branchEntityId)
-                    ->where('is_active', '1')
-                    ->select('monthly_start_date', 'monthly_end_date')
-                    ->first();
-
-                if ($checkingOnOneTimeUpload) {
-                    $monthly_start_date = $checkingOnOneTimeUpload->monthly_start_date;
-                    $monthly_end_date = $checkingOnOneTimeUpload->monthly_end_date;
-
-                    // Check if the provided dates overlap with the already uploaded month
-                    if (
-                        ($starting_date >= $monthly_start_date && $starting_date <= $monthly_end_date) ||
-                        ($ending_date >= $monthly_start_date && $ending_date <= $monthly_end_date)
-                    ) {
-                        // Redirect back with an error message
-                        return back()->with('error', "The dates fall within an already uploaded month. You cannot proceed for this month for this Branch: {$branch_name_value}.");
-                    }
-                }
-
-                // Check if attendance data already exists for the given dates and branch
-                $existingData = AttendanceRegister::where('monthly_start_date', $starting_date)
-                    ->where('monthly_end_date', $ending_date)
-                    ->where('branch_entity_id', $branchEntityId)
-                    ->where('is_active', '1')
-                    ->exists();
-
-                if ($existingData) {
-                    return back()->with('error', "Attendance Register from {$starting_date} to {$ending_date} for this branch has already been uploaded.");
-                } else {
-
-                    $mergedresult = array_map(function ($matchedResults) {
-                        unset($matchedResults['status']);
-                        unset($matchedResults['EMPLOYEE_ID']);
-                        unset($matchedResults['EMPLOYEE_NAME']);
-                        unset($matchedResults['ABSENT']);
-                        unset($matchedResults['PRESENT']);
-                        unset($matchedResults['LEAVES']);
-                        unset($matchedResults['emp_company_job_id']);
-
-
-
-                        return $matchedResults; // Return the modified array
-                    }, $matchedResults);
-
-
-                    foreach ($mergedresult as $key => $result) {
-                        // Ensure $key is being correctly used for reference in $comparisonResults
-                        AttendanceRegister::create([
-                            'employee_id' => $comparisonResults[$key]['emp_company_job_id'] ?? null,
-                            'emp_details' => json_encode($result),  // Storing the entire result as JSON
-                            'monthly_start_date' => $starting_date ?? null,
-                            'monthly_end_date' => $ending_date ?? null,
-                            'branch_entity_id' => $branchEntityId ?? null,
-                        ]);
-                    }
-
-                    return back()->with('success', 'Data successfully uploaded.');
-                }
+            // Check if employee exists
+            if ($employeeId && isset($employees[$employeeId])) {
+                $employee = $employees[$employeeId];
+                $status = 'EmployeeFound';
+                $comparisonResults[] = array_merge($row, ['emp_company_job_id' => $employee->emp_comapny_job_id, 'status' => $status]);
             } else {
-                return back()->with('error', 'Data not uploaded. Missing required parameters.');
+                $comparisonResults[] = array_merge($row, ['status' => $status]);
+                $notFoundEmployees[] = $employeeId ?? 'Unknown';
+            }
+        }
+
+        $matchedResults = array_filter($comparisonResults, fn($result) => $result['status'] !== 'EmployeeNotFound');
+
+
+
+
+        // Step 2: Handle duplicates and mismatches
+        if (!empty($duplicateEmployeeIds) || !empty($notFoundEmployees)) {
+            // Prepare the combined result for export (duplicates + mismatched)
+            $combinedResults = array_merge(
+                $mismatchedResults ?? [],
+                array_map(fn($employeeId) => ['EMPLOYEE_ID' => $employeeId, 'status' => 'Duplicate'], $duplicateEmployeeIds),
+                array_map(fn($employeeId) => ['EMPLOYEE_ID' => $employeeId, 'status' => 'EmployeeNotFound'], $notFoundEmployees)
+            );
+
+            // Flash error message if duplicates exist
+            if (!empty($duplicateEmployeeIds)) {
+                $duplicateIds = implode(', ', array_unique($duplicateEmployeeIds));
+                session()->flash('error', 'Duplicate employee IDs found ');
             }
 
+            // Generate Excel file and download
+            $export = new MismatchedEmployeeExport($combinedResults);
+            return Excel::download($export, 'mismatched_and_duplicates_employees.xlsx');
+        }
 
-        } else {
+        // Handle employee count mismatch
+        // if (count($matchedResults) !== $employees->count()) {
+        //     return back()->with(
+        //         'error',
+        //         'Employee(s) count mismatch. Found ' . $employees->count() .
+        //         ' employees for the Branch, but matched ' . count($matchedResults) . '.'
+        //     );
+        // }
 
-            if(!empty(array_diff($systemHeader,$headers)))
-            {
-                foreach($systemHeader as $value)
-                if(!in_array($value,$headers)){
-                    $missing_column[]=$value;
+
+        $branchEntityId = $employees->first()->company_branch_id ?? null;  // Assuming all employees in the branch have the same branch_entity_id
+        $branch_name_value = $employees->first()->branch_name ?? null;  // Assuming all employees in the branch have the same branch_entity_id
+
+        if ($starting_date && $ending_date && $branchEntityId) {
+            // Check if the dates already exist in PayRegister
+            $checkingOnOneTimeUpload = AttendanceRegister::where('branch_entity_id', $branchEntityId)
+                ->where('is_active', '1')
+                ->select('monthly_start_date', 'monthly_end_date')
+                ->first();
+
+            if ($checkingOnOneTimeUpload) {
+                $monthly_start_date = $checkingOnOneTimeUpload->monthly_start_date;
+                $monthly_end_date = $checkingOnOneTimeUpload->monthly_end_date;
+
+                // Check if the provided dates overlap with the already uploaded month
+                if (
+                    ($starting_date >= $monthly_start_date && $starting_date <= $monthly_end_date) ||
+                    ($ending_date >= $monthly_start_date && $ending_date <= $monthly_end_date)
+                ) {
+                    // Redirect back with an error message
+                    return back()->with('error', "The dates fall within an already uploaded month. You cannot proceed for this month for this Branch: {$branch_name_value}.");
                 }
-                return back()->with('error', 'Invalid header format. Mismatched columns: ' . implode(', ', $missing_column));
             }
-            return back()->with('error', 'The file must contain a total header count ' . count(value: $systemHeader) . ' and but its only ' . count($headers).' missing column '.implode(",",$missing_column));
-        }
-        if (count($sheet) < 2) {
-            return back()->with('error', 'The file must contain a header row and at least one data row.');
-        }
+
+            // Check if attendance data already exists for the given dates and branch
+            $existingData = AttendanceRegister::where('monthly_start_date', $starting_date)
+                ->where('monthly_end_date', $ending_date)
+                ->where('branch_entity_id', $branchEntityId)
+                ->where('is_active', '1')
+                ->exists();
+
+            if ($existingData) {
+                return back()->with('error', "Attendance Register from {$starting_date} to {$ending_date} for this branch has already been uploaded.");
+            } else {
+
+                $mergedresult = array_map(function ($matchedResults) {
+                    unset($matchedResults['status']);
+                    unset($matchedResults['EMPLOYEE_ID']);
+                    unset($matchedResults['EMPLOYEE_NAME']);
+                    unset($matchedResults['ABSENT']);
+                    unset($matchedResults['PRESENT']);
+                    unset($matchedResults['LEAVES']);
+                    unset($matchedResults['emp_company_job_id']);
 
 
+
+                    return $matchedResults; // Return the modified array
+                }, $matchedResults);
+
+
+                foreach ($mergedresult as $key => $result) {
+                    // Ensure $key is being correctly used for reference in $comparisonResults
+                    AttendanceRegister::create([
+                        'employee_id' => $comparisonResults[$key]['emp_company_job_id'] ?? null,
+                        'emp_details' => json_encode($result),  // Storing the entire result as JSON
+                        'monthly_start_date' => $starting_date ?? null,
+                        'monthly_end_date' => $ending_date ?? null,
+                        'branch_entity_id' => $branchEntityId ?? null,
+                    ]);
+                }
+
+                return back()->with('success', 'Data successfully uploaded.');
+            }
+        } else {
+            return back()->with('error', 'Data not uploaded. Missing required parameters.');
+        }
 
     }
 
