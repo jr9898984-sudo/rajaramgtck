@@ -103,6 +103,8 @@ use App\Models\LeaveType;
 use App\Models\LeaveTypes;
 use App\Models\ServiceType;
 use Illuminate\Support\Facades\Route;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Exports\MismatchedEmployeeExport;
 
 Route::get('/', function () {
     return view('website_view/header');
@@ -231,6 +233,8 @@ Route::middleware([LoginAuth::class])->group(function () {
         return view('website.mail');
     })->name('mail');
     Route::post('/mail', [WebsiteController::class, 'submit'])->name('mail.submit');
+
+    // Route::get('/all-pay-register-list', [PayRegisterController::class, 'allshowPayRegdata'])->name('all-show-PayReg-data');
 
        // Display the file upload form
        Route::get('/pay-register', [PayRegisterController::class, 'showPayRegForm'])->name('file-display_view');
@@ -421,7 +425,8 @@ Route::get('/nf-form-generate/{branchId}/{year}/{month}/{prefix}/{stateId}', [Al
     Route::get('/ download-suspension', [SuspensionController::class, 'downloadSuspensionSample'])->name('downloadSuspensionSample');
     Route::post('/suspension-upload-file', [SuspensionController::class, 'uploadSuspensionFile'])->name('file.upload');
 
-   
+    Route::get('/download-mismatched-employees', fn() => Excel::download(new MismatchedEmployeeExport(session()->pull('exportData', [])), 'missed_mismatched_and_duplicates_employees.xlsx'))->name('download.mismatchedEmployees');
+
     Route::get('/advance-amount/create', [AdvanceAmountController::class, 'create'])->name('advance-amount.create');
     Route::post('/advance-amount/store-or-update/{advance_amount_id?}', [AdvanceAmountController::class, 'storeOrUpdate'])->name('advance-amount.storeOrUpdate');
     Route::get('/advance-amount', [AdvanceAmountController::class, 'index'])->name('advance-amount.index');
