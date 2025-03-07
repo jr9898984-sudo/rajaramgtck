@@ -212,6 +212,7 @@ function performDeletion(company_entity_id) {
         }
     });
 }
+
 // Handle "View Directors" button click
 $(document).on('click', '#viewDirectorsBtn', function () {
     var company_entity_id = $(this).data('company_entity_id');
