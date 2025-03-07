@@ -1,6 +1,4 @@
-@foreach($modelPopFiles as $file)
-    @include($file)
-@endforeach
+
 
 <!-- Wrapper Start -->
 <div class="wrapper">
@@ -44,36 +42,16 @@
 
                         
                         <div class="card-body">
-                            <div class="row justify-content-between">
-                                <!-- Action Buttons -->
-                                <div class="col-sm-12">
-                                <div class="mt-4 mb-2 text-end">
-                                    <!-- Button to Trigger Upload File Modal with spacing on the right -->
-                                    <button class="btn bg-primary me-2" id="uploadFileButton" data-toggle="modal" data-target="#uploadModal">
-                                        Upload File
-                                    </button>
-
-                                </div>
-
-                                <form action="{{ url('attendance') }}" method="GET">
-                                @include('states.state_wise_format')
-
-                                </form>
-
-
-                                </div>
-                            </div><br>
                             <div class="table-responsive">
                                 <table id="datatablesSimple" class="table table-striped table-bordered mt-4">
                                     <thead>
                                         <tr>
                                             <th>SI No</th>
-                                            <th>State Name</th>
-                                            <th>Branch Code</th>
-                                            <th>Branch Name</th>                                          
                                             <th>Employee ID</th>
-                                            <th>Payable Days</th> 
-                                            <th>Periodic Cycle</th> 
+                                            <th>Employee Name</th>  
+                                            <th>Total Working Days</th> 
+                                            <th>Total Present Days</th>
+                                            <th>Total Absent Days</th> 
                                             <th>Action</th>                                            
                                         </tr>
                                     </thead>
@@ -82,14 +60,11 @@
                                     @foreach($attendance as $regAttendance)
                                             <tr>
                                                 <td>{{ $i++ }}</td>
-                                                <td>{{ $regAttendance->state_name }}</td>
-                                                <td>{{ $regAttendance->branch_prefix }}</td>
-                                                <td>{{ $regAttendance->branch_name }}</td>
                                                 <td>{{ $regAttendance->employee_id }}</td>
+                                                <td>{{ $regAttendance->fullname }}</td>
                                                 <td>{{ $regAttendance->NO_OF_PAYABLE_DAYS }}</td>
-                                                <td>{{ \Carbon\Carbon::parse($regAttendance->monthly_start_date)->format('d M Y') }} TO 
-                                                    {{ \Carbon\Carbon::parse($regAttendance->monthly_end_date)->format('d M Y') }}
-                                                </td>
+                                                <td>{{ $regAttendance->PRESENT_COUNT }}</td>
+                                                <td>{{ $regAttendance->ABSENT_COUNT }}</td>
                                                 <td>
                                                 <div class="d-flex justify-content-around"> 
                                                 <a class="btn btn-primary btn-sm" href="{{ route('atten-reg-view-all', $regAttendance->attendance_reg_id) }}">

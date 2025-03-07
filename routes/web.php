@@ -292,7 +292,8 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/download-Attendance-record-sample', [FileUploadController::class, 'downloadSampleAttendanceRecord'])->name('download.Attendancesample');
 
      // Display the file upload form
-     Route::get('/attendance', [MonthlyAttendanceController::class, 'showUploadForm'])->name('file-display_view');
+     Route::get('/attendance', [MonthlyAttendanceController::class, 'showUploadForm'])->name('attendance-details');
+      Route::get('/attendance-month', [MonthlyAttendanceController::class, 'attendanceMonthData'])->name('file-display-view-month');
 
      Route::post('/attendance-store', [MonthlyAttendanceController::class, 'uploadAttendanceFile'])->name('uploadAttendanceFile');
 
