@@ -110,8 +110,9 @@
                                     </div>
                                     <!-- Back Button -->
                                     <div class="form-group text-center">
-                                        <button type="button" class="btn btn-danger mt-2 mx-4 shadow-sm" onclick="window.location='{{ url('/attendance') }}'">Back</button>
+                                        <button type="button" class="btn btn-danger mt-2 mx-4 shadow-sm" onclick="history.back()">Back</button>
                                     </div>
+
 
                                 </div>
                             </div>

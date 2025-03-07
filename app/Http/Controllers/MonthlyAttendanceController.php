@@ -60,6 +60,8 @@ class MonthlyAttendanceController extends Controller
             ->join('emp_company_table as ec', 'ag.employee_id', '=', 'ec.emp_comapny_job_id')
             ->join('employee_personal_details as ep', 'ep.emp_per_id', '=', 'ec.employee_personal_id')
             ->join('company_branch as eb', 'ec.company_branch_id', '=', 'eb.branch_entity_id')
+            ->join('company_entity as ce', 'ec.company_entity_id', '=', 'ce.company_entity_id') // Get entity details
+            ->join('company as c', 'ec.company_id', '=', 'c.company_id')
             ->join('states', 'eb.branch_state_id', '=', 'states.id')
             ->where('ag.branch_entity_id', $branch)
             ->where('ag.is_active', 1)
@@ -74,7 +76,10 @@ class MonthlyAttendanceController extends Controller
                 'ag.monthly_start_date',
                 'ag.monthly_end_date',
                 'ec.employee_id',
-                'eb.branch_entity_id'
+                'eb.branch_name',
+                'eb.branch_entity_id',
+                'c.company_name',  // Fetch company name
+                'ce.entity_name',  // Fetch entity name
             );
 
         // Apply filters if provided
