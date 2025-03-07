@@ -23,7 +23,7 @@
         <!-- Card Body -->
         <div class="card-body">
             <div class="new-user-info">
-                <form id="leaveForm" action="{{ isset($maternity) ? route('maternity-form.storeOrUpdate', $maternity->maternity_id) : route('statewise-form.storeOrUpdate') }}" method="POST" novalidate>
+                <form id="leaveForm" action="{{ isset($maternity) ? route('maternity-form.storeOrUpdate', $maternity->maternity_id) : route('maternity-form.storeOrUpdate') }}" method="POST" novalidate>
                     @csrf
                     <meta name="csrf-token" content="{{ csrf_token() }}">
 

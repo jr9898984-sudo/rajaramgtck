@@ -37,7 +37,7 @@
                                             <td colspan="16" style="font-weight: bold; text-align: left;">
                                                 @if (isset($details) && count($details) > 0)
                                                     {{ $details[0]['company_name'] ?? 'No company name available' }},<br>
-                                                    {{ $details[0]['branch_address'] ?? 'No branch name available' }} - {{ $details[0]['location_code'] ?? 'No location code available' }}, 
+                                                    {{ $details[0]['branch_address'] ?? 'No branch name available' }} - {{ $details[0]['location_code'] ?? 'No location code available' }},
                                                     {{ $details[0]['state_name'] ?? 'No State available'}}
                                                 @else
                                                     No details available
@@ -51,8 +51,8 @@
                                             <th rowspan="3">Name of the employee</th>
                                             <th rowspan="3">Ticket No. or Father's Name</th>
                                             <th colspan="16">
-                                                Days, dates, and months of the year on which National and Festival Holidays 
-                                                are allowed under section 3 of the Tamil Nadu Industrial Establishments 
+                                                Days, dates, and months of the year on which National and Festival Holidays
+                                                are allowed under section 3 of the Tamil Nadu Industrial Establishments
                                                 (National and Festival Holidays) Act, 1958 (Tamil Nadu Act XXXIII of 1958)
                                             </th>
                                         </tr>
@@ -103,7 +103,7 @@
                                                     $empDetails = json_decode($item->emp_details, true); // Convert JSON to an array
                                                     $holidayClassifications = $item->holiday_classification ?? [];
                                                     $displayedColumns = 0;
-                                                    $remarks = $empDetails['remarks'] ?? 'N/A'; 
+                                                    $remarks = $empDetails['remarks'] ?? 'N/A';
                                                     $validHolidayFound = false;
                                                 @endphp
 
@@ -142,12 +142,30 @@
                                             @endforeach
 
                                             @if (!$hasValidData)
-                                            <tr class="text-center">
-                                                @for ($i = 0; $i < 19; $i++)
-                                                    <td>NIL</td>
-                                                @endfor
-                                            </tr>
+                                                <tr>
+                                                    <td colspan="1" style="text-align: center;">NIL</td>
+                                                    <td colspan="1" style="text-align: center;">NIL</td>
+                                                    <td colspan="1" style="text-align: center;">NIL</td>
+                                                    <td colspan="1" style="text-align: center;">NIL</td>
+                                                    <td colspan="1" style="text-align: center;">NIL</td>
+                                                    <td colspan="1" style="text-align: center;">NIL</td>
+                                                    <td colspan="1" style="text-align: center;">NIL</td>
+                                                    <td colspan="1" style="text-align: center;">NIL</td>
+                                                    <td colspan="1" style="text-align: center;">NIL</td>
+                                                    <td colspan="1" style="text-align: center;">NIL</td>
+                                                    <td colspan="1" style="text-align: center;">NIL</td>
+                                                    <td colspan="1" style="text-align: center;">NIL</td>
+                                                    <td colspan="1" style="text-align: center;">NIL</td>
+                                                    <td colspan="1" style="text-align: center;">NIL</td>
+                                                    <td colspan="1" style="text-align: center;">NIL</td>
+                                                    <td colspan="1" style="text-align: center;">NIL</td>
+                                                    <td colspan="1" style="text-align: center;">NIL</td>
+                                                    <td colspan="1" style="text-align: center;">NIL</td>
+                                                    <td colspan="1" style="text-align: center;">NIL</td>
 
+
+
+                                                </tr>
                                             @endif
                                         @else
                                             <tr>
@@ -159,9 +177,9 @@
 
 
                                     <tr>
-                                        <th colspan="19" style="text-align: left;"> 
+                                        <th colspan="19" style="text-align: left;">
                                             Note: To be marked as follows <br>
-                                            'H' - for holidays allowed, 'W/D' - for work on double wages, 
+                                            'H' - for holidays allowed, 'W/D' - for work on double wages,
                                             'W/H' - for work with substituted holiday, 'N/E' - if not eligible for the wages
                                         </th>
                                     </tr>
