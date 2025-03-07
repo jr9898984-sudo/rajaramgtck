@@ -116,8 +116,8 @@
                         <div class="sb-nav-link-icon"><i class="fas fa-calendar-check"></i></div>
                         Attendance Register
                     </a>
-                    <a class="nav-link {{ Request::is('pay-register') ? 'active' : '' }}"
-                        href="{{ url('/pay-register') }}">
+                    <a class="nav-link {{ Request::is('monthly-pay-register') ? 'active' : '' }}"
+                        href="{{ url('/monthly-pay-register') }}">
                         <div class="sb-nav-link-icon"><i class="fas fa-money-bill-wave"></i></div>
                         Pay Register
                     </a>
