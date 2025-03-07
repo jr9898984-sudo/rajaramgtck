@@ -237,7 +237,9 @@ Route::middleware([LoginAuth::class])->group(function () {
     // Route::get('/all-pay-register-list', [PayRegisterController::class, 'allshowPayRegdata'])->name('all-show-PayReg-data');
 
        // Display the file upload form
-       Route::get('/pay-register', [PayRegisterController::class, 'showPayRegForm'])->name('file-display_view');
+       Route::get('/pay-register', [PayRegisterController::class, 'showPayRegForm'])->name('pay-register-list');
+       Route::get('/monthly-pay-register', [PayRegisterController::class, 'showmonthlyPayRegForm'])->name('file-display_view');
+
 
        Route::post('/pay-register-store', [PayRegisterController::class, 'storeHolidays'])->name('storePayRegister');
 
