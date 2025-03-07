@@ -45,38 +45,42 @@ class PayRegisterController extends Controller
     
         // Query to filter employees based on the selected payroll month and branch_entity_id
         $query = DB::table('pay_register as pg')
-        ->join('emp_company_table as ec', 'pg.employee_id', '=', 'ec.emp_comapny_job_id')
-        ->join('company_branch as eb', 'ec.company_branch_id', '=', 'eb.branch_entity_id')
-        ->join('states', 'eb.branch_state_id', '=', 'states.id')
-        ->join('emp_jobs_dept_detail as ej', 'ec.employee_personal_id', '=', 'ej.employee_personal_id')
-        ->join('employee_personal_details as epd', 'ej.employee_personal_id', '=', 'epd.emp_per_id')
-        ->where('pg.is_active', 1)
-        ->select(
-            'pg.pay_reg_id',
-            'pg.emp_details',
-            'pg.monthly_start_date',
-            'pg.monthly_end_date',
-            'ec.employee_id',
-            'eb.branch_entity_id',
-            DB::raw("CONCAT(
-                IFNULL(epd.first_name, ''), ' ',
-                IFNULL(epd.middle_name, ''), ' ',
-                IFNULL(epd.last_name, '')
-            ) as full_name")
-        );
+            ->join('emp_company_table as ec', 'pg.employee_id', '=', 'ec.emp_comapny_job_id')
+            ->join('company_branch as eb', 'ec.company_branch_id', '=', 'eb.branch_entity_id')
+            ->join('company_entity as ce', 'eb.company_entity_id', '=', 'ce.company_entity_id')
+            ->join('company as c', 'ce.company_id', '=', 'c.company_id')
+            ->join('states', 'eb.branch_state_id', '=', 'states.id')
+            ->join('emp_jobs_dept_detail as ej', 'ec.employee_personal_id', '=', 'ej.employee_personal_id')
+            ->join('employee_personal_details as epd', 'ej.employee_personal_id', '=', 'epd.emp_per_id')
+            ->where('pg.is_active', 1)
+            ->select(
+                'pg.pay_reg_id',
+                'pg.emp_details',
+                'pg.monthly_start_date',
+                'pg.monthly_end_date',
+                'ec.employee_id',
+                'eb.branch_entity_id',
+                'c.company_name',   // Added Company Name
+                'ce.entity_name',   // Added Entity Name
+                'eb.branch_name',   // Added Branch Name
+                DB::raw("CONCAT(
+                    IFNULL(epd.first_name, ''), ' ',
+                    IFNULL(epd.middle_name, ''), ' ',
+                    IFNULL(epd.last_name, '')
+                ) as full_name")
+            );
     
-    // Apply filters if provided in the request
-    if ($request->filled('month')) {
-        $query->whereRaw("DATE_FORMAT(pg.monthly_start_date, '%Y-%m') = ?", [$request->month]);
-    }
+        // Apply filters if provided in the request
+        if ($request->filled('month')) {
+            $query->whereRaw("DATE_FORMAT(pg.monthly_start_date, '%Y-%m') = ?", [$request->month]);
+        }
     
-    if ($request->filled('branch_entity_id')) {
-        $query->where('eb.branch_entity_id', $request->branch_entity_id);
-    }
+        if ($request->filled('branch_entity_id')) {
+            $query->where('eb.branch_entity_id', $request->branch_entity_id);
+        }
     
-    // Get the filtered employee records
-    $data['employees'] = $query->get();
-    
+        // Get the filtered employee records
+        $data['employees'] = $query->get();
     
         $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
         $data['statesandcitiesandzones'] = $this->GeographicEntityController->geographicEntities();
@@ -84,6 +88,7 @@ class PayRegisterController extends Controller
         $data['page'] = "PayRegister.pay_register_list";
         return view('admin-main-view')->with($data);
     }
+    
     
 
     public function showmonthlyPayRegForm(Request $request)

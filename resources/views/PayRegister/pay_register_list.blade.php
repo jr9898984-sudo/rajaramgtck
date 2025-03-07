@@ -39,26 +39,40 @@
                                 <h4 class="card-title"> Pay Register List</h4>
                             </div>
                         </div>
+                        <br>
+                      
 
                         
                         <div class="card-body">
+                        <div class="d-flex flex-wrap gap-3 mb-3">
+                            <div class="card shadow-sm p-3 flex-fill">
+                                <h6 class="text-muted">Group Name</h6>
+                                <h5 class="fw-bold">{{ $employees->first()->company_name ?? 'N/A' }}</h5>
+                            </div>
+                            <div class="card shadow-sm p-3 flex-fill">
+                                <h6 class="text-muted">Entity Name</h6>
+                                <h5 class="fw-bold">{{ $employees->first()->entity_name ?? 'N/A' }}</h5>
+                            </div>
+                            <div class="card shadow-sm p-3 flex-fill">
+                                <h6 class="text-muted">Branch Name</h6>
+                                <h5 class="fw-bold">{{ $employees->first()->branch_name ?? 'N/A' }}</h5>
+                            </div>
+                            <div class="card shadow-sm p-3 flex-fill">
+                                <h6 class="text-muted">Attendance Month</h6>
+                                <h5 class="fw-bold">{{ isset($employees->first()->monthly_start_date) ? \Carbon\Carbon::parse($employees->first()->monthly_start_date)->format('M Y') : 'N/A' }}</h5>
+                            </div>
+                            <div class="card shadow-sm p-3 flex-fill">
+                                <h6 class="text-muted">Total Employees</h6>
+                                <h5 class="fw-bold">{{ $employees->count() }}</h5>
+                            </div>
+                        </div>
 
-                            <div class="row justify-content-between">
-                                <!-- Action Buttons -->
-                                <div class="col-sm-12">
-
-                                <div class="mt-4 mb-2 text-end">
-                                    <!-- Button to Trigger Upload File Modal -->
-                                    <button class="btn bg-primary" id="uploadFileButton" data-toggle="modal" data-target="#uploadModal">
-                                        Upload File
-                                    </button>
-                                </div>
-
-                                </div>
-                                
-                            
-                            </div><br>
-                          
+                        <div class="form-group">
+                            <button type="button" class="btn btn-danger shadow-sm mt-2" onclick="window.location='{{ url('/monthly-pay-register') }}'">
+                                <i class="ri-arrow-left-line"></i> Back
+                            </button>
+                        </div>
+                           
 
                             <!-- DataTable -->
                             <div class="table-responsive">
@@ -84,9 +98,10 @@
                                             
                                                 <td>{{ $item->employee_id }}</td>
                                                 <td>{{ $item->full_name }}</td>
-                                                <td>{{ json_decode($item->emp_details)->{'EARNED_WAGES_TOTAL'} }}</td>
-                                                <td>{{ json_decode($item->emp_details)->{'DEDUCTIONS_TOTAL'} }}</td>
-                                                <td>{{ json_decode($item->emp_details)->{'NET_PAYABLE'} }}</td>
+                                                <td>₹{{ number_format(json_decode($item->emp_details)->{'EARNED_WAGES_TOTAL'}) }}</td>
+                                                <td>₹{{ number_format(json_decode($item->emp_details)->{'DEDUCTIONS_TOTAL'}) }}</td>
+                                                <td>₹{{ number_format(json_decode($item->emp_details)->{'NET_PAYABLE'}) }}</td>
+
                                                 <td>{{ \Carbon\Carbon::parse(json_decode($item->emp_details)->{'DATE_OF_PAYMENT'})->format('d M, Y') }}</td>
 
                                                 <td>
