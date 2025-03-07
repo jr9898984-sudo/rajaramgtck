@@ -112,7 +112,7 @@
                     </a>
                     <!-- Register Section Heading -->
                     <div class="sb-sidenav-menu-heading">Register</div>
-                    <a class="nav-link {{ Request::is('attendance') ? 'active' : '' }}" href="{{ url('/attendance') }}">
+                    <a class="nav-link {{ Request::is('attendance-month') ? 'active' : '' }}" href="{{ url('/attendance-month') }}">
                         <div class="sb-nav-link-icon"><i class="fas fa-calendar-check"></i></div>
                         Attendance Register
                     </a>

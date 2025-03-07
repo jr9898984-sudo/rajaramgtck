@@ -49,26 +49,100 @@ class MonthlyAttendanceController extends Controller
         // Setting the page for the view
         $data['page'] = "AttendanceRegister.attendance_register_list";
         $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
+        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+
+        // Extracting filters from request
+        $month = $request->input('month');  // Format: YYYY-MM
+        $branch = $request->input('branch'); 
+
+        // Fetching filtered attendance data based on month and branch
+        $query = DB::table('attendance_register as ag')
+            ->join('emp_company_table as ec', 'ag.employee_id', '=', 'ec.emp_comapny_job_id')
+            ->join('employee_personal_details as ep', 'ep.emp_per_id', '=', 'ec.employee_personal_id')
+            ->join('company_branch as eb', 'ec.company_branch_id', '=', 'eb.branch_entity_id')
+            ->join('states', 'eb.branch_state_id', '=', 'states.id')
+            ->where('ag.branch_entity_id', $branch)
+            ->where('ag.is_active', 1)
+            ->select(
+                DB::raw("CONCAT(
+                    IFNULL(ep.first_name, ''), ' ',
+                    IFNULL(ep.middle_name, ''), ' ',
+                    IFNULL(ep.last_name, '')
+                ) as fullname"),
+                'ag.attendance_reg_id',
+                'ag.emp_details',
+                'ag.monthly_start_date',
+                'ag.monthly_end_date',
+                'ec.employee_id',
+                'eb.branch_entity_id'
+            );
+
+        // Apply filters if provided
+        if ($month) {
+            $query->whereYear('ag.monthly_start_date', \Carbon\Carbon::parse($month)->year)
+                ->whereMonth('ag.monthly_start_date', \Carbon\Carbon::parse($month)->month);
+        }
+
+        // Get the filtered records
+        $employees = $query->get();
+
+        // Iterate over the employees to decode 'emp_details' and add 'NO_OF_PAYABLE_DAYS'
+        foreach ($employees as $employee) {
+            $empDetails = !empty($employee->emp_details) ? json_decode($employee->emp_details, true) : [];
+            $employee->NO_OF_PAYABLE_DAYS = $empDetails['NO_OF_PAYABLE_DAYS'] ?? 'N/A';
+        }
+        
+        // Iterate over employees to decode `emp_details` and count Present (P) and Absent (A)
+        foreach ($employees as $employee) {
+            $empDetails = !empty($employee->emp_details) ? json_decode($employee->emp_details, true) : [];
+
+            // Exclude non-date keys (like BRANCH_CODE, ESI_NO, etc.)
+            $attendanceData = array_filter($empDetails, function ($key) {
+                return preg_match('/^\d{2}-\d{2}-\d{4}$/', $key); // Matches "DD-MM-YYYY" format
+            }, ARRAY_FILTER_USE_KEY);
+
+            // Count Present (P) and Absent (A)
+            $presentCount = count(array_filter($attendanceData, fn($status) => $status === 'P'));
+            $absentCount = count(array_filter($attendanceData, fn($status) => $status === 'A'));
+
+            // Assign the counts to the employee object
+            $employee->PRESENT_COUNT = $presentCount;
+            $employee->ABSENT_COUNT = $absentCount;
+        }
+
+        // Pass the filtered data to the view
+        $data['attendance'] = $employees;
+        return view('admin-main-view', $data);
+    }
+
+    
+
+
+    public function attendanceMonthData(Request $request)
+    {
+        // Setting the page for the view
+        $data['page'] = "AttendanceRegister.attendance_register_month_wise";
+        $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
 
         // Fetching company hierarchy data
         $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
 
         // Fetching employee data from the database
         $query = DB::table('attendance_register as ag')
-            ->join('emp_company_table as ec', 'ag.employee_id', '=', 'ec.emp_comapny_job_id')
-            ->join('company_branch as eb', 'ec.company_branch_id', '=', 'eb.branch_entity_id')
-            ->join('states', 'eb.branch_state_id', '=', 'states.id')
-            ->where('ag.is_active', 1)
-            ->select(
-                'ag.attendance_reg_id',
-                'ag.emp_details',
-                'ag.monthly_start_date',
-                'ag.monthly_end_date',
-                'ec.employee_id',
-                'eb.branch_name',
-                'eb.branch_prefix',
-                'states.state_name'
-            );
+        ->join('company_branch as eb', 'ag.branch_entity_id', '=', 'eb.branch_entity_id') 
+        ->join('company_entity as ce', 'eb.company_entity_id', '=', 'ce.company_entity_id') // Get entity details
+        ->join('company as c', 'ce.company_id', '=', 'c.company_id') // Get company details
+        ->where('ag.is_active', 1)
+        ->select(
+            'ag.monthly_start_date',
+            'eb.branch_entity_id',
+            'eb.branch_name',
+            'eb.branch_prefix',
+            'c.company_name',  // Fetch company name
+            'ce.entity_name',  // Fetch entity name
+        )
+        ->groupBy('ag.monthly_start_date','eb.branch_entity_id') ;
+
 
         // Apply filters if provided in the request
         if ($request->filled('state')) {
@@ -82,24 +156,13 @@ class MonthlyAttendanceController extends Controller
         // Get the filtered records
         $employees = $query->get();
 
-        // Iterate over the employees to decode 'emp_details' and add 'NO_OF_PAYABLE_DAYS'
-        foreach ($employees as $employee) {
-            // Decode the 'emp_details' JSON string
-            $empDetails = !empty($employee->emp_details) ? json_decode($employee->emp_details, true) : [];
-
-            // Check if 'NO_OF_PAYABLE_DAYS' exists, else assign 'N/A'
-            $employee->NO_OF_PAYABLE_DAYS = $empDetails['NO_OF_PAYABLE_DAYS'] ?? 'N/A';
-        }
-
         // Pass the data to the view
         $data['attendance'] = $employees;
-
-        // Include any additional popup files for the view
         $data['modelPopFiles'] = ['AttendanceRegister.attendance_register_upload_pop_up'];
-
         // Return the view with the populated data
         return view('admin-main-view', $data);
     }
+    
 
 
     private function fetchAttendanceDetails($attendanceRegId)
