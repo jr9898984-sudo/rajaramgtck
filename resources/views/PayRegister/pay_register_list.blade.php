@@ -4,6 +4,7 @@
 @endforeach
 
 
+
 <!-- Wrapper Start -->
 <div class="wrapper">
     <div class="content-page">
@@ -13,20 +14,13 @@
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/Pay Register </li>
             </ol>
-        @if (session('error'))
+           @if (session('error'))
                 <div class="alert alert-danger">
-                    {{ session('error') }}
+                    {{ session('error') }} 
                 </div>
             @endif
-
-
             <!-- Success and Error Messages -->
-            @if (session('success'))
-                <div class="alert alert-success">
-                    {{ session('success') }}
-                </div>
-            @endif
-
+            @if (session('success')) <div class="alert alert-success">{{ session('success') }} @if(session('danger')) <b class="alert alert-danger">{{ session('danger') }}</b> @endif @if(session()->has('exportData')) <a href="{{ route('download.mismatchedEmployees') }}" class="btn btn-success">Download Excel</a> @endif </div> @endif
             @if ($errors->any())
                 <div class="alert alert-danger">
                     <ul>
@@ -59,10 +53,6 @@
                                         Upload File
                                     </button>
                                 </div>
-                                <form action="{{ url('pay-register') }}" method="GET">
-                                   @include('states.state_wise_format')
-
-                                </form>
 
                                 </div>
                                 
@@ -76,49 +66,42 @@
                                     <thead>
                                         <tr>
                                             <th>Sno</th>
-                                            <th>State Name</th>
-                                            <th>Branch Code</th>
-                                             <th>Branch Name</th>
-                                             <th>Employee No</th>
+                                             <th>Employee Id</th>
+                                             <th>Employee Name</th>
                                             <th>Gross Salary</th>
                                             <th>Deduction </th>
                                             <th>Net Salary</th>
-                                            <th>Periodic Cycle</th>
+                                            <th>Date of Payment </th>
                                             <th>View </th>
-
-                                    
 
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        @if (isset($employees) && count($employees) )
-                                            @foreach ($employees as $index => $item)
-                                                <tr>
-                                                    <td>{{ $loop->iteration }}</td>
-                                                    <td>{{$item->state_name}}</td>
-                                                    <td>{{ $item->branch_prefix }}</td>
-                                                    <td>{{ $item->branch_name }}</td>
-                                                    <td>{{ $item->employee_id }}</td>
-                                                    <td>{{ json_decode($item->emp_details)->{'EARNED_WAGES_TOTAL'} }}</td>
-                                                    <td>{{ json_decode($item->emp_details)->{'DEDUCTIONS_TOTAL'} }}</td>
+                                    @if (isset($employees) && count($employees))
+                                        @foreach ($employees as $index => $item)
+                                            <tr>
+                                                <td>{{ $loop->iteration }}</td>
+                                            
+                                                <td>{{ $item->employee_id }}</td>
+                                                <td>{{ $item->full_name }}</td>
+                                                <td>{{ json_decode($item->emp_details)->{'EARNED_WAGES_TOTAL'} }}</td>
+                                                <td>{{ json_decode($item->emp_details)->{'DEDUCTIONS_TOTAL'} }}</td>
+                                                <td>{{ json_decode($item->emp_details)->{'NET_PAYABLE'} }}</td>
+                                                <td>{{ \Carbon\Carbon::parse(json_decode($item->emp_details)->{'DATE_OF_PAYMENT'})->format('d M, Y') }}</td>
 
-                                                    <td>{{ json_decode($item->emp_details)->{'NET_PAYABLE'} }}</td>
-                                                    <td>{{ \Carbon\Carbon::parse($item->monthly_start_date)->format('d M Y') }} TO 
-                                                    {{ \Carbon\Carbon::parse($item->monthly_end_date)->format('d M Y') }}
-                                                </td>
-                                                    <td>
+                                                <td>
                                                     <button class="btn bg-primary" id="ViewAllButton" data-pay_reg_id="{{ $item->pay_reg_id }}">
-                                                    View All
-                                                </button>
-
-                                                   
-                                                    </td>
-                                                </tr>
-                                            @endforeach
-                                   
-                                        @endif
-                                    </tbody>
-                                 
+                                                        View All
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    @else
+                                        <tr>
+                                            <td colspan="10">No employees found for the selected payroll month.</td>
+                                        </tr>
+                                    @endif
+                                   </tbody>                               
                                 </table>
                             </div>
                         </div>

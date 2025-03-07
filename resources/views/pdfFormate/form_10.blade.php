@@ -8,7 +8,7 @@
                             <!-- Wage Register Table -->
                             <div class="table-responsive">
                             <table border="1" style="border-collapse: collapse; width: 100%; font-size: 12px;">
-                              
+
                                     <tr>
                                         <th colspan="6" style="text-align: center; font-weight: bold; font-size: 18px; line-height: 1.5;">
                                             FORM 'A' <br>&nbsp; (See Rule 3) <br>
@@ -18,8 +18,8 @@
                                             </span>
                                         </th>
                                     </tr>
-                                    
-                              
+
+
                                 <tbody>
                                     <tr>
                                         <td colspan="3" >Name and Address of Establishment</td>
@@ -69,38 +69,46 @@
                                         <td>5</td>
                                         <td colspan="5">Dates with month and year in which she is employed, laid off or not employed</td>
                                     </tr>
-                                               
-                                    
-                                                                    
+
+
+
                                                 <tr style="text-align: center;">
                                                 <td></td>
-                                                <td>Months</td> 
+                                                <td>Months</td>
                                                 <td>No. of days employed</td>
                                                 <td>No. of days laid off</td>
                                                 <td>No. of days not employed</td>
                                                 <td>Remarks</td>
                                             </tr>
 
-                                                                                @php
+                                                    @php
+                                                use Carbon\Carbon;
+
                                                 // Get employee details from JSON if available
-                                                $empDetails = isset($details['emp_details']) ? json_decode($details['emp_details'], true) : [];
+                                                $empDetails = isset($details[0]->emp_details) ? $details[0]->emp_details : [];
 
-                                                // Check if 'maternity_start_date' exists and is not empty
-                                                if (isset($details[0]['maternity_start_date']) && !empty($details[0]['maternity_start_date'])) {
-                                                    // Get year and month from maternity start date
-                                                    $maternityStartDate = $details[0]['maternity_start_date'];
-                                                    $startYear = \Carbon\Carbon::parse($maternityStartDate)->format('Y');
-                                                    $startMonth = \Carbon\Carbon::parse($maternityStartDate)->format('m'); // Start month (numeric format)
+                                                // Check if 'maternity_start_date' and 'maternity_end_date' exist and are not empty
+                                                if (!empty($details[0]->maternity_start_date) && !empty($details[0]->maternity_end_date)) {
+                                                    // Parse start and end dates
+                                                    $maternityStartDate = Carbon::parse($details[0]->maternity_start_date);
+                                                    $maternityEndDate = Carbon::parse($details[0]->maternity_end_date);
 
-                                                    // Loop through all 12 months to display month-year and data for each month
+                                                    // Display 12 months starting from maternity_start_date
                                                     for ($i = 0; $i < 12; $i++) {
-                                                        // Calculate the month and year to display
-                                                        $month = \Carbon\Carbon::parse("$startYear-01-01")->addMonths($i); // Starting from January of that year
-                                                        $monthName = $month->format('F'); // Month name (e.g., January)
-                                                        $year = $month->format('Y'); // Year remains the same for all months of the year
+                                                        // Calculate the current month
+                                                        $currentMonth = $maternityStartDate->copy()->addMonths($i);
+                                                        $monthYear = $currentMonth->format('Y-m'); // Format: YYYY-MM
+                                                        $monthName = $currentMonth->format('F'); // Full month name
+                                                        $year = $currentMonth->format('Y');
 
-                                                        // Check if the current month is the same as the maternity start month
-                                                        $isSameMonth = $month->format('m') == $startMonth;
+                                                        // Check if the current month is within the maternity period
+                                                        if ($currentMonth->between($maternityStartDate, $maternityEndDate)) {
+                                                            $laidOffDays = isset($empDetails[$monthYear]['laid_off_days']) ? $empDetails[$monthYear]['laid_off_days'] : 'NIL';
+                                                            $loCount = isset($empDetails[$monthYear]['lo_count']) ? $empDetails[$monthYear]['lo_count'] : 'NIL';
+                                                        } else {
+                                                            $laidOffDays = 'NIL';
+                                                            $loCount = 'NIL';
+                                                        }
                                             @endphp
 
                                             <tr  style="text-align: center ;">
@@ -133,119 +141,116 @@
                                                 }
                                             @endphp
 
-
-
-
                                     <tr>
                                         <td>6</td>
                                         <td colspan="4">Date on which the woman gives notice under section 6</td>
                                         <td>@if (isset($details) && count($details))
-                                        {{ $details[0]['women_notice_date'] ?? ($details[0][0]['women_notice_date'] ?? 'No Employer name available') }} @endif</td>                       
+                                        {{ $details[0]['women_notice_date'] ?? ($details[0][0]['women_notice_date'] ?? 'No Employer name available') }} @endif</td>
                                     </tr>
                                     <tr>
                                         <td>7</td>
                                         <td colspan="4"> Date of discharge/ dismissal, if any</td>
                                         <td>@if (isset($details) && count($details))
-                                        {{ $details[0]['discharge_date'] ?? ($details[0][0]['discharge_date'] ?? 'No Employer name available') }} @endif</td>                       
+                                        {{ $details[0]['discharge_date'] ?? ($details[0][0]['discharge_date'] ?? 'No Employer name available') }} @endif</td>
                                     </tr>
                                     <tr>
                                         <td>8</td>
                                         <td colspan="4">Date of production of proof of pregnancy under section 6</td>
                                         <td>@if (isset($details) && count($details))
-                                        {{ $details[0]['pregnancy_proof_date'] ?? ($details[0][0]['pregnancy_proof_date'] ?? 'No Employer name available') }} @endif</td>                       
+                                        {{ $details[0]['pregnancy_proof_date'] ?? ($details[0][0]['pregnancy_proof_date'] ?? 'No Employer name available') }} @endif</td>
                                     </tr>
                                     <tr>
                                         <td>9</td>
                                         <td colspan="4">Date of birth of child</td>
                                         <td>@if (isset($details) && count($details))
-                                        {{ $details[0]['proof_illness_date'] ?? ($details[0][0]['proof_illness_date'] ?? 'No Employer name available') }} @endif</td>                       
+                                        {{ $details[0]['proof_illness_date'] ?? ($details[0][0]['proof_illness_date'] ?? 'No Employer name available') }} @endif</td>
                                     </tr>
                                     <tr>
                                         <td>10</td>
                                         <td colspan="4">Date of production of proof of delivery/ miscarriage/ death</td>
                                         <td>@if (isset($details) && count($details))
-                                        {{ $details[0]['proof_of_delivery_date'] ?? ($details[0][0]['proof_of_delivery_date'] ?? 'No Employer name available') }} @endif</td>                       
+                                        {{ $details[0]['proof_of_delivery_date'] ?? ($details[0][0]['proof_of_delivery_date'] ?? 'No Employer name available') }} @endif</td>
                                     </tr>
                                     <tr>
                                         <td>11</td>
                                         <td colspan="4">Date of production of proof of illness referred to in section 10</td>
                                         <td>@if (isset($details) && count($details))
-                                        {{ $details[0]['proof_illness_date'] ?? ($details[0][0]['proof_illness_date'] ?? 'No Employer name available') }} @endif</td>                       
+                                        {{ $details[0]['proof_illness_date'] ?? ($details[0][0]['proof_illness_date'] ?? 'No Employer name available') }} @endif</td>
                                     </tr>
                                     <tr>
                                         <td>12</td>
                                         <td colspan="4">Date with amount of maternity benefit paid in advance of expected delivery</td>
                                         <td>@if (isset($details) && count($details))
-                                        {{ $details[0]['maternit_benefit_paid_date'] ?? ($details[0][0]['maternit_benefit_paid_date'] ?? 'No Employer name available') }} @endif</td>                       
+                                        {{ $details[0]['maternit_benefit_paid_date'] ?? ($details[0][0]['maternit_benefit_paid_date'] ?? 'No Employer name available') }} @endif</td>
                                     </tr>
                                     <tr>
                                         <td>13</td>
                                         <td colspan="4">Date with the amount of subsequent payment of maternity benefit</td>
                                         <td>@if (isset($details) && count($details))
-                                        {{ $details[0]['subsequent_payment_date'] ?? ($details[0][0]['subsequent_payment_date'] ?? 'No Employer name available') }} @endif</td>                       
+                                        {{ $details[0]['subsequent_payment_date'] ?? ($details[0][0]['subsequent_payment_date'] ?? 'No Employer name available') }} @endif</td>
                                     </tr>
                                     <tr>
                                         <td>14</td>
                                         <td colspan="4">Date with the amount of bonus, if paid under section 8</td>
                                         <td>@if (isset($details) && count($details))
-                                        {{ $details[0]['bonus_date'] ?? ($details[0][0]['bonus_date'] ?? 'No Employer name available') }} @endif</td>                       
+                                        {{ $details[0]['bonus_date'] ?? ($details[0][0]['bonus_date'] ?? 'No Employer name available') }} @endif</td>
                                     </tr>
                                     <tr>
                                         <td>15</td>
-                                        <td colspan="4">Date with the amount of wages paid on account of leave under 
+                                        <td colspan="4">Date with the amount of wages paid on account of leave under
                                         section </td>
                                         <td>@if (isset($details) && count($details))
-                                        {{ $details[0]['wages_paid_date'] ?? ($details[0][0]['wages_paid_date'] ?? 'No Employer name available') }} @endif</td>                   
+                                        {{ $details[0]['wages_paid_date'] ?? ($details[0][0]['wages_paid_date'] ?? 'No Employer name available') }} @endif</td>
                                     </tr>
                                     <tr>
                                         <td>16</td>
-                                        <td colspan="4">Date with the amount of wages paid on account of leave under section 
+                                        <td colspan="4">Date with the amount of wages paid on account of leave under section
                                         10 and period of leave granted</td>
                                         <!-- <td colspan="1"></td>                        -->
                                         <td colspan="1">@if (isset($details) && count($details))
-                                        {{ $details[0]['leave_granted_date'] ?? ($details[0][0]['leave_granted_date'] ?? 'No Employer name available') }} @endif</td> 
+                                        {{ $details[0]['leave_granted_date'] ?? ($details[0][0]['leave_granted_date'] ?? 'No Employer name available') }} @endif</td>
                                     </tr>
 
                                     <tr>
                                         <td>17</td>
                                         <td colspan="4">Name of the person nominated by the woman under section 6</td>
                                         <td>@if (isset($details) && count($details))
-                                        {{ $details[0]['nominated_person_name'] ?? ($details[0][0]['nominated_person_name'] ?? 'No Employer name available') }} @endif</td>                   
-                                    
+                                        {{ $details[0]['nominated_person_name'] ?? ($details[0][0]['nominated_person_name'] ?? 'No Employer name available') }} @endif</td>
+
                                     </tr>
                                     <tr>
                                         <td>18</td>
-                                        <td colspan="4">If the woman dies, the date of her death, the name of the person to 
-                                        whom maternity benefit and/or other amount was paid, the amount 
+                                        <td colspan="4">If the woman dies, the date of her death, the name of the person to
+                                        whom maternity benefit and/or other amount was paid, the amount
                                         thereof, and the date of payment</td>
                                         <td>@if (isset($details) && count($details))
-                                        {{ $details[0]['join_benefit_one_name'] ?? ($details[0][0]['join_benefit_one_name'] ?? 'No Employer name available') }} @endif</td>                   
-                                                  
+                                        {{ $details[0]['join_benefit_one_name'] ?? ($details[0][0]['join_benefit_one_name'] ?? 'No Employer name available') }} @endif</td>
+
                                     </tr>
                                     <tr>
                                         <td>19</td>
-                                        <td colspan="4">If the woman dies and the child survives, the name of the person to 
-                                            whom the amount of maternity benefit was paid on behalf of the child 
+                                        <td colspan="4">If the woman dies and the child survives, the name of the person to
+                                            whom the amount of maternity benefit was paid on behalf of the child
                                             and the period for which it was paid</td>
                                             <td>@if (isset($details) && count($details))
-                                        {{ $details[0]['join_benefit_two_name'] ?? ($details[0][0]['join_benefit_two_name'] ?? 'No Employer name available') }} @endif</td>                   
-                                               
+                                        {{ $details[0]['join_benefit_two_name'] ?? ($details[0][0]['join_benefit_two_name'] ?? 'No Employer name available') }} @endif</td>
+
                                     </tr>
                                     <tr>
                                         <td>20</td>
-                                        <td colspan="4">Signature of the employer of the establishment authenticating the 
+                                        <td colspan="4">Signature of the employer of the establishment authenticating the
                                         entries in the muster-roll</td>
-                                        <td></td>                       
+                                        <td></td>
                                     </tr>
                                     <tr>
                                         <td>21</td>
                                         <td colspan="4">Remarks column for the use of the Inspector</td>
                                         <td>@if (isset($details) && count($details))
-                                        {{ $details[0]['maternity_remarks'] ?? ($details[0][0]['maternity_remarks'] ?? 'No Employer name available') }} @endif</td>                   
-                                                   
+                                        {{ $details[0]['maternity_remarks'] ?? ($details[0][0]['maternity_remarks'] ?? 'No Employer name available') }} @endif</td>
+
                                     </tr>
                                     <tr>
-                                        <td colspan="6" style="font-weight: bold;">Note * TF - Transfer From , TT - Transfer To , DOL - Date of Leaving</td>                       
+                                        <td colspan="6" style="font-weight: bold;">Note * TF - Transfer From , TT - Transfer To , DOL - Date of Leaving</td>
                                     </tr>
                                 </tbody>
                             </table>
