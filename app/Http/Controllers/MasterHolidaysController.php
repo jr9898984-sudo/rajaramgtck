@@ -228,33 +228,28 @@ class MasterHolidaysController extends Controller
         
         try {
             foreach (array_slice($sheet, 1) as $row) {
-                $rowData = array_combine($headers, $row); // Combine headers with row data
+                $rowData = array_combine($headers, $row);
                 $holidayType = strtolower(trim($rowData['TYPE']));
         
-                // Determine state_id (0 for National holidays)
                 $holidayState = strcasecmp($holidayType, 'national') === 0   ? 0 : (DB::table('states')->whereRaw('LOWER(state_name) = ?', [strtolower($rowData['STATE'])])->value('id') ?? 0);
                 
-                // Ensure it's an integer
                 $holidayState = (int) $holidayState;
         
                 if (!empty($rowData['DATE'])) {
                     if (preg_match('/^\d{2}-\d{2}-\d{4}$/', $rowData['DATE'])) {
-                        // Convert DD-MM-YYYY to YYYY-MM-DD
                         $date = Carbon::createFromFormat('d-m-Y', $rowData['DATE'])->format('Y-m-d');
                     } elseif (is_numeric($rowData['DATE'])) {
-                        // Convert Excel serial number to date
                         $timestamp = ($rowData['DATE'] - 25569) * 86400;
                         $date = Carbon::createFromTimestampUTC($timestamp)->format('Y-m-d');
                     } else {
-                        $date = null; // Invalid date
+                        $date = null; 
                     }
                 } else {
-                    $date = null; // Ensure date is not empty
+                    $date = null; 
                 }
         
-                // Prepare data for insertion or updating
                 $master_holiday_details = [
-                    'state_id'      => $holidayState,  // Ensure it’s always set
+                    'state_id'      => $holidayState,  
                     'holiday_name'  => trim($rowData['HOLIDAY']),
                     'date'          => $date,
                     'holiday_type'  => ucfirst($holidayType),
@@ -263,7 +258,6 @@ class MasterHolidaysController extends Controller
                     'updated_at'    => now(),
                 ];
         
-                // Debug log
         
                 // Check if record exists
                 $exists = DB::table('master_holidays')
@@ -276,14 +270,14 @@ class MasterHolidaysController extends Controller
         
 
                 if ($exists) {
-                    // Update existing record
+
                     DB::table('master_holidays')
                         ->where('holiday_name', $rowData['HOLIDAY'])
                         ->where('date', $date)
                         ->when(strcasecmp($holidayType, 'National') !== 0, fn($q) => $q->where('state_id', $holidayState))
                         ->update($master_holiday_details);
                 } else {
-                    // Insert new record
+
                     DB::table('master_holidays')->insert($master_holiday_details);
                 }
             }
