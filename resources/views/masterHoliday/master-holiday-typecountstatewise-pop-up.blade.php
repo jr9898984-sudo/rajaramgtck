@@ -3,9 +3,10 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="viewHolidayModalLabel">Holidays Master</h5>
-                <button type="button" class="btn btn-dark" id="manualCloseBtn" onclick="history.back();">
+                <button type="button" class="btn btn-dark" data-bs-dismiss="modal">
                     <span aria-hidden="true">&times;</span>
                 </button>
+
 
             </div>
             <div class="modal-body">
@@ -112,12 +113,12 @@ $(document).on('click', '.EditHolidayBtn', function () {
                         String(dateObj.getDate()).padStart(2, '0');
 
     row.find('td:eq(1)').html(`<input type="text" class="form-control holidayTypeInput" value="${holidayType}">`);
-    row.find('td:eq(2)').html(`<input type="text" class="form-control stateNameInput" value="${stateName}" disabled>`);
+    row.find('td:eq(2)').html(`<input type="text" class="form-control stateNameInput" value="${stateName}">`);
     row.find('td:eq(3)').html(`<input type="text" class="form-control holidayNameInput" value="${holidayName}">`);
     row.find('td:eq(4)').html(`<input type="date" class="form-control holidayDateInput" value="${formattedDate}">`);
 
     row.find('td:eq(5)').html(`
-        <button type="button" class="btn btn-success btn-sm UpdateHolidayBtn" data-holiday_id="${holidayId}">Update</button>
+        <button type="button" class="btn btn-success btn-sm UpdateHolidayBtn" data-holiday_id="${holidayId}" >Update</button>
         <button type="button" class="btn btn-secondary btn-sm CancelEditBtn">Cancel</button>
     `);
 });
@@ -145,29 +146,35 @@ $(document).on('click', '.UpdateHolidayBtn', function () {
     var updatedHolidayName = row.find('.holidayNameInput').val();
 
     $.ajax({
-        url: '/update-holiday/' + holidayId,
-        type: 'GET',
-        data: {
-            holiday_type: updatedHolidayType,
-            holiday_date: updatedHolidayDate,
-            state_name: updatedStateName,
-            _token: $('meta[name="csrf-token"]').attr('content')
-        },
-        success: function (response) {
-            row.find('td:eq(1)').text(updatedHolidayType);
-            row.find('td:eq(2)').text(updatedStateName);
-            row.find('td:eq(4)').text(formatDate(updatedHolidayDate));
-            row.find('td:eq(3)').text(updatedHolidayName);
+    url: '/update-holiday/' + holidayId,
+    type: 'GET',
+    data: {
+        holiday_type: updatedHolidayType,
+        holiday_date: updatedHolidayDate,
+        state_name: updatedStateName,
+        _token: $('meta[name="csrf-token"]').attr('content')
+    },
+    success: function (response) {
+        // Case-insensitive comparison using localeCompare (similar to PHP's strcasecmp)
+        let isNational = updatedHolidayType.localeCompare('National', undefined, { sensitivity: 'base' }) === 0;
+        let displayStateName = isNational ? 'All' : updatedStateName;
 
-            row.find('td:eq(5)').html(`
-                <button type="button" class="btn btn-dark btn-sm EditHolidayBtn" data-holiday_id="${holidayId}">Edit</button>
-            `);
-        },
-        error: function (xhr) {
-            console.error("Error updating holiday:", xhr.responseText);
-            alert("Error: " + xhr.responseText);
-        }
-    });
+        row.find('td:eq(1)').text(updatedHolidayType);
+        row.find('td:eq(2)').text(displayStateName); // Set state name
+        row.find('td:eq(4)').text(formatDate(updatedHolidayDate));
+        row.find('td:eq(3)').text(updatedHolidayName);
+
+        row.find('td:eq(5)').html(`
+            <button type="button" class="btn btn-dark btn-sm EditHolidayBtn" data-holiday_id="${holidayId}">Edit</button>
+        `);
+    },
+    error: function (xhr) {
+        console.error("Error updating holiday:", xhr.responseText);
+        alert("Error: " + xhr.responseText);
+    }
+});
+
+
 });
 
 function formatDate(date) {

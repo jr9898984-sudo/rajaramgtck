@@ -389,16 +389,39 @@ class MasterHolidaysController extends Controller
     {
         // Find holiday record
         $holiday = HolidayModel::find($holiday_id);
-        
+    
         if (!$holiday) {
-            return response()->json(['success' => false, 'message' => 'Holiday not found!']);
+            return response()->json([
+                'success' => false,
+                'message' => 'Holiday not found!'
+            ], 404);
         }
     
-        // Manually updating fields from GET parameters
-        $holiday->holiday_type = $request->query('holiday_type');
-        $holiday->date = $request->query('holiday_date');
+        // Get holiday type
+        $holidayType = strtolower(trim($request->input('holiday_type')));
     
-        $holiday->save(); // Save updated holiday
+        // If National, set state_id to 0
+        if (strcasecmp($holidayType, 'national') === 0) {
+            $stateId = 0;
+        } else {
+            $stateName = $request->input('state_name');
+    
+            // Get state_id from the database
+            $stateId = State::where('state_name', $stateName)->value('id');
+    
+            if (!$stateId) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'State not found!'
+                ], 404);
+            }
+        }
+    
+        // Update the holiday
+        $holiday->holiday_type = ucfirst($holidayType);
+        $holiday->date = $request->input('holiday_date');
+        $holiday->state_id = $stateId;
+        $holiday->save();
     
         return response()->json([
             'success' => true,
@@ -406,5 +429,6 @@ class MasterHolidaysController extends Controller
             'holiday' => $holiday
         ]);
     }
+    
     
 }
