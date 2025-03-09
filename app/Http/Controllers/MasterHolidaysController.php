@@ -63,31 +63,67 @@ class MasterHolidaysController extends Controller
         }
     }
 
+    
     public function showUploadForm()
     {
-        // Fetch holiday data, joined with states
-        $data['insertedData'] = HolidayModel::join('states', 'master_holidays.state_id', '=', 'states.id')
-        ->select('master_holidays.*', 'states.state_name as state_name')
-        ->where('master_holidays.is_active', 1)
-        ->whereBetween('master_holidays.date',  [date('Y-01-01'),date('Y-12-t')]) // Only get active holidays
-        ->orderBy('states.state_name', 'asc')  // First order by state_name
-        ->orderBy('master_holidays.date', 'asc')  // Then order by date
-        ->get();
-
-
+        // Fetch all holidays
+            $holidays = HolidayModel::leftJoin('states', function ($join) {
+                $join->on('master_holidays.state_id', '=', 'states.id');
+            })
+            ->select(
+                'master_holidays.holiday_type', 
+                'states.state_name', 
+                'master_holidays.state_id'
+            )
+            ->where('master_holidays.is_active', 1)
+            ->get();
+        
+        // Separate National Holidays
+        $nationalCount = $holidays->where('holiday_type', 'National')->count();
+        
+        // Filter out National holidays to prevent state-wise duplication
+        $filteredHolidays = $holidays->reject(fn($holiday) => $holiday->holiday_type === 'National');
+        
+        // Group only Regional & Optional holidays by holiday type & state
+        $data['insertedData'] = $filteredHolidays->groupBy(['holiday_type', 'state_id']) // Grouping by state_id
+            ->map(function ($stateGroup) {
+                return $stateGroup->map(fn($items) => [
+                    'count' => count($items), 
+                    'state_name' => $items->first()->state_name, // Fetch state_name
+                    'state_id' => $items->first()->state_id, // Fetch state_id
+                ]);
+            });
+        
+        // Add National Holidays separately (single entry)
+        if ($nationalCount > 0) {
+            $data['insertedData']['National'] = [
+                'All' => [
+                    'count' => $nationalCount,
+                    'state_name' => 'All', // Since National is not state-wise
+                    'state_id' => null // No specific state_id for National holidays
+                ]
+            ];
+        }
+        
         // Specify files for modal pop-ups
-        $data['modelPopFiles'] = ['masterHoliday.master-holiday-UploadFile-pop-up', 'masterHoliday.master-holiday-AddNew-pop-up'];
-
+        $data['modelPopFiles'] = [
+            'masterHoliday.master-holiday-UploadFile-pop-up',
+            'masterHoliday.master-holiday-AddNew-pop-up',
+                'masterHoliday.master-holiday-typecountstatewise-pop-up'
+        ];
+    
         // Fetch state data
         $data['stateData'] = State::orderBy('state_name', 'asc')->get(['id', 'state_name']);
-
+    
         // Add current date and time using Carbon
-        $data['carbon'] = Carbon::now();  // Current date and time
-
-        // Pass the data to the view
+        $data['carbon'] = Carbon::now();
+    
+        // Specify the view page
         $data['page'] = "masterHoliday.master-holiday";
         return view('admin-main-view')->with($data);
     }
+    
+
 
 
     public function uploadFile(Request $request)
@@ -189,64 +225,71 @@ class MasterHolidaysController extends Controller
             return back()->with('error', 'Invalid header format. Mismatched columns: ' . implode(',', $mismatchedColumns));
         }
 
+        
+        try {
+            foreach (array_slice($sheet, 1) as $row) {
+                $rowData = array_combine($headers, $row);
+                $holidayType = strtolower(trim($rowData['TYPE']));
+        
+                $holidayState = strcasecmp($holidayType, 'national') === 0   ? 0 : (DB::table('states')->whereRaw('LOWER(state_name) = ?', [strtolower($rowData['STATE'])])->value('id') ?? 0);
+                
+                $holidayState = (int) $holidayState;
+        
+                if (!empty($rowData['DATE'])) {
+                    if (preg_match('/^\d{2}-\d{2}-\d{4}$/', $rowData['DATE'])) {
+                        $date = Carbon::createFromFormat('d-m-Y', $rowData['DATE'])->format('Y-m-d');
+                    } elseif (is_numeric($rowData['DATE'])) {
+                        $timestamp = ($rowData['DATE'] - 25569) * 86400;
+                        $date = Carbon::createFromTimestampUTC($timestamp)->format('Y-m-d');
+                    } else {
+                        $date = null; 
+                    }
+                } else {
+                    $date = null; 
+                }
+        
+                $master_holiday_details = [
+                    'state_id'      => $holidayState,  
+                    'holiday_name'  => trim($rowData['HOLIDAY']),
+                    'date'          => $date,
+                    'holiday_type'  => ucfirst($holidayType),
+                    'is_active'     => 1,
+                    'created_at'    => now(),
+                    'updated_at'    => now(),
+                ];
+        
+        
+                // Check if record exists
+                $exists = DB::table('master_holidays')
+                    ->when(strcasecmp($holidayType, 'National') === 0, 
+                        fn($q) => $q->whereRaw('LOWER(holiday_name) = ?', [strtolower($rowData['HOLIDAY'])]), 
+                        fn($q) => $q->where('holiday_name', $rowData['HOLIDAY'])->where('state_id', $holidayState)
+                    )
+                    ->where('date', $date)
+                    ->exists();
+        
 
+                if ($exists) {
 
+                    DB::table('master_holidays')
+                        ->where('holiday_name', $rowData['HOLIDAY'])
+                        ->where('date', $date)
+                        ->when(strcasecmp($holidayType, 'National') !== 0, fn($q) => $q->where('state_id', $holidayState))
+                        ->update($master_holiday_details);
+                } else {
 
-    try {
-        foreach (array_slice($sheet, 1) as $row) {
-            $rowData = array_combine($headers, $row); // Combine headers with row data
-
-            $holidayState = DB::table('states')
-                ->where('state_name', $rowData['STATE'])
-                ->value('id');
-
-
-            if (!empty($rowData['DATE'])) {
-                // Check if DATE is in DD-MM-YYYY format (e.g., 31-12-2024)
-                if (preg_match('/^\d{2}-\d{2}-\d{4}$/', $rowData['DATE'])) {
-                    $date = Carbon::createFromFormat('d-m-Y', $rowData['DATE'])->format('Y-m-d'); // Convert to YYYY-MM-DD
-                } elseif (is_numeric($rowData['DATE'])) {
-                    // Convert from Excel serial number
-                    $timestamp = ($rowData['DATE'] - 25569) * 86400;
-                    $date = Carbon::createFromTimestampUTC($timestamp)->format('Y-m-d'); // Ensure YYYY-MM-DD format
+                    DB::table('master_holidays')->insert($master_holiday_details);
                 }
             }
-
-            // Prepare data for insertion or updating
-            $master_holiday_details = [
-                'state_id' => $holidayState,
-                'holiday_name' => $rowData['HOLIDAY'],
-                'date' => $date, // Date converted to Y-m-d format
-                'holiday_type' => $rowData['TYPE'],
-            ];
-            // Check if record exists and update, otherwise insert
-            $exists = DB::table('master_holidays')
-                ->where('state_id', $holidayState)
-                ->where('holiday_name', $rowData['HOLIDAY'])
-                ->where('date', $date)
-                ->exists();
-
-            if ($exists) {
-                // Update the existing record
-                DB::table('master_holidays')
-                    ->where('state_id', $holidayState)
-                    ->where('holiday_name', $rowData['HOLIDAY'])
-                    ->where('date', $date)
-                    ->update($master_holiday_details);
-            } else {
-                // Insert the new record
-                DB::table('master_holidays')->insert($master_holiday_details);
-            }
+        
+            // Redirect with success message
+            return redirect()->back()->with('success', 'File uploaded and processed successfully.');
+        
+        } catch (\Exception $e) {
+            Log::error('Error during processing: ' . $e->getMessage());
+            return redirect()->back()->withErrors(['error' => 'An unexpected error occurred. Please try again later.']);
         }
-
-        // Redirect with success message
-        return redirect()->back()->with('success', 'File uploaded and processed successfully.');
-
-    } catch (\Exception $e) {
-        Log::error('Error during processing: ' . $e->getMessage());
-        return redirect()->back()->withErrors(['error' => 'An unexpected error occurred. Please try again later.']);
-    }
-
+        
     // Return to the upload form or a success page
     return $this->showUploadForm();
 }
@@ -303,8 +346,89 @@ class MasterHolidaysController extends Controller
         return Excel::download(new MasterHolidaysSampleExcel, 'sample_holiday_master_format.xlsx');
     }
 
-
-
-
-
+   
+    public function getHolidayDetails($state_id, $holiday_type)
+    {
+        $holidays = HolidayModel::leftJoin('states', 'master_holidays.state_id', '=', 'states.id')
+            ->select(
+                'master_holidays.holiday_type', 
+                'master_holidays.holiday_name', 
+                'states.state_name', 
+                'master_holidays.state_id',
+                'master_holidays.holiday_id',
+                'master_holidays.date'
+            )
+            ->where('master_holidays.is_active', 1)
+            ->where('master_holidays.state_id', $state_id)
+            ->whereRaw('LOWER(master_holidays.holiday_type) = LOWER(?)', [$holiday_type])
+            ->get()
+            ->map(function ($holiday) {
+                return [
+                    'holiday_id' => $holiday->holiday_id,
+                    'holiday_type' => $holiday->holiday_type,
+                    'holiday_name' => $holiday->holiday_name,
+                    'state_name' => $holiday->state_name ?? 'All',
+                    'holiday_date' => Carbon::parse($holiday->date)->format('d M Y'), // Format Date
+                ];
+            });
+    
+        if ($holidays->isEmpty()) {
+            return response()->json([
+                'message' => 'No holidays found',
+                'directors' => []
+            ]);
+        }
+    
+        return response()->json([
+            'message' => 'Success',
+            'directors' => $holidays
+        ]);
+    }
+    
+    public function updateHoliday(Request $request, $holiday_id)
+    {
+        // Find holiday record
+        $holiday = HolidayModel::find($holiday_id);
+    
+        if (!$holiday) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Holiday not found!'
+            ], 404);
+        }
+    
+        // Get holiday type
+        $holidayType = strtolower(trim($request->input('holiday_type')));
+    
+        // If National, set state_id to 0
+        if (strcasecmp($holidayType, 'national') === 0) {
+            $stateId = 0;
+        } else {
+            $stateName = $request->input('state_name');
+    
+            // Get state_id from the database
+            $stateId = State::where('state_name', $stateName)->value('id');
+    
+            if (!$stateId) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'State not found!'
+                ], 404);
+            }
+        }
+    
+        // Update the holiday
+        $holiday->holiday_type = ucfirst($holidayType);
+        $holiday->date = $request->input('holiday_date');
+        $holiday->state_id = $stateId;
+        $holiday->save();
+    
+        return response()->json([
+            'success' => true,
+            'message' => 'Holiday updated successfully!',
+            'holiday' => $holiday
+        ]);
+    }
+    
+    
 }
