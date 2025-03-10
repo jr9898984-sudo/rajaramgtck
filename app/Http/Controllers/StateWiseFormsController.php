@@ -27,9 +27,11 @@ class StateWiseFormsController extends Controller
     
         // Query to fetch data with filters applied
         $query = DB::table('state_wise_forms')
-            ->select('state_wise_forms.*', 'states.state_name')
+            ->select('state_wise_forms.*', 'states.state_name','states.id',
+            DB::raw('COUNT(state_wise_forms.id) as form_count'))
             ->join('states', 'state_wise_forms.state_id', '=', 'states.id')
-            ->where('state_wise_forms.is_active', 1);
+            ->where('state_wise_forms.is_active', 1)
+            ->groupby('state_wise_forms.state_id');
     
         // Apply filters if present in request
         if ($request->filled('State')) {
@@ -46,7 +48,9 @@ class StateWiseFormsController extends Controller
         // View files to include
         $data['page'] = "StateWisePdf.state_wise_list";
         $data['includeFiles'] = "StateWisePdf.statewiseformsfliternation";
-    
+        $data['modelPopFiles'] = [
+            'StateWisePdf.state_wise_form_modal_pop_up',
+        ];
         // Return the main Blade view with the filtered data
         return view('admin-main-view', $data);
     }
@@ -76,53 +80,75 @@ class StateWiseFormsController extends Controller
     return view('admin-main-view')->with($data);
 }
 
-    public function storeOrUpdate(Request $request, $id = null)
-    {
-        // Set validation rules for 'form_prefix' field
-        $formPrefixRules = ['required', 'string', 'min:4', 'max:4'];
-    
-        // If editing an existing record, exclude the current 'form_prefix' from unique validation
-        if ($id) {
-            $formPrefixRules[] = Rule::unique('state_wise_forms')->ignore($id);
-        } else {
-            // Apply unique validation if it's a new record
-            $formPrefixRules[] = 'unique:state_wise_forms';
-        }
-    
-        // Validate the request
-        $validated = $request->validate([
-            'form_name'   => 'required|string|max:255',
-            'state_id'    => 'required|exists:states,id',
-            'form_prefix' => $formPrefixRules,  // Apply conditional unique validation for form_prefix
-            'html_form_name' => 'required|string|max:255',
-            'directory_name' => 'required|string|max:255',
-            'view_file_name' => 'required|string|max:255',
-            'function_url_name' => 'required|string|max:255'
 
-
-
-        ]);
-        if ($id) {
-            // Update the state-wise form if ID is provided
-            $statewise = StateWiseAllForms::findOrFail($id); // Ensure valid ID
-            $statewise->update($validated); // Update the record with validated data
-            $message = 'State wise form updated successfully!';
-        } else {
-            // Create a new state-wise form if no ID is provided
-            StateWiseAllForms::create($validated); // Create a new record with validated data
-            $message = 'State wise form created successfully!';
-        }
-    
-        return redirect()->route('statewise-form.index')->with('success', $message);
-    }
-    
-public function destroy($id)
+public function storeOrUpdate(Request $request)
 {
-    // Find the record and delete
-    $statewiseForm = StateWiseAllForms::findOrFail($id); // Use your correct model
-    $statewiseForm->delete();
+    // Check if request has an ID (indicating an update)
+    $id = $request->id ?? null;
 
-    return redirect()->route('statewise-form.index')->with('success', 'State wise form deleted successfully!');
+    // Set validation rules
+    $validated = $request->validate([
+        'state_id' => 'required|exists:states,id',
+        'form_name' => 'required|string|max:255',
+        'form_prefix' => [
+            'required', 
+            'string', 
+            'max:255',
+            Rule::unique('state_wise_forms', 'form_prefix')->ignore($id) // ✅ Ignore unique check for the same record during update
+        ],
+        'html_form_name' => 'nullable|string|max:255',
+        'directory_name' => 'nullable|string|max:255',
+        'view_file_name' => 'nullable|string|max:255',
+        'function_url_name' => 'nullable|string|max:255',
+    ]);
+
+    if ($id) {
+        // Update existing record
+        $form = StateWiseAllForms::findOrFail($id);
+        $form->update($validated);
+        $message = 'Form updated successfully!';
+    } else {
+        // Create new record
+        $form = StateWiseAllForms::create($validated);
+        $message = 'Form added successfully!';
+    }
+
+    return redirect()->route('statewise-form.index')->with('success', $message);
 }
+
+
+    
+    public function destroy($id)
+    {
+        // Find the record and delete
+        $statewiseForm = StateWiseAllForms::findOrFail($id); // Use your correct model
+        $statewiseForm->update(['is_active' => 0]);
+
+        return redirect()->route('statewise-form.index')->with('success', 'State wise form deleted successfully!');
+    }
+
+    public function getFormsByState(Request $request)
+    {
+        $stateId = $request->state_id;
+
+        if (!$stateId) {
+            return response()->json(['error' => 'No state ID provided'], 400);
+        }
+
+        $forms = DB::table('state_wise_forms')
+            ->where('state_id', $stateId)
+            ->where('is_active', 1)
+            ->select('state_wise_forms.*')
+            ->get();
+
+        if ($forms->isEmpty()) {
+            return response()->json([]); // Return empty array if no data
+        }
+
+        return response()->json($forms);
+    }
+
+
+
    
 }    
