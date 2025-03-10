@@ -226,12 +226,13 @@ document.addEventListener('DOMContentLoaded', function () {
     const branchDropdown = document.getElementById('branch');
     if (branchDropdown) {
         branchDropdown.addEventListener('change', function () {
-            const branchId = this.value;
+            const branchId = this.value.trim(); // Trim to avoid whitespace issues
 
             const holidayTableBody = document.querySelector('#holiday-table tbody');
             holidayTableBody.innerHTML = '';
 
             if (branchId) {
+                // Fetch branch details (state_id and branch_entity_id)
                 fetch(`/get-branch-state-id/${branchId}`, {
                     method: 'GET',
                     headers: {
@@ -239,65 +240,74 @@ document.addEventListener('DOMContentLoaded', function () {
                         'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
                     },
                 })
-                    .then(response => response.json())
-                    .then(data => {
-                        if (data.state_id) {
-                            const branchStateId = data.state_id;
+                .then(response => response.json())
+                .then(data => {
+                    if (data.state_id && data.branch_entity_id) {
+                        const branchStateId = data.state_id;
+                        const branchEntityId = data.branch_entity_id; // Get branch_entity_id from response
 
-                            fetch('/get-holidays-by-state', {
-                                method: 'POST',
-                                headers: {
-                                    'Content-Type': 'application/json',
-                                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-                                },
-                                body: JSON.stringify({ branch_state_id: branchStateId }),
-                            })
-                                .then(response => response.json())
-                                .then(data => {
-                                    if (data.holidays.length) {
-                                        let rows = '';
-                                        data.holidays.forEach((holiday, index) => {
-                                            let formattedDate = holiday.date;
+                        // Fetch holidays based on branch_state_id and branch_entity_id
+                        return fetch('/get-holidays-by-state', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                            },
+                            body: JSON.stringify({ 
+                                branch_state_id: branchStateId, 
+                                branch_entity_id: branchEntityId // Send branch_entity_id
+                            }),
+                        });
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    console.log('Holidays Response:', data); // Debugging console log
 
-                                            try {
-                                                const date = new Date(holiday.date);
-                                                if (!isNaN(date.getTime())) {
-                                                    formattedDate = date.toLocaleDateString('en-GB', {
-                                                        day: '2-digit',
-                                                        month: 'short',
-                                                        year: 'numeric',
-                                                    });
-                                                }
-                                            } catch (error) {
-                                                console.error('Invalid date format:', holiday.date);
-                                            }
-                                            var isChecked=holiday.company_holidays_id==null?'':'checked';
-                                            rows += `
-                                                <tr>
-                                                    <td>${index + 1}</td>
-                                                    <td>${holiday.holiday_name}</td>
-                                                    <td>${formattedDate}</td>
-                                                    <td>
-                                                        <input type="checkbox" name="select_row[]" value="${holiday.holiday_id}" ${isChecked}>
-                                                    </td>
-                                                </tr>
-                                            `;
-                                        });
-                                        holidayTableBody.innerHTML = rows;
-                                    } else {
-                                        holidayTableBody.innerHTML = '<tr><td colspan="4" class="text-center">No holidays available for the selected branch.</td></tr>';
-                                    }
-                                })
-                                .catch(error => console.error('Error fetching holidays:', error));
-                        }
-                    })
-                    .catch(error => console.error('Error fetching branch state ID:', error));
+                    if (data && data.holidays && data.holidays.length) {
+                        let rows = '';
+                        data.holidays.forEach((holiday, index) => {
+                            let formattedDate = holiday.date;
+
+                            try {
+                                const date = new Date(holiday.date);
+                                if (!isNaN(date.getTime())) {
+                                    formattedDate = date.toLocaleDateString('en-GB', {
+                                        day: '2-digit',
+                                        month: 'short',
+                                        year: 'numeric',
+                                    });
+                                }
+                            } catch (error) {
+                                console.error('Invalid date format:', holiday.date);
+                            }
+
+                            let isChecked = (holiday.company_holidays_id && holiday.company_holidays_list_isactive != 0) ? 'checked' : '';
+                            rows += `
+                                <tr>
+                                    <td>${index + 1}</td>
+                                    <td>${holiday.holiday_name}</td>
+                                    <td>${formattedDate}</td>
+                                    <td>
+                                        <input type="checkbox" name="select_row[]" value="${holiday.holiday_id}" ${isChecked}>
+                                    </td>
+                                </tr>
+                            `;
+                        });
+                        holidayTableBody.innerHTML = rows;
+                    } else {
+                        holidayTableBody.innerHTML = '<tr><td colspan="4" class="text-center">No holidays available for the selected branch.</td></tr>';
+                    }
+                })
+                .catch(error => console.error('Error fetching holidays:', error));
             }
         });
     } else {
-        console.error('Element with ID "company_branch_id" not found in the DOM.');
+        console.error('Element with ID "branch" not found in the DOM.');
     }
+
 });
+
 
 
 

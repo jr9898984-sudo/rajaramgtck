@@ -279,6 +279,9 @@ Route::middleware([LoginAuth::class])->group(function () {
 
     Route::get('/get-holiday-details/{state_id}/{holidayType}', [MasterHolidaysController::class, 'getHolidayDetails']);
 
+    Route::get('/get-company-holiday-details/{branch_id}', [CompanyHolidaysController::class, 'getCompanyHolidayDetails'])->name('getCompanyHolidayDetails');
+
+
     Route::get('/update-holiday/{holiday_id}', [MasterHolidaysController::class, 'updateHoliday']);
 
 

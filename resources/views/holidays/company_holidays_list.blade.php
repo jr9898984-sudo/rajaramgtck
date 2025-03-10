@@ -1,5 +1,5 @@
+@include('holidays.company_holidays_pop_up')
 <!-- Wrapper Start -->
-<script></script>
 <div class="wrapper">
 
     <div class="content-page">
@@ -80,9 +80,11 @@
                                                     <thead>
                                                         <tr>
                                                             <th scope="col">S.No</th>
+                                                            <th scope="col">Company Name</th>
+                                                            <th scope="col">Entity Name</th>
+
                                                             <th scope="col">Branch Name</th>
-                                                            <th scope="col">Holiday</th>
-                                                            <th scope="col" class="text-center">Date</th>
+                                                            <th scope="col">Count</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody>
@@ -90,9 +92,18 @@
                                                             @foreach ($companyholiday as $companyholidays)
                                                                 <tr>
                                                                     <td>{{ $i++ }}</td>
+                                                                    <td>{{ $companyholidays->company_name }}</td>
+                                                                    <td>{{ $companyholidays->entity_name }}</td>
                                                                     <td>{{ $companyholidays->branch_name }}</td>
-                                                                    <td>{{ $companyholidays->holiday_name }}</td>
-                                                                    <td>{{\Carbon\Carbon::parse($companyholidays->date)->format('d M, Y') }}</td>
+                                                                    <td>
+                                                                    <button type="button" class="btn btn-dark btn-sm viewcompanyHolidayBtn" 
+                                                                        data-branch_id="{{ $companyholidays->branch_id }}"  
+                                                                        data-branch_name="{{ $companyholidays->branch_name }}">
+                                                                        <i class="ri-eye-line"></i> {{ $companyholidays->holiday_count }}
+                                                                    </button>
+                                                                    </td>
+
+
                                                                 </tr>
                                                             @endforeach
                                                        
@@ -111,6 +122,19 @@
         </div>
     </div>
 </div>
+
+
+
+
+<!-- DataTables JS and CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
+<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.js"></script>
+
+
 
 <!-- Pass PHP variables to JavaScript -->
 @if(isset($companies) && !empty($companies))
@@ -233,3 +257,5 @@ let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->b
     }
 });
 </script>
+
+
