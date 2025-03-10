@@ -66,11 +66,11 @@
                                         @enderror
                                     </div>    
 
-                                            </div>
-                                            <div class="form-group mb-0">
-                                            <button class="btn btn-primary" type="submit">Search</button>
-                                            {!! request()->has('branch') ? '<a href="'.route('company-holidays.index').'" class="btn btn-dark ms-2">List All</a>' : '' !!}
-                                            </div>
+                                        </div>
+                                        <div class="form-group mb-0">
+                                        <button class="btn btn-primary" type="submit">Search</button>
+                                        {!! request()->has('branch') ? '<a href="'.route('company-holidays.index').'" class="btn btn-dark ms-2">List All</a>' : '' !!}
+                                        </div>
 
                                         </form>
                          
@@ -149,8 +149,6 @@
 let selectedCompanyId = @json(old('company', isset($childLabour) ? $childLabour->company_id : ''));
 let selectedEntityId = @json(old('entity', isset($childLabour) ? $childLabour->company_entity_id : ''));
 let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->branch_entity_id : ''));
-
-
 </script>
 
 <script src="{{ asset('assets/js/select-compines.js') }}"></script>
@@ -166,21 +164,18 @@ let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->b
 
         console.log(companies[index]['entities']);
         $("#company_entity_id")
-                        .empty()
-                        .append('<option value="">Select a Company Entity</option>')
-                        .prop('disabled', false);
+            .empty()
+            .append('<option value="">Select a Company Entity</option>')
+            .prop('disabled', false);
         $.each(companies[index]['entities'], function (key, value) {
 
             console.log( value.entity_name);
-                                        // Set the selected attribute based on preSelectedCompanyEntityId
-                                        var selected ="";
-                                        $("#company_entity_id").append(
-                                            '<option value="' + value.company_entity_id + '" ' + selected + '>' + value.entity_name + '</option>'
-                                        );
-                                    });
-
-
-
+            // Set the selected attribute based on preSelectedCompanyEntityId
+            var selected ="";
+            $("#company_entity_id").append(
+                '<option value="' + value.company_entity_id + '" ' + selected + '>' + value.entity_name + '</option>'
+            );
+        });
 
     }
 
@@ -223,28 +218,28 @@ let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->b
                                     '.holiday-status') // Assuming you have a status column or similar
                                     .text('Inactive')
                                     .css('color', 'gray');
-                            });
-                        } else {
-                            Swal.fire({
-                                title: 'Error',
-                                text: response
-                                .message, // Show error message from the backend
-                                icon: 'error'
-                            });
-                        }
-                    },
-                    error: function(xhr, status, error) {
-                        // Handle any unexpected errors from the AJAX request itself
-                        Swal.fire({
-                            title: 'Error',
-                            text: 'An unexpected error occurred: ' + error,
-                            icon: 'error'
+                                        });
+                                    } else {
+                                        Swal.fire({
+                                            title: 'Error',
+                                            text: response
+                                            .message, // Show error message from the backend
+                                            icon: 'error'
+                                        });
+                                    }
+                                },
+                                error: function(xhr, status, error) {
+                                    // Handle any unexpected errors from the AJAX request itself
+                                    Swal.fire({
+                                        title: 'Error',
+                                        text: 'An unexpected error occurred: ' + error,
+                                        icon: 'error'
+                                    });
+                                }
+                                });
+                            }
                         });
                     }
-                });
-            }
-        });
-    }
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>

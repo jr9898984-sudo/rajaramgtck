@@ -29,6 +29,7 @@
         </div>
     </div>
 </div>
+
 <script>
 $(document).on('click', '.viewcompanyHolidayBtn', function () {
     let branch_id = $(this).data('branch_id');

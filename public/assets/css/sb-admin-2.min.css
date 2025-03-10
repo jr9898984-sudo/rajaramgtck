@@ -8085,6 +8085,10 @@ textarea.form-control-lg {
   --bs-text-opacity: 1;
   color: rgba(var(--bs-danger-rgb), var(--bs-text-opacity)) !important;
 }
+.text-danger-dark {
+  color: #ff0202 !important; /* Dark Red (Heavy) */
+}
+
 
 .text-light {
   --bs-text-opacity: 1;
