@@ -52,62 +52,69 @@
                                     <!-- Button for Add New with spacing on the left -->
                                     <button class="btn bg-success" id="AddNewButton">
                                         Add New
-                                    </button>                                </div>
+                                    </button>      
+                                  </div>
                                 <!-- Action Buttons -->
                                 <div class="col-sm-12">
-                               
 
                                 </div>
                             </div><br>
 
                             <!-- DataTable -->
                             <div class="table-responsive">
-                                <table id="datatablesSimple" class="table table-striped table-bordered mt-4">
-                                    <thead>
+                            <table id="datatablesSimple" class="table table-striped table-bordered mt-4">
+                                <thead>
+                                    <tr>
+                                        <th>Sno</th>
+                                        <th>Holiday Type</th>
+                                        <th>State</th>
+                                        <th>Count</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    @php $sno = 1; @endphp
+
+                                    {{-- National Holidays - Displayed only once with "All" --}}
+                                    @if(isset($insertedData['National']))
+                                    
                                         <tr>
-                                            <th>Sno</th>
-                                            <th>State</th>
-                                            <th>Holiday</th>
-                                            <th>Date</th>
-                                            <th>Day</th>
-                                            <th>Type</th>
-                                            <th>Action</th>
-
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                            @foreach ($insertedData as $index => $item)
-                                                <tr>
-                                                    <td>{{ $loop->iteration }}</td>
-                                                    <td>{{ $item->state_name }}</td>
-                                                    <td>{{ $item->holiday_name }}</td>
-                                                    <td>{{ \Carbon\Carbon::parse($item->date)->format('d M Y') }}</td>
-                                                    <td>{{ \Carbon\Carbon::parse($item->date)->format('l') }}</td>
-
-                                                    <td>{{ $item->holiday_type }}</td>
-                                                    <td>
-                                                    <button 
-                                                            type="button" 
-                                                            class="btn btn-primary btn-sm EditButton" 
-                                                            data-holiday-id="{{ $item->holiday_id }}"
-                                                            data-holiday-state-id="{{ $item->state_id }}"
-                                                            data-holiday-name="{{ $item->holiday_name }}"
-                                                            data-holiday-type="{{ $item->holiday_type }}"
-                                                            data-holiday-date="{{ \Carbon\Carbon::parse($item->date)->format('Y-m-d') }}">
-                                                            <i class="ri-pencil-line"></i> Edit
-                                                        </button>
-
-
-                                                <button type="button" class="btn btn-danger btn-sm" 
-                                                    onclick="deleteMasterHolidays({{ $item->holiday_id }}, '{{ addslashes($item->holiday_name) }}')">
-                                                    <i class="ri-delete-bin-line"></i> Delete
+                                            <td>{{ $sno++ }}</td>
+                                            <td>National</td>
+                                            <td>All</td>
+                                            <td>
+                                                <button type="button" class="btn btn-dark btn-sm viewHolidayBtn" 
+                                                    data-state_id="0"  
+                                                    data-holiday-type="National">
+                                                    <i class="ri-eye-line"></i> {{ $insertedData['National']['All']['count'] }}
                                                 </button>
                                             </td>
+                                        </tr>
+                                    @endif
+
+                                    {{-- Regional & Optional Holidays --}}
+                                    @foreach($insertedData as $holiday_type => $states)
+                                        @if($holiday_type !== 'National') 
+                                            @foreach($states as $stateId => $details)
+                                                @php 
+                                                    $count = $details['count'] ?? 0; // Extract count correctly
+                                                @endphp
+                                                <tr>
+                                                    <td>{{ $sno++ }}</td>
+                                                    <td>{{ $holiday_type }}</td>
+                                                    <td>{{ $details['state_name'] ?? 'All' }}</td>
+                                                    <td>
+                                                        <button type="button" class="btn btn-dark btn-sm viewHolidayBtn" 
+                                                            data-state_id="{{ $details['state_id'] ?? 0 }}"  
+                                                            data-holiday-type="{{ $holiday_type }}">
+                                                            <i class="ri-eye-line"></i> {{ $details['count'] }}
+                                                        </button>
+                                                    </td>
                                                 </tr>
                                             @endforeach
-                                       
-                                    </tbody>
-                                 
+                                        @endif
+                                    @endforeach
+                                </tbody>
                                 </table>
                             </div>
                         </div>
@@ -118,7 +125,7 @@
         </div>
     </div>
 </div>
-<!-- Wrapper End -->
+
 
 <!-- DataTables JS and CSS -->
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -129,24 +136,21 @@
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.js"></script>
 
 <script>
-$(document).ready(function () {
-    $('#uploadFileButton').on('click', function () {
-        $('#uploadModal').modal('show');
-    });
+
 
     // Ensure modal is properly removed on close
     $('#uploadModal').on('hidden.bs.modal', function () {
         $('.modal-backdrop').remove(); // Remove any leftover backdrop
         $('body').removeClass('modal-open'); // Remove body class that prevents scrolling
     });
-});
 
-$(document).ready(function () {
-    $('#AddNewButton').on('click', function () {
-        $('#addNewModal').modal('show');
+
+    $(document).ready(function () {
+        $('#AddNewButton').on('click', function () {
+            $('#addNewModal').modal('show');
+        });
+        
     });
-    
-});
 
 function deleteMasterHolidays(holiday_id, holiday_name) {
     console.log('Triggered delete for:', holiday_id, holiday_name); // Debugging
@@ -219,13 +223,13 @@ $(document).on('click', '#AddNewButton, .EditButton', function () {
             let holidayId = $(this).data('holiday-id'); // Get the holiday ID
             let stateId = $(this).data('holiday-state-id');
             let holidayName = $(this).data('holiday-name');
-            let holidayType = $(this).data('holiday-type');
+            let holiday_type = $(this).data('holiday-type');
             let holidayDate = $(this).data('holiday-date');
 
             $('#holiday_id').val(holidayId); // Set the holiday ID
             $('#state_id').val(stateId).change(); // Set the state
             $('#holiday_name').val(holidayName); // Set holiday name
-            $('#holiday_type').val(holidayType); // Set holiday type
+            $('#holiday_type').val(holiday_type); // Set holiday type
             $('#date').val(holidayDate); // Set holiday date (in YYYY-MM-DD format)
 
             // Change the button text to "Update"

@@ -42,6 +42,34 @@
 
                         
                         <div class="card-body">
+                            <div class="d-flex flex-wrap gap-3 mb-3">
+                                <div class="card shadow-sm p-3 flex-fill">
+                                    <h6 class="text-muted">Group Name</h6>
+                                    <h5 class="fw-bold">{{ $attendance->first()->company_name ?? 'N/A' }}</h5>
+                                </div>
+                                <div class="card shadow-sm p-3 flex-fill">
+                                    <h6 class="text-muted">Entity Name</h6>
+                                    <h5 class="fw-bold">{{ $attendance->first()->entity_name ?? 'N/A' }}</h5>
+                                </div>
+                                <div class="card shadow-sm p-3 flex-fill">
+                                    <h6 class="text-muted">Branch Name</h6>
+                                    <h5 class="fw-bold">{{ $attendance->first()->branch_name ?? 'N/A' }}</h5>
+                                </div>
+                                <div class="card shadow-sm p-3 flex-fill">
+                                    <h6 class="text-muted">Attendance Month</h6>
+                                    <h5 class="fw-bold">{{ \Carbon\Carbon::parse($attendance->first()->monthly_start_date)->format('M Y') ?? 'N/A' }}</h5>
+                                </div>
+                                <div class="card shadow-sm p-3 flex-fill">
+                                    <h6 class="text-muted">Total Employees</h6>
+                                    <h5 class="fw-bold">{{ $attendance->count() }}</h5>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <button type="button" class="btn btn-danger shadow-sm mt-2" onclick="window.location='{{ url('/attendance-month') }}'">
+                                    <i class="ri-arrow-left-line"></i> Back
+                                </button>
+                            </div>
+
                             <div class="table-responsive">
                                 <table id="datatablesSimple" class="table table-striped table-bordered mt-4">
                                     <thead>
