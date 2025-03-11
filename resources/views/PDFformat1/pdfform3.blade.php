@@ -51,7 +51,7 @@
                                         <!-- Fines and unpaid accumulations -->
                                         <tr style="text-align: center;">
                                             <td>1</td>
-                                            <td colspan="2" class="text-left">Total realisations under fines</td>
+                                            <td colspan="2" style="text-align: left;">Total realisations under fines</td>
                                             <td>{{ isset($totals['Quarter_ending_march_LWF']) && $totals['Quarter_ending_march_LWF'] != 0 ? number_format($totals['Quarter_ending_march_LWF'], 2) : 'NIL' }}</td>
                                             <td>{{ isset($totals['Quarter_ending_june_LWF']) && $totals['Quarter_ending_june_LWF'] != 0 ? number_format($totals['Quarter_ending_june_LWF'], 2) : 'NIL' }}</td>
                                             <td>{{ isset($totals['Quarter_ending_september_LWF']) && $totals['Quarter_ending_september_LWF'] != 0 ? number_format($totals['Quarter_ending_september_LWF'], 2) : 'NIL' }}</td>
@@ -59,15 +59,11 @@
                                         </tr>
                                         <tr style="text-align: center;">
                                             <td rowspan="4">2</td>
-                                            <td colspan="2" class="text-left">Total amount becoming "Unpaid accumulations" of</td>
-                                            <td colspan="1">NIL</td>
-                                            <td colspan="1">NIL</td>
-                                            <td colspan="1">NIL</td>
-                                            <td colspan="1">NIL</td>
+                                            <td colspan="6" style="text-align: left;">Total amount becoming "Unpaid accumulations" of</td>
                                         </tr>
                                         <tr style="text-align: center;">
                                             <td>(i)</td>
-                                            <td class="text-left">Basic Wages</td>
+                                            <td style="text-align: left;">Basic Wages</td>
                                             <td>{{ isset($totals['Quarter_ending_march_total_basic']) && $totals['Quarter_ending_march_total_basic'] != 0 ? number_format($totals['Quarter_ending_march_total_basic'], 2) : 'NIL' }}</td>
                                             <td>{{ isset($totals['Quarter_ending_june_total_basic']) && $totals['Quarter_ending_june_total_basic'] != 0 ? number_format($totals['Quarter_ending_june_total_basic'], 2) : 'NIL' }}</td>
                                             <td>{{ isset($totals['Quarter_ending_september_total_basic']) && $totals['Quarter_ending_september_total_basic'] != 0 ? number_format($totals['Quarter_ending_september_total_basic'], 2) : 'NIL' }}</td>
@@ -75,7 +71,7 @@
                                         </tr>
                                         <tr style="text-align: center;">
                                             <td>(ii)</td>
-                                            <td class="text-left">Overtime</td>
+                                            <td style="text-align: left;">Overtime</td>
                                             <td>{{ isset($totals['Quarter_ending_march_OT']) && $totals['Quarter_ending_march_OT'] != 0 ? number_format($totals['Quarter_ending_march_OT'], 2) : 'NIL' }}</td>
                                             <td>{{ isset($totals['Quarter_ending_june_OT']) && $totals['Quarter_ending_june_OT'] != 0 ? number_format($totals['Quarter_ending_june_OT'], 2) : 'NIL' }}</td>
                                             <td>{{ isset($totals['Quarter_ending_september_OT']) && $totals['Quarter_ending_september_OT'] != 0 ? number_format($totals['Quarter_ending_september_OT'], 2) : 'NIL' }}</td>
@@ -83,7 +79,7 @@
                                         </tr>
                                         <tr style="text-align: center;">
                                             <td>(iii)</td>
-                                            <td class="text-left">Dearness allowance and other allowances</td>
+                                            <td style="text-align: left;">Dearness allowance and other allowances</td>
                                             <td>{{ isset($totals['Quarter_ending_march_DA_VDA']) && $totals['Quarter_ending_march_DA_VDA'] != 0 ? number_format($totals['Quarter_ending_march_DA_VDA'], 2) : 'NIL' }}</td>
                                             <td>{{ isset($totals['Quarter_ending_june_DA_VDA']) && $totals['Quarter_ending_june_DA_VDA'] != 0 ? number_format($totals['Quarter_ending_june_DA_VDA'], 2) : 'NIL' }}</td>
                                             <td>{{ isset($totals['Quarter_ending_september_DA_VDA']) && $totals['Quarter_ending_september_DA_VDA'] != 0 ? number_format($totals['Quarter_ending_september_DA_VDA'], 2) : 'NIL' }}</td>
