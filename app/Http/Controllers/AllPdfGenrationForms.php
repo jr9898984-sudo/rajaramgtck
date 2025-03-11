@@ -1386,7 +1386,7 @@ public function supensionData($branchSelect, $supensionDate) {
                             'attendance_register.emp_details',
                             'attendance_register.is_active as attendance_status', // Include is_active
                             'ej.group_date_of_joining',
-                            'company.company_name',
+                            'company.company_name', 
                             'emp_company_table.employee_id',
                             DB::raw("JSON_UNQUOTE(JSON_EXTRACT(pay_register.emp_details, '$.BASIC')) as BASIC"),
                             'company_branch.branch_address',
@@ -1394,9 +1394,11 @@ public function supensionData($branchSelect, $supensionDate) {
                             'states.id',
                             'states.state_name',
                             'designation.designation_name',
+                            'attendance_register.monthly_start_date',
                             'maternity_benefit.maternity_start_date',
-                            DB::raw('YEAR(pay_register.monthly_start_date) as year'),
-                            DB::raw('MONTH(pay_register.monthly_start_date) as month')
+                            
+                            DB::raw('YEAR(attendance_register.monthly_start_date) as year'),
+                            DB::raw('MONTH(attendance_register.monthly_start_date) as month')
                         )
                         ->groupBy(
                             'emp_company_table.employee_id',
@@ -1417,11 +1419,51 @@ public function supensionData($branchSelect, $supensionDate) {
                             'designation.designation_name',
                             'maternity_benefit.maternity_start_date',
                             'attendance_register.emp_details',
+                            'attendance_register.monthly_start_date',
                             'attendance_register.is_active'
                         )
                         ->get();
-                
-                        $data = $data->map(function ($item) { 
+                        
+                   
+                        // Fetch maternity records (assuming this logic exists before this block)
+                        
+                        // If no maternity records exist, fetch fallback data
+                        if ($data->isEmpty()) {
+                            $data = DB::table('emp_company_table')
+                                ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
+                                ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
+                                ->join('attendance_register', 'attendance_register.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
+                                ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
+
+                                ->join('company_entity', 'company_entity.company_entity_id', '=', 'emp_company_table.company_entity_id')
+                                ->join('emp_jobs_dept_detail as ej', 'emp_company_table.employee_personal_id', '=', 'ej.employee_personal_id')
+                                ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id') // Include states table
+                                ->select(
+                                    DB::raw("CONCAT(
+                                        IFNULL(employee_personal_details.first_name, ''), ' ',
+                                        IFNULL(employee_personal_details.middle_name, ''), ' ',
+                                        IFNULL(employee_personal_details.last_name, '')
+                                    ) as fullname"),
+                                    'company.company_name',
+                                    'company_branch.branch_address',
+                                    'company_branch.location_code',
+                                    'states.state_name',
+                                    'emp_company_table.employee_id',
+                                    'company_entity.nature_of_work',
+                                    'attendance_register.monthly_start_date',
+                                    'employee_personal_details.father_name',
+                                    'ej.group_date_of_joining',
+                                    'attendance_register.is_active as attendance_status', // Include is_active
+                                    )
+                                ->get();
+                        }
+                        
+                        // Debugging output to verify if attendance_status exists
+                        // dd($data);
+                        
+                        $data = $data->map(function ($item) {
+                            $item->attendance_status = $item->attendance_status ?? 0; // Default to 0 if not set
+                        
                             // Ensure correct employee_id mapping
                             $employeeRecords = DB::table('emp_company_table')
                                 ->where('employee_id', (string) $item->employee_id)
@@ -1447,7 +1489,7 @@ public function supensionData($branchSelect, $supensionDate) {
                                     ->where('branch_entity_id', $branchId)
                                     ->select('monthly_start_date', 'emp_details')
                                     ->get();
-                        // dd($attendanceRecords);
+                        
                                 if ($attendanceRecords->isEmpty()) {
                                     continue;
                                 }
@@ -1482,13 +1524,13 @@ public function supensionData($branchSelect, $supensionDate) {
                                     }
                                 }
                             }
+                        
                             // Assign only this employee's filtered attendance details
                             $item->emp_details = $monthsData;
                         
                             return $item;
                         });
-                        
-                  
+                    
                 
                     return $data;
                 }
@@ -1499,7 +1541,6 @@ public function supensionData($branchSelect, $supensionDate) {
         {
             $detailsData = $this->maternityFormData($branch_entity_id, $employeeId, $year,$state_id);
             // Fetch the active form details
-            // dd($detailsData);
             $stwa = StateWiseAllForms::where('state_id', $state_id)
                 ->where('form_prefix', $prefix)
                 ->where('is_active', 1)
@@ -1525,6 +1566,8 @@ public function supensionData($branchSelect, $supensionDate) {
                 'is_pdf' => true,
             ];
 
+          
+            
             // Generate PDF using DomPDF
             $pdf = PDF::loadView($data['page'], $data)->setPaper('a4', 'landscape');
 
@@ -1558,7 +1601,7 @@ public function supensionData($branchSelect, $supensionDate) {
                         IFNULL(employee_personal_details.middle_name, ''), ' ',
                         IFNULL(employee_personal_details.last_name, '')) as fullname"),
                 'employee_personal_details.gender',
-                'maternity_benefit.branch_entity_id',
+                DB::raw('COALESCE(maternity_benefit.branch_entity_id, attendance_register.branch_entity_id) as branch_entity_id'),
                 'company_branch.branch_prefix',
                 'states.state_name',
                 'states.id as state_id',
@@ -1566,9 +1609,7 @@ public function supensionData($branchSelect, $supensionDate) {
                 'emp_company_table.employee_id',
                 'company_branch.branch_name'
             )
-            ->groupBy('emp_company_table.employee_id'); // Group by employee_id
-        
-      
+            ->groupBy('emp_company_table.employee_id');
         
         
       
@@ -1590,7 +1631,6 @@ public function supensionData($branchSelect, $supensionDate) {
 
             // Fetch results
             $maternityRecords = $query->get();
-
             // Fetch state-wise form prefixes
             $stateIds = $maternityRecords->pluck('state_id')->unique();
             $stateWiseForms = StateWiseAllForms::whereIn('state_id', $stateIds)

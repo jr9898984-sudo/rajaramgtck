@@ -147,7 +147,7 @@
                                                         <td>{{ $branch['branch_name'] ?? 'N/A' }}</td>
                                                         <td>{{ $branch['employee_id'] ?? 'N/A' }}</td>
                                                         <td> {{ $branch['form_name'] ?? 'N/A' }}</td>
-                                                        <td>{{ \Carbon\Carbon::parse($branch['maternity_start_date'])->format('M, Y') ?? 'N/A' }}</td>
+                                                        <td>{{ \Carbon\Carbon::parse($branch['maternity_start_date'])->format('Y') ?? 'N/A' }}</td>
                                                         <td>
                                                             @if(!empty($branch['form_prefix']))
                                                             <a class="btn btn-primary btn-sm" 
