@@ -32,32 +32,35 @@
                                         <th  colspan="2"style="text-align: left;">Name of Establishment</th>
                                         <td colspan="9"style="text-align: left;">
                                         @if (isset($details) && count($details))
-                                            {{ $details[0]['company_name'] }}, <br>
-                                            {{ $details[0]['branch_address'] }} - {{ $details[0]['location_code'] }}, {{ $details[0]['state_name'] }}
-                                        @endif        
+                                            {{ $details[0]->company_name ?? 'NIL' }}, <br>
+                                            {{ $details[0]->branch_address ?? 'NIL' }} - 
+                                            {{ $details[0]->location_code ?? 'NIL' }}, 
+                                            {{ $details[0]->state_name ?? 'NIL' }}
+                                        @endif     
                                     </td>
                                       
                                     </tr>
                                     <tr>
-                                        <th  colspan="2" style="text-align: left;">      Name and full postal address of the Employer</th>
+                                        <th  colspan="2" style="text-align: left;">Name and full postal address of the Employer</th>
                                         <td colspan="9" style="text-align: left;">
                                         @if (isset($details) && count($details))
-                                                    {{ $details[0]['emp_name'] }} <br>
-                                                    {{ $details[0]['branch_address'] }} - {{ $details[0]['location_code'] }}, {{ $details[0]['state_name'] }}
-                                                @endif
+                                            {{ $details[0]->emp_name ?? 'NIL' }} <br>
+                                            {{ $details[0]->branch_address ?? 'NIL' }} - 
+                                            {{ $details[0]->location_code ?? 'NIL' }}, 
+                                            {{ $details[0]->state_name ?? 'NIL' }}
+                                        @endif
                                       </td>
                                     </tr>
                                   
                                     <tr>
                                         <th  colspan="2"style="text-align: left;">Month & Year</th>
-                                        <td colspan="9"style="text-align: left;">{{ \Carbon\Carbon::parse($details[0]['month_year'])->format('M - Y') }} </td>
+                                        <td colspan="9"style="text-align: left;">    {{ !empty($details[0]->monthly_start_date) 
+                                        ? \Carbon\Carbon::parse($details[0]->monthly_start_date)->format('M - Y') 
+                                        : 'NIL' 
+                                    }}</td>
                                       
                                     </tr>
-                                    
-                                    
-                    
-
-                                
+                                                           
                                     
                                     <tr style="text-align: center;">
                                         <th colspan="1">SL No.</th>
@@ -80,41 +83,65 @@
                                         </tr>
 
 
+                                        @if($details->isEmpty() || collect($details)->every(function($item) {
+                                        return empty($item->fullname) &&
+                                            empty($item->father_name) &&
+                                            empty($item->date_of_birth) &&
+                                            empty($item->permanent_address) &&
+                                            empty($item->date_of_joining) &&
+                                            empty($item->work) &&   // Corrected `nature_of_work` to `work` as per your data
+                                            empty($item->daily_hours_of_work) &&
+                                            empty($item->intervals_of_rest) &&
+                                            empty($item->wages_paid) &&
+                                            empty($item->remarks);
+                                    }))
+                                        <tr>
+                                            @for ($i = 1; $i <= 11; $i++)
+                                                <td class="center-align">NIL</td>
+                                            @endfor
+                                        </tr>
+                                    @else
                                         @php $i = 1; @endphp
                                         @foreach($details as $detailsValue)
                                             <tr>
-                                                <td  class="center-align"  style="font-weight: bold;">{{ $i++ }}</td>
+                                                <td class="center-align" style="font-weight: bold;">{{ $i++ }}</td>
                                                 <td class="left-align">
-                                                            {{ $detailsValue->child_name ?? 'NIL' }} and  {{ $detailsValue->permanent_address ?? 'NIL' }}
-                                                        </td>
-                                                <td  class="left-align">{{ $detailsValue->father_name ?? 'NIL' }}</td>
+                                                    {{ $detailsValue->fullname ?? 'NIL' }} and {{ $detailsValue->permanent_address ?? 'NIL' }}
+                                                </td>
+                                                <td class="left-align">{{ $detailsValue->father_name ?? 'NIL' }}</td>
+
                                                 <td class="center-align">
-                                                    @php
-                                                        $dob = \Carbon\Carbon::parse($detailsValue->date_of_birth);
-                                                        $doj = \Carbon\Carbon::parse($detailsValue->date_of_joining);
-                                                        $ageAtJoining = round($dob->diffInYears($doj)); // Rounded Age at the time of joining
-                                                    @endphp
-                                                    {{ $dob->format('d M, Y') }} and {{ $ageAtJoining }} years
+                                                    @if(!empty($detailsValue->date_of_birth))
+                                                        @php
+                                                            $dob = \Carbon\Carbon::parse($detailsValue->date_of_birth);
+                                                            $doj = !empty($detailsValue->date_of_joining) 
+                                                                    ? \Carbon\Carbon::parse($detailsValue->date_of_joining) 
+                                                                    : null;
+                                                            $ageAtJoining = $doj ? round($dob->diffInYears($doj)) : 'NIL';
+                                                        @endphp
+                                                        {{ $dob->format('d M, Y') }} and {{ $ageAtJoining }} years
+                                                    @else
+                                                        0
+                                                    @endif
                                                 </td>
 
-                                                <td  class="center-align">{{ \Carbon\Carbon::parse($detailsValue->date_of_joining)->format('d M, Y') ?? 'NIL' }}</td>
-                                                <td  class="center-align">{{ $detailsValue->nature_of_work ?? 'NIL' }}</td>
-                                                <td  class="center-align">{{ $detailsValue->daily_hours_of_work ?? 'NIL' }}</td>
-                                                <td  class="center-align">{{ $detailsValue->intervals_of_rest ?? 'NIL' }}</td>
-                                                <td  class="center-align">{{ $detailsValue->wages_paid ?? 'NIL' }}</td>
-                                                <td  class="center-align">NIL</td>
+                                                <td class="center-align">
+                                                    {{ !empty($detailsValue->date_of_joining) 
+                                                        ? \Carbon\Carbon::parse($detailsValue->date_of_joining)->format('d M, Y') 
+                                                        : 'NIL' }}
+                                                </td>
 
-                                                <td  class="center-align">{{ $detailsValue->remarks ?? 'NIL' }}</td>
+                                                <td class="center-align">{{ $detailsValue->work ?? 'NIL' }}</td>
+                                                <td class="center-align">{{ $detailsValue->daily_hours_of_work ?? 'NIL' }}</td>
+                                                <td class="center-align">{{ $detailsValue->intervals_of_rest ?? 'NIL' }}</td>
+                                                <td class="center-align">{{ $detailsValue->wages_paid ?? 'NIL' }}</td>
+                                                <td class="center-align">NIL</td>
+                                                <td class="center-align">{{ $detailsValue->remarks ?? 'NIL' }}</td>
                                             </tr>
                                         @endforeach
-                                        
-                                    
-                                   
-                                </thead>
-                            
+                                    @endif                                  
+                                </thead>                           
                             </table>
-
-
 
                             </div> <!-- Table Responsive -->
                         </div> <!-- Card Body -->
