@@ -1,4 +1,6 @@
-
+@foreach($modelPopFiles as $file)
+    @include($file)
+@endforeach
 <div class="wrapper">
     <div class="content-page">
     <h1 class="mt-4">State Wise  Forms</h1>
@@ -45,11 +47,8 @@
                                 <thead>
                                         <tr>
                                             <th scope="col">S.No</th>
-                                            <th scope="col">State id</th>
-                                            <th scope="col">Form Name</th>
-                                            <th scope="col">Form Prefix</th>
-                                           
-                                            <th scope="col" class="text-center">Actions</th>
+                                            <th scope="col">State Name</th>
+                                            <th scope="col">Forms count</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -58,23 +57,14 @@
                                             <tr>
                                                 <td>{{ $i++ }}</td>
                                                 <td>{{ $statewiseForm->state_name }}</td>
-                                                <td>{{ $statewiseForm->form_name }}</td>
-                                                <td>{{ $statewiseForm->form_prefix }}</td>
-                                              
-                                               
-                                               
-                                              
-                                               
                                                 <td>
-                                                    <div class="d-flex justify-content-around"> 
-                                                        <a href="{{ route('statewise-form.create', ['id' => $statewiseForm->id]) }}" class="btn btn-warning btn-sm">Edit</a>
-                                                        <button type="button" class="btn btn-danger btn-sm" onclick="deletestatewiseforms({{ $statewiseForm->id }})">
-                                                            Delete
-                                                        </button>
-
-                                                       
-                                                    </div>
+                                                    <a href="javascript:void(0)" class="view-forms" 
+                                                    data-state-id="{{ $statewiseForm->id }}" 
+                                                    data-state-name="{{ $statewiseForm->state_name }}">
+                                                        <span class="badge bg-primary">{{ $statewiseForm->form_count ?? 0 }}</span>
+                                                    </a>
                                                 </td>
+
                                             </tr>
                                         @endforeach
                                     </tbody>
@@ -123,36 +113,146 @@ let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->b
 <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.css" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.js"></script>
 
-<script>
-   var deleteStatewiseFormsUrl = "{{ url('/delete-statewise') }}";
-
-function deletestatewiseforms(sId) {
-    // Check if the policy has restrictions (optional - add logic if needed)
-    Swal.fire({
-        title: 'Are you sure?',
-        html: `Do you really want to deactivate the Statewise for "<span style="color:red;">${sId}</span>"?`, // Optional: display ID or name here
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#d33',
-        cancelButtonColor: '#3085d6',
-        confirmButtonText: 'Yes, delete it!',
-        cancelButtonText: 'Cancel'
-    }).then((result) => {
-        if (result.isConfirmed) {
-            // Correct URL construction using string interpolation
-            window.location.href = `${deleteStatewiseFormsUrl}/${sId}`;
-        }
-    });
-}
-
-
-
-</script>
-
-
 
         </div>
     </div>
 </div>
+
+<!-- Load jQuery First -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+
+<script>
+$(document).ready(function () {
+    $(".view-forms").click(function () {
+        var stateId = $(this).data("state-id");
+        var stateName = $(this).data("state-name");
+
+        $("#formsModalLabel").html(`<strong style="font-size: 1.5rem;">Forms for ${stateName}</strong>`);
+        $("#formsList").empty();
+
+        $.ajax({
+            url: "{{ route('getFormsByState') }}",
+            type: "GET",
+            data: { state_id: stateId },
+            success: function (response) {
+                console.log("State ID:", stateId);
+
+                if (response.length > 0) {
+                    $("#formsList").empty(); // Clear existing table rows
+
+                    $.each(response, function (index, form) {
+                        var formId = form.id || form.form_id || form.ID;
+                        if (!formId) {
+                            console.error("⚠️ Form ID is missing! Check backend response:", form);
+                            return;
+                        }
+
+                        // ✅ Render Plain Text Instead of Inputs Initially
+                        var row = `<tr data-state-id="${form.state_id}" data-form-id="${formId}" data-form-prefix="${form.form_prefix}">
+                            <td>${index + 1}</td>
+                            <td><span class="editable-text" data-field="form_name">${form.form_name ? form.form_name : ""}</span></td>
+                            <td><span class="editable-text form_prefix" data-field="form_prefix">${form.form_prefix ? form.form_prefix : ""}</span></td>
+                            <td><span class="editable-text" data-field="html_form_name">${form.html_form_name ? form.html_form_name : ""}</span></td>
+                            <td><span class="editable-text" data-field="directory_name">${form.directory_name ? form.directory_name : ""}</span></td>
+                            <td><span class="editable-text" data-field="view_file_name">${form.view_file_name ? form.view_file_name : ""}</span></td>
+                            <td><span class="editable-text" data-field="function_url_name">${form.function_url_name ? form.function_url_name : ""}</span></td>
+                            <td>
+                                <button class="btn btn-success btn-sm edit-form" data-form-id="${formId}">Edit</button>
+                                <button class="btn btn-primary btn-sm save-form d-none" data-form-id="${formId}">Save</button>
+                                <button class="btn btn-danger btn-sm delete-form" data-form-id="${formId}" data-form-name="${form.form_name ? form.form_name : ""}">Delete</button>
+                            </td>
+                        </tr>`;
+
+
+                        $("#formsList").append(row);
+                    });
+
+                    // ✅ Attach click event to Delete buttons after adding them dynamically
+                    $(".delete-form").off("click").on("click", function () {
+                        var formId = $(this).data("form-id");
+                        var formName = $(this).data("form-name");
+                        deletestatewiseforms(formId, formName);
+                    });
+
+                    var modal = new bootstrap.Modal(document.getElementById("formsModal"));
+                    modal.show();
+                } else {
+                    $("#formsList").html("<tr><td colspan='3'>No forms available</td></tr>");
+                }
+            },
+            error: function (xhr, status, error) {
+                console.log("AJAX Error!", xhr.responseText);
+            },
+        });
+    });
+});
+    $(document).on("click", ".edit-form", function () {
+    var row = $(this).closest("tr");
+
+    row.find(".editable-text").each(function () {
+        var value = $(this).text().trim();
+        var field = $(this).data("field");
+
+        // Replace text with input field, but keep form_prefix as a non-editable text
+        if (field === "form_prefix") {
+            return; // Skip form_prefix
+        }
+
+        $(this).replaceWith(`<input type="text" class="form-control edit-input" data-field="${field}" value="${value}">`);
+    });
+
+    row.find(".edit-form").addClass("d-none"); // Hide Edit button
+    row.find(".save-form").removeClass("d-none"); // Show Save button
+});
+
+$(document).on("click", ".save-form", function () {
+    var row = $(this).closest("tr");
+    var formId = row.attr("data-form-id");
+    var stateId = row.attr("data-state-id");
+    var oldFormPrefix = row.attr("data-form-prefix"); // Get old form prefix (unchanged)
+
+    var updatedData = {
+        id: formId,
+        state_id: stateId,
+        form_name: row.find(".edit-input[data-field='form_name']").val().trim(),
+        form_prefix: oldFormPrefix, // ✅ Keep form_prefix unchanged
+        html_form_name: row.find(".edit-input[data-field='html_form_name']").val().trim(),
+        directory_name: row.find(".edit-input[data-field='directory_name']").val().trim(),
+        view_file_name: row.find(".edit-input[data-field='view_file_name']").val().trim(),
+        function_url_name: row.find(".edit-input[data-field='function_url_name']").val().trim(),
+        _token: "{{ csrf_token() }}",
+    };
+
+    console.log("🔍 Data Sent to Server:", updatedData);
+
+    $.ajax({
+        url: "{{ route('statewise-form.storeOrUpdate') }}",
+        type: "POST",
+        data: updatedData,
+        success: function (response) {
+            console.log("✅ Update Success!", response);
+            Swal.fire("Updated!", response.message, "success");
+
+            // Convert inputs back to text
+            row.find(".edit-input").each(function () {
+                var value = $(this).val();
+                var fieldName = $(this).data("field");
+                $(this).replaceWith(`<span class="editable-text" data-field="${fieldName}">${value}</span>`);
+            });
+
+            row.find(".edit-form").removeClass("d-none"); // Show Edit button
+            row.find(".save-form").addClass("d-none"); // Hide Save button
+        },
+        error: function (xhr) {
+            console.error("❌ Update Error:", xhr.responseText);
+            Swal.fire("Error!", xhr.responseText, "error");
+        },
+    });
+});
+
+
+</script>
 
 
