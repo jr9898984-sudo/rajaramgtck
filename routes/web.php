@@ -413,7 +413,7 @@ Route::get('/nf-form-generate/{branchId}/{year}/{month}/{prefix}/{stateId}', [Al
 
 
     Route::get('/suspension-form', [AllPdfGenrationForms::class, 'supensionData']);
-    Route::get('/suspension-form-generate/{branchId}/{supensionDate}/{prefix}', [AllPdfGenrationForms::class, 'generateSuspesion']);
+    Route::get('/suspension-form-generate/{branchId}/{stateId}/{supensionDate}/{prefix}', [AllPdfGenrationForms::class, 'generateSuspesion']);
 
     Route::get('/workmen-form', [WorkmenForm1Controller::class, 'workmenData']);
     Route::get('/workmen-form-generate/{prefix}/{branchId}/{month}/{stateid}', [WorkmenForm1Controller::class, 'generateWorkmen']);

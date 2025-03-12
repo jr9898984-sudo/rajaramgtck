@@ -1079,112 +1079,131 @@ class AllPdfGenrationForms extends Controller
     return $pdf->stream('pdf-generation.pdf');
     }
 
+    public function supensionData($branchSelect, $supensionDate) {
+        // Parse date from "YYYY-MM" format
+        $date = $supensionDate 
+            ? Carbon::createFromFormat('Y-m', $supensionDate) 
+            : Carbon::now(); // Default to current date if not provided
+    
+        return SuspensionModel::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'suspension.employee_id')
+            ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
+            ->join('company', 'company.company_id', '=', 'suspension.company_id')
+            ->join('company_branch', 'company_branch.branch_entity_id', '=', 'suspension.branch_entity_id')
+            ->join('emp_jobs_dept_detail as ej', 'emp_company_table.employee_personal_id', '=', 'ej.employee_personal_id')
+            ->join('address_details', 'address_details.emp_personal_details_id', '=', 'emp_company_table.employee_personal_id')
+            ->join('pay_register', 'pay_register.employee_id', '=', 'suspension.employee_id')
+            ->leftJoin('designation', 'designation.designation_id', '=', 'ej.designation')
+            ->leftJoin('department', 'department.department_id', '=', 'ej.department')
+            ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
+            ->where('suspension.branch_entity_id', $branchSelect)
+            ->where('suspension.is_active', 1)
+            ->whereMonth('suspension.date_of_suspension', $date->format('m')) // ✅ Corrected month format
+            ->whereYear('suspension.date_of_suspension', $date->format('Y')) // ✅ Corrected year format
+            ->select(
+                DB::raw("CONCAT(
+                              IFNULL(employee_personal_details.first_name, ''), ' ',
+                              IFNULL(employee_personal_details.middle_name, ''), ' ',
+                              IFNULL(employee_personal_details.last_name, '')
+                          ) as fullname"),
+                'suspension.*',
+                'pay_register.emp_details',
+                'company.company_name',
+                'emp_company_table.employee_id',
+                DB::raw("JSON_UNQUOTE(JSON_EXTRACT(pay_register.emp_details, '$.BASIC')) as BASIC"),
+                'company_branch.branch_address',
+                'company_branch.location_code',
+                'states.state_name',
+                'states.id',
+                'designation.designation_name',
+                'department.department_name',
+                'company_branch.emp_name',
+                'address_details.current_address_line1'
+            )
+            ->groupBy(DB::raw('YEAR(suspension.date_of_suspension), MONTH(suspension.date_of_suspension)'), 'emp_company_table.employee_id') // ✅ Group by year & month
+            ->get();
 
-public function supensionData($branchSelect, $supensionDate) {
-    // If no date is provided, default to the current month and year
-    $currentMonth = $supensionDate
-                    ? Carbon::parse("01-" . $supensionDate . "-" . Carbon::now()->year) // Assuming $supensionDate is just a month number like "12"
-                    : Carbon::now()->format('m'); // Get current month as 'm'
-    return SuspensionModel::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'suspension.employee_id')
-        ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
-        ->join('company', 'company.company_id', '=', 'suspension.company_id')
-        ->join('company_branch', 'company_branch.branch_entity_id', '=', 'suspension.branch_entity_id')
-        ->join('emp_jobs_dept_detail as ej', 'emp_company_table.employee_personal_id', '=', 'ej.employee_personal_id')
-        ->join('address_details', 'address_details.emp_personal_details_id', '=', 'emp_company_table.employee_personal_id')
-        ->join('pay_register', 'pay_register.employee_id', '=', 'suspension.employee_id')
-        ->leftJoin('designation', 'designation.designation_id', '=', 'ej.designation')
-        ->leftJoin('department', 'department.department_id', '=', 'ej.department')
-        ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
-        ->where('suspension.branch_entity_id', $branchSelect)
-        ->where('suspension.is_active', 1)
-        ->whereMonth('suspension.date_of_suspension', $currentMonth) // Use the correct month filter
-        ->select(
-            DB::raw("CONCAT(
-                          IFNULL(employee_personal_details.first_name, ''), ' ',
-                          IFNULL(employee_personal_details.middle_name, ''), ' ',
-                          IFNULL(employee_personal_details.last_name, '')
-                      ) as fullname"),
-            'suspension.*',
-            'pay_register.emp_details',
-            'company.company_name',
-            'emp_company_table.employee_id',
-            DB::raw("JSON_UNQUOTE(JSON_EXTRACT(pay_register.emp_details, '$.BASIC')) as BASIC"),
-            'company_branch.branch_address',
-            'company_branch.location_code',
-            'states.state_name',
-            'states.id',
-            'designation.designation_name',
-            'department.department_name',
-            'company_branch.emp_name',
-            'address_details.current_address_line1'
-        )
-        ->groupBy(DB::raw('MONTH(suspension.date_of_suspension)'), 'emp_company_table.employee_id') // Group by month and employee
-        ->get();
-}
+            
+    }
+    
 
-
-    public function generateSuspesion($branchId,$supensionDate,$prefix)
+    public function supensionNillData($branchId, $stateID)
     {
-        // Fetching data based on form name (attendance or pay)
+        return  DB::table('company_branch')
+            ->join('company_entity', 'company_branch.company_entity_id', '=', 'company_entity.company_entity_id')
+            ->join('company', 'company.company_id', '=', 'company_entity.company_id')
+            ->join('states', 'company_branch.branch_state_id', '=', 'states.id') // Fixed alias issue
+            ->select(
+                'company.company_name',
+                'company_branch.branch_address',
+                'company_branch.location_code',
+                'company_branch.emp_name',
+                'states.state_name'
+            )
+            ->where('company_branch.branch_entity_id', $branchId)
+            ->where('company_branch.branch_state_id', $stateID)
+            ->get()
+            ->map(function ($item) { // Fixed misplaced '->'
+                return [
+                    'company_name'   => $item->company_name ?? 'No company name available',
+                    'branch_address' => $item->branch_address ?? 'No branch name available',
+                    'location_code'  => $item->location_code ?? 'No location code available',
+                    'state_name'     => $item->state_name ?? 'No State available',
+                    'emp_name'     => $item->emp_name ?? 'No State available',
 
-        $detailsData = $this->supensionData($branchId,$supensionDate);
+                ];
+            });
+        }
+    
+    
 
-            if ($detailsData->isEmpty()) {
-                return back()->withErrors(['error' => 'No form data available for the given parameters.']);
-            }
 
+        public function generateSuspesion($branchId, $stateID, $supensionDate, $prefix)
+        {
+            // Fetch data based on form name (attendance or pay)
+            $detailsData = $this->supensionData($branchId, $supensionDate);
             $data = $detailsData->first();
-
-
-            if (!isset($data['id'])) {
-                return back()->withErrors(['error' => 'Invalid data received.']);
+        
+            if ($data) {
+                $detailsData = collect($detailsData);
+                $data = ['details' => $detailsData]; // ✅ Fixed missing semicolon
+            } else {
+                $detailsnillData = $this->supensionNillData($branchId, $stateID);
+                $detailsnillData = collect($detailsnillData);
+                $data = ['detailsnillData' => $detailsnillData]; // ✅ Fixed missing semicolon
             }
-
+        
             // Fetch state-wise forms for the given state ID
-            $stwa = StateWiseAllForms::where('state_id', $data['id'])
-            ->where('form_prefix', $prefix)
-            ->where('is_active', 1)
-            ->first();
-
-            if (!$stwa) { // Check if no active form exists
+            $stwa = StateWiseAllForms::where('state_id', $stateID)
+                ->where('form_prefix', $prefix)
+                ->where('is_active', 1)
+                ->first();
+        
+            if (!$stwa) {
                 return back()->withErrors(['error' => 'No active forms found for this state.']);
             }
-
-            $pdfViewName = null;
-
+        
             $form_name = $stwa->html_form_name;
             $directory_name = $stwa->directory_name;
-
             $pdfViewName = "{$directory_name}.{$form_name}";
-
-
-
+        
             if (!$pdfViewName) {
                 return back()->withErrors(['error' => 'No matching form found.']);
             }
-
-            // Convert detailsData to collection if it's an array
-            $detailsData = collect($detailsData);
-
-            if ($detailsData->isEmpty()) {
-                return back()->withErrors(['error' => 'No records found for the given date range.']);
-            }
-
-            // Prepare data for the PDF view
-            $data = [
-                'details' => $detailsData,
+        
+            // Merge additional data for PDF generation
+            $data = array_merge($data, [
+                'monthyear' => $supensionDate,
                 'page' => $pdfViewName,
                 'is_pdf' => true,
-            ];
-
+            ]);
+        
             // Generate PDF using DomPDF
             $pdf = PDF::loadView($pdfViewName, $data)->setPaper('a4', 'landscape');
-
+        
             // Return PDF as a stream
             return $pdf->stream('pdf-generation.pdf');
-
-
     }
+        
 
     public function advanceAmountData($branchSelect, $advanceDate) {
         // If no date is provided, default to the current month and year
@@ -1957,9 +1976,8 @@ private function calculatePL($detailsData, $month, $employeeId)
     public function suspensionRegisterData(Request $request)
     {
         // Fetch company hierarchy data
-        $StatesData = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
-    
         // Retrieve filter inputs
+        $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
         $state = $request->input('state');
         $branchSelect = $request->input('branch');
         $monthYear = $request->input('month');
@@ -1984,6 +2002,7 @@ private function calculatePL($detailsData, $month, $employeeId)
                 'suspension.branch_entity_id',
                 'company_branch.branch_name',
                 'company_branch.branch_prefix',
+                'company_branch.registration_date',
                 'states.state_name',
                 'states.id as state_id'
             )
@@ -2018,11 +2037,47 @@ private function calculatePL($detailsData, $month, $employeeId)
             ->get()
             ->groupBy('state_id');
     
+        // Fetch state dynamically from DB
+        $tamilNaduState = DB::table('states')->where('state_name', 'Tamil Nadu')->first();
+    
+        if ($tamilNaduState) {
+            $tamilNaduBranches = DB::table('company_branch')
+                ->where('branch_state_id', $tamilNaduState->id)
+                ->select('branch_entity_id', 'branch_name', 'branch_prefix', 'registration_date')
+                ->get();
+    
+            foreach ($tamilNaduBranches as $branch) {
+                $startMonthYear = Carbon::parse($branch->registration_date)->format('Y-m');
+                $currentMonthYear = now()->format('Y-m');
+    
+                $period = Carbon::parse($startMonthYear);
+                while ($period->format('Y-m') <= $currentMonthYear) {
+                    $existingData = $detailsData->where('branch_entity_id', $branch->branch_entity_id)
+                        ->where('month_year', $period->format('Y-m'))
+                        ->first();
+    
+                    if (!$existingData) {
+                        $detailsData->push((object)[
+                            'date_of_suspension' => null,
+                            'branch_entity_id' => $branch->branch_entity_id,
+                            'branch_name' => $branch->branch_name,
+                            'branch_prefix' => $branch->branch_prefix,
+                            'registration_date' => $branch->registration_date,
+                            'state_id' => $tamilNaduState->id,
+                            'state_name' => $tamilNaduState->state_name,
+                            'month_year' => $period->format('Y-m'),
+                        ]);
+                    }
+    
+                    $period->addMonth();
+                }
+            }
+        }
+    
         // Organize the data structure for view
         $suspensionData = $detailsData->groupBy('state_id')->map(function ($branches, $stateId) use ($stateWiseForms) {
             $stateForms = $stateWiseForms[$stateId] ?? collect(); // Fetch state forms, default to empty if not found
             $firstForm = $stateForms->first(); // Pick the first available form
-            
             return [
                 'state_id' => $stateId,
                 'state_name' => $branches->first()->state_name,
@@ -2038,6 +2093,7 @@ private function calculatePL($detailsData, $month, $employeeId)
                             'date_of_suspension' => $suspension->date_of_suspension,
                             'state_id' => $stateId,
                             'state_name' => $suspension->state_name,
+                            'month_year' => $suspension->month_year ?? null,
                         ];
                     });
                 }),
@@ -2046,7 +2102,6 @@ private function calculatePL($detailsData, $month, $employeeId)
     
         // Prepare data for view
         $data = [
-            'StatesData' => $StatesData,
             'SuspensionData' => $suspensionData,
             'page' => "suspension.suspension_pdf_generation",
         ];

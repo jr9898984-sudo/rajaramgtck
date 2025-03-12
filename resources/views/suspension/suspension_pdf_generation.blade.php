@@ -69,22 +69,22 @@
                                                         <td>{{ $branch['branch_name'] ?? 'N/A' }}</td>
                                                         <td>{{ $branch['form_name'] ?? 'N/A' }}</td>
                                                         <td>
-                                                            @if(!empty($branch['date_of_suspension']))
-                                                                {{ \Carbon\Carbon::parse($branch['date_of_suspension'])->format('M, Y') }}
+                                                            @if(!empty($branch['month_year']))
+                                                                {{ \Carbon\Carbon::parse($branch['month_year'])->format('M, Y') }}
                                                                 @php
-                                                                    $month = \Carbon\Carbon::parse($branch['date_of_suspension'])->format('n');
+                                                                    $month = \Carbon\Carbon::parse($branch['month_year'])->format('n');
                                                                 @endphp                                                  
                                                                 @else
                                                                 N/A
                                                             @endif
                                                         </td>
                                                         <td>
-
-                                                            <a class="btn btn-primary btn-sm"
-                                                            href="{{ url($branch['function_url_name'] . '/' . $branch['branch_entity_id'] . '/' . ($month ?? '') . '/' . $branch['form_prefix']) }}">
+                                                            <a class="{{ !empty($branch['date_of_suspension']) ? 'btn btn-primary btn-sm' : 'btn btn-dark btn-sm' }}" 
+                                                            href="{{ url('suspension-form-generate/' . $branch['branch_entity_id'] . '/' . $branch['state_id'] . '/' . $branch['month_year'] . '/' . $branch['form_prefix']) }}">
                                                             Download
                                                             </a>
                                                         </td>
+
                                                     </tr>
                                                 @endforeach
                                             @endforeach
