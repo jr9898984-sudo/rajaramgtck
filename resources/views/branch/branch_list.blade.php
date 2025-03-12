@@ -94,7 +94,10 @@
                                            <thead>
                                             <tr>
                                                 <th scope="col">S.No</th>
+                                                <th scope="col">Group Name</th>
+                                                <th scope="col">Entity Name</th>
                                                 <th scope="col">Branch Name</th>
+                                                <th scope="col">Branch Code</th>
                                                 <th scope="col">Branch Address</th>
                                                 <th scope="col">View</th>
                                             </tr>
@@ -104,7 +107,10 @@
                                             @forelse($brachentity as $branch)
                                                 <tr>
                                                     <td>{{ $i++ }}</td>
+                                                    <td>{{ $branch['company_name'] }}</td>
+                                                    <td>{{ $branch['entity_name'] }}</td>
                                                     <td>{{ $branch['branch_name'] }}</td>
+                                                    <td>{{ $branch['branch_prefix'] }}</td>
                                                     <td>{{ $branch['branch_address'] }}</td>
 
                                                     <td>
