@@ -25,32 +25,30 @@ class CompanyHolidaysController extends Controller
     }
 
 
-
-        public function index(Request $request)
+    public function index(Request $request)
     {
-
         $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
-
         $data['userDetails'] = session('user_details');
         $data['page'] = "holidays.company_holidays_list";
-
-
-    $query = CompanyHolidaysModel::select(
-         'company_holidays_list.*',
-        'master_holidays.holiday_name',
-        'master_holidays.date',
-        'company.company_name',
-        'company_entity.entity_name',
-        'company_branch.branch_name'
+    
+        // Query to get holidays with a count per branch
+        $query = CompanyHolidaysModel::select(
+            'company_branch.branch_name',
+            'company.company_name',
+            'company_entity.entity_name',
+            'company_holidays_list.branch_id',
+            DB::raw('COUNT(company_holidays_list.holiday_id) as holiday_count')
         )
         ->leftJoin('company', 'company_holidays_list.company_id', '=', 'company.company_id')
         ->leftJoin('company_entity', 'company_holidays_list.entity_id', '=', 'company_entity.company_entity_id')
         ->leftJoin('company_branch', 'company_holidays_list.branch_id', '=', 'company_branch.branch_entity_id')
         ->leftJoin('master_holidays', 'company_holidays_list.holiday_id', '=', 'master_holidays.holiday_id')
         ->where('company_holidays_list.is_active', 1)
-        ->whereBetween('master_holidays.date', [date('Y-01-01'),date('Y-12-t')]);
+        ->groupBy('company_holidays_list.branch_id', 'company_branch.branch_name', 'company.company_name', 'company_entity.entity_name');
+    
+         // ->whereBetween('master_holidays.date', [date('Y-01-01'),date('Y-12-t')]);
 
-        // Apply search filters
+        // Apply filters if provided
         if ($request->filled('branch')) {
             $query->where('company_holidays_list.branch_id', $request->get('branch'));
         }
@@ -60,50 +58,57 @@ class CompanyHolidaysController extends Controller
         if ($request->filled('company')) {
             $query->where('company_holidays_list.company_id', $request->get('company'));
         }
+    
         $data['companyholiday'] = $query->get();
-
+    
         return view('admin-main-view')->with($data);
     }
-
+    
     public function getHolidaysByBranchState(Request $request)
     {
         $branchStateId = $request->get('branch_state_id');
-
-        if ($branchStateId) {
-            $holidays = HolidayModel::select('master_holidays.*','company_holidays_list.company_holidays_id')
-            ->where('state_id', $branchStateId)
-            ->leftJoin('company_holidays_list','company_holidays_list.holiday_id','=','master_holidays.holiday_id')
+        $branchEntityId = $request->get('branch_entity_id'); // Get branch_entity_id from request
+    
+        if ($branchStateId && $branchEntityId) {
+            $holidays = HolidayModel::select('master_holidays.*', 'company_holidays_list.company_holidays_id', 'company_holidays_list.branch_id','company_holidays_list.is_active as company_holidays_list_isactive' )
+                ->whereIn('state_id', [$branchStateId, 0]) // Fetch both specific & general holidays
+                ->leftJoin('company_holidays_list', function ($join) use ($branchEntityId) {
+                    $join->on('company_holidays_list.holiday_id', '=', 'master_holidays.holiday_id')
+                         ->where('company_holidays_list.branch_id', '=', $branchEntityId); // Ensure branch_id matches branch_entity_id
+                })
                 ->where('master_holidays.is_active', 1)
-                ->whereBetween('date', [date('Y-01-01'),date('Y-12-t')])
                 ->orderBy('master_holidays.holiday_id', 'asc')
                 ->get()
                 ->map(function ($holiday) {
-                    $holiday->date = \Carbon\Carbon::parse($holiday->date)->toDateString(); // Ensure consistent format
+                    $holiday->date = \Carbon\Carbon::parse($holiday->date)->toDateString(); // Ensure consistent date format
                     return $holiday;
                 });
         } else {
             $holidays = collect();
         }
-
+    
         return response()->json(['holidays' => $holidays]);
     }
-
+    
 
     public function getBranchStateId($branchId)
     {
-        // Fetch the branch_state_id based on the selected branch ID
+        // Fetch the branch details based on the selected branch ID
         $branch = BranchEntity::find($branchId);
-
+    
         if ($branch) {
-            return response()->json(['state_id' => $branch->branch_state_id]); // Return the branch_state_id
+            return response()->json([
+                'state_id' => $branch->branch_state_id, 
+                'branch_entity_id' => $branch->branch_entity_id // Include branch_entity_id
+            ]);
         } else {
             return response()->json(['error' => 'Branch not found'], 404);
         }
     }
-
-
+    
     public function create()
     {
+
         $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
 
         $data['userDetails'] = session('user_details');
@@ -272,8 +277,49 @@ public function show(string $id)
             ], 500);
         }
     }
+   
+    
 
 
+
+    public function getCompanyHolidayDetails($branch_id)
+{
+    try {
+        \Log::info("Fetching holidays for branch ID: " . $branch_id);
+
+        $companyHolidays = DB::table('company_holidays_list')
+            ->join('master_holidays', 'company_holidays_list.holiday_id', '=', 'master_holidays.holiday_id')
+            ->where([
+                ['company_holidays_list.is_active', 1],
+                ['master_holidays.is_active', 1],
+                ['company_holidays_list.branch_id', $branch_id]
+            ])
+            ->select(
+                'company_holidays_list.holiday_id',
+                'master_holidays.holiday_type',
+                'master_holidays.holiday_name',
+                DB::raw("DATE_FORMAT(master_holidays.date, '%d %b %Y') as holiday_date")) // Format date directly            )
+            ->get();
+
+        if ($companyHolidays->isEmpty()) {
+            return response()->json([
+                'message' => 'No holidays found',
+                'holidays' => []
+            ], 200);
+        }
+
+        return response()->json([
+            'message' => 'Success',
+            'holidays' => $companyHolidays
+        ], 200);
+    } catch (\Exception $e) {
+        \Log::error("Error fetching holidays: " . $e->getMessage());
+        return response()->json([
+            'message' => 'Server error',
+            'error' => $e->getMessage()
+        ], 500);
+    }
+}
 
 
 

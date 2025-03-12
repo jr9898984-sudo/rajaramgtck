@@ -111,7 +111,7 @@
                                                         <td>{{ $branch['year'] }}</td>
                                                         <td>
                                                             <a class="btn btn-primary btn-sm" 
-                                                            href="{{ url($branch['function_url_name'] .  '/' . $branch['branch_entity_id'] . '/' . $branch['year'] . '/' . $branch['form_prefix']) }}">
+                                                            href="{{ url('formb/' . $branch['branch_entity_id'] . '/' . $branch['year'] . '/' . $branch['form_prefix']) }}">
                                                                 Download
                                                             </a>
                                                         </td>

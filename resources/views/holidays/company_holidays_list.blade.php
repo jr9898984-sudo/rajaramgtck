@@ -1,5 +1,5 @@
+@include('holidays.company_holidays_pop_up')
 <!-- Wrapper Start -->
-<script></script>
 <div class="wrapper">
 
     <div class="content-page">
@@ -66,11 +66,11 @@
                                         @enderror
                                     </div>    
 
-                                            </div>
-                                            <div class="form-group mb-0">
-                                            <button class="btn btn-primary" type="submit">Search</button>
-                                            {!! request()->has('branch') ? '<a href="'.route('company-holidays.index').'" class="btn btn-dark ms-2">List All</a>' : '' !!}
-                                            </div>
+                                        </div>
+                                        <div class="form-group mb-0">
+                                        <button class="btn btn-primary" type="submit">Search</button>
+                                        {!! request()->has('branch') ? '<a href="'.route('company-holidays.index').'" class="btn btn-dark ms-2">List All</a>' : '' !!}
+                                        </div>
 
                                         </form>
                          
@@ -80,9 +80,11 @@
                                                     <thead>
                                                         <tr>
                                                             <th scope="col">S.No</th>
+                                                            <th scope="col">Company Name</th>
+                                                            <th scope="col">Entity Name</th>
+
                                                             <th scope="col">Branch Name</th>
-                                                            <th scope="col">Holiday</th>
-                                                            <th scope="col" class="text-center">Date</th>
+                                                            <th scope="col">Count</th>
                                                         </tr>
                                                     </thead>
                                                     <tbody>
@@ -90,9 +92,18 @@
                                                             @foreach ($companyholiday as $companyholidays)
                                                                 <tr>
                                                                     <td>{{ $i++ }}</td>
+                                                                    <td>{{ $companyholidays->company_name }}</td>
+                                                                    <td>{{ $companyholidays->entity_name }}</td>
                                                                     <td>{{ $companyholidays->branch_name }}</td>
-                                                                    <td>{{ $companyholidays->holiday_name }}</td>
-                                                                    <td>{{\Carbon\Carbon::parse($companyholidays->date)->format('d M, Y') }}</td>
+                                                                    <td>
+                                                                    <button type="button" class="btn btn-dark btn-sm viewcompanyHolidayBtn" 
+                                                                        data-branch_id="{{ $companyholidays->branch_id }}"  
+                                                                        data-branch_name="{{ $companyholidays->branch_name }}">
+                                                                        <i class="ri-eye-line"></i> {{ $companyholidays->holiday_count }}
+                                                                    </button>
+                                                                    </td>
+
+
                                                                 </tr>
                                                             @endforeach
                                                        
@@ -112,6 +123,19 @@
     </div>
 </div>
 
+
+
+
+<!-- DataTables JS and CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
+<link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.min.js"></script>
+
+
+
 <!-- Pass PHP variables to JavaScript -->
 @if(isset($companies) && !empty($companies))
     <script>
@@ -125,8 +149,6 @@
 let selectedCompanyId = @json(old('company', isset($childLabour) ? $childLabour->company_id : ''));
 let selectedEntityId = @json(old('entity', isset($childLabour) ? $childLabour->company_entity_id : ''));
 let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->branch_entity_id : ''));
-
-
 </script>
 
 <script src="{{ asset('assets/js/select-compines.js') }}"></script>
@@ -142,21 +164,18 @@ let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->b
 
         console.log(companies[index]['entities']);
         $("#company_entity_id")
-                        .empty()
-                        .append('<option value="">Select a Company Entity</option>')
-                        .prop('disabled', false);
+            .empty()
+            .append('<option value="">Select a Company Entity</option>')
+            .prop('disabled', false);
         $.each(companies[index]['entities'], function (key, value) {
 
             console.log( value.entity_name);
-                                        // Set the selected attribute based on preSelectedCompanyEntityId
-                                        var selected ="";
-                                        $("#company_entity_id").append(
-                                            '<option value="' + value.company_entity_id + '" ' + selected + '>' + value.entity_name + '</option>'
-                                        );
-                                    });
-
-
-
+            // Set the selected attribute based on preSelectedCompanyEntityId
+            var selected ="";
+            $("#company_entity_id").append(
+                '<option value="' + value.company_entity_id + '" ' + selected + '>' + value.entity_name + '</option>'
+            );
+        });
 
     }
 
@@ -199,28 +218,28 @@ let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->b
                                     '.holiday-status') // Assuming you have a status column or similar
                                     .text('Inactive')
                                     .css('color', 'gray');
-                            });
-                        } else {
-                            Swal.fire({
-                                title: 'Error',
-                                text: response
-                                .message, // Show error message from the backend
-                                icon: 'error'
-                            });
-                        }
-                    },
-                    error: function(xhr, status, error) {
-                        // Handle any unexpected errors from the AJAX request itself
-                        Swal.fire({
-                            title: 'Error',
-                            text: 'An unexpected error occurred: ' + error,
-                            icon: 'error'
+                                        });
+                                    } else {
+                                        Swal.fire({
+                                            title: 'Error',
+                                            text: response
+                                            .message, // Show error message from the backend
+                                            icon: 'error'
+                                        });
+                                    }
+                                },
+                                error: function(xhr, status, error) {
+                                    // Handle any unexpected errors from the AJAX request itself
+                                    Swal.fire({
+                                        title: 'Error',
+                                        text: 'An unexpected error occurred: ' + error,
+                                        icon: 'error'
+                                    });
+                                }
+                                });
+                            }
                         });
                     }
-                });
-            }
-        });
-    }
 </script>
 
 <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
@@ -233,3 +252,5 @@ let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->b
     }
 });
 </script>
+
+

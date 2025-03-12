@@ -279,6 +279,9 @@ Route::middleware([LoginAuth::class])->group(function () {
 
     Route::get('/get-holiday-details/{state_id}/{holidayType}', [MasterHolidaysController::class, 'getHolidayDetails']);
 
+    Route::get('/get-company-holiday-details/{branch_id}', [CompanyHolidaysController::class, 'getCompanyHolidayDetails'])->name('getCompanyHolidayDetails');
+
+
     Route::get('/update-holiday/{holiday_id}', [MasterHolidaysController::class, 'updateHoliday']);
 
 
@@ -581,12 +584,10 @@ Route::get('/formU-list', [FormUController::class, 'formU']);
 
 // Custom routes for handling specific actions like create, store, update, and delete
 Route::get('/statewise-form/create', [StateWiseFormsController::class, 'create'])->name('statewise-form.create');
-Route::post('/statewise-form/store-or-update/{id?}', [StateWiseFormsController::class, 'storeOrUpdate'])->name('statewise-form.storeOrUpdate');
+Route::post('/statewise-form/store-or-update', [StateWiseFormsController::class, 'storeOrUpdate'])->name('statewise-form.storeOrUpdate');
 Route::get('/statewise-form', [StateWiseFormsController::class, 'index'])->name('statewise-form.index');
 Route::get('/delete-statewise/{statewise}', [StateWiseFormsController::class, 'destroy'])->name('statewise-form.destroy');
-
-
-
+Route::get('/get-forms-by-state', [StateWiseFormsController::class, 'getFormsByState'])->name('getFormsByState');
 
 
 
