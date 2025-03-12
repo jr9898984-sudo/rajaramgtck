@@ -3,7 +3,7 @@
     <div class="content-page">
         <div class="container-fluid px-4">
             <!-- Welcome Section -->  
-            <h1 class="mt-4">Pay Register </h1>
+            <h1 class="mt-4">View Employee </h1>
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/View Employee </li>
             </ol>
@@ -36,19 +36,7 @@
                         
                         <div class="card-body">
 
-                            <div class="row justify-content-between">
-                                <!-- Action Buttons -->
-                                <div class="col-sm-12">
-
-                                <div class="mt-4 mb-2 text-end">
-                                    <!-- Button to Trigger Upload File Modal -->
-                                    <button class="btn bg-primary" id="uploadFileButton" data-toggle="modal" data-target="#uploadModal">
-                                        Upload File
-                                    </button>
-                                </div>
-                               
-                                </div>                          
-                            </div><br>
+                           <br>
                           
 
                             <!-- DataTable -->
