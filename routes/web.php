@@ -687,6 +687,8 @@ Route::get('/get-all-company-entities', [EmployeeController::class, 'getAllEntit
 
 // Route::get('/employee', [EmployeeController::class, 'index']);
 Route::get('/view-employee', [EmployeeController::class, 'view'])->name('view-employee');
+Route::get('/company-wise-employee', [EmployeeController::class, 'companywiseemployee'])->name('file-display_view');
+
 
 Route::get('/employees/create', [EmployeeController::class, 'create'])->name('employees.create'); // Route to show the form for creating a new employee
 Route::post('/employees-store', [EmployeesUploadController::class, 'uploadEmployeeFile'])->name('uploadEmployeeFile');
