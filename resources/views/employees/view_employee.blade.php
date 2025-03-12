@@ -33,8 +33,38 @@
                                     </div>
                                 </div>
                                
+                               
                                 </div>
                             </div>
+                            
+                            <div class="card-body">
+                        <div class="d-flex flex-wrap gap-3 mb-3">
+                            <div class="card shadow-sm p-3 flex-fill">
+                                <h6 class="text-muted">Group Name</h6>
+                                <h5 class="fw-bold">{{ $emp_personal_details->first()->company_name ?? 'N/A' }}</h5>
+                            </div>
+                            <div class="card shadow-sm p-3 flex-fill">
+                                <h6 class="text-muted">Entity Name</h6>
+                                <h5 class="fw-bold">{{ $emp_personal_details->first()->entity_name ?? 'N/A' }}</h5>
+                            </div>
+                            <div class="card shadow-sm p-3 flex-fill">
+                                <h6 class="text-muted">Branch Name</h6>
+                                <h5 class="fw-bold">{{ $emp_personal_details->first()->branch_name ?? 'N/A' }}</h5>
+                            </div>
+                         
+                            <div class="card shadow-sm p-3 flex-fill">
+                                <h6 class="text-muted">Total Employees</h6>
+                                <h5 class="fw-bold">{{ $employee_count ?? 'N/A' }}</h5>
+                            </div>
+
+
+                        </div>
+
+                        <div class="form-group">
+                            <button type="button" class="btn btn-danger shadow-sm mt-2" onclick="window.location='{{ url('/company-wise-employee') }}'">
+                                <i class="ri-arrow-left-line"></i> Back
+                            </button>
+                        </div>
                             <div class="card-body">
                                 <div class="row justify-content-between">
 
