@@ -83,6 +83,14 @@
                                 <div class="form-floating col-md-4 mb-3">
                                     <input type="text"
                                         class="form-control"
+                                        id="branch_prefix" value="{{ isset($branchData) ? $branchData->branch_prefix : 'N/A' }}"
+                                        readonly>
+                                        <label for="branch_prefix" class="ps-4">Branch Short Name:</label>
+
+                                </div>
+                                <div class="form-floating col-md-4 mb-3">
+                                    <input type="text"
+                                        class="form-control"
                                         id="branch_manager" value="{{ isset($branchData) ? $branchData->branch_manager : 'N/A' }}"
                                         readonly>
                                         <label for="branch_manager" class="ps-4">Name of Branch Manager :</label>
@@ -156,6 +164,14 @@
 
                                 </div>
 
+                                <div class="form-floating col-md-4 mb-3">
+                                    <input type="text"
+                                        class="form-control"
+                                        id="registration_date" value="{{ isset($branchData) ? $branchData->registration_date : 'N/A' }}"
+                                        readonly>
+                                        <label for="registration_date" class="ps-4">Registration Date:</label>
+
+                                </div>
                                                 
 
                                 <!-- Mobile Number (mobile_number) -->

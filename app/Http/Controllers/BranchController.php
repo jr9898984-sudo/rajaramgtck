@@ -45,10 +45,12 @@ class BranchController extends Controller
         $data['entities'] = CompanyEntity::select('company_entity_id', 'entity_name')->where('is_active', 1)->get();
     
         // Initialize query for branch entities
-        $branchQuery = BranchEntity::select(['company_branch.*', 'company_entity.company_id'])
+        $branchQuery = BranchEntity::select(['company_branch.*', 'company_entity.company_id','company_entity.entity_name','company.company_name'])
         ->join('company_entity', 'company_entity.company_entity_id', '=', 'company_branch.company_entity_id')
+        ->join('company', 'company_entity.company_id', '=', 'company.company_id')
         ->where('company_branch.is_active', 1)
         ->where('company_entity.is_active', 1)
+        ->where('company.is_active', 1)
         ->when(isset($companyEntityId), function ($query) use ($companyEntityId) {
             return $query->where('company_branch.company_entity_id', $companyEntityId);
         });

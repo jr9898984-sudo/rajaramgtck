@@ -74,6 +74,15 @@
 
                                     </div>
 
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <input type="text"
+                                            class="form-control"
+                                            id="pincode" value="{{ isset($companyData) ? $companyData->pincode : 'N/A' }}"
+                                            readonly>
+                                            <label class="required ps-4" for="pincode">Pincode:</label>
+
+                                    </div>
+
                                     <!-- State -->
                                     <div class="form-floating col-md-4 mb-3">
                                         <input type="text"
@@ -118,7 +127,7 @@
                                             class="form-control"
                                             id="commencement_date" value="{{ isset($companyData) ? $companyData->commencement_date : 'N/A' }}"
                                             readonly>
-                                            <label for="commencement_date" class="ps-4">Commencement Date:</label>
+                                            <label for="commencement_date" class="ps-4">Operations Start date:</label>
 
                                     </div>
                             

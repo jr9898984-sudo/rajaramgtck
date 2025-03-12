@@ -83,6 +83,7 @@
                                         <tr>
                                             <th>S.No</th>
                                             <th>ClientID</th>
+                                            <th>Group Name</th>
                                             <th>Entity Name</th>
                                             <th>Branch Count</th>
                                             <th style="text-align: center;">Director Names</th>
@@ -94,6 +95,7 @@
                                             <tr>
                                                 <td>{{ $index + 1 }}</td>
                                                 <td>{{ strtoupper($entities['prefix']).'#'.$entities['company_entity_id'] }}</td>
+                                                <td>{{ $entities['company_name'] }}</td>
                                                 <td>{{ $entities['entity_name'] }}</td>
                                                 <td>
                                                     <a class="btn btn-primary btn-sm" href="{{ 'branch?company_entity_id=' . $entities->company_entity_id }}">
