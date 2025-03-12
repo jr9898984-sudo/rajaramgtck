@@ -30,37 +30,43 @@
                                     </tr>
                                   
                                     <tr>
-                                        <th  colspan="5" style="text-align: left;">Name of Establishment and postal address</th>
-                                        <td colspan="8" style="text-align: left;">@if (isset($details) && count($details))
-                                                {{ $details[0]['company_name'] ?? ($details[0][0]['company_name'] ?? 'No company name available') }},<br>
-                                                {{ $details[0]['branch_address'] ?? ($details[0][0]['branch_address'] ?? 'No branch name available') }} - {{ $details[0]['location_code'] ?? ($details[0][0]['location_code'] ?? 'No location code available') }}, {{ $details[0]['state_name'] ?? ($details[0][0]['state_name'] ?? 'No State available')}}
-                                                @endif</td>
-                                      
-                                    </tr>
-                                    <tr>
-                                        <th  colspan="5" style="text-align: left;">    Name and residential address of the employer including the Managing Agent /
-                                            Managing Director in-charge of day-to-day affairs of the establishment owned
-                                            by a body corporate or Association</th>
-                                        <td colspan="8" style="text-align: left;"> @if (isset($details) && count($details))
-                                                {{ $details[0]['emp_name'] ?? ($details[0][0]['emp_name'] ?? 'No Employer name available') }}, Director <br>
-                                                {{ $details[0]['branch_address'] ?? ($details[0][0]['branch_address'] ?? 'No branch name available') }} - {{ $details[0]['location_code'] ?? ($details[0][0]['location_code'] ?? 'No location code available') }}, {{ $details[0]['state_name'] ?? ($details[0][0]['state_name'] ?? 'No State available')}}
-                                            @endif </td>
-                                    </tr>
-                                  
-                                    <tr>
-                                        <th  colspan="5" style="text-align: left;">Month </th>
-                                        <td colspan="8" style="text-align: left;">@if (isset($details) && count($details))
-                                                    {{ \Carbon\Carbon::parse($details[0]['date_of_suspension'])->format('F-Y') }}
+                                        <th colspan="5" style="text-align: left;">Name of Establishment and postal address</th>
+                                        <td colspan="8" style="text-align: left;">
+                                            @php 
+                                                $data = !empty($details) && isset($details[0]) ? $details[0] : (!empty($detailsnillData) && isset($detailsnillData[0]) ? $detailsnillData[0] : []);
+                                            @endphp
 
-                                                @endif</td>
-                                      
+                                            {{ $data['company_name'] ?? 'No company name available' }},<br>
+                                            {{ $data['branch_address'] ?? 'No branch name available' }} - 
+                                            {{ $data['location_code'] ?? 'No location code available' }}, 
+                                            {{ $data['state_name'] ?? 'No State available' }}
+                                        </td>
                                     </tr>
-                                    
-                                    
-                    
 
-                                
-                                    
+                                    <tr>
+                                        <th colspan="5" style="text-align: left;">
+                                            Name and residential address of the employer including the Managing Agent / 
+                                            Managing Director in charge of day-to-day affairs of the establishment owned 
+                                            by a body corporate or Association
+                                        </th>
+                                        <td colspan="8" style="text-align: left;">
+                                            {{ $data['emp_name'] ?? 'No Employer name available' }}, Director <br>
+                                            {{ $data['branch_address'] ?? 'No branch name available' }} - 
+                                            {{ $data['location_code'] ?? 'No location code available' }}, 
+                                            {{ $data['state_name'] ?? 'No State available' }}
+                                        </td>
+                                    </tr>
+
+                                            <tr>
+                                                    <th colspan="5" style="text-align: left;">Month</th>
+                                                    <td colspan="8" style="text-align: left;">
+                                                        @if (!empty($monthyear))
+                                                            {{ \Carbon\Carbon::parse($monthyear)->format('F-Y') }}
+                                                        @else
+                                                            NIL
+                                                        @endif
+                                                    </td>
+                                                </tr>
                                                 <tr style="text-align: center;">
                                                 <th colspan="1">SL No.</th>
                                                 <th colspan="1">Employee Code</th>
@@ -82,24 +88,47 @@
                                                 @endfor
                                             </tr>
 
-                                            <?php $i=1; ?>  
-                                    @foreach($details as $detail)
-                                        <tr style="text-align: center;">
-                                            <td>{{ $i++ }}</td>
-                                            <td>{{ $detail->employee_id }}</td>
-                                            <td style="text-align: left;">{{ $detail->fullname }} and {{ $detail->current_address_line1 }}</td>
-                                            <td>{{ $detail->BASIC }}</td>
-                                            <td>{{ $detail->designation_name }} and {{ $detail->department_name }}</td>
-                                            <td>{{ $detail->nature_of_misconduct }} and {{ \Carbon\Carbon::parse($detail->date_of_offence)->format('d M, Y') }}</td>
-                                            <td>{{ \Carbon\Carbon::parse($detail->date_of_suspension)->format('d M, Y') }}</td>
-                                            <td>{{ \Carbon\Carbon::parse($detail->commencement_end_date)->format('d M, Y') }}</td>
-                                            <td>{{ $detail->percentage_subsistance_allowance }} and {{ $detail->subsistence_allowance_period }} days</</td>
-                                            <td>{{ $detail->amount_of_subsistance_allowance_paid }}</td>
-                                            <td>{{ $detail->punishment }}</td>
-                                            <td>{{ $detail->suspension_remarks }}</td>
-                                            <td></td>
-                                        </tr>
-                                    @endforeach         
+                                            <?php $i = 1; ?>  
+                                            @if(isset($details) && !empty($details))
+                                                @foreach($details as $detail)
+                                                    <tr style="text-align: center;">
+                                                        <td>{{ $i++ }}</td>
+                                                        <td>{{ isset($detail->employee_id) ? $detail->employee_id : 'NIL' }}</td>
+                                                        <td style="text-align: left;">
+                                                            {{ isset($detail->fullname) ? $detail->fullname : 'NIL' }} and 
+                                                            {{ isset($detail->current_address_line1) ? $detail->current_address_line1 : 'NIL' }}
+                                                        </td>
+                                                        <td>{{ isset($detail->BASIC) ? $detail->BASIC : 'NIL' }}</td>
+                                                        <td>
+                                                            {{ isset($detail->designation_name) ? $detail->designation_name : 'NIL' }} and 
+                                                            {{ isset($detail->department_name) ? $detail->department_name : 'NIL' }}
+                                                        </td>
+                                                        <td>
+                                                            {{ isset($detail->nature_of_misconduct) ? $detail->nature_of_misconduct : 'NIL' }} and 
+                                                            {{ !empty($detail->date_of_offence) ? \Carbon\Carbon::parse($detail->date_of_offence)->format('d M, Y') : 'NIL' }}
+                                                        </td>
+                                                        <td>
+                                                            {{ !empty($detail->date_of_suspension) ? \Carbon\Carbon::parse($detail->date_of_suspension)->format('d M, Y') : 'NIL' }}
+                                                        </td>
+                                                        <td>
+                                                            {{ !empty($detail->commencement_end_date) ? \Carbon\Carbon::parse($detail->commencement_end_date)->format('d M, Y') : 'NIL' }}
+                                                        </td>
+                                                        <td>
+                                                            {{ isset($detail->percentage_subsistance_allowance) ? $detail->percentage_subsistance_allowance : 'NIL' }} and 
+                                                            {{ isset($detail->subsistence_allowance_period) ? $detail->subsistence_allowance_period : 'NIL' }} days
+                                                        </td>
+                                                        <td>{{ isset($detail->amount_of_subsistance_allowance_paid) ? $detail->amount_of_subsistance_allowance_paid : 'NIL' }}</td>
+                                                        <td>{{ isset($detail->punishment) ? $detail->punishment : 'NIL' }}</td>
+                                                        <td>{{ isset($detail->suspension_remarks) ? $detail->suspension_remarks : 'NIL' }}</td>
+                                                        <td></td>
+                                                    </tr>
+                                                @endforeach  
+                                            @else
+                                                <tr>
+                                                    <td colspan="13" style="text-align: center;"><b>No Suspension Data In This Month</b></td>
+                                                </tr>
+                                            @endif
+    
                                    
                                 </thead>
                                
