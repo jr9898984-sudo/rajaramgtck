@@ -3713,8 +3713,9 @@ private function calculatePL($detailsData, $month, $employeeId)
             $data['page'] = "OTRegister.ot_list";
 
             // Fetch the branch filter from the request
-            $branch = $request->query('branch', null);
-            $year = $request->get('year');
+            $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
+            $state = $request->input('state');
+            $branchSelect = $request->input('branch');
 
 
             // Fetch company hierarchy
@@ -3736,6 +3737,7 @@ private function calculatePL($detailsData, $month, $employeeId)
                     pay_register.branch_entity_id,
                     COALESCE(attendance_register.monthly_start_date, pay_register.monthly_start_date) as monthly_start_date,
                     company_branch.branch_name,
+                    company_branch.branch_state_id,
                     states.id as state_id,
                     states.state_name,
                     company_branch.branch_prefix
@@ -3749,16 +3751,13 @@ private function calculatePL($detailsData, $month, $employeeId)
                     'company_branch.branch_prefix'
                 )
                 ->orderBy('monthly_start_date', 'asc');
-                if ($request->filled('State')) {
-                    $query->where('state_wise_forms.state_id', $request->get('State')); 
+                if (!empty($branchSelect)) {
+                    $query->where('pay_register.branch_entity_id', $branchSelect);
                 }
-            // Apply branch filter if provided
-            if ($branch) {
-                $query->where('pay_register.branch_entity_id', $branch);
-            }
-            if ($year) {
-                $query->whereYear('pay_register.monthly_start_date', $year);
-            }
+            
+                if (!empty($state)) {
+                    $query->where('company_branch.branch_state_id', $state);
+                }
 
             // Retrieve data
             $otregister = $query->get();
