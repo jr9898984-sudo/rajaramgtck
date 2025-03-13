@@ -1134,10 +1134,10 @@ class AllPdfGenrationForms extends Controller
           
     public function childLabourPdfList(Request $request) {
         $data['page'] = "ChildLabourFormA.child_labour_pdf_form_list";
-    
-        // Fetch the branchSelect parameter from the request or default to null
-        $data['states'] = DB::table('states')->select('id', 'state_name')->get();
-        $branch = $request->get('branch');
+        $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
+        $state = $request->input('state');
+        $branchSelect = $request->input('branch');
+       
         $year = $request->get('year');     
         // Fetch company hierarchy
         $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
@@ -1167,22 +1167,16 @@ class AllPdfGenrationForms extends Controller
                 'emp_company_table.employee_id',
             );
             
-    
-            if ($request->filled('state_id')) {
-                $query->where('states.id', $request->get('state_id')); 
-            }
-            
-        
-            // Apply branch filter if provided
-            if ($branch) {
-                $query->where('child_labour.branch_entity_id', $branch);
+
+            if (!empty($branchSelect)) {
+                $query->where('child_labour.branch_entity_id', $branchSelect);
             }
         
-            // Apply year filter if provided
-            if ($year) {
-                $query->whereYear('attendance_register.monthly_start_date', $year);
+            if (!empty($state)) {
+                $query->where('cb1.branch_state_id', $state);
             }
         
+           
         // Execute query and get results
         $attendanceData = $query
             ->groupBy(
