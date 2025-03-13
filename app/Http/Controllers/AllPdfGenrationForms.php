@@ -1784,11 +1784,10 @@ class AllPdfGenrationForms extends Controller
         {
             $data['page'] = "Maternity.maternity_list";
             $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
-            $data['states'] = DB::table('states')->select('id', 'state_name')->get();
+            $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
+            $state = $request->input('state');
+            $branchSelect = $request->input('branch');
 
-            // Extract filters
-            $branch = $request->get('branch');
-            $year = $request->get('year');
 
             // Query to fetch all maternity benefit records along with related employee and branch details
             $query = DB::table('attendance_register')
@@ -1817,21 +1816,15 @@ class AllPdfGenrationForms extends Controller
         
       
         
-            // dd($query->get());
-            if ($request->filled('State')) {
-                $query->where('state_wise_forms.state_id', $request->get('State')); 
+            if (!empty($branchSelect)) {
+                $query->where('attendance_register.branch_entity_id', $branchSelect);
+            }
+        
+            if (!empty($state)) {
+                $query->where('company_branch.branch_state_id', $state);
             }
 
-            // Apply branch filter if provided
-            if ($branch) {
-                $query->where('maternity_benefit.branch_entity_id', $branch);
-            }
-
-            // Apply year filter if provided
-            if ($year) {
-                $query->whereYear('maternity_benefit.maternity_start_date', $year);
-            }
-
+          
             // Fetch results
             $maternityRecords = $query->get();
             // Fetch state-wise form prefixes
