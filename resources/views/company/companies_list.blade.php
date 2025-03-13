@@ -62,26 +62,39 @@
                                         @foreach($companies as $company)
                                             <tr>
                                                 <td>{{ $i++ }}</td>
-                                                <td>{{ $company['company_name'] }}</td>
-                                                <td>{{ $company['company_address'].', '.$company['city']['city_name'].', '.$company['state']['state_name'].' '.$company['pincode'] }}</td>
-
-                                                <td>{{ strtoupper($company['prefix']) }}</td>
+                                                <td>{{ isset($company['company_name']) ? $company['company_name'] : '-' }}</td>
                                                 <td>
-                                                    <a class="btn btn-primary btn-sm" href="{{ ('company-entity?company_id='.$company->company_id) }}">
-                                                        <i class="ri-eye-line"></i> {{ $company->entities_count }}
+                                                    {{ isset($company['company_address']) ? $company['company_address'] : '-' }},
+                                                    {{ isset($company['city']['city_name']) ? $company['city']['city_name'] : '-' }},
+                                                    {{ isset($company['state']['state_name']) ? $company['state']['state_name'] : '-' }}
+                                                    {{ isset($company['pincode']) ? $company['pincode'] : '' }}
+                                                </td>
+                                                <td>{{ isset($company['prefix']) ? strtoupper($company['prefix']) : '-' }}</td>
+                                                <td>
+                                                    <a class="btn btn-primary btn-sm" href="{{ url('company-entity?company_id=' . (isset($company['company_id']) ? $company['company_id'] : '')) }}">
+                                                        <i class="ri-eye-line"></i> {{ isset($company['entities_count']) ? $company['entities_count'] : '0' }}
                                                     </a>
                                                 </td>
                                                 <td>
                                                     <div class="d-flex justify-content-around">
-                                                        <a class="btn btn-primary btn-sm" href="{{ '/companies/'.$company['company_id'] }}" aria-label="Edit Company">
+                                                        <a class="btn btn-primary btn-sm" href="{{ url('/companies/' . (isset($company['company_id']) ? $company['company_id'] : '')) }}" aria-label="Edit Company">
                                                             <i class="ri-pencil-line"></i> Edit Group
                                                         </a>
-                                                        <button type="submit" class="btn btn-danger btn-sm" onclick="deleteCompany({{ $company['company_id'] }},'{{ $company['company_name'] }}',{{ $company->entities_count }})" aria-label="Delete Company">Delete</button>
+                                                        <button type="submit" class="btn btn-danger btn-sm" 
+                                                            onclick="deleteCompany(
+                                                                {{ isset($company['company_id']) ? $company['company_id'] : 'null' }},
+                                                                '{{ isset($company['company_name']) ? $company['company_name'] : '' }}',
+                                                                {{ isset($company['entities_count']) ? $company['entities_count'] : '0' }}
+                                                            )" 
+                                                            aria-label="Delete Company">
+                                                            Delete
+                                                        </button>
                                                     </div>
                                                 </td>
                                             </tr>
                                         @endforeach
                                     </tbody>
+
                                 </table>
                             </div>
                         </div>
