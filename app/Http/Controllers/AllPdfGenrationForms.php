@@ -2515,10 +2515,11 @@ private function calculatePL($detailsData, $month, $employeeId)
                 'employee_count_for_state' => $employeeCountForState,
                 'total_emoluments_payable' => $totalEmolumentsPayable,
                 'total_fines' => $totalFines, // Total fines added
-                'allowance' => $totalAllowance, // Total deductions added
-                'total_allowance_deductions' => $totalDeductions, // Total deductions added
+                'total_deductions' => $totalDeductions, // Total deductions added
                 'total_net_payable' => $totalnetpayable, // New field for earned wages
                 'count_employees_with_deductions' => $countEmployeesWithDeductions, // Count of employees with deductions
+                'allowance' => $totalAllowance, 
+                'total_allowance_deductions' => $totalDeductions, // Total deductions added
             ];
         });
     }
