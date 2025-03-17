@@ -66,7 +66,8 @@ class MailController extends Controller
         $tokenKey = env('PAYMENT_REMINDER_TOKEN');
     
         // Send email only if there are due payments
-        Mail::to('n.raju@greentickhr.com')->send(new PaymentCalendarEmail($paymentCalendarData, $tokenKey));
+        Mail::to(['n.raju@greentickhr.com', 'techsupport@greentickhr.com'])
+        ->send(new PaymentCalendarEmail($paymentCalendarData, $tokenKey));
     
         // Redirect with success message
         return redirect()->route('calendar.list')->with('success', 'Payment reminder email sent successfully for today and tomorrow!');
