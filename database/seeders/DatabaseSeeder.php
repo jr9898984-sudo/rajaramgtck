@@ -60,6 +60,8 @@ class DatabaseSeeder extends Seeder
             ReligionSeeder::class,
             ContentRegister::class,
             StateWiseAllFormsDataSeeder::class,
+            CalendarSeeder::class,
+
         ]);
 
     }

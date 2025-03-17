@@ -89,6 +89,8 @@ use App\Http\Controllers\TnNfHolidayFormPdfFormController;
 use App\Http\Controllers\TnRegisterEmpPdfFormController  ; 
 use App\Http\Controllers\TnWorkMenPdfFormController; 
 use App\Http\Controllers\TnLwfFormBGranarayHalfPdfFormController; 
+use App\Http\Controllers\CalendarController;
+
 
 
 
@@ -779,10 +781,16 @@ Route::resource('user', UserController::class);
 Route::resource('user-role', UserRoleController::class);
 Route::resource('designations', DesignationController::class);
 // Route::resource('forms', empyformdetailsController::class);
+Route::get('calendar-list', [CalendarController::class, 'index'])->name('calendar.list');
+
+ Route::get('add-calendar-list',[CalendarController:: class, 'create']);
+ Route::get('/download-sample-calender', [CalendarController::class, 'downloadSampleCalender'])->name('downloadSampleCalender');
+ Route::post('/upload-file-calnder', [CalendarController::class, 'uploadFile'])->name('uploadFile');
+ Route::post('calender-store-or-update/{calender_id?}', [CalendarController::class, 'storeOrUpdate'])->name('calender.storeOrUpdate');
+
+ Route::get('/view-all-calendar', [CalendarController::class, 'getCalenderData'])->name('View-all-calendar.list');
+
+ Route::get('/delete-calender_id_wise/{id}', [CalendarController::class, 'delete']);
 
 Route::get('/get-entities/{companyId}', [CompanyHierarchyController::class, 'getEntities']);
-
-
-
-
 Route::resource('directors', DirectorController::class);

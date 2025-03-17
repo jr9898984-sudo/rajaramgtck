@@ -18,10 +18,15 @@ class DropdownComponent extends Component
     {
         // Initialize with default items or an empty list
         $this->items = DB::table('calendar_data')
-            ->whereBetween('due_date', [date('Y-m-01 00:00:00'), date('Y-m-t 23:59:59')])
-            ->get()
-            ->groupBy('stateId')
-            ->toArray();
+        ->leftJoin('states', 'calendar_data.stateId', '=', 'states.id')
+        ->whereBetween('due_date', [date('Y-m-01 00:00:00'), date('Y-m-t 23:59:59')])
+        ->select('calendar_data.*', 'states.state_name')
+        ->get()
+        ->groupBy(function ($item) {
+            return $item->state_name == 0 ? 'All States' : $item->state_name;
+        })
+        ->toArray();    
+    
     }
 
     public function increment()
@@ -63,11 +68,16 @@ class DropdownComponent extends Component
         }
         //dd($typ);
         $this->items = DB::table('calendar_data')
-            ->whereBetween('due_date', [$value[0], $value[1]])
-            ->whereIn('type', $typ)
-            ->get()
-            ->groupBy('stateId')
-            ->toArray();
+        ->leftJoin('states', 'calendar_data.stateId', '=', 'states.id')
+        ->whereBetween('due_date', [$value[0], $value[1]])
+        ->whereIn('type', $typ)
+        ->select('calendar_data.*', 'states.state_name')
+        ->get()
+        ->groupBy(function ($item) {
+            return empty($item->state_name) || $item->state_name == 0 ? 'All States' : $item->state_name;
+        })
+        ->toArray();
+    
 
     }
     public function render()
