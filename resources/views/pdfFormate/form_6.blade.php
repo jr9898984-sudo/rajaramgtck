@@ -187,8 +187,10 @@
                                             <th>{{ $details->sum('spl_all') }}</th>
                                             <th>{{ $details->sum('others') }}</th>
                                             <th>{{ $details->sum('earned_wages_total') }}</th>
-                                            <th>{{ $details->sum('pf') }}</th>
-                                            <th>{{ $details->sum('esi') }}</th>
+                                            <th>{{ $details->sum(function ($item) {
+                                                return is_numeric($item['pf']) ? $item['pf'] : 0;}) }}</th>
+                                            <th>{{ $details->sum(function ($item) {
+                                                return is_numeric($item['esi']) ? $item['esi'] : 0;}) }}</th>
                                             <th>-</th>
                                             <th>{{ $details->sum('') }}</th>
                                             <th>{{ $details->sum('pt') }}</th>

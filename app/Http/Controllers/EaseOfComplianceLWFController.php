@@ -36,7 +36,7 @@ class EaseOfComplianceLWFController extends Controller
             }) // Using LEFT JOIN to prevent duplication issues
             ->select(
                 'ease_compliance_lwf.branch_entity_id',
-                'ease_compliance_lwf.ease_compliance_date',
+                DB::raw("MAX(ease_compliance_lwf.ease_compliance_date) as ease_compliance_date"),
                 'ease_compliance_lwf.category',
 
                 'emp_company_table.employee_id',
@@ -48,12 +48,14 @@ class EaseOfComplianceLWFController extends Controller
             ->where('ease_compliance_lwf.is_active', 1)
             ->groupBy(
                 'ease_compliance_lwf.branch_entity_id',
-                'ease_compliance_lwf.ease_compliance_date',
+                'ease_compliance_lwf.category',
                 'emp_company_table.employee_id',
                 'company_branch.branch_name',
                 'states.id',
-                'states.state_name'
-            ); // Grouping to prevent duplication
+                'states.state_name',
+                DB::raw("DATE_FORMAT(ease_compliance_lwf.ease_compliance_date, '%Y-%m')")
+            );
+            
     
         // Apply branch filter if provided
         if ($request->filled('branch')) {
@@ -80,34 +82,34 @@ class EaseOfComplianceLWFController extends Controller
             'branchSelect' => 'required',
             'ease_compliance_date' => 'required',
         ]);
-
+    
         $companyId = $request->input('companySelect');
         $entityId = $request->input('entitySelect');
         $branchId = $request->input('branchSelect');
         $ease_compliance_date = $request->input('ease_compliance_date');
-
+    
         if (!$request->hasFile('file')) {
             return back()->with('error', 'No file selected.');
         }
-
+    
         $file = $request->file('file');
         $fileName = $file->getClientOriginalName();
         $filePath = $file->storeAs('uploads/PayRegister/', $fileName, 'public');
         $fullPath = storage_path('app/public/uploads/PayRegister/' . $fileName);
-
+    
         $rows = Excel::toArray([], $fullPath);
         $sheet = $rows[0] ?? [];
-
+    
         if (count($sheet) < 2) {
             return back()->with('error', 'The file must contain a header row and at least one data row.');
         }
-
+    
         $headers = array_map('trim', $sheet[0]);
         $formattedData = [];
         foreach (array_slice($sheet, 1) as $row) {
             $formattedData[] = array_combine($headers, $row);
         }
-
+    
         // Fetch employees from the database
         $employees = DB::table('emp_company_table as ec')
             ->join('employee_personal_details as ep', 'ec.employee_personal_id', '=', 'ep.emp_per_id')
@@ -120,95 +122,145 @@ class EaseOfComplianceLWFController extends Controller
             ->select('ec.employee_id', 'cb.branch_state_id')
             ->get()
             ->keyBy('employee_id');
-
+    
         $comparisonResults = [];
         $errors = [];
         $processedEmployeeIds = [];
-
+    
+        // Category Mapping
+        $categoryMapping = [
+            'High Skilled' => 'highly_skilled',
+            'Skilled' => 'skilled',
+            'Semi Skilled' => 'semi_skilled',
+            'Unskilled' => 'unskilled',
+        ];
+    
         foreach ($formattedData as $row) {
             $branchCode = $row['BRANCH_CODE'] ?? null;
             $employeeId = $row['EMP_CODE'] ?? null;
             $category = $row['CATEGORY'] ?? null;
-
+    
             if ($employeeId && in_array($employeeId, $processedEmployeeIds)) {
                 $errors[] = "Duplicate employee ID: $employeeId";
                 continue;
             }
-
+    
             $processedEmployeeIds[] = $employeeId;
-
+    
             if ($employeeId && isset($employees[$employeeId])) {
                 $employee = $employees[$employeeId];
                 $stateId = $employee->branch_state_id;
-
+    
                 // Fetch pay register JSON data
+                $attendanceRegister = DB::table('attendance_register')
+                ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
+                ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
+                ->where('emp_company_table.employee_id', $employeeId)
+                ->select(
+                    'attendance_register.emp_details',
+                    'emp_company_table.employee_personal_id',
+                    'attendance_register.monthly_start_date' // <-- Added this line
+                )
+                ->first();
+
+                $empDetails = json_decode($attendanceRegister->emp_details ?? '{}', true);
+                $empBasicWages = $empDetails['EAGES_fIXED_INCLUDING_VDA'] ?? 0;
+
+                // Check if any data exists in new_notification_skilled_wages for the state
+                $wageDataExists = DB::table('new_notification_skilled_wages')
+                ->where('state_id', $stateId)
+                ->exists();
+
+                if (!$wageDataExists) {
+                $stateName = DB::table('states')->where('id', $stateId)->value('state_name');
+                $errors[] = "Error: No compliance skill wages data found for state '{$stateName}'. Please upload minimum wages data before proceeding.";
+                continue;
+                }
+
+                // Retrieve the most recent notification before or on the attendance date
+                $currentNotification = DB::table('new_notification_skilled_wages')
+                ->where('state_id', $stateId)
+                ->where('notification_date', '<=', $attendanceRegister->monthly_start_date)
+                ->orderBy('notification_date', 'desc')
+                ->first();
+                // Retrieve the next future notification after the attendance date
+                $nextNotification = DB::table('new_notification_skilled_wages')
+                ->where('state_id', $stateId)
+                ->where('notification_date', '>', $attendanceRegister->monthly_start_date)
+                ->orderBy('notification_date', 'asc')
+                ->first();
+
+                // Define the valid date range for the notification
+                $startDate = $currentNotification->notification_date;
+                $endDate = $nextNotification->notification_date ?? '2099-12-31'; // Default if no future notification exists
+
+                // Validation logic to ensure the attendance date falls within the valid notification period
+                if (strtotime($attendanceRegister->monthly_start_date) >= strtotime($startDate) &&
+                strtotime($attendanceRegister->monthly_start_date) < strtotime($endDate)) {
+
+                // Assign valid wages data from the current notification
+                $validWagesData = $currentNotification;
+                } else {
+                // Fetch the state name for better error clarity
+                $stateName = DB::table('states')->where('id', $stateId)->value('state_name');
+                $errors[] = "Error: Attendance data does not match valid notification period for state '{$stateName}'.";
+                }
+
+                // Map category to correct database column
+                $categoryKey = $categoryMapping[$category] ?? null;
+
+                if ($validWagesData && $categoryKey && isset($validWagesData->{$categoryKey})) {
+                $minWageValue = $validWagesData->{$categoryKey};
+                } else {
+                $minWageValue = 0; // Default if no category value is found
+                }
+
+                // Calculate daily wages by dividing by 26
+                $minWageValueDaily = $minWageValue / 26;
+                $empBasicWagesDaily = $empBasicWages / 26;
+
+                // Compare daily wages
+                if ($empBasicWagesDaily < $minWageValueDaily) {
+                $errors[] = "Employee ID {$employeeId} has wages lower than required for category '{$category}'. Attendance Register EAGES_fIXED_INCLUDING_VDA Wages (Daily): {$empBasicWagesDaily}, Minimum Wages (Daily): {$minWageValueDaily}.";
+                }
+
+    
+                    $comparisonResults[] = array_merge($row, ['status' => 'Valid']);
+                } else {
+                    $errors[] = "Employee ID {$employeeId} not found in the database.";
+                }
+            }
+    
+            // If there are errors, return without proceeding further
+            if (!empty($errors)) {
+                session()->flash('error', implode('<br>', $errors));
+                return back();
+            }
+    
+        // Save valid data to the database
+        foreach ($comparisonResults as $result) {
             $payRegister = DB::table('pay_register')
                 ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
                 ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
-                ->where('emp_company_table.employee_id', $employeeId)
-                ->select('pay_register.emp_details', 'emp_company_table.employee_personal_id')
+                ->select('emp_company_table.employee_personal_id','emp_company_table.emp_comapny_job_id')
+                ->where('emp_company_table.employee_id', $result['EMP_CODE'])
                 ->first();
-
-            $empDetails = json_decode($payRegister->emp_details ?? '{}', true);
-            $empBasicWages = $empDetails['BASIC'] ?? 0;
-
-            // Fetch minimum wages for the category
-            $minWages = DB::table('new_notification_skilled_wages')
-                ->where('state_id', $stateId)
-                ->first();
-
-            // Check if the category exists as a key in the fetched row
-            if ($minWages && isset($minWages->{$category})) {
-                $minWageValue = $minWages->{$category};
+    
+            if ($payRegister) {
+                EaseComplianceLWFModel::create([
+                    'employee_id' => $payRegister->emp_comapny_job_id,
+                    'category' => $result['CATEGORY'],
+                    'branch_entity_id' => $branchId,
+                    'ease_compliance_date' => $ease_compliance_date,
+                ]);
             } else {
-                $minWageValue = 0; // Default if no category value is found
+                session()->flash('error', "Employee ID {$result['EMP_CODE']} not found in pay_register.");
             }
-
-            if ($empBasicWages < $minWageValue) {
-                $errors[] = "Employee ID {$employeeId} has wages lower than required for category '{$category}'. 
-                Pay Register Basic Wages: {$empBasicWages}, Minimum Wages: {$minWageValue}.";
-                continue;
-            }
-            $comparisonResults[] = array_merge($row, ['status' => 'Valid']);
-        } else {
-            $errors[] = "Employee ID {$employeeId} not found in the database.";
         }
-    }
-
-    // If there are errors, return without proceeding further
-    if (!empty($errors)) {
-        session()->flash('error', implode('<br>', $errors));
-        return back();
-    }
-
-    // Save valid data to the database
-    foreach ($comparisonResults as $result) {
-        // Fetch the employee data from the pay_register table
-        $payRegister = DB::table('pay_register')
-            ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
-            ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
-            ->select('emp_company_table.employee_personal_id','emp_company_table.emp_comapny_job_id')
-            ->where('emp_company_table.employee_id', $result['EMP_CODE'])
-            ->first();
     
-        // Check if the employee exists in the pay_register table
-        if ($payRegister) {
-            EaseComplianceLWFModel::create([
-                'employee_id' => $payRegister->emp_comapny_job_id,
-                'category' => $result['CATEGORY'],
-                'branch_entity_id' => $branchId,
-                'ease_compliance_date' => $ease_compliance_date,
-            ]);
-        } else {
-            // Handle cases where the employee is not found in the pay_register table
-            session()->flash('error', "Employee ID {$result['EMP_CODE']} not found in pay_register.");
-        }
+        return back()->with('success', 'Data successfully uploaded.');
     }
-    
-    return back()->with('success', 'Data successfully uploaded.');
-}
-
-  private function processEmployeeData($data, $employees)
+      private function processEmployeeData($data, $employees)
   {
     $comparisonResults = [];
     $duplicates = [];
