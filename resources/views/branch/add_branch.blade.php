@@ -31,7 +31,7 @@
                         </div>
                     <div class="card-body ">
                         <div class="new-user-info">
-                            <form action="{{ '/branch' }}" method="post">
+                            <form action="{{ '/branch' }}" method="post" enctype="multipart/form-data">
                                 <!-- CSRF Token -->
                                 @csrf
                                 <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0' }}">
@@ -198,23 +198,6 @@
                                         @enderror
                                     </div>
 
-                                    <!-- Registration Number -->
-                                    <div class="form-floating col-md-4 mb-3">
-                                        <input type="text" class="form-control @error('reg_no') is-invalid @enderror" id="reg_no" name="reg_no" placeholder="Registration Number" value="{{ old('reg_no', isset($branchData) ? $branchData->reg_no : '') }}">
-                                        <label for="reg_no"  class="ps-4">Registration No <span class="requiredClass">*</span></label>
-                                        @error('reg_no')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
-
-                                    <div class="form-floating col-md-4 mb-3">
-                                        <input type="date" class="form-control @error('registration_date') is-invalid @enderror" id="registration_date" name="registration_date" placeholder="Registration Number" value="{{ old('registration_date', isset($branchData) ? $branchData->registration_date : '') }}">
-                                        <label for="registration_date"  class="ps-4">Registration Date <span class="requiredClass">*</span></label>
-                                        @error('registration_date')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
-
                                     <!-- Mobile Number -->
                                     <div class="form-floating col-md-4 mb-3">
                                         <input type="text" class="form-control @error('mobile_number') is-invalid @enderror" id="mobile_number" name="mobile_number" placeholder="Enter Mobile Number" minlength="10" maxlength="10" pattern="[0-9]{10}" value="{{ old('mobile_number', isset($branchData) ? $branchData->mobile_number : '') }}">
@@ -232,6 +215,143 @@
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
+
+                                     <!-- Shops & Establishments (S&E) -->
+                                     <div class="form-floating col-md-4 mb-3">
+                                        <select class="form-control" id="se_registered" name="se_registered">
+                                            <option value="">Select</option>
+                                            <option value="Yes" {{ (isset($branchData) && $branchData->reg_no) || old('reg_no') ? 'selected' : '' }}>Yes</option>
+                                            <option value="No" {{ old('se_registered', isset($branchData) && !$branchData->reg_no ? 'No' : null) === 'No' ? 'selected' : '' }}>No</option>
+                                        </select>
+                                        <label for="se_registered" class="ps-4">Are you registered under S&E? <span class="requiredClass">*</span></label>
+                                    </div>
+
+                                    <!-- S&E Registration Number Field -->
+                                    <div class="form-floating col-md-4 mb-3" id="se_number_field" style="display: none;">
+                                        <input type="text" class="form-control @error('reg_no') is-invalid @enderror" id="reg_no" name="reg_no" placeholder="S&E Registration Number" value="{{ old('reg_no', isset($branchData) ? $branchData->reg_no : '') }}">
+                                        <label for="reg_no" class="ps-4">S&E Registration Number <span class="requiredClass">*</span></label>
+                                        @error('reg_no')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
+                                    <div class="form-floating col-md-4 mb-3" id="reg_date_field" style="display: none;">
+                                        <input type="date" class="form-control @error('registration_date') is-invalid @enderror" id="registration_date" name="registration_date" placeholder="Registration Number" value="{{ old('registration_date', isset($branchData) ? $branchData->registration_date : '') }}">
+                                        <label for="registration_date"  class="ps-4">S&E Registration Date <span class="requiredClass">*</span></label>
+                                        @error('registration_date')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
+                                    <!-- S&E File Upload Field -->
+                                    <div class="form-floating col-md-4 mb-3" id="se_file_field" style="display: {{ isset($branchData) && $branchData->se_registered === 'Yes' ? 'block' : (old('se_registered') === 'Yes' ? 'block' : 'none') }};">
+                                        <input type="file" class="form-control @error('se_document') is-invalid @enderror" id="se_document" name="se_document" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+                                        <div class="invalid-feedback">Please upload the document. <span class="requiredClass">*</span></div>
+                                        @error('se_document')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
+                                    @if(isset($branchData) && !empty($branchData['reg_no']))
+                                        <div class="form-floating col-md-4 mb-3" id="update_se_document_field">
+                                            @if(!empty($branchData['se_doc_path']))
+                                                <a href="{{ route('downloadBranchSe', ['registration_date' => $branchData['registration_date']]) }}" target="_blank">
+                                                    <img class="form-control-image" src="{{ $se_img_path ?? asset('assets/images/layouts/page-7/nofiles.png') }}" 
+                                                        alt="S&E Document" style="width: 80px; height: auto;">
+                                                    <h6 class="mt-2">{{ 'S&E_' . $branchData['reg_no'] }}</h6>
+                                                </a>
+                                            @else
+                                                <img class="form-control-image" src="{{ asset('assets/images/layouts/page-7/nofiles.png') }}" 
+                                                    alt="No Document" style="width: 80px; height: auto;">
+                                                <h6 class="mt-2">No Document</h6>
+                                            @endif
+                                        </div>
+                                    @endif
+                                   
+
+                                    <!-- Labour Welfare Fund (LWF) -->
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <select class="form-control" id="lwf_registered" name="lwf_registered">
+                                            <option value="">Select</option>
+                                            <option value="Yes" {{ (isset($branchData) && $branchData->lwf_number) || old('lwf_number') ? 'selected' : '' }}>Yes</option>
+                                            <option value="No" {{ old('lwf_registered', isset($branchData) && !$branchData->lwf_number ? 'No' : null) === 'No' ? 'selected' : '' }}>No </option>
+                                        </select>
+                                        <label for="lwf_registered" class="ps-4">Are you registered under LWF? <span class="requiredClass">*</span></label>
+                                    </div>
+
+                                    <!-- LWF Registration Number Field -->
+                                    <div class="form-floating col-md-4 mb-3" id="lwf_number_field" style="display: none;">
+                                        <input type="text" class="form-control" id="lwf_number" name="lwf_number" placeholder="LWF Registration Number" value="{{ isset($branchData) ? $branchData->lwf_number : old('lwf_number') }}">
+                                        <label for="lwf_number" class="ps-4">LWF Registration Number</label>
+                                    </div>
+
+                                    <!-- LWF File Upload Field -->
+                                    <div class="form-floating col-md-4 mb-3" id="lwf_file_field" style="display: {{ isset($branchData) && $branchData->lwf_registered === 'Yes' ? 'block' : (old('lwf_registered') === 'Yes' ? 'block' : 'none') }};">
+                                        <input type="file" class="form-control @error('lwf_document') is-invalid @enderror" id="lwf_document" name="lwf_document">
+                                        <div class="invalid-feedback">Please upload the document. <span class="requiredClass">*</span></div>
+                                        @error('lwf_document')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
+                                    @if(isset($branchData) && !empty($branchData['lwf_number']))
+                                        <div class="form-floating col-md-4 mb-3" id="update_lwf_document_field">
+                                            @if(!empty($branchData['lwf_doc_path']))
+                                                <a href="{{ route('downloadBranchLwf', ['lwf_number' => $branchData['lwf_number']]) }}" target="_blank">
+                                                    <img class="form-control-image" src="{{ $lwf_img_path ?? asset('assets/images/layouts/page-7/nofiles.png') }}" 
+                                                        alt="LWF Document" style="width: 80px; height: auto;">
+                                                    <h6 class="mt-2">{{ 'LWF_' . $branchData['lwf_number'] }}</h6>
+                                                </a>
+                                            @else
+                                                <img class="form-control-image" src="{{ asset('assets/images/layouts/page-7/nofiles.png') }}" 
+                                                    alt="No Document" style="width: 80px; height: auto;">
+                                                <h6 class="mt-2">No Document</h6>
+                                            @endif
+                                        </div>
+                                    @endif
+                                    
+
+                                    <!-- Professional Tax (PT) -->
+                                    <div class="form-floating col-md-4 mb-3">
+                                    <select class="form-control" id="pt_registered" name="pt_registered">
+                                        <option value="">Select</option>
+                                        <option value="Yes" {{ (isset($branchData) && $branchData->pt_number) || old('pt_number') ? 'selected' : '' }}>Yes</option>
+                                        <option value="No" {{ old('pt_registered', isset($branchData) && !$branchData->pt_number ? 'No' : null) === 'No' ? 'selected' : '' }}>No </option>
+                                    </select>
+                                    <label for="pt_registered" class="ps-4">Are you registered under PT? <span class="requiredClass">*</span></label>
+                                    </div>
+
+                                    <!-- PT Registration Number Field -->
+                                    <div class="form-floating col-md-4 mb-3" id="pt_number_field" style="display: none;">
+                                    <input type="text" class="form-control" id="pt_number" name="pt_number" placeholder="PT Registration Number" value="{{ isset($branchData) ? $branchData->pt_number : old('pt_number') }}">
+                                    <label for="pt_number" class="ps-4">PT Registration Number</label>
+                                    </div>
+
+                                    <!-- PT File Upload Field -->
+                                    
+                                    <div class="form-floating col-md-4 mb-3" id="pt_file_field" style="display: {{ isset($branchData) && $branchData->pt_registered === 'Yes' ? 'block' : (old('pt_registered') === 'Yes' ? 'block' : 'none') }};">
+                                        <input type="file" class="form-control @error('pt_document') is-invalid @enderror" id="pt_document" name="pt_document">
+                                        <div class="invalid-feedback">Please upload the document . <span class="requiredClass">*</span></div>
+                                            @error('pt_document')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                    </div>
+                                    @if(isset($branchData) && !empty($branchData['pt_number']))
+                                        <div class="form-floating col-md-4 mb-3" id="update_gst_document_field">
+                                            @if(!empty($branchData['pt_doc_path']))
+                                                <a href="{{ route('downloadBranchPt', ['pt_number' => $branchData['pt_number']]) }}" target="_blank">
+                                                    <img class="form-control-image" src="{{ $pt_img_path ?? asset('assets/images/layouts/page-7/nofiles.png') }}" 
+                                                        alt="PT Document" style="width: 80px; height: auto;">
+                                                    <h6 class="mt-2">{{ 'PT_' . $branchData['pt_number'] }} </h6>
+                                                </a>
+                                            @else
+                                                <img class="form-control-image" src="{{ asset('assets/images/layouts/page-7/nofiles.png') }}" 
+                                                    alt="No Document" style="width: 80px; height: auto;">
+                                                <h6 class="mt-2">No Document</h6>
+                                            @endif
+                                        </div>
+                                    @endif
+
                                 </div>
 
                                 <div class="form-group col-md-12 text-center">
@@ -299,4 +419,33 @@ let selectedBranchId = @json(old('branch', isset($branchData) ? $branchData->bra
             }
         });
     });
+
+
+    $(document).ready(function() {
+    // Function to toggle visibility based on selection
+    function toggleFields(selectId, numberFieldId, dateFieldId, fileFieldId) {
+        var isRegistered = $(selectId).val() === 'Yes';
+        $(numberFieldId).toggle(isRegistered);
+        $(dateFieldId).toggle(isRegistered);
+        $(fileFieldId).toggle(isRegistered);
+    }
+
+    // Initialize the fields based on current selections
+    toggleFields('#lwf_registered', '#lwf_number_field', '', '#lwf_file_field');
+    toggleFields('#pt_registered', '#pt_number_field', '', '#pt_file_field');
+    toggleFields('#se_registered', '#se_number_field', '#reg_date_field', '#se_file_field');
+
+    // Add event listeners for changes
+    $('#lwf_registered').change(function() {
+        toggleFields('#lwf_registered', '#lwf_number_field', '', '#lwf_file_field');
+    });
+    $('#pt_registered').change(function() {
+        toggleFields('#pt_registered', '#pt_number_field', '', '#pt_file_field');
+    });
+    $('#se_registered').change(function() {
+        toggleFields('#se_registered', '#se_number_field', '#reg_date_field', '#se_file_field');
+    });
+});
+
+
 </script>
