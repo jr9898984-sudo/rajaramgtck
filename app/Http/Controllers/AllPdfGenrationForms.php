@@ -2508,12 +2508,13 @@ private function calculatePL($detailsData, $month, $employeeId)
                             + ($empDetails['MED_ALLOW'] ?? 0) + ($empDetails['ATTENDANCE_BONUS'] ?? 0) + ($empDetails['SPL_ALL'] ?? 0)
                             + ($empDetails['OT'] ?? 0) + ($empDetails['NFT'] ?? 0) + ($empDetails['MATERNITY_BENEFIT'] ?? 0) + ($empDetails['SUSBSITENCE_ALLOWANCE_IF_ANY'] ?? 0);
 
-            $totalDeduction = ($empDetails['DEDUCTIONS_TOTAL'] ?? 0) - $totalAllowance;
+            $totalDeductions = $totalAllowance - ($empDetails['DEDUCTIONS_TOTAL'] ?? 0);
 
-            $basicwagesbalance = ($empDetails['NET_PAYABLE'] == 0) ? ($empDetails['BASIC'] ?? 0) : 'Nil';
-            $otbalance = ($empDetails['NET_PAYABLE'] == 0) ? ($empDetails['OT'] ?? 0) : 'Nil';
-            $bonusbalance = ($empDetails['NET_PAYABLE'] == 0) ? 0 : 'Nil';
-            $daVdabalance = ($empDetails['NET_PAYABLE'] == 0) ? $totalAllowance : 'Nil';
+            $basicwagesbalance = ($empDetails['NET_PAYABLE'] ?? 0) < 0 ? ($empDetails['BASIC'] ?? 0) :'Nil' ;
+            $otbalance = ($empDetails['NET_PAYABLE'] ?? 0) < 0 ? ($empDetails['OT'] ?? 0) : 'Nil';
+            $bonusbalance = ($empDetails['NET_PAYABLE'] ?? 0) < 0 ? 0 : 'Nil';
+            $daVdabalance = isset($empDetails['NET_PAYABLE']) && $empDetails['NET_PAYABLE'] < 0 ? $totalAllowance : 'Nil';
+                      
 
             return [
                 'branchSelect' => $branchSelect,
@@ -2545,6 +2546,7 @@ private function calculatePL($detailsData, $month, $employeeId)
                 'fines' => $empDetails['FINES'] ?? 0,
                 'damages_loss' => $empDetails['DAMAGES_LOSS'] ?? 0,
                 'deductions_total' => $empDetails['DEDUCTIONS_TOTAL'] ?? 0,
+                'other_deduction' => $empDetails['OTHER_DEDUCTION'] ?? 0,
                 'net_payable' => $empDetails['NET_PAYABLE'] ?? 0,
                 'company_name' => $item->company_name,
                 'branch_address' => $item->branch_address,
@@ -2563,6 +2565,8 @@ private function calculatePL($detailsData, $month, $employeeId)
                 'total_deductions' => $totalDeductions, // Total deductions added
                 'total_net_payable' => $totalnetpayable, // New field for earned wages
                 'count_employees_with_deductions' => $countEmployeesWithDeductions, // Count of employees with deductions
+                'allowance' => $totalAllowance, 
+                'total_allowance_deductions' => $totalDeductions, // Total deductions added
             ];
         });
     }
@@ -2626,7 +2630,7 @@ private function calculatePL($detailsData, $month, $employeeId)
 
             // Fetch the branch parameter from the request
             $branch = $request->query('branch', null);
-
+            $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
             // Fetch company hierarchy
              $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
 
