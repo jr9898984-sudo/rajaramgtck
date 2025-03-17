@@ -23,11 +23,9 @@ class EaseCompliancePdfController extends Controller
     {
         // Fetch company hierarchy
         $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
-        $data['states'] = DB::table('states')->select('id', 'state_name')->get();
-
-        // Fetch branch filter from request
-        $branch = $request->query('branch', null);
-        $year = $request->get('year');
+        $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
+        $state = $request->input('state');
+        $branchSelect = $request->input('branch');
 
     
         // Query to fetch pay register records with relevant joins
@@ -44,22 +42,20 @@ class EaseCompliancePdfController extends Controller
                 'pay_register.monthly_start_date',
                 'company_branch.branch_name',
                 'company_branch.branch_entity_id',
+                'company_branch.branch_state_id',
                 'states.id as state_id',
                 'states.state_name',
                 'company_branch.branch_prefix',
                 'ease_compliance_lwf.ease_compliance_date',
                 DB::raw("JSON_UNQUOTE(JSON_EXTRACT(pay_register.emp_details, '$.BRANCH_CODE')) as branch_code") // Extracting branch_code from emp_details JSON
             );
-        if ($request->filled('State')) {
-            $query->where('state_wise_forms.state_id', $request->get('State')); 
-        }
-        // Apply branch filter if provided
-        if ($branch) {
-            $query->where('ease_compliance_lwf.branch_entity_id', $branch);
-        }
-        if ($year) {
-            $query->whereYear('pay_register.monthly_start_date', $year);
-        }         
+            if (!empty($branchSelect)) {
+                $query->where('pay_register.branch_entity_id', $branchSelect);
+            }
+        
+            if (!empty($state)) {
+                $query->where('company_branch.branch_state_id', $state);
+            }  
         // Execute query and get results, ensuring unique records per branch per month
         $payRegData = $query
             ->groupBy('pay_register.branch_entity_id', 'pay_register.monthly_start_date')
