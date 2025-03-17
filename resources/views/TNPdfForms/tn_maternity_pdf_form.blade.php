@@ -34,10 +34,10 @@
                                     <tr>
                                         <td colspan="3"  style="font-weight: bold;text-align: left;" >Name and Address of Establishment</td>
                                         <td colspan="4"  style=" text-align: left;"> @if (isset($details) && count($details))
-                                                <h2>{{ $details[0]->company_name ?? 'No company name available' }}</h2>
-                                                {{ $details[0]->branch_address ?? 'No branch name available' }} - 
-                                                {{ $details[0]->location_code ?? 'No location code available' }}, 
-                                                {{ $details[0]->state_name ?? 'No State available' }}
+                                                <h2>{{ $details[0]->company_name ?? 'NIL' }}</h2>
+                                                {{ $details[0]->branch_address ?? 'NIL' }} - 
+                                                {{ $details[0]->location_code ?? 'NIL' }}, 
+                                                {{ $details[0]->state_name ?? 'NIL' }}
                                             @endif
                                             </td>
                                     </tr>
@@ -47,8 +47,8 @@
                                     </th>
                                     <td colspan="4" style="text-align: left;">
                                     @if (isset($details) && count($details))
-                                        {{ $details[0]->fullname ?? 'No Employer name available' }} <br>
-                                        {{ $details[0]->father_name ?? 'No Employer name available' }}
+                                        {{ $details[0]->fullname ?? 'NIL' }} <br>
+                                        {{ $details[0]->father_name ?? 'NIL' }}
                                     @endif
 
                                     </td>
@@ -59,11 +59,10 @@
                                     </td>
                                     <td colspan="4" style="text-align: left;">
                                     @if (!empty($details))
-                                        {{ data_get($details, '0.employee_id', data_get($details, '0.0.employee_id', 'No employee_id available')) }}
+                                        {{ data_get($details, '0.employee_id', data_get($details, '0.0.employee_id', 'NIL')) }}
                                     @else
-                                        No details available
+                                    NIL
                                     @endif
-
                                     </td>
                                 </tr>
 
@@ -71,7 +70,7 @@
                                         <th>2</th>
                                         <th colspan="2"style="text-align: left;">Name of husband or father</th>
                                         <td colspan="4" style="text-align: left;"> @if (!empty($details))
-                                        {{ data_get($details, '0.father_name', data_get($details, '0.0.father_name', 'No Employer name available')) }}
+                                        {{ data_get($details, '0.father_name', data_get($details, '0.0.father_name', 'NIL')) }}
                                     @endif
                                     </td>
                                     </tr>
@@ -79,7 +78,7 @@
                                         <th>3</th>
                                         <th colspan="2" style="text-align: left;">Nature of work</th>
                                         <td colspan="4" style="text-align: left;">@if (!empty($details))
-                                {{ data_get($details, '0.nature_of_work', data_get($details, '0.0.nature_of_work', 'No Employer name available')) }}
+                                {{ data_get($details, '0.nature_of_work', data_get($details, '0.0.nature_of_work', 'NIL')) }}
                                     @endif
 
                                    </td>
@@ -94,7 +93,7 @@
                                             $joiningDate = data_get($details, '0.group_date_of_joining', data_get($details, '0.0.group_date_of_joining'));
                                         @endphp
 
-                                        {{ $joiningDate ? \Carbon\Carbon::parse($joiningDate)->format('d-M-Y') : 'No Employer name available' }}
+                                        {{ $joiningDate ? \Carbon\Carbon::parse($joiningDate)->format('d-M-Y') : 'NIL' }}
                                     @endif
                                     </td>
                                     </tr>
@@ -114,54 +113,52 @@
                                                 <th colspan="2">Remarks</th>
                                             </tr>
 
+                                                 @php
+                                                use Carbon\Carbon;
 
+                                                // Get employee details from JSON if available
+                                                $empDetails = isset($details[0]->emp_details) ? $details[0]->emp_details : [];
+
+                                                // Determine the start date for looping (always from January of the current year)
+                                                $yearStartDate = Carbon::now()->startOfYear(); 
+
+                                                // Define maternity start and end dates, if they exist
+                                                $maternityStartDate = !empty($details[0]->maternity_start_date) ? Carbon::parse($details[0]->maternity_start_date) : null;
+                                                $maternityEndDate = !empty($details[0]->maternity_end_date) ? Carbon::parse($details[0]->maternity_end_date) : null;
+
+                                                // Loop through 12 months starting from January of the current year
+                                                for ($i = 0; $i < 12; $i++) {
+                                                    $currentMonth = $yearStartDate->copy()->addMonths($i);
+                                                    $monthYear = $currentMonth->format('Y-m'); // Format: YYYY-MM
+                                                    $monthName = $currentMonth->format('F'); // Full month name
+                                                    $year = $currentMonth->format('Y');
+
+                                                    // Check if the employee is within maternity period
+                                                    $isWithinMaternityPeriod = $maternityStartDate && $maternityEndDate && $currentMonth->between($maternityStartDate, $maternityEndDate);
+                                                    
+                                                    // Retrieve laid-off days and count from employee details (if available)
+                                                    $laidOffDays = isset($empDetails[$monthYear]['laid_off_days']) ? $empDetails[$monthYear]['laid_off_days'] : 'NIL';
+                                                    $loCount = isset($empDetails[$monthYear]['lo_count']) ? $empDetails[$monthYear]['lo_count'] : 'NIL';
+
+                                                    // Ensure NIL values for employees without maternity benefits
+                                                    if (!$isWithinMaternityPeriod) {
+                                                        $laidOffDays = 'NIL';
+                                                        $loCount = 'NIL';
+                                                    }
+                                            @endphp
+
+                                            <tr style="text-align: center;">
+                                                <td></td>
+                                                <td style="text-align: left;">{{ $monthName }} - {{ $year }}</td>
+                                                <td>{{ $laidOffDays > 0 ? $laidOffDays : 'NIL' }}</td>
+                                                <td>{{ $loCount > 0 ? $loCount : 'NIL' }}</td>
+                                                <td>NIL</td>
+                                                <td colspan="2"></td>
+                                            </tr>
 
                                             @php
-    use Carbon\Carbon;
-
-    // Get employee details from JSON if available
-    $empDetails = isset($details[0]->emp_details) ? $details[0]->emp_details : [];
-
-    // Determine the start date for looping (always from January of the current year)
-    $yearStartDate = Carbon::now()->startOfYear(); 
-
-    // Define maternity start and end dates, if they exist
-    $maternityStartDate = !empty($details[0]->maternity_start_date) ? Carbon::parse($details[0]->maternity_start_date) : null;
-    $maternityEndDate = !empty($details[0]->maternity_end_date) ? Carbon::parse($details[0]->maternity_end_date) : null;
-
-    // Loop through 12 months starting from January of the current year
-    for ($i = 0; $i < 12; $i++) {
-        $currentMonth = $yearStartDate->copy()->addMonths($i);
-        $monthYear = $currentMonth->format('Y-m'); // Format: YYYY-MM
-        $monthName = $currentMonth->format('F'); // Full month name
-        $year = $currentMonth->format('Y');
-
-        // Check if the employee is within maternity period
-        $isWithinMaternityPeriod = $maternityStartDate && $maternityEndDate && $currentMonth->between($maternityStartDate, $maternityEndDate);
-        
-        // Retrieve laid-off days and count from employee details (if available)
-        $laidOffDays = isset($empDetails[$monthYear]['laid_off_days']) ? $empDetails[$monthYear]['laid_off_days'] : 'NIL';
-        $loCount = isset($empDetails[$monthYear]['lo_count']) ? $empDetails[$monthYear]['lo_count'] : 'NIL';
-
-        // Ensure NIL values for employees without maternity benefits
-        if (!$isWithinMaternityPeriod) {
-            $laidOffDays = 'NIL';
-            $loCount = 'NIL';
-        }
-@endphp
-
-<tr style="text-align: center;">
-    <td></td>
-    <td style="text-align: left;">{{ $monthName }} - {{ $year }}</td>
-    <td>{{ $laidOffDays > 0 ? $laidOffDays : 'NIL' }}</td>
-    <td>{{ $loCount > 0 ? $loCount : 'NIL' }}</td>
-    <td>NIL</td>
-    <td colspan="2"></td>
-</tr>
-
-@php
-    }
-@endphp
+                                                }
+                                            @endphp
 
                                             <tr>
                                                 <th>6</th>
@@ -170,7 +167,7 @@
                                                     @php
                                                         $date = data_get($details, '0.women_notice_date', data_get($details, '0.0.women_notice_date'));
                                                     @endphp
-                                                    {{ $date ? \Carbon\Carbon::parse($date)->format('d-M-Y') : 'No Date Available' }}
+                                                    {{ $date ? \Carbon\Carbon::parse($date)->format('d-M-Y') : 'NIL' }}
                                                 </td>
                                             </tr>
 
@@ -181,7 +178,7 @@
                                                     @php
                                                         $date = data_get($details, '0.proof_of_delivery_date', data_get($details, '0.0.proof_of_delivery_date'));
                                                     @endphp
-                                                    {{ $date ? \Carbon\Carbon::parse($date)->format('d-M-Y') : 'No Date Available' }}
+                                                    {{ $date ? \Carbon\Carbon::parse($date)->format('d-M-Y') : 'NIL' }}
                                                 </td>
                                             </tr>
 
@@ -192,7 +189,7 @@
                                                     @php
                                                         $date = data_get($details, '0.proof_illness_date', data_get($details, '0.0.proof_illness_date'));
                                                     @endphp
-                                                    {{ $date ? \Carbon\Carbon::parse($date)->format('d-M-Y') : 'No Date Available' }}
+                                                    {{ $date ? \Carbon\Carbon::parse($date)->format('d-M-Y') : 'NIL' }}
                                                 </td>
                                             </tr>
 
@@ -203,7 +200,7 @@
                                                     @php
                                                         $date = data_get($details, '0.women_died_date', data_get($details, '0.0.women_died_date'));
                                                     @endphp
-                                                    {{ $date ? \Carbon\Carbon::parse($date)->format('d-M-Y') : 'No Date Available' }}
+                                                    {{ $date ? \Carbon\Carbon::parse($date)->format('d-M-Y') : 'NIL' }}
                                                 </td>
                                             </tr>
 
@@ -222,7 +219,7 @@
                                                     @php
                                                         $date = data_get($details, '0.maternit_benefit_paid_date', data_get($details, '0.0.maternit_benefit_paid_date'));
                                                     @endphp
-                                                    {{ $date ? \Carbon\Carbon::parse($date)->format('d-M-Y') : 'No Date Available' }}
+                                                    {{ $date ? \Carbon\Carbon::parse($date)->format('d-M-Y') : 'NIL' }}
                                                 </td>
                                             </tr>
 
@@ -234,7 +231,7 @@
                                                     @php
                                                         $date = data_get($details, '0.subsequent_payment_date', data_get($details, '0.0.subsequent_payment_date'));
                                                     @endphp
-                                                    {{ $date ? \Carbon\Carbon::parse($date)->format('d-M-Y') : 'No Date Available' }}
+                                                    {{ $date ? \Carbon\Carbon::parse($date)->format('d-M-Y') : 'NIL' }}
                                                 </td>
                                             </tr>
 
@@ -246,7 +243,7 @@
                                                     @php
                                                         $date = data_get($details, '0.bonus_date', data_get($details, '0.0.bonus_date'));
                                                     @endphp
-                                                    {{ $date ? \Carbon\Carbon::parse($date)->format('d-M-Y') : 'No Date Available' }}
+                                                    {{ $date ? \Carbon\Carbon::parse($date)->format('d-M-Y') : 'NIL' }}
                                                 </td>
                                             </tr>
 
@@ -258,7 +255,7 @@
                                                     @php
                                                         $date = data_get($details, '0.wages_paid_date', data_get($details, '0.0.wages_paid_date'));
                                                     @endphp
-                                                    {{ $date ? \Carbon\Carbon::parse($date)->format('d-M-Y') : 'No Date Available' }}
+                                                    {{ $date ? \Carbon\Carbon::parse($date)->format('d-M-Y') : 'NIL' }}
                                                 </td>
                                             </tr>
 
@@ -270,7 +267,7 @@
                                                     @php
                                                         $date = data_get($details, '0.leave_granted_date', data_get($details, '0.0.leave_granted_date'));
                                                     @endphp
-                                                    {{ $date ? \Carbon\Carbon::parse($date)->format('d-M-Y') : 'No Date Available' }}
+                                                    {{ $date ? \Carbon\Carbon::parse($date)->format('d-M-Y') : 'NIL' }}
                                                 </td>
                                             </tr>
 
