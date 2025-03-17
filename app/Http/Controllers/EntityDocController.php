@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\Request;
 use App\Models\CompanyEntity;
+use App\Models\BranchEntity;
 
 
 class EntityDocController extends Controller{
@@ -156,4 +157,88 @@ public function downloadEntityIncorporationDocument($incorporationDocPath)
     // Return error if the file doesn't exist
     return response()->json(['error' => 'Incorporation document file not found'], 404);
 }
+
+public function downloadBranchPtDocument($ptNumber)
+{
+    // Fetch the GST document information using the gst_number
+    $branchData = BranchEntity::where('pt_number', $ptNumber)->first();
+    
+    if (!$branchData) {
+        return response()->json(['error' => 'PT document not found'], 404);
+    }
+
+    // Access the gst_doc_path property (make sure this contains the relative path in storage)
+    $ptDocPath = $branchData->pt_doc_path;
+    // Use preg_match to extract the file extension
+    preg_match('/\.([a-zA-Z0-9]+)$/', $ptDocPath, $matches);
+    $extension = isset($matches[1]) ? strtolower($matches[1]) : '';
+
+    // Build the relative file path within the storage folder
+    $filePath = "ptInfo/pt_{$ptNumber}.{$extension}";
+    // Check if the file exists
+    if (Storage::exists($filePath)) {
+        $mimeType = Storage::mimeType($filePath);
+        return response()->file(Storage::path($filePath), ['Content-Type' => $mimeType]);
+    }
+
+    // Return error if no file found with the specified extension
+    return response()->json(['error' => 'PT document file not found'], 404);
+}
+
+public function downloadBranchLwfDocument($lwfNumber)
+{   
+    // Fetch the GST document information using the gst_number
+    $branchData = BranchEntity::where('lwf_number', $lwfNumber)->first();
+    
+    if (!$branchData) {
+        return response()->json(['error' => 'LWF document not found'], 404);
+    }
+
+    // Access the gst_doc_path property (make sure this contains the relative path in storage)
+    $lwfDocPath = $branchData->lwf_doc_path;
+    
+    // Use preg_match to extract the file extension
+    preg_match('/\.([a-zA-Z0-9]+)$/', $lwfDocPath, $matches);
+    $extension = isset($matches[1]) ? strtolower($matches[1]) : '';
+    
+    // Build the relative file path within the storage folder
+    $filePath = "lwfInfo/lwf_{$lwfNumber}.{$extension}";
+    
+    // Check if the file exists
+    if (Storage::exists($filePath)) {
+        $mimeType = Storage::mimeType($filePath);
+        return response()->file(Storage::path($filePath), ['Content-Type' => $mimeType]);
+    }
+
+    // Return error if no file found with the specified extension
+    return response()->json(['error' => 'LWF document file not found'], 404);
+}
+
+public function downloadBranchSeDocument($regDateNumber)
+{   
+    // Fetch the GST document information using the gst_number
+    $branchData = BranchEntity::where('registration_date', $regDateNumber)->first();
+    if (!$branchData) {
+        return response()->json(['error' => 'Shop & Establishment document not found'], 404);
+    }
+
+    // Access the gst_doc_path property (make sure this contains the relative path in storage)
+    $seDocPath = $branchData->se_doc_path;
+    
+    // Use preg_match to extract the file extension
+    preg_match('/\.([a-zA-Z0-9]+)$/', $seDocPath, $matches);
+    $extension = isset($matches[1]) ? strtolower($matches[1]) : '';
+    
+    // Build the relative file path within the storage folder
+    $filePath = "seInfo/se_{$regDateNumber}.{$extension}";
+    // Check if the file exists
+    if (Storage::exists($filePath)) {
+        $mimeType = Storage::mimeType($filePath);
+        return response()->file(Storage::path($filePath), ['Content-Type' => $mimeType]);
+    }
+    // Return error if no file found with the specified extension
+    return response()->json(['error' => 'Shop & Establishment document file not found'], 404);
+}
+
+
 }

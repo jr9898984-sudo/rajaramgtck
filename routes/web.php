@@ -230,6 +230,9 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/download-gst-document/{gst_number}', [EntityDocController::class, 'downloadEntityGstDocument'])->name('downloadEntityGst');
     Route::get('/download-incorporation/{entity_name}', [EntityDocController::class, 'downloadEntityIncorporationDocument'])->name('downloadEntityIncorporationDocument');
     Route::get('/download-education/{education_id}', [PaymentController::class, 'downloadEducationFile'])->name('downloadEducationFile');
+    Route::get('/download-pt-document/{pt_number}', [EntityDocController::class, 'downloadBranchPtDocument'])->name('downloadBranchPt');
+    Route::get('/download-lwf-document/{lwf_number}', [EntityDocController::class, 'downloadBranchLwfDocument'])->name('downloadBranchLwf');
+    Route::get('/download-se-document/{registration_date}', [EntityDocController::class, 'downloadBranchSeDocument'])->name('downloadBranchSe');
 
     Route::get('/mail', function () {
         return view('website.mail');
