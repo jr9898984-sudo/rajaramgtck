@@ -74,13 +74,15 @@
                                             <thead>
                                                 <tr>
                                                 <th scope="col">S.No</th>
-                                            <th scope="col">Employee ID</th>
-                                            <th scope="col">Employee Name</th>
-                                            <th scope="col">phone number</th>
-                                            <th scope="col">Email id</th>
-                                            <th scope="col">Date of Birth</th>
-                                            <th scope="col">Group name</th>
-                                            <th scope="col" class="text-center" >Action</th>
+                                                <th scope="col">Group name</th>
+                                                <th scope="col">Employee ID</th>
+                                                <th scope="col">Employee Name</th>
+                                                <th scope="col">phone number</th>
+                                                <th scope="col">Email id</th>
+                                                <th scope="col">Date of Birth</th>
+                                                <th scope="col">Position</th>
+                                                <th scope="col">Experience</th>
+                                                <th scope="col" class="text-center" >Action</th>
 
                                                 </tr>
                                                 <tbody> 
@@ -88,12 +90,15 @@
                                                 @foreach($emp_personal_details as $emp_per_details)
                                                 <tr>
                                                 <td>{{ $i++ }}</td>
+                                                <td>{{ $emp_per_details->company_name }}</td> <!-- Display company name -->
                                                 <td>{{ $emp_per_details->employee_id }}</td>
                                                 <td>{{ $emp_per_details->title }} {{ $emp_per_details->first_name }} {{ $emp_per_details->middle_name }} {{ $emp_per_details->last_name }}</td>
                                                 <td>{{ $emp_per_details->mobile_number }}</td>
                                                 <td>{{ $emp_per_details->personal_email }}</td>
                                                 <td>{{ $emp_per_details->date_of_birth ? \Carbon\Carbon::parse($emp_per_details->date_of_birth)->format('d M, Y') : '' }}</td>
-                                                <td>{{ $emp_per_details->company_name }}</td> <!-- Display company name -->
+                                                <td>{{ $emp_per_details->designation_name ?? 'N/A' }}</td>
+                                                <td>{{ $emp_per_details->experience ?? 'N/A' }}</td>
+
                                                 <td>
                                                     <div class="d-flex justify-content-around">
                                                         <a class="btn btn-primary btn-sm" href="{{ url('employee-all-details?employee_id=' . $emp_per_details->emp_per_id) }}">
