@@ -1778,11 +1778,10 @@ class AllPdfGenrationForms extends Controller
         {
             $data['page'] = "Maternity.maternity_list";
             $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
-            $data['states'] = DB::table('states')->select('id', 'state_name')->get();
+            $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
+            $state = $request->input('state');
+            $branchSelect = $request->input('branch');
 
-            // Extract filters
-            $branch = $request->get('branch');
-            $year = $request->get('year');
 
             // Query to fetch all maternity benefit records along with related employee and branch details
             $query = DB::table('attendance_register')
@@ -1811,21 +1810,15 @@ class AllPdfGenrationForms extends Controller
         
       
         
-            // dd($query->get());
-            if ($request->filled('State')) {
-                $query->where('state_wise_forms.state_id', $request->get('State')); 
+            if (!empty($branchSelect)) {
+                $query->where('attendance_register.branch_entity_id', $branchSelect);
+            }
+        
+            if (!empty($state)) {
+                $query->where('company_branch.branch_state_id', $state);
             }
 
-            // Apply branch filter if provided
-            if ($branch) {
-                $query->where('maternity_benefit.branch_entity_id', $branch);
-            }
-
-            // Apply year filter if provided
-            if ($year) {
-                $query->whereYear('maternity_benefit.maternity_start_date', $year);
-            }
-
+          
             // Fetch results
             $maternityRecords = $query->get();
             // Fetch state-wise form prefixes
@@ -3816,12 +3809,12 @@ private function calculatePL($detailsData, $month, $employeeId)
 
         public function NFlist(Request $request) {
             $data['page'] = "TNNFRegister.tn_national_holidays_pdf_form";
-            // Fetch the branch filter from the request
-            $branch = $request->query('branch', null);
-            $year = $request->get('year');
-            // Fetch company hierarchy
+            $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
+            $state = $request->input('state');
+            $branchSelect = $request->input('branch');
+
+
             $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
-            $data['states'] = DB::table('states')->select('id', 'state_name')->get();
 
             // Query to fetch required data
             $query = PayRegister::with(['company', 'companyEntity', 'branchEntity'])
@@ -3840,6 +3833,7 @@ private function calculatePL($detailsData, $month, $employeeId)
                     company_branch.branch_name,
                     states.id as state_id,
                     states.state_name,
+                    company_branch.branch_state_id,
                     company_branch.branch_prefix
                 ')
                 ->groupBy(
@@ -3852,12 +3846,13 @@ private function calculatePL($detailsData, $month, $employeeId)
                 )
                 ->orderBy('monthly_start_date', 'desc');
 
-            // Apply branch filter if provided
-            if ($branch) {
-                $query->where('pay_register.branch_entity_id', $branch);
+           
+            if (!empty($branchSelect)) {
+                $query->where('pay_register.branch_entity_id', $branchSelect);
             }
-            if ($year) {
-                $query->whereYear('pay_register.monthly_start_date', $year);
+
+            if (!empty($state)) {
+                $query->where('company_branch.branch_state_id', $state);
             }
             // Retrieve NF register data
             $nfregister = $query->get();

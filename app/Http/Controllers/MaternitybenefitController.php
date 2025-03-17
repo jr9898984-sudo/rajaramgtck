@@ -34,6 +34,9 @@ class MaternitybenefitController extends Controller
             'Maternity.maternity_uploadFile_pop_up'
         ];
         $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+        $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
+        $state = $request->input('state');
+        $branchSelect = $request->input('branch');
         
         $query = DB::table('maternity_benefit')
             ->select(
@@ -52,11 +55,13 @@ class MaternitybenefitController extends Controller
     
             ->where('maternity_benefit.is_active', 1)
             ->groupBy('emp_company_table.employee_id'); // Ensure unique employee_id
-    
-        if ($request->filled('branch')) {
-            $query->where('maternity_benefit.branch_entity_id', $request->get('branch'));
-        }
-    
+            if (!empty($branchSelect)) {
+                $query->where('maternity_benefit.branch_entity_id', $branchSelect);
+            }
+        
+            if (!empty($state)) {
+                $query->where('company_branch.branch_state_id', $state);
+            }
         $data['maternity'] = $query->get();
         
         $data['page'] = "Maternity.maternity_benefit_list";
