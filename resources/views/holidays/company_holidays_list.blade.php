@@ -89,25 +89,23 @@
                                                     </thead>
                                                     <tbody>
                                                         <?php $i = 1; ?>
-                                                            @foreach ($companyholiday as $companyholidays)
-                                                                <tr>
-                                                                    <td>{{ $i++ }}</td>
-                                                                    <td>{{ $companyholidays->company_name }}</td>
-                                                                    <td>{{ $companyholidays->entity_name }}</td>
-                                                                    <td>{{ $companyholidays->branch_name }}</td>
-                                                                    <td>
+                                                        @foreach ($companyholiday as $companyholidays)
+                                                            <tr>
+                                                                <td>{{ $i++ }}</td>
+                                                                <td>{{ isset($companyholidays->company_name) ? $companyholidays->company_name : '-' }}</td>
+                                                                <td>{{ isset($companyholidays->entity_name) ? $companyholidays->entity_name : '-' }}</td>
+                                                                <td>{{ isset($companyholidays->branch_name) ? $companyholidays->branch_name : '-' }}</td>
+                                                                <td>
                                                                     <button type="button" class="btn btn-dark btn-sm viewcompanyHolidayBtn" 
-                                                                        data-branch_id="{{ $companyholidays->branch_id }}"  
-                                                                        data-branch_name="{{ $companyholidays->branch_name }}">
-                                                                        <i class="ri-eye-line"></i> {{ $companyholidays->holiday_count }}
+                                                                        data-branch_id="{{ isset($companyholidays->branch_id) ? $companyholidays->branch_id : '' }}"  
+                                                                        data-branch_name="{{ isset($companyholidays->branch_name) ? $companyholidays->branch_name : '' }}">
+                                                                        <i class="ri-eye-line"></i> {{ isset($companyholidays->holiday_count) ? $companyholidays->holiday_count : '0' }}
                                                                     </button>
-                                                                    </td>
-
-
-                                                                </tr>
-                                                            @endforeach
-                                                       
+                                                                </td>
+                                                            </tr>
+                                                        @endforeach
                                                     </tbody>
+
                                                 </table>
                                             </div>
                                        

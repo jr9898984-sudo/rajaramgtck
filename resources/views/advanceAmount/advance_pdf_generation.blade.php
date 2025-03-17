@@ -41,55 +41,7 @@
 
                                                         
                                 <form action="{{ url('/advance-register-list') }}" method="GET">
-                                        <div class="row">
-                                            
-                                        <div class="form-floating col-md-4 mb-3">
-                                        <select id="company" name="company" class="form-control @error('company') is-invalid @enderror" onchange="updateEntityDropdown()">
-                                            <option value="">Select Group</option>
-                                            <!-- Company options will be populated by JavaScript -->
-                                        </select>
-                                        <label for="company"  class="ps-4">Group Name</label>
-                                        @error('company')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
-
-                                    <div class="form-floating col-md-4 mb-3">
-                                        <select id="entity" name="entity" class="form-control @error('entity') is-invalid @enderror" onchange="updateBranchDropdown()">
-                                            <option value="">Select Entity</option>
-                                            <!-- Entity options will be populated based on selected company -->
-                                        </select>
-                                        <label for="entity"  class="ps-4">Entity Name</label>
-                                        @error('entity')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
-
-                                    <div class="form-floating col-md-4 mb-3">
-                                        <select id="branch" name="branch" class="form-control @error('branch') is-invalid @enderror">
-                                            <option value="">Select Branch</option>
-                                            <!-- Branch options will be populated based on selected entity -->
-                                        </select>
-                                        <label for="branch"  class="ps-4">Branch Name</label>
-                                        @error('branch')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>            
-                                        </div>
-                                        <div class="form-floating col-md-4 mb-3">
-                                            <input type="month" class="form-control @error('month') is-invalid @enderror" id="month" name="month" value="{{ old('month') ?: '' }}" required>
-                                            @error('month')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
-                                            <label for="month">Select month<span class="requiredClass">*</span>:</label>
-
-                                        </div>
-                                        <div class="form-group mb-4">
-                                            <button class="btn btn-primary" type="submit">Search</button>
-                                            @if (request()->has('branchSelectFilter'))
-                                                <a href="{{ url('advance-register-list') }}" class="btn btn-dark ms-2">List All</a>
-                                            @endif
-                                        </div>
+                                    @include('states.state_wise_format')
                                         
                                     </form>
 
@@ -122,12 +74,13 @@
                                                     <td>{{ $branch['branch_prefix'] ?? 'N/A' }}</td>
                                                     <td>{{ $branch['branch_name'] ?? 'N/A' }}</td>
                                                     <td>{{ $branch['form_name'] ?? 'N/A' }}</td>
-                                                    <td>{{ isset($branch['month']) ? \Carbon\Carbon::parse($branch['month'])->format('M, Y') : 'N/A' }}</td>
+                                                    <td>{{ isset($branch['monthly_start_date']) ? \Carbon\Carbon::parse($branch['monthly_start_date'])->format('M, Y') : 'N/A' }}</td>
                                                     <td>
-                                                        <a class="btn btn-primary btn-sm" 
-                                                        href="{{ url($branch['function_url_name'] ?? '#' , [$branch['branch_entity_id'], $branch['month'], $branch['form_prefix']]) }}">
-                                                            Download
+                                                    <a class="btn btn-primary btn-sm" 
+                                                        href="{{ url($branch['function_url_name'] ?? '#', [$branch['branch_entity_id'], date('Y-m', strtotime($branch['monthly_start_date'])), $branch['form_prefix']]) }}">
+                                                        Download
                                                         </a>
+
                                                     </td>
                                                 </tr>
                                             @endforeach
@@ -150,7 +103,6 @@
         const companyData = @json($companies);
     </script>
 @endif
-
 <!-- Include JavaScript File for Dropdown Logic -->
 <script>
 // Pre-selected values
@@ -179,3 +131,4 @@ let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->b
     }
 });
 </script>
+@include('states.select_state_wise_company_details')
