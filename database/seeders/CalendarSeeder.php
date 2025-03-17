@@ -19,7 +19,7 @@ class CalendarSeeder extends Seeder
                 'header_details' => json_encode([
                     [
                         'NAME_OF_ACT' => 'Employee Provident Fund And Miscellaneous Provisions Act, 1952',
-                        'ACT' => 'PF',
+                        'TYPE_OF_ACT' => 'PF',
                         'DESCRIPTION' => 'ECR Filing',
                         'FORM_NAME_OR_NUMBER' => 'ECR and Challan',
                         'STATE' => 'All States',
@@ -34,7 +34,7 @@ class CalendarSeeder extends Seeder
                     ],
                     [
                         'NAME_OF_ACT' => 'Kerala Shops and Commercial Establishments Workers Welfare Fund Act, 2006',
-                        'ACT' => 'WWF',
+                        'TYPE_OF_ACT'=> 'WWF',
                         'DESCRIPTION' => 'Remittance',
                         'FORM_NAME_OR_NUMBER' => 'ECR cum Return',
                         'STATE' => 'Kerala',
@@ -49,7 +49,7 @@ class CalendarSeeder extends Seeder
                     ],
                     [
                         'NAME_OF_ACT' => 'The Contract Labour (Regulation and Abolition) Act',
-                        'ACT' => '-',
+                        'TYPE_OF_ACT'=> '-',
                         'DESCRIPTION' => '-',
                         'FORM_NAME_OR_NUMBER' => '-',
                         'STATE' => 'Karnataka',
@@ -64,7 +64,7 @@ class CalendarSeeder extends Seeder
                     ],
                     [
                         'NAME_OF_ACT' => 'The Gujarat Panchayats, Municipal Corporations And State Tax On Professions, Traders, Callings And Employments Act, 1976',
-                        'ACT' => 'PT',
+                        'TYPE_OF_ACT'=> 'PT',
                         'DESCRIPTION' => 'Professional Tax',
                         'FORM_NAME_OR_NUMBER' => 'Employee',
                         'STATE' => 'Gujarat',

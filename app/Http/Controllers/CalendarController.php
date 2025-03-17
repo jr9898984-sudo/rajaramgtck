@@ -32,11 +32,9 @@ class CalendarController extends Controller
     public function index(Request $request)
     {
         // Fetch active calendar entries
-        $calenderdata = Calendar::select('id', 'stateId', 'activity_type')
-            ->where('status', 1)
-            ->get();
-    
-       
+        $calenderdata = Calendar::where('status', 1)->distinct()->get(['id', 'type_of_act', 'stateId', 'activity_type', 'period', 'due_date', 'type']);
+
+
         // Fetch unique state IDs
         $stateIds = $calenderdata->pluck('stateId')->unique()->filter(); // Remove null values
         $states = State::whereIn('id', $stateIds)->pluck('state_name', 'id');
@@ -52,7 +50,7 @@ class CalendarController extends Controller
                 ];
             })->values();
         })->flatten(1); // Convert nested collections to a flat list
-    
+     
         // Additional modal popup view files
         $data['modelPopFiles'] = [
             'Calender.calender_data_uploadFile_pop_up',
@@ -82,13 +80,14 @@ public function storeOrUpdate(Request $request)
     // Get the calendar ID from the request
     $calendar_id = $request->calender_id;
 
+
     // Validation rules
     $validatedData = $request->validate([
         'name_of_act' => 'sometimes|string|max:255',
         'type_of_act' => 'sometimes|string|max:255',
         'description' => 'sometimes|string|max:255',
         'form_name_number' => 'sometimes|string|max:255',
-        'stateId' => 'sometimes|integer|exists:states,id',
+        'stateId' => 'sometimes|integer',
         'activity_type' => 'sometimes|string|max:255',
         'frequency' => 'sometimes|string|max:255',
         'due_date' => 'sometimes|date',
