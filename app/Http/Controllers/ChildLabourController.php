@@ -24,9 +24,9 @@ class ChildLabourController extends Controller
 {
     // Get company hierarchy
     $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
-    $data['states'] = DB::table('states')->select('id', 'state_name')->get();
-    $branch = $request->get('branch');
-    $year = $request->get('year');
+    $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
+    $state = $request->input('state');
+    $branchSelect = $request->input('branch');
 
 
     // Start building the query for ChildLabour with the required joins
@@ -37,22 +37,14 @@ class ChildLabourController extends Controller
         ->where('child_labour.is_active', 1)
         ->select('states.state_name','company_branch.branch_prefix','company_branch.branch_name','child_labour.*'); 
 
-    // Apply additional filter for branch select if it is filled
    
-    if ($request->filled('state_id')) {
-        $query->where('states.id', $request->get('state_id')); 
+    if (!empty($branchSelect)) {
+        $query->where('child_labour.branch_entity_id', $branchSelect);
     }
 
-    // Apply branch filter if provided
-    if ($branch) {
-        $query->where('child_labour.branch_entity_id', $branch);
+    if (!empty($state)) {
+        $query->where('company_branch.branch_state_id', $state);
     }
-
-    // Apply year filter if provided
-    if ($year) {
-        $query->whereYear('child_labour.date_of_joining', $year);
-    }
-
     // Get the filtered records
     $data['ChildLabour'] = $query->get();
    
