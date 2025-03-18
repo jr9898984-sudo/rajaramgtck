@@ -139,6 +139,8 @@ class BranchController extends Controller
             'Emp_mail' => 'required|string',
             'registration_date' => 'required|date',
             'branch_manager' => 'required|string',
+            'lwf_number' => 'nullable|string',
+            'pt_number' => 'nullable|string',
             'branch_prefix' => [
                 'required',
                 'string',
@@ -146,7 +148,45 @@ class BranchController extends Controller
                 Rule::unique('company_branch', 'branch_prefix')->ignore($request->branch_entity_id, 'branch_entity_id')
             ],
         ]);
-    
+        $validated['lwf_file_path'] = null;
+        if ($request->hasFile('lwf_document')) {
+            // Generate a custom filename using the account number
+            $lwfNumber = $validated['lwf_number'] ?: 'default';
+            $lwfFileName = 'lwf_' . $lwfNumber . '.' . $request->file('lwf_document')->getClientOriginalExtension();
+            $lwfFilePath = $request->file('lwf_document')->storeAs('lwfInfo', $lwfFileName);
+            $validated['lwf_file_path'] = $lwfFilePath;
+
+            $lwfOriginalName = $request->file('lwf_document')->getClientOriginalName();
+            $validated['lwf_doc_path'] = $lwfOriginalName;
+
+        }
+
+        $validated['pt_file_path'] = null;
+        if ($request->hasFile('pt_document')) {
+            // Generate a custom filename using the account number
+            $ptNumber = $validated['pt_number'] ?: 'default';
+            $ptFileName = 'pt_' . $ptNumber . '.' . $request->file('pt_document')->getClientOriginalExtension();
+            $ptFilePath = $request->file('pt_document')->storeAs('ptInfo', $ptFileName);
+            $validated['pt_file_path'] = $ptFilePath;
+
+            $ptOriginalName = $request->file('pt_document')->getClientOriginalName();
+            $validated['pt_doc_path'] = $ptOriginalName;
+
+        }
+
+        $validated['se_file_path'] = null;
+        if ($request->hasFile('se_document')) {
+            // Generate a custom filename using the account number
+            $seNumber = $validated['registration_date'] ?: 'default';
+            $seFileName = 'se_' . $seNumber . '.' . $request->file('se_document')->getClientOriginalExtension();
+            $seFilePath = $request->file('se_document')->storeAs('seInfo', $seFileName);
+            $validated['pt_file_path'] = $seFilePath;
+
+            $seOriginalName = $request->file('se_document')->getClientOriginalName();
+            $validated['se_doc_path'] = $seOriginalName;
+
+        }
+        
         try {
             if ($isUpdate) {
                 // Update existing branch
@@ -239,7 +279,9 @@ class BranchController extends Controller
             ->join('service_types', 'service_types.service_type_id', '=', 'company_branch.branch_category_id')
             ->where('branch_entity_id', $id)
             ->first();
-
+            $data['pt_img_path'] = $this->getImagePath(  $data['branchData']['pt_doc_path'] ?? null);
+            $data['lwf_img_path'] = $this->getImagePath(  $data['branchData']['lwf_doc_path'] ?? null);
+            $data['se_img_path'] = $this->getImagePath(  $data['branchData']['se_doc_path'] ?? null);
         // Check if branch data exists
         if (!$data['branchData']) {
             return redirect()->back()->withErrors(['Branch not found.']);
@@ -258,6 +300,23 @@ class BranchController extends Controller
         return view('admin-main-view')->with($data);
     }
 
+    public function getImagePath($imagePath)
+    {
+        if (!$imagePath) return null;
+
+        $extension = strtolower(pathinfo($imagePath, PATHINFO_EXTENSION));
+        $imagePaths = [
+            'png'  => '../assets/images/layouts/page-7/image2.svg',
+            'jpg'  => '../assets/images/layouts/page-7/image2.svg',
+            'jpeg' => '../assets/images/layouts/page-7/image2.svg',
+            'svg'  => '../assets/images/layouts/page-7/image2.svg',
+            'pdf'  => '../assets/images/layouts/page-7/pdf.png',
+            'doc'  => '../assets/images/layouts/page-7/doc.png',
+            'docx' => '../assets/images/layouts/page-7/doc.png',
+        ];
+
+        return $imagePaths[$extension] ?? null;
+    }
 
 
     public function createBranch()
@@ -323,7 +382,9 @@ class BranchController extends Controller
         ->join('service_types', 'service_types.service_type_id', '=', 'company_branch.branch_category_id')
         ->where('branch_entity_id', $id)
         ->first();
-
+        $data['pt_img_path'] = $this->getImagePath(  $data['branchData']['pt_doc_path'] ?? null);
+        $data['lwf_img_path'] = $this->getImagePath(  $data['branchData']['lwf_doc_path'] ?? null);
+        $data['se_img_path'] = $this->getImagePath(  $data['branchData']['se_doc_path'] ?? null);
     // Check if branch data exists
     if (!$data['branchData']) {
         return redirect()->back()->withErrors(['Branch not found.']);

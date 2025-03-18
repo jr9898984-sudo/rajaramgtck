@@ -30,9 +30,8 @@
                                     <tr>
                                         <td colspan="3">Month</td>
                                         <td colspan="9">@if (isset($details) && count($details))
-                                                    {{ \Carbon\Carbon::parse($details[0]['date_of_suspension'])->format('F-Y') }}
-
-                                                @endif</td>
+                                                    {{ \Carbon\Carbon::parse($details[0]['monthly_start_date'])->format('F-Y') }}
+                                        @endif</td>
                                     </tr>
                                     
                                     
@@ -57,21 +56,23 @@
                                 <tbody>
                                 <?php $i=1; ?>  
                                 @foreach($details as $detail)
-                                        <tr style="text-align: center;">
-                                            <td>{{ $i++ }}</td>
-                                            <td>{{ $detail->employee_id }}</td>
-                                            <td style="text-align: left;">{{ $detail->fullname }}</td>
-                                            <td style="text-align: left;">{{ $detail->father_name }}</td>
-                                            <td style="text-align: left;">{{ $detail->department_name }}</td>
-                                            <td>{{ $detail->advance_amount_paid }} and {{ \Carbon\Carbon::parse($detail->advance_amount_date)->format('d M, Y') }}</td>
-                                            <td>{{ $detail->advance_purpose }}</td>
-                                            <td>{{ $detail->no_of_advance_installment }}</td>
-                                            <td>{{ \Carbon\Carbon::parse($detail->postponements_advance_date)->format('d M, Y') }}</td>
-                                            <td>{{ $detail->postponements_granted }}</td>
-                                            <td>{{ \Carbon\Carbon::parse($detail->date_of_total_amount_repaid)->format('d M, Y') }}</td>
-                                            <td>{{ $detail->remarks }}</td>
-                                        </tr>
-                                    @endforeach   
+                                    <tr style="text-align: center;">
+                                        <td>{{ $i++ }}</td>
+                                        <td>{{ $detail['employee_id'] ?? 'Nil' }}</td>
+                                        <td style="text-align: left;">{{ $detail['fullname'] ?? 'Nil' }}</td>
+                                        <td style="text-align: left;">{{ $detail['father_name'] ?? 'Nil' }}</td>
+                                        <td style="text-align: left;">{{ $detail['department_name'] ?? 'Nil' }}</td>
+                                        <td>{{ $detail['advance_amount_paid'] ?? 'Nil' }} and {{ isset($detail['advance_amount_date']) && \Carbon\Carbon::hasFormat($detail['advance_amount_date'], 'Y-m-d') ? \Carbon\Carbon::parse($detail['advance_amount_date'])->format('d M, Y') : 'Nil' }}</td>
+                                        <td>{{ $detail['advance_purpose'] ?? 'Nil' }}</td>
+                                        <td>{{ $detail['no_of_advance_installment'] ?? 'Nil' }}</td>
+                                        <td>{{ isset($detail['postponements_advance_date']) && \Carbon\Carbon::hasFormat($detail['postponements_advance_date'], 'Y-m-d') ? \Carbon\Carbon::parse($detail['postponements_advance_date'])->format('d M, Y') : 'Nil' }}</td>
+                                        <td>{{ ucfirst($detail['postponements_granted'] ?? 'Nil') }}</td>
+                                        <td>{{ isset($detail['date_of_total_amount_repaid']) && \Carbon\Carbon::hasFormat($detail['date_of_total_amount_repaid'], 'Y-m-d') ? \Carbon\Carbon::parse($detail['date_of_total_amount_repaid'])->format('d M, Y') : 'Nil' }}</td>
+                                        <td>{{ $detail['remarks'] ?? 'Nil' }}</td>
+                                    </tr>
+                                @endforeach
+
+ 
                                 </tbody>
                             </table>
 

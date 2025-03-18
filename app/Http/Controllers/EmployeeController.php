@@ -73,7 +73,7 @@ class EmployeeController extends Controller
 
         return view('admin-main-view')->with($data);
     }
-
+    
 
     public function showEmpinfo()
     {
@@ -228,6 +228,45 @@ class EmployeeController extends Controller
         // Return the main admin view with the necessary data
         return view('admin-main-view')->with($data);
     }
+ 
+public function companywiseemployee(Request $request)
+{
+    $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
+
+    $query = DB::table('emp_company_table as em')
+        ->join('company_branch as eb', 'em.company_branch_id', '=', 'eb.branch_entity_id')
+        ->join('company_entity as ce', 'eb.company_entity_id', '=', 'ce.company_entity_id')
+        ->join('company as c', 'ce.company_id', '=', 'c.company_id')
+        ->where('em.is_active', 1)
+        ->select(
+            'eb.branch_entity_id',
+            'eb.branch_name',
+            'ce.entity_name',
+            'c.company_name',
+            'c.company_id',
+            'ce.company_entity_id',
+            DB::raw('COUNT(em.employee_id) as employee_count')
+        )
+        ->groupBy(
+            'eb.branch_entity_id',
+            'eb.branch_name',
+            'c.company_name',
+            'ce.entity_name',
+            'c.company_id',
+            'ce.company_entity_id'
+        )
+        ->orderBy('eb.branch_name', 'asc');
+
+    $data['employee'] = $query->get();
+    $data['employee_count'] = (clone $query)->count();
+
+    // Fetch additional data
+    $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+    $data['statesandcitiesandzones'] = $this->GeographicEntityController->geographicEntities();
+
+    $data['page'] = "employees.company_wise_employees_list";
+    return view('admin-main-view')->with($data);
+}
 
         private function getImagePath($imagePath)
     {
@@ -1040,36 +1079,81 @@ public function storeJobInfo(Request $request, $emp_company_job_id = null)
             }
         }
 
-            public function view()
-            {
+           
+        public function view(Request $request)
+        {
+            $companyId = $request->get('company_id');
+            $companyEntityId = $request->get('company_entity_id');
+            $CompanyBranchId = $request->get('branch_entity_id');
+        
             $emp_personal_details = EmployeePersonalDetail::select(
-                'emp_company_table.employee_id', 
-                'employee_personal_details.emp_per_id', 
-                'employee_personal_details.title', 
-                'employee_personal_details.first_name', 
+                'emp_company_table.employee_id',
+                'employee_personal_details.emp_per_id',
+                'employee_personal_details.title',
+                'employee_personal_details.first_name',
                 'employee_personal_details.middle_name',
                 'employee_personal_details.last_name',
-                'emp_contact_info.mobile_number', 
-                'emp_contact_info.personal_email', 
-                'employee_personal_details.date_of_birth', 
-                'company.company_name' 
+                'emp_contact_info.mobile_number',
+                'emp_contact_info.personal_email',
+                'employee_personal_details.date_of_birth',
+                'company.company_name',
+                'ce.entity_name',
+                'eb.branch_name',
+                'designation.designation_name', 
+               DB::raw("
+                    CASE
+                        WHEN TIMESTAMPDIFF(YEAR, emp_jobs_dept_detail.group_date_of_joining, CURDATE() - INTERVAL 1 DAY) > 0 
+                        THEN CONCAT(TIMESTAMPDIFF(YEAR, emp_jobs_dept_detail.group_date_of_joining, CURDATE() - INTERVAL 1 DAY), ' Year(s)')
+                        
+                        WHEN TIMESTAMPDIFF(MONTH, emp_jobs_dept_detail.group_date_of_joining, CURDATE() - INTERVAL 1 DAY) > 0
+                        THEN CONCAT(TIMESTAMPDIFF(MONTH, emp_jobs_dept_detail.group_date_of_joining, CURDATE() - INTERVAL 1 DAY), ' Month(s)')
+            
+                        ELSE CONCAT(DATEDIFF(CURDATE() - INTERVAL 1 DAY, emp_jobs_dept_detail.group_date_of_joining), ' Day(s)')
+                    END AS experience
+                ")
             )
             ->leftJoin('emp_contact_info', 'employee_personal_details.emp_per_id', '=', 'emp_contact_info.emp_personal_details_id')
-            ->leftJoin('emp_job_detail', 'employee_personal_details.emp_per_id', '=', 'emp_job_detail.emp_personal_details_id') // Join with emp_job_detail
-            ->leftJoin('emp_company_table', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id') // Correct Join with emp_company_table
-            ->leftJoin('company', 'emp_company_table.company_id', '=', 'company.company_id') 
-            ->where('employee_personal_details.is_active', 1)
-            ->get();
-                $userDetails = session('user_details');
-                $data = [
-                    'page' => 'employees.view_employee',
-                    'emp_personal_details' => $emp_personal_details,
-                    'userDetails' => $userDetails,
-                ];
+            ->leftJoin('emp_job_detail', 'employee_personal_details.emp_per_id', '=', 'emp_job_detail.emp_personal_details_id')
+            ->leftJoin('emp_company_table', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
+            ->join('company_branch as eb', 'emp_company_table.company_branch_id', '=', 'eb.branch_entity_id')
+            ->join('company_entity as ce', 'eb.company_entity_id', '=', 'ce.company_entity_id')
+            ->join('emp_jobs_dept_detail', 'emp_jobs_dept_detail.employee_personal_id', '=', 'emp_company_table.employee_personal_id')
+            ->leftJoin('designation', 'designation.designation_id', '=', 'emp_jobs_dept_detail.designation')
 
-                return view('admin-main-view')->with($data);
+            ->leftJoin('company', 'emp_company_table.company_id', '=', 'company.company_id')
+            ->where('emp_company_table.is_active', 1);
+            
+            
+        
+            // Add filtering conditions
+            if ($companyId) {
+                $emp_personal_details->where('emp_company_table.company_id', $companyId);
             }
-
+        
+            if ($companyEntityId) {
+                $emp_personal_details->where('emp_company_table.company_entity_id', $companyEntityId);
+            }
+        
+            if ($CompanyBranchId) {
+                $emp_personal_details->where('emp_company_table.company_branch_id', $CompanyBranchId);
+            }
+        
+            // Clone the query to count employees
+            $employeeCount = (clone $emp_personal_details)->count();
+        
+            $emp_personal_details = $emp_personal_details->get();
+        
+            $userDetails = session('user_details');
+            $data = [
+                'page' => 'employees.view_employee',
+                'emp_personal_details' => $emp_personal_details,
+                'employee_count' => $employeeCount,
+                'userDetails' => $userDetails,
+            ];
+        
+            return view('admin-main-view')->with($data);
+        }
+        
 
 public function destroy(Request $request, string $employeeId)
 {

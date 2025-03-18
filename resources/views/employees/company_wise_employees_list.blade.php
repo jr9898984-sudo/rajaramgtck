@@ -1,0 +1,178 @@
+<!-- Wrapper Start -->
+<div class="wrapper">
+    <div class="content-page">
+        <div class="container-fluid px-4">
+            <!-- Welcome Section -->  
+            <h1 class="mt-4">View Employee </h1>
+            <ol class="breadcrumb mb-4">
+                <li class="breadcrumb-item active">Dashboard/View Employee </li>
+            </ol>
+           @if (session('error'))
+                <div class="alert alert-danger">
+                    {{ session('error') }} 
+                </div>
+            @endif
+            <!-- Success and Error Messages -->
+            @if (session('success')) <div class="alert alert-success">{{ session('success') }} @if(session('danger')) <b class="alert alert-danger">{{ session('danger') }}</b> @endif @if(session()->has('exportData')) <a href="{{ route('download.mismatchedEmployees') }}" class="btn btn-success">Download Excel</a> @endif </div> @endif
+            @if ($errors->any())
+                <div class="alert alert-danger">
+                    <ul>
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            <div class="row">
+                <div class="col-sm-12">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between">
+                            <div class="header-title">
+                                <h4 class="card-title"> View Employee</h4>
+                            </div>
+                        </div>
+
+                        
+                        <div class="card-body">
+
+                           <br>
+                          
+
+                            <!-- DataTable -->
+                            <div class="table-responsive">
+                                <table id="datatablesSimple" class="table table-striped table-bordered mt-4">
+                                <thead>
+                                        <tr>
+                                            <th>Sno</th> 
+                                            <th>Group Name</th>
+                                            <th>Entity Name</th>
+                                            <th>Branch Name</th>
+                                            <th>Employee count</th> <!-- Make this column clickable -->
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @if (isset($employee) && count($employee))
+                                            @foreach ($employee as $index => $item)
+                                                <tr>
+                                                    <td>{{ $loop->iteration }}</td>
+                                                    <td>{{ $item->company_name }}</td>
+                                                    <td>{{ $item->entity_name }}</td>
+                                                    <td>{{ $item->branch_name }}</td>
+                                                    <td>
+                                                    <a href="{{ route('view-employee', [
+                                                    'company_id' => $item->company_id,
+                                                    'company_entity_id' => $item->company_entity_id,
+                                                    'branch_entity_id' => $item->branch_entity_id
+                                                ]) }}" class="btn btn-link">
+
+                                                    {{ $item->employee_count }}
+                                                </a>
+
+
+                                                </td>
+
+
+                                                </tr>
+                                            @endforeach
+                                        @else
+                                            <tr>
+                                                <td colspan="5">No payroll records found.</td>
+                                            </tr>
+                                        @endif
+                                    </tbody>                               
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+<!-- Wrapper End -->
+
+<!-- DataTables JS and CSS -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
+<link rel="stylesheet" href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css">
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
+        <script>window.addEventListener('DOMContentLoaded', event => {
+    
+    const datatablesSimple = document.getElementById('datatablesSimple');
+    if (datatablesSimple) {
+        new simpleDatatables.DataTable(datatablesSimple);
+    }
+});
+</script>
+<script>
+$(document).ready(function () {
+    $(document).on('click', '#ViewAllButton', function () {
+        const payRegId = $(this).data('pay_reg_id'); // Get PayRegId from the button
+        const modal = $('#viewAllModal');
+
+        // Log for debugging
+        console.log("PayRegId: ", payRegId);
+
+        // Make AJAX request
+        $.ajax({
+            url: `/getEmployeeDetails/${payRegId}`,
+            method: 'GET',
+            success: function (response) {
+                console.log("Response: ", response);
+
+                if (!response || !response.branch_name) {
+                    alert('No data found for the selected record.');
+                    return;
+                }
+
+                // Update modal title with Branch Name
+                $('#viewAllModalLabel').html(`<strong>${response.branch_name}</strong> - Employee Details <strong>${response.employee_id}</strong>`);
+
+                // Add Employee ID and Branch Name to the modal table
+                $('#employeeInfo').html(`
+                    <tr>
+                    </tr>
+                `);
+
+                // Parse emp_details JSON string
+                let empDetails = {};
+                try {
+                    empDetails = JSON.parse(response.emp_details);
+                } catch (e) {
+                    console.error("Failed to parse emp_details:", e);
+                    empDetails = { error: "Invalid data format" };
+                }
+
+                // Clear existing table content for dynamic details
+                $('#detailsTable').empty();
+
+                // Prepare rows with 3 columns per row
+                const fields = Object.entries(empDetails); // Convert JSON object to an array of [key, value]
+                for (let i = 0; i < fields.length; i += 3) {
+                    const row = `
+                        <tr>
+                            <td>${fields[i] ? `${fields[i][0].replace(/_/g, ' ')}: <strong>${fields[i][1]}</strong>` : ''}</td>
+                            <td>${fields[i + 1] ? `${fields[i + 1][0].replace(/_/g, ' ')}: <strong>${fields[i + 1][1]}</strong>` : ''}</td>
+                            <td>${fields[i + 2] ? `${fields[i + 2][0].replace(/_/g, ' ')}: <strong>${fields[i + 2][1]}</strong>` : ''}</td>
+                        </tr>
+                    `;
+                    $('#detailsTable').append(row);
+                }
+
+                // Show the modal
+                modal.modal('show');
+            },
+            error: function () {
+                alert('Failed to fetch details. Please try again.');
+            }
+        });
+    });
+});
+</script>
+

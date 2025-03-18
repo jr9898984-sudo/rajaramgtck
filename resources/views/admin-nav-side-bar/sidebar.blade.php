@@ -27,8 +27,15 @@
                         <div class="sb-nav-link-icon"><i class="fas fa-building"></i></div> <!-- Changed icon -->
                         Branch List
                     </a>
+                    <div class="sb-sidenav-menu-heading">Calendar</div>    
+                        <a class="nav-link {{ Request::is('calendar-list') ? 'active' : '' }}" href="{{ url('/calendar-list') }}">
+                            <div class="sb-nav-link-icon"><i class="fas fa-calendar-alt"></i></div> <!-- Updated icon -->
+                            Calendar  List
+                        </a>
+
+
                     <div class="sb-sidenav-menu-heading">Employee</div>
-                    <a class="nav-link {{ Request::is('view-employee') ? 'active' : '' }}" href="{{ url('/view-employee') }}">
+                    <a class="nav-link {{ Request::is('company-wise-employee') ? 'active' : '' }}" href="{{ url('/company-wise-employee') }}">
                         <div class="sb-nav-link-icon"><i class="fas fa-building"></i></div> <!-- Changed icon -->
                     View Employee
                     </a>

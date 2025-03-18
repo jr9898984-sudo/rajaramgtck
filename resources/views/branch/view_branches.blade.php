@@ -155,23 +155,8 @@
                                         <label for="emp_name" class="ps-4">Name of the Employer:</label>
 
                                 </div>
-                                    <div class="form-floating col-md-4 mb-3">
-                                    <input type="text"
-                                        class="form-control"
-                                        id="reg_no" value="{{ isset($branchData) ? $branchData->reg_no : 'N/A' }}"
-                                        readonly>
-                                        <label for="reg_no" class="ps-4">Registration No:</label>
 
-                                </div>
-
-                                <div class="form-floating col-md-4 mb-3">
-                                    <input type="text"
-                                        class="form-control"
-                                        id="registration_date" value="{{ isset($branchData) ? $branchData->registration_date : 'N/A' }}"
-                                        readonly>
-                                        <label for="registration_date" class="ps-4">Registration Date:</label>
-
-                                </div>
+                                
                                                 
 
                                 <!-- Mobile Number (mobile_number) -->
@@ -191,6 +176,77 @@
                 
                             </div>
 
+                            <div class="form-floating col-md-4 mb-3">
+                                    <input type="text"
+                                        class="form-control"
+                                        id="registration_date" value="{{ isset($branchData) ? $branchData->registration_date : 'N/A' }}"
+                                        readonly>
+                                        <label for="registration_date" class="ps-4">Registration Date:</label>
+
+                                </div>
+
+
+
+                            <!-- PF Code Number -->
+                            <div class="form-floating col-md-4 mb-3">
+                                    <input type="text" class="form-control" id="reg_no"
+                                    value="{{ isset($branchData) && $branchData->reg_no ? $branchData->reg_no : 'N/A' }}" readonly>
+                                    <label for="reg_no" class="ps-4">S&E Registration Number:</label>
+
+
+
+                                    <div class="text-center mt-2">
+                                @if(isset($branchData['registration_date']) && !empty($branchData['reg_no'] && !empty($branchData['se_doc_path'])))
+                                            <a href="{{ route('downloadBranchSe', ['registration_date' => $branchData['registration_date']]) }}" target="_blank">
+                                                <img src="{{ $se_img_path ?? asset('assets/images/layouts/page-7/nofiles.png') }}" class="img-fluid" alt="PF Image" style="width: 50px; height: auto;">
+                                                <h6 class="mt-2">{{ 'S&E_' . $branchData['reg_no'] }}</h6>
+                                            </a>
+                                        @else
+                                            <img src="../assets/images/layouts/page-7/nofiles.png" class="img-fluid" alt="No PF Image" style="width: 50px; height: auto;">
+                                            <h6 class="mt-2">No S&E available</h6>
+                                        @endif
+                                    </div>
+                                </div>
+
+                                    <!-- GST Number -->
+                                <div class="form-floating col-md-4 mb-3">
+                                        <input type="text" class="form-control" id="lwf_number"
+                                        value="{{ isset($branchData) && $branchData->lwf_number ? $branchData->lwf_number : 'N/A' }}" readonly>
+                                        <label class="required ps-4" for="lwf_number">LWF Number:</label>
+
+                                        <div class="text-center mt-2">
+                                            @if(isset($branchData['lwf_number']) && !empty($branchData['lwf_number'])&& !empty($branchData['lwf_doc_path']))
+                                            <a href="{{ route('downloadBranchLwf', ['lwf_number' => $branchData['lwf_number']]) }}" target="_blank">
+                                                <img src="{{ $lwf_img_path ?? asset('assets/images/layouts/page-7/nofiles.png') }}" class="img-fluid" alt="PF Image" style="width: 50px; height: auto;">
+                                                <h6 class="mt-2">{{ 'LWF_' . $branchData['lwf_number'] }}</h6>
+                                            </a>
+                                        @else
+                                            <img src="../assets/images/layouts/page-7/nofiles.png" class="img-fluid" alt="No PF Image" style="width: 50px; height: auto;">
+                                            <h6 class="mt-2">No LWF available</h6>
+                                        @endif
+                                        </div>
+                                    </div>
+
+                                    <!-- ESIC Code Number -->
+                                <div class="form-floating col-md-4 mb-3">
+
+                                        <input type="text" class="form-control" id="pt_number"
+                                        value="{{ isset($branchData) && $branchData->pt_number ? $branchData->pt_number : 'N/A' }}" readonly>
+                                        <label for="pt_number" class="ps-4">PT Number:</label>
+
+                                        <div class="text-center mt-2">
+                                            @if(isset($branchData['pt_number']) && !empty($branchData['pt_number']) && !empty($branchData['pt_doc_path']))
+                                                <a href="{{ route('downloadBranchPt', ['pt_number' => $branchData['pt_number']]) }}" target="_blank">
+                                                    <img src="{{ $pt_img_path ?? asset('assets/images/layouts/page-7/nofiles.png') }}" class="img-fluid" alt="PF Image" style="width: 50px; height: auto;">
+                                                    <h6 class="mt-2">{{ 'PT_' . $branchData['pt_number'] }}</h6>
+                                                </a>
+                                            @else
+                                                <img src="../assets/images/layouts/page-7/nofiles.png" class="img-fluid" alt="No PF Image" style="width: 50px; height: auto;">
+                                                <h6 class="mt-2">No PT available</h6>
+                                            @endif
+                                        </div>
+
+                                </div>
 
                             </div>       
 

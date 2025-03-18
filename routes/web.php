@@ -62,6 +62,7 @@ use App\Http\Controllers\FormateController;
 use App\Http\Controllers\FormTAttendanceController;
 use App\Http\Controllers\FormUController;
 use App\Http\Controllers\GreetingMailsController;
+use App\Http\Controllers\MailController;
 use App\Http\Controllers\HolidaysController;
 use App\Http\Controllers\leave_management;
 use App\Http\Controllers\leavemanagementController;
@@ -89,6 +90,8 @@ use App\Http\Controllers\TnNfHolidayFormPdfFormController;
 use App\Http\Controllers\TnRegisterEmpPdfFormController  ; 
 use App\Http\Controllers\TnWorkMenPdfFormController; 
 use App\Http\Controllers\TnLwfFormBGranarayHalfPdfFormController; 
+use App\Http\Controllers\CalendarController;
+
 
 
 
@@ -228,6 +231,9 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/download-gst-document/{gst_number}', [EntityDocController::class, 'downloadEntityGstDocument'])->name('downloadEntityGst');
     Route::get('/download-incorporation/{entity_name}', [EntityDocController::class, 'downloadEntityIncorporationDocument'])->name('downloadEntityIncorporationDocument');
     Route::get('/download-education/{education_id}', [PaymentController::class, 'downloadEducationFile'])->name('downloadEducationFile');
+    Route::get('/download-pt-document/{pt_number}', [EntityDocController::class, 'downloadBranchPtDocument'])->name('downloadBranchPt');
+    Route::get('/download-lwf-document/{lwf_number}', [EntityDocController::class, 'downloadBranchLwfDocument'])->name('downloadBranchLwf');
+    Route::get('/download-se-document/{registration_date}', [EntityDocController::class, 'downloadBranchSeDocument'])->name('downloadBranchSe');
 
     Route::get('/mail', function () {
         return view('website.mail');
@@ -687,6 +693,8 @@ Route::get('/get-all-company-entities', [EmployeeController::class, 'getAllEntit
 
 // Route::get('/employee', [EmployeeController::class, 'index']);
 Route::get('/view-employee', [EmployeeController::class, 'view'])->name('view-employee');
+Route::get('/company-wise-employee', [EmployeeController::class, 'companywiseemployee'])->name('file-display_view');
+
 
 Route::get('/employees/create', [EmployeeController::class, 'create'])->name('employees.create'); // Route to show the form for creating a new employee
 Route::post('/employees-store', [EmployeesUploadController::class, 'uploadEmployeeFile'])->name('uploadEmployeeFile');
@@ -777,10 +785,19 @@ Route::resource('user', UserController::class);
 Route::resource('user-role', UserRoleController::class);
 Route::resource('designations', DesignationController::class);
 // Route::resource('forms', empyformdetailsController::class);
+Route::get('calendar-list', [CalendarController::class, 'index'])->name('calendar.list');
+
+ Route::get('add-calendar-list',[CalendarController:: class, 'create']);
+ Route::get('/download-sample-calender', [CalendarController::class, 'downloadSampleCalender'])->name('downloadSampleCalender');
+ Route::post('/upload-file-calnder', [CalendarController::class, 'uploadFile'])->name('uploadFile');
+ Route::post('calender-store-or-update/{calender_id?}', [CalendarController::class, 'storeOrUpdate'])->name('calender.storeOrUpdate');
+
+ Route::get('/view-all-calendar', [CalendarController::class, 'getCalenderData'])->name('View-all-calendar.list');
+
+ Route::get('/delete-calender_id_wise/{id}', [CalendarController::class, 'delete']);
 
 Route::get('/get-entities/{companyId}', [CompanyHierarchyController::class, 'getEntities']);
-
-
-
-
 Route::resource('directors', DirectorController::class);
+Route::get('/send-calendar-email', [MailController::class, 'sendCalendarEmail'])->name('emails.index');
+Route::get('/send-payment-calendar-email', [MailController::class, 'sendPaymentCalendarEmail'])->name('emails.payment_calendar');
+
