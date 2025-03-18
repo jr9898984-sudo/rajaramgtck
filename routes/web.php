@@ -62,6 +62,7 @@ use App\Http\Controllers\FormateController;
 use App\Http\Controllers\FormTAttendanceController;
 use App\Http\Controllers\FormUController;
 use App\Http\Controllers\GreetingMailsController;
+use App\Http\Controllers\MailController;
 use App\Http\Controllers\HolidaysController;
 use App\Http\Controllers\leave_management;
 use App\Http\Controllers\leavemanagementController;
@@ -797,3 +798,6 @@ Route::get('calendar-list', [CalendarController::class, 'index'])->name('calenda
 
 Route::get('/get-entities/{companyId}', [CompanyHierarchyController::class, 'getEntities']);
 Route::resource('directors', DirectorController::class);
+Route::get('/send-calendar-email', [MailController::class, 'sendCalendarEmail'])->name('emails.index');
+Route::get('/send-payment-calendar-email', [MailController::class, 'sendPaymentCalendarEmail'])->name('emails.payment_calendar');
+

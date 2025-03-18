@@ -12,7 +12,7 @@ return [
     | other UI elements where an application name needs to be displayed.
     |
     */
-
+    'token_key' => env('PAYMENT_REMINDER_TOKEN'),
     'name' => env('APP_NAME', 'Laravel'),
 
     /*
