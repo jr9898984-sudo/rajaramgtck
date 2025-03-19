@@ -798,6 +798,11 @@ Route::get('calendar-list', [CalendarController::class, 'index'])->name('calenda
 
 Route::get('/get-entities/{companyId}', [CompanyHierarchyController::class, 'getEntities']);
 Route::resource('directors', DirectorController::class);
+Route::get('/mail-list', [MailController::class, 'index']);
+
+Route::post('mail-store-or-update/{mail_id?}', [MailController::class, 'storeOrUpdate'])->name('mail.storeOrUpdate');
+
 Route::get('/send-calendar-email', [MailController::class, 'sendCalendarEmail'])->name('emails.index');
 Route::get('/send-payment-calendar-email', [MailController::class, 'sendPaymentCalendarEmail'])->name('emails.payment_calendar');
 
+Route::get('/send-calender-reminder-email', [MailController::class, 'sendCommonEmail'])->name('emails.sendCommonEmail');
