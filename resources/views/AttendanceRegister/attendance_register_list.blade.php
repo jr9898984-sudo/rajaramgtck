@@ -95,9 +95,14 @@
                                                 <td>{{ $regAttendance->ABSENT_COUNT }}</td>
                                                 <td>
                                                 <div class="d-flex justify-content-around"> 
+                                                <a class="btn btn-warning btn-sm" href="{{ route('atten-reg-edit', ['id' => $regAttendance->attendance_reg_id]) }}">
+                                                    <i class="ri-edit-line"></i> Edit
+                                                </a>
                                                 <a class="btn btn-primary btn-sm" href="{{ route('atten-reg-view-all', $regAttendance->attendance_reg_id) }}">
                                                     <i class="ri-pencil-line"></i> View all
                                                 </a>
+                                                <div>    
+
                                                 </td>
                                             </tr>
                                         @endforeach

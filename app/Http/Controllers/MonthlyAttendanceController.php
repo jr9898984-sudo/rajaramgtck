@@ -596,4 +596,77 @@ class MonthlyAttendanceController extends Controller
     }
 
 
+
+
+
+    public function edit($id)
+{
+    $attendance = AttendanceRegister::findOrFail($id);
+
+    // Decode the JSON data
+    $empDetails = json_decode($attendance->emp_details, true);
+
+    $employee = DB::table('emp_company_table')
+        ->where('emp_comapny_job_id', $attendance->employee_id)
+        ->select('employee_id')
+        ->first();
+
+
+    return view('admin-main-view', [
+        'attendance' => $attendance, // Make sure this is passed
+        'empDetails' => $empDetails,
+        'employee' =>$employee,
+        'page' => "AttendanceRegister.edit_attendance_register"
+    ]);
+}
+
+
+    public function update(Request $request, $id)
+    {
+        $attendance = AttendanceRegister::findOrFail($id);
+    
+        // Decode existing employee details
+        $empDetails = json_decode($attendance->emp_details, true);
+        
+        // Get input data
+        $inputDetails = $request->input('emp_details');
+    
+        // Count "H" occurrences for HD
+        $calculatedHD = 0;
+        $calculatedPayableDays = 0;
+    
+        foreach ($inputDetails as $key => $value) {
+            if (preg_match('/\d{2}-\d{2}-\d{4}/', $key)) { // If the key is a date
+                if ($value === 'H') {
+                    $calculatedHD++;
+                }
+                if ($value === 'P:A' || $value === 'A:P') {
+                    $calculatedPayableDays += 0.5; // Half-day present
+                } elseif (!in_array($value, ['A', 'E', '0', '-'])) {
+                    $calculatedPayableDays++; // Count full days
+                }
+            }
+        }
+    
+        // Validate HD
+        if ((int)$inputDetails['HD'] !== $calculatedHD) {
+            return back()->withErrors(['emp_details.HD' => "Mismatch in Holiday Count! Expected: $calculatedHD, Given: {$inputDetails['HD']}"])->withInput();
+        }
+    
+        // Validate NO_OF_PAYABLE_DAYS
+        if ((float) trim($inputDetails['NO_OF_PAYABLE_DAYS']) !== (float) $calculatedPayableDays) {
+            return back()->withErrors([
+                'emp_details.NO_OF_PAYABLE_DAYS' => "Mismatch in Payable Days! Expected: $calculatedPayableDays, Given: {$inputDetails['NO_OF_PAYABLE_DAYS']}"
+            ])->withInput();
+        }
+        
+    
+        // Save updated details
+        $attendance->emp_details = json_encode($inputDetails);
+        $attendance->save();
+    
+        return redirect()->route('file-display-view-month')->with('success', 'Attendance updated successfully.');
+    }
+    
+
 }
