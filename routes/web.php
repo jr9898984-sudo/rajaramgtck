@@ -489,8 +489,8 @@ Route::get('/nf-form-generate/{branchId}/{year}/{month}/{prefix}/{stateId}', [Al
 
 
 
-    Route::resource('formTpayRoll', FormTpayrollController::class);
-    Route::get('/formT-pay-roll', [AllPdfGenrationForms::class, 'generateFormTPayRollPdf']);
+    // Route::resource('formTpayRoll', FormTpayrollController::class);
+    // Route::get('/formT-pay-roll', [FormTpayrollController::class, 'generateFormTPayRollPdf']);
 
 
      Route::resource('formats2', Format2Controller::class);
