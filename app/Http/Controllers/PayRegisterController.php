@@ -8,6 +8,7 @@ use App\Models\ContentRegister;
 use App\Models\State;
 use App\Models\AttendanceRegister;
 use App\Models\PayRegister;
+use App\Models\CompanyModel;
 use App\Models\City;
 use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Facades\Validator;
@@ -89,7 +90,314 @@ class PayRegisterController extends Controller
         return view('admin-main-view')->with($data);
     }
     
-    
+
+// public function edit(Request $request)
+// {
+//     $id = $request->query('pay_reg_id'); // Retrieve pay_reg_id from query string
+
+//     $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+
+//     $query = PayRegister::where('pay_reg_id', $id)->first();
+
+//     if ($query) {
+//         $data['payRegister'] = $query;
+//         $data['salaryDetails'] = json_decode($query->emp_details, true) ?? [];
+//         $data['edit'] = true;
+
+//         // Format `monthly_start_date` to 'YYYY-MM' for <input type="month">
+//         $data['payRegister']->monthly_start_date = date('Y-m', strtotime($query->monthly_start_date));
+
+
+//         $data['employees'] = DB::table('emp_company_table')
+//             ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
+//             ->where('emp_company_table.is_active', 1)
+//             ->select(
+//                 'emp_company_table.*',
+//                 'emp_company_table.emp_comapny_job_id',
+//                 'emp_company_table.employee_id',
+//                 'employee_personal_details.first_name',
+//                 'employee_personal_details.middle_name',
+//                 'employee_personal_details.last_name'
+//             )
+//             ->get();
+//     } else {
+//         $data['payRegister'] = null;
+//         $data['salaryDetails'] = [];
+//         $data['edit'] = false;
+//     }
+
+//     $data['page'] = "PayRegister.pay_register_edit";
+//     return view('admin-main-view')->with($data);
+// }
+// public function edit(Request $request)
+// {
+//     $id = $request->query('pay_reg_id'); // Retrieve pay_reg_id from query string
+
+//     $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+
+//     $query = PayRegister::where('pay_reg_id', $id)
+//         ->join('emp_company_table', 'pay_register.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
+//         ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
+//         ->select(
+//             'pay_register.*',
+//             'emp_company_table.*',
+//            'emp_company_table.emp_comapny_job_id',
+//         )
+//         ->first();
+
+//     if ($query) {
+//         $data['payRegister'] = $query;
+//         $data['salaryDetails'] = json_decode($query->emp_details, true) ?? [];
+//         $data['edit'] = true;
+
+//         // Format `monthly_start_date` to 'YYYY-MM' for <input type="month">
+//         $data['payRegister']->monthly_start_date = date('Y-m', strtotime($query->monthly_start_date));
+
+//         // $data['employees'] = DB::table('emp_company_table')
+//         //     ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
+//         //     ->where('emp_company_table.is_active', 1)
+//         //     ->select(
+//         //         'emp_company_table.*',
+//         //         'emp_company_table.emp_comapny_job_id',
+//         //         'emp_company_table.employee_id',
+//         //         'employee_personal_details.first_name',
+//         //         'employee_personal_details.middle_name',
+//         //         'employee_personal_details.last_name'
+//         //     )
+//         //     ->get();
+//         //     dd(  $data['employees'] );
+//     } else {
+//         $data['payRegister'] = null;
+//         $data['salaryDetails'] = [];
+//         $data['edit'] = false;
+//     }
+
+//     $data['page'] = "PayRegister.pay_register_edit";
+//     return view('admin-main-view')->with($data);
+// }
+public function edit(Request $request)
+{
+    $id = $request->query('pay_reg_id'); // Retrieve pay_reg_id from query string
+
+    $query = PayRegister::where('pay_register.pay_reg_id', $id)
+        ->join('emp_company_table', 'pay_register.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
+        ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
+        ->select(
+            'pay_register.*',
+            'emp_company_table.*',
+            'emp_company_table.employee_id',
+        )
+        ->first();
+
+    if ($query) {
+        $data['payRegister'] = $query;
+        $data['salaryDetails'] = json_decode($query->emp_details, true) ?? [];
+        $data['edit'] = true;
+
+        // Format `monthly_start_date` to 'YYYY-MM' for <input type="month">
+        $data['payRegister']->monthly_start_date = date('Y-m', strtotime($query->monthly_start_date));
+    } else {
+        $data['payRegister'] = null;
+        $data['salaryDetails'] = [];
+        $data['edit'] = false;
+    }
+
+    $data['page'] = "PayRegister.pay_register_edit";
+    return view('admin-main-view')->with($data);
+}
+
+// public function update(Request $request)
+// {
+//     $id = $request->query('pay_reg_id'); // Retrieve pay_reg_id from query string
+
+//     $validated = $request->validate([
+//         'emp_details' => 'nullable|array',
+//         'emp_details.BASIC' => 'nullable|string',
+//         'emp_details.DA_VDA' => 'nullable|string',
+//         'emp_details.H_R_A' => 'nullable|string',
+//         'emp_details.CONV.' => 'nullable|string',
+//         'emp_details.H_R_A_ARREARS' => 'nullable|string',
+//         'emp_details.MED_ALLOW' => 'nullable|string',
+//         'emp_details.ATTENDANCE_BONUS' => 'nullable|string',
+//         'emp_details.SPL_ALL' => 'nullable|string',
+//         'emp_details.OT' => 'nullable|string',
+//         'emp_details.NFT' => 'nullable|string',
+//         'emp_details.MATERNITY_BENEFIT' => 'nullable|string',
+//         'emp_details.OTHERS' => 'nullable|string',
+//         'emp_details.SUSBSITENCE_ALLOWANCE_IF_ANY' => 'nullable|string',
+//         'emp_details.EARNED_WAGES_TOTAL' => 'nullable|string',
+//         'emp_details.ESI' => 'nullable|string',
+//         'emp_details.PF' => 'nullable|string',
+//         'emp_details.PT' => 'nullable|string',
+//         'emp_details.TDS' => 'nullable|string',
+//         'emp_details.SOCIETY' => 'nullable|string',
+//         'emp_details.INSURANCE' => 'nullable|string',
+//         'emp_details.SAL_ADV' => 'nullable|string',
+//         'emp_details.FINES' => 'nullable|string',
+//         'emp_details.DAMAGES_LOSS' => 'nullable|string',
+//         'emp_details.OTHER_DEDUCTION' => 'nullable|string',
+//         'emp_details.DEDUCTIONS_TOTAL' => 'nullable|string',
+//         'emp_details.NET_PAYABLE' => 'nullable|string',
+//         'emp_details.MODE_OF_PAYMENT_CASH_CHEQUE_NO' => 'nullable|string',
+//         'emp_details.UNPAID_LWF' => 'nullable|string',
+//         'emp_details.EARNED_CASHLESS_FORWARD' => 'nullable|string',
+//         'emp_details.DATE_OF_PAYMENT' => 'nullable|date',
+//         'emp_details.REMARKS' => 'nullable|string',
+//     ]);
+
+//     $employee = PayRegister::findOrFail($id);
+
+//     $validated['emp_details'] = json_encode($validated['emp_details']);
+
+//     $employee->update($validated);
+
+//     return redirect()->route('salary.showPayRegForm')
+//         ->with('success', 'Salary details updated successfully!');
+// }
+// public function update(Request $request)
+// {
+//     $id = $request->query('pay_reg_id'); // Retrieve pay_reg_id from query string
+
+//     $validated = $request->validate([
+//         'emp_details' => 'nullable|array',
+//         'emp_details.BASIC' => 'nullable|string',
+//         'emp_details.DA_VDA' => 'nullable|string',
+//         'emp_details.H_R_A' => 'nullable|string',
+//         'emp_details.CONV.' => 'nullable|string',
+//         'emp_details.MED_ALLOW' => 'nullable|string',
+//         'emp_details.ATTENDANCE_BONUS' => 'nullable|string',
+//         'emp_details.SPL_ALL' => 'nullable|string',
+//         'emp_details.OT' => 'nullable|string',
+//         'emp_details.NFT' => 'nullable|string',
+//         'emp_details.MATERNITY_BENEFIT' => 'nullable|string',
+//         'emp_details.OTHERS' => 'nullable|string',
+//         'emp_details.SUSBSITENCE_ALLOWANCE_IF_ANY' => 'nullable|string',
+//         'emp_details.EARNED_WAGES_TOTAL' => 'nullable|string',
+//         'emp_details.ESI' => 'nullable|string',
+//         'emp_details.PF' => 'nullable|string',
+//         'emp_details.PT' => 'nullable|string',
+//         'emp_details.TDS' => 'nullable|string',
+//         'emp_details.SOCIETY' => 'nullable|string',
+//         'emp_details.INSURANCE' => 'nullable|string',
+//         'emp_details.SAL_ADV' => 'nullable|string',
+//         'emp_details.FINES' => 'nullable|string',
+//         'emp_details.DAMAGES_LOSS' => 'nullable|string',
+//         'emp_details.OTHER_DEDUCTION' => 'nullable|string',
+//         'emp_details.DEDUCTIONS_TOTAL' => 'nullable|string',
+//         'emp_details.NET_PAYABLE' => 'nullable|string',
+//         'emp_details.MODE_OF_PAYMENT_CASH_CHEQUE_NO' => 'nullable|string',
+//         'emp_details.UNPAID_LWF' => 'nullable|string',
+//         'emp_details.EARNED_CASHLESS_FORWARD' => 'nullable|string',
+//         'emp_details.DATE_OF_PAYMENT' => 'nullable|date',
+//         'emp_details.REMARKS' => 'nullable|string',
+//     ]);
+
+//     // Extract numeric values for calculations
+//     $earnedWagesTotal = (float) $request->input('emp_details.EARNED_WAGES_TOTAL', 0);
+//     $deductionsTotal = (float) $request->input('emp_details.DEDUCTIONS_TOTAL', 0);
+//     $netPayable = (float) $request->input('emp_details.NET_PAYABLE', 0);
+
+//     // Check if Earned Wages - Deductions = Net Payable
+//     if ($earnedWagesTotal - $deductionsTotal !== $netPayable) {
+//         return back()
+//             ->withInput() // Retain previous values
+//             ->with('error', 'Error: The Net Payable amount does not match the calculated value. Please correct and try again.');
+//     }
+
+//     // Proceed with update if calculation is correct
+//     $employee = PayRegister::findOrFail($id);
+//     $validated['emp_details'] = json_encode($validated['emp_details']);
+//     $employee->update($validated);
+
+//     return redirect()->route('salary.showPayRegForm')
+//         ->with('success', 'Salary details updated successfully!');
+// }
+public function update(Request $request)
+{
+    $id = $request->query('pay_reg_id'); // Retrieve pay_reg_id from query string
+
+    $validated = $request->validate([
+        'emp_details' => 'nullable|array',
+    ]);
+
+    // Convert all relevant fields to numeric values (treat "Nil", "Nill", "0", and missing fields as zero)
+    $fieldsToConvert = [
+        'BASIC', 'DA_VDA', 'H_R_A', 'CONV.', 'H_R_A_ARREARS', 'MED_ALLOW',
+        'ATTENDANCE_BONUS', 'SPL_ALL', 'OT', 'NFT', 'MATERNITY_BENEFIT', 'OTHERS',
+        'SUSBSITENCE_ALLOWANCE_IF_ANY', 'EARNED_WAGES_TOTAL', 'ESI', 'PF', 'PT',
+        'TDS', 'SOCIETY', 'INSURANCE', 'SAL_ADV', 'FINES', 'DAMAGES_LOSS',
+        'OTHER_DEDUCTION', 'DEDUCTIONS_TOTAL', 'NET_PAYABLE'
+    ];
+
+    foreach ($fieldsToConvert as $field) {
+        $value = $request->input("emp_details.$field");
+
+        // Treat "Nil", "Nill", empty, or missing fields as zero
+        $validated['emp_details'][$field] = is_numeric($value) && $value !== '0'
+            ? (float)$value
+            : 0;
+    }
+
+    // Calculate totals
+    $earningsTotal =
+        $validated['emp_details']['BASIC'] +
+        $validated['emp_details']['DA_VDA'] +
+        $validated['emp_details']['H_R_A'] +
+        $validated['emp_details']['CONV.'] +
+        $validated['emp_details']['H_R_A_ARREARS'] +
+        $validated['emp_details']['MED_ALLOW'] +
+        $validated['emp_details']['ATTENDANCE_BONUS'] +
+        $validated['emp_details']['SPL_ALL'] +
+        $validated['emp_details']['OT'] +
+        $validated['emp_details']['NFT'] +
+        $validated['emp_details']['MATERNITY_BENEFIT'] +
+        $validated['emp_details']['OTHERS'] +
+        $validated['emp_details']['SUSBSITENCE_ALLOWANCE_IF_ANY'];
+
+    $deductionsTotal =
+        $validated['emp_details']['ESI'] +
+        $validated['emp_details']['PF'] +
+        $validated['emp_details']['PT'] +
+        $validated['emp_details']['TDS'] +
+        $validated['emp_details']['SOCIETY'] +
+        $validated['emp_details']['INSURANCE'] +
+        $validated['emp_details']['SAL_ADV'] +
+        $validated['emp_details']['FINES'] +
+        $validated['emp_details']['DAMAGES_LOSS'] +
+        $validated['emp_details']['OTHER_DEDUCTION'];
+
+    $earnedWagesTotal = $validated['emp_details']['EARNED_WAGES_TOTAL'];
+    $deductionsTotalDB = $validated['emp_details']['DEDUCTIONS_TOTAL'];
+    $netPayable = $validated['emp_details']['NET_PAYABLE'];
+
+    // Enhanced Error Messages
+    if ($earningsTotal !== $earnedWagesTotal) {
+        return back()
+            ->withInput()
+            ->with('error', "Error: EARNED_WAGES_TOTAL should be ₹{$earningsTotal}, but found ₹{$earnedWagesTotal}.");
+    }
+
+    if ($deductionsTotal !== $deductionsTotalDB) {
+        return back()
+            ->withInput()
+            ->with('error', "Error: DEDUCTIONS_TOTAL should be ₹{$deductionsTotal}, but found ₹{$deductionsTotalDB}.");
+    }
+
+    if ($earnedWagesTotal - $deductionsTotal !== $netPayable) {
+        return back()
+            ->withInput()
+            ->with('error', "Error: NET_PAYABLE should be ₹" . ($earnedWagesTotal - $deductionsTotal) . ", but found ₹{$netPayable}.");
+    }
+
+    // Proceed with update if all checks pass
+    $employee = PayRegister::findOrFail($id);
+    $validated['emp_details'] = json_encode($validated['emp_details']);
+    $employee->update($validated);
+
+    return redirect()->route('salary.showPayRegForm')
+        ->with('success', 'Salary details updated successfully!');
+}
+
 
     public function showmonthlyPayRegForm(Request $request)
     {
