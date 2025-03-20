@@ -21,11 +21,16 @@ class PaymentCalendarEmail extends Mailable
 
     public function build()
     {
-        return $this->subject('Payment & Calendar Notification')
+        return $this->from('no-reply@greentickhr.com', 'no-reply - GREENTICKHR SOLUTIONS PRIVATE LIMITED') // Set no-reply email
+                    ->replyTo('no-reply@greentickhr.com') // Ensure no replies
+                    ->subject('Payment & Calendar Notification')
                     ->view('emails.payment_calendar_email')
                     ->with([
                         'paymentCalendarData' => $this->paymentCalendarData,
                         'tokenKey' => $this->tokenKey
                     ]);
     }
+    
+    
+    
 }
