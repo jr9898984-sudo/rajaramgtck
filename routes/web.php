@@ -62,6 +62,7 @@ use App\Http\Controllers\FormateController;
 use App\Http\Controllers\FormTAttendanceController;
 use App\Http\Controllers\FormUController;
 use App\Http\Controllers\GreetingMailsController;
+use App\Http\Controllers\MailController;
 use App\Http\Controllers\HolidaysController;
 use App\Http\Controllers\leave_management;
 use App\Http\Controllers\leavemanagementController;
@@ -488,8 +489,8 @@ Route::get('/nf-form-generate/{branchId}/{year}/{month}/{prefix}/{stateId}', [Al
 
 
 
-    Route::resource('formTpayRoll', FormTpayrollController::class);
-    Route::get('/formT-pay-roll', [AllPdfGenrationForms::class, 'generateFormTPayRollPdf']);
+    // Route::resource('formTpayRoll', FormTpayrollController::class);
+    // Route::get('/formT-pay-roll', [FormTpayrollController::class, 'generateFormTPayRollPdf']);
 
 
      Route::resource('formats2', Format2Controller::class);
@@ -797,3 +798,11 @@ Route::get('calendar-list', [CalendarController::class, 'index'])->name('calenda
 
 Route::get('/get-entities/{companyId}', [CompanyHierarchyController::class, 'getEntities']);
 Route::resource('directors', DirectorController::class);
+Route::get('/mail-list', [MailController::class, 'index']);
+
+Route::post('mail-store-or-update/{mail_id?}', [MailController::class, 'storeOrUpdate'])->name('mail.storeOrUpdate');
+
+Route::get('/send-calendar-email', [MailController::class, 'sendCalendarEmail'])->name('emails.index');
+Route::get('/send-payment-calendar-email', [MailController::class, 'sendPaymentCalendarEmail'])->name('emails.payment_calendar');
+
+Route::get('/send-calender-reminder-email', [MailController::class, 'sendCommonEmail'])->name('emails.sendCommonEmail');
