@@ -96,7 +96,6 @@ class FormTpayrollController extends Controller
         $data['details'] = $this->getPayRegisterDetails();
         $data['page'] = "PDFformat1.formT_pay_roll";
         $data['is_pdf'] = true;  // Pass this variable to indicate the PDF view
-
         // Generate PDF using DomPDF
         $pdf = PDF::loadView('PDFformat1.formT_pay_roll', $data)->setPaper('a2', 'landscape'); // Set paper size to A2 in landscape orientation
 

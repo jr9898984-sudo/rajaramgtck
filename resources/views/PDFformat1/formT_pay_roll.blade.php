@@ -14,7 +14,7 @@
                                     </a>
                                 @endif
                             </div>
-                                <br>
+                            <br>
                     
                             <div class="table-responsive">
                                 <table border="1" style="border-collapse: collapse; width: 100%; text-align: center;">
@@ -30,30 +30,40 @@
                                             </th>
                                         </tr>
                                         <tr style="text-align: left;">
-                                            <td colspan="5" >Name and Address of the Establishment</td>
-                                            <td colspan="10" style="font-weight: bold;">
-                                                @if (isset($details) && count($details))
-                                                    {{ $details[0]['company_name'] }}, <br>
-                                                    {{ $details[0]['branch_address'] }} - {{ $details[0]['location_code'] }}, {{ $details[0]['state_name'] }}
-                                                @endif
-                                            </td>
-                                            <td colspan="5">Name and Address of the Employer</td>
-                                            <td colspan="10">
-                                            @if (isset($details) && count($details))
-                                                    {{ $details[0]['emp_name'] }}, Director <br>
-                                                    {{ $details[0]['branch_address'] }} - {{ $details[0]['location_code'] }}, {{ $details[0]['state_name'] }}
-                                                @endif
-                                            </td>
-                                        </tr>
+                                        <td colspan="5">Name and Address of the Establishment</td>
+                                        <td colspan="10" style="font-weight: bold;">
+                                            @if (isset($details) && isset($details[0]))
+                                                {{ isset($details[0]['company_name']) ? $details[0]['company_name'] : '' }}, <br>
+                                                {{ isset($details[0]['branch_address']) ? $details[0]['branch_address'] : '' }} - 
+                                                {{ isset($details[0]['location_code']) ? $details[0]['location_code'] : '' }}, 
+                                                {{ isset($details[0]['state_name']) ? $details[0]['state_name'] : '' }}
+                                            @else
+                                                Nil
+                                            @endif
+                                        </td>
+                                        <td colspan="5">Name and Address of the Employer</td>
+                                        <td colspan="10">
+                                            @if (isset($details) && isset($details[0]))
+                                                {{ isset($details[0]['emp_name']) ? $details[0]['emp_name'] : '' }}, Director <br>
+                                                {{ isset($details[0]['branch_address']) ? $details[0]['branch_address'] : '' }} - 
+                                                {{ isset($details[0]['location_code']) ? $details[0]['location_code'] : '' }}, 
+                                                {{ isset($details[0]['state_name']) ? $details[0]['state_name'] : '' }}
+                                            @else
+                                                Nil
+                                            @endif
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="5" style="text-align: left;">Month and Year</td>
+                                        <td colspan="25" style="text-align: left;">
+                                            @if (isset($details) && isset($details[0]) && isset($details[0]['monthly_start_date']))
+                                                {{ \Carbon\Carbon::parse($details[0]['monthly_start_date'])->format('F-Y') }}
+                                            @else
+                                                Nil
+                                            @endif
+                                        </td>
+                                    </tr>
 
-                                        <tr>
-                                            <td colspan="5" style="text-align: left;">Month and year</td>
-                                            <td colspan="25" style="text-align: left;">@if (isset($details) && count($details))
-                                                    {{ \Carbon\Carbon::parse($details[0]['monthly_start_date'])->format('F-Y') }}
-
-                                                @endif
-                                            </td>
-                                        </tr>
                                         <tr>
                                             <td>1</td>
                                             <td colspan="29" style="text-align: left;">Forms I and II of Rule 22(4); Form IV of Rule 28(2); Forms V & VII of Rule 29(1) and (5) of the Karnataka Minimum Wages Rules, 1958</td>
@@ -94,74 +104,76 @@
                                             <td>Damages/Loss</td><td>Others</td><td>Total</td>
                                         </tr>
 
-                                        @if (isset($details) && count($details))
+                                        @if (isset($details) && !empty($details))
                                             @foreach ($details as $index => $item)
-                                            <tr>
-                                                <td>{{ $loop->iteration }}</td>
-                                                <td>{{ $item['employee_id'] }}</td>
-                                                <td style="text-align: left;">{{ $item['fullname'] }}</td>
+                                                <tr>
+                                                    <td>{{ $loop->iteration }}</td>
+                                                    <td>{{ isset($item['employee_id']) && !empty($item['employee_id']) && $item['employee_id'] !== '-' ? $item['employee_id'] : 'Nil' }}</td>
+                                                    <td style="text-align: left;">{{ isset($item['fullname']) && !empty($item['fullname']) && $item['fullname'] !== '-' ? $item['fullname'] : 'Nil' }}</td>
 
-                                                <!-- Access the decoded emp_details properties correctly -->
-                                                <td>{{ $item['emp_details']['BASIC'] }}</td>
-                                                <td>{{ $item['emp_details']['DA_VDA'] }}</td>
-                                                <td>{{ $item['emp_details']['H_R_A'] }}</td>
-                                                <td>{{ $item['emp_details']['CONV.'] }}</td>
-                                                <td>{{ $item['emp_details']['MED_ALLOW'] }}</td>
-                                                <td>{{ $item['emp_details']['ATTENDANCE_BONUS'] }}</td>
-                                                <td>{{ $item['emp_details']['SPL_ALL'] }}</td>
-                                                <td>{{ $item['emp_details']['OT'] }}</td>
-                                                <td>{{ $item['emp_details']['NFT'] }}</td>
-                                                <td>{{ $item['emp_details']['MATERNITY_BENEFIT'] }}</td>
-                                                <td>{{ $item['emp_details']['OTHERS'] }}</td>
-                                                <td>{{ $item['emp_details']['SUSBSITENCE_ALLOWANCE_IF_ANY'] }}</td>
-                                                <td>{{ $item['emp_details']['EARNED_WAGES_TOTAL'] }}</td>
-                                                <td>{{ $item['emp_details']['ESI'] }}</td>
-                                                <td>{{ $item['emp_details']['PF'] }}</td>
-                                                <td>{{ $item['emp_details']['PT'] }}</td>
-                                                <td>{{ $item['emp_details']['TDS'] }}</td>
-                                                <td>{{ $item['emp_details']['SOCIETY'] }}</td>
-                                                <td>{{ $item['emp_details']['INSURANCE'] }}</td>
-                                                <td>{{ $item['emp_details']['SAL_ADV'] }}</td>
-                                                <td>{{ $item['emp_details']['FINES'] }}</td>
-                                                <td>{{ $item['emp_details']['DAMAGES_LOSS'] }}</td>
-                                                <td>0.0</td>
-                                                <td>{{ $item['emp_details']['DEDUCTIONS_TOTAL'] }}</td>
-                                                <td>{{ $item['emp_details']['NET_PAYABLE'] }}</td>
-                                                <td>{{ $item['emp_details']['MODE_OF_PAYMENT_CASH_CHEQUE_NO'] }}</td>
-                                                <td></td>
-                                            </tr>
+                                                    @php $empDetails = isset($item['emp_details']) ? $item['emp_details'] : []; @endphp
+
+                                                    <td>{{ isset($empDetails['BASIC']) && !empty($empDetails['BASIC']) && $empDetails['BASIC'] !== '-' ? $empDetails['BASIC'] : 'Nil' }}</td>
+                                                    <td>{{ isset($empDetails['DA_VDA']) && !empty($empDetails['DA_VDA']) && $empDetails['DA_VDA'] !== '-' ? $empDetails['DA_VDA'] : 'Nil' }}</td>
+                                                    <td>{{ isset($empDetails['H_R_A']) && !empty($empDetails['H_R_A']) && $empDetails['H_R_A'] !== '-' ? $empDetails['H_R_A'] : 'Nil' }}</td>
+                                                    <td>{{ isset($empDetails['CONV']) && !empty($empDetails['CONV']) && $empDetails['CONV'] !== '-' ? $empDetails['CONV'] : 'Nil' }}</td>
+                                                    <td>{{ isset($empDetails['MED_ALLOW']) && !empty($empDetails['MED_ALLOW']) && $empDetails['MED_ALLOW'] !== '-' ? $empDetails['MED_ALLOW'] : 'Nil' }}</td>
+                                                    <td>{{ isset($empDetails['ATTENDANCE_BONUS']) && !empty($empDetails['ATTENDANCE_BONUS']) && $empDetails['ATTENDANCE_BONUS'] !== '-' ? $empDetails['ATTENDANCE_BONUS'] : 'Nil' }}</td>
+                                                    <td>{{ isset($empDetails['SPL_ALL']) && !empty($empDetails['SPL_ALL']) && $empDetails['SPL_ALL'] !== '-' ? $empDetails['SPL_ALL'] : 'Nil' }}</td>
+                                                    <td>{{ isset($empDetails['OT']) && !empty($empDetails['OT']) && $empDetails['OT'] !== '-' ? $empDetails['OT'] : 'Nil' }}</td>
+                                                    <td>{{ isset($empDetails['NFT']) && !empty($empDetails['NFT']) && $empDetails['NFT'] !== '-' ? $empDetails['NFT'] : 'Nil' }}</td>
+                                                    <td>{{ isset($empDetails['MATERNITY_BENEFIT']) && !empty($empDetails['MATERNITY_BENEFIT']) && $empDetails['MATERNITY_BENEFIT'] !== '-' ? $empDetails['MATERNITY_BENEFIT'] : 'Nil' }}</td>
+                                                    <td>{{ isset($empDetails['OTHERS']) && !empty($empDetails['OTHERS']) && $empDetails['OTHERS'] !== '-' ? $empDetails['OTHERS'] : 'Nil' }}</td>
+                                                    <td>{{ isset($empDetails['SUSBSITENCE_ALLOWANCE_IF_ANY']) && !empty($empDetails['SUSBSITENCE_ALLOWANCE_IF_ANY']) && $empDetails['SUSBSITENCE_ALLOWANCE_IF_ANY'] !== '-' ? $empDetails['SUSBSITENCE_ALLOWANCE_IF_ANY'] : 'Nil' }}</td>
+                                                    <td>{{ isset($empDetails['EARNED_WAGES_TOTAL']) && !empty($empDetails['EARNED_WAGES_TOTAL']) && $empDetails['EARNED_WAGES_TOTAL'] !== '-' ? $empDetails['EARNED_WAGES_TOTAL'] : 'Nil' }}</td>
+                                                    <td>{{ isset($empDetails['ESI']) && !empty($empDetails['ESI']) && $empDetails['ESI'] !== '-' ? $empDetails['ESI'] : 'Nil' }}</td>
+                                                    <td>{{ isset($empDetails['PF']) && !empty($empDetails['PF']) && $empDetails['PF'] !== '-' ? $empDetails['PF'] : 'Nil' }}</td>
+                                                    <td>{{ isset($empDetails['PT']) && !empty($empDetails['PT']) && $empDetails['PT'] !== '-' ? $empDetails['PT'] : 'Nil' }}</td>
+                                                    <td>{{ isset($empDetails['TDS']) && !empty($empDetails['TDS']) && $empDetails['TDS'] !== '-' ? $empDetails['TDS'] : 'Nil' }}</td>
+                                                    <td>{{ isset($empDetails['SOCIETY']) && !empty($empDetails['SOCIETY']) && $empDetails['SOCIETY'] !== '-' ? $empDetails['SOCIETY'] : 'Nil' }}</td>
+                                                    <td>{{ isset($empDetails['INSURANCE']) && !empty($empDetails['INSURANCE']) && $empDetails['INSURANCE'] !== '-' ? $empDetails['INSURANCE'] : 'Nil' }}</td>
+                                                    <td>{{ isset($empDetails['SAL_ADV']) && !empty($empDetails['SAL_ADV']) && $empDetails['SAL_ADV'] !== '-' ? $empDetails['SAL_ADV'] : 'Nil' }}</td>
+                                                    <td>{{ isset($empDetails['FINES']) && !empty($empDetails['FINES']) && $empDetails['FINES'] !== '-' ? $empDetails['FINES'] : 'Nil' }}</td>
+                                                    <td>{{ isset($empDetails['DAMAGES_LOSS']) && !empty($empDetails['DAMAGES_LOSS']) && $empDetails['DAMAGES_LOSS'] !== '-' ? $empDetails['DAMAGES_LOSS'] : 'Nil' }}</td>
+                                                    <td>0.0</td>
+                                                    <td>{{ isset($empDetails['DEDUCTIONS_TOTAL']) && !empty($empDetails['DEDUCTIONS_TOTAL']) && $empDetails['DEDUCTIONS_TOTAL'] !== '-' ? $empDetails['DEDUCTIONS_TOTAL'] : 'Nil' }}</td>
+                                                    <td>{{ isset($empDetails['NET_PAYABLE']) && !empty($empDetails['NET_PAYABLE']) && $empDetails['NET_PAYABLE'] !== '-' ? $empDetails['NET_PAYABLE'] : 'Nil' }}</td>
+                                                    <td>{{ isset($empDetails['MODE_OF_PAYMENT_CASH_CHEQUE_NO']) && !empty($empDetails['MODE_OF_PAYMENT_CASH_CHEQUE_NO']) && $empDetails['MODE_OF_PAYMENT_CASH_CHEQUE_NO'] !== '-' ? $empDetails['MODE_OF_PAYMENT_CASH_CHEQUE_NO'] : 'Nil' }}</td>
+                                                    <td></td>
+                                                </tr>
                                             @endforeach
                                         @endif
                                         <tr style="height: 80px;">
-                                            <th colspan="3">Total</th>
-                                            <th>{{ $details->sum('total_basic') }}</th>
-                                            <th>{{ $details->sum('da_vda') }}</th>
-                                            <th>{{ $details->sum('hra') }}</th>
-                                            <th>{{ $details->sum('con') }}</th>
-                                            <th>{{ $details->sum('med_allow') }}</th>
-                                            <th>{{ $details->sum('attendance_bonus') }}</th>
-                                            <th>{{ $details->sum('spl_all') }}</th>
-                                            <th>{{ $details->sum('ot') }}</th>
-                                            <th>{{ $details->sum('nft') }}</th>
-                                            <th>{{ $details->sum('maternity_benefit') }}</th>
-                                            <th>{{ $details->sum('others') }}</th>
-                                            <th>{{ $details->sum('subsistence_allow') }}</th>
-                                            <th>{{ $details->sum('earned_wages_total') }}</th>
-                                            <th>{{ $details->sum('esi') }}</th>
-                                            <th>{{ $details->sum('pf') }}</th>
-                                            <th>{{ $details->sum('pt') }}</th>
-                                            <th>{{ $details->sum('tds') }}</th>
-                                            <th>-</th>
-                                            <th>{{ $details->sum('insurance') }}</th>
-                                            <th>{{ $details->sum('sal_adv') }}</th>
-                                            <th>-</th>
-                                            <th>-</th>
-                                            <th>-</th>
-                                            <th>{{ $details->sum('deductions_total') }}</th>
-                                            <th>{{ $details->sum('net_payable') }}</th>
-                                            <th>-</th> <!-- Empty cell for any additional column if needed -->
-                                            <th></th> <!-- Empty cell for any additional column if needed -->
-                                        </tr>
+                                        <th colspan="3">Total</th>
+                                        <th>{{ $details->sum(fn($d) => is_numeric($d['total_basic']) ? $d['total_basic'] : 0) }}</th>
+                                        <th>{{ $details->sum(fn($d) => is_numeric($d['da_vda']) ? $d['da_vda'] : 0) }}</th>
+                                        <th>{{ $details->sum(fn($d) => is_numeric($d['hra']) ? $d['hra'] : 0) }}</th>
+                                        <th>{{ $details->sum(fn($d) => is_numeric($d['conv']) ? $d['conv'] : 0) }}</th>
+                                        <th>{{ $details->sum(fn($d) => is_numeric($d['med_allow']) ? $d['med_allow'] : 0) }}</th>
+                                        <th>{{ $details->sum(fn($d) => is_numeric($d['attendance_bonus']) ? $d['attendance_bonus'] : 0) }}</th>
+                                        <th>{{ $details->sum(fn($d) => is_numeric($d['spl_all']) ? $d['spl_all'] : 0) }}</th>
+                                        <th>{{ $details->sum(fn($d) => is_numeric($d['ot']) ? $d['ot'] : 0) }}</th>
+                                        <th>{{ $details->sum(fn($d) => is_numeric($d['nft']) ? $d['nft'] : 0) }}</th>
+                                        <th>{{ $details->sum(fn($d) => is_numeric($d['maternity_benefit']) ? $d['maternity_benefit'] : 0) }}</th>
+                                        <th>{{ $details->sum(fn($d) => is_numeric($d['others']) ? $d['others'] : 0) }}</th>
+                                        <th>{{ $details->sum(fn($d) => is_numeric($d['subsistence_allow']) ? $d['subsistence_allow'] : 0) }}</th>
+                                        <th>{{ $details->sum(fn($d) => is_numeric($d['earned_wages_total']) ? $d['earned_wages_total'] : 0) }}</th>
+                                        <th>{{ $details->sum(fn($d) => is_numeric($d['esi']) ? $d['esi'] : 0) }}</th>
+                                        <th>{{ $details->sum(fn($d) => is_numeric($d['pf']) ? $d['pf'] : 0) }}</th>
+                                        <th>{{ $details->sum(fn($d) => is_numeric($d['pt']) ? $d['pt'] : 0) }}</th>
+                                        <th>{{ $details->sum(fn($d) => is_numeric($d['tds']) ? $d['tds'] : 0) }}</th>
+                                        <th>-</th>
+                                        <th>{{ $details->sum(fn($d) => is_numeric($d['insurance']) ? $d['insurance'] : 0) }}</th>
+                                        <th>{{ $details->sum(fn($d) => is_numeric($d['sal_adv']) ? $d['sal_adv'] : 0) }}</th>
+                                        <th>-</th>
+                                        <th>-</th>
+                                        <th>-</th>
+                                        <th>{{ $details->sum(fn($d) => is_numeric($d['deductions_total']) ? $d['deductions_total'] : 0) }}</th>
+                                        <th>{{ $details->sum(fn($d) => is_numeric($d['net_payable']) ? $d['net_payable'] : 0) }}</th>
+                                        <th>-</th>
+                                        <th></th>
+                                    </tr>
+
 
                                         <tr>
                                             <th colspan="30">

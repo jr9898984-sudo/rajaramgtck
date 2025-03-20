@@ -345,7 +345,6 @@ class AllPdfGenrationForms extends Controller
         'page' => $pdfViewName,
         'is_pdf' => true,
     ];
-
     // Generate and return the PDF
     $pdf = PDF::loadView($data['page'], $data)
     ->setPaper( 'a1' ,'landscape');
@@ -508,6 +507,7 @@ class AllPdfGenrationForms extends Controller
     ->leftJoin('company_holidays_list as chl2', 'chl2.branch_id', '=', 'attendance_register.branch_entity_id')
     ->where('pay_register.branch_entity_id', $branchSelect)
     ->where('emp_company_table.is_active', 1)
+    ->where('pay_register.is_active', 1)
     ->where('company_branch.branch_prefix', $branchCode)
     ->where('pay_register.monthly_start_date', $startDateCycle)
     ->where('pay_register.monthly_end_date', $endDateCycle)
