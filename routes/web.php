@@ -91,10 +91,7 @@ use App\Http\Controllers\TnRegisterEmpPdfFormController  ;
 use App\Http\Controllers\TnWorkMenPdfFormController; 
 use App\Http\Controllers\TnLwfFormBGranarayHalfPdfFormController; 
 use App\Http\Controllers\CalendarController;
-
-
-
-
+use App\Http\Controllers\S3FileUploadController;
 
 
 use App\Http\Controllers\WebsiteController;
@@ -806,3 +803,7 @@ Route::get('/send-calendar-email', [MailController::class, 'sendCalendarEmail'])
 Route::get('/send-payment-calendar-email', [MailController::class, 'sendPaymentCalendarEmail'])->name('emails.payment_calendar');
 
 Route::get('/send-calender-reminder-email', [MailController::class, 'sendCommonEmail'])->name('emails.sendCommonEmail');
+
+Route::get('/upload-form', [S3FileUploadController::class, 'showForm']); // Optional
+Route::post('/upload-s3', [S3FileUploadController::class, 'uploadFile']);
+Route::delete('/delete-s3-file', [S3FileUploadController::class, 'deleteFile']);
