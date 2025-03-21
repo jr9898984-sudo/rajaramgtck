@@ -15,56 +15,51 @@
             <!-- Modal Body -->
             <div class="modal-body">
                 <form id="uploadForm" action="{{ route('mail.storeOrUpdate', ['mail_id' => $mail_id ?? null]) }}" method="POST">
+                <meta name="csrf-token" content="{{ csrf_token() }}">
                     @csrf
 
                     <div class="row">
                         <!-- State Dropdown -->
-                                            <!-- State Dropdown -->
-                        <div class="col-md-3 mb-3">
-                            <label for="state_id" class="form-label">Select State <span class="text-danger">*</span></label>
-                            <select class="form-select" id="state_id" name="state_id" onchange="populateCompanyDropdown()">
-                                <option value="">Select State</option>
-                                <option value="0">All</option>
+                        <div class="form-floating col-md-6 mb-3">
+                            <select class="form-select" id="state_id" name="state_id">
+                                <option value="" {{ empty($selectedStateId) ? 'selected' : '' }}>Select State</option>
+                                <option value="0" {{ isset($selectedStateId) && $selectedStateId == 0 ? 'selected' : '' }}>All</option>
                                 @foreach($states as $state)
-                                    <option value="{{ $state->id }}">{{ $state->state_name }}</option>
+                                    <option value="{{ $state->id }}" {{ isset($selectedStateId) && $selectedStateId == $state->id ? 'selected' : '' }}>
+                                        {{ $state->state_name }}
+                                    </option>
                                 @endforeach
                             </select>
-                        </div>
-
-                        <!-- Company Dropdown -->
-                        <div class="col-md-3 mb-3">
-                            <label for="company_id" class="form-label">Group Name <span class="text-danger">*</span></label>
-                            <select id="company_id" name="company_id" class="form-select" onchange="updateEntityDropdown()">
-                                <option value="">Select Group</option>
-                                @foreach($companies as $company)
-                                    <option value="{{ $company->company_id }}">{{ $company->company_name }}</option>
-                                @endforeach
-                            </select>
+                            <label for="state_id" class="ps-4">Select State <span class="text-danger">*</span></label>
                         </div>
 
                       
                         <!-- Email Input -->
-                        <div class="col-md-6 mb-3">
-                            <label for="emailInput" class="form-label">Add Email <span class="text-danger">*</span></label>
-                            <div class="input-group">
-                                <input type="email" id="emailInput" class="form-control" placeholder="Enter email">
-                                <button type="button" class="btn btn-success" onclick="addEmail()">Add</button>
-                            </div>
+                        <div class="form-floating col-md-6">
+                            <input type="text" id="from_address" name="from_address" class="form-control" placeholder="Enter from address">
+                            <label for="from_address" class="ps-4">From Address <span class="text-danger">*</span></label>
                         </div>
 
-                        <!-- Email List -->
-                        <div class="col-md-6 mb-3">
-                            <div id="emailList" class="d-flex flex-wrap gap-2"></div>
+                        <div class="form-floating col-md-6 mb-3">
+                            <input type="text" id="sending_mail" name="sending_mail" class="form-control" placeholder="Enter to address">
+                            <label for="sending_mail" class="ps-4">To Address <span class="text-danger">*</span></label>
                         </div>
-                        <div class="col-md-12 mb-3">
-                            <label for="subject" class="form-label">Subject <span class="text-danger">*</span></label>
-                            <textarea id="subject" name="subject" class="form-control" rows="3" placeholder="Enter subject here..."></textarea>
+                       
+                        <div class="form-floating col-md-6 mb-3">
+                            <input type="text" id="subject" name="subject" class="form-control" placeholder="Enter subject">
+                            <label for="subject" class="ps-4">Subject <span class="text-danger">*</span></label>
                         </div>
+
+                        <div class="form-floating col-md-12 mb-3">
+                            <div id="summernote" style="height: 300px;"></div>
+                            <input type="hidden" id="body" name="body">  <!-- Use the correct ID for submission -->
+                        </div>
+
                     </div>
 
                     <!-- Buttons -->
                     <div class="d-flex justify-content-center">
-                        <button type="button" class="btn btn-primary" onclick="submitForm()">Upload</button>
+                        <button type="submit" class="btn btn-primary">Submit</button>
                     </div>
 
                 </form>
@@ -72,15 +67,72 @@
 
             <!-- Modal Footer -->
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-secondary" onclick="window.location.href='{{ url('mail-list') }}'">
+                    Close
+                </button>
             </div>
+
 
         </div>
     </div>
 </div>
 
+<style>
+    /* Override Bootstrap's floating label `::after` to remove white space */
+    .form-floating label::after {
+        background-color: transparent !important; /* Removes white overlay */
+    }
+</style>
+
+
+
+<script src="https://code.jquery.com/jquery-3.4.1.slim.min.js" integrity="sha384-J6qa4849blE2+poT4WnyKhv5vZF5SrPo0iEjwBvKU7imGFAV0wwj1yYfoRSJoZ+n" crossorigin="anonymous"></script>
+
+<link href="https://cdn.jsdelivr.net/npm/summernote@0.8.18/dist/summernote-lite.min.css" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/summernote@0.8.18/dist/summernote-lite.min.js"></script>
+
+<script>
+   document.addEventListener("DOMContentLoaded", function () {
+    let addMailButton = document.getElementById("uploadFileButton"); // Ensure you have an "Add Mail" button
+    let summernoteInitialized = false; // Track if Summernote is initialized
+
+    if (addMailButton) {
+        addMailButton.addEventListener("click", function () {
+            if (!summernoteInitialized) {
+                $('#summernote').summernote({
+                    placeholder: 'Description',
+                    tabsize: 2,
+                    height: 120,
+                    toolbar: [
+                        ['style', ['style']],
+                        ['font', ['bold', 'underline', 'clear']],
+                        ['color', ['color']],
+                        ['para', ['ul', 'ol', 'paragraph']],
+                        ['table', ['table']],
+                        ['insert', ['link', 'picture', 'video']],
+                        ['view', []]
+                    ],
+                    callbacks: {
+                        onChange: function (contents, $editable) {
+                            $('#body').val(contents);  // Update hidden input correctly
+                        }
+                    }
+                });
+
+                $('.note-btn[data-toggle="dropdown"]').each(function () {
+                    $(this).attr('data-bs-toggle', 'dropdown').removeAttr('data-toggle');
+                });
+
+                summernoteInitialized = true; // Ensure it initializes only once
+            }
+        });
+    }
+});
+
+</script>
+
 <!-- Bootstrap JS -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
 <script>
     const emailSet = new Set();
@@ -150,4 +202,6 @@
         form.submit();
     }
 
+
+   
 </script>
