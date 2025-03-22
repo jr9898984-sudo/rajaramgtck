@@ -249,7 +249,10 @@ Route::middleware([LoginAuth::class])->group(function () {
        Route::get('/download-payreg-sample', [FileUploadController::class, 'downloadPayregSample']);
        Route::get('/download-attendancereg-sample', [FileUploadController::class, 'downloadAttendanceregSample']);
 
-
+       Route::get('/salary/edit', [PayRegisterController::class, 'edit'])->name('salary.edit');
+       Route::put('/salary/update', [PayRegisterController::class, 'update'])->name('salary.update');
+       
+       Route::get('/salary', [PayRegisterController::class, 'showPayRegForm'])->name('salary.showPayRegForm');
 
 
        // Handle the file upload

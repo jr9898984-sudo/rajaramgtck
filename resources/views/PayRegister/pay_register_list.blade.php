@@ -104,11 +104,19 @@
 
                                                 <td>{{ \Carbon\Carbon::parse(json_decode($item->emp_details)->{'DATE_OF_PAYMENT'})->format('d M, Y') }}</td>
 
-                                                <td>
-                                                    <button class="btn bg-primary" id="ViewAllButton" data-pay_reg_id="{{ $item->pay_reg_id }}">
+                                              
+                                                <td style="display: flex; gap: 10px; align-items: center;">
+                                                    <form action="{{ route('salary.edit') }}" method="GET">
+                                                        <input type="hidden" name="pay_reg_id" value="{{ $item->pay_reg_id }}">
+                                                        <button type="submit" class="btn btn-success">Edit</button> <!-- Green for Edit -->
+                                                    </form>
+
+                                                    <button class="btn btn-info" id="ViewAllButton" data-pay_reg_id="{{ $item->pay_reg_id }}">
                                                         View All
-                                                    </button>
+                                                    </button> <!-- Blue for View All -->
                                                 </td>
+
+
                                             </tr>
                                         @endforeach
                                     @else
@@ -117,14 +125,6 @@
                                         </tr>
                                     @endif
                                    </tbody>                               
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-        </div>
     </div>
 </div>
 <!-- Wrapper End -->
