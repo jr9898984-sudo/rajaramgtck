@@ -294,8 +294,19 @@ class MonthlyAttendanceController extends Controller
         }
 
 
-        // Validate sheet content
-        $headers = array_map('trim', $sheet[0]);
+      
+       
+$headers = array_map('trim', $sheet[0]);
+
+// Convert numeric headers to proper date format
+foreach ($headers as $key => $header) {
+    if (is_numeric($header)) {
+        $headers[$key] = Date::excelToDateTimeObject($header)->format('d-m-Y'); // Convert Excel date to dd-mm-yyyy format
+    }
+}
+
+// Debug the corrected headers
+// dd($headers);
         $missing_column = [];
 
         if (!empty(array_diff($systemHeader, $headers))) {
@@ -331,8 +342,8 @@ class MonthlyAttendanceController extends Controller
             ->join('company_branch as cb', 'ec.company_branch_id', '=', 'cb.branch_entity_id')
             ->join('emp_jobs_dept_detail as ej', 'ec.employee_personal_id', '=', 'ej.employee_personal_id')
             ->join('emp_work_location as ewk', 'ec.employee_personal_id', '=', 'ewk.employee_personal_id')
-            ->join('states as sta', 'ewk.working_state', '=', 'sta.id')
-            ->join('cityes as city', 'ewk.working_city', '=', 'city.id')
+            ->leftJoin('states as sta', 'ewk.working_state', '=', 'sta.id')
+            ->leftJoin('cityes as city', 'ewk.working_city', '=', 'city.id')
             ->leftJoin('department as ed', 'ed.department_id', '=', 'ej.department')
             ->leftJoin('designation as des', 'des.designation_id', '=', 'ej.designation')
             ->where([
@@ -355,7 +366,7 @@ class MonthlyAttendanceController extends Controller
         if ($employees->isEmpty()) {
             return back()->with('error', 'No employees found for Branch.');
         }
-
+// dd($employees);
         // Format data rows
         $formattedData = [];
         foreach (array_slice($sheet, 1) as $index => $row) {
@@ -410,7 +421,6 @@ class MonthlyAttendanceController extends Controller
         $filteredData = array_filter($filteredData, function ($array) {
             return !empty($array); // Keep only non-empty arrays
         });
-
 
 
         // Format data rows
