@@ -798,6 +798,7 @@ Route::resource('directors', DirectorController::class);
 Route::get('/mail-list', [MailController::class, 'index']);
 
 Route::post('mail-store-or-update/{mail_id?}', [MailController::class, 'storeOrUpdate'])->name('mail.storeOrUpdate');
+Route::post('/delete-mail/{mailId}', [MailController::class, 'destroy'])->name('mail.destroy');
 
 Route::get('/send-calendar-email', [MailController::class, 'sendCalendarEmail'])->name('emails.index');
 Route::get('/send-payment-calendar-email', [MailController::class, 'sendPaymentCalendarEmail'])->name('emails.payment_calendar');

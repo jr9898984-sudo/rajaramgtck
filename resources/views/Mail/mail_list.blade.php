@@ -62,13 +62,28 @@
                                         <table id="datatablesSimple" class="table table-striped table-bordered mt-4">
                                             <thead class="text-center">
                                                 <tr>
-                                                    <th class="text-center">Sno</th>
-                                                    <th class="text-center">Comapny</th>
-                                                    <th class="text-center">State</th>
+                                                    <th class="text-center">SI</th>
+                                                    <th class="text-center">State Name</th>
                                                     <th class="text-center">Count</th>
                                                 </tr>
                                             </thead>
+                                            <?php $i = 1; ?>
+                                        @foreach($mailData as $mail)
+                                            <tr>
+                                                <td>{{ $i++ }}</td>
+                                                <td>{{ $mail['state_name'] }}</td>
+                                                <td>
+                                                    <button class="btn view-mails-btn bg-primary badge"
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#mailDetailsModal"
+                                                        data-mails='@json($mail["mails"])'>
+                                                        {{ $mail['count'] }}
+                                                    </button>
+                                                </td>
 
+
+                                            </tr>
+                                        @endforeach
                                             <tbody>
                                           
                                         </tbody>

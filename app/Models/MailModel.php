@@ -21,6 +21,7 @@ class MailModel extends Model
         'is_active',
         'subject',
         'sending_mail',
+        'from_address',
         'body',
     ];
 
