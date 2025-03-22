@@ -309,7 +309,10 @@ Route::middleware([LoginAuth::class])->group(function () {
       Route::get('/attendance-month', [MonthlyAttendanceController::class, 'attendanceMonthData'])->name('file-display-view-month');
 
      Route::post('/attendance-store', [MonthlyAttendanceController::class, 'uploadAttendanceFile'])->name('uploadAttendanceFile');
+     Route::get('/attendance-edit/{id}', [MonthlyAttendanceController::class, 'edit'])->name('atten-reg-edit');
+     Route::put('/attendance/{id}', [MonthlyAttendanceController::class, 'update'])->name('atten-reg-update');
 
+     
      // Handle the file upload
      Route::post('/attendance', [MonthlyAttendanceController::class, 'uploadFile'])->name('file.upload');
 
