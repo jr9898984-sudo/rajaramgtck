@@ -34,7 +34,7 @@ use App\Http\Controllers\EmployeeStatusController;
 use App\Http\Controllers\WorkmenForm1Controller;
 use  App\Http\Controllers\CompanyHierarchyController;
 use  App\Http\Controllers\GeographicEntityController;
-
+use App\Http\Controllers\AccidentController;
 use App\Http\Controllers\LeavePolicyController;
 use App\Http\Controllers\TnPayRegisterPdfFormController;
 use App\Http\Controllers\EmployeesUploadController;
@@ -496,6 +496,8 @@ Route::get('/nf-form-generate/{branchId}/{year}/{month}/{prefix}/{stateId}', [Al
     Route::get('/table3-pdf', [Format3Controller::class, 'generateTablePdf']);
     Route::resource( 'formats4', Format4Controller::class);
     Route::get('/table4-pdf', [Format4Controller::class, 'generateTablePdf']);
+    Route::resource( 'format11',AccidentController::class);
+    Route::get('/table11-pdf', [AccidentController::class, 'generateTablePdf']);
 
     Route::get('/leave-policies/create', [LeavePolicyController::class, 'create'])->name('leave-policies.create');
     Route::post('/leave-policies/store-or-update/{policy_id?}', [LeavePolicyController::class, 'storeOrUpdate'])->name('leave-policies.storeOrUpdate');
