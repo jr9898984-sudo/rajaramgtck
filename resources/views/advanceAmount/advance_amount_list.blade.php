@@ -6,7 +6,7 @@
     <div class="content-page">
     <div class="container-fluid px-4">
             <!-- Welcome Section -->  
-            <h1 class="mt-4">Employee Status</h1>
+            <h1 class="mt-4">Advance Amount</h1>
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/Advance Amount </li>
             </ol>
@@ -179,7 +179,7 @@ var deleteAvanceUrl = "{{ url('/delete-advance-amount')}}";
     // Check if the policy has restrictions (optional - add logic if needed)
     Swal.fire({
             title: 'Are you sure?',
-            html: `Do you really want to deactivate the suspension for "<span style="color: red;">${employeeId}</span>"?`,
+            html: `Do you really want to deactivate the advance amount for "<span style="color: red;">${employeeId}</span>"?`,
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#d33',
