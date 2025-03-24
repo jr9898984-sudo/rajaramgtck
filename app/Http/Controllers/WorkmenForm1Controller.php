@@ -24,7 +24,7 @@ class WorkmenForm1Controller extends Controller
     {
         // Fetch company hierarchy data
         $companies = $this->CompanyHierarchyController->getCompanyHierarchy();
-    
+        $StatesData = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
         // Retrieve inputs from the request
         $companySelect = $request->input('company');
         $entitySelect = $request->input('entity');
@@ -44,13 +44,13 @@ class WorkmenForm1Controller extends Controller
         $currentMonthYear = now()->format('Y-m'); // Current Year-Month
 
             $query = DB::table('company_branch as cb')
-                ->join('emp_company_table as ec', 'cb.branch_entity_id', '=', 'ec.company_branch_id')
-                ->join('employee_personal_details as ep', 'ec.employee_personal_id', '=', 'ep.emp_per_id')
-                ->join('emp_jobs_dept_detail as ej', 'ec.employee_personal_id', '=', 'ej.employee_personal_id')
-                ->join('emp_work_location as ewk', 'ec.employee_personal_id', '=', 'ewk.employee_personal_id')
+                ->leftJoin('emp_company_table as ec', 'cb.branch_entity_id', '=', 'ec.company_branch_id')
+                ->leftJoin('employee_personal_details as ep', 'ec.employee_personal_id', '=', 'ep.emp_per_id')
+                ->leftJoin('emp_jobs_dept_detail as ej', 'ec.employee_personal_id', '=', 'ej.employee_personal_id')
+                ->leftJoin('emp_work_location as ewk', 'ec.employee_personal_id', '=', 'ewk.employee_personal_id')
                 ->join('states as sta', 'cb.branch_state_id', '=', 'sta.id')
-                ->join('department as ed', 'ed.department_id', '=', 'ej.department')
-                ->join('designation as des', 'des.designation_id', '=', 'ej.designation')
+                ->leftJoin('department as ed', 'ed.department_id', '=', 'ej.department')
+                ->leftJoin('designation as des', 'des.designation_id', '=', 'ej.designation')
                 ->whereRaw("DATE_FORMAT(cb.commencement_date, '%Y-%m') <= ?", [$currentMonthYear]) // Only fetch branches that started before or in the current month
                 ->selectRaw("
                     sta.state_name,
@@ -75,17 +75,11 @@ class WorkmenForm1Controller extends Controller
                     $query->where('cb.branch_entity_id', $branchSelect);
                 }
             
-                if ($monthYear) {
-                    $query->whereRaw('YEAR(commencement_date) = ?', [$currentYear])
-                    ->whereRaw('MONTH(commencement_date) = ?', [$currentMonth]);
-                }
-            
             // **Get Results**
             $employees = $query->get();
        
            // Collect unique state IDs from employees data
         $stateIds = $employees->pluck('state_id')->unique();
-
         // Fetch state-wise forms efficiently in a single query
         $stateWiseForms = StateWiseAllForms::whereIn('state_id', $stateIds)
             ->where('form_prefix', 'LIKE', '%WM%')
@@ -113,16 +107,25 @@ class WorkmenForm1Controller extends Controller
                             'state_name'        => $workmen->state_name,
                             'month'             => $workmen->month,
                         ];
+                    })->filter(function ($data) {
+                        return !empty($data['form_prefix']); // Only include items where form_prefix is present
                     });
+                })->filter(function ($branch) {
+                    return $branch->isNotEmpty(); // Ensure branches with no form_prefix are removed
                 }),
             ];
+        })->filter(function ($state) {
+            return $state['branches']->isNotEmpty(); // Ensure states with no valid branches are removed
         });
+
         // Prepare data to pass to the view
         $data = [
+            'StatesData' => $StatesData,
             'detailsData' => $detailsData,
             'companies' => $companies,
             'page' => "workmenForm1.workmen_pdf_list",
         ];
+
         // Return view with data
         return view('admin-main-view')->with($data);
     }
@@ -135,9 +138,9 @@ class WorkmenForm1Controller extends Controller
             ->join('employee_personal_details as ep', 'ec.employee_personal_id', '=', 'ep.emp_per_id')
             ->join('company as com', 'com.company_id', '=', 'ec.company_id')
             ->join('company_branch as cb', 'ec.company_branch_id', '=', 'cb.branch_entity_id')
-            ->join('emp_jobs_dept_detail as ej', 'ec.employee_personal_id', '=', 'ej.employee_personal_id')
-            ->join('emp_work_location as ewk', 'ec.employee_personal_id', '=', 'ewk.employee_personal_id')
-            ->join('address_details', 'address_details.emp_personal_details_id', '=', 'ec.employee_personal_id')
+            ->leftJoin('emp_jobs_dept_detail as ej', 'ec.employee_personal_id', '=', 'ej.employee_personal_id')
+            ->leftJoin('emp_work_location as ewk', 'ec.employee_personal_id', '=', 'ewk.employee_personal_id')
+            ->leftJoin('address_details', 'address_details.emp_personal_details_id', '=', 'ec.employee_personal_id')
             ->leftJoin('designation', 'designation.designation_id', '=', 'ej.designation')
             ->join('states as sta', 'cb.branch_state_id', '=', 'sta.id')
             ->leftJoin('employee_status as es', 'es.employee_id', '=', 'ec.emp_comapny_job_id')

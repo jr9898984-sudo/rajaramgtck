@@ -345,7 +345,6 @@ class AllPdfGenrationForms extends Controller
         'page' => $pdfViewName,
         'is_pdf' => true,
     ];
-
     // Generate and return the PDF
     $pdf = PDF::loadView($data['page'], $data)
     ->setPaper( 'a1' ,'landscape');
@@ -508,6 +507,7 @@ class AllPdfGenrationForms extends Controller
     ->leftJoin('company_holidays_list as chl2', 'chl2.branch_id', '=', 'attendance_register.branch_entity_id')
     ->where('pay_register.branch_entity_id', $branchSelect)
     ->where('emp_company_table.is_active', 1)
+    ->where('pay_register.is_active', 1)
     ->where('company_branch.branch_prefix', $branchCode)
     ->where('pay_register.monthly_start_date', $startDateCycle)
     ->where('pay_register.monthly_end_date', $endDateCycle)
@@ -1690,6 +1690,8 @@ class AllPdfGenrationForms extends Controller
                                 ->join('company_entity', 'company_entity.company_entity_id', '=', 'emp_company_table.company_entity_id')
                                 ->join('emp_jobs_dept_detail as ej', 'emp_company_table.employee_personal_id', '=', 'ej.employee_personal_id')
                                 ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id') // Include states table
+                                  ->where('emp_company_table.employee_id', $employeeId)  // Ensure data is filtered by employee
+                                ->where('company_branch.branch_entity_id', $branchSelect) 
                                 ->select(
                                     DB::raw("CONCAT(
                                         IFNULL(employee_personal_details.first_name, ''), ' ',

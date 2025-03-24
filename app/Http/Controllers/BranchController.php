@@ -20,15 +20,21 @@ use Illuminate\Support\Facades\DB;
 
 use App\Http\Controllers\CompanyHierarchyController;
 
+use App\Http\Controllers\S3FileUploadController;
+
 
 class BranchController extends Controller
 {
 
     protected $CompanyHierarchyController;
+    protected $S3FileUploadController;
 
-    public function __construct(CompanyHierarchyController $CompanyHierarchyController)
+
+    public function __construct(CompanyHierarchyController $CompanyHierarchyController ,S3FileUploadController  $S3FileUploadController)
     {
         $this->CompanyHierarchyController = $CompanyHierarchyController;
+        $this->S3FileUploadController = $S3FileUploadController;
+
     }
     
     public function index(Request $request)
@@ -113,13 +119,10 @@ class BranchController extends Controller
         return view('admin-main-view')->with($data);
     }
   
-
     public function store(Request $request)
     {
-        // Determine if this is an update operation
         $isUpdate = $request->has('branch_entity_id') && $request->branch_entity_id;
     
-        // Validate the incoming request
         $validated = $request->merge([
             'company_id' => $request->input('company'),
             'company_entity_id' => $request->input('entity'),
@@ -142,97 +145,109 @@ class BranchController extends Controller
             'lwf_number' => 'nullable|string',
             'pt_number' => 'nullable|string',
             'branch_prefix' => [
-                'required',
-                'string',
-                'size:4',
+                'required', 'string', 'size:4',
                 Rule::unique('company_branch', 'branch_prefix')->ignore($request->branch_entity_id, 'branch_entity_id')
             ],
         ]);
-        $validated['lwf_file_path'] = null;
-        if ($request->hasFile('lwf_document')) {
-            // Generate a custom filename using the account number
-            $lwfNumber = $validated['lwf_number'] ?: 'default';
-            $lwfFileName = 'lwf_' . $lwfNumber . '.' . $request->file('lwf_document')->getClientOriginalExtension();
-            $lwfFilePath = $request->file('lwf_document')->storeAs('lwfInfo', $lwfFileName);
-            $validated['lwf_file_path'] = $lwfFilePath;
-
-            $lwfOriginalName = $request->file('lwf_document')->getClientOriginalName();
-            $validated['lwf_doc_path'] = $lwfOriginalName;
-
-        }
-
-        $validated['pt_file_path'] = null;
-        if ($request->hasFile('pt_document')) {
-            // Generate a custom filename using the account number
-            $ptNumber = $validated['pt_number'] ?: 'default';
-            $ptFileName = 'pt_' . $ptNumber . '.' . $request->file('pt_document')->getClientOriginalExtension();
-            $ptFilePath = $request->file('pt_document')->storeAs('ptInfo', $ptFileName);
-            $validated['pt_file_path'] = $ptFilePath;
-
-            $ptOriginalName = $request->file('pt_document')->getClientOriginalName();
-            $validated['pt_doc_path'] = $ptOriginalName;
-
-        }
-
-        $validated['se_file_path'] = null;
-        if ($request->hasFile('se_document')) {
-            // Generate a custom filename using the account number
-            $seNumber = $validated['registration_date'] ?: 'default';
-            $seFileName = 'se_' . $seNumber . '.' . $request->file('se_document')->getClientOriginalExtension();
-            $seFilePath = $request->file('se_document')->storeAs('seInfo', $seFileName);
-            $validated['pt_file_path'] = $seFilePath;
-
-            $seOriginalName = $request->file('se_document')->getClientOriginalName();
-            $validated['se_doc_path'] = $seOriginalName;
-
-        }
-        
+    
+        // Default file paths
+        $validated['lwf_file_path'] = $validated['pt_file_path'] = $validated['se_file_path'] = null;
+    
         try {
             if ($isUpdate) {
-                // Update existing branch
                 $branch = BranchEntity::findOrFail($request->branch_entity_id);
                 $branch->update($validated);
                 $action = 'UPDATED';
                 $message = 'Branch Entity has been updated successfully.';
             } else {
-                // Create new branch entity
                 $branch = BranchEntity::create($validated);
                 $action = 'ADDED';
                 $message = 'Branch Entity has been added successfully.';
             }
-    
-            // Log the action in the Tracker model
-            $insertedId = $branch->branch_entity_id;
-            $user_id = $request->user_id; 
-            $module = 'Branch'; 
-            $details = [
-                'message' => $action === 'ADDED' ? 'Branch added' : 'Branch updated',
-                'branch_name' => $branch->branch_name,
-                'branch_id' => $insertedId,
-                'user_id' => $user_id,
-                'timestamp' => now()->toString(),
-            ];
-    
+        
+            if ($branch) {
+                $branchId = $branch->branch_entity_id; // Get the ID of the record
+        
+                $documents = [
+                    'lwf' => [
+                        'document' => 'lwf_document',
+                        'number' => $validated['lwf_number'] ?? 'default',
+                        'folder' => 'lwfInfo',
+                        'storageDisk' => 's3',
+                        'pathKey' => 'lwf_file_path'
+                    ],
+                    'pt' => [
+                        'document' => 'pt_document',
+                        'number' => $validated['pt_number'] ?? 'default',
+                        'folder' => 'ptInfo',
+                        'storageDisk' => 'local',
+                        'pathKey' => 'pt_file_path'
+                    ],
+                    'se' => [
+                        'document' => 'se_document',
+                        'number' => $validated['registration_date'] ?? 'default',
+                        'folder' => 'seInfo',
+                        'storageDisk' => 'local',
+                        'pathKey' => 'se_file_path'
+                    ]
+                ];
+        
+                $allFiles = [];
+        
+                foreach ($documents as $key => $doc) {
+                    if ($request->hasFile($doc['document'])) {
+                        $file = $request->file($doc['document']);
+                        $fileName = "{$key}_{$doc['number']}.{$file->getClientOriginalExtension()}";
+        
+                        $folderPath = "company_{$validated['company_id']}/entity_{$validated['company_entity_id']}/branch_{$branchId}/{$doc['folder']}";
+        
+                        // Store each file data for later processing
+                        $allFiles[] = [
+                            'foldername' => $folderPath,
+                            'fileName' => $fileName,
+                            'storageDisk' => $doc['storageDisk'],
+                            'file' => $file
+                        ];
+                    }
+                }
+        
+                // If there are files to upload, create a single request
+                if (!empty($allFiles)) {
+                    $uploadRequest = new \Illuminate\Http\Request();
+                    $uploadRequest->merge(['files' => $allFiles]);
+        
+                    // Call file upload function once
+                    $uploadResponse = $this->S3FileUploadController->uploadFile($uploadRequest);
+                }
+            }
+        
+            // Log action in Tracker
             Tracker::create([
                 'action' => $action,
-                'model' => $module,
-                'record_id' => $insertedId,
-                'user_id' => $user_id,
-                'details' => json_encode($details),
+                'model' => 'Branch',
+                'record_id' => $branch->branch_entity_id,
+                'user_id' => $request->user_id,
+                'details' => json_encode([
+                    'message' => $action === 'ADDED' ? 'Branch added' : 'Branch updated',
+                    'branch_name' => $branch->branch_name,
+                    'branch_id' => $branch->branch_entity_id,
+                    'user_id' => $request->user_id,
+                    'timestamp' => now()->toString(),
+                ]),
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
     
             return redirect('/branch')->with('success', $message);
-    
         } catch (QueryException $e) {
             Log::error('Database Query Error: ' . $e->getMessage());
-            return redirect()->back()->withErrors(['error' => 'An unexpected database error occurred.']);
+            return redirect()->back()->withErrors(['error' => 'Database error occurred.']);
         } catch (\Exception $e) {
             Log::error('General Error: ' . $e->getMessage());
-            return redirect()->back()->withErrors(['error' => 'An unexpected error occurred.']);
+            return redirect()->back()->withErrors(['error' => 'Unexpected error occurred.']);
         }
     }
+    
     
 
     public function view()

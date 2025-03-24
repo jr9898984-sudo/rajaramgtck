@@ -61,7 +61,7 @@
                                         <td colspan="2">Date of appointment</td>
                                         <td colspan="3">
                                         @if (!empty($details))
-                                        {{ data_get($details, '0.employee_id', data_get($details, '0.0.employee_id', 'NIL')) }}
+                                        {{ data_get($details, '0.group_date_of_joining', data_get($details, '0.0.group_date_of_joining', 'NIL')) }}
                                     @else
                                     NIL
                                     @endif
