@@ -64,13 +64,14 @@ class S3FileUploadController extends Controller
         
         public function uploadFile(Request $request)
         {
-            // Validate input
+
             $request->validate([
                 'files' => 'required|array',
                 'files.*.file' => 'required|file|mimes:xlsx,xls,csv,pdf,jpg,jpeg,png,avif|max:5120',
                 'files.*.foldername' => 'required|string',
                 'files.*.fileName' => 'required|string',
             ]);
+            
         
             // Loop through each file
             foreach ($request->input('files') as $fileData) {
