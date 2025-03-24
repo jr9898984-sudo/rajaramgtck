@@ -33,6 +33,11 @@
                             Calendar  List
                         </a>
 
+                        <a class="nav-link {{ Request::is('mail-list') ? 'active' : '' }}" href="{{ url('/mail-list') }}">
+                            <div class="sb-nav-link-icon"><i class="fas fa-envelope"></i></div> <!-- Updated icon -->
+                            Mail Details
+                        </a>
+
 
                     <div class="sb-sidenav-menu-heading">Employee</div>
                     <a class="nav-link {{ Request::is('company-wise-employee') ? 'active' : '' }}" href="{{ url('/company-wise-employee') }}">

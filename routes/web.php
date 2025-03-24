@@ -34,7 +34,7 @@ use App\Http\Controllers\EmployeeStatusController;
 use App\Http\Controllers\WorkmenForm1Controller;
 use  App\Http\Controllers\CompanyHierarchyController;
 use  App\Http\Controllers\GeographicEntityController;
-
+use App\Http\Controllers\AccidentController;
 use App\Http\Controllers\LeavePolicyController;
 use App\Http\Controllers\TnPayRegisterPdfFormController;
 use App\Http\Controllers\EmployeesUploadController;
@@ -91,10 +91,7 @@ use App\Http\Controllers\TnRegisterEmpPdfFormController  ;
 use App\Http\Controllers\TnWorkMenPdfFormController; 
 use App\Http\Controllers\TnLwfFormBGranarayHalfPdfFormController; 
 use App\Http\Controllers\CalendarController;
-
-
-
-
+use App\Http\Controllers\S3FileUploadController;
 
 
 use App\Http\Controllers\WebsiteController;
@@ -252,7 +249,10 @@ Route::middleware([LoginAuth::class])->group(function () {
        Route::get('/download-payreg-sample', [FileUploadController::class, 'downloadPayregSample']);
        Route::get('/download-attendancereg-sample', [FileUploadController::class, 'downloadAttendanceregSample']);
 
-
+       Route::get('/salary/edit', [PayRegisterController::class, 'edit'])->name('salary.edit');
+       Route::put('/salary/update', [PayRegisterController::class, 'update'])->name('salary.update');
+       
+       Route::get('/salary', [PayRegisterController::class, 'showPayRegForm'])->name('salary.showPayRegForm');
 
 
        // Handle the file upload
@@ -312,7 +312,10 @@ Route::middleware([LoginAuth::class])->group(function () {
       Route::get('/attendance-month', [MonthlyAttendanceController::class, 'attendanceMonthData'])->name('file-display-view-month');
 
      Route::post('/attendance-store', [MonthlyAttendanceController::class, 'uploadAttendanceFile'])->name('uploadAttendanceFile');
+     Route::get('/attendance-edit/{id}', [MonthlyAttendanceController::class, 'edit'])->name('atten-reg-edit');
+     Route::put('/attendance/{id}', [MonthlyAttendanceController::class, 'update'])->name('atten-reg-update');
 
+     
      // Handle the file upload
      Route::post('/attendance', [MonthlyAttendanceController::class, 'uploadFile'])->name('file.upload');
 
@@ -499,6 +502,8 @@ Route::get('/nf-form-generate/{branchId}/{year}/{month}/{prefix}/{stateId}', [Al
     Route::get('/table3-pdf', [Format3Controller::class, 'generateTablePdf']);
     Route::resource( 'formats4', Format4Controller::class);
     Route::get('/table4-pdf', [Format4Controller::class, 'generateTablePdf']);
+    Route::resource( 'format11',AccidentController::class);
+    Route::get('/table11-pdf', [AccidentController::class, 'generateTablePdf']);
 
     Route::get('/leave-policies/create', [LeavePolicyController::class, 'create'])->name('leave-policies.create');
     Route::post('/leave-policies/store-or-update/{policy_id?}', [LeavePolicyController::class, 'storeOrUpdate'])->name('leave-policies.storeOrUpdate');
@@ -801,8 +806,13 @@ Route::resource('directors', DirectorController::class);
 Route::get('/mail-list', [MailController::class, 'index']);
 
 Route::post('mail-store-or-update/{mail_id?}', [MailController::class, 'storeOrUpdate'])->name('mail.storeOrUpdate');
+Route::post('/delete-mail/{mailId}', [MailController::class, 'destroy'])->name('mail.destroy');
 
 Route::get('/send-calendar-email', [MailController::class, 'sendCalendarEmail'])->name('emails.index');
 Route::get('/send-payment-calendar-email', [MailController::class, 'sendPaymentCalendarEmail'])->name('emails.payment_calendar');
 
 Route::get('/send-calender-reminder-email', [MailController::class, 'sendCommonEmail'])->name('emails.sendCommonEmail');
+
+Route::get('/upload-form', [S3FileUploadController::class, 'showForm']); // Optional
+Route::post('/upload-s3', [S3FileUploadController::class, 'uploadFile']);
+Route::delete('/delete-s3-file', [S3FileUploadController::class, 'deleteFile']);

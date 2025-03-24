@@ -31,26 +31,55 @@ class MailController extends Controller
         $this->CompanyHierarchyController = $CompanyHierarchyController;
     }
 
-        public function index(Request $request)
-        {
-            
-            // Additional modal popup view files
-            $data['modelPopFiles'] = [
-                'Mail.mail_list_add_pop',
+    public function index(Request $request)
+{
+    // Additional modal popup view files
+    $data['modelPopFiles'] = [
+        'Mail.mail_list_add_pop','Mail.mail_statewise_list_popup'
+    ];
+
+    // Fetch Active States
+    $data['states'] = State::where('is_active', 1)->get();
+
+    // Fetch active mail data
+    $maildata = MailModel::where('is_active', 1)->get();
+
+    // Fetch unique state IDs from mail data
+    $stateIds = $maildata->pluck('state_id')->unique()->filter();
+    $states = State::whereIn('id', $stateIds)->pluck('state_name', 'id')->toArray();
+
+    // Ensure maildata is a collection before processing
+    if ($maildata->isNotEmpty()) {
+        $groupedData = $maildata->groupBy('state_id');
+
+        $data['mailData'] = $groupedData->map(function ($stateItems, $stateId) use ($states) {
+            return [
+                'state_id' => $stateId,
+                'state_name' => $stateId == 0 ? 'All' : ($states[$stateId] ?? 'Unknown'),
+                'count' => $stateItems->count(), // Total mails for this state
+                'mails' => $stateItems->map(function ($item) {
+                    return [
+                        'mail_id' => $item->mail_id,
+                        'state_id' => $item->state_id,
+                        'from_address' => $item->from_address,
+                        'sending_mail' => $item->sending_mail,
+                        'subject' => $item->subject,
+                        'body' => $item->body,
+                        
+                    ];
+                })->values(), // Convert associative array to indexed array
             ];
-        
-            // Fetch Active States
-            $data['states'] = State::where('is_active', 1)->get();
-        
-            // Fetch Active Companies
-            $data['companies'] = CompanyModel::where('is_active', 1)->get();
-        
-            // Define page view
-            $data['page'] = "Mail.mail_list";
-        
-            return view('admin-main-view', $data);
-        }
-        
+        })->values(); // Convert associative array to indexed array
+    } else {
+        $data['mailData'] = collect(); // Ensure it's always a collection
+    }
+    // Define page view
+    $data['page'] = "Mail.mail_list";
+
+    return view('admin-main-view', $data);
+}
+
+
         
 
 
@@ -213,25 +242,26 @@ class MailController extends Controller
     
     public function storeOrUpdate(Request $request, $mail_id = null)
     {
+      
         $request->validate([
             'state_id' => 'required',
-            'company_id' => 'required',
             'subject' => 'required|string|max:255', // Subject is required
-            'sending_mail' => 'required|json', // Validate emails as JSON
+            'sending_mail' => 'required|string', // Validate emails as JSON
+            'from_address' => 'required|string',
+            'body' => 'required'
         ]);
-    
         try {
             // Convert JSON string to array
-            $emails = json_decode($request->sending_mail, true);
     
             // Store or update in the database
             $mail = MailModel::updateOrCreate(
                 ['mail_id' => $mail_id],  // Find existing or create new
                 [
                     'state_id' => $request->state_id,
-                    'company_id' => $request->company_id,
-                    'sending_mail' => json_encode($emails), // Store as JSON
+                    'sending_mail' => $request->sending_mail, // Store as JSON
                     'subject' => $request->subject, // Store subject
+                    'from_address' => $request->from_address, // Store subject
+                    'body' => $request->body,
                 ]
             );
     
@@ -246,6 +276,32 @@ class MailController extends Controller
             return back()->with('error', 'An error occurred: ' . $e->getMessage());
         }
     }
+
+    public function destroy($mailId)
+{
+    try {
+        // Find the mail by ID
+        $mail = MailModel::findOrFail($mailId);
+
+        // Check if it's already inactive
+        if ($mail->is_active == 0) {
+            return redirect()->route('mail-list')->with('message', 'Mail is already inactive.');
+        }
+
+        // Mark mail as inactive
+        $mail->is_active = 0;
+        $mail->save();
+
+        return redirect('mail-list')->with('success', 'Mail details deactivated successfully!');
+
+    } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+        return response()->json(['error' => 'Mail not found.'], 404);
+    } catch (\Exception $e) {
+        return response()->json(['error' => 'An unexpected error occurred.'], 500);
+    }
+}
+
+
     
 
 }
