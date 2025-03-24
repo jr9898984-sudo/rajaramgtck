@@ -4098,8 +4098,6 @@ public function statewiseallforms($state_id = null, $branchSelect = null)
             });
         })->values();
 
-
-
         return $StateWiseAllForms;
     }
 
