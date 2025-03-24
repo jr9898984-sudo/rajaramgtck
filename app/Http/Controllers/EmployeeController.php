@@ -26,6 +26,7 @@ use App\Models\EducationDetail;
 use App\Models\Empexperienedetails;
 use App\Models\AllEmployeeDetails;
 
+use App\Http\Controllers\S3FileUploadController;
 
 use Illuminate\Support\Facades\DB;
 
@@ -52,11 +53,13 @@ class EmployeeController extends Controller
 
     protected $CompanyHierarchyController;
     protected $GeographicEntityController;
+    protected $S3FileUploadController;
     // Single constructor that injects both controllers
-    public function __construct(GeographicEntityController $GeographicEntityController, CompanyHierarchyController $CompanyHierarchyController)
+    public function __construct(GeographicEntityController $GeographicEntityController, CompanyHierarchyController $CompanyHierarchyController ,S3FileUploadController $S3FileUploadController)
     {
         // Initialize both controllers
         $this->GeographicEntityController = $GeographicEntityController;
+        $this->S3FileUploadController = $S3FileUploadController;
         $this->CompanyHierarchyController = $CompanyHierarchyController;
     }
 
@@ -677,120 +680,118 @@ public function companywiseemployee(Request $request)
                              ->with('error', 'Error saving address details!');
         }
     }
+
+    public function storeIdentityInfo(Request $request, $idef_id = null)
+    {
+        // Validate inputs
+        $validatedData = $request->validate([
+            'aadhaar_card_number' => 'nullable|string|max:14|min:14',
+            'pan_card_number' => 'nullable|string|max:10|min:10|regex:/^[A-Z]{5}[0-9]{4}[A-Z]{1}/',
+            'aadhaar_edit_file' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
+            'pan_edit_file' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
+            'emp_personal_details_id' => 'required|integer',
+        ]);
     
-public function storeIdentityInfo(Request $request, $idef_id = null)
-{
-    $updateData = [
-        'emp_personal_details_id' => $request->emp_personal_details_id,
-    ];
 
-    // Validate inputs based on whether files are being uploaded
-    $validatedData = $request->validate([
-        'aadhaar_card_number' => 'nullable|string|max:14|min:14',
-        'pan_card_number' => 'nullable|string|max:10|min:10|regex:/^[A-Z]{5}[0-9]{4}[A-Z]{1}/',
-        'aadhaar_edit_file' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
-        'pan_edit_file' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
-        'emp_personal_details_id' => 'required|integer',
-    ]);
+        try {
+            $action = $idef_id ? 'UPDATED' : 'ADDED';
+            $identityInfo = null; // Initialize the variable
+    
+            // If updating, find the existing identity information
+            if ($idef_id) {
+                $identityInfo = IdentityInformation::findOrFail($idef_id);
+                $identityInfo->update([
+                    'aadhaar_card_number' => $validatedData['aadhaar_card_number'],
+                    'pan_card_number' => $validatedData['pan_card_number'],
+                ]);
 
-    // Initialize file paths
-    $validatedData['aadhaar_file_path'] = null;
-    $validatedData['pan_file_path'] = null;
-
-    try {
-        // Handle Aadhaar file upload if it exists
-        if ($request->hasFile('aadhaar_edit_file')) {
-            $aadhaarNumber = $validatedData['aadhaar_card_number'];
-            $aadhaarFilePattern = 'aadhaar_' . $aadhaarNumber . '.*'; // Match all extensions
-
-            // Delete existing Aadhaar files
-            $existingAadhaarFiles = glob(public_path('identity_documents/' . $aadhaarFilePattern));
-            foreach ($existingAadhaarFiles as $file) {
-                unlink($file); // Delete the existing file
+            } else {
+                $identityInfo = IdentityInformation::create($validatedData);
             }
-
-            // Upload the new Aadhaar file
-            $aadhaarFileName = 'aadhaar_' . $aadhaarNumber . '.' . $request->file('aadhaar_edit_file')->getClientOriginalExtension();
-            $aadhaarFilePath = $request->file('aadhaar_edit_file')->storeAs('identity_documents', $aadhaarFileName);
-            $validatedData['aadhaar_file_path'] = $aadhaarFilePath;
-            $updateData['aadhaar_card_number'] = $aadhaarNumber;
-
-            $aadhaarOriginalName = $request->file('aadhaar_edit_file')->getClientOriginalName();
-            $validatedData['adhar_image_path'] = $aadhaarOriginalName;
-        }
-
-        // Handle PAN file upload if it exists
-        if ($request->hasFile('pan_edit_file')) {
-            $panNumber = $validatedData['pan_card_number'];
-            $panFilePattern = 'pan_' . $panNumber . '.*'; // Match all extensions
-
-            // Delete existing PAN files
-            $existingPanFiles = glob(public_path('identity_documents/' . $panFilePattern));
-            foreach ($existingPanFiles as $file) {
-                unlink($file); // Delete the existing file
+    
+            // Ensure $identityInfo is not null before proceeding
+            if (!$identityInfo) {
+                throw new \Exception("Failed to process identity information.");
             }
-
-            // Upload the new PAN file
-            $panFileName = 'pan_' . $panNumber . '.' . $request->file('pan_edit_file')->getClientOriginalExtension();
-            $panFilePath = $request->file('pan_edit_file')->storeAs('identity_documents', $panFileName);
-            $validatedData['pan_file_path'] = $panFilePath;
-            $updateData['pan_card_number'] = $panNumber;
-
-            $panOriginalName = $request->file('pan_edit_file')->getClientOriginalName();
-            $validatedData['pdf_image_path'] = $panOriginalName;
-        }
-
-        // Update identity information
-        if ($idef_id) {
-            $identityInfo = IdentityInformation::findOrFail($idef_id);
-            $identityInfo->update(array_merge($validatedData, [
-                'aadhaar_card_number' => $validatedData['aadhaar_card_number'],
-                'pan_card_number' => $validatedData['pan_card_number'],
-            ]));
+    
+            // Store tracking information
             Tracker::create([
-                'action' => 'UPDATED',
+                'action' => $action,
                 'model' => 'IdentityInformation',
                 'record_id' => $identityInfo->idef_id,
                 'user_id' => $request->user()->id,
                 'details' => json_encode([
-                    'message' => 'Identity information updated',
+                    'message' => "Identity information {$action}",
                     'employee_id' => $identityInfo->emp_personal_details_id,
-                    'updated_by' => $request->user()->id,
+                    'user_id' => $request->user()->id,
                     'timestamp' => now()->toString(),
                 ]),
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
+    
+            // Fetch employee's company details
+            $empCompDetails = DB::table('emp_company_table')
+                ->where('employee_personal_id', $validatedData['emp_personal_details_id'])
+                ->first();
+    
+            if (!$empCompDetails) {
+                throw new \Exception("Employee company details not found.");
+            }
+    
+            $identityInfoArray = isset($identityInfo) ? $identityInfo->toArray() : [];
+
+
+            $documents = collect(['aadhaar', 'pan'])->mapWithKeys(function ($key) use ($validatedData, $identityInfoArray) {
+                return [
+                    $key => [
+                        'document' => "{$key}_edit_file",
+                        'numberKey' => $validatedData["{$key}_card_number"] ?? 'default',
+                        'folder' => isset($identityInfoArray['idef_id']) ? "EmpIdentityInfo_{$identityInfoArray['idef_id']}" : "EmpIdentityInfo_default",
+                        'pathKey' => "{$key}_file_path"
+                    ]
+                ];
+            })->toArray();
+            
+
+            $allFiles = [];
+            foreach ($documents as $key => $doc) {
+                if ($request->hasFile($doc['document'])) {
+                    $file = $request->file($doc['document']);
+                    $fileName = "{$key}_{$doc['numberKey']}.{$file->getClientOriginalExtension()}";
+    
+                    $foldername = "company_{$empCompDetails->company_id}/entity_{$empCompDetails->company_entity_id}/branch_{$empCompDetails->company_branch_id}/employee_{$empCompDetails->employee_id}/{$doc['folder']}";
+    
+                    // Collect file data for batch upload
+                    $allFiles[] = compact('foldername', 'fileName', 'file');
+                }
+            }
+    
+            // Upload files if available
+            if (!empty($allFiles)) {
+                $uploadRequest = new \Illuminate\Http\Request(['files' => $allFiles]);
+                $this->S3FileUploadController->uploadFile($uploadRequest);
+            }
+    
             return redirect()->route('employee-all-details', ['employee_id' => $identityInfo->emp_personal_details_id])
-                             ->with('success', 'Identity information updated successfully!');
-        } else {
-            $identityInfo = IdentityInformation::create($validatedData);
-            Tracker::create([
-                'action' => 'ADDED',
-                'model' => 'IdentityInformation',
-                'record_id' => $identityInfo->idef_id,
-                'user_id' => $request->user()->id,
-                'details' => json_encode([
-                    'message' => 'Identity information added',
-                    'employee_id' => $identityInfo->emp_personal_details_id,
-                    'created_by' => $request->user()->id,
-                    'timestamp' => now()->toString(),
-                ]),
-                'created_at' => now(),
-                'updated_at' => now(),
+                ->with('success', "Identity information {$action} successfully!");
+    
+        } catch (QueryException $e) {
+            if ($e->errorInfo[1] == 1062) {
+                return redirect()->back()->withErrors([
+                    'error' => 'Duplicate entry detected: Aadhaar or PAN already exists.'
+                ]);
+            }
+            return redirect()->back()->withErrors([
+                'error' => 'Database error: ' . $e->getMessage()
             ]);
-            return redirect()->route('employee-all-details', ['employee_id' => $identityInfo->emp_personal_details_id])
-                             ->with('success', 'Identity information added successfully!');
+        } catch (\Exception $e) {
+            return redirect()->back()->withErrors([
+                'error' => 'Unexpected error: ' . $e->getMessage()
+            ]);
         }
-    } catch (QueryException $e) {
-        if ($e->errorInfo[1] == 1062) {
-            return redirect()->back()->withErrors($request->hasFile('pan_edit_file') ? ['aadhaar_file' => 'An entry with this PAN file already exists.'] : ['aadhaar_file' => 'An entry with this Adhar file already exists.']);
-        }
-        return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
-    } catch (\Exception $e) {
-        return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
     }
-}
+    
 
 public function storeJobInfo(Request $request, $emp_company_job_id = null)
 {
@@ -961,11 +962,6 @@ public function storeJobInfo(Request $request, $emp_company_job_id = null)
 
                     // Commit the transaction if everything is successful
                     DB::commit();
-
-
-
-
-
                     // Return success response
                     return redirect()->route('employee-all-details', ['employee_id' => $request->employee_personal_id])
                         ->with('success', 'Job information ' . ($emp_company_job_id ? 'updated' : 'added') . ' successfully!');
@@ -981,8 +977,7 @@ public function storeJobInfo(Request $request, $emp_company_job_id = null)
         }
 
 
-
-            public function storeBankInfo(Request $request, $bank_id = null)
+        public function storeBankInfo(Request $request, $bank_id = null)
         {
             // Validate incoming request data
             $validatedData = $request->validate([
@@ -993,32 +988,18 @@ public function storeJobInfo(Request $request, $emp_company_job_id = null)
                 'bank_file' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
                 'emp_personal_details_id' => 'required|integer',
             ]);
-
-            $validatedData['bank_file_path'] = null;
-
+        
             try {
-                $fileExtension = null;
-                if ($request->hasFile('bank_file')) {
-                    // Generate a custom filename using the account number
-                    $accountNumber = $validatedData['bank_account_number'] ?: 'default';
-                    $bankFileName = 'bank_' . $accountNumber . '.' . $request->file('bank_file')->getClientOriginalExtension();
-                    $bankFilePath = $request->file('bank_file')->storeAs('BankInfo', $bankFileName);
-                    $validatedData['bank_file_path'] = $bankFilePath;
-
-                    $bankOriginalName = $request->file('bank_file')->getClientOriginalName();
-                    $validatedData['bank_doc_image_path'] = $bankOriginalName;
-                }
-
                 $user_id = $request->user()->id; // Get the user ID from the request
                 $module = 'BankDetail'; // Define the module
                 $action = $bank_id ? 'UPDATED' : 'ADDED'; // Determine the action
-
+        
                 if ($bank_id) {
                     // Update existing bank info
                     $bankDetail = BankDetail::findOrFail($bank_id);
                     $oldData = $bankDetail->getAttributes(); // Get old data for tracking
                     $bankDetail->update($validatedData);
-
+        
                     // Prepare details for tracking
                     $details = [
                         'message' => 'Bank info updated',
@@ -1028,24 +1009,10 @@ public function storeJobInfo(Request $request, $emp_company_job_id = null)
                         'new_data' => $validatedData,
                         'timestamp' => now()->toString(),
                     ];
-
-                    // Log the update action in the Tracker model
-                    Tracker::create([
-                        'action' => $action,
-                        'model' => $module,
-                        'record_id' => $bankDetail->bank_id,
-                        'user_id' => $user_id,
-                        'details' => json_encode($details),
-                        // 'created_at' => now(), // Optional if using timestamps
-                        // 'updated_at' => now(), // Optional if using timestamps
-                    ]);
-
-                    return redirect()->route('employee-all-details', ['employee_id' => $bankDetail->emp_personal_details_id])
-                                    ->with('success', 'Bank information updated successfully!');
                 } else {
                     // Create new bank info
                     $bankDetail = BankDetail::create($validatedData);
-
+        
                     // Prepare details for tracking
                     $details = [
                         'message' => 'Bank info created',
@@ -1054,20 +1021,59 @@ public function storeJobInfo(Request $request, $emp_company_job_id = null)
                         'new_data' => $validatedData,
                         'timestamp' => now()->toString(),
                     ];
-
-                    // Log the create action in the Tracker model
-                    Tracker::create([
-                        'action' => $action,
-                        'model' => $module,
-                        'record_id' => $bankDetail->bank_id,
-                        'user_id' => $user_id,
-                        'details' => json_encode($details),
-                        // 'created_at' => now(), // Optional if using timestamps
-                        // 'updated_at' => now(), // Optional if using timestamps
-                    ]);
-
+                }
+        
+                // Log action in the Tracker model
+                Tracker::create([
+                    'action' => $action,
+                    'model' => $module,
+                    'record_id' => $bankDetail->bank_id,
+                    'user_id' => $user_id,
+                    'details' => json_encode($details),
+                ]);
+        
+                // File upload handling
+                $empCompDetails = DB::table('emp_company_table')
+                ->where('employee_personal_id', $validatedData['emp_personal_details_id'])
+                ->first(); // Use first() instead of get()
+                $documents = [
+                    'Bank' => [
+                        'document' => 'bank_file',
+                        'numberKey' => $validatedData['bank_account_number'],
+                        'folder' => "EmpBankInfo_{$bankDetail->bank_id}",
+                        'storageDisk' => 's3',
+                        'pathKey' => 'bank_file_path'
+                    ],
+                ];
+        
+                $allFiles = [];
+                foreach ($documents as $key => $doc) {
+                    if ($request->hasFile($doc['document'])) {
+                        $file = $request->file($doc['document']);
+                        $number = $doc['numberKey'] ?? 'default';
+                        $fileName = "{$key}_{$number}.{$file->getClientOriginalExtension()}";
+        
+                        $foldername = "company_{$empCompDetails->company_id}/entity_{$empCompDetails->company_entity_id}/branch_{$empCompDetails->company_branch_id}/employee_{$empCompDetails->employee_id}/{$doc['folder']}";
+                        $storageDisk = $doc['storageDisk'];
+        
+                        // Store file data for batch upload
+                        $allFiles[] = compact('foldername', 'fileName', 'storageDisk', 'file');
+                    }
+                }
+        
+                // Upload files if available
+                if (!empty($allFiles)) {
+                    $uploadRequest = new \Illuminate\Http\Request(['files' => $allFiles]);
+                    $uploadResponse = $this->S3FileUploadController->uploadFile($uploadRequest);
+                }
+        
+                // Redirect based on action
+                if ($action === "UPDATED") {
                     return redirect()->route('employee-all-details', ['employee_id' => $bankDetail->emp_personal_details_id])
-                                    ->with('success', 'Bank information added successfully!');
+                        ->with('success', 'Bank information updated successfully!');
+                } elseif ($action === "ADDED") {
+                    return redirect()->route('employee-all-details', ['employee_id' => $bankDetail->emp_personal_details_id])
+                        ->with('success', 'Bank information added successfully!');
                 }
             } catch (QueryException $e) {
                 if ($e->errorInfo[1] == 1062) {
@@ -1078,7 +1084,7 @@ public function storeJobInfo(Request $request, $emp_company_job_id = null)
                 return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
             }
         }
-
+        
            
         public function view(Request $request)
         {
@@ -1331,208 +1337,221 @@ public function deleteEmployee($emp_per_id)
         ], 500);
     }
 }
+    public function storeEducationInfo(Request $request, $education_id = null)
+    {
+        // Validate incoming request data
+        $validatedData = $request->validate([
+            'employee_personal_id' => 'required|integer|exists:employee_personal_details,emp_per_id',
+            'degree_name' => 'required|string|max:100',
+            'college_name' => 'required|string|max:100',
+            'branch_name' => 'required|string|max:100',
+            'degree_joining_date' => 'required|date',
+            'degree_ending_date' => 'nullable|date|after_or_equal:degree_joining_date',
+            'degree_status' => 'required|string|max:50|in:completed,pursuing',
+            'cgpa' => 'nullable|numeric|between:0,10',
+            'education_file' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
+        ]);
 
+        try {
+            // If degree is not completed, set ending date as null
+            if ($validatedData['degree_status'] != 'completed') {
+                $validatedData['degree_ending_date'] = null;
+            }
 
+            $user_id = $request->user()->id; // Get the logged-in user ID
+            $module = 'EducationDetail';
+            $action = $education_id ? 'UPDATED' : 'ADDED';
 
-public function storeEducationInfo(Request $request, $education_id = null)
-            {
-                // Validate incoming request data
-                $validatedData = $request->validate([
-                    'employee_personal_id' => 'required|integer|exists:employee_personal_details,emp_per_id',
-                    'degree_name' => 'required|string|max:100',
-                    'college_name' => 'required|string|max:100',
-                    'branch_name' => 'required|string|max:100',
-                    'degree_joining_date' => 'required|date',
-                    'degree_ending_date' => 'nullable|date|after_or_equal:degree_joining_date',
-                    'degree_status' => 'required|string|max:50|in:completed,pursuing',
-                    'cgpa' => 'nullable|numeric|between:0,10',
-                    'education_file' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
+            if ($education_id) {
+                // Update existing education record
+                $educationDetail = EducationDetail::findOrFail($education_id);
+                $oldData = $educationDetail->getAttributes(); // Capture old data for logging
+                $educationDetail->update($validatedData);
+
+                // Log the update action
+                Tracker::create([
+                    'action' => $action,
+                    'model' => $module,
+                    'record_id' => $educationDetail->education_id,
+                    'user_id' => $user_id,
+                    'details' => json_encode([
+                        'message' => 'Education info updated',
+                        'education_id' => $educationDetail->education_id,
+                        'updated_by' => $user_id,
+                        'old_data' => $oldData,
+                        'new_data' => $validatedData,
+                        'timestamp' => now()->toString(),
+                    ]),
                 ]);
+            } else {
+                // Create new education record
+                $educationDetail = EducationDetail::create($validatedData);
 
-                $validatedData['education_doc_path'] = null;
-
-                try {
-                    if ($request->degree_status != 'completed') {
-                        $validatedData['degree_ending_date'] = null;
-                    }
-
-                    // Handle file upload
-                    if ($request->hasFile('education_file')) {
-                        $degreeName = $validatedData['degree_name'] ?: 'default';
-                        $educationFileName = 'education_' . $degreeName . '.' . $request->file('education_file')->getClientOriginalExtension();
-                        $educationFilePath = $request->file('education_file')->storeAs('Education_Document', $educationFileName);
-                        $validatedData['education_doc_path'] = $educationFilePath;
-
-                        $educationOriginalName = $request->file('education_file')->getClientOriginalName();
-                        $validatedData['education_doc_image_path'] = $educationOriginalName;
-                    }
-
-                    $user_id = $request->user()->id; // Get the user ID
-                    $module = 'EducationDetail'; // Define the module
-                    $action = $education_id ? 'UPDATED' : 'ADDED'; // Determine the action
-
-                    if ($education_id) {
-                        // Update existing education info
-                        $educationDetail = EducationDetail::findOrFail($education_id);
-                        $oldData = $educationDetail->getAttributes(); // Get old data for tracking
-                        $educationDetail->update($validatedData);
-
-                        // Prepare details for tracking
-                        $details = [
-                            'message' => 'Education info updated',
-                            'education_id' => $educationDetail->education_id,
-                            'updated_by' => $user_id,
-                            'old_data' => $oldData,
-                            'new_data' => $validatedData,
-                            'timestamp' => now()->toString(),
-                        ];
-
-                        // Log the update action in the Tracker model
-                        Tracker::create([
-                            'action' => $action,
-                            'model' => $module,
-                            'record_id' => $educationDetail->education_id,
-                            'user_id' => $user_id,
-                            'details' => json_encode($details),
-                        ]);
-
-                        return redirect()->route('employee-all-details', ['employee_id' => $educationDetail->employee_personal_id])
-                                        ->with('success', 'Education information updated successfully!');
-                    } else {
-                        // Create new education info
-                        $educationDetail = EducationDetail::create($validatedData);
-
-                        // Prepare details for tracking
-                        $details = [
-                            'message' => 'Education info created',
-                            'education_id' => $educationDetail->education_id,
-                            'created_by' => $user_id,
-                            'new_data' => $validatedData,
-                            'timestamp' => now()->toString(),
-                        ];
-
-                        // Log the create action in the Tracker model
-                        Tracker::create([
-                            'action' => $action,
-                            'model' => $module,
-                            'record_id' => $educationDetail->education_id,
-                            'user_id' => $user_id,
-                            'details' => json_encode($details),
-                        ]);
-
-                        return redirect()->route('employee-all-details', ['employee_id' => $educationDetail->employee_personal_id])
-                                        ->with('success', 'Education information added successfully!');
-                    }
-                } catch (QueryException $e) {
-                    return redirect()->back()->withErrors(['error' => 'An unexpected database error occurred: ' . $e->getMessage()]);
-                } catch (\Exception $e) {
-                    return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
-                }
+                // Log the create action
+                Tracker::create([
+                    'action' => $action,
+                    'model' => $module,
+                    'record_id' => $educationDetail->education_id,
+                    'user_id' => $user_id,
+                    'details' => json_encode([
+                        'message' => 'Education info created',
+                        'education_id' => $educationDetail->education_id,
+                        'created_by' => $user_id,
+                        'new_data' => $validatedData,
+                        'timestamp' => now()->toString(),
+                    ]),
+                ]);
             }
 
-            public function storeExperienceInfo(Request $request, $exp_id = null)
-            {
-                try {
+            // Fetch employee's company details
+            $empCompDetails = DB::table('emp_company_table')
+                ->where('employee_personal_id', $validatedData['employee_personal_id'])
+                ->first();
 
-               
-                    $state = State::where('state_name', $request->ExpStateSelect)->first();
-                    $city = City::where('city_name', $request->ExpCitySelect)
-                        ->orWhere(function ($query) use ($request) {
-                            $query->whereNotNull('alternate_city_name')
-                                ->where('alternate_city_name', $request->ExpCitySelect);
-                        })
-                        ->first();
-
-                    $city_id = optional($city)->id;
-                   
-                    $validatedData = $request->merge([
-                        'pincode' => $request->input('exppincode'),
-                        'state_id' => $state ? $state->id : null,
-                        'city_id' => $city ? $city->id : null,
-            
-                    ])->validate([
-                        'employee_personal_id' => 'required|integer|exists:employee_personal_details,emp_per_id',
-                        'company_name' => 'nullable|string|max:255',
-                        'job_title' => 'nullable|string|max:255',
-                        'date_of_joining' => 'nullable|date|before_or_equal:today',
-                        'date_of_relieving' => 'nullable|date|after_or_equal:date_of_joining',
-                        'pincode' => 'nullable|string|max:6',
-                        'state_id' => 'nullable|exists:states,id',
-                        'city_id' => 'nullable|exists:cityes,id',
-                        'exp_doc_path' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
-                    ]);
-
-                $validatedData['exp_doc_path'] = null;
-            
-               
-            
-                    // Handle file upload if present
-                    if ($request->hasFile('exp_doc_path')) {
-                        $companyName = $validatedData['company_name'] ?: 'default';
-                        $experienceFileName = 'experience_' . $companyName . '.' . $request->file('exp_doc_path')->getClientOriginalExtension();
-                        $experienceFilePath = $request->file('exp_doc_path')->storeAs('ExperienceDocs', $experienceFileName);
-                        $validatedData['exp_doc_path'] = $experienceFilePath;
-                        $validatedData['exp_doc_image_path'] = $request->file('exp_doc_path')->getClientOriginalName();
-                    }
-            
-                    $user_id = $request->user()->id; // Get the user ID
-                    $module = 'Empexperienedetails';
-                    $action = $exp_id ? 'UPDATED' : 'ADDED';
-                    if ($exp_id) {
-                        // Update existing experience info
-                        $experienceDetail = Empexperienedetails::findOrFail($exp_id);
-                        $oldData = $experienceDetail->getAttributes();
-                        $experienceDetail->update($validatedData);
-            
-                        $details = [
-                            'message' => 'Experience info updated',
-                            'exp_id' => $experienceDetail->exp_id,
-                            'updated_by' => $user_id,
-                            'old_data' => $oldData,
-                            'new_data' => $validatedData,
-                            'timestamp' => now()->toString(),
-                        ];
-            
-                        Tracker::create([
-                            'action' => $action,
-                            'model' => $module,
-                            'record_id' => $experienceDetail->exp_id,
-                            'user_id' => $user_id,
-                            'details' => json_encode($details),
-                        ]);
-            
-                        return redirect()->route('employee-all-details', ['employee_id' => $experienceDetail->employee_personal_id])
-                                        ->with('success', 'Experience information updated successfully!');
-                    } else {
-                        // Create new experience info
-                        $experienceDetail = Empexperienedetails::create($validatedData);
-            
-                        $details = [
-                            'message' => 'Experience info created',
-                            'experience_id' => $experienceDetail->exp_id,
-                            'created_by' => $user_id,
-                            'new_data' => $validatedData,
-                            'timestamp' => now()->toString(),
-                        ];
-            
-                        Tracker::create([
-                            'action' => $action,
-                            'model' => $module,
-                            'record_id' => $experienceDetail->exp_id,
-                            'user_id' => $user_id,
-                            'details' => json_encode($details),
-                        ]);
-            
-                        return redirect()->route('employee-all-details', ['employee_id' => $experienceDetail->employee_personal_id])
-                                        ->with('success', 'Experience information added successfully!');
-                    }
-                } catch (QueryException $e) {
-                    return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
-                } catch (\Exception $e) {
-                    return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
-                }
+            // If company details are missing, avoid file upload errors
+            if (!$empCompDetails) {
+                return redirect()->back()->withErrors(['error' => 'Company details not found for this employee.']);
             }
-            
 
+            // Handle File Upload to S3
+            if ($request->hasFile('education_file')) {
+                $file = $request->file('education_file');
+                $degreeName = preg_replace('/\s+/', '_', strtolower($validatedData['degree_name'])); // Format degree name
+                $fileName = "education_{$degreeName}." . $file->getClientOriginalExtension();
+
+                $foldername = "company_{$empCompDetails->company_id}/entity_{$empCompDetails->company_entity_id}/branch_{$empCompDetails->company_branch_id}/employee_{$empCompDetails->employee_id}/EmpEducationInfo_{$educationDetail->education_id}";
+
+                // Upload file to S3
+                $uploadRequest = new \Illuminate\Http\Request([
+                    'files' => [[
+                        'foldername' => $foldername,
+                        'fileName' => $fileName,
+                        'file' => $file
+                    ]]
+                ]);
+                $this->S3FileUploadController->uploadFile($uploadRequest);
+            }
+
+            return redirect()->route('employee-all-details', ['employee_id' => $educationDetail->employee_personal_id])
+                ->with('success', "Education information {$action} successfully!");
+        } catch (QueryException $e) {
+            return redirect()->back()->withErrors(['error' => 'A database error occurred: ' . $e->getMessage()]);
+        } catch (\Exception $e) {
+            return redirect()->back()->withErrors(['error' => 'An unexpected error occurred: ' . $e->getMessage()]);
+        }
+    }
+    public function storeExperienceInfo(Request $request, $exp_id = null)
+    {
+        try {
+            // Fetch state and city details
+            $state = State::where('state_name', $request->ExpStateSelect)->first();
+            $city = City::where('city_name', $request->ExpCitySelect)
+                ->orWhere(function ($query) use ($request) {
+                    $query->whereNotNull('alternate_city_name')
+                        ->where('alternate_city_name', $request->ExpCitySelect);
+                })
+                ->first();
+    
+            // Merge additional data into request for validation
+            $validatedData = $request->merge([
+                'pincode' => $request->input('exppincode'),
+                'state_id' => optional($state)->id,
+                'city_id' => optional($city)->id,
+            ])->validate([
+                'employee_personal_id' => 'required|integer|exists:employee_personal_details,emp_per_id',
+                'company_name' => 'nullable|string|max:255',
+                'job_title' => 'nullable|string|max:255',
+                'date_of_joining' => 'nullable|date|before_or_equal:today',
+                'date_of_relieving' => 'nullable|date|after_or_equal:date_of_joining',
+                'pincode' => 'nullable|string|max:6',
+                'state_id' => 'nullable|exists:states,id',
+                'city_id' => 'nullable|exists:cityes,id',
+                'exp_doc_path' => 'nullable|mimes:pdf,doc,docx,jpg,jpeg,png|max:2048',
+            ]);
+    
+            $user_id = $request->user()->id;
+            $module = 'Empexperienedetails';
+            $action = $exp_id ? 'UPDATED' : 'ADDED';
+    
+            if ($exp_id) {
+                // Update existing experience info
+                $experienceDetail = Empexperienedetails::findOrFail($exp_id);
+                $oldData = $experienceDetail->getAttributes();
+                $experienceDetail->update($validatedData);
+    
+                $details = [
+                    'message' => 'Experience info updated',
+                    'exp_id' => $experienceDetail->exp_id,
+                    'updated_by' => $user_id,
+                    'old_data' => $oldData,
+                    'new_data' => $validatedData,
+                    'timestamp' => now()->toString(),
+                ];
+            } else {
+                // Create new experience info
+                $experienceDetail = Empexperienedetails::create($validatedData);
+    
+                $details = [
+                    'message' => 'Experience info created',
+                    'experience_id' => $experienceDetail->exp_id,
+                    'created_by' => $user_id,
+                    'new_data' => $validatedData,
+                    'timestamp' => now()->toString(),
+                ];
+            }
+    
+            // Insert into tracker table
+            Tracker::create([
+                'action' => $action,
+                'model' => $module,
+                'record_id' => $experienceDetail->exp_id,
+                'user_id' => $user_id,
+                'details' => json_encode($details),
+            ]);
+    
+            // Fetch employee's company details
+            $empCompDetails = DB::table('emp_company_table')
+                ->where('employee_personal_id', $validatedData['employee_personal_id'])
+                ->first();
+    
+            if (!$empCompDetails) {
+                return redirect()->back()->withErrors(['error' => 'Company details not found for this employee.']);
+            }
+    
+            // Handle File Upload to S3
+            if ($request->hasFile('exp_doc_path')) {
+                $file = $request->file('exp_doc_path');
+                $company_name = preg_replace('/\s+/', '_', strtolower($validatedData['company_name']));
+                $fileName = "experience_{$company_name}." . $file->getClientOriginalExtension();
+                $foldername = "company_{$empCompDetails->company_id}/entity_{$empCompDetails->company_entity_id}/branch_{$empCompDetails->company_branch_id}/employee_{$empCompDetails->employee_id}/EmpExperienceInfo_{$experienceDetail->exp_id}";
+    
+                // If updating, remove the old file first
+                if ($exp_id && $experienceDetail->exp_doc_path) {
+                    Storage::disk('s3')->delete($experienceDetail->exp_doc_path);
+                }
+    
+                // Upload new file
+                $uploadRequest = new \Illuminate\Http\Request([
+                    'files' => [[
+                        'foldername' => $foldername,
+                        'fileName' => $fileName,
+                        'file' => $file
+                    ]]
+                ]);
+                $this->S3FileUploadController->uploadFile($uploadRequest);
+    
+                // Update file path in the database
+                $experienceDetail->update(['exp_doc_path' => "$foldername/$fileName"]);
+            }
+    
+            return redirect()->route('employee-all-details', ['employee_id' => $experienceDetail->employee_personal_id])
+                ->with('success', "Experience information {$action} successfully!");
+    
+        } catch (QueryException $e) {
+            return redirect()->back()->withErrors(['error' => 'Database error: ' . $e->getMessage()]);
+        } catch (\Exception $e) {
+            return redirect()->back()->withErrors(['error' => 'Unexpected error: ' . $e->getMessage()]);
+        }
+    }
 
 }
