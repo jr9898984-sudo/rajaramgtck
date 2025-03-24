@@ -19,7 +19,7 @@ use App\Models\IdentityInformation;
 use Illuminate\Support\Facades\Storage;
 
 use Illuminate\Contracts\Support\ValidatedData;
-
+use App\Http\Controllers\S3FileUploadController;
 use Illuminate\Support\Facades\DB;
 
 
@@ -29,12 +29,15 @@ class Entity_controller extends Controller
 
     protected $CompanyHierarchyController;
     protected $GeographicEntityController;
+    protected $S3FileUploadController;
+
 
     // Single constructor that injects both controllers
-    public function __construct(GeographicEntityController $GeographicEntityController, CompanyHierarchyController $CompanyHierarchyController)
+    public function __construct(GeographicEntityController $GeographicEntityController, CompanyHierarchyController $CompanyHierarchyController ,S3FileUploadController $S3FileUploadController)
     {
         // Initialize both controllers
         $this->GeographicEntityController = $GeographicEntityController;
+        $this->S3FileUploadController = $S3FileUploadController;
         $this->CompanyHierarchyController = $CompanyHierarchyController;
     }
 
@@ -126,7 +129,6 @@ public function show(string $id)
 
 public function store(Request $request)
     {
-        // dd($request);
         $data['userDetails'] = session('user_details');
         // Validate the input data
         $entityCount=CompanyEntity::all()->where('company_id',$request->company_id)->count();
@@ -170,124 +172,78 @@ public function store(Request $request)
             for ($i = 1; $i <= 5; $i++) {
                 $directorNames[] = $request->input("director_names_$i");
             }
-        $validatedData['pan_file_path'] = null;
-        if ($request->hasFile('pan_file')) {
-            // Generate a custom filename using the account number
-            $panNumber = $validatedData['pan'] ?: 'default';
-            $panFileName = 'pan_' . $panNumber . '.' . $request->file('pan_file')->getClientOriginalExtension();
-            $panFilePath = $request->file('pan_file')->storeAs('panInfo', $panFileName);
-            $validatedData['pan_file_path'] = $panFilePath;
 
-            $panOriginalName = $request->file('pan_file')->getClientOriginalName();
-             $validatedData['pan_doc_path'] = $panOriginalName;
+            $entity = new CompanyEntity(); // Use the correct model
+
+            $entity->company_id = $request->company_id;
+            $entity->entity_name = $request->entity_name;
+            $entity->entity_reg_office_address = $request->entity_reg_office_address;
+            $entity->entity_state_id = $validatedData['entity_state_id'];
+            $entity->entity_city_id = $validatedData['entity_city_id'];
+
+            $entity->gst_number = $request->gst_number;
+            $entity->pf_code_number = $request->pf_code_number;
+            $entity->pan = $request->pan;
+            $entity->pincode = $request->pincode;
+            $entity->lin_number = $request->lin_number;
+            $entity->tan = $request->tan;
+            $entity->incorporation_date = $request->incorporation_date;
+            $entity->commencement_date = $request->commencement_date;
+            $entity->entity_type_id = $request->entity_type_id;
+            $entity->esic_number = $request->esic_number;
+        
+        
+        $entity->nature_of_work = $request->nature_of_work;
+
+
+       if ($request->entity_id == 0) {
+        $entity->save();
+        $entityfetechid = $entity->company_entity_id; // Get the inserted ID
+    } else {
+        CompanyEntity::where('company_entity_id', $request->entity_id)->update($entity->toArray());
+        $entityfetechid = $request->entity_id; // Keep the existing ID for updates
+    }
+        
+        // Initialize all document paths to null
+        $documentPaths = ['pan_file_path', 'esic_file_path', 'gst_file_path', 'pf_file_path', 'incorporation_file_path'];
+        $validated = array_fill_keys($documentPaths, null);
+
+        if ($entityfetechid) {
+            $entityID = $entityfetechid;
+            // Document configuration
+            $documents = [
+                'pan' => ['document' => 'pan_file', 'numberKey' =>$validatedData['pan'], 'folder' => 'entitypanInfo', 'storageDisk' => 's3', 'pathKey' => 'pan_file_path'],
+                'esic' => ['document' => 'esic_document', 'numberKey' => $validatedData['esic_number'], 'folder' => 'entityesicInfo', 'storageDisk' => 's3', 'pathKey' => 'esic_file_path'],
+                'gst' => ['document' => 'gst_document', 'numberKey' => $validatedData['gst_number'], 'folder' => 'entitygstInfo', 'storageDisk' => 'local', 'pathKey' => 'gst_file_path'],
+                'pf' => ['document' => 'pf_file', 'numberKey' => $validatedData['pf_code_number'], 'folder' => 'entitypfInfo', 'storageDisk' => 'local', 'pathKey' => 'pf_file_path'],
+                'incorporation' => ['document' => 'incorp_file', 'numberKey' => $entityID, 'folder' => 'entityincorporationInfo', 'storageDisk' => 'local', 'pathKey' => 'incorporation_file_path']
+            ];
+
+            $allFiles = [];
+
+            foreach ($documents as $key => $doc) {
+                $validated[$doc['pathKey']] = null; // Reset file path
+            
+                if ($request->hasFile($doc['document'])) {
+                    $file = $request->file($doc['document']);
+                    $number = $doc['numberKey'] ?? 'default';
+                    $fileName = "{$key}_{$number}.{$file->getClientOriginalExtension()}";
+            
+                    $foldername = "company_{$request->company_id}/entity_{$entityID}/{$doc['folder']}";
+                    $storageDisk = $doc['storageDisk']; // Fix: Ensure storageDisk is defined
+            
+                    // Store file data for batch upload
+                    $allFiles[] = compact('foldername', 'fileName', 'storageDisk', 'file');
+                }
+            }
+            
+
+            // Upload files if available
+            if ($allFiles) {
+                $uploadRequest = new \Illuminate\Http\Request(['files' => $allFiles]);
+                $uploadResponse = $this->S3FileUploadController->uploadFile($uploadRequest);
+            }
         }
-
-        $validatedData['gst_file_path'] = null;
-        if ($request->hasFile('gst_document')) {
-            // Generate a custom filename using the account number
-            $gstNumber = $validatedData['gst_number'] ?: 'default';
-            $gstFileName = 'gst_' . $gstNumber . '.' . $request->file('gst_document')->getClientOriginalExtension();
-            $gstFilePath = $request->file('gst_document')->storeAs('gstInfo', $gstFileName);
-            $validatedData['gst_file_path'] = $gstFilePath;
-
-
-            $gstOriginalName = $request->file('gst_document')->getClientOriginalName();
-
-        }
-
-        $validatedData['esic_file_path'] = null;
-        if ($request->hasFile('esic_document')) {
-            // Generate a custom filename using the account number
-            $esicNumber = $validatedData['esic_number'] ?: 'default';
-            $esicFileName = 'esic_' . $esicNumber . '.' . $request->file('esic_document')->getClientOriginalExtension();
-            $esicFilePath = $request->file('esic_document')->storeAs('esicInfo', $esicFileName);
-            $validatedData['esic_file_path'] = $esicFilePath;
-
-            $esicOriginalName = $request->file('esic_document')->getClientOriginalName();
-            $validatedData['esic_doc_path'] = $esicOriginalName;
-
-        }
-        $validatedData['pf_file_path'] = null;
-        if ($request->hasFile('pf_file')) {
-            // Generate a custom filename using the account number
-            $pfNumber = $validatedData['pf_code_number'] ?: 'default';
-            $pfFileName = 'pf_' . $pfNumber . '.' . $request->file('pf_file')->getClientOriginalExtension();
-            $pfFilePath = $request->file('pf_file')->storeAs('pfInfo', $pfFileName);
-            $validatedData['pf_file_path'] = $pfFilePath;
-
-            $pfOriginalName = $request->file('pf_file')->getClientOriginalName();
-         $validatedData['pf_doc_path'] = $pfOriginalName;
-        }
-
-        $validatedData['incorporation_file_path'] = null;
-        if ($request->hasFile('incorp_file')) {
-            // Generate a custom filename using the account number
-            $incorporationNumber = $validatedData['entity_name'] ?: 'default';
-            $incorporationFileName = 'incorporation_' . $incorporationNumber . '.' . $request->file('incorp_file')->getClientOriginalExtension();
-            $incorporationFilePath = $request->file('incorp_file')->storeAs('incorporationInfo', $incorporationFileName);
-            $validatedData['incorporation_file_path'] = $incorporationFilePath;
-
-            $incorporationOriginalName = $request->file('incorp_file')->getClientOriginalName();
-             $validatedData['incorporation_certificate_path'] = $incorporationOriginalName;
-
-
-         }
-
-
-        // Create and save the entity
-        $entity = new CompanyEntity(); // Use the correct model
-
-        // Fill the entity fields with the validated request data
-
-        $entity->company_id = $request->company_id;
-        $entity->entity_name = $request->entity_name;
-        $entity->entity_reg_office_address = $request->entity_reg_office_address;
-        $entity->entity_state_id = $validatedData['entity_state_id'];
-        $entity->entity_city_id = $validatedData['entity_city_id'];
-
-        $entity->gst_number = $request->gst_number;
-        $entity->pf_code_number = $request->pf_code_number;
-        $entity->pan = $request->pan;
-        $entity->pincode = $request->pincode;
-        $entity->lin_number = $request->lin_number;
-        $entity->tan = $request->tan;
-        $entity->incorporation_date = $request->incorporation_date;
-        $entity->commencement_date = $request->commencement_date;
-        $entity->entity_type_id = $request->entity_type_id;
-        $entity->esic_number = $request->esic_number;
-      
-        if (isset($esicOriginalName) && !empty($esicOriginalName)) {
-            $entity->esic_doc_path = $esicOriginalName;
-        }
-
-        if (isset($panOriginalName) && !empty($panOriginalName)) {
-            $entity->pan_doc_path = $panOriginalName;
-        }
-
-        if (isset($gstOriginalName) && !empty($gstOriginalName)) {
-
-            $entity->gst_doc_path = $gstOriginalName;
-        }
-
-        if (isset($pfOriginalName) && !empty($pfOriginalName)) {
-            $entity->pf_doc_path = $pfOriginalName;
-        }
-
-        if (isset($incorporationOriginalName) && !empty($incorporationOriginalName)) {
-            $entity->incorporation_certificate_path = $incorporationOriginalName;
-        }
-
-       $entity->nature_of_work = $request->nature_of_work;
-
-
-
-
-        if($request->entity_id==0)
-            $entity->save();
-
-        else{
-            CompanyEntity::where('company_entity_id',operator: $request->entity_id)->update($entity->toArray());
-         }
 
         $insertedId =  $request->entity_id==0?$entity->company_entity_id: $request->entity_id; // Assuming 'company_id' is the primary key in your CompanyModel
             $user_id = $request->user_id; // Get the user ID from the request
