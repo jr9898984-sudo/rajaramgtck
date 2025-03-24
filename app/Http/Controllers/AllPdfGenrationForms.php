@@ -338,7 +338,7 @@ class AllPdfGenrationForms extends Controller
         $tempDate->addDay();
     }
 
-    
+
     // Prepare data for PDF view
     $data = [
         'details' => $detailsData,
@@ -346,10 +346,10 @@ class AllPdfGenrationForms extends Controller
         'page' => $pdfViewName,
         'is_pdf' => true,
     ];
-    // Generate and return the PDF
-    // $pdf = PDF::loadView($data['page'], $data)
-    // ->setPaper( 'a1' ,'landscape');
-    return view($data['page'])->with($data);
+    //Generate and return the PDF
+    $pdf = PDF::loadView($data['page'], $data)
+    ->setPaper( 'a1' ,'landscape');
+    
 }
 
 
