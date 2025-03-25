@@ -15,6 +15,7 @@ use App\Models\Zone;
 use App\Models\Tracker;
 use App\Models\ServiceType;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 
 
@@ -172,22 +173,22 @@ class BranchController extends Controller
                     'lwf' => [
                         'document' => 'lwf_document',
                         'number' => $validated['lwf_number'] ?? 'default',
-                        'folder' => 'lwfInfo',
+                        'folder' => "branchlwfInfo_{$branchId}",
                         'storageDisk' => 's3',
                         'pathKey' => 'lwf_file_path'
                     ],
                     'pt' => [
                         'document' => 'pt_document',
                         'number' => $validated['pt_number'] ?? 'default',
-                        'folder' => 'ptInfo',
-                        'storageDisk' => 'local',
+                        'folder' => "branchptfInfo_{$branchId}",
+                        'storageDisk' => 's3',
                         'pathKey' => 'pt_file_path'
                     ],
                     'se' => [
                         'document' => 'se_document',
                         'number' => $validated['registration_date'] ?? 'default',
-                        'folder' => 'seInfo',
-                        'storageDisk' => 'local',
+                        'folder' => "branchseInfo_{$branchId}",
+                        'storageDisk' => 's3',
                         'pathKey' => 'se_file_path'
                     ]
                 ];
@@ -252,6 +253,7 @@ class BranchController extends Controller
 
     public function view()
     {
+
         $data['userDetails'] = session('user_details');
         $data['page'] = "branch.view_branch";
         $data['companies'] = CompanyModel::where('status', 1)->get();
@@ -372,51 +374,99 @@ class BranchController extends Controller
         // Return branches as a JSON response
         return response()->json($branches);
     }
-
-
     public function showCompanyEntity($id)
-{
-    // Set the view page
-    $data['page'] = "branch.view_branches";
+    {
+        // Set the view page
+        $data['page'] = "branch.view_branches";
+    
+        // Fetch branch data
+        $branchData = BranchEntity::select([
+                'company_branch.*', 
+                'company.company_name', 
+                'states.state_name', 
+                'cityes.city_name',
+                'company_entity.entity_name',
+                'service_types.service_type_name'
+            ])
+            ->join('company_entity', 'company_entity.company_entity_id', '=', 'company_branch.company_entity_id')
+            ->join('company', 'company.company_id', '=', 'company_entity.company_id')
+            ->join('states', 'states.id', '=', 'company_branch.branch_state_id')
+            ->join('cityes', 'cityes.id', '=', 'company_branch.branch_city_id')
+            ->join('service_types', 'service_types.service_type_id', '=', 'company_branch.branch_category_id')
+            ->where('company_branch.branch_entity_id', $id)
+            ->first();
+    
+        // Check if branch data exists
+        if (!$branchData) {
+            return redirect()->back()->withErrors(['Branch not found.']);
+        }
+    
+        // Assign branch data
+        $data['branchData'] = $branchData;
+        $folderPath = "company_{$branchData->company_id}/entity_{$branchData->company_entity_id}/branch_{$branchData->branch_entity_id}";
+    
+        // Get all files from S3
+        $files = Storage::disk('s3')->allFiles($folderPath);
+        $latestFiles = [];
+    
+        foreach ($files as $file) {
+            // Extract file extension
+            $extension = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+    
+            $parts = explode('/', $file);
+            if (count($parts) > 1) {
+                $folder = $parts[count($parts) - 2];
+    
+                // Check if folder name ends with _branch_entity_id
+                if (str_ends_with($folder, "_{$branchData->branch_entity_id}")) {
+                    $lastModified = Storage::disk('s3')->lastModified($file);
+    
+                    // Keep only the latest file per folder
+                    if (!isset($latestFiles[$folder]) || $lastModified > $latestFiles[$folder]['timestamp']) {
+                        $latestFiles[$folder] = [
+                            'timestamp' => $lastModified,
+                            'url' => Storage::disk('s3')->url($file),
+                            'extension' => $extension, // Store extension
+                        ];
+                    }
+                }
+            }
+        }
 
-    // Fetch all states for dropdown
-    $data['states'] = State::select('id as state_id', 'state_name')->get();
-
-    // Fetch active service types
-    $data['servicetype'] = ServiceType::where('is_active', 1)->get();
-
-    // Fetch active companies
-    $data['companies'] = CompanyModel::where('status', 1)->get();
-
-    // Retrieve branch data with joins
-    $data['branchData'] = BranchEntity::select(['company_branch.*', 'company.company_name', 'states.state_name', 'cityes.city_name','company_entity.entity_name','service_types.service_type_name'])
-        ->join('company_entity', 'company_entity.company_entity_id', '=', 'company_branch.company_entity_id')
-        ->join('company', 'company.company_id', '=', 'company_entity.company_id')
-        ->join('states', 'states.id', '=', 'company_branch.branch_state_id')
-        ->join('cityes', 'cityes.id', '=', 'company_branch.branch_city_id') // Use correct table name
-        ->join('service_types', 'service_types.service_type_id', '=', 'company_branch.branch_category_id')
-        ->where('branch_entity_id', $id)
-        ->first();
-        $data['pt_img_path'] = $this->getImagePath(  $data['branchData']['pt_doc_path'] ?? null);
-        $data['lwf_img_path'] = $this->getImagePath(  $data['branchData']['lwf_doc_path'] ?? null);
-        $data['se_img_path'] = $this->getImagePath(  $data['branchData']['se_doc_path'] ?? null);
-    // Check if branch data exists
-    if (!$data['branchData']) {
-        return redirect()->back()->withErrors(['Branch not found.']);
+        // Assign URL and matching placeholder image
+        foreach ($latestFiles as $folder => &$file) {
+            $file['imageurlpath'] = $this->getPlaceholderImage($file['extension']);
+        }
+    
+        // Store final processed data
+        $data['latestFiles'] = $latestFiles;
+    
+        return view('admin-main-view')->with($data);
     }
 
-    // Retrieve associated entities
-    $data['entities'] = CompanyEntity::select(['company_entity_id', 'entity_name'])
-        ->where('company_id', $data['branchData']->company_id)
-        ->get();
+    private function getPlaceholderImage($extension)
+{
+    // Convert extension to lowercase
+    $extension = strtolower($extension);
 
-    // Fetch cities based on the branch's state
-    $data['cities'] = City::select(['id', 'city_name'])
-        ->where('state_id', $data['branchData']->branch_state_id)
-        ->get();
+    // Mapping file extensions to their respective placeholder images
+    $imagePaths = [
+        'png'  => '../assets/images/layouts/page-7/image2.svg',
+        'jpg'  => '../assets/images/layouts/page-7/image2.svg',
+        'jpeg' => '../assets/images/layouts/page-7/image2.svg',
+        'svg'  => '../assets/images/layouts/page-7/image2.svg',
+        'pdf'  => '../assets/images/layouts/page-7/pdf.png',
+        'doc'  => '../assets/images/layouts/page-7/doc.png',
+        'docx' => '../assets/images/layouts/page-7/doc.png',
+    ];
 
-    // Render the view with data
-    return view('admin-main-view')->with($data);
+    // Use the same placeholder for multiple Excel formats
+    if (in_array($extension, ['xls', 'xlsx', 'xlsm'])) {
+        return '../assets/images/layouts/page-7/excel.png';
+    }
+
+    // Return the matching placeholder or a default "no files" image
+    return $imagePaths[$extension] ?? '../assets/images/layouts/page-7/nofiles.png';
 }
 
 

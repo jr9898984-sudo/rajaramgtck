@@ -816,3 +816,4 @@ Route::get('/send-calender-reminder-email', [MailController::class, 'sendCommonE
 Route::get('/upload-form', [S3FileUploadController::class, 'showForm']); // Optional
 Route::post('/upload-s3', [S3FileUploadController::class, 'uploadFile']);
 Route::delete('/delete-s3-file', [S3FileUploadController::class, 'deleteFile']);
+Route::get('/export-attendance', [MonthlyAttendanceController::class, 'exportAttendanceReport']);

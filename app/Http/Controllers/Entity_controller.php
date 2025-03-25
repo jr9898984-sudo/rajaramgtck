@@ -212,11 +212,11 @@ public function store(Request $request)
             $entityID = $entityfetechid;
             // Document configuration
             $documents = [
-                'pan' => ['document' => 'pan_file', 'numberKey' =>$validatedData['pan'], 'folder' => 'entitypanInfo', 'storageDisk' => 's3', 'pathKey' => 'pan_file_path'],
-                'esic' => ['document' => 'esic_document', 'numberKey' => $validatedData['esic_number'], 'folder' => 'entityesicInfo', 'storageDisk' => 's3', 'pathKey' => 'esic_file_path'],
-                'gst' => ['document' => 'gst_document', 'numberKey' => $validatedData['gst_number'], 'folder' => 'entitygstInfo', 'storageDisk' => 'local', 'pathKey' => 'gst_file_path'],
-                'pf' => ['document' => 'pf_file', 'numberKey' => $validatedData['pf_code_number'], 'folder' => 'entitypfInfo', 'storageDisk' => 'local', 'pathKey' => 'pf_file_path'],
-                'incorporation' => ['document' => 'incorp_file', 'numberKey' => $entityID, 'folder' => 'entityincorporationInfo', 'storageDisk' => 'local', 'pathKey' => 'incorporation_file_path']
+                'pan' => ['document' => 'pan_file', 'numberKey' =>$validatedData['pan'], 'folder' => "entitypanInfo_{$entityID}",'storageDisk' => 's3', 'pathKey' => 'pan_file_path'],
+                'esic' => ['document' => 'esic_document', 'numberKey' => $validatedData['esic_number'], 'folder' => "entityesicInfo_{$entityID}", 'storageDisk' => 's3', 'pathKey' => 'esic_file_path'],
+                'gst' => ['document' => 'gst_document', 'numberKey' => $validatedData['gst_number'], 'folder' => "entitygstInfo_{$entityID}", 'storageDisk' => 's3', 'pathKey' => 'gst_file_path'],
+                'pf' => ['document' => 'pf_file', 'numberKey' => $validatedData['pf_code_number'], 'folder' => "entitypfInfo_{$entityID}", 'storageDisk' => 's3', 'pathKey' => 'pf_file_path'],
+                'incorporation' => ['document' => 'incorp_file', 'numberKey' => $entityID, 'folder' => "entityincorporationInfo_{$entityID}", 'storageDisk' => 's3', 'pathKey' => 'incorporation_file_path']
             ];
 
             $allFiles = [];
@@ -337,7 +337,7 @@ public function store(Request $request)
         $data['page'] = "entity.view_entities";
 
         // Retrieve the company entity data with correct table and column names
-        $data['companyData'] = CompanyEntity::select(
+        $companyData = CompanyEntity::select(
                 'company_entity.*',
                 'states.state_name',
                 'cityes.city_name',  // Make sure 'cityes' is the correct table name
@@ -350,27 +350,110 @@ public function store(Request $request)
             ->leftJoin('company', 'company_entity.company_id', '=', 'company.company_id')
             ->where('company_entity.company_entity_id', $id)  // Ensure the primary key is correct
             ->first();
-            $data['gst_img_path'] = $this->getImagePath(  $data['companyData']['gst_doc_path'] ?? null);
-            $data['pan_img_path'] = $this->getImagePath(  $data['companyData']['pan_doc_path'] ?? null);
-            $data['esic_img_path'] = $this->getImagePath(  $data['companyData']['esic_doc_path'] ?? null);
-            $data['pf_img_path'] = $this->getImagePath(  $data['companyData']['pf_doc_path'] ?? null);
-            $data['incor_img_path'] = $this->getImagePath(  $data['companyData']['incorporation_certificate_path'] ?? null);
+   
+            $folderPath = "company_{$companyData->company_id}/entity_{$companyData->company_entity_id}";
+
+            // // // Get all files from S3 (including subdirectories)
+            // // $data['latestFiles'] = array_values(array_column(array_reduce(
+            // //     Storage::disk('s3')->allFiles($folderPath),
+            // //     function ($carry, $file) {
+            // //         $parts = explode('/', $file);
+            // //         if (count($parts) > 1) {
+            // //             $folder = $parts[count($parts) - 2];
+            
+            // //             // Filter only folders that start with "entity"
+            //     if (!isset($latestFiles[$folder]) || $lastModified > $latestFiles[$folder]['timestamp']) {
+            //             $latestFiles[$folder] = [
+            //                 'timestamp' => $lastModified,
+            //                 'url' => Storage::disk('s3')->url($file),
+            //                 'extension' => $extension, // Store extension
+            //             ];
+            //         }
+            // //             }
+            // //         }
+            // //         return $carry;
+            // //     },
+            // //     []
+            // // ), 'url'));
+            
 
 
-        // Check if the entity was found
-        if (!$data['companyData']) {
-            return redirect()->back()->withErrors(['Entity not found.']);
+
+
+
+            
+        // Get all files from S3
+        $files = Storage::disk('s3')->allFiles($folderPath); // Get all files (including subfolders)
+
+        $latestFiles = [];
+        
+        foreach ($files as $file) {
+            // Extract file extension
+            $extension = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+        
+            // Extract folder name dynamically
+            $parts = explode('/', $file);
+            if (count($parts) > 1) {
+                $folder = $parts[count($parts) - 2]; // Parent folder of the file
+        
+                // Ensure folder name starts with "entity" and ends with "_branch_entity_id"
+                if (str_starts_with($folder, "entity") && str_ends_with($folder, "_{$companyData->company_entity_id}")) {
+                    
+                    $lastModified = Storage::disk('s3')->lastModified($file);
+        
+                    // Keep only the latest file per folder
+                    if (!isset($latestFiles[$folder]) || $lastModified > $latestFiles[$folder]['timestamp']) {
+                        $latestFiles[$folder] = [
+                            'timestamp' => $lastModified,
+                            'url' => Storage::disk('s3')->url($file),
+                            'extension' => $extension, // Store extension
+                        ];
+                    }
+                }
+            }
         }
-
-        // Retrieve other data for dropdowns (states, cities, companies, company types)
-        $data['states'] = State::select('id as state_id', 'state_name')->get();
-        $data['cities'] = City::select('id as city_id', 'city_name')->get();  // Ensure this is the correct model
-        $data['companies'] = CompanyModel::where('status', 1)->get();
-        $data['companies_types'] = CompanyType::where('is_active', 1)->get(); // Make sure this is correct
-
-        // Render the view with the retrieved data
+        
+        // Assign a placeholder image based on file type
+        foreach ($latestFiles as $folder => &$file) {
+            $file['imageurlpath'] = $this->getPlaceholderImage($file['extension']);
+        }
+        
+        // Store final processed data
+        $data['latestFiles'] = $latestFiles;
+        
+        dd($data);
+            
         return view('admin-main-view')->with($data);
     }
+
+
+
+
+    
+    private function getPlaceholderImage($extension)
+{
+    // Convert extension to lowercase
+    $extension = strtolower($extension);
+
+    // Mapping file extensions to their respective placeholder images
+    $imagePaths = [
+        'png'  => '../assets/images/layouts/page-7/image2.svg',
+        'jpg'  => '../assets/images/layouts/page-7/image2.svg',
+        'jpeg' => '../assets/images/layouts/page-7/image2.svg',
+        'svg'  => '../assets/images/layouts/page-7/image2.svg',
+        'pdf'  => '../assets/images/layouts/page-7/pdf.png',
+        'doc'  => '../assets/images/layouts/page-7/doc.png',
+        'docx' => '../assets/images/layouts/page-7/doc.png',
+    ];
+
+    // Use the same placeholder for multiple Excel formats
+    if (in_array($extension, ['xls', 'xlsx', 'xlsm'])) {
+        return '../assets/images/layouts/page-7/excel.png';
+    }
+
+    // Return the matching placeholder or a default "no files" image
+    return $imagePaths[$extension] ?? '../assets/images/layouts/page-7/nofiles.png';
+}
 
 
 
