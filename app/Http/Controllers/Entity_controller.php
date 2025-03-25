@@ -351,39 +351,12 @@ public function store(Request $request)
             ->where('company_entity.company_entity_id', $id)  // Ensure the primary key is correct
             ->first();
    
-            $folderPath = "company_{$companyData->company_id}/entity_{$companyData->company_entity_id}";
-
-            // // // Get all files from S3 (including subdirectories)
-            // // $data['latestFiles'] = array_values(array_column(array_reduce(
-            // //     Storage::disk('s3')->allFiles($folderPath),
-            // //     function ($carry, $file) {
-            // //         $parts = explode('/', $file);
-            // //         if (count($parts) > 1) {
-            // //             $folder = $parts[count($parts) - 2];
-            
-            // //             // Filter only folders that start with "entity"
-            //     if (!isset($latestFiles[$folder]) || $lastModified > $latestFiles[$folder]['timestamp']) {
-            //             $latestFiles[$folder] = [
-            //                 'timestamp' => $lastModified,
-            //                 'url' => Storage::disk('s3')->url($file),
-            //                 'extension' => $extension, // Store extension
-            //             ];
-            //         }
-            // //             }
-            // //         }
-            // //         return $carry;
-            // //     },
-            // //     []
-            // // ), 'url'));
-            
-
-
-
+         
 
 
             
         // Get all files from S3
-        $files = Storage::disk('s3')->allFiles($folderPath); // Get all files (including subfolders)
+        $files = Storage::disk('s3')->allFiles(); // Get all files (including subfolders)
 
         $latestFiles = [];
         
@@ -421,8 +394,6 @@ public function store(Request $request)
         // Store final processed data
         $data['latestFiles'] = $latestFiles;
         
-        dd($data);
-            
         return view('admin-main-view')->with($data);
     }
 
