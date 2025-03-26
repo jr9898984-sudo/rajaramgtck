@@ -174,6 +174,10 @@
                         <div class="sb-nav-link-icon"><i class="fas fa-handshake"></i></div>
                         Contract Labours
                     </a>
+                    <a class="nav-link {{ Request::is('accident-report') ? 'active' : '' }}" href="{{ url('/accident-report') }}">
+                        <div class="sb-nav-link-icon"><i class="fas fa-car-crash"></i></div>
+                        Accident Report
+                    </a>
 
                     <!-- PDF Generation Section -->
                     <div class="sb-sidenav-menu-heading">PDF Generation Forms</div>
@@ -247,6 +251,12 @@
                      href="{{ url('/nf-register-list') }}">
                      <div class="sb-nav-link-icon"><i class="fas fa-dollar-sign"></i></div>
                     NF Register List
+                    </a>
+
+                    <a class="nav-link {{ Request::is('accident-form') ? 'active' : '' }}"
+                     href="{{ url('/accident-form') }}">
+                     <div class="sb-nav-link-icon"><i class="fas fa-car-crash"></i></div>
+                        Accident Register
                     </a>
                 </div>
             </div>
