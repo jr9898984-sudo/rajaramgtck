@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Carbon\Carbon;
 
 use App\Models\BranchEntity;
 use App\Models\CompanyModel;
@@ -403,71 +404,11 @@ class BranchController extends Controller
     
         // Assign branch data
         $data['branchData'] = $branchData;
-        $folderPath = "company_{$branchData->company_id}/entity_{$branchData->company_entity_id}/branch_{$branchData->branch_entity_id}";
-    
-        // Get all files from S3
-        $files = Storage::disk('s3')->allFiles($folderPath);
-        $latestFiles = [];
-    
-        foreach ($files as $file) {
-            // Extract file extension
-            $extension = strtolower(pathinfo($file, PATHINFO_EXTENSION));
-    
-            $parts = explode('/', $file);
-            if (count($parts) > 1) {
-                $folder = $parts[count($parts) - 2];
-    
-                // Check if folder name ends with _branch_entity_id
-                if (str_ends_with($folder, "_{$branchData->branch_entity_id}")) {
-                    $lastModified = Storage::disk('s3')->lastModified($file);
-    
-                    // Keep only the latest file per folder
-                    if (!isset($latestFiles[$folder]) || $lastModified > $latestFiles[$folder]['timestamp']) {
-                        $latestFiles[$folder] = [
-                            'timestamp' => $lastModified,
-                            'url' => Storage::disk('s3')->url($file),
-                            'extension' => $extension, // Store extension
-                        ];
-                    }
-                }
-            }
-        }
-
-        // Assign URL and matching placeholder image
-        foreach ($latestFiles as $folder => &$file) {
-            $file['imageurlpath'] = $this->getPlaceholderImage($file['extension']);
-        }
-    
-        // Store final processed data
-        $data['latestFiles'] = $latestFiles;
+        $data['latestFiles'] = $this->S3FileUploadController->getLatestFilesFromS3($branchData->branch_entity_id, 'branch');
     
         return view('admin-main-view')->with($data);
     }
 
-    private function getPlaceholderImage($extension)
-{
-    // Convert extension to lowercase
-    $extension = strtolower($extension);
-
-    // Mapping file extensions to their respective placeholder images
-    $imagePaths = [
-        'png'  => '../assets/images/layouts/page-7/image2.svg',
-        'jpg'  => '../assets/images/layouts/page-7/image2.svg',
-        'jpeg' => '../assets/images/layouts/page-7/image2.svg',
-        'svg'  => '../assets/images/layouts/page-7/image2.svg',
-        'pdf'  => '../assets/images/layouts/page-7/pdf.png',
-        'doc'  => '../assets/images/layouts/page-7/doc.png',
-        'docx' => '../assets/images/layouts/page-7/doc.png',
-    ];
-
-    // Use the same placeholder for multiple Excel formats
-    if (in_array($extension, ['xls', 'xlsx', 'xlsm'])) {
-        return '../assets/images/layouts/page-7/excel.png';
-    }
-
-    // Return the matching placeholder or a default "no files" image
-    return $imagePaths[$extension] ?? '../assets/images/layouts/page-7/nofiles.png';
-}
 
 
 

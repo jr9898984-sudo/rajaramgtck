@@ -350,50 +350,8 @@ public function store(Request $request)
             ->leftJoin('company', 'company_entity.company_id', '=', 'company.company_id')
             ->where('company_entity.company_entity_id', $id)  // Ensure the primary key is correct
             ->first();
-   
-         
-
-
-            
-        // Get all files from S3
-        $files = Storage::disk('s3')->allFiles(); // Get all files (including subfolders)
-
-        $latestFiles = [];
-        
-        foreach ($files as $file) {
-            // Extract file extension
-            $extension = strtolower(pathinfo($file, PATHINFO_EXTENSION));
-        
-            // Extract folder name dynamically
-            $parts = explode('/', $file);
-            if (count($parts) > 1) {
-                $folder = $parts[count($parts) - 2]; // Parent folder of the file
-        
-                // Ensure folder name starts with "entity" and ends with "_branch_entity_id"
-                if (str_starts_with($folder, "entity") && str_ends_with($folder, "_{$companyData->company_entity_id}")) {
-                    
-                    $lastModified = Storage::disk('s3')->lastModified($file);
-        
-                    // Keep only the latest file per folder
-                    if (!isset($latestFiles[$folder]) || $lastModified > $latestFiles[$folder]['timestamp']) {
-                        $latestFiles[$folder] = [
-                            'timestamp' => $lastModified,
-                            'url' => Storage::disk('s3')->url($file),
-                            'extension' => $extension, // Store extension
-                        ];
-                    }
-                }
-            }
-        }
-        
-        // Assign a placeholder image based on file type
-        foreach ($latestFiles as $folder => &$file) {
-            $file['imageurlpath'] = $this->getPlaceholderImage($file['extension']);
-        }
-        
-        // Store final processed data
-        $data['latestFiles'] = $latestFiles;
-        
+            $data['companyData'] = $companyData;
+            $data['latestFiles'] = $this->S3FileUploadController->getLatestFilesFromS3($companyData->company_entity_id, 'entity');
         return view('admin-main-view')->with($data);
     }
 
