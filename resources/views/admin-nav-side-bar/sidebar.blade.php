@@ -52,6 +52,13 @@
                         <div class="sb-nav-link-icon"><i class="las la-flag"></i></div>
                         Employee Status
                     </a>
+                    
+
+                    <div class="sb-sidenav-menu-heading">content Register</div>
+                    <a class="nav-link {{ Request::is('content-register') ? 'active' : '' }}" href="{{ url('/content-register') }}">
+                        <div class="sb-nav-link-icon"><i class="fas fa-building"></i></div> <!-- Changed icon -->
+                      Content  Register                   </a>
+                 
 
 
                     <div class="sb-sidenav-menu-heading">Masters</div>
