@@ -1,0 +1,188 @@
+<!-- Wrapper Start -->
+<div class="wrapper">
+    <div class="content-page">
+        <div class="container-fluid px-4">
+            <!-- Welcome Section -->  
+            <h1 class="mt-4">Employee Status</h1>
+            <ol class="breadcrumb mb-4">
+                <li class="breadcrumb-item active">Dashboard/Content Register </li>
+            </ol>
+
+            <!-- Success and Error Messages -->
+            @if (session('success'))
+                <div class="alert alert-success">
+                    {{ session('success') }}
+                </div>
+            @endif
+
+            @if(session('error'))
+                <div class="alert alert-danger">
+                    {{ session('error') }}
+                </div>
+            @endif
+
+            <div class="row">
+                <div class="col-sm-12">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between">
+                            <div class="header-title">
+                                <h4 class="card-title">Content Register List</h4>
+                            </div>
+                        </div>
+
+                        <div class="card-body">
+                            <div class="d-flex justify-content-end gap-3 w-100 mb-4">
+                                <a href="{{ route('content-register.create') }}" class="btn btn-primary">Add Content Register</a>
+                            </div>
+
+                            <table id="datatablesSimple" class="table table-striped table-bordered mt-4">
+                            <thead>
+    <tr>
+        <th>SI No</th>
+        <th>Page Name</th>
+        <th>Actions</th>
+    </tr>
+</thead>
+<tbody>
+    @foreach($contentRegisters as $index => $content)
+        <tr>
+            <td>{{ $index + 1 }}</td> 
+            <td>{{ $content->page_name }}</td> 
+            <td>
+                <!-- View Details Button -->
+                <button class="btn btn-info btn-sm view-details" 
+                    data-page="{{ $content->page_name }}" 
+                    data-headers='@json($content->header_details)'>
+                    View Details
+                </button>
+
+                <!-- Edit Button -->
+                <a href="{{ route('content-register.create', ['id' => $content->id]) }}" class="btn btn-warning btn-sm">
+                    Edit
+                </a>
+            </td>
+        </tr>
+    @endforeach
+</tbody>
+
+                            </table>
+                        </div> 
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Modal for displaying header details -->
+<div class="modal fade" id="headerDetailsModal" tabindex="-1" role="dialog" aria-labelledby="headerDetailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document"> <!-- Changed to modal-xl for extra-large size -->
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="headerDetailsModalLabel">Header Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <h5 id="modalPageName"></h5>
+                <div id="modalHeaderDetails" class="text-left p-3 border rounded" 
+                     style="max-height: 500px; overflow-y: auto; white-space: pre-wrap;">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<!-- jQuery & Bootstrap JS -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll(".view-details").forEach(button => {
+        button.addEventListener("click", function () {
+            let pageName = this.getAttribute("data-page");
+            let headers = this.getAttribute("data-headers");
+
+            console.log("🟡 Raw headers data:", headers); // Debugging
+
+            document.getElementById("modalPageName").innerText = "Page: " + pageName;
+            let modalBody = document.getElementById("modalHeaderDetails");
+            modalBody.innerHTML = "";
+
+            if (!headers || headers.trim() === "" || headers === "null") {
+                modalBody.innerHTML = `<p class="text-center">No headers available</p>`;
+                $("#headerDetailsModal").modal("show");
+                return;
+            }
+
+            try {
+                // 🔹 Fix JSON format (Handle Escape Characters)
+                if (headers.startsWith('"') && headers.endsWith('"')) {
+                    headers = headers.slice(1, -1);
+                }
+                headers = headers.replace(/\\u0022/g, '"'); // Convert escaped quotes
+
+                let parsedHeaders = JSON.parse(headers); // ✅ Convert to JSON object
+
+                if (typeof parsedHeaders !== "object" || parsedHeaders === null) {
+                    throw new Error("Invalid JSON format");
+                }
+
+                // 🔹 Function to format JSON into a structured two-column table
+                function formatJsonAsTwoColumnTable(obj) {
+                    let keys = Object.keys(obj);
+                    let table = `<table class="table table-bordered"><tbody>`;
+
+                    for (let i = 0; i < keys.length; i += 2) {
+                        let key1 = keys[i];
+                        let value1 = obj[key1];
+
+                        let key2 = keys[i + 1] || ""; // Second column key (if available)
+                        let value2 = key2 ? obj[key2] || "-" : ""; // Second column value (if available)
+
+                        // 🟢 If value is an object, format it as a nested section
+                        if (typeof value1 === "object" && value1 !== null) {
+                            value1 = formatJsonAsTwoColumnTable(value1);
+                        }
+                        if (typeof value2 === "object" && value2 !== null) {
+                            value2 = formatJsonAsTwoColumnTable(value2);
+                        }
+
+                        table += `
+                            <tr>
+                                <td style="font-weight: bold;">${key1}</td>
+                                <td>${value1 || "-"}</td>
+                                ${key2 ? `<td style="font-weight: bold;">${key2}</td><td>${value2}</td>` : "<td colspan='2'></td>"}
+                            </tr>
+                        `;
+                    }
+
+                    table += `</tbody></table>`;
+                    return table;
+                }
+
+                // 🔹 Generate the two-column table format
+                let formattedTable = formatJsonAsTwoColumnTable(parsedHeaders);
+
+                modalBody.innerHTML = formattedTable;
+            } catch (error) {
+                console.error("❌ JSON Parse Error:", error, "🟠 Raw Headers:", headers);
+                modalBody.innerHTML = `<p class="text-danger text-center">Invalid header data</p>`;
+            }
+
+            $("#headerDetailsModal").modal("show");
+        });
+    });
+});
+
+
+
+</script>
+
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.2/dist/js/bootstrap.bundle.min.js"></script> 

@@ -21,6 +21,7 @@ use App\Http\Controllers\CityController;
 use App\Http\Controllers\ZoneController;
 use App\Http\Controllers\CompanyTypeController;
 use App\Http\Controllers\ServiceTypeController;
+use App\Http\Controllers\ContentRegisterController;
 use App\Http\Controllers\BusinessCategoryController;
 use App\Http\Controllers\CompanyHolidaysController;
 use App\Http\Controllers\DesignationController;
@@ -454,6 +455,12 @@ Route::get('/nf-form-generate/{branchId}/{year}/{month}/{prefix}/{stateId}', [Al
     Route::get('/get-advance-amount-details', [AdvanceAmountController::class, 'getAdvanceDetails'])->name('getAdvanceDetails');
     Route::get('/download-advance-amount', [AdvanceAmountController::class, 'downloadAdvanceAmountSample'])->name('downloadAdvanceAmountSample');
     Route::post('/advance-amount-upload', [AdvanceAmountController::class, 'uploadAdvanceFile'])->name('file.upload');
+
+    Route::get('/content-register/create', [ContentRegisterController::class, 'create'])->name('content-register.create');
+    Route::get('/content-register', [ContentRegisterController::class, 'index'])->name('content-register.index');
+    Route::post('/content-register/store-or-update/{id?}', [ContentRegisterController::class, 'storeOrUpdate'])->name('content-register.storeOrUpdate');
+
+
 
     Route::get('/leave-register-list', [LeaveRegisterController::class, 'leaveRegisterData']);
     Route::get('/leave-register-formf-generate/{name}/{branchId}/{employeeId}/{date}/{month}', [LeaveRegisterController::class, 'generateLeaveRegisterFormF']);
