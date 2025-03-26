@@ -3,7 +3,7 @@
     <div class="content-page">
         <div class="container-fluid px-4">
             <!-- Welcome Section -->  
-            <h1 class="mt-4">Employee Status</h1>
+            <h1 class="mt-4">Content Register</h1>
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/Content Register </li>
             </ol>
@@ -37,33 +37,33 @@
 
                             <table id="datatablesSimple" class="table table-striped table-bordered mt-4">
                             <thead>
-    <tr>
-        <th>SI No</th>
-        <th>Page Name</th>
-        <th>Actions</th>
-    </tr>
-</thead>
-<tbody>
-    @foreach($contentRegisters as $index => $content)
-        <tr>
-            <td>{{ $index + 1 }}</td> 
-            <td>{{ $content->page_name }}</td> 
-            <td>
-                <!-- View Details Button -->
-                <button class="btn btn-info btn-sm view-details" 
-                    data-page="{{ $content->page_name }}" 
-                    data-headers='@json($content->header_details)'>
-                    View Details
-                </button>
+                                    <tr>
+                                        <th>SI No</th>
+                                        <th>Page Name</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach($contentRegisters as $index => $content)
+                                        <tr>
+                                            <td>{{ $index + 1 }}</td> 
+                                            <td>{{ $content->page_name }}</td> 
+                                            <td>
+                                                <!-- View Details Button -->
+                                                <button class="btn btn-info btn-sm view-details" 
+                                                    data-page="{{ $content->page_name }}" 
+                                                    data-headers='@json($content->header_details)'>
+                                                    View Details
+                                                </button>
 
-                <!-- Edit Button -->
-                <a href="{{ route('content-register.create', ['id' => $content->id]) }}" class="btn btn-warning btn-sm">
-                    Edit
-                </a>
-            </td>
-        </tr>
-    @endforeach
-</tbody>
+                                                <!-- Edit Button -->
+                                                <a href="{{ route('content-register.create', ['id' => $content->id]) }}" class="btn btn-warning btn-sm">
+                                                    Edit
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
 
                             </table>
                         </div> 
