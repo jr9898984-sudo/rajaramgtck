@@ -97,8 +97,10 @@ class ContentRegister extends Seeder
         ]);
         
 
-        $this->seedContentRegister('employee-details', [
-                'personal_details' => [
+    
+
+
+                $this->seedContentRegister('personal-details', [
                     'TITLE' => '',
                     'FIRST_NAME' => 'required',
                     'MIDDLE_NAME' => '',
@@ -114,16 +116,18 @@ class ContentRegister extends Seeder
                     'NATIONALITY' => 'required',
                     'BLOOD_GROUP' => '',
                     'PHYSICAL_HANDICAPPED' => 'required',
-                ],
-                'contact_details' => [
+                ]);
+
+                $this->seedContentRegister('contact-details', [
                     'MOBILE_NUMBER' => '',
                     'ALTERNATE_MOBILE_NUMBER' => '',
                     'OFFICIAL_EMAIL_ID' => '',
                     'PERSONAL_EMAIL_ID' => '',
                     'WORK_PHONE_NUMBER' => '',
-                ],
-                'address_details' => [
-                    'CURRENT_ADDRESS' => '',
+                 ]);
+
+                $this->seedContentRegister('address-details', [
+                'CURRENT_ADDRESS' => '',
                     'CURRENT_COUNTRY' => '',
                     'CURRENT_PINCODE' => '',
                     'CURRENT_STATE' => '',
@@ -133,48 +137,49 @@ class ContentRegister extends Seeder
                     'PERMANENT_PINCODE' => '',
                     'PERMANENT_STATE' => '',
                     'PERMANENT_CITY' => '',
-                ],
-                'bank_details' => [
-                    'BANK_NAME' => '',
-                    'ACCOUNT_HOLDER_NAME' => '',
-                    'BANK_ACCOUNT_NUMBER' => '',
-                    'IFSC_CODE' => '',
-                ],
-                'identity_information' => [
-                    'AADHAAR_CARD_NUMBER' => '',
-                    'PAN_CARD_NUMBER' => '',
-                ],
-                'job_details' => [
+                 ]);
+
+                    $this->seedContentRegister('bank-details', [
+                        'BANK_NAME' => '',
+                        'ACCOUNT_HOLDER_NAME' => '',
+                        'BANK_ACCOUNT_NUMBER' => '',
+                        'IFSC_CODE' => '',
+                    ]);
+
+                    $this->seedContentRegister('identity-information', [
+                        'AADHAAR_CARD_NUMBER' => '',
+                        'PAN_CARD_NUMBER' => '',
+                    ]);
+
+                    $this->seedContentRegister('job-details', [
                     'EMPLOYEE_ID' => 'required',
-                    'BRANCH_CODE' => 'required',
-                    'BUSINESS_UNIT' => '',
-                    'DEPARTMENT' => '',
-                    'DESIGNATION' => 'required',
-                    'GRADE' => '',
-                    'BAND' => '',
-                    'REPORTING_MANAGER_NAME' => '',
-                    'ENTITY_DATE_OF_JOINING' => 'required',
-                    'GROUP_DATE_OF_JOINING' => 'required',
-                    'EMPLOYMENT_TYPE' => 'required',
-                    'POSITION_START_DATE' => '',
-                    'POSITION_END_DATE' => '',
-                    'WORKING_LOCATION_CODE' => '',
-                    'WORKING_LOCATION_NAME' => '',
-                    'WORKING_ZONE' => '',
-                    'WORKING_STATE' => '',
-                    'WORKING_CITY' => '',
-                    'STATUTORY_LOCATION_CODE' => '',
-                    'STATUTORY_LOCATION_NAME' => '',
-                    'STATUTORY_ZONE' => '',
-                    'STATUTORY_STATE' => '',
-                    'STATUTORY_CITY' => '',
-                    'SHIFT_START_TIME' => '',
-                    'SHIFT_END_TIME' => '',
-                    'TOTAL_BREAK_HOURS' => '',
+                        'BRANCH_CODE' => 'required',
+                        'BUSINESS_UNIT' => '',
+                        'DEPARTMENT' => '',
+                        'DESIGNATION' => 'required',
+                        'GRADE' => '',
+                        'BAND' => '',
+                        'REPORTING_MANAGER_NAME' => '',
+                        'ENTITY_DATE_OF_JOINING' => 'required',
+                        'GROUP_DATE_OF_JOINING' => 'required',
+                        'EMPLOYMENT_TYPE' => 'required',
+                        'POSITION_START_DATE' => '',
+                        'POSITION_END_DATE' => '',
+                        'WORKING_LOCATION_CODE' => '',
+                        'WORKING_LOCATION_NAME' => '',
+                        'WORKING_ZONE' => '',
+                        'WORKING_STATE' => '',
+                        'WORKING_CITY' => '',
+                        'STATUTORY_LOCATION_CODE' => '',
+                        'STATUTORY_LOCATION_NAME' => '',
+                        'STATUTORY_ZONE' => '',
+                        'STATUTORY_STATE' => '',
+                        'STATUTORY_CITY' => '',
+                        'SHIFT_START_TIME' => '',
+                        'SHIFT_END_TIME' => '',
+                        'TOTAL_BREAK_HOURS' => '',
+                    ]);
 
-                ],
-
-        ]);
 
         $this->seedContentRegister('master-holidays', [   
                     'STATE' => 'required',
@@ -297,6 +302,25 @@ class ContentRegister extends Seeder
                     'CITY' => '',
                 ],
            
+    ]);
+    $this->seedContentRegister('accident-register', [
+        'BRANCH_CODE' => 'required',
+        'EMPLOYEE_ID' => 'required',
+        'EMPLOYEE_NAME' => 'required',
+        'DATE_OF_NOTICE' => 'required',
+        'TIME_OF_NOTICE' => '',
+        'INSURANCE_NUMBER' => 'required',
+        'CAUSE_OF_INJURY' => '',
+        'DATE_OF_INJURY' => 'required',
+        'NATURE_OF_INJURY' => '',
+        'TIME_OF_INJURY' => '',
+        'PLACE_OF_INJURY' => '',
+        'ACTIVITY_AT_THE_TIME_OF_ACCIDENT' => '',
+        'THE_NAME_ADDRESS_AND_OCCUPATION_OF_PERSON_GIVING_NOTICE' => '',
+        'THE_NAME_AND_OCCUPATION_OF_PERSON_ENTRY_TO_ACCIDENT_BOOK' => '',
+        'THE_NAME_ADDRESS_AND_OCCUPATION_OF_FIRST_WITNESSES' => '',
+        'THE_NAME_ADDRESS_AND_OCCUPATION_OF_SECOND_WITNESSES' => '',
+        'REMARKS' => '',
     ]);
 }
 

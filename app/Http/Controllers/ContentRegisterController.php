@@ -53,7 +53,7 @@ class ContentRegisterController extends Controller
 
 public function storeOrUpdate(Request $request, $id = null)
 {
-   
+    // dd($request->all());
 
     // Validate request
     $request->validate([
@@ -70,19 +70,21 @@ public function storeOrUpdate(Request $request, $id = null)
     $headerDetails = $oldHeaderDetails;
     // dd($request->header_details);
 
-    // Loop through header names and update or add new ones
     foreach ($request->header_names as $index => $header_name) {
-        // If the header has a value in the request, add/update it
-        if (isset($request->header_details[$header_name])) { 
-            $headerDetails[$header_name] = ($request->header_details[$header_name] == 'Yes') ? 'required' : '';
+        // Check in both header_details and header_details_new_X fields
+        $value = $request->header_details[$index] ?? $request->input("header_details_new_{$index}") ?? null;
+    
+        // Assign "required" if Yes, otherwise set an empty string
+        if ($value !== null) {
+            $headerDetails[$header_name] = ($value === 'Yes') ? 'required' : '';
         } else {
-            // If no value is provided for the new header (like 'anusha'), set an empty value
-            if (!isset($headerDetails[$header_name])) { 
-                $headerDetails[$header_name] = '';  // Default value for the new header as an empty string
-            }
+            $headerDetails[$header_name] = ''; // Default empty string
         }
     }
-
+    
+    // Debugging: Check final array before saving
+    // dd($headerDetails);
+    
     // Debugging: Check the final header details before saving
     \Log::info('Final Header Details Before Saving:', $headerDetails);
 

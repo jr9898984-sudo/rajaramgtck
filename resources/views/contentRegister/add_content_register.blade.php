@@ -14,8 +14,6 @@
         {{ session('success') }}
     </div>
 @endif
-
-
         <div class="row">
             <div class="col-sm-12">
                 <div class="card shadow-lg border-0 rounded-lg mt-5">
@@ -24,12 +22,10 @@
                             {{ isset($content) ? 'Edit Content Register' : 'Add Content Register' }}
                         </h4>
                     </div>
-
                     <div class="card-body">
                     <form id="contentForm" action="{{ isset($content) ? route('content-register.storeOrUpdate', $content->id) : route('content-register.storeOrUpdate') }}" method="POST" novalidate>
                             @csrf
                             <meta name="csrf-token" content="{{ csrf_token() }}">
-
                             <div class="row">
                                 <!-- Page Name Dropdown -->
                                 <div class="form-floating col-md-4 mb-3">
@@ -47,66 +43,41 @@
                                     @enderror
                                 </div>
                             </div>
-
                             <br>
-
                             <!-- Dynamic Headers Section -->
-                            <div id="headerContainer">
-                                @if(isset($headerDetails) && count($headerDetails) > 0)
-                                    @foreach($headerDetails as $index => $header)
-                                        <div class="row header-row">
-                                            <div class="form-floating col-md-4 mb-3">
-                                                <input type="text" class="form-control header-name" id="header_name_{{ $index }}" name="header_names[]" value="{{ $index }}" required>
-                                                <label for="header_name_{{ $index }}" class="ps-4">Header Name<span class="requiredClass">*</span></label>
-                                            </div>
+                           <!-- Dynamic Headers Section -->
+                         <!-- Dynamic Headers Section -->
+<div id="headerContainer">
+    @if(isset($headerDetails) && count($headerDetails) > 0)
+        @foreach($headerDetails as $headerName => $headerValue)
+            <div class="row header-row">
+                <div class="form-floating col-md-4 mb-3">
+                    <input type="text" class="form-control header-name" name="header_names[]" value="{{ old('header_names.'.$loop->index, $headerName) }}" required>
+                    <label class="ps-4">Header Name<span class="requiredClass">*</span></label>
+                </div>
 
-                                            <!-- Yes/No Radio Buttons -->
-                                            <div class="col-md-4 mb-3">
-                                                <label class="d-block"><span class="requiredClass">*</span></label>
-                                                <div class="form-check form-check-inline">
-                                                    <input class="form-check-input" type="radio" name="header_details[{{ $index }}]" value="Yes" {{ $header == "required" ? 'checked' : '' }} required>
-                                                    <label class="form-check-label">Yes</label>
-                                                </div>
-                                                <div class="form-check form-check-inline">
-                                                    <input class="form-check-input" type="radio" name="header_details[{{ $index }}]" value="No" {{ $header == "" ? 'checked' : '' }} required>
-                                                    <label class="form-check-label">No</label>
-                                                </div>
-                                            </div>
+                <!-- Yes/No Radio Buttons -->
+                <div class="col-md-4 mb-3">
+                    <label class="d-block"><span class="requiredClass">*</span></label>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="header_details[{{ $loop->index }}]" value="Yes" 
+                            {{ old("header_details.$loop->index", $headerValue) === "required" ? 'checked' : '' }} required>
+                        <label class="form-check-label">Yes</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="header_details[{{ $loop->index }}]" value="No" 
+                            {{ old("header_details.$loop->index", $headerValue) === "" ? 'checked' : '' }} required>
+                        <label class="form-check-label">No</label>
+                    </div>
+                </div>
 
-                                            <div class="col-md-4 d-flex align-items-center">
-                                                <button type="button" class="btn btn-danger remove-header">Remove</button>
-                                            </div>
-                                        </div>
-                                    @endforeach
-                                @else
-                                    <!-- Default empty header row -->
-                                    <div class="row header-row">
-                                        <div class="form-floating col-md-4 mb-3">
-                                            <input type="text" class="form-control header-name" id="header_name_0" name="header_names[]" placeholder="Enter Header Name" required>
-                                            <label for="header_name_0" class="ps-4">Header Name<span class="requiredClass">*</span></label>
-                                        </div>
-
-                                        <!-- Yes/No Radio Buttons -->
-                                        <div class="col-md-4 mb-3">
-                                            <label class="d-block"><span class="requiredClass">*</span></label>
-                                            <div class="form-check form-check-inline">
-                                                <input class="form-check-input" type="radio" name="header_details[0]" value="Yes" required>
-                                                <label class="form-check-label">Yes</label>
-                                            </div>
-                                            <div class="form-check form-check-inline">
-                                                <input class="form-check-input" type="radio" name="header_details[0]" value="No" required>
-                                                <label class="form-check-label">No</label>
-                                            </div>
-                                        </div>
-
-                                        <div class="col-md-4 d-flex align-items-center">
-                                            <button type="button" class="btn btn-danger remove-header" style="display: none;">Remove</button>
-                                        </div>
-                                    </div>
-                                @endif
-                            </div>
-
-
+                <div class="col-md-4 d-flex align-items-center">
+                    <button type="button" class="btn btn-danger remove-header">Remove</button>
+                </div>
+            </div>
+        @endforeach
+    @endif
+</div>
 
                             <!-- Add Header Button -->
                             <div class="row mt-2 mb-4">
@@ -114,9 +85,7 @@
                                     <button type="button" class="btn btn-success add-header">Add</button>
                                 </div>
                             </div>
-
                             <br>
-
                             <!-- Submit and Cancel Buttons -->
                             <div class="form-group col-md-12 text-center">
                                 <button class="btn btn-primary bg-dark" type="submit">{{ isset($content) ? "Update" : "Save" }}</button>
@@ -124,27 +93,23 @@
                                     <button type="button" class="btn btn-danger">Cancel</button>
                                 </a>
                             </div>
-
                         </form>                    </div>
                 </div>
             </div>
         </div>
     </div>
 </div>
-
 <!-- Required Field Styling -->
 <style>
     .requiredClass {
         color: red;
     }
 </style>
-
 <!-- JavaScript for Dynamic Fields -->
 <script>
 document.addEventListener("DOMContentLoaded", function () {
-    let headerCount = {{ isset($headerDetails) ? count($headerDetails) : 1 }};
-    let removedHeaders = [];
-
+    let headerCount = document.querySelectorAll(".header-row").length;
+    
     // Function to add a new header field dynamically
     function addHeaderField() {
         let container = document.getElementById("headerContainer");
@@ -161,11 +126,11 @@ document.addEventListener("DOMContentLoaded", function () {
             <div class="col-md-4 mb-3">
                 <label class="d-block"><span class="requiredClass">*</span></label>
                 <div class="form-check form-check-inline">
-                    <input class="form-check-input" type="radio" name="header_details_new_${headerCount}" value="Yes" required>
+                    <input class="form-check-input" type="radio" name="header_details[${headerCount}]" value="Yes" required>
                     <label class="form-check-label">Yes</label>
                 </div>
                 <div class="form-check form-check-inline">
-                    <input class="form-check-input" type="radio" name="header_details_new_${headerCount}" value="No" required>
+                    <input class="form-check-input" type="radio" name="header_details[${headerCount}]" value="No" required>
                     <label class="form-check-label">No</label>
                 </div>
             </div>
@@ -186,16 +151,8 @@ document.addEventListener("DOMContentLoaded", function () {
     document.addEventListener("click", function (event) {
         if (event.target.classList.contains("remove-header")) {
             let row = event.target.closest(".header-row");
-            let headerName = row.dataset.headerName;
-
-            if (headerName) {
-                removedHeaders.push(headerName);
-                document.getElementById("removedHeaders").value = JSON.stringify(removedHeaders);
-            }
-
             row.remove();
         }
     });
 });
-
 </script>

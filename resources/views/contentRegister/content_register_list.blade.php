@@ -75,7 +75,7 @@
 </div>
 <!-- Modal for displaying header details -->
 <div class="modal fade" id="headerDetailsModal" tabindex="-1" role="dialog" aria-labelledby="headerDetailsModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-xl" role="document"> <!-- Changed to modal-xl for extra-large size -->
+    <div class="modal-dialog modal-xl" role="document"> <!-- Extra-large modal -->
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="headerDetailsModalLabel">Header Details</h5>
@@ -91,14 +91,11 @@
     </div>
 </div>
 
-
-
 <!-- jQuery & Bootstrap JS -->
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
 <script>
-
 document.addEventListener("DOMContentLoaded", function () {
     document.querySelectorAll(".view-details").forEach(button => {
         button.addEventListener("click", function () {
@@ -130,10 +127,21 @@ document.addEventListener("DOMContentLoaded", function () {
                     throw new Error("Invalid JSON format");
                 }
 
-                // 🔹 Function to format JSON into a structured two-column table
+                // 🔹 Function to format JSON as a structured two-column table
                 function formatJsonAsTwoColumnTable(obj) {
                     let keys = Object.keys(obj);
-                    let table = `<table class="table table-bordered"><tbody>`;
+                    let table = `
+                        <table class="table table-bordered table-striped">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Header Name</th>
+                                    <th>Status</th>
+                                    <th>Header Name</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                    `;
 
                     for (let i = 0; i < keys.length; i += 2) {
                         let key1 = keys[i];
@@ -163,7 +171,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     return table;
                 }
 
-                // 🔹 Generate the two-column table format
+                // 🔹 Generate the two-column table format with headers
                 let formattedTable = formatJsonAsTwoColumnTable(parsedHeaders);
 
                 modalBody.innerHTML = formattedTable;
@@ -176,7 +184,6 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     });
 });
-
 
 
 </script>
