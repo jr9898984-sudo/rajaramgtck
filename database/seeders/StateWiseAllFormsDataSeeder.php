@@ -40,6 +40,7 @@ class StateWiseAllFormsDataSeeder extends Seeder
             ['form_name' => '2023, Maternity, Form A,MB Act, Granary-0061-GW-1234', 'state_id' => '29','form_prefix' => 'KAMF','html_form_name' => 'form_10','directory_name' => 'pdfFormate','is_active' => 1],
             ['form_name' => '2023,LeaveRegister, Form H,S&E Act, Granary-0061-GW-1234', 'state_id' => '29','form_prefix' => 'KALH','html_form_name' => 'form_11','directory_name' => 'pdfFormate','is_active' => 1],
             ['form_name' => 'FORM-U Combined Annual Return Karnataka Shops and Establishment', 'state_id' => '29','form_prefix' => 'KAFU','html_form_name' => 'pdfformU','directory_name' => 'pdfFormate','is_active' => 1],
+            ['form_name' => 'ESIC Accident Register Form-11', 'state_id' => '29','form_prefix' => 'KAAC','html_form_name' => 'accident_register','directory_name' => 'PDFformat1','is_active' => 1],
         ];
         
 

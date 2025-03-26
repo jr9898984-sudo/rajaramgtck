@@ -4,20 +4,95 @@ namespace App\Http\Controllers;
 
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use App\Models\AccidentRegister;
+use Illuminate\Support\Facades\DB;
+use App\Models\StateWiseAllForms;
+use Carbon\Carbon;
+use Maatwebsite\Excel\Facades\Excel;
+use App\Models\ContentRegister;
+use Illuminate\Support\Facades\Log;
+use \PhpOffice\PhpSpreadsheet\Shared\Date;
+use App\Exports\MismatchedEmployeeExport;
+use App\Exports\AccidentDataSampleExcel;
+
 
 class AccidentController extends Controller
 {
-    //
-    public function index()
+    protected $CompanyHierarchyController;
+
+    public function __construct(CompanyHierarchyController $CompanyHierarchyController)
+    {
+        $this->CompanyHierarchyController = $CompanyHierarchyController;
+    }
+    
+    public function index(Request $request)
     {
         // Retrieve all active cities with their associated states using a join
-        $data['page'] = "PDFformat1.accident_register";
-      
+        $data['page'] = "accidentRegister.accident_register_list";
+        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+        $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
 
+        $branchId = $request->input('branch');
+        $query = AccidentRegister::with(['company', 'companyEntity', 'branchEntity'])
+        ->join('company_branch', 'company_branch.branch_entity_id', '=', 'accident_register.branch_entity_id') // Correct join with company_branch
+        ->join('states', 'company_branch.branch_state_id', '=', 'states.id')
+        ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'accident_register.employee_id') // Join emp_company_table
+        ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id') // Join employee_personal_details
+        ->where('accident_register.is_active', 1)
+        ->select('accident_register.*', 
+            'employee_personal_details.first_name',
+            'employee_personal_details.middle_name',
+            'employee_personal_details.last_name',
+            'emp_company_table.employee_id',
+            'states.state_name','company_branch.branch_prefix'
+        ); // Select employee name along with suspension data
+        if ($branchId) {
+            $query->where('company_branch.branch_entity_id', $branchId);
+        }
+       
+        $data['accident'] = $query->get();
+        $data['modelPopFiles'] = [
+            'accidentRegister\accident_upload_modal_popup'
+        ];
       
 
         return view('admin-main-view')->with($data);
     }
+
+    public function create(Request $request)
+    {
+        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+
+        $accident_id = $request->query('accident_id');
+        if ($accident_id) {
+            $query = AccidentRegister::with(['company', 'companyEntity', 'branchEntity'])
+            ->join('company_branch', 'company_branch.branch_entity_id', '=', 'accident_register.branch_entity_id') // Correct join with company_branch
+            ->join('states', 'company_branch.branch_state_id', '=', 'states.id')
+            ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'accident_register.employee_id') // Join emp_company_table
+            ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id') // Join employee_personal_details
+            ->where('accident_register.accident_id', $accident_id)
+            ->where('accident_register.is_active', 1)
+            ->select('accident_register.*', 
+                'employee_personal_details.first_name',
+                'employee_personal_details.middle_name',
+                'employee_personal_details.last_name',
+                'emp_company_table.employee_id',
+                'states.state_name','company_branch.branch_prefix',
+                'emp_company_table.emp_comapny_job_id',
+
+            );
+            $data['accident'] = $query->first();
+            $data['edit'] = true; 
+        } else {
+
+            $data['edit'] = false; 
+
+        }
+        // Retrieve all active cities with their associated states using a join
+        $data['page'] = "accidentRegister.add_accident_details";
+        return view('admin-main-view')->with($data);
+    }
+
     public function generateTablePdf()
     {
         // Sample data to populate the table
@@ -30,4 +105,569 @@ class AccidentController extends Controller
         // Return the generated PDF to the browser
         return $pdf->stream('table11.pdf'); // Use ->download('table.pdf') to force download
     }
+   
+
+    public function storeOrUpdate(Request $request, $id = null)
+{
+    // Validate input data
+    $validated = $request->merge([
+        'company_id' => $request->input('company'),
+        'company_entity_id' => $request->input('entity'),
+        'branch_entity_id' => $request->input('branch'),
+    ])->validate([
+        'company_id' => 'required',
+        'company_entity_id' => 'required',
+        'branch_entity_id' => 'required',
+        'branch_code' => 'required|string',
+        'employee_id' => 'required|exists:emp_company_table,emp_comapny_job_id',
+        'date_of_notice' => 'requred|date',
+        'time_of_notice' => 'nullable',
+        'insurance_no' => 'nullable|string',
+        'cause_of_injury' => 'nullable|string',
+        'nature_of_injury' => 'nullable|string',
+        'date_of_injury' => 'nullable|date',
+        'time_of_injury' => 'nullable',
+        'place_of_injury' => 'nullable|string',
+        'activity_at_time_of_accident' => 'nullable|string',
+        'person_giving_notice' => 'nullable|string',
+        'person_entry_in_accident_book' => 'nullable|string',
+        'witness_one' => 'nullable|string',
+        'witness_two' => 'nullable|string',
+        'remarks' => 'nullable|string',
+    ]);
+
+    // Check if branch has more than 10 employees
+    $employeeCount = DB::table('emp_company_table')
+        ->where('company_branch_id', $validated['branch_entity_id'])
+        ->count();
+
+    // Fetch the LIN number for the company entity
+    $esicNumber = DB::table('company_entity')
+        ->where('company_entity_id', $validated['company_entity_id'])
+        ->value('esic_number');
+
+    // If the branch has more than 10 employees but no LIN number, return an error
+    if ($employeeCount > 10 && empty($esicNumber)) {
+        return back()->withErrors(['error' => 'The company has more than 10 employees but does not have a ESIC number. ESI Accident Register cannot be submitted.']);
+    }
+
+    // If the branch has less than 10 employees and the form is being submitted, return an error
+    if ($employeeCount < 10) {
+        return back()->withErrors(['error' => 'This company has less than 10 employees and is not applicable for the ESI Accident Form.']);
+    }
+
+    if (!empty($validated['date_of_notice'])) {
+        $salary = DB::table('attendance_register')
+            ->where('employee_id', $validated['employee_id'])
+            ->whereYear('monthly_start_date', Carbon::parse($validated['date_of_notice'])->year)
+            ->whereMonth('monthly_start_date', Carbon::parse($validated['date_of_notice'])->month)
+            ->selectRaw("JSON_UNQUOTE(JSON_EXTRACT(attendance_register.emp_details, '$.EAGES_fIXED_INCLUDING_VDA')) as EAGES_FIXED_INCLUDING_VDA")
+            ->value('EAGES_fIXED_INCLUDING_VDA'); // Extract earnings
+
+        if (is_null($salary)) {
+            return back()->withErrors(['error' => 'No attendance record found for the selected date.']);
+        }
+
+        if ($salary >= 21000) {
+            return back()->withErrors(['error' => 'This employee is not eligible for the ESI Accident Register as their EAGES_FIXED_INCLUDING_VDA is ₹' . $salary . '.']);
+        }
+    }
+
+
+    // Create or update the accident register entry
+    if ($id) {
+        $report = AccidentRegister::findOrFail($id);
+        $report->update($validated);
+        $message = 'Accident Register updated successfully!';
+    } else {
+        AccidentRegister::create($validated);
+        $message = 'Accident Register created successfully!';
+    }
+
+    return redirect()->route('accident-report.index')->with('success', $message);
+}
+    public function destroy($accident)
+    {
+        try {
+            // Find the leave policy by ID
+            $accident = AccidentRegister::findOrFail($accident);
+    
+            // Check if the policy is already inactive
+            if ($accident->is_active == 0) {
+                // If the policy is already inactive, redirect with a success message
+                return redirect()->route('accident-report.index')->with('success', 'The Accident Register is already inactive.');
+            }
+    
+            // Mark the leave policy as inactive
+            $accident->is_active = 0;
+            $accident->save();
+    
+            // Redirect to the leave policies index with a success message
+            return redirect()->route('accident-report.index')->with('success', 'The Accident Register record has been deactivated successfully.');
+    
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            // If the policy is not found, redirect with an error message
+            return redirect()->route('accident-report.index')->with('error', 'Accident Register record not found.');
+        } catch (\Illuminate\Database\QueryException $e) {
+            // If there is a database error, redirect with an error message
+            return redirect()->route('accident-report.index')->with('error', 'Accident Register error: ' . $e->getMessage());
+        } catch (\Exception $e) {
+            // Catch any other exceptions
+            return redirect()->route('accident-report.index')->with('error', 'An unexpected error occurred: ' . $e->getMessage());
+        }
+    }
+
+
+
+    public function accidentRegisterData(Request $request)
+    {
+        // Fetch company hierarchy data
+        $companies = $this->CompanyHierarchyController->getCompanyHierarchy();
+        $StatesData = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
+        // Retrieve inputs from the request
+        $companySelect = $request->input('company');
+        $entitySelect = $request->input('entity');
+        $branchSelect = $request->input('branch');
+        $monthYear = $request->input('month');
+    
+        // Initialize default current month and year
+        $currentMonth = now()->month;
+        $currentYear = now()->year;
+    
+        if ($monthYear) {
+            // Parse monthYear into month and year
+            $parsedDate = Carbon::createFromFormat('Y-m', $monthYear);
+            $currentMonth = $parsedDate->month;
+            $currentYear = $parsedDate->year;
+        }
+        $currentMonthYear = now()->format('Y-m');
+
+            $query = DB::table('company_branch as cb')
+                ->leftJoin('emp_company_table as ec', 'cb.branch_entity_id', '=', 'ec.company_branch_id')
+                ->leftJoin('employee_personal_details as ep', 'ec.employee_personal_id', '=', 'ep.emp_per_id')
+                ->join('attendance_register', 'attendance_register.employee_id', '=', 'ec.emp_comapny_job_id')
+                ->join('states as sta', 'cb.branch_state_id', '=', 'sta.id')
+                ->select(
+                    'sta.state_name',
+                    'sta.id as state_id',
+                    'cb.branch_entity_id',
+                    'cb.branch_name',
+                    'cb.branch_prefix',
+                    'attendance_register.monthly_start_date',
+                    DB::raw('COUNT(ec.employee_personal_id) as employee_count')
+                )
+                ->groupBy(
+                    'attendance_register.monthly_start_date',
+                    'cb.branch_entity_id',
+                    'cb.branch_prefix',
+                    'sta.id',
+                )
+                ->havingRaw('COUNT(ec.employee_personal_id) > 10')
+                ->get();
+                if ($branchSelect) {
+                    $query->where('cb.branch_entity_id', $branchSelect);
+                }
+            
+            // **Get Results**
+       
+           // Collect unique state IDs from employees data
+        $stateIds = $query->pluck('state_id')->unique();
+        // Fetch state-wise forms efficiently in a single query
+        $stateWiseForms = StateWiseAllForms::whereIn('state_id', $stateIds)
+            ->where('form_prefix', 'LIKE', '%AAC%')
+            ->select('state_id', 'form_prefix', 'form_name')
+            ->get()
+            ->groupBy('state_id');
+
+        // Merge data and group by state and branch
+        $detailsData = $query->groupBy('state_id')->map(function ($branches, $stateId) use ($stateWiseForms) {
+            $stateForms = $stateWiseForms[$stateId] ?? collect();
+            $firstForm = $stateForms->first(); // Fetch first form for the state
+
+            return [
+                'state_id' => $stateId,
+                'state_name' => $branches->first()->state_name,
+                'branches' => $branches->groupBy('branch_entity_id')->map(function ($branchData) use ($firstForm) {
+                    return $branchData->map(function ($workmen) use ($firstForm) {
+                        return [
+                            'form_prefix'       => optional($firstForm)->form_prefix,
+                            'form_name'         => optional($firstForm)->form_name,
+                            'branch_entity_id'  => $workmen->branch_entity_id,
+                            'branch_name'       => $workmen->branch_name,
+                            'branch_prefix'     => $workmen->branch_prefix,
+                            'state_id'          => $workmen->state_id,
+                            'state_name'        => $workmen->state_name,
+                            'monthly_start_date'=> $workmen->monthly_start_date,
+                        ];
+                    })->filter(function ($data) {
+                        return !empty($data['form_prefix']); // Only include items where form_prefix is present
+                    });
+                })->filter(function ($branch) {
+                    return $branch->isNotEmpty(); // Ensure branches with no form_prefix are removed
+                }),
+            ];
+        })->filter(function ($state) {
+            return $state['branches']->isNotEmpty(); // Ensure states with no valid branches are removed
+        });
+
+        // Prepare data to pass to the view
+        $data = [
+            'StatesData' => $StatesData,
+            'detailsData' => $detailsData,
+            'companies' => $companies,
+            'page' => "accidentRegister.accident_register_pdf_generation",
+        ];
+        // Return view with data
+        return view('admin-main-view')->with($data);
+    }
+
+
+    public function accidentData($branchSelect, $monthYear) {
+        $result = AccidentRegister::with(['company', 'companyEntity', 'branchEntity'])
+        ->join('company_branch', 'company_branch.branch_entity_id', '=', 'accident_register.branch_entity_id') // Correct join with company_branch
+        ->join('states', 'company_branch.branch_state_id', '=', 'states.id')
+        ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'accident_register.employee_id') // Join emp_company_table
+        ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id') // Join employee_personal_details
+        ->leftJoin('attendance_register', 'attendance_register.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
+        ->leftJoin('emp_jobs_dept_detail as ej', 'emp_company_table.employee_personal_id', '=', 'ej.employee_personal_id')
+        ->leftJoin('address_details', 'address_details.emp_personal_details_id', '=', 'emp_company_table.employee_personal_id')
+        ->leftJoin('department as ed', 'ed.department_id', '=', 'ej.department')
+        ->leftJoin('designation as des', 'des.designation_id', '=', 'ej.designation')
+        ->where('accident_register.branch_entity_id', $branchSelect)
+        ->whereRaw("DATE_FORMAT(accident_register.date_of_notice, '%Y-%m') = ?", [$monthYear])
+        ->whereRaw("CAST(
+            JSON_UNQUOTE(JSON_EXTRACT(attendance_register.emp_details, '$.EAGES_fIXED_INCLUDING_VDA')) AS UNSIGNED) < 21000") 
+        ->where('accident_register.is_active', 1)
+        ->select('accident_register.*', 
+            DB::raw("CONCAT(IFNULL(employee_personal_details.first_name, ''), ' ', IFNULL(employee_personal_details.middle_name, ''), ' ', IFNULL(employee_personal_details.last_name, '')) as fullname"),
+            'employee_personal_details.gender',
+            'employee_personal_details.date_of_birth',
+            'ej.shift_start_time','ej.shift_end_time',
+            'ed.department_name','des.designation_name',
+            'emp_company_table.employee_id',
+            'states.id',
+            'address_details.current_address_line1','address_details.current_zip_code',
+            'states.state_name','company_branch.branch_prefix',
+            DB::raw("JSON_UNQUOTE(JSON_EXTRACT(attendance_register.emp_details, '$.EAGES_fIXED_INCLUDING_VDA')) as EAGES_FIXED_INCLUDING_VDA") ,// Extract earnings
+            DB::raw("TIMESTAMPDIFF(YEAR, employee_personal_details.date_of_birth, CURDATE()) as age") // Calculate age
+
+            
+        )->get(); // Select employee name along with suspension data
+        if ($result->isEmpty()) {
+            $branchDetails = DB::table('company_branch as cb')
+                ->join('company as com', 'com.company_id', '=', 'cb.company_id')
+                ->join('states as sta', 'cb.branch_state_id', '=', 'sta.id')
+                ->where('cb.branch_entity_id', $branchSelect)
+                ->select(
+                    'cb.branch_name',
+                    'cb.branch_prefix',
+                    'com.company_name',
+                    'sta.state_name',
+                    'cb.branch_address',
+                    'cb.location_code',
+                    'sta.id'
+                )
+                ->first();
+    
+            if ($branchDetails) {
+                return collect([
+                    (object) array_merge((array) $branchDetails, [
+                        'fullname' => null,
+                        'gender' => null,
+                        'age' => null,
+                        'time_of_notice'=> null,
+                        'shift_start_time'=> null,
+                        'shift_end_time'=> null,
+                        'date_of_notice' => null,
+                        'department_name' => null,
+                        'designation_name' => null,
+                        'cause_of_injury' => null,
+                        'nature_of_injury' => null,
+                        'time_of_injury' => null,
+                        'date_of_injury' => null,
+                        'place_of_injury' => null,
+                        'activity_at_time_of_accident' => null,
+                        'person_giving_notice' => null,
+                        'person_entry_in_accident_book' => null,
+                        'witness_one' => null,
+                        'witness_two' => null,
+                        'remarks' => null,
+                    ])
+                ]);
+            }    
+        }
+        return $result;
+    }
+
+
+    public function generateAccidentRegister($branchId,$month,$prefix)
+    {   
+
+        // Fetch data based on form name
+        $detailsData = $this->accidentData($branchId, $month);
+        if ($detailsData->isEmpty()) {
+            return back()->withErrors(['error' => 'No form data available for the given parameters.']);
+        }
+
+        $data = $detailsData->first(); 
+
+        if (!isset($data->id)) {
+            return back()->withErrors(['error' => 'Invalid data received.']);
+        }
+
+        // Fetch state-wise forms for the given state ID
+        $stwa = StateWiseAllForms::where('state_id', $data->id)
+        ->where('form_prefix', $prefix)
+        ->where('is_active', 1)
+        ->first();
+        
+        if (!$stwa) { // Check if no active form exists
+            return back()->withErrors(['error' => 'No active forms found for this state.']);
+        }
+        
+        $pdfViewName = null;
+        
+        $form_name = $stwa->html_form_name; 
+        $directory_name = $stwa->directory_name;
+        
+        $pdfViewName = "{$directory_name}.{$form_name}";
+        
+        
+
+        if (!$pdfViewName) {
+            return back()->withErrors(['error' => 'No matching form found.']);
+        }
+
+        // Convert detailsData to collection if it's an array
+        $detailsData = collect($detailsData);
+
+        if ($detailsData->isEmpty()) {
+            return back()->withErrors(['error' => 'No records found for the given date range.']);
+        }
+
+        // Prepare data for the PDF view
+        $data = [
+            'details' => $detailsData,
+            'page' => $pdfViewName,
+            'is_pdf' => true,
+        ];
+        // Generate PDF using DomPDF
+        $pdf = PDF::loadView($pdfViewName, $data)->setPaper('a3', 'landscape');
+
+        // Return PDF as a stream
+        return $pdf->stream('pdf-generation.pdf');
+    }
+
+    public function uploadAccidentFile(Request $request)
+    {
+        $request->validate([
+            'file' => 'required|mimes:csv,xlsx,xls|max:2048',
+            'companySelect' => 'required',
+            'entitySelect' => 'required',
+            'branchSelect' => 'required',
+        ]);
+
+        // Extract company, entity, and branch details
+        $companyId = $request->input('companySelect');
+        $entityId = $request->input('entitySelect');
+        $branchId = $request->input('branchSelect');
+
+        if (!$request->hasFile('file')) {
+            return back()->with('error', 'No file selected.');
+        }
+
+        // Get the uploaded file and its details
+        $file = $request->file('file');
+        $fileName = $file->getClientOriginalName();
+
+        // Store the uploaded file
+        $filePath = $file->storeAs('uploads', $fileName, 'public');
+        $fullPath = storage_path('app/public/uploads/' . $fileName);
+
+        // Load the Excel file into an array
+        $rows = Excel::toArray([], $file);
+        $sheet = $rows[0] ?? []; // Assuming a single sheet
+
+        // Validate sheet content
+        if (count($sheet) < 2) {
+            return back()->with(['error'=>'The file must contain a header row and at least one data row.']);
+        }
+
+        $headers = array_map('trim', $sheet[0]);
+
+        // Fetch expected headers
+        $contentRegister = ContentRegister::where('page_name', 'accident-register')->where('is_active', 1)->first();
+        if (!$contentRegister) {
+            return back()->withErrors(['error' => 'Content register not found or inactive.']);
+        }
+    
+        $databaseHeaders = array_keys(json_decode($contentRegister->header_details, true) ?? []);
+        if (array_diff($databaseHeaders, $headers) || array_diff($headers, $databaseHeaders)) {
+            return back()->withErrors(['error' => 'Excel headers do not match expected format.']);
+        }
+        try {
+            // Fetch employee details
+            $employees = DB::table('emp_company_table as ec')
+                ->join('employee_personal_details as ep', 'ec.employee_personal_id', '=', 'ep.emp_per_id')
+                ->join('company_branch as cb', 'ec.company_branch_id', '=', 'cb.branch_entity_id')
+                ->join('emp_jobs_dept_detail as ej', 'ec.employee_personal_id', '=', 'ej.employee_personal_id')
+                ->where([
+                    ['ec.company_id', $companyId],
+                    ['ec.company_entity_id', $entityId],
+                    ['ec.company_branch_id', $branchId],
+                ])
+                ->select('ec.emp_comapny_job_id', 'ec.employee_id', 'ec.company_branch_id', 'cb.branch_name')
+                ->get()
+                ->keyBy('employee_id');
+
+                if ($employees->isEmpty()) {
+                return back()->with('error', 'No employees found for this branch.');
+            }
+            // Get the branch code from the database
+        $branchCodeDb = optional(DB::table('company_branch')->where('branch_entity_id', $branchId)->first())->branch_prefix;
+
+        // Get the Branch Code from Excel
+        $branchCodeColumnIndex = array_search('BRANCH_CODE', $headers);
+        $branchCodeExcel = trim($sheet[1][$branchCodeColumnIndex] ?? '');
+
+        // Check if the extracted branch code matches the database value
+        if ($branchCodeDb && $branchCodeExcel !== $branchCodeDb) {
+            return back()->withErrors(['error' => "Branch Code mismatch. Excel file contains '$branchCodeExcel', expected '$branchCodeDb'."]);
+        }
+            
+
+            $processedEmployeeIds = [];
+            $duplicateEmployeeIds = [];
+            $notFoundEmployees = [];
+            $comparisonResults = [];
+
+            foreach (array_slice($sheet, 1) as $row) {
+                if (count($headers) !== count($row)) {
+                    return back()->withErrors(['error' => 'Column mismatch between headers and data rows.']);
+                }
+                $rowData = array_combine($headers, $row);     
+                $employeeId = $rowData['EMPLOYEE_ID'] ?? null;
+
+                if ($employeeId) {
+                    if (in_array($employeeId, $processedEmployeeIds)) {
+                        $duplicateEmployeeIds[] = $employeeId;
+                        continue;
+                    }
+                    $processedEmployeeIds[] = $employeeId;
+                }
+
+                if ($employeeId && isset($employees[$employeeId])) {
+                    $employee = $employees[$employeeId];
+                    $status = 'EmployeeFound';
+                    $comparisonResults[] = array_merge($rowData, ['emp_company_job_id' => $employee->emp_comapny_job_id, 'status' => $status]);
+                } else {
+                    $comparisonResults[] = array_merge($rowData, ['status' => 'EmployeeNotFound']);
+                    $notFoundEmployees[] = $employeeId ?? 'Unknown';
+                }
+            }
+
+            if (!empty($duplicateEmployeeIds) || !empty($notFoundEmployees)) {
+                $combinedResults = array_merge(
+                    array_map(fn($id) => ['EMPLOYEE_ID' => $id, 'status' => 'Duplicate'], $duplicateEmployeeIds),
+                    array_map(fn($id) => ['EMPLOYEE_ID' => $id, 'status' => 'EmployeeNotFound'], $notFoundEmployees)
+                );
+                session()->flash('error', 'Duplicate or missing employees found.');
+                return Excel::download(new MismatchedEmployeeExport($combinedResults), 'mismatched_employees.xlsx');
+            }
+
+            foreach (array_slice($sheet, 1) as $row) {
+                $rowData = array_combine($headers, $row);
+                $employeeId = $rowData['EMPLOYEE_ID'] ?? null;
+                
+                if (!$employeeId || !isset($employees[$employeeId])) {
+                    continue;
+                }
+
+                $accdent_details = [
+                    'employee_id' => $employees[$employeeId]->emp_comapny_job_id,
+                    'company_id' => $companyId,
+                    'company_entity_id' => $entityId,
+                    'branch_entity_id' => $branchId,
+                    'branch_code' => $rowData['BRANCH_CODE'],
+                    'date_of_notice' => is_numeric($rowData['DATE_OF_NOTICE']) 
+                        ? Date::excelToDateTimeObject($rowData['DATE_OF_NOTICE'])->format('Y-m-d') 
+                        : $rowData['DATE_OF_NOTICE'],
+                    'time_of_notice' => is_numeric($rowData['TIME_OF_NOTICE']) 
+                        ? Date::excelToDateTimeObject($rowData['TIME_OF_NOTICE'])->format('H:i:s') 
+                        : $rowData['TIME_OF_NOTICE'],
+                    'insurance_no' => $rowData['INSURANCE_NUMBER'],
+                    'cause_of_injury' => $rowData['CAUSE_OF_INJURY'],
+                    'nature_of_injury' => $rowData['DATE_OF_INJURY'],
+                    'date_of_injury' => is_numeric($rowData['DATE_OF_INJURY']) 
+                        ? Date::excelToDateTimeObject($rowData['DATE_OF_INJURY'])->format('Y-m-d') 
+                        : $rowData['DATE_OF_INJURY'],
+                    'time_of_injury' => is_numeric($rowData['TIME_OF_INJURY']) 
+                        ? Date::excelToDateTimeObject($rowData['TIME_OF_INJURY'])->format('H:i:s') 
+                        : $rowData['TIME_OF_INJURY'],               
+                    'place_of_injury' => $rowData['PLACE_OF_INJURY'],
+                    'activity_at_time_of_accident' => $rowData['ACTIVITY_AT_THE_TIME_OF_ACCIDENT'],
+                    'person_giving_notice' => $rowData['THE_NAME_ADDRESS_AND_OCCUPATION_OF_PERSON_GIVING_NOTICE'],
+                    'person_entry_in_accident_book' => $rowData['THE_NAME_AND_OCCUPATION_OF_PERSON_ENTRY_TO_ACCIDENT_BOOK'],
+                    'witness_one' => $rowData['THE_NAME_ADDRESS_AND_OCCUPATION_OF_FIRST_WITNESSES'],
+                    'witness_two' => $rowData['THE_NAME_ADDRESS_AND_OCCUPATION_OF_SECOND_WITNESSES'],
+                    'remarks' => $rowData['REMARKS'],
+                ];
+
+                // Check if branch has more than 10 employees
+                $employeeCount = DB::table('emp_company_table')
+                ->where('company_branch_id',  $branchId)
+                ->count();
+
+            // Fetch the LIN number for the company entity
+            $esicNumber = DB::table('company_entity')
+                ->where('company_entity_id', $entityId)
+                ->value('esic_number');
+            // If the branch has more than 10 employees but no LIN number, return an error
+            if ($employeeCount > 10 && empty($esicNumber)) {
+                return back()->withErrors(['error' => 'The company has more than 10 employees but does not have a ESIC number. ESI Accident Register cannot be submitted.']);
+            }
+
+            // If the branch has less than 10 employees and the form is being submitted, return an error
+            if ($employeeCount < 10) {
+                return back()->withErrors(['error' => 'This company has less than 10 employees and is not applicable for the ESI Accident Form.']);
+            }
+
+            if (!empty($accdent_details['date_of_notice'])) {
+                $salary = DB::table('attendance_register')
+                ->where('employee_id', $employees[$employeeId]->emp_comapny_job_id)
+                ->whereYear('monthly_start_date', Carbon::parse($accdent_details['date_of_notice'])->year)
+                    ->whereMonth('monthly_start_date', Carbon::parse($accdent_details['date_of_notice'])->month)
+                    ->selectRaw("JSON_UNQUOTE(JSON_EXTRACT(attendance_register.emp_details, '$.EAGES_fIXED_INCLUDING_VDA')) as EAGES_FIXED_INCLUDING_VDA")
+                    ->value('EAGES_fIXED_INCLUDING_VDA'); // Extract earnings
+                if (is_null($salary)) {
+                    return back()->withErrors(['error' => 'No attendance record found for the selected date.']);
+                }
+
+                if ($salary >= 21000) {
+                    return back()->withErrors(['error' => 'This employee is not eligible for the ESI Accident Register as their EAGES_FIXED_INCLUDING_VDA is ₹' . $salary . '.']);
+                }
+            }
+
+                // Insert or update the record
+                DB::table('accident_register')->insert(
+                    $accdent_details
+                );
+            }
+
+            return redirect()->back()->with('success', 'File uploaded and processed successfully.');
+
+        } catch (\Exception $e) {
+            Log::error('Error during processing: ' . $e->getMessage());
+            return redirect()->back()->withErrors(['error' => $e->getMessage()]);
+        }
+    }
+
+    public function downloadAccidentFile()
+    {
+        return Excel::download(new AccidentDataSampleExcel, 'sample_accident_data_format.xlsx');
+    }
+
+
+    
+
 }

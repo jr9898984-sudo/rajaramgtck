@@ -484,6 +484,16 @@ Route::get('/nf-form-generate/{branchId}/{year}/{month}/{prefix}/{stateId}', [Al
     Route::get('/employee-status', [EmployeeStatusController::class, 'index'])->name('employee-status.index');
     Route::get('/delete-employee-status/{status}', [EmployeeStatusController::class, 'destroy'])->name('employee-status.destroy');
 
+    Route::get('/accident-report', [AccidentController::class, 'index'])->name('accident-report.index');
+    Route::get('/accident-report/create', [AccidentController::class, 'create'])->name('accident-report.create');
+    Route::post('/accident-report/store-or-update/{accident_id?}', [AccidentController::class, 'storeOrUpdate'])->name('accident-report.storeOrUpdate');
+    Route::get('/delete-accident-report/{accident}', [AccidentController::class, 'destroy'])->name('accident-report.destroy');
+    Route::post('/accident-report-upload', [AccidentController::class, 'uploadAccidentFile'])->name('file.upload');
+    Route::get('/download-accident-report', [AccidentController::class, 'downloadAccidentFile'])->name('downloadAccidentFle');
+
+    Route::get('/accident-form', [AccidentController::class, 'accidentRegisterData']);
+    Route::get('/accident-form-generate/{branchEntityId}/{month}/{formPrefix}', [AccidentController::class, 'generateAccidentRegister'])->name('accident.form.generate');    ;
+
 
     Route::resource(
     'formats1', Format1Controller::class);
@@ -502,7 +512,7 @@ Route::get('/nf-form-generate/{branchId}/{year}/{month}/{prefix}/{stateId}', [Al
     Route::get('/table3-pdf', [Format3Controller::class, 'generateTablePdf']);
     Route::resource( 'formats4', Format4Controller::class);
     Route::get('/table4-pdf', [Format4Controller::class, 'generateTablePdf']);
-    Route::resource( 'format11',AccidentController::class);
+    // Route::resource( 'format11',AccidentController::class);
     Route::get('/table11-pdf', [AccidentController::class, 'generateTablePdf']);
 
     Route::get('/leave-policies/create', [LeavePolicyController::class, 'create'])->name('leave-policies.create');
