@@ -11,11 +11,11 @@ class ContentRegisterController extends Controller
     //
     public function index(Request $request)
     {
-        $contentRegisters = ContentRegister::all(); // Fetch all content register data
+        $contentRegisters = ContentRegister::where('is_active', 1)->get(); // Fetch only active records
     
         $data = [
             'page' => "contentRegister.content_register_list",
-            'contentRegisters' => $contentRegisters // Pass data to the view
+            'contentRegisters' => $contentRegisters
         ];
     
         return view('admin-main-view')->with($data);
@@ -49,55 +49,77 @@ class ContentRegisterController extends Controller
         $data['page'] = "contentRegister.add_content_register";
         return view('admin-main-view')->with($data);
     }
+    public function storeOrUpdate(Request $request, $id = null)
+    {
+        $request->validate([
+            'page_name' => 'required|string|max:255',
+            'header_names' => 'required|array',
+            'header_details' => 'required|array',
+        ]);
     
-
-public function storeOrUpdate(Request $request, $id = null)
-{
-    // dd($request->all());
-
-    // Validate request
-    $request->validate([
-        'page_name' => 'required|string|max:255',
-        'header_names' => 'required|array',
-        'header_details' => 'required|array',
-    ]);
-
-    // Fetch existing record if available
-    $existingContent = ContentRegister::where('page_name', $request->page_name)->first();
-    $oldHeaderDetails = $existingContent ? json_decode($existingContent->header_details, true) : [];
-
-    // Initialize header details with existing values
-    $headerDetails = $oldHeaderDetails;
-    // dd($request->header_details);
-
-    foreach ($request->header_names as $index => $header_name) {
-        // Check in both header_details and header_details_new_X fields
-        $value = $request->header_details[$index] ?? $request->input("header_details_new_{$index}") ?? null;
+        $existingContent = ContentRegister::where('page_name', $request->page_name)->first();
     
-        // Assign "required" if Yes, otherwise set an empty string
-        if ($value !== null) {
-            $headerDetails[$header_name] = ($value === 'Yes') ? 'required' : '';
+        $headersToRemove = $request->input('headers_to_remove', []);
+    
+        if ($existingContent) {
+            $oldHeaderDetails = json_decode($existingContent->header_details, true) ?? [];
+    
+            // Remove deleted headers
+            foreach ($headersToRemove as $headerToRemove) {
+                unset($oldHeaderDetails[$headerToRemove]);
+            }
+    
+            // Merge new headers
+            foreach ($request->header_names as $index => $header_name) {
+                $value = $request->header_details[$index] ?? null;
+                $oldHeaderDetails[$header_name] = ($value === 'Yes') ? 'required' : '';
+            }
+    
+            $existingContent->update(['header_details' => json_encode($oldHeaderDetails, JSON_UNESCAPED_SLASHES)]);
         } else {
-            $headerDetails[$header_name] = ''; // Default empty string
+            $headerDetails = [];
+            foreach ($request->header_names as $index => $header_name) {
+                $value = $request->header_details[$index] ?? null;
+                $headerDetails[$header_name] = ($value === 'Yes') ? 'required' : '';
+            }
+    
+            ContentRegister::create([
+                'page_name' => $request->page_name,
+                'header_details' => json_encode($headerDetails, JSON_UNESCAPED_SLASHES),
+            ]);
         }
+    
+        return redirect()->route('content-register.index')->with('success', 'Content Register updated successfully!');
     }
     
-    // Debugging: Check final array before saving
-    // dd($headerDetails);
+    public function destroy($content)
+    {
+        try {
+            // Find the leave policy by ID
+            $content = ContentRegister::findOrFail($content);
     
-    // Debugging: Check the final header details before saving
-    \Log::info('Final Header Details Before Saving:', $headerDetails);
-
-    // Convert header details to JSON
-    $headerDetailsJson = json_encode($headerDetails, JSON_UNESCAPED_SLASHES);
-
-    // Update or create the record in the database
-    ContentRegister::updateOrCreate(
-        ['page_name' => $request->page_name],
-        ['header_details' => $headerDetailsJson]
-    );
-
-    return redirect()->route('content-register.index')->with('success', 'Content Register updated successfully!');
-}
-
+            // Check if the policy is already inactive
+            if ($content->is_active == 0) {
+                // If the policy is already inactive, redirect with a success message
+                return redirect()->route('content-register.index')->with('success', 'The content-register is already inactive.');
+            }
+    
+            // Mark the leave policy as inactive
+            $content->is_active = 0;
+            $content->save();
+    
+            // Redirect to the leave policies index with a success message
+            return redirect()->route('content-register.index')->with('success', 'The record has been deactivated successfully.');
+    
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            // If the policy is not found, redirect with an error message
+            return redirect()->route('content-register.index')->with('error', ' content-register record not found.');
+        } catch (\Illuminate\Database\QueryException $e) {
+            // If there is a database error, redirect with an error message
+            return redirect()->route('content-register.index')->with('error', ' content-register error: ' . $e->getMessage());
+        } catch (\Exception $e) {
+            // Catch any other exceptions
+            return redirect()->route('content-register.index')->with('error', 'An unexpected error occurred: ' . $e->getMessage());
+        }
+    }
 }

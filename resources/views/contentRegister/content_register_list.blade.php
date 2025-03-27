@@ -60,7 +60,11 @@
                                                 <a href="{{ route('content-register.create', ['id' => $content->id]) }}" class="btn btn-warning btn-sm">
                                                     Edit
                                                 </a>
-                                            </td>
+                                                <button type="button" class="btn btn-danger btn-sm" 
+                                                    onclick="deleteContentSalary({{ $content->id }}, '{{ $content->page_name }}')">
+                                                    Delete
+                                                </button>
+                                                  </td>
                                         </tr>
                                     @endforeach
                                 </tbody>
@@ -73,6 +77,31 @@
         </div>
     </div>
 </div>
+<script>
+    var deletecontenteUrl = "{{ url('/delete-content-register')}}";
+
+    function deleteContentSalary(contentId, pageName) {
+        Swal.fire({
+            title: 'Are you sure?',
+            html: `Do you really want to deactivate the content register for "<span style="color: red;">${pageName}</span>"?`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Yes, delete it!',
+            cancelButtonText: 'Cancel'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                window.location.href = `${deletecontenteUrl}/${contentId}`;
+            }
+        });
+    }
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+
+
 <!-- Modal for displaying header details -->
 <div class="modal fade" id="headerDetailsModal" tabindex="-1" role="dialog" aria-labelledby="headerDetailsModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-xl" role="document"> <!-- Extra-large modal -->
@@ -94,6 +123,7 @@
 <!-- jQuery & Bootstrap JS -->
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
 
 <script>
 document.addEventListener("DOMContentLoaded", function () {
@@ -193,3 +223,14 @@ document.addEventListener("DOMContentLoaded", function () {
 
 <!-- Bootstrap JS -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.2/dist/js/bootstrap.bundle.min.js"></script> 
+
+
+<script>window.addEventListener('DOMContentLoaded', event => {
+    
+    const datatablesSimple = document.getElementById('datatablesSimple');
+    if (datatablesSimple) {
+        new simpleDatatables.DataTable(datatablesSimple);
+    }
+});
+</script>
+
