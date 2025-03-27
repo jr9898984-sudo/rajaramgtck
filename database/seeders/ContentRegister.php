@@ -278,7 +278,7 @@ class ContentRegister extends Seeder
     ]);
     
     $this->seedContentRegister('employee-education-details', [
-                  'education_details' => [
+                 
                     'EMPLOYEE_ID' => 'required',
                     'DEGREE' => 'required',
                     'COLLEGE' => '',
@@ -287,11 +287,10 @@ class ContentRegister extends Seeder
                     'DEGREE_ENDING_DATE' => '',
                     'DEGREE_STATUS' => '',
                     'CGPA' => '',
-                ],      
+                   
     ]);
 
     $this->seedContentRegister('employee-experience-details', [
-                 'experience_details' => [
                     'EMPLOYEE_ID' => 'required',
                     'COMPANY_NAME' => 'required',
                     'JOB_TITLE' => '',
@@ -300,7 +299,6 @@ class ContentRegister extends Seeder
                     'PINCODE' => '',
                     'STATE' => '',
                     'CITY' => '',
-                ],
            
     ]);
     $this->seedContentRegister('accident-register', [
