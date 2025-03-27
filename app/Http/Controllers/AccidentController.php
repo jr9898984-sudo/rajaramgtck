@@ -353,7 +353,7 @@ class AccidentController extends Controller
             DB::raw("TIMESTAMPDIFF(YEAR, employee_personal_details.date_of_birth, CURDATE()) as age") // Calculate age
 
             
-        )->get(); // Select employee name along with suspension data
+        )->groupby('attendance_register.employee_id')->get(); // Select employee name along with suspension data
         if ($result->isEmpty()) {
             $branchDetails = DB::table('company_branch as cb')
                 ->join('company as com', 'com.company_id', '=', 'cb.company_id')
