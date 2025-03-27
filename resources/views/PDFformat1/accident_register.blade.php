@@ -63,52 +63,59 @@
                                 </tr>
                                 </thead>
                                 <tbody>
+                                <?php $i=1; ?>  
+
+                                @foreach($details as $detail)
                                 <tr>
-                                <td style="border: 1px solid black;"></td>
-                                            <td style="border: 1px solid black;"></td>
-                                            <td style="border: 1px solid black;"></td>
-                                            <td style="border: 1px solid black;"></td>
-                                            <td style="border: 1px solid black;"></td>
-                                            <td style="border: 1px solid black;"></td>
-                                            <td style="border: 1px solid black;"></td>
-                                            <td style="border: 1px solid black;"></td>
+                                    <td style="border: 1px solid black;">{{ $i++ }}</td>
+                                    <td style="border: 1px solid black;">{{ $detail->date_of_notice ? \Carbon\Carbon::parse($detail->date_of_notice)->format('d-m-Y') : 'Nill' }}</td>
+                                    <td style="border: 1px solid black;">{{ $detail->time_of_notice ? \Carbon\Carbon::createFromFormat('H:i:s', $detail->time_of_notice)->format('h:i A') : 'Nill' }}</td>
+                                    
+                                    <td style="border: 1px solid black;">
+                                        @if(isset($detail->fullname) && isset($detail->current_address_line1))
+                                            {{ $detail->fullname }} and <br>{{ $detail->current_address_line1 }}
+                                            @elseif(isset($detail->fullname))
+                                            {{ $detail->fullname }}
+                                        @elseif(isset($detail->current_address_line1))
+                                            {{ $detail->current_address_line1 }}
+                                        @else
+                                            Nill
+                                        @endif
+                                    </td>
 
-                                            <!-- Details of Injury (Previously Colspan with Sub-columns) -->
-                                            <td style="border: 1px solid black;"></td>
-                                            <td style="border: 1px solid black;"></td>
-                                            <td style="border: 1px solid black;"></td>
-                                            <td style="border: 1px solid black;"></td>
-                                            <td style="border: 1px solid black;"></td>
+                                    <td style="border: 1px solid black;">{{ ucfirst($detail->gender ?? 'Nill') }}</td>
+                                    <td style="border: 1px solid black;">{{ $detail->age ?? 'Nill' }}</td>
+                                    <td style="border: 1px solid black;">{{ $detail->insurance_no ?? 'Nill' }}</td>
+                                    <td style="border: 1px solid black;">
+                                        @if(!empty($detail->shift_start_time) || !empty($detail->shift_end_time) || !empty($detail->department_name) || !empty($detail->designation_name))
+                                            {{ !empty($detail->shift_start_time) ? \Carbon\Carbon::createFromFormat('H:i:s', $detail->shift_start_time)->format('h:i A') : '' }}
+                                            @if(!empty($detail->shift_start_time) && !empty($detail->shift_end_time)) TO @endif
+                                            {{ !empty($detail->shift_end_time) ? \Carbon\Carbon::createFromFormat('H:i:s', $detail->shift_end_time)->format('h:i A') : '' }}
+                                            @if(!empty($detail->shift_start_time) || !empty($detail->shift_end_time)) , @endif
+                                            {{ !empty($detail->department_name) ? $detail->department_name : '' }}
+                                            @if(!empty($detail->department_name) && !empty($detail->designation_name)) , @endif
+                                            {{ !empty($detail->designation_name) ? $detail->designation_name : '' }}
+                                        @else
+                                            Nill
+                                        @endif
+                                    </td>
 
-                                            <td style="border: 1px solid black;"></td>
-                                            <td style="border: 1px solid black;"></td>
-                                            <td style="border: 1px solid black;"></td>
-                                            <td style="border: 1px solid black;"></td>
-                                            <td style="border: 1px solid black;"></td>
-                                        </tr>
-                                        <tr>
-                                            <td style="border: 1px solid black;"></td>
-                                            <td style="border: 1px solid black;"></td>
-                                            <td style="border: 1px solid black;"></td>
-                                            <td style="border: 1px solid black;"></td>
-                                            <td style="border: 1px solid black;"></td>
-                                            <td style="border: 1px solid black;"></td>
-                                            <td style="border: 1px solid black;"></td>
-                                            <td style="border: 1px solid black;"></td>
 
-                                            <!-- Details of Injury (Previously Colspan with Sub-columns) -->
-                                            <td style="border: 1px solid black;"></td>
-                                            <td style="border: 1px solid black;"></td>
-                                            <td style="border: 1px solid black;"></td>
-                                            <td style="border: 1px solid black;"></td>
-                                            <td style="border: 1px solid black;"></td>
+                                    <!-- Details of Injury (Previously Colspan with Sub-columns) -->
+                                    <td style="border: 1px solid black;">{{ $detail->cause_of_injury ?? 'Nill' }}</td>
+                                    <td style="border: 1px solid black;">{{ $detail->nature_of_injury ?? 'Nill' }}</td>
+                                    <td style="border: 1px solid black;">{{ $detail->date_of_injury ? \Carbon\Carbon::parse($detail->date_of_injury)->format('d-m-Y') : 'Nill' }}</td>
+                                    <td style="border: 1px solid black;">{{ $detail->time_of_injury ? \Carbon\Carbon::createFromFormat('H:i:s', $detail->time_of_injury)->format('h:i A') : 'Nill' }}</td>
+                                    <td style="border: 1px solid black;">{{ $detail->place_of_injury ?? 'Nill' }}</td>
 
-                                            <td style="border: 1px solid black;"></td>
-                                            <td style="border: 1px solid black;"></td>
-                                            <td style="border: 1px solid black;"></td>
-                                            <td style="border: 1px solid black;"></td>
-                                            <td style="border: 1px solid black;"></td>
-                                        </tr>                                 
+                                    <td style="border: 1px solid black;">{{ $detail->activity_at_time_of_accident ?? 'Nill' }}</td>
+                                    <td style="border: 1px solid black;">{{ $detail->person_giving_notice ?? 'Nill' }}</td>
+                                    <td style="border: 1px solid black;">{{ $detail->person_entry_in_accident_book ?? 'Nill' }}</td>
+                                    <td style="border: 1px solid black;">{{ $detail->witness_one ?? 'Nill' }} <br>{{ $detail->witness_two }}</td>
+                                    <td style="border: 1px solid black;">{{ $detail->remarks ?? 'Nill' }}</td>
+                                        </tr>	
+                                        @endforeach 
+                                      
                                     </tbody>                                                                
                                 </table>
 

@@ -184,69 +184,45 @@
                                         <label for="registration_date" class="ps-4">Registration Date:</label>
 
                                 </div>
+                                @php
+                                    $fields = [
+                                        'branchseInfo' => ['label' => 'S&E Registration Number', 'field' => 'reg_no', 'file_label' => 'S&E FILE'],
+                                        'branchlwfInfo' => ['label' => 'LWF Number', 'field' => 'lwf_number', 'file_label' => 'LWF FILE'],
+                                        'branchptfInfo' => ['label' => 'PT Number', 'field' => 'pt_number', 'file_label' => 'PT FILE']
+                                    ];
+                                @endphp
+
+                                @foreach ($fields as $key => $field)
+                                    @foreach ($latestFiles as $fileKey => $fileData)
+                                        @if (strpos($fileKey, $key) === 0) {{-- Matches any file key that starts with $key --}}
+                                            <div class="form-floating col-md-4 mb-3">
+                                                <input type="text" class="form-control" id="{{ $field['field'] }}"
+                                                    value="{{ isset($branchData) && $branchData->{$field['field']} ? $branchData->{$field['field']} : 'N/A' }}" readonly>
+                                                <label for="{{ $field['field'] }}" class="ps-4">{{ $field['label'] }}:</label>
+
+                                                <div class="text-center mt-2">
+                                                    @php
+                                                        $fileUrl = $fileData['url'] ?? null;
+                                                        $imagePath = $fileData['imageurlpath'] ?? null;
+                                                        $fileName = $fileUrl ? $field['file_label'] : 'No ' . $field['file_label'];
+                                                    @endphp
+                                                    @if ($fileUrl)
+                                                        <a href="javascript:void(0);" onclick="openSecureFile('{{ $fileUrl }}')">
+                                                            @if ($imagePath)
+                                                                <img src="{{ asset($imagePath) }}" class="img-fluid" 
+                                                                    alt="{{ $field['file_label'] }}" 
+                                                                    style="width: 100px; height: auto;">
+                                                            @endif
+                                                        </a>
+                                                    @endif
 
 
-
-                            <!-- PF Code Number -->
-                            <div class="form-floating col-md-4 mb-3">
-                                    <input type="text" class="form-control" id="reg_no"
-                                    value="{{ isset($branchData) && $branchData->reg_no ? $branchData->reg_no : 'N/A' }}" readonly>
-                                    <label for="reg_no" class="ps-4">S&E Registration Number:</label>
-
-
-
-                                    <div class="text-center mt-2">
-                                @if(isset($branchData['registration_date']) && !empty($branchData['reg_no'] && !empty($branchData['se_doc_path'])))
-                                            <a href="{{ route('downloadBranchSe', ['registration_date' => $branchData['registration_date']]) }}" target="_blank">
-                                                <img src="{{ $se_img_path ?? asset('assets/images/layouts/page-7/nofiles.png') }}" class="img-fluid" alt="PF Image" style="width: 50px; height: auto;">
-                                                <h6 class="mt-2">{{ 'S&E_' . $branchData['reg_no'] }}</h6>
-                                            </a>
-                                        @else
-                                            <img src="../assets/images/layouts/page-7/nofiles.png" class="img-fluid" alt="No PF Image" style="width: 50px; height: auto;">
-                                            <h6 class="mt-2">No S&E available</h6>
+                                                    <h6 class="mt-2">{{ $fileName }}</h6>
+                                                </div>
+                                            </div>
                                         @endif
-                                    </div>
-                                </div>
-
-                                    <!-- GST Number -->
-                                <div class="form-floating col-md-4 mb-3">
-                                        <input type="text" class="form-control" id="lwf_number"
-                                        value="{{ isset($branchData) && $branchData->lwf_number ? $branchData->lwf_number : 'N/A' }}" readonly>
-                                        <label class="required ps-4" for="lwf_number">LWF Number:</label>
-
-                                        <div class="text-center mt-2">
-                                            @if(isset($branchData['lwf_number']) && !empty($branchData['lwf_number'])&& !empty($branchData['lwf_doc_path']))
-                                            <a href="{{ route('downloadBranchLwf', ['lwf_number' => $branchData['lwf_number']]) }}" target="_blank">
-                                                <img src="{{ $lwf_img_path ?? asset('assets/images/layouts/page-7/nofiles.png') }}" class="img-fluid" alt="PF Image" style="width: 50px; height: auto;">
-                                                <h6 class="mt-2">{{ 'LWF_' . $branchData['lwf_number'] }}</h6>
-                                            </a>
-                                        @else
-                                            <img src="../assets/images/layouts/page-7/nofiles.png" class="img-fluid" alt="No PF Image" style="width: 50px; height: auto;">
-                                            <h6 class="mt-2">No LWF available</h6>
-                                        @endif
-                                        </div>
-                                    </div>
-
-                                    <!-- ESIC Code Number -->
-                                <div class="form-floating col-md-4 mb-3">
-
-                                        <input type="text" class="form-control" id="pt_number"
-                                        value="{{ isset($branchData) && $branchData->pt_number ? $branchData->pt_number : 'N/A' }}" readonly>
-                                        <label for="pt_number" class="ps-4">PT Number:</label>
-
-                                        <div class="text-center mt-2">
-                                            @if(isset($branchData['pt_number']) && !empty($branchData['pt_number']) && !empty($branchData['pt_doc_path']))
-                                                <a href="{{ route('downloadBranchPt', ['pt_number' => $branchData['pt_number']]) }}" target="_blank">
-                                                    <img src="{{ $pt_img_path ?? asset('assets/images/layouts/page-7/nofiles.png') }}" class="img-fluid" alt="PF Image" style="width: 50px; height: auto;">
-                                                    <h6 class="mt-2">{{ 'PT_' . $branchData['pt_number'] }}</h6>
-                                                </a>
-                                            @else
-                                                <img src="../assets/images/layouts/page-7/nofiles.png" class="img-fluid" alt="No PF Image" style="width: 50px; height: auto;">
-                                                <h6 class="mt-2">No PT available</h6>
-                                            @endif
-                                        </div>
-
-                                </div>
+                                    @endforeach
+                                @endforeach
 
                             </div>       
 
@@ -266,3 +242,19 @@
   </div>
   </div>
 </div>
+
+<script>
+   function openSecureFile(filePath) {
+    fetch(`/api/get-private-file-url?filePath=${encodeURIComponent(filePath)}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.url) {
+                window.open(data.url, '_blank');  // ✅ Opens in new tab
+            } else {
+                alert('Failed to open file.');
+            }
+        })
+        .catch(error => console.error('Fetch error:', error));
+}
+
+</script>

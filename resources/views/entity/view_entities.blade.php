@@ -159,104 +159,57 @@
                                 </div>
 
                                 <div class="row">
-                                    <!-- GST Number -->
-                                <div class="form-floating col-md-4 mb-3">
-                                        <input type="text" class="form-control" id="gst_number"
-                                        value="{{ isset($companyData) && $companyData->gst_number ? $companyData->gst_number : 'N/A' }}" readonly>
-                                        <label class="required ps-4" for="gst_number">GST Number:</label>
+                                    @php
+                                        $entityFields = [
+                                            'entityesicInfo' => ['label' => 'ESIC Number', 'field' => 'esic_number', 'file_label' => 'ESIC FILE'],
+                                            'entitygstInfo' => ['label' => 'GST Number', 'field' => 'gst_number', 'file_label' => 'GST FILE'],
+                                            'entityincorporationInfo' => ['label' => 'Incorporation Number', 'field' => 'incorporation_date', 'file_label' => 'Incorporation FILE', 'is_date' => true],
+                                            'entitypanInfo' => ['label' => 'PAN Number', 'field' => 'pan', 'file_label' => 'PAN FILE'],
+                                            'entitypfInfo' => ['label' => 'PF Number', 'field' => 'pf_code_number', 'file_label' => 'PF FILE']
+                                        ];
+                                    @endphp
 
-                                        <div class="text-center mt-2">
-                                            @if(isset($companyData['gst_number']) && !empty($companyData['gst_number']))
-                                                <a href="{{ route('downloadEntityGst', ['gst_number' => $companyData['gst_number']]) }}" target="_blank">
-                                                    <img src="{{ $gst_img_path ?? asset('assets/images/layouts/page-7/nofiles.png') }}" class="img-fluid" alt="GST Image" style="width: 50px; height: auto;">
-                                                    <h6 class="mt-2">{{ 'gst_' . $companyData['gst_number'] }}</h6>
-                                                </a>
-                                            @else
-                                                <img src="../assets/images/layouts/page-7/nofiles.png" class="img-fluid" alt="No GST Image" style="width: 50px; height: auto;">
-                                                <h6 class="mt-2">No GST available</h6>
+                                    @foreach ($entityFields as $key => $field)
+                                        @foreach ($latestFiles as $fileKey => $fileData)
+                                            @if (strpos($fileKey, $key) === 0)
+                                                <div class="form-floating col-md-4 mb-3">
+                                                    @php
+                                                        $fieldValue = isset($companyData) && $companyData->{$field['field']} ? $companyData->{$field['field']} : 'N/A';
+
+                                                        // If it's a date field, format it
+                                                        if (!empty($field['is_date']) && $fieldValue !== 'N/A') {
+                                                            $fieldValue = \Carbon\Carbon::parse($fieldValue)->format('Y-m-d');
+                                                        }
+                                                    @endphp
+
+                                                    <input type="{{ !empty($field['is_date']) ? 'date' : 'text' }}" class="form-control"
+                                                        id="{{ $field['field'] }}" value="{{ $fieldValue }}" readonly>
+                                                    <label for="{{ $field['field'] }}" class="ps-4">{{ $field['label'] }}:</label>
+
+                                                    <div class="text-center mt-2">
+                                                        @php
+                                                            $fileUrl = $fileData['url'] ?? null;
+                                                            $imagePath = $fileData['imageurlpath'] ?? null;
+                                                            $fileName = $fileUrl ? $field['file_label'] : 'No ' . $field['file_label'];
+                                                        @endphp
+
+                                                        @if ($fileUrl)
+                                                            <a href="{{ $fileUrl }}" target="_blank">
+                                                                @if ($imagePath)
+                                                                    <img src="{{ asset($imagePath) }}" class="img-fluid" alt="{{ $field['file_label'] }}" style="width: 100px; height: auto;">
+                                                                @endif
+                                                            </a>
+                                                        @endif
+
+                                                        <h6 class="mt-2">{{ $fileName }}</h6>
+                                                    </div>
+                                                </div>
                                             @endif
-                                        </div>
-                                    </div>
-
-                                    <!-- ESIC Code Number -->
-                                <div class="form-floating col-md-4 mb-3">
-           
-
-                                        <input type="text" class="form-control" id="esic_number"
-                                        value="{{ isset($companyData) && $companyData->esic_number ? $companyData->esic_number : 'N/A' }}" readonly>
-                                        <label for="esic_number" class="ps-4">ESIC Code Number:</label>
-
-                                        <div class="text-center mt-2">
-                                            @if(isset($companyData['esic_number']) && !empty($companyData['esic_number']))
-                                                <a href="{{ route('downloadEntityEsic', ['esic_number' => $companyData['esic_number']]) }}" target="_blank">
-                                                    <img src="{{ $esic_img_path ?? asset('assets/images/layouts/page-7/nofiles.png') }}" class="img-fluid" alt="ESIC Image" style="width: 50px; height: auto;">
-                                                    <h6 class="mt-2">{{ 'esic_' . $companyData['esic_number'] }}</h6>
-                                                </a>
-                                            @else
-                                                <img src="../assets/images/layouts/page-7/nofiles.png" class="img-fluid" alt="No ESIC Image" style="width: 50px; height: auto;">
-                                                <h6 class="mt-2">No ESIC available</h6>
-                                            @endif
-                                        </div>
-                                    </div>
-
-                                    <!-- PF Code Number -->
-                                <div class="form-floating col-md-4 mb-3">
-                                        <input type="text" class="form-control" id="pf_code_number"
-                                        value="{{ isset($companyData) && $companyData->pf_code_number ? $companyData->pf_code_number : 'N/A' }}" readonly>
-                                        <label for="pf_code_number" class="ps-4">PF Code Number:</label>
-
-                                        <div class="text-center mt-2">
-                                            @if(isset($companyData['pf_code_number']) && !empty($companyData['pf_code_number']))
-                                                <a href="{{ route('downloadEntityPf', ['pf_code_number' => $companyData['pf_code_number']]) }}" target="_blank">
-                                                    <img src="{{ $pf_img_path ?? asset('assets/images/layouts/page-7/nofiles.png') }}" class="img-fluid" alt="PF Image" style="width: 50px; height: auto;">
-                                                    <h6 class="mt-2">{{ 'pf_' . $companyData['pf_code_number'] }}</h6>
-                                                </a>
-                                            @else
-                                                <img src="../assets/images/layouts/page-7/nofiles.png" class="img-fluid" alt="No PF Image" style="width: 50px; height: auto;">
-                                                <h6 class="mt-2">No PF available</h6>
-                                            @endif
-                                        </div>
-                                    </div>
-
-                                    <!-- PAN -->
-                                <div class="form-floating col-md-4 mb-3">
-                                        <input type="text" class="form-control" id="pan"
-                                        value="{{ isset($companyData) && $companyData->pan ? $companyData->pan : 'N/A' }}" readonly>
-                                        
-                                        <label for="pan" class="ps-4">PAN:</label>
-
-                                        <div class="text-center mt-2">
-                                            @if(isset($companyData['pan']) && !empty($companyData['pan']))
-                                                <a href="{{ route('downloadEntityPan', ['pan' => $companyData['pan']]) }}" target="_blank">
-                                                    <img src="{{ $pan_img_path ?? asset('assets/images/layouts/page-7/nofiles.png') }}" class="img-fluid" alt="PAN Image" style="width: 50px; height: auto;">
-                                                    <h6 class="mt-2">{{ 'pan_' . $companyData['pan'] }}</h6>
-                                                </a>
-                                            @else
-                                                <img src="../assets/images/layouts/page-7/nofiles.png" class="img-fluid" alt="No PAN Image" style="width: 50px; height: auto;">
-                                                <h6 class="mt-2">No PAN available</h6>
-                                            @endif
-                                        </div>
-                                    </div>
-
-                                    <!-- Incorporation Date -->
-                                <div class="form-floating col-md-4 mb-3">
-                                        <input type="date" class="form-control" id="incorporation_date"
-                                        value="{{ isset($companyData) && $companyData->incorporation_date ? $companyData->incorporation_date : 'N/A' }}" readonly>
-                                        <label for="incorporation_date" class="ps-4">Incorporation Date:</label>
-
-                                        <div class="text-center mt-2">
-                                            @if(isset($companyData->incorporation_certificate_path) && !empty($companyData->incorporation_certificate_path))
-                                                <a href="{{ route('downloadEntityIncorporationDocument', ['entity_name' => $companyData->entity_name]) }}" target="_blank">
-                                                    <img src="{{ $incor_img_path ?? asset('assets/images/layouts/page-7/nofiles.png') }}" class="img-fluid" alt="Incorporation Image" style="width: 50px; height: auto;">
-                                                    <h6 class="mt-2">{{ 'incorporation_' . $companyData->entity_name }}</h6>
-                                                </a>
-                                            @else
-                                                <img src="../assets/images/layouts/page-7/nofiles.png" class="img-fluid" alt="No Incorporation Image" style="width: 50px; height: auto;">
-                                                <h6 class="mt-2">No Incorporation Document Uploaded</h6>
-                                            @endif
-                                        </div>
-                                    </div>
+                                        @endforeach
+                                    @endforeach
                                 </div>
+
+
                             </div>
                             <br>
 

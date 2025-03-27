@@ -212,11 +212,11 @@ public function store(Request $request)
             $entityID = $entityfetechid;
             // Document configuration
             $documents = [
-                'pan' => ['document' => 'pan_file', 'numberKey' =>$validatedData['pan'], 'folder' => 'entitypanInfo', 'storageDisk' => 's3', 'pathKey' => 'pan_file_path'],
-                'esic' => ['document' => 'esic_document', 'numberKey' => $validatedData['esic_number'], 'folder' => 'entityesicInfo', 'storageDisk' => 's3', 'pathKey' => 'esic_file_path'],
-                'gst' => ['document' => 'gst_document', 'numberKey' => $validatedData['gst_number'], 'folder' => 'entitygstInfo', 'storageDisk' => 'local', 'pathKey' => 'gst_file_path'],
-                'pf' => ['document' => 'pf_file', 'numberKey' => $validatedData['pf_code_number'], 'folder' => 'entitypfInfo', 'storageDisk' => 'local', 'pathKey' => 'pf_file_path'],
-                'incorporation' => ['document' => 'incorp_file', 'numberKey' => $entityID, 'folder' => 'entityincorporationInfo', 'storageDisk' => 'local', 'pathKey' => 'incorporation_file_path']
+                'pan' => ['document' => 'pan_file', 'numberKey' =>$validatedData['pan'], 'folder' => "entitypanInfo_{$entityID}",'storageDisk' => 's3', 'pathKey' => 'pan_file_path'],
+                'esic' => ['document' => 'esic_document', 'numberKey' => $validatedData['esic_number'], 'folder' => "entityesicInfo_{$entityID}", 'storageDisk' => 's3', 'pathKey' => 'esic_file_path'],
+                'gst' => ['document' => 'gst_document', 'numberKey' => $validatedData['gst_number'], 'folder' => "entitygstInfo_{$entityID}", 'storageDisk' => 's3', 'pathKey' => 'gst_file_path'],
+                'pf' => ['document' => 'pf_file', 'numberKey' => $validatedData['pf_code_number'], 'folder' => "entitypfInfo_{$entityID}", 'storageDisk' => 's3', 'pathKey' => 'pf_file_path'],
+                'incorporation' => ['document' => 'incorp_file', 'numberKey' => $entityID, 'folder' => "entityincorporationInfo_{$entityID}", 'storageDisk' => 's3', 'pathKey' => 'incorporation_file_path']
             ];
 
             $allFiles = [];
@@ -337,7 +337,7 @@ public function store(Request $request)
         $data['page'] = "entity.view_entities";
 
         // Retrieve the company entity data with correct table and column names
-        $data['companyData'] = CompanyEntity::select(
+        $companyData = CompanyEntity::select(
                 'company_entity.*',
                 'states.state_name',
                 'cityes.city_name',  // Make sure 'cityes' is the correct table name
@@ -350,27 +350,39 @@ public function store(Request $request)
             ->leftJoin('company', 'company_entity.company_id', '=', 'company.company_id')
             ->where('company_entity.company_entity_id', $id)  // Ensure the primary key is correct
             ->first();
-            $data['gst_img_path'] = $this->getImagePath(  $data['companyData']['gst_doc_path'] ?? null);
-            $data['pan_img_path'] = $this->getImagePath(  $data['companyData']['pan_doc_path'] ?? null);
-            $data['esic_img_path'] = $this->getImagePath(  $data['companyData']['esic_doc_path'] ?? null);
-            $data['pf_img_path'] = $this->getImagePath(  $data['companyData']['pf_doc_path'] ?? null);
-            $data['incor_img_path'] = $this->getImagePath(  $data['companyData']['incorporation_certificate_path'] ?? null);
-
-
-        // Check if the entity was found
-        if (!$data['companyData']) {
-            return redirect()->back()->withErrors(['Entity not found.']);
-        }
-
-        // Retrieve other data for dropdowns (states, cities, companies, company types)
-        $data['states'] = State::select('id as state_id', 'state_name')->get();
-        $data['cities'] = City::select('id as city_id', 'city_name')->get();  // Ensure this is the correct model
-        $data['companies'] = CompanyModel::where('status', 1)->get();
-        $data['companies_types'] = CompanyType::where('is_active', 1)->get(); // Make sure this is correct
-
-        // Render the view with the retrieved data
+            $data['companyData'] = $companyData;
+            $data['latestFiles'] = $this->S3FileUploadController->getLatestFilesFromS3($companyData->company_entity_id, 'entity');
         return view('admin-main-view')->with($data);
     }
+
+
+
+
+    
+    private function getPlaceholderImage($extension)
+{
+    // Convert extension to lowercase
+    $extension = strtolower($extension);
+
+    // Mapping file extensions to their respective placeholder images
+    $imagePaths = [
+        'png'  => '../assets/images/layouts/page-7/image2.svg',
+        'jpg'  => '../assets/images/layouts/page-7/image2.svg',
+        'jpeg' => '../assets/images/layouts/page-7/image2.svg',
+        'svg'  => '../assets/images/layouts/page-7/image2.svg',
+        'pdf'  => '../assets/images/layouts/page-7/pdf.png',
+        'doc'  => '../assets/images/layouts/page-7/doc.png',
+        'docx' => '../assets/images/layouts/page-7/doc.png',
+    ];
+
+    // Use the same placeholder for multiple Excel formats
+    if (in_array($extension, ['xls', 'xlsx', 'xlsm'])) {
+        return '../assets/images/layouts/page-7/excel.png';
+    }
+
+    // Return the matching placeholder or a default "no files" image
+    return $imagePaths[$extension] ?? '../assets/images/layouts/page-7/nofiles.png';
+}
 
 
 
