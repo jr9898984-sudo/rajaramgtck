@@ -109,6 +109,7 @@ class AccidentController extends Controller
 
     public function storeOrUpdate(Request $request, $id = null)
 {
+    
     // Validate input data
     $validated = $request->merge([
         'company_id' => $request->input('company'),
@@ -120,7 +121,7 @@ class AccidentController extends Controller
         'branch_entity_id' => 'required',
         'branch_code' => 'required|string',
         'employee_id' => 'required|exists:emp_company_table,emp_comapny_job_id',
-        'date_of_notice' => 'requred|date',
+        'date_of_notice' => 'required|date',
         'time_of_notice' => 'nullable',
         'insurance_no' => 'nullable|string',
         'cause_of_injury' => 'nullable|string',
@@ -135,7 +136,7 @@ class AccidentController extends Controller
         'witness_two' => 'nullable|string',
         'remarks' => 'nullable|string',
     ]);
-
+    
     // Check if branch has more than 10 employees
     $employeeCount = DB::table('emp_company_table')
         ->where('company_branch_id', $validated['branch_entity_id'])
