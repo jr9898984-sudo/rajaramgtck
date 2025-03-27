@@ -17,7 +17,7 @@ class CalendarSeeder extends Seeder
             [
                 'page_name' => 'calender',
                 'header_details' => json_encode([
-                    [
+                
                         'NAME_OF_ACT' => 'required',
                         'TYPE_OF_ACT' => 'required',
                         'DESCRIPTION' => '',
@@ -30,8 +30,7 @@ class CalendarSeeder extends Seeder
                         'APPLICABILITY' => '',
                         'DONE_THROUGH' => '',
                         'TYPE' => 'required',
-                        'REMARKS' => '-',
-                    ],
+                        'REMARKS' => '',
                  
                 ]),
                 
