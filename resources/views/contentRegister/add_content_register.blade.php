@@ -29,55 +29,52 @@
                             <div class="row">
                                 <!-- Page Name Dropdown -->
                                 <div class="form-floating col-md-4 mb-3">
-                                    <select class="form-control @error('page_name') is-invalid @enderror" id="page_name" name="page_name" required>
-                                        <option value="">Select Page Name</option>
-                                        @foreach($pageNames as $page)
-                                            <option value="{{ $page->page_name }}" {{ old('page_name', $content->page_name ?? '') == $page->page_name ? 'selected' : '' }}>
-                                                {{ ucfirst(str_replace('-', ' ', $page->page_name)) }}
-                                            </option>
-                                        @endforeach
-                                    </select>
+                                    <input type="text" class="form-control @error('page_name') is-invalid @enderror" 
+                                        id="page_name" name="page_name" 
+                                        value="{{ old('page_name', $content->page_name ?? '') }}" 
+                                        required>
                                     <label for="page_name" class="ps-4">Page Name<span class="requiredClass">*</span></label>
                                     @error('page_name')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
                                 </div>
+
                             </div>
                             <br>
                             <!-- Dynamic Headers Section -->
                            <!-- Dynamic Headers Section -->
                          <!-- Dynamic Headers Section -->
-<div id="headerContainer">
-    @if(isset($headerDetails) && count($headerDetails) > 0)
-        @foreach($headerDetails as $headerName => $headerValue)
-            <div class="row header-row">
-                <div class="form-floating col-md-4 mb-3">
-                    <input type="text" class="form-control header-name" name="header_names[]" value="{{ old('header_names.'.$loop->index, $headerName) }}" required>
-                    <label class="ps-4">Header Name<span class="requiredClass">*</span></label>
-                </div>
+                        <div id="headerContainer">
+                            @if(isset($headerDetails) && count($headerDetails) > 0)
+                                @foreach($headerDetails as $headerName => $headerValue)
+                                    <div class="row header-row">
+                                        <div class="form-floating col-md-4 mb-3">
+                                            <input type="text" class="form-control header-name" name="header_names[]" value="{{ old('header_names.'.$loop->index, $headerName) }}" required>
+                                            <label class="ps-4">Header Name<span class="requiredClass">*</span></label>
+                                        </div>
 
-                <!-- Yes/No Radio Buttons -->
-                <div class="col-md-4 mb-3">
-                    <label class="d-block"><span class="requiredClass">*</span></label>
-                    <div class="form-check form-check-inline">
-                        <input class="form-check-input" type="radio" name="header_details[{{ $loop->index }}]" value="Yes" 
-                            {{ old("header_details.$loop->index", $headerValue) === "required" ? 'checked' : '' }} required>
-                        <label class="form-check-label">Yes</label>
-                    </div>
-                    <div class="form-check form-check-inline">
-                        <input class="form-check-input" type="radio" name="header_details[{{ $loop->index }}]" value="No" 
-                            {{ old("header_details.$loop->index", $headerValue) === "" ? 'checked' : '' }} required>
-                        <label class="form-check-label">No</label>
-                    </div>
-                </div>
+                                        <!-- Yes/No Radio Buttons -->
+                                        <div class="col-md-4 mb-3">
+                                            <label class="d-block"><span class="requiredClass">*</span></label>
+                                            <div class="form-check form-check-inline">
+                                                <input class="form-check-input" type="radio" name="header_details[{{ $loop->index }}]" value="Yes" 
+                                                    {{ old("header_details.$loop->index", $headerValue) === "required" ? 'checked' : '' }} required>
+                                                <label class="form-check-label">Yes</label>
+                                            </div>
+                                            <div class="form-check form-check-inline">
+                                                <input class="form-check-input" type="radio" name="header_details[{{ $loop->index }}]" value="No" 
+                                                    {{ old("header_details.$loop->index", $headerValue) === "" ? 'checked' : '' }} required>
+                                                <label class="form-check-label">No</label>
+                                            </div>
+                                        </div>
 
-                <div class="col-md-4 d-flex align-items-center">
-                    <button type="button" class="btn btn-danger remove-header">Remove</button>
-                </div>
-            </div>
-        @endforeach
-    @endif
-</div>
+                                        <div class="col-md-4 d-flex align-items-center">
+                                            <button type="button" class="btn btn-danger remove-header">Remove</button>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            @endif
+                        </div>
 
                             <!-- Add Header Button -->
                             <div class="row mt-2 mb-4">
