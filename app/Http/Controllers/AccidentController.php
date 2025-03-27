@@ -52,7 +52,7 @@ class AccidentController extends Controller
        
         $data['accident'] = $query->get();
         $data['modelPopFiles'] = [
-            'accidentRegister\accident_upload_modal_popup'
+            'accidentRegister.accident_upload_modal_popup'
         ];
       
 
