@@ -9,18 +9,13 @@
     <ol class=" mb-4" style="padding-left: 0;">
         <li class="breadcrumb-item active">Dashboard/Attendance Register</li>
     </ol>
-        @if (session('error'))
+    @if (session('error'))
                 <div class="alert alert-danger">
-                    {{ session('error') }}
+                    {{ session('error') }} 
                 </div>
             @endif
             <!-- Success and Error Messages -->
-            @if (session('success'))
-                <div class="alert alert-success">
-                    {{ session('success') }}
-                </div>
-            @endif
-
+            @if (session('success')) <div class="alert alert-success">{{ session('success') }} @if(session('danger')) <b class="alert alert-danger">{{ session('danger') }}</b> @endif @if(session()->has('exportData')) <a href="{{ route('download.mismatchedEmployees') }}" class="btn btn-success">Download Excel</a> @endif </div> @endif
             @if ($errors->any())
                 <div class="alert alert-danger">
                     <ul>
