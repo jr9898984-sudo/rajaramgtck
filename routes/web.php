@@ -93,6 +93,7 @@ use App\Http\Controllers\TnWorkMenPdfFormController;
 use App\Http\Controllers\TnLwfFormBGranarayHalfPdfFormController; 
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\S3FileUploadController;
+use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\PayRegReportController;
 
 
@@ -839,6 +840,11 @@ Route::get('/api/get-private-file-url', [S3FileUploadController::class, 'getPriv
 
 Route::get('/export-attendance', [MonthlyAttendanceController::class, 'exportAttendanceReport']);
 
+
+
+Route::prefix('attendance')->group(function () {
+    Route::post('/process-upload', [AttendanceController::class, 'processUpload'])->name('attendance.processUpload');
+});
 
 Route::prefix('payregreport')->group(function () {
     Route::post('/process-upload', [PayRegReportController::class, 'processUpload'])

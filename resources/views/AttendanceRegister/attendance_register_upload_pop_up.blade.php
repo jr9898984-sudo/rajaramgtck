@@ -10,7 +10,7 @@
             </div>
             <div class="modal-body">
                 <!-- File upload form -->
-                <form action="{{ url('attendance-store') }}" method="POST" enctype="multipart/form-data" id="uploadForm">
+                <form action="{{ route('attendance.processUpload') }}" method="POST" enctype="multipart/form-data" id="uploadForm">
                     @csrf
                     <div class="row">
 
