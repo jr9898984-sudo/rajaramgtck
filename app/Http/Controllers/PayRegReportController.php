@@ -40,66 +40,75 @@ class PayRegReportController extends Controller
     
         // Step 4: Compare the formatted data with existing employees
         $comparisonResults = $this->compareEmployees($formattedData['data'], $employees);
-    
 
         // Separate matched employees based on status
         $matchedResults = array_filter($comparisonResults, fn($result) => $result['status'] === 'EmployeeFound');
     
+
         // Step 5: Check if the attendance can be uploaded based on the comparison
-        $attendanceCheck = $this->isAttendanceUploadAllowed($formattedData, $employees);
-        if (!$attendanceCheck['status']) {
-            return back()->with('error', $attendanceCheck['message']);
-        }
-    
-        // Step 6: If matched results are found, insert valid attendance records
-        if (!empty($matchedResults)) {
+        $payCheck = $this->isPayregUploadAllowed($formattedData, $employees, $matchedResults);
+        $validEmployees = collect($payCheck['data'])->where('checkedstatus', 2);
+
+        if ($validEmployees->isNotEmpty()) {
             $branchEntityId = $employees->first()->company_branch_id ?? null;
             $startingDate = $formattedData['start_date'] ?? null;
             $endingDate = $formattedData['end_date'] ?? null;
     
-            $attendanceRecords = [];
-            foreach ($matchedResults as $result) {
-                unset($result['status']); // Unset status correctly for each record
-                $attendanceRecords[] = [
-                    'employee_id'      => $result['emp_company_job_id'] ?? null,
-                    'emp_details'      => json_encode($result, JSON_THROW_ON_ERROR), // Safe encoding with JSON_THROW_ON_ERROR
+            $payregRecords = $validEmployees->map(function ($result) use ($startingDate, $endingDate, $branchEntityId) {
+                // Store employee_id before unsetting
+                $employeeId = $result['emp_company_job_id'] ?? null;
+            
+                // Remove unwanted keys
+                unset($result['checkedstatus'], $result['status'], $result['emp_company_job_id']);
+            
+                return [
+                    'employee_id'       => $employeeId,  // Now it works correctly
+                    'emp_details'       => json_encode($result, JSON_THROW_ON_ERROR), // Safe JSON encoding
                     'monthly_start_date'=> $startingDate,
-                    'monthly_end_date' => $endingDate,
-                    'branch_entity_id' => $branchEntityId,
+                    'monthly_end_date'  => $endingDate,
+                    'branch_entity_id'  => $branchEntityId,
                 ];
-            }
-    
+            })->toArray(); // Convert collection to array
+            
             // Insert attendance records in bulk if there are multiple records
-            if (!empty($attendanceRecords)) {
-                $inserted = AttendanceRegister::insert($attendanceRecords);
+            if (!empty($payregRecords)) {
+                $inserted = PayRegister::insert($payregRecords);
                 if (!$inserted) {
                     return back()->with('error', 'Failed to insert attendance records.');
                 }
             }
         }
     
-        // Step 7: Handle unmatched records (duplicates, missing, and unmatched)
+        // Step 6 & 7: Export employees with checkedstatus == 1 (already have attendance) and handle unmatched records
+        $employeesWithAttendance = collect($payCheck['data'])->where('checkedstatus', 1);
         $filteredResults = array_filter($comparisonResults, fn($r) => in_array($r['status'], ['DuplicateEmployeeFound', 'EmployeeNotFound', 'MissingEmployee']));
-        
-        if (!empty($filteredResults)) {
-            // Prepare data for export
-            $exportData = array_merge(
-                [['S.No', 'EMPLOYEE_ID', 'Status']], // Header row
-                array_map(fn($r, $i) => [$i + 1, $r['EMPLOYEE_ID'] ?? 'N/A', $r['status']], array_values($filteredResults), array_keys($filteredResults))
-            );
     
-            // Store the export data in session for later use
+        if ($employeesWithAttendance->isNotEmpty() || !empty($filteredResults)) {
+            // Prepare export data
+            $exportData = [['S.No', 'EMPLOYEE_ID', 'Status']]; // Header row
+    
+            // Add already uploaded employees
+            foreach ($employeesWithAttendance as $index => $emp) {
+                $exportData[] = [$index + 1, $emp['EMPLOYEE_ID'] ?? 'N/A', 'Already has PayReg'];
+            }
+    
+            // Add unmatched records
+            foreach ($filteredResults as $index => $r) {
+                $exportData[] = [count($exportData), $r['EMPLOYEE_ID'] ?? 'N/A', $r['status']];
+            }
+    
+            // Store export data in session
             session()->put('exportData', $exportData);
-            
+    
             // Return response with success and warnings
             return back()->with([
                 'success' => 'Data successfully inserted for matched employees only.',
-                'danger'  => 'However, we found some missed, duplicate, or mismatched employees.'
+                'danger'  => 'Some employees already have PayReg, and others are unmatched or duplicate. Please review the export data.'
             ]);
         }
     
         // Step 8: If all records are successfully matched, confirm the upload
-        return back()->with('success', 'Attendance data successfully uploaded for all matched employees.');
+        return back()->with('success', 'Pay Reg data successfully uploaded for all matched employees.');
     }
     
     
@@ -138,6 +147,12 @@ class PayRegReportController extends Controller
                  return back()->with('error', 'Uploaded file is empty');
              }
          
+             // Parse selected date range
+             [$selectedstartDate, $selectedendDate] = explode(' - ', str_replace(' to ', ' - ', $request->date_range));
+             $selectedstartDate = Carbon::parse($selectedstartDate)->format('Y-m-d');
+             $selectedendDate = Carbon::parse($selectedendDate)->format('Y-m-d');
+             
+         
              // Fetch required headers from ContentRegister
              $contentRegister = ContentRegister::where('page_name', 'pay-register')
                  ->where('is_active', '1')
@@ -147,14 +162,13 @@ class PayRegReportController extends Controller
                  return ['error' => 'No active attendance register found'];
              }
          
-
              // Decode headers and filter required ones
-             $requiredHeaders = array_keys(collect(json_decode($contentRegister, true))
-                 ->filter(fn($v) => $v === 'required')
-                 ->all());
+             $requiredHeaders = array_keys(
+                 collect(json_decode($contentRegister, true))
+                     ->filter(fn($v) => $v === 'required')
+                     ->all()
+             );
          
-                 dd( $requiredHeaders );
-
              if (empty($requiredHeaders)) {
                  return ['error' => 'No required headers found in the register'];
              }
@@ -167,15 +181,17 @@ class PayRegReportController extends Controller
                  return ['error' => 'Missing required headers: ' . implode(', ', $missingHeaders)];
              }
          
-             // Define headers for mapping
-             $headers = $uploadedHeaders;
-         
              // Process the data (excluding header row)
-             $processedData = array_map(function ($row) use ($headers) {
-                 return array_combine($headers, $row);
-             }, array_slice($uploadsheet, 1));
+             $processedData = array_map(
+                 fn($row) => array_combine($uploadedHeaders, $row),
+                 array_slice($uploadsheet, 1)
+             );
          
-             return ['data' => $processedData];
+             return [
+                 'start_date' => $selectedstartDate,
+                 'end_date'   => $selectedendDate,
+                 'data'       => $processedData
+             ];
          }
          
         private function getEmployeesByBranch($request)
@@ -249,54 +265,36 @@ class PayRegReportController extends Controller
     
     
     
-    private function isAttendanceUploadAllowed(array $formattedData, $employees)
-    {
-        $branchEntityId = $employees->first()->company_branch_id ?? null;
-        $branchName = $employees->first()->branch_name ?? null;
-    
-        if (!$formattedData['start_date'] || !$formattedData['end_date'] || !$branchEntityId) {
-            return ['status' => false, 'message' => 'Missing required data.'];
-        }
-    
-        // Check for an existing active attendance register for the branch
-        $existingAttendance = AttendanceRegister::where('branch_entity_id', $branchEntityId)
-            ->where('is_active', '1')
-            ->select('monthly_start_date', 'monthly_end_date')
-            ->first();
-    
-        if ($existingAttendance) {
-            $monthlyStartDate = $existingAttendance->monthly_start_date;
-            $monthlyEndDate = $existingAttendance->monthly_end_date;
-    
-            // Check if the new date range overlaps with the existing data
-            if (
-                ($formattedData['start_date'] >= $monthlyStartDate && $formattedData['start_date'] <= $monthlyEndDate) ||
-                ($formattedData['end_date'] >= $monthlyStartDate && $formattedData['end_date'] <= $monthlyEndDate)
-            ) {
-                return [
-                    'status' => false,
-                    'message' => "The dates fall within an already uploaded month. You cannot proceed for this month for this Branch: {$branchName}."
-                ];
-            }
-        }
-    
-        // Check if attendance data already exists for the given dates and branch
-        $existingData = AttendanceRegister::where('monthly_start_date', $formattedData['start_date'])
-            ->where('monthly_end_date', $formattedData['end_date'])
-            ->where('branch_entity_id', $branchEntityId)
-            ->where('is_active', '1')
-            ->exists();
-    
-        if ($existingData) {
-            return [
-                'status' => false,
-                'message' => "Attendance Register from {$formattedData['start_date']} to {$formattedData['end_date']} for this branch has already been uploaded."
-            ];
-        }
-    
-        return ['status' => true, 'message' => 'Proceed with data creation.'];
+private function isPayregUploadAllowed(array $formattedData, $employees, $matchedResults)
+{
+    if (empty($formattedData['start_date']) || empty($formattedData['end_date'])) {
+        return ['status' => false, 'message' => 'Missing required data.'];
     }
-    
-    
+
+    // Extract employee IDs from matched results
+    $employeeIds = collect($matchedResults)->pluck('emp_company_job_id');
+
+    // Find conflicting employees in AttendanceRegister
+    $conflictingEmployees = PayRegister::whereIn('employee_id', $employeeIds)
+        ->where(function ($query) use ($formattedData) {
+            $query->whereBetween('monthly_start_date', [$formattedData['start_date'], $formattedData['end_date']])
+                  ->orWhereBetween('monthly_end_date', [$formattedData['start_date'], $formattedData['end_date']]);
+        })
+        ->pluck('employee_id'); // Get only conflicting employee IDs
+
+    // Add status to each employee in matchedResults
+    // Already has attendance -> 1, Can proceed with upload -> 2
+    $updatedMatchedResults = collect($matchedResults)->map(function ($item) use ($conflictingEmployees) {
+        return array_merge($item, [
+            'checkedstatus' => in_array($item['emp_company_job_id'], $conflictingEmployees->toArray()) ? 1 : 2
+        ]);
+    });
+
+    return [
+        'message' => "PayReg check completed.",
+        'data' => $updatedMatchedResults->toArray() // Return full matchedResults with status field
+    ];
+}
+
     
     }
