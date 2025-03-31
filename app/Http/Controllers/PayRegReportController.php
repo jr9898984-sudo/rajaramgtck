@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 
 use App\Http\Controllers\Controller;
 use App\Models\PayRegister;
+use App\Models\AttendanceRegister;
 use App\Models\ContentRegister;
 use Carbon\Carbon;
 use DateTime;
@@ -45,8 +46,11 @@ class PayRegReportController extends Controller
         $matchedResults = array_filter($comparisonResults, fn($result) => $result['status'] === 'EmployeeFound');
     
 
-        // Step 5: Check if the attendance can be uploaded based on the comparison
+        // Step 5: Check if the payReg can be uploaded based on the comparison
         $payCheck = $this->isPayregUploadAllowed($formattedData, $employees, $matchedResults);
+        if (!empty($payCheck['error'])) {
+            return back()->with('error', $payCheck['error']);
+        }
         $validEmployees = collect($payCheck['data'])->where('checkedstatus', 2);
 
         if ($validEmployees->isNotEmpty()) {
@@ -70,16 +74,16 @@ class PayRegReportController extends Controller
                 ];
             })->toArray(); // Convert collection to array
             
-            // Insert attendance records in bulk if there are multiple records
+            // Insert payReg records in bulk if there are multiple records
             if (!empty($payregRecords)) {
                 $inserted = PayRegister::insert($payregRecords);
                 if (!$inserted) {
-                    return back()->with('error', 'Failed to insert attendance records.');
+                    return back()->with('error', 'Failed to insert PayReg records.');
                 }
             }
         }
     
-        // Step 6 & 7: Export employees with checkedstatus == 1 (already have attendance) and handle unmatched records
+        // Step 6 & 7: Export employees with checkedstatus == 1 (already have payReg) and handle unmatched records
         $employeesWithAttendance = collect($payCheck['data'])->where('checkedstatus', 1);
         $filteredResults = array_filter($comparisonResults, fn($r) => in_array($r['status'], ['DuplicateEmployeeFound', 'EmployeeNotFound', 'MissingEmployee']));
     
@@ -159,7 +163,7 @@ class PayRegReportController extends Controller
                  ->value('header_details');
          
              if (!$contentRegister) {
-                 return ['error' => 'No active attendance register found'];
+                 return ['error' => 'No active payReg register found'];
              }
          
              // Decode headers and filter required ones
@@ -264,45 +268,50 @@ class PayRegReportController extends Controller
     
     
     
+    private function isPayregUploadAllowed(array $formattedData, $employees, $matchedResults)
+    {
+        if (empty($formattedData['start_date']) || empty($formattedData['end_date'])) {
+            return ['status' => false, 'message' => 'Missing required data.'];
+        }
     
-private function isPayregUploadAllowed(array $formattedData, $employees, $matchedResults)
-{
-    if (empty($formattedData['start_date']) || empty($formattedData['end_date'])) {
-        return ['status' => false, 'message' => 'Missing required data.'];
-    }
-
-    // Extract employee IDs from matched results
-    $employeeIds = collect($matchedResults)->pluck('emp_company_job_id');
-
-
-      // Find conflicting employees in AttendanceRegister
-      $conflictingEmployees = PayRegister::whereIn('employee_id', $employeeIds)
-      ->where(function ($query) use ($formattedData) {
-          $query->whereBetween('monthly_start_date', [$formattedData['start_date'], $formattedData['end_date']])
-                ->orWhereBetween('monthly_end_date', [$formattedData['start_date'], $formattedData['end_date']])
-                ->orWhere(function ($query) use ($formattedData) {
-                    $query->where('monthly_start_date', '<=', $formattedData['start_date'])
-                          ->where('monthly_end_date', '>=', $formattedData['end_date']);
+        // Extract employee IDs from matched results
+        $employeeIds = collect($matchedResults)->pluck('emp_company_job_id');
+    
+        // Check if attendance records exist for the given dates
+        $AttCheckingEmployeesPresent = AttendanceRegister::whereIn('monthly_start_date', [$formattedData['start_date'], $formattedData['end_date']])->exists();
+        if ($AttCheckingEmployeesPresent) {
+            // Find conflicting employees in PayRegister
+            $conflictingEmployees = PayRegister::whereIn('employee_id', $employeeIds)
+                ->where(function ($query) use ($formattedData) {
+                    $query->whereBetween('monthly_start_date', [$formattedData['start_date'], $formattedData['end_date']])
+                          ->orWhereBetween('monthly_end_date', [$formattedData['start_date'], $formattedData['end_date']])
+                          ->orWhere(function ($query) use ($formattedData) {
+                              $query->where('monthly_start_date', '<=', $formattedData['start_date'])
+                                    ->where('monthly_end_date', '>=', $formattedData['end_date']);
+                          })
+                          ->orWhere(function ($query) use ($formattedData) {
+                              $query->where('monthly_start_date', '>=', $formattedData['start_date'])
+                                    ->where('monthly_end_date', '<=', $formattedData['end_date']);
+                          });
                 })
-                ->orWhere(function ($query) use ($formattedData) {
-                    $query->where('monthly_start_date', '>=', $formattedData['start_date'])
-                          ->where('monthly_end_date', '<=', $formattedData['end_date']);
-                });
-      })
-      ->pluck('employee_id');
-
-    // Already has attendance -> 1, Can proceed with upload -> 2
-    $updatedMatchedResults = collect($matchedResults)->map(function ($item) use ($conflictingEmployees) {
-        return array_merge($item, [
-            'checkedstatus' => in_array($item['emp_company_job_id'], $conflictingEmployees->toArray()) ? 1 : 2
-        ]);
-    });
-
-    return [
-        'message' => "PayReg check completed.",
-        'data' => $updatedMatchedResults->toArray() // Return full matchedResults with status field
-    ];
-}
-
+                ->pluck('employee_id');
     
+            // Update matched results with check status
+            $updatedMatchedResults = collect($matchedResults)->map(function ($item) use ($conflictingEmployees) {
+                return array_merge($item, [
+                    'checkedstatus' => in_array($item['emp_company_job_id'], $conflictingEmployees->toArray()) ? 1 : 2
+                ]);
+            });
+    
+            return [
+                'message' => "PayReg check completed.",
+                'data' => $updatedMatchedResults->toArray() // Return full matchedResults with status field
+            ];
+        } else {
+            return [
+                'error' => "Attendance data is not uploaded for the selected dates ({$formattedData['start_date']} to {$formattedData['end_date']})."
+            ];
+        }
     }
+}
+    
