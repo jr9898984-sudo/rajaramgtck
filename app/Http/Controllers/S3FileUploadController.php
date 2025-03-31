@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\SubmitDocument;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Log;
@@ -22,17 +23,17 @@ class S3FileUploadController extends Controller
      {
          // Get a list of files from the "uploads/" directory in S3
          $files = Storage::disk('s3')->files('uploads');
-     
+
          // Initialize categorized file arrays
          $imageFiles = [];
          $pdfFiles = [];
          $excelFiles = [];
          $otherFiles = [];
-     
+
          foreach ($files as $file) {
              $fileUrl = Storage::disk('s3')->url($file);
              $fileExtension = strtolower(pathinfo($file, PATHINFO_EXTENSION));
-     
+
              // Categorize files based on extension
              if (in_array($fileExtension, ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'])) {
                  $imageFiles[] = ['name' => basename($file), 'url' => $fileUrl, 'type' => 'Image'];
@@ -44,7 +45,7 @@ class S3FileUploadController extends Controller
                  $otherFiles[] = ['name' => basename($file), 'url' => $fileUrl, 'type' => 'Other'];
              }
          }
-     
+
          // Pass categorized data to the view
          return view('admin-main-view', [
              'modelPopFiles' => ['s3.s3_upload-form'],
@@ -55,14 +56,14 @@ class S3FileUploadController extends Controller
              'page' => "s3.s3_all_data_list",
          ]);
      }
-     
+
 
 
     /**
      * Handle the file upload to AWS S3.
      */
-        
-        public function uploadFile(Request $request)
+
+        public function uploadFile(Request $request,$document_table="",$document_id="")
         {
 
             $request->validate([
@@ -71,23 +72,26 @@ class S3FileUploadController extends Controller
                 'files.*.foldername' => 'required|string',
                 'files.*.fileName' => 'required|string',
             ]);
-            
-        
+
+
             // Loop through each file
+            $errorFile=[];
             foreach ($request->input('files') as $fileData) {
+
                 $file = $fileData['file']; // UploadedFile instance
                 $folderPath = $fileData['foldername'];
                 $fileName = $fileData['fileName'];
-        
-                // Upload file to S3
+
                 if (!$file->storeAs($folderPath, $fileName, 's3')) {
-                    return redirect()->back()->withErrors(['error' => 'S3 Data Not Saved.']);
+                    $errorFile['name']=$fileData['document_type'];
+                }else{
+                    SubmitDocument::create(['document_table'=>$document_table,'document_id'=>$document_id,'document_type'=>$fileData['document_type'],'document_file_path'=>$folderPath.$fileName]);
                 }
             }
         }
-        
-         
-        
+
+
+
 public function getLatestFilesFromS3($entityId, $prefix = '')
 {
     $files = Storage::disk('s3')->allFiles(); // Fetch all files from S3
@@ -126,7 +130,7 @@ public function getLatestFilesFromS3($entityId, $prefix = '')
     return $latestFiles;
 }
 
-     
+
 private function getPlaceholderImage($extension)
 {
     // Convert extension to lowercase
@@ -170,7 +174,7 @@ public function getPrivateFileUrl(Request $request)
 
 
 
-     
+
     /**
      * Delete a file from S3.
      */
