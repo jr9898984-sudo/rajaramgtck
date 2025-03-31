@@ -27,8 +27,11 @@ class AttendanceController extends Controller
 
     // Step 2: Process the uploaded file and format the data
     $formattedData = $this->handleFileProcessing($request);
-
     // Check if the data is empty or invalid
+    if (!empty($formattedData['error'])) {  
+        return back()->with('error', $formattedData['error']);
+    }
+    
     if (empty($formattedData['data'])) {
         return back()->with('error', 'Uploaded file is empty or invalid.');
     }
@@ -46,7 +49,6 @@ class AttendanceController extends Controller
     $attendanceCheck = $this->isAttendanceUploadAllowed($formattedData, $employees, $matchedResults);
     // Extract employees who can proceed (checkedstatus == 2)
     $validEmployees = collect($attendanceCheck['data'])->where('checkedstatus', 2);
-
     if ($validEmployees->isNotEmpty()) {
         $branchEntityId = $employees->first()->company_branch_id ?? null;
         $startingDate = $formattedData['start_date'] ?? null;
@@ -283,11 +285,19 @@ private function isAttendanceUploadAllowed(array $formattedData, $employees, $ma
 
     // Find conflicting employees in AttendanceRegister
     $conflictingEmployees = AttendanceRegister::whereIn('employee_id', $employeeIds)
-        ->where(function ($query) use ($formattedData) {
-            $query->whereBetween('monthly_start_date', [$formattedData['start_date'], $formattedData['end_date']])
-                  ->orWhereBetween('monthly_end_date', [$formattedData['start_date'], $formattedData['end_date']]);
-        })
-        ->pluck('employee_id'); // Get only conflicting employee IDs
+    ->where(function ($query) use ($formattedData) {
+        $query->whereBetween('monthly_start_date', [$formattedData['start_date'], $formattedData['end_date']])
+              ->orWhereBetween('monthly_end_date', [$formattedData['start_date'], $formattedData['end_date']])
+              ->orWhere(function ($query) use ($formattedData) {
+                  $query->where('monthly_start_date', '<=', $formattedData['start_date'])
+                        ->where('monthly_end_date', '>=', $formattedData['end_date']);
+              })
+              ->orWhere(function ($query) use ($formattedData) {
+                  $query->where('monthly_start_date', '>=', $formattedData['start_date'])
+                        ->where('monthly_end_date', '<=', $formattedData['end_date']);
+              });
+    })
+    ->pluck('employee_id');
 
     // Add status to each employee in matchedResults
     // Already has attendance -> 1, Can proceed with upload -> 2
@@ -296,7 +306,6 @@ private function isAttendanceUploadAllowed(array $formattedData, $employees, $ma
             'checkedstatus' => in_array($item['emp_company_job_id'], $conflictingEmployees->toArray()) ? 1 : 2
         ]);
     });
-
     return [
         'message' => "Attendance check completed.",
         'data' => $updatedMatchedResults->toArray() // Return full matchedResults with status field

@@ -274,15 +274,23 @@ private function isPayregUploadAllowed(array $formattedData, $employees, $matche
     // Extract employee IDs from matched results
     $employeeIds = collect($matchedResults)->pluck('emp_company_job_id');
 
-    // Find conflicting employees in AttendanceRegister
-    $conflictingEmployees = PayRegister::whereIn('employee_id', $employeeIds)
-        ->where(function ($query) use ($formattedData) {
-            $query->whereBetween('monthly_start_date', [$formattedData['start_date'], $formattedData['end_date']])
-                  ->orWhereBetween('monthly_end_date', [$formattedData['start_date'], $formattedData['end_date']]);
-        })
-        ->pluck('employee_id'); // Get only conflicting employee IDs
 
-    // Add status to each employee in matchedResults
+      // Find conflicting employees in AttendanceRegister
+      $conflictingEmployees = PayRegister::whereIn('employee_id', $employeeIds)
+      ->where(function ($query) use ($formattedData) {
+          $query->whereBetween('monthly_start_date', [$formattedData['start_date'], $formattedData['end_date']])
+                ->orWhereBetween('monthly_end_date', [$formattedData['start_date'], $formattedData['end_date']])
+                ->orWhere(function ($query) use ($formattedData) {
+                    $query->where('monthly_start_date', '<=', $formattedData['start_date'])
+                          ->where('monthly_end_date', '>=', $formattedData['end_date']);
+                })
+                ->orWhere(function ($query) use ($formattedData) {
+                    $query->where('monthly_start_date', '>=', $formattedData['start_date'])
+                          ->where('monthly_end_date', '<=', $formattedData['end_date']);
+                });
+      })
+      ->pluck('employee_id');
+
     // Already has attendance -> 1, Can proceed with upload -> 2
     $updatedMatchedResults = collect($matchedResults)->map(function ($item) use ($conflictingEmployees) {
         return array_merge($item, [
