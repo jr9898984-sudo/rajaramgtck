@@ -9,8 +9,8 @@
                 </button>
             </div>
             <div class="modal-body">
-                <form action="{{ url('pay-register') }}" method="POST" enctype="multipart/form-data" id="uploadForm">
-                    @csrf
+            <form action="{{ route('payregreport.processUpload') }}" method="POST" enctype="multipart/form-data" id="uploadForm">
+            @csrf
                     <div class="row">
                     <div class="form-floating col-md-4 mb-3">
                         <!-- Company Dropdown -->

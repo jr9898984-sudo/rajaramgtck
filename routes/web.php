@@ -94,6 +94,7 @@ use App\Http\Controllers\TnLwfFormBGranarayHalfPdfFormController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\S3FileUploadController;
 use App\Http\Controllers\AttendanceController;
+use App\Http\Controllers\PayRegReportController;
 
 
 use App\Http\Controllers\WebsiteController;
@@ -843,4 +844,9 @@ Route::get('/export-attendance', [MonthlyAttendanceController::class, 'exportAtt
 
 Route::prefix('attendance')->group(function () {
     Route::post('/process-upload', [AttendanceController::class, 'processUpload'])->name('attendance.processUpload');
+});
+
+Route::prefix('payregreport')->group(function () {
+    Route::post('/process-upload', [PayRegReportController::class, 'processUpload'])
+        ->name('payregreport.processUpload');
 });
