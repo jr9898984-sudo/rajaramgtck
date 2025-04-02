@@ -131,6 +131,49 @@ class S3FileUploadController extends Controller
     }
 
 
+    
+public function EntitysubmitDoc($entityId)
+{
+    // Fetch latest submitted documents related to the entity
+    $latestFiles = DB::table('submit_document')
+        ->where('document_id', $entityId) // Match the entity ID
+        ->where('document_table', 'entity_table') // Ensure correct table
+        ->orderBy('created_at', 'desc') // Get latest records first
+        ->get()
+        ->groupBy('document_type') // Group by document type
+        ->map(function ($group) {
+            return $group->sortByDesc('created_at')->first(); // Keep only the latest entry per type
+        });
+
+    // Initialize an array to store processed files
+    $processedFiles = [];
+
+    foreach ($latestFiles as $documentType => $file) {
+        $filePath = $file->document_file_path;
+        $extension = strtolower(pathinfo($filePath, PATHINFO_EXTENSION));
+        $createdAt = $file->created_at; // Fix: Fetch the created_at timestamp from the DB
+
+        // Store the latest file per document type
+        if (!isset($processedFiles[$documentType]) || $createdAt > $processedFiles[$documentType]['created_at']) {
+            $processedFiles[$documentType] = [
+                'created_at' => $createdAt,
+                'url' =>  $this->getPrivateFileUrl($filePath),
+                'extension' => $extension,
+                'imageurlpath' => $this->getPlaceholderImage($extension), // Assign placeholder image
+            ];
+        }
+    }
+
+    // Debug output
+
+    return collect($processedFiles);
+}
+
+
+
+
+
+
     private function getPlaceholderImage($extension)
     {
         // Convert extension to lowercase
@@ -157,21 +200,18 @@ class S3FileUploadController extends Controller
                     ($extension === 'pdf' ? $filePaths['pdf'] : $filePaths['default'])));
     }
 
-    public function getPrivateFileUrl(Request $request)
+    public function getPrivateFileUrl($filePath)
     {
-        $filePath = $request->query('filePath');
-
         if (!$filePath || !Storage::disk('s3')->exists($filePath)) {
             return response()->json(['error' => 'File not found'], 404);
         }
-
+    
         // Generate a temporary signed URL (valid for 10 minutes)
         $url = Storage::disk('s3')->temporaryUrl($filePath, now()->addMinutes(10));
-
-        return response()->json(['url' => $url]);
+    
+        return $url;
     }
-
-
+    
 
 
 
