@@ -68,7 +68,7 @@ class S3FileUploadController extends Controller
 
         $request->validate([
             'files' => 'required|array',
-            'files.*.file' => 'required|file|mimes:xlsx,xls,csv,pdf,jpg,jpeg,png,avif|max:5120',
+            'files.*.file' => 'required',
             'files.*.foldername' => 'required|string',
             'files.*.fileName' => 'required|string',
         ]);

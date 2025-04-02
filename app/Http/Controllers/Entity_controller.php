@@ -129,7 +129,6 @@ class Entity_controller extends Controller
 
     public function store(Request $request)
     {
-
         $data['userDetails'] = session('user_details');
 
         $entityCount = CompanyEntity::all()->where('company_id', $request->company_id)->count();
@@ -216,9 +215,10 @@ class Entity_controller extends Controller
                 'esic' => isset($validatedData['esic_number']) && $request->hasFile('esic_document') ? ['document' => 'esic_document', 'numberKey' => $validatedData['esic_number'], 'folder' => "entityesicInfo_{$entityID}", 'storageDisk' => 's3', 'pathKey' => 'esic_file_path'] : null,
                 'gst' => isset($validatedData['gst_number']) && $request->hasFile('gst_document') ? ['document' => 'gst_document', 'numberKey' => $validatedData['gst_number'], 'folder' => "entitygstInfo_{$entityID}", 'storageDisk' => 's3', 'pathKey' => 'gst_file_path'] : null,
                 'pf' => isset($validatedData['pf_code_number']) && $request->hasFile('pf_file') ? ['document' => 'pf_file', 'numberKey' => $validatedData['pf_code_number'], 'folder' => "entitypfInfo_{$entityID}", 'storageDisk' => 's3', 'pathKey' => 'pf_file_path'] : null,
-                'incorporation' => isset($validatedData['incorporation_number']) && $request->hasFile('incorp_file') ? ['document' => 'incorp_file', 'numberKey' => $entityID, 'folder' => "entityincorporationInfo_{$entityID}", 'storageDisk' => 's3', 'pathKey' => 'incorporation_file_path'] : null
+                'incorporation' => isset($validatedData['incorporation_date']) && $request->hasFile('incorp_file') ? ['document' => 'incorp_file', 'numberKey' => $entityID, 'folder' => "entityincorporationInfo_{$entityID}", 'storageDisk' => 's3', 'pathKey' => 'incorporation_file_path'] : null
             ];
             
+
             // Remove any null entries
             $documents = array_filter($documents);
 
