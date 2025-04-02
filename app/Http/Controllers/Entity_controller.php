@@ -120,7 +120,7 @@ class Entity_controller extends Controller
         // Render the view with data
         return view('admin-main-view')->with($data);
     }
-
+   
 
 
 
@@ -129,6 +129,7 @@ class Entity_controller extends Controller
 
     public function store(Request $request)
     {
+
         $data['userDetails'] = session('user_details');
 
         $entityCount = CompanyEntity::all()->where('company_id', $request->company_id)->count();
@@ -167,6 +168,7 @@ class Entity_controller extends Controller
                     'pan_file' => 'required_if:pan_registered,Yes|file',
                     'pincode' => 'required|integer',
                 ]);
+
 
         $directorNames = [];
         for ($i = 1; $i <= 5; $i++) {
@@ -210,12 +212,16 @@ class Entity_controller extends Controller
             $entityID = $entityfetechid;
             // Document configuration
             $documents = [
-                'pan' => ['document' => 'pan_file', 'numberKey' => $validatedData['pan'], 'folder' => "entitypanInfo_{$entityID}", 'storageDisk' => 's3', 'pathKey' => 'pan_file_path'],
-                'esic' => ['document' => 'esic_document', 'numberKey' => $validatedData['esic_number'], 'folder' => "entityesicInfo_{$entityID}", 'storageDisk' => 's3', 'pathKey' => 'esic_file_path'],
-                'gst' => ['document' => 'gst_document', 'numberKey' => $validatedData['gst_number'], 'folder' => "entitygstInfo_{$entityID}", 'storageDisk' => 's3', 'pathKey' => 'gst_file_path'],
-                'pf' => ['document' => 'pf_file', 'numberKey' => $validatedData['pf_code_number'], 'folder' => "entitypfInfo_{$entityID}", 'storageDisk' => 's3', 'pathKey' => 'pf_file_path'],
-                'incorporation' => ['document' => 'incorp_file', 'numberKey' => $entityID, 'folder' => "entityincorporationInfo_{$entityID}", 'storageDisk' => 's3', 'pathKey' => 'incorporation_file_path']
+                'pan' => isset($validatedData['pan']) && $request->hasFile('pan_file') ? ['document' => 'pan_file', 'numberKey' => $validatedData['pan'], 'folder' => "entitypanInfo_{$entityID}", 'storageDisk' => 's3', 'pathKey' => 'pan_file_path'] : null,
+                'esic' => isset($validatedData['esic_number']) && $request->hasFile('esic_document') ? ['document' => 'esic_document', 'numberKey' => $validatedData['esic_number'], 'folder' => "entityesicInfo_{$entityID}", 'storageDisk' => 's3', 'pathKey' => 'esic_file_path'] : null,
+                'gst' => isset($validatedData['gst_number']) && $request->hasFile('gst_document') ? ['document' => 'gst_document', 'numberKey' => $validatedData['gst_number'], 'folder' => "entitygstInfo_{$entityID}", 'storageDisk' => 's3', 'pathKey' => 'gst_file_path'] : null,
+                'pf' => isset($validatedData['pf_code_number']) && $request->hasFile('pf_file') ? ['document' => 'pf_file', 'numberKey' => $validatedData['pf_code_number'], 'folder' => "entitypfInfo_{$entityID}", 'storageDisk' => 's3', 'pathKey' => 'pf_file_path'] : null,
+                'incorporation' => isset($validatedData['incorporation_number']) && $request->hasFile('incorp_file') ? ['document' => 'incorp_file', 'numberKey' => $entityID, 'folder' => "entityincorporationInfo_{$entityID}", 'storageDisk' => 's3', 'pathKey' => 'incorporation_file_path'] : null
             ];
+            
+            // Remove any null entries
+            $documents = array_filter($documents);
+
 
             $allFiles = [];
 
@@ -228,11 +234,12 @@ class Entity_controller extends Controller
                     $number = $doc['numberKey'] ?? 'default';
                     $fileName = "{$key}_{$number}.{$file->getClientOriginalExtension()}";
 
-                    $foldername = "company_{$request->company_id}/entity_{$entityID}/{$doc['folder']}";
+                    $foldername = "company_{$request->company_id}/entity_{$entityID}/{$doc['folder']}/";
                     $storageDisk = $doc['storageDisk']; // Fix: Ensure storageDisk is defined
 
                     // Store file data for batch upload
                     $allFiles[] = compact('foldername', 'fileName', 'storageDisk', 'file', 'document_type');
+
                 }
             }
 
@@ -337,6 +344,12 @@ class Entity_controller extends Controller
 
     public function showCompanyEntity($id)
     {
+
+        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+
+        $data['companies_types'] = CompanyType::all()->where('is_active', 1);
+
+
         $data['userDetails'] = session('user_details');
         // Set the view page
         $data['page'] = "entity.view_entities";
@@ -356,12 +369,10 @@ class Entity_controller extends Controller
             ->where('company_entity.company_entity_id', $id)  // Ensure the primary key is correct
             ->first();
         $data['companyData'] = $companyData;
-        $data['latestFiles'] = $this->S3FileUploadController->getLatestFilesFromS3($companyData->company_entity_id, 'entity');
+        $data['latestFiles'] = $this->S3FileUploadController->EntitysubmitDoc($id);
+        // $data['latestFiles'] = $this->S3FileUploadController->getLatestFilesFromS3($companyData->company_entity_id, 'entity');
         return view('admin-main-view')->with($data);
     }
-
-
-
 
 
     private function getPlaceholderImage($extension)
