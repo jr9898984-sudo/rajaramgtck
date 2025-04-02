@@ -38,7 +38,7 @@ class BranchController extends Controller
         $this->S3FileUploadController = $S3FileUploadController;
 
     }
-    
+
     public function index(Request $request)
     {
         $companyEntityId = $_GET['company_entity_id'] ?? null;
@@ -48,10 +48,10 @@ class BranchController extends Controller
         $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
         $data['page'] = "branch.branch_list";
         $userDetails = session('user_details');
-    
+
         // Fetch all active entities for dropdown
         $data['entities'] = CompanyEntity::select('company_entity_id', 'entity_name')->where('is_active', 1)->get();
-    
+
         // Initialize query for branch entities
         $branchQuery = BranchEntity::select(['company_branch.*', 'company_entity.company_id','company_entity.entity_name','company.company_name'])
         ->join('company_entity', 'company_entity.company_entity_id', '=', 'company_branch.company_entity_id')
@@ -65,28 +65,28 @@ class BranchController extends Controller
         // Apply filters based on request parameters
         if ($request->has('company') && !empty($request->company)) {
             $branchQuery->where('company_entity.company_id', $request->company);
-    
+
             // Update entities dropdown based on selected company
             $data['entities'] = CompanyEntity::select('company_entity_id', 'entity_name')
                 ->where('company_id', $request->company)
                 ->where('is_active', 1)
                 ->get();
         }
-    
+
         if ($request->has('entity') && !empty($request->entity)) {
             $branchQuery->where('company_branch.company_entity_id', $request->entity);
         }
-    
+
         // Execute the query and get branch entities
         $data['brachentity'] = $branchQuery->get();
-    
+
         // Preserve selected company and entity for dropdowns
         $data['selectedCompany'] = $request->company ?? null;
         $data['selectedEntity'] = $request->entity ?? null;
-    
+
         return view('admin-main-view')->with($data);
     }
-    
+
     public function create()
     {
 
@@ -120,11 +120,11 @@ class BranchController extends Controller
         // Initialize cities as an empty array
         return view('admin-main-view')->with($data);
     }
-  
+
     public function store(Request $request)
     {
         $isUpdate = $request->has('branch_entity_id') && $request->branch_entity_id;
-    
+
         $validated = $request->merge([
             'company_id' => $request->input('company'),
             'company_entity_id' => $request->input('entity'),
@@ -151,10 +151,10 @@ class BranchController extends Controller
                 Rule::unique('company_branch', 'branch_prefix')->ignore($request->branch_entity_id, 'branch_entity_id')
             ],
         ]);
-    
+
         // Default file paths
         $validated['lwf_file_path'] = $validated['pt_file_path'] = $validated['se_file_path'] = null;
-    
+
         try {
             if ($isUpdate) {
                 $branch = BranchEntity::findOrFail($request->branch_entity_id);
@@ -166,10 +166,10 @@ class BranchController extends Controller
                 $action = 'ADDED';
                 $message = 'Branch Entity has been added successfully.';
             }
-        
+
             if ($branch) {
                 $branchId = $branch->branch_entity_id; // Get the ID of the record
-        
+
                 $documents = [
                     'lwf' => [
                         'document' => 'lwf_document',
@@ -193,16 +193,16 @@ class BranchController extends Controller
                         'pathKey' => 'se_file_path'
                     ]
                 ];
-        
+
                 $allFiles = [];
-        
+
                 foreach ($documents as $key => $doc) {
                     if ($request->hasFile($doc['document'])) {
                         $file = $request->file($doc['document']);
                         $fileName = "{$key}_{$doc['number']}.{$file->getClientOriginalExtension()}";
-        
+
                         $folderPath = "company_{$validated['company_id']}/entity_{$validated['company_entity_id']}/branch_{$branchId}/{$doc['folder']}";
-        
+
                         // Store each file data for later processing
                         $allFiles[] = [
                             'foldername' => $folderPath,
@@ -212,17 +212,17 @@ class BranchController extends Controller
                         ];
                     }
                 }
-        
+
                 // If there are files to upload, create a single request
                 if (!empty($allFiles)) {
                     $uploadRequest = new \Illuminate\Http\Request();
                     $uploadRequest->merge(['files' => $allFiles]);
-        
+
                     // Call file upload function once
-                    $uploadResponse = $this->S3FileUploadController->uploadFile($uploadRequest);
+                    $uploadResponse = $this->S3FileUploadController->uploadFile($uploadRequest,"branch_table",$branchId);
                 }
             }
-        
+
             // Log action in Tracker
             Tracker::create([
                 'action' => $action,
@@ -239,7 +239,7 @@ class BranchController extends Controller
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
-    
+
             return redirect('/branch')->with('success', $message);
         } catch (QueryException $e) {
             Log::error('Database Query Error: ' . $e->getMessage());
@@ -249,8 +249,8 @@ class BranchController extends Controller
             return redirect()->back()->withErrors(['error' => 'Unexpected error occurred.']);
         }
     }
-    
-    
+
+
 
     public function view()
     {
@@ -259,9 +259,9 @@ class BranchController extends Controller
         $data['page'] = "branch.view_branch";
         $data['companies'] = CompanyModel::where('status', 1)->get();
         $data['brachentity'] = BranchEntity::all();
-       
+
         return view('admin-main-view')->with($data);
-       
+
     }
     public function getCompanyEntities($company_id)
     {
@@ -304,7 +304,7 @@ class BranchController extends Controller
         if (!$data['branchData']) {
             return redirect()->back()->withErrors(['Branch not found.']);
         }
-      
+
         // Fetch the list of entities for the selected company
        $data['entities'] = CompanyEntity::select('company_entity_id', 'entity_name')->get();
 
@@ -359,7 +359,7 @@ class BranchController extends Controller
 
         return view('admin-main-view')->with($data);
     }
-    
+
 
     public function showUploadForm()
     {
@@ -379,12 +379,12 @@ class BranchController extends Controller
     {
         // Set the view page
         $data['page'] = "branch.view_branches";
-    
+
         // Fetch branch data
         $branchData = BranchEntity::select([
-                'company_branch.*', 
-                'company.company_name', 
-                'states.state_name', 
+                'company_branch.*',
+                'company.company_name',
+                'states.state_name',
                 'cityes.city_name',
                 'company_entity.entity_name',
                 'service_types.service_type_name'
@@ -396,16 +396,16 @@ class BranchController extends Controller
             ->join('service_types', 'service_types.service_type_id', '=', 'company_branch.branch_category_id')
             ->where('company_branch.branch_entity_id', $id)
             ->first();
-    
+
         // Check if branch data exists
         if (!$branchData) {
             return redirect()->back()->withErrors(['Branch not found.']);
         }
-    
+
         // Assign branch data
         $data['branchData'] = $branchData;
         $data['latestFiles'] = $this->S3FileUploadController->getLatestFilesFromS3($branchData->branch_entity_id, 'branch');
-    
+
         return view('admin-main-view')->with($data);
     }
 
@@ -417,7 +417,7 @@ public function deleteBranch($branch_entity_id)
     try {
         // Find the branch by ID
         $branch = BranchEntity::findOrFail($branch_entity_id);
-        
+
         // Check if the branch is already inactive
         if ($branch->is_active == 0) {
             return response()->json([
@@ -429,7 +429,7 @@ public function deleteBranch($branch_entity_id)
         // Mark the branch as inactive
         $branch->is_active = 0;
         $branch->save();
-       
+
         // Set flash message
         session()->flash('success', 'The Branch has been marked as inactive successfully.');
 
