@@ -164,7 +164,7 @@ class S3FileUploadController extends Controller
         if (!$filePath || !Storage::disk('s3')->exists($filePath)) {
             return response()->json(['error' => 'File not found'], 404);
         }
-        
+
         // Generate a temporary signed URL (valid for 10 minutes)
         $url = Storage::disk('s3')->temporaryUrl($filePath, now()->addMinutes(10));
 

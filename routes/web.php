@@ -235,6 +235,7 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/download-lwf-document/{lwf_number}', [EntityDocController::class, 'downloadBranchLwfDocument'])->name('downloadBranchLwf');
     Route::get('/download-se-document/{registration_date}', [EntityDocController::class, 'downloadBranchSeDocument'])->name('downloadBranchSe');
 
+
     Route::get('/mail', function () {
         return view('website.mail');
     })->name('mail');
@@ -836,7 +837,9 @@ Route::get('/send-calender-reminder-email', [MailController::class, 'sendCommonE
 Route::get('/upload-form', [S3FileUploadController::class, 'showForm']); // Optional
 Route::post('/upload-s3', [S3FileUploadController::class, 'uploadFile']);
 Route::delete('/delete-s3-file', [S3FileUploadController::class, 'deleteFile']);
-Route::get('/api/get-private-file-url', [S3FileUploadController::class, 'getPrivateFileUrl']);
+Route::get('/api/get-private-file-url/{path}', [S3FileUploadController::class, 'getPrivateFileUrl'])
+    ->where('path', '.*')
+    ->name('getPrivateFileUrl'); // Give it a name for easier usage in Blade
 
 Route::get('/export-attendance', [MonthlyAttendanceController::class, 'exportAttendanceReport']);
 
