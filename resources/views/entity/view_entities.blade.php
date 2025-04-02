@@ -41,136 +41,112 @@
                                     <input type="hidden" name="entity_id" value="{{ isset($companyData) ? $companyData->company_entity_id : '0' }}">
                                     <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0'}}">
                                     <input type="hidden"  id = "form_name_value" name = "form_name_value" value = "{{ isset($edit) ? '1' : '0' }}">
-                                    <div class="row">
-                                        <!-- Group Name -->
-                                        <div class="form-floating col-md-4 mb-3">
-                                        <select id="company" name="company" class="form-control @error('company') is-invalid @enderror" onchange="updateEntityDropdown()">
-                                            <option value="">Select Group</option>
-                                            <!-- Company options will be populated by JavaScript -->
-                                        </select>
-                                        <label for="company"  class="ps-4">Group Name <span class="requiredClass">*</span></label>
-                                        @error('company')
-                                            <div class="invalid-feedback">{{ $message }}</div>
+                                  
+
+                              <div class="row">
+                                    <!-- Company List -->
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <input type="text"
+                                            class="form-control" id="company_id"
+                                            value="{{ isset($companyData) ? $companyData->company_name : 'N/A' }}"
+                                            readonly>
+                                            <label class="required ps-4" for="company_id">Group Name:</label>
+
+                                    </div>
+
+                                    <!-- Entity Name -->
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <input type="text"
+                                            class="form-control"
+                                            id="entity_name" value="{{ isset($companyData) ? $companyData->entity_name : 'N/A' }}"
+                                            readonly>
+                                            <label class="required ps-4" for="entity_name">Entity Name:</label>
+
+                                    </div>
+
+
+                                    <!-- Entity Type -->
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <input type="text"
+                                            class="form-control"
+                                            id="entity_type_id" value="{{ isset($companyData) ? $companyData->company_type_name : 'N/A' }}"
+                                            readonly>
+                                            <label class="required ps-4" for="entity_type_id">Entity Type:</label>
+
+                                    </div>
+
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <input type="text"
+                                            class="form-control"
+                                            id="pincode" value="{{ isset($companyData) ? $companyData->pincode : 'N/A' }}"
+                                            readonly>
+                                            <label class="required ps-4" for="pincode">Pincode:</label>
+
+                                    </div>
+
+                                    <!-- State -->
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <input type="text"
+                                            class="form-control"
+                                            id="entity_state_id" value="{{ isset($companyData) ? $companyData->state_name : 'N/A' }}"
+                                            readonly>
+                                            <label class="required ps-4" for="entity_state_id">State:</label>
+
+                                    </div>
+
+                                    <!-- City -->
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <input type="text"
+                                            class="form-control"
+                                            id="entity_city_id" value="{{ isset($companyData) ? $companyData->city_name : 'N/A' }}"
+                                            readonly>
+                                        <label class="required ps-4" for="entity_city_id">City:</label>
+
+                                    </div>
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <input type="text"
+                                            class="form-control"
+                                            id="lin_number" value="{{ isset($companyData) ? $companyData->lin_number : 'N/A' }}"
+                                            readonly>
+                                            <label for="lin_number" class="ps-4">LIN #:</label>
+
+                                    </div>
+
+                                    <!-- TAN -->
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <input type="text"
+                                            class="form-control"
+                                            id="tan" value="{{ isset($companyData) ? $companyData->tan : 'N/A' }}"
+                                            readonly>
+                                            <label for="tan" class="ps-4">TAN:</label>
+
+                                    </div>
+                                
+                                    <!-- Commencement Date -->
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <input type="date"
+                                            class="form-control"
+                                            id="commencement_date" value="{{ isset($companyData) ? $companyData->commencement_date : 'N/A' }}"
+                                            readonly>
+                                            <label for="commencement_date" class="ps-4">Operations Start date:</label>
+
+                                    </div>
+                            
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <input type="text"
+                                            class="form-control"
+                                            id="nature_of_work"
+                                            name="nature_of_work"
+                                            placeholder="Nature of Work"
+                                            value="{{ isset($companyData) ? $companyData->nature_of_work : old('nature_of_work') }}"
+                                            readonly>
+                                            <label for="nature_of_work" class="ps-4">Nature of Work:</label>
+
+                                        @error('nature_of_work')
+                                        <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
-                                        <div class="form-floating col-md-4 mb-3 inline-center">
-                                            <input type="text" class="form-control @error('entity_name') is-invalid @enderror" id="entity_name" name="entity_name" placeholder="Entity Name"
-                                                value="{{ isset($companyData) ? $companyData->entity_name : old('entity_name') }}">
-                                                <label   class="ps-4" for="entity_name" class="labelpadding">Entity Name <span class="requiredClass">*</span></label>
 
-                                            @error('entity_name')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
-                                        </div>
-                                        <div class="form-floating col-md-4 mb-3">
-
-                                            <select class="form-control @error('entity_type_id') is-invalid @enderror" id="entity_type_id" name="entity_type_id">
-                                                <option value="">Select entity type</option>
-                                                @foreach ($companies_types as $companyType)
-                                                    <option value="{{ $companyType->company_type_id }}"
-                                                        {{ (old('entity_type_id') == $companyType->company_type_id || (isset($companyData) && !old('entity_type_id') && $companyData->entity_type_id == $companyType->company_type_id)) ? 'selected' : '' }}>
-                                                        {{ $companyType->company_type_name }}
-                                                    </option>
-                                                @endforeach
-                                            </select>
-                                            <label for="entity_type_id"  class="ps-4">Entity Type <span class="requiredClass">*</span></label>
-
-                                            @error('entity_type_id')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
-                                        </div>
-
-                                         <div class="form-floating col-md-4 mb-3">
-                                          <input 
-                                                type="text" 
-                                                class="form-control @error('entity_reg_office_address') is-invalid @enderror" 
-                                                id="entity_reg_office_address" 
-                                                name="entity_reg_office_address" 
-                                                placeholder="Entity Registered Office Address" 
-                                                value="{{ isset($companyData) ? $companyData->entity_reg_office_address : old('entity_reg_office_address') }}" 
-                                                required 
-                                            />
-                                            <label for="entity_reg_office_address"  class="ps-4">Entity Registered Address <span class="requiredClass">*</span></label>
-
-                                            @error('entity_reg_office_address')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
-                                        </div>
-
-                                         @include('pincode.pincode')
-                                       <!-- TAN Registered Dropdown -->
-                                            <div class="form-floating col-md-4 mb-3">
-                                                <select class="form-control" id="tan_registered" name="tan_registered" onchange="toggleTanDocumentField()">
-                                                    <option value="" disabled {{ !isset($companyData) && old('tan_registered') === null ? 'selected' : '' }}>Select</option>
-                                                    <option value="Yes" {{ (isset($companyData) && $companyData->tan) || old('tan') ? 'selected' : '' }}>Yes</option>
-                                                    <option value="No" {{ old('tan_registered', isset($companyData) && !$companyData->tan ? 'No' : null) === 'No' ? 'selected' : '' }}>No</option>
-                                                </select>
-                                                <label for="tan_registered" class="ps-4">Do you have a TAN? <span class="requiredClass">*</span></label>
-                                            </div>
-
-                                            <!-- TAN Field (Initially Hidden If "No" is Selected) -->
-                                            <div class="form-floating col-md-4 mb-3" id="tan_field" 
-                                                style="display: {{ (isset($companyData) && $companyData->tan_registered == 'Yes') || old('tan_registered') == 'Yes' ? 'block' : 'none' }};">
-                                                
-                                                <input type="text" class="form-control @error('tan') is-invalid @enderror" 
-                                                    id="tan" name="tan" placeholder="ABCD12345E"
-                                                    value="{{ isset($companyData) ? $companyData->tan : old('tan') }}"
-                                                    pattern="[A-Z]{4}[0-9]{5}[A-Z]{1}" maxlength="10"
-                                                    oninput="this.value = this.value.toUpperCase();">
-                                                
-                                                <label for="tan" class="ps-4">TAN <span class="requiredClass">*</span></label>
-                                                
-                                                <div class="invalid-feedback">Please provide a valid TAN Number.</div>
-                                            </div>
-                                          <!-- LIN Registered Dropdown -->
-                                            <div class="form-floating col-md-4 mb-3">
-                                                <select class="form-control" id="lin_registered" name="lin_registered" onchange="toggleLinDocumentField()">
-                                                    <option value="" disabled {{ !isset($companyData) && old('lin_registered') === null ? 'selected' : '' }}>Select</option>
-                                                    <option value="Yes" {{ (isset($companyData) && $companyData->lin_registered == 'Yes') || old('lin_registered') == 'Yes' ? 'selected' : '' }}>Yes</option>
-                                                    <option value="No" {{ old('lin_registered', isset($companyData) && !$companyData->lin_registered ? 'No' : '') === 'No' ? 'selected' : '' }}>No</option>
-                                                </select>
-                                                <label for="lin_registered" class="ps-4">Do you have a LIN? <span class="requiredClass">*</span></label>
-                                            </div>
-
-                                            <!-- LIN Number Input Field (Hidden If "No" is Selected) -->
-                                            <div class="form-floating col-md-4 mb-3" id="lin_number_field" 
-                                                style="display: {{ (isset($companyData) && $companyData->lin_registered == 'Yes') || old('lin_registered') == 'Yes' ? 'block' : 'none' }};">
-                                                
-                                                <input type="text" class="form-control @error('lin_number') is-invalid @enderror" 
-                                                    id="lin_number" name="lin_number" placeholder="L1234567"
-                                                    value="{{ isset($companyData) ? $companyData->lin_number : old('lin_number') }}"
-                                                    pattern="^[A-Z]{1}[0-9]{7}$" maxlength="8"
-                                                    oninput="this.value = this.value.toUpperCase();">
-                                                   <label for="lin_number" class="ps-4">LIN <span class="requiredClass>*</span></label>                                              
-                                                <div class="invalid-feedback">Please provide a valid LIN Number (e.g., L1234567). </div>
-
-
-                                            <div class="form-floating col-md-4 mb-3">
-                                            <input type="date"
-                                                    class="form-control  @error('commencement_date') is-invalid @enderror"
-                                                    id="commencement_date" name="commencement_date"
-                                                    value="{{ isset($companyData) ? $companyData->commencement_date : old('commencement_date') }}">
-                                                    <label for="commencement_date"  class="ps-4">Operations Start date <span class="requiredClass">*</span></label>
-
-                                                    @error('commencement_date')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                                @enderror
-                                            </div>
-
-                                            <!-- Nature of Work -->
-                                                <div class="form-floating col-md-4 mb-3">
-
-                                                <input type="text"
-                                                    class="form-control @error('nature_of_work') is-invalid @enderror"
-                                                    id="nature_of_work"
-                                                    name="nature_of_work"
-                                                    placeholder="Nature of Work"
-                                                    value="{{ isset($companyData) ? $companyData->nature_of_work : old('nature_of_work') }}">                                              
-                                                    <label for="nature_of_work"  class="ps-4"> Nature of work <span class="requiredClass">*</span></label>
-                                                    @error('nature_of_work')
-                                                    <div class="invalid-feedback">{{ $message }}</div>
-                                                    @enderror
-                                                </div>
                                                     @if(isset($edit) && isset($companyData) && $companyData->gst_number)
                                                     </div >
                                                         <div class="row">
