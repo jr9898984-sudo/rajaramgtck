@@ -132,12 +132,12 @@ class S3FileUploadController extends Controller
 
 
     
-public function EntitysubmitDoc($entityId)
-{
+    public function EntitysubmitDoc($id, $table_name)
+    {
     // Fetch latest submitted documents related to the entity
     $latestFiles = DB::table('submit_document')
-        ->where('document_id', $entityId) // Match the entity ID
-        ->where('document_table', 'entity_table') // Ensure correct table
+        ->where('document_id', $id) // Match the entity ID
+        ->where('document_table', $table_name) // Ensure correct table
         ->orderBy('created_at', 'desc') // Get latest records first
         ->get()
         ->groupBy('document_type') // Group by document type
