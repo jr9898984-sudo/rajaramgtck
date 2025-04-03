@@ -133,13 +133,13 @@ class S3FileUploadController extends Controller
 
 
 
-public function EntitysubmitDoc($entityId)
+public function EntitysubmitDoc($entityId,$documentTable)
 {
     // Fetch latest submitted documents related to the entity
     $latestFiles = DB::table('submit_document')
         ->where('document_id', $entityId)
         ->where('status', 1) // Match the entity ID
-        ->where('document_table', 'entity_table') // Ensure correct table
+        ->where('document_table', $documentTable) // Ensure correct table
         ->orderBy('created_at', 'desc') // Get latest records first
         ->get()
         ->groupBy('document_type') // Group by document type
@@ -163,6 +163,7 @@ public function EntitysubmitDoc($entityId)
                 'extension' => $extension,
                 'imageurlpath' => CommonHelper::getPlaceholderImage($extension), // Assign placeholder image
             ];
+            
         }
     }
 

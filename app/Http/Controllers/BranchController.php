@@ -407,6 +407,7 @@ class BranchController extends Controller
         // Assign branch data
         $data['branchData'] = $branchData;
         $data['latestFiles'] = $this->S3FileUploadController->EntitysubmitDoc($id,'branch_table');
+        
         return view('admin-main-view')->with($data);
     }
 
@@ -457,29 +458,89 @@ public function deleteBranch($branch_entity_id)
         ], 500);
     }
 }
-private function getPlaceholderImage($extension)
-    {
-        // Convert extension to lowercase
-        $extension = strtolower($extension);
 
-        // Mapping file extensions to their respective placeholder images
-        $imagePaths = [
-            'png' => '../assets/images/layouts/page-7/image2.svg',
-            'jpg' => '../assets/images/layouts/page-7/image2.svg',
-            'jpeg' => '../assets/images/layouts/page-7/image2.svg',
-            'svg' => '../assets/images/layouts/page-7/image2.svg',
-            'pdf' => '../assets/images/layouts/page-7/pdf.png',
-            'doc' => '../assets/images/layouts/page-7/doc.png',
-            'docx' => '../assets/images/layouts/page-7/doc.png',
-        ];
+    public function updateBranchFiles(Request $request)
+{
+    try {
+        Log::info('Received Update Request:', $request->all());
 
-        // Use the same placeholder for multiple Excel formats
-        if (in_array($extension, ['xls', 'xlsx', 'xlsm'])) {
-            return '../assets/images/layouts/page-7/excel.png';
+        $validated = $request->validate([
+            'branch_entity_id' => 'required|integer',
+            'company_id' => 'required|integer',
+            'company_entity_id' => 'required|integer',
+            'lwf_number' => 'nullable|string',
+            'pt_number' => 'nullable|string',
+            'reg_no' => 'nullable|string',
+            'registration_date' => 'nullable|date',
+        ]);
+
+        $branch = BranchEntity::findOrFail($validated['branch_entity_id']);
+
+        // Update only fields that are present in the request
+        foreach (['lwf_number', 'reg_no', 'registration_date', 'pt_number'] as $field) {
+            if ($request->has($field)) {
+                $branch->$field = $request->$field !== '' ? $request->$field : null;
+            }
         }
 
-        // Return the matching placeholder or a default "no files" image
-        return $imagePaths[$extension] ?? '../assets/images/layouts/page-7/nofiles.png';
-    }
+        $branch->save();
 
+        //Handle file uploads
+        $documents = [
+            'lwf' => [
+                'document' => 'lwf_document',
+                'folder' => "branchlwfInfo_{$branch->branch_entity_id}",
+                'storageDisk' => 's3',
+                'pathKey' => 'lwf_file_path'
+            ],
+            'pt' => [
+                'document' => 'pt_document',
+                'folder' => "branchptfInfo_{$branch->branch_entity_id}",
+                'storageDisk' => 's3',
+                'pathKey' => 'pt_file_path'
+            ],
+            'se' => [
+                'document' => 'se_document',
+                'folder' => "branchseInfo_{$branch->branch_entity_id}",
+                'storageDisk' => 's3',
+                'pathKey' => 'se_file_path'
+            ]
+        ];
+
+        $allFiles = [];
+        foreach ($documents as $key => $doc) {
+            if ($request->hasFile($doc['document'])) {
+                $file = $request->file($doc['document']);
+                $fileName = "{$key}_{$branch->branch_entity_id}." . $file->getClientOriginalExtension();
+                $folderPath = "company_{$validated['company_id']}/entity_{$validated['company_entity_id']}/branch_{$branch->branch_entity_id}/{$doc['folder']}/";
+
+                // Store file details for S3 upload
+                $allFiles[] = [
+                    'foldername' => $folderPath,
+                    'fileName' => $fileName,
+                    'storageDisk' => $doc['storageDisk'],
+                    'file' => $file,
+                    'document_type' => $doc['document']
+                ];
+            }
+        }
+
+        // Upload all files in a single request
+        if (!empty($allFiles)) {
+            $uploadRequest = new \Illuminate\Http\Request();
+            $uploadRequest->merge(['files' => $allFiles]);
+            $this->S3FileUploadController->uploadFile($uploadRequest, "branch_table", $branch->branch_entity_id);
+        }
+
+        return response()->json(['success' => true, 'message' => 'File updated successfully']);
+
+    } catch (\Illuminate\Validation\ValidationException $e) {
+        return response()->json(['success' => false, 'error' => $e->errors()], 422);
+    } catch (\Exception $e) {
+        Log::error('Error updating file: ' . $e->getMessage());
+        return response()->json(['success' => false, 'error' => $e->getMessage()], 500);
+    }
+}
+
+    
 }
