@@ -88,9 +88,9 @@ use App\Http\Controllers\TnLwfQuarterlyFormCPdfFormController;
 use App\Http\Controllers\TnLwfFormBGranarayPdfFormController;
 use App\Http\Controllers\TnMaternityFormAPdfFormController;
 use App\Http\Controllers\TnNfHolidayFormPdfFormController;
-use App\Http\Controllers\TnRegisterEmpPdfFormController  ; 
-use App\Http\Controllers\TnWorkMenPdfFormController; 
-use App\Http\Controllers\TnLwfFormBGranarayHalfPdfFormController; 
+use App\Http\Controllers\TnRegisterEmpPdfFormController  ;
+use App\Http\Controllers\TnWorkMenPdfFormController;
+use App\Http\Controllers\TnLwfFormBGranarayHalfPdfFormController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\S3FileUploadController;
 use App\Http\Controllers\AttendanceController;
@@ -255,7 +255,7 @@ Route::middleware([LoginAuth::class])->group(function () {
 
        Route::get('/salary/edit', [PayRegisterController::class, 'edit'])->name('salary.edit');
        Route::put('/salary/update', [PayRegisterController::class, 'update'])->name('salary.update');
-       
+
        Route::get('/salary', [PayRegisterController::class, 'showPayRegForm'])->name('salary.showPayRegForm');
 
 
@@ -319,7 +319,7 @@ Route::middleware([LoginAuth::class])->group(function () {
      Route::get('/attendance-edit/{id}', [MonthlyAttendanceController::class, 'edit'])->name('atten-reg-edit');
      Route::put('/attendance/{id}', [MonthlyAttendanceController::class, 'update'])->name('atten-reg-update');
 
-     
+
      // Handle the file upload
      Route::post('/attendance', [MonthlyAttendanceController::class, 'uploadFile'])->name('file.upload');
 
@@ -354,7 +354,7 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/generate-report', [FormTAttendanceController::class, 'generateTablePdf']);
 
 
- 
+
     Route::get('/State-wise-form-generation', [AllPdfGenrationForms::class, 'StateWiseFormGeneration'])->name('State-wise-form-generation');
     Route::post('/State-wise-form-generation-list', [AllPdfGenrationForms::class, 'SetStateWiseFormGeneration']);
 
@@ -401,17 +401,17 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/child-labour-form-generate/{name}/{branchId}', [AllPdfGenrationForms::class, 'generateChildLabour']);
 
     Route::get('/maternity-form', [AllPdfGenrationForms::class, 'maternityFormData']);
-    Route::get('/maternity-form-generate/{prefix}/{branchId}/{employeeId}/{year}/{stateId}', 
+    Route::get('/maternity-form-generate/{prefix}/{branchId}/{employeeId}/{year}/{stateId}',
     [AllPdfGenrationForms::class, 'generatematernitypdf']);
 
     Route::post('/get-branch-code-by-branch', [ChildLabourController::class, 'getBranchCodesByBranch']);
 
    Route::get('/ot-register-list', [AllPdfGenrationForms::class, 'otlist']);
    Route::get('/ot-form-generate/{branchId}/{year}/{month}/{prefix}/{stateid}', [AllPdfGenrationForms::class, 'generateotpdf']);
-   
+
 //    Route::get('/nf-register-list', [AllPdfGenrationForms::class, 'NFlist']);
 //    Route::get('/nf-form-generate/{branchId}/{year}/{month}/{prefix}', [AllPdfGenrationForms::class, 'generatenfpdf']);
- 
+
 Route::get('/nf-register-list', [AllPdfGenrationForms::class, 'NFlist']);
 Route::get('/nf-form-generate/{branchId}/{year}/{month}/{prefix}/{stateId}', [AllPdfGenrationForms::class, 'generatenfpdf']);
 
@@ -837,9 +837,7 @@ Route::get('/send-calender-reminder-email', [MailController::class, 'sendCommonE
 Route::get('/upload-form', [S3FileUploadController::class, 'showForm']); // Optional
 Route::post('/upload-s3', [S3FileUploadController::class, 'uploadFile']);
 Route::delete('/delete-s3-file', [S3FileUploadController::class, 'deleteFile']);
-Route::get('/api/get-private-file-url/{path}', [S3FileUploadController::class, 'getPrivateFileUrl'])
-    ->where('path', '.*')
-    ->name('getPrivateFileUrl'); // Give it a name for easier usage in Blade
+Route::get('/get-private-file-url', [S3FileUploadController::class, 'getPrivateFileUrl']); // Give it a name for easier usage in Blade
 
 Route::get('/export-attendance', [MonthlyAttendanceController::class, 'exportAttendanceReport']);
 
@@ -850,7 +848,6 @@ Route::prefix('attendance')->group(function () {
 });
 
 
-    
 Route::prefix('payregreport')->group(function () {
     Route::post('/process-upload', [PayRegReportController::class, 'processUpload'])
         ->name('payregreport.processUpload');
