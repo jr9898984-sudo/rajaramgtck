@@ -1,4 +1,11 @@
+
 <div class="wrapper">
+<div class="overlay" id="overlay">
+        <div class="iframe-container">
+            <button class="close-btn" onclick="closeIframe()">✖ Close</button>
+            <iframe id="iframe" src=""></iframe>
+        </div>
+    </div>
     <div class="content-page">
         <div class="container-fluid">
             <!-- Success Message -->
@@ -18,7 +25,7 @@
                     </ul>
                 </div>
             @endif
-      
+
             <!-- Card Container -->
             <div class="row justify-content-center">
                 <div class="col-sm-12">
@@ -81,14 +88,14 @@
                                         </div>
 
                                          <div class="form-floating col-md-4 mb-3">
-                                          <input 
-                                                type="text" 
-                                                class="form-control @error('entity_reg_office_address') is-invalid @enderror" 
-                                                id="entity_reg_office_address" 
-                                                name="entity_reg_office_address" 
-                                                placeholder="Entity Registered Office Address" 
-                                                value="{{ isset($companyData) ? $companyData->entity_reg_office_address : old('entity_reg_office_address') }}" 
-                                                required 
+                                          <input
+                                                type="text"
+                                                class="form-control @error('entity_reg_office_address') is-invalid @enderror"
+                                                id="entity_reg_office_address"
+                                                name="entity_reg_office_address"
+                                                placeholder="Entity Registered Office Address"
+                                                value="{{ isset($companyData) ? $companyData->entity_reg_office_address : old('entity_reg_office_address') }}"
+                                                required
                                             />
                                             <label for="entity_reg_office_address"  class="ps-4">Entity Registered Address <span class="requiredClass">*</span></label>
 
@@ -109,17 +116,17 @@
                                             </div>
 
                                             <!-- TAN Field (Initially Hidden If "No" is Selected) -->
-                                            <div class="form-floating col-md-4 mb-3" id="tan_field" 
+                                            <div class="form-floating col-md-4 mb-3" id="tan_field"
                                                 style="display: {{ (isset($companyData) && $companyData->tan_registered == 'Yes') || old('tan_registered') == 'Yes' ? 'block' : 'none' }};">
-                                                
-                                                <input type="text" class="form-control @error('tan') is-invalid @enderror" 
+
+                                                <input type="text" class="form-control @error('tan') is-invalid @enderror"
                                                     id="tan" name="tan" placeholder="ABCD12345E"
                                                     value="{{ isset($companyData) ? $companyData->tan : old('tan') }}"
                                                     pattern="[A-Z]{4}[0-9]{5}[A-Z]{1}" maxlength="10"
                                                     oninput="this.value = this.value.toUpperCase();">
-                                                
+
                                                 <label for="tan" class="ps-4">TAN <span class="requiredClass">*</span></label>
-                                                
+
                                                 <div class="invalid-feedback">Please provide a valid TAN Number.</div>
                                             </div>
                                           <!-- LIN Registered Dropdown -->
@@ -133,15 +140,15 @@
                                             </div>
 
                                             <!-- LIN Number Input Field (Hidden If "No" is Selected) -->
-                                            <div class="form-floating col-md-4 mb-3" id="lin_number_field" 
+                                            <div class="form-floating col-md-4 mb-3" id="lin_number_field"
                                                 style="display: {{ (isset($companyData) && $companyData->lin_registered == 'Yes') || old('lin_registered') == 'Yes' ? 'block' : 'none' }};">
-                                                
-                                                <input type="text" class="form-control @error('lin_number') is-invalid @enderror" 
+
+                                                <input type="text" class="form-control @error('lin_number') is-invalid @enderror"
                                                     id="lin_number" name="lin_number" placeholder="L1234567"
                                                     value="{{ isset($companyData) ? $companyData->lin_number : old('lin_number') }}"
                                                     pattern="^[A-Z]{1}[0-9]{7}$" maxlength="8"
                                                     oninput="this.value = this.value.toUpperCase();">
-                                                   <label for="lin_number" class="ps-4">LIN <span class="requiredClass>*</span></label>                                              
+                                                   <label for="lin_number" class="ps-4">LIN <span class="requiredClass>*</span></label>
                                                 <div class="invalid-feedback">Please provide a valid LIN Number (e.g., L1234567). </div>
 
 
@@ -165,7 +172,7 @@
                                                     id="nature_of_work"
                                                     name="nature_of_work"
                                                     placeholder="Nature of Work"
-                                                    value="{{ isset($companyData) ? $companyData->nature_of_work : old('nature_of_work') }}">                                              
+                                                    value="{{ isset($companyData) ? $companyData->nature_of_work : old('nature_of_work') }}">
                                                     <label for="nature_of_work"  class="ps-4"> Nature of work <span class="requiredClass">*</span></label>
                                                     @error('nature_of_work')
                                                     <div class="invalid-feedback">{{ $message }}</div>
@@ -219,11 +226,12 @@
                                                     <!-- File Preview -->
                                                     <div class="file-preview" id="incorp_file_preview">
                                                         @if ($fileUrl)
-                                                            <a href="{{ $fileUrl }}" target="_blank">
+
+                                                            <div onclick="getS3FileUrl('{{ $fileUrl }}')">
                                                                 @if ($imagePath)
-                                                                    <img src="{{ asset($imagePath) }}" class="img-fluid" alt="{{ $incorpField['file_label'] }}" style="width: 50px; height: auto;">
+                                                                    <img src="{{ asset($imagePath) }}"  class="img-fluid" alt="{{ $incorpField['file_label'] }}" style="width: 50px; height: auto;">
                                                                 @endif
-                                                            </a>
+                                                            </div>
                                                         @endif
                                                     </div>
                                                 </div>
@@ -301,7 +309,7 @@
 
                                                     <button type="button" class="btn btn-danger mt-2 mx-4" onclick="window.location='{{ url('/company-entity') }}'">Back</button>
                                                 </div>
-                                            
+
                                             </form>
                                         </div>
                                     </div>
@@ -310,6 +318,7 @@
                         </div>
                     </div>
                 </div>
+
 
 <script>
     // Function to toggle visibility of fields based on dropdown selection
@@ -385,12 +394,12 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.inputmask/5.0.6/jquery.inputmask.min.js"></script>
 
 <script src="{{ asset('assets/js/pincode-apicall.js') }}"></script>
-   
+
      @if(isset($companies) && !empty($companies))
     <script>
         const companyData = @json($companies);
     </script>
-@endif 
+@endif
  <!-- Include JavaScript File for Dropdown Logic -->
 <script>
 // Pre-selected values

@@ -99,7 +99,6 @@ class Entity_controller extends Controller
         $data['pf_img_path'] = $this->getImagePath($data['companyData']['pf_doc_path'] ?? null);
         $data['incor_img_path'] = $this->getImagePath($data['companyData']['incorporation_certificate_path'] ?? null);
 
-
         // Check if the entity was found
         if (!$data['companyData']) {
             return redirect()->back()->withErrors(['Company entity not found.']);
@@ -114,13 +113,10 @@ class Entity_controller extends Controller
         $data['companies'] = CompanyModel::where('status', 1)->get();
         $data['companies_types'] = CompanyType::where('is_active', 1)->get();
 
-        // Debugging output to check if branch_city_id and cities are correct
-        // dd($data['companyData']->branch_city_id, $data['cities']);
 
-        // Render the view with data
         return view('admin-main-view')->with($data);
     }
-   
+
 
 
 
@@ -217,7 +213,7 @@ class Entity_controller extends Controller
                 'pf' => isset($validatedData['pf_code_number']) && $request->hasFile('pf_file') ? ['document' => 'pf_file', 'numberKey' => $validatedData['pf_code_number'], 'folder' => "entitypfInfo_{$entityID}", 'storageDisk' => 's3', 'pathKey' => 'pf_file_path'] : null,
                 'incorporation' => isset($validatedData['incorporation_date']) && $request->hasFile('incorp_file') ? ['document' => 'incorp_file', 'numberKey' => $entityID, 'folder' => "entityincorporationInfo_{$entityID}", 'storageDisk' => 's3', 'pathKey' => 'incorporation_file_path'] : null
             ];
-            
+
 
             // Remove any null entries
             $documents = array_filter($documents);
@@ -246,7 +242,7 @@ class Entity_controller extends Controller
             if ($allFiles) {
                 //dd($allFiles);
                 $uploadRequest = new \Illuminate\Http\Request(['files' => $allFiles]);
-                
+
                 $uploadResponse = $this->S3FileUploadController->uploadFile($uploadRequest, 'entity_table', $entityID);
             }
 
@@ -370,6 +366,7 @@ class Entity_controller extends Controller
             ->first();
         $data['companyData'] = $companyData;
         $data['latestFiles'] = $this->S3FileUploadController->EntitysubmitDoc($id);
+       
         // $data['latestFiles'] = $this->S3FileUploadController->getLatestFilesFromS3($companyData->company_entity_id, 'entity');
         return view('admin-main-view')->with($data);
     }

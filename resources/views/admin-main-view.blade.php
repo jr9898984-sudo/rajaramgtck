@@ -10,8 +10,9 @@
     <!-- Favicon -->
     <link rel="shortcut icon" href="/assets/img/logo.ico" />
     <!-- <link rel="stylesheet" href="../assets/css/backend-plugin.min.css?v=1"> -->
-    <link href="../assets/css/sb-admin-2.min.css?v=1.3" rel="stylesheet">
+    <link href="../assets/css/sb-admin-2.min.css?v=1.4" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
+
     <link rel="stylesheet"
         href="https://maxst.icons8.com/vue-static/landings/line-awesome/line-awesome/1.3.0/css/line-awesome.min.css">
 </head>
@@ -34,7 +35,7 @@
 
 
     <!-- company-hierarchy-->
- 
+
     @if(isset($statesandcitiesandzones) && !empty($statesandcitiesandzones))
         <script>
             const statesandcitiesandzones = @json($statesandcitiesandzones);
@@ -46,6 +47,7 @@
 
     <!-- Backend Bundle JavaScript -->
     <script src="../assets/js/sb-admin-2.min.js"></script>
+    <script src="../assets/js/common-js.js"></script>
     <!-- Chart Custom JavaScript -->
     <!-- <script src="../assets/js/customizer.js" defer></script> -->
 
