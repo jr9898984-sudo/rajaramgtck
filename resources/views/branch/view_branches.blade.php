@@ -32,7 +32,7 @@
 
                     <div class="card-body ">
                         <div class="new-user-info">
-                            <form action="{{ '/company-entity' }}" method="post">
+                            <form action="{{ '/company-entity' }}" method="post" enctype="multipart/form-data">
                                 <!-- CSRF Token -->
                                 <input type="hidden" name="_token" value="{{ csrf_token() }}">
 
@@ -176,60 +176,98 @@
                 
                             </div>
 
-                            <div class="form-floating col-md-4 mb-3">
-                                    <input type="text"
-                                        class="form-control"
-                                        id="registration_date" value="{{ isset($branchData) ? $branchData->registration_date : 'N/A' }}"
-                                        readonly>
-                                        <label for="registration_date" class="ps-4">Registration Date:</label>
+                            @php
+    $specialFields = [
+        "lwf_document" => [
+            'label' => 'LWF Number',
+            'field' => 'lwf_number',
+            'field1' => 'lwf_registered',
+            'file_label' => 'LWF FILE'
+        ],
+        "pt_document" => [
+            'label' => 'PT Number',
+            'field' => 'pt_number',
+            'field1' => 'pt_registered',
+            'file_label' => 'PT FILE'
+        ],
+        "se_document" => [
+            'label' => 'S&E Number',
+            'field' => 'reg_no',
+            'field1' => 'se_registered',
+            'file_label' => 'S&E FILE',
+            'date_field' => 'registration_date',
+            'date_label' => 'Registration Date'
+        ]
+    ];
+@endphp
 
-                                </div>
-                                @php
-                                    $fields = [
-                                        'branchseInfo' => ['label' => 'S&E Registration Number', 'field' => 'reg_no', 'file_label' => 'S&E FILE'],
-                                        'branchlwfInfo' => ['label' => 'LWF Number', 'field' => 'lwf_number', 'file_label' => 'LWF FILE'],
-                                        'branchptfInfo' => ['label' => 'PT Number', 'field' => 'pt_number', 'file_label' => 'PT FILE']
-                                    ];
-                                @endphp
+@foreach ($specialFields as $fileKey => $field)
+    @php
+        $fieldValue = isset($branchData) && !empty($branchData->{$field['field']}) ? $branchData->{$field['field']} : '';
+        $fileData = $latestFiles[$fileKey] ?? null;
+        $fileUrl = $fileData['url'] ?? null;
+        $imagePath = $fileData['imageurlpath'] ?? null;
+        $fileName = $fileUrl ? $field['file_label'] : 'No ' . $field['file_label'];
+        $dateValue = isset($field['date_field']) && isset($branchData) && !empty($branchData->{$field['date_field']}) ? $branchData->{$field['date_field']} : '';
+    @endphp
 
-                                @foreach ($fields as $key => $field)
-                                    @foreach ($latestFiles as $fileKey => $fileData)
-                                        @if (strpos($fileKey, $key) === 0) {{-- Matches any file key that starts with $key --}}
-                                            <div class="form-floating col-md-4 mb-3">
-                                                <input type="text" class="form-control" id="{{ $field['field'] }}"
-                                                    value="{{ isset($branchData) && $branchData->{$field['field']} ? $branchData->{$field['field']} : 'N/A' }}" readonly>
-                                                <label for="{{ $field['field'] }}" class="ps-4">{{ $field['label'] }}:</label>
+    <div class="row align-items-center mb-3">
+        <!-- Yes/No Dropdown -->
+        <div class="form-floating col-md-3">
+            <select class="form-control doc-status" id="{{ $field['field'] }}_available" name="{{ $field['field1'] }}" onchange="toggleFields('{{ $field['field'] }}')" disabled>
+                <option value="No" {{ !$fieldValue ? 'selected' : '' }}>No</option>
+                <option value="Yes" {{ $fieldValue ? 'selected' : '' }}>Yes</option>
+            </select>
+            <label for="{{ $field['field'] }}_available">Have {{ $field['label'] }}?</label>
+        </div>
 
-                                                <div class="text-center mt-2">
-                                                    @php
-                                                        $fileUrl = $fileData['url'] ?? null;
-                                                        $imagePath = $fileData['imageurlpath'] ?? null;
-                                                        $fileName = $fileUrl ? $field['file_label'] : 'No ' . $field['file_label'];
-                                                    @endphp
-                                                    @if ($fileUrl)
-                                                        <a href="javascript:void(0);" onclick="openSecureFile('{{ $fileUrl }}')">
-                                                            @if ($imagePath)
-                                                                <img src="{{ asset($imagePath) }}" class="img-fluid" 
-                                                                    alt="{{ $field['file_label'] }}" 
-                                                                    style="width: 100px; height: auto;">
-                                                            @endif
-                                                        </a>
-                                                    @endif
+        <!-- Input Field for Number -->
+        <div class="form-floating col-md-3 doc-field {{ $fieldValue ? '' : 'd-none' }}" id="{{ $field['field'] }}_input">
+            <input type="text" class="form-control" id="{{ $field['field'] }}" name="{{ $field['field'] }}" value="{{ $fieldValue }}" disabled>
+            <label for="{{ $field['field'] }}">{{ $field['label'] }}</label>
+        </div>
 
+        <!-- Input Field for Registration Date (only for S&E Number) -->
+        @if (isset($field['date_field']))
+           <!-- Registration Date Field -->
+<div class="form-floating col-md-3 doc-field {{ $fieldValue ? '' : 'd-none' }}" id="{{ $field['field'] }}_date_input">
+    <input type="date" class="form-control" id="{{ $field['field'] }}_date" name="{{ $field['date_field'] }}" value="{{ $dateValue }}" disabled>
+    <label for="{{ $field['field'] }}_date">{{ $field['date_label'] }}</label>
+</div>
 
-                                                    <h6 class="mt-2">{{ $fileName }}</h6>
-                                                </div>
-                                            </div>
-                                        @endif
-                                    @endforeach
-                                @endforeach
+        @endif
+
+        <!-- File Upload -->
+        <div class="col-md-2 text-center doc-field {{ $fieldValue ? '' : 'd-none' }}" id="{{ $field['field'] }}_file">
+            <label for="{{ $field['field'] }}_upload" class="form-label"><h6 class="mt-2">{{ $fileName }}</h6></label>
+            <div class="file-preview" id="{{ $field['field'] }}_preview">
+                @if ($fileUrl)
+                    <a href="{{ $fileUrl }}" target="_blank">
+                        @if ($imagePath)
+                            <img src="{{ asset($imagePath) }}" class="img-fluid" alt="{{ $field['file_label'] }}" style="width: 50px; height: auto;">
+                        @endif
+                    </a>
+                @endif
+            </div>
+            <input type="file" class="form-control d-none" id="{{ $field['field'] }}_upload" name="{{ $fileKey }}">
+        </div>
+
+        <!-- Edit and Cancel Buttons -->
+        <div class="col-md-1 text-center">
+            <button type="button" class="btn btn-dark edit-btn" onclick="toggleEditMode('{{ $field['field'] }}')">Edit</button>
+            <button type="button" class="btn btn-danger cancel-btn d-none" onclick="cancelEdit('{{ $field['field'] }}')">Cancel</button>
+        </div>
+
+    </div>
+@endforeach
+
 
                             </div>       
 
                     </div>
                 </div>
                 <div class="form-group text-center">
-                                                            
+                <button type="submit" class="btn btn-primary mt-2 mx-4">Update</button>                                     
                 <button type="button" class="btn btn-danger mt-2 mx-4" onclick="window.location='{{ url('/branch') }}'">Back</button>
              </div>
                               
@@ -255,6 +293,72 @@
             }
         })
         .catch(error => console.error('Fetch error:', error));
+}
+
+// Function to toggle fields based on Yes/No selection
+function toggleFields(field) {
+    const selectElement = document.getElementById(`${field}_available`);
+    const inputField = document.getElementById(`${field}_input`);
+    const fileField = document.getElementById(`${field}_file`);
+    const dateFieldContainer = document.getElementById(`${field}_date_input`); // Container for the date field
+
+    if (selectElement.value === 'No') {
+        inputField.classList.add('d-none');
+        fileField.classList.add('d-none');
+        if (dateFieldContainer) {
+            dateFieldContainer.classList.add('d-none');
+        }
+    } else {
+        inputField.classList.remove('d-none');
+        fileField.classList.remove('d-none');
+        if (dateFieldContainer) {
+            dateFieldContainer.classList.remove('d-none');
+        }
+    }
+}
+
+// Function to enable editing
+function toggleEditMode(field) {
+    const inputField = document.getElementById(field);
+    const selectElement = document.getElementById(`${field}_available`);
+    const fileUpload = document.getElementById(`${field}_upload`);
+    const previewDiv = document.getElementById(`${field}_preview`);
+    const dateField = document.getElementById(`${field}_date`);
+    const parentDiv = inputField.closest('.row');
+    const editButton = parentDiv.querySelector('.edit-btn');
+    const cancelButton = parentDiv.querySelector('.cancel-btn');
+
+    inputField.disabled = false;
+    selectElement.disabled = false;
+    if (dateField) {
+        dateField.disabled = false;
+    }
+    fileUpload.classList.remove('d-none');
+    previewDiv.classList.add('d-none');
+    editButton.classList.add('d-none');
+    cancelButton.classList.remove('d-none');
+}
+
+// Function to cancel editing
+function cancelEdit(field) {
+    const inputField = document.getElementById(field);
+    const selectElement = document.getElementById(`${field}_available`);
+    const fileUpload = document.getElementById(`${field}_upload`);
+    const previewDiv = document.getElementById(`${field}_preview`);
+    const dateField = document.getElementById(`${field}_date`);
+    const parentDiv = inputField.closest('.row');
+    const editButton = parentDiv.querySelector('.edit-btn');
+    const cancelButton = parentDiv.querySelector('.cancel-btn');
+
+    inputField.disabled = true;
+    selectElement.disabled = true;
+    if (dateField) {
+        dateField.disabled = true;
+    }
+    fileUpload.classList.add('d-none');
+    previewDiv.classList.remove('d-none');
+    editButton.classList.remove('d-none');
+    cancelButton.classList.add('d-none');
 }
 
 </script>

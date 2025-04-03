@@ -17,7 +17,7 @@ use App\Models\Tracker;
 use App\Models\ServiceType;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-
+use Illuminate\Support\Facades\Log;
 
 
 use App\Http\Controllers\CompanyHierarchyController;
@@ -198,17 +198,19 @@ class BranchController extends Controller
 
                 foreach ($documents as $key => $doc) {
                     if ($request->hasFile($doc['document'])) {
+                        $document_type = $doc['document'];
                         $file = $request->file($doc['document']);
                         $fileName = "{$key}_{$doc['number']}.{$file->getClientOriginalExtension()}";
 
-                        $folderPath = "company_{$validated['company_id']}/entity_{$validated['company_entity_id']}/branch_{$branchId}/{$doc['folder']}";
+                        $folderPath = "company_{$validated['company_id']}/entity_{$validated['company_entity_id']}/branch_{$branchId}/{$doc['folder']}/";
 
                         // Store each file data for later processing
                         $allFiles[] = [
                             'foldername' => $folderPath,
                             'fileName' => $fileName,
                             'storageDisk' => $doc['storageDisk'],
-                            'file' => $file
+                            'file' => $file,
+                            'document_type' => $document_type
                         ];
                     }
                 }
@@ -404,8 +406,7 @@ class BranchController extends Controller
 
         // Assign branch data
         $data['branchData'] = $branchData;
-        $data['latestFiles'] = $this->S3FileUploadController->getLatestFilesFromS3($branchData->branch_entity_id, 'branch');
-
+        $data['latestFiles'] = $this->S3FileUploadController->EntitysubmitDoc($id,'branch_table');
         return view('admin-main-view')->with($data);
     }
 
@@ -456,4 +457,29 @@ public function deleteBranch($branch_entity_id)
         ], 500);
     }
 }
+private function getPlaceholderImage($extension)
+    {
+        // Convert extension to lowercase
+        $extension = strtolower($extension);
+
+        // Mapping file extensions to their respective placeholder images
+        $imagePaths = [
+            'png' => '../assets/images/layouts/page-7/image2.svg',
+            'jpg' => '../assets/images/layouts/page-7/image2.svg',
+            'jpeg' => '../assets/images/layouts/page-7/image2.svg',
+            'svg' => '../assets/images/layouts/page-7/image2.svg',
+            'pdf' => '../assets/images/layouts/page-7/pdf.png',
+            'doc' => '../assets/images/layouts/page-7/doc.png',
+            'docx' => '../assets/images/layouts/page-7/doc.png',
+        ];
+
+        // Use the same placeholder for multiple Excel formats
+        if (in_array($extension, ['xls', 'xlsx', 'xlsm'])) {
+            return '../assets/images/layouts/page-7/excel.png';
+        }
+
+        // Return the matching placeholder or a default "no files" image
+        return $imagePaths[$extension] ?? '../assets/images/layouts/page-7/nofiles.png';
+    }
+
 }
