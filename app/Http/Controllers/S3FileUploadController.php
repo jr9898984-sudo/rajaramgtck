@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\CommonHelper;
 use App\Models\SubmitDocument;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -131,13 +132,14 @@ class S3FileUploadController extends Controller
     }
 
 
-    
-    public function EntitysubmitDoc($id, $table_name)
-    {
+
+public function EntitysubmitDoc($entityId)
+{
     // Fetch latest submitted documents related to the entity
     $latestFiles = DB::table('submit_document')
-        ->where('document_id', $id) // Match the entity ID
-        ->where('document_table', $table_name) // Ensure correct table
+        ->where('document_id', $entityId)
+        ->where('status', 1) // Match the entity ID
+        ->where('document_table', 'entity_table') // Ensure correct table
         ->orderBy('created_at', 'desc') // Get latest records first
         ->get()
         ->groupBy('document_type') // Group by document type
@@ -157,9 +159,9 @@ class S3FileUploadController extends Controller
         if (!isset($processedFiles[$documentType]) || $createdAt > $processedFiles[$documentType]['created_at']) {
             $processedFiles[$documentType] = [
                 'created_at' => $createdAt,
-                'url' =>  $this->getPrivateFileUrl($filePath),
+                'url' =>  $filePath,
                 'extension' => $extension,
-                'imageurlpath' => $this->getPlaceholderImage($extension), // Assign placeholder image
+                'imageurlpath' => CommonHelper::getPlaceholderImage($extension), // Assign placeholder image
             ];
         }
     }
@@ -174,44 +176,21 @@ class S3FileUploadController extends Controller
 
 
 
-    private function getPlaceholderImage($extension)
+   
+
+    public function getPrivateFileUrl(Request $request)
     {
-        // Convert extension to lowercase
-        $extension = strtolower($extension);
-
-        // Define placeholder image paths
-        $filePaths = [
-            'image' => '../assets/images/layouts/page-7/image2.svg',
-            'pdf' => '../assets/images/layouts/page-7/pdf.png',
-            'word' => '../assets/images/layouts/page-7/doc.png',
-            'excel' => '../assets/images/layouts/page-7/excel.png',
-            'default' => '../assets/images/layouts/page-7/nofiles.png'
-        ];
-
-        // File type categories
-        $imageExts = ['png', 'jpg', 'jpeg', 'svg', 'avif', 'webp'];
-        $wordExts = ['doc', 'docx'];
-        $excelExts = ['xls', 'xlsx', 'xlsm'];
-
-        // Determine file type and return appropriate placeholder
-        return in_array($extension, $imageExts) ? $filePaths['image'] :
-            (in_array($extension, $wordExts) ? $filePaths['word'] :
-                (in_array($extension, $excelExts) ? $filePaths['excel'] :
-                    ($extension === 'pdf' ? $filePaths['pdf'] : $filePaths['default'])));
-    }
-
-    public function getPrivateFileUrl($filePath)
-    {
+        $filePath=$request->filePath;
         if (!$filePath || !Storage::disk('s3')->exists($filePath)) {
-            return response()->json(['error' => 'File not found'], 404);
+            return response()->json(['status'=>false,'error' => 'File not found'], 404);
         }
-    
+
         // Generate a temporary signed URL (valid for 10 minutes)
         $url = Storage::disk('s3')->temporaryUrl($filePath, now()->addMinutes(10));
-    
-        return $url;
+
+        return  response()->json(['status'=>true,'url' => $url], 200);;
     }
-    
+
 
 
 

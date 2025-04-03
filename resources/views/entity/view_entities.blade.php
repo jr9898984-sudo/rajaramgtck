@@ -1,4 +1,11 @@
+
 <div class="wrapper">
+<div class="overlay" id="overlay">
+        <div class="iframe-container">
+            <button class="close-btn" onclick="closeIframe()">✖ Close</button>
+            <iframe id="iframe" src=""></iframe>
+        </div>
+    </div>
     <div class="content-page">
         <div class="container-fluid">
             <!-- Success Message -->
@@ -18,7 +25,7 @@
                     </ul>
                 </div>
             @endif
-      
+
             <!-- Card Container -->
             <div class="row justify-content-center">
                 <div class="col-sm-12">
@@ -66,10 +73,21 @@
                                         </div>
 
 
-                                        <div class="form-floating col-md-4 mb-3">
-                                            <input type="text" class="form-control" id="entity_reg_office_address" name="entity_reg_office_address" placeholder="Entity Registered Office Address"
-                                                value="{{ isset($companyData) ? $companyData->entity_reg_office_address : old('entity_reg_office_address') }}" readonly />
-                                            <label for="entity_reg_office_address" class="ps-4">Entity Registered Address <span class="requiredClass">*</span></label>
+                                         <div class="form-floating col-md-4 mb-3">
+                                          <input
+                                                type="text"
+                                                class="form-control @error('entity_reg_office_address') is-invalid @enderror"
+                                                id="entity_reg_office_address"
+                                                name="entity_reg_office_address"
+                                                placeholder="Entity Registered Office Address"
+                                                value="{{ isset($companyData) ? $companyData->entity_reg_office_address : old('entity_reg_office_address') }}"
+                                                required
+                                            />
+                                            <label for="entity_reg_office_address"  class="ps-4">Entity Registered Address <span class="requiredClass">*</span></label>
+
+                                            @error('entity_reg_office_address')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
                                         </div>
 
                                         @include('pincode.pincode')
@@ -80,14 +98,19 @@
                                                 <label for="tan_registered" class="ps-4">Do you have a TAN? <span class="requiredClass">*</span></label>
                                             </div>
 
-                                            <!-- TAN Number Field (Displayed Only if TAN is Present) -->
+                                            <!-- TAN Field (Initially Hidden If "No" is Selected) -->
                                             <div class="form-floating col-md-4 mb-3" id="tan_field"
-                                                style="display: {{ isset($companyData) && $companyData->tan ? 'block' : 'none' }};">
-                                                <input type="text" class="form-control" id="tan" name="tan" placeholder="ABCD12345E"
+                                                style="display: {{ (isset($companyData) && $companyData->tan_registered == 'Yes') || old('tan_registered') == 'Yes' ? 'block' : 'none' }};">
+
+                                                <input type="text" class="form-control @error('tan') is-invalid @enderror"
+                                                    id="tan" name="tan" placeholder="ABCD12345E"
                                                     value="{{ isset($companyData) ? $companyData->tan : old('tan') }}"
                                                     pattern="[A-Z]{4}[0-9]{5}[A-Z]{1}" maxlength="10"
-                                                    oninput="this.value = this.value.toUpperCase();" readonly>
+                                                    oninput="this.value = this.value.toUpperCase();">
+
                                                 <label for="tan" class="ps-4">TAN <span class="requiredClass">*</span></label>
+
+                                                <div class="invalid-feedback">Please provide a valid TAN Number.</div>
                                             </div>
 
                                             <!-- LIN Registered (Automatically Set Based on LIN Number) -->
@@ -97,15 +120,17 @@
                                                 <label for="lin_registered" class="ps-4">Do you have a LIN? <span class="requiredClass">*</span></label>
                                             </div>
 
-                                            <!-- LIN Number Field (Displayed Only if LIN is Present) -->
+                                            <!-- LIN Number Input Field (Hidden If "No" is Selected) -->
                                             <div class="form-floating col-md-4 mb-3" id="lin_number_field"
-                                                style="display: {{ isset($companyData) && $companyData->lin_number ? 'block' : 'none' }};">
-                                                <input type="text" class="form-control" id="lin_number" name="lin_number" placeholder="L1234567"
+                                                style="display: {{ (isset($companyData) && $companyData->lin_registered == 'Yes') || old('lin_registered') == 'Yes' ? 'block' : 'none' }};">
+
+                                                <input type="text" class="form-control @error('lin_number') is-invalid @enderror"
+                                                    id="lin_number" name="lin_number" placeholder="L1234567"
                                                     value="{{ isset($companyData) ? $companyData->lin_number : old('lin_number') }}"
                                                     pattern="^[A-Z]{1}[0-9]{7}$" maxlength="8"
-                                                    oninput="this.value = this.value.toUpperCase();" readonly>
-                                                <label for="lin_number" class="ps-4">LIN <span class="requiredClass">*</span></label>
-                                            </div>
+                                                    oninput="this.value = this.value.toUpperCase();">
+                                                   <label for="lin_number" class="ps-4">LIN <span class="requiredClass>*</span></label>
+                                                <div class="invalid-feedback">Please provide a valid LIN Number (e.g., L1234567). </div>
 
 
                                         <div class="form-floating col-md-4 mb-3">
@@ -114,13 +139,26 @@
                                             <label for="commencement_date" class="ps-4">Operations Start date <span class="requiredClass">*</span></label>
                                         </div>
 
-                                        <div class="form-floating col-md-4 mb-3">
-                                            <input type="text" class="form-control" id="nature_of_work" name="nature_of_work"
-                                                placeholder="Nature of Work"
-                                                value="{{ isset($companyData) ? $companyData->nature_of_work : old('nature_of_work') }}" readonly>
-                                            <label for="nature_of_work" class="ps-4">Nature of work <span class="requiredClass">*</span></label>
-                                        </div>
+                                            <!-- Nature of Work -->
+                                                <div class="form-floating col-md-4 mb-3">
 
+                                                <input type="text"
+                                                    class="form-control @error('nature_of_work') is-invalid @enderror"
+                                                    id="nature_of_work"
+                                                    name="nature_of_work"
+                                                    placeholder="Nature of Work"
+                                                    value="{{ isset($companyData) ? $companyData->nature_of_work : old('nature_of_work') }}">
+                                                    <label for="nature_of_work"  class="ps-4"> Nature of work <span class="requiredClass">*</span></label>
+                                                    @error('nature_of_work')
+                                                    <div class="invalid-feedback">{{ $message }}</div>
+                                                    @enderror
+                                                </div>
+                                                    @if(isset($edit) && isset($companyData) && $companyData->gst_number)
+                                                    </div >
+                                                        <div class="row">
+                                                        @endif
+
+                                            </div>
 
                                             @php
                                                 $incorpField = [
@@ -164,11 +202,12 @@
                                                     <!-- File Preview -->
                                                     <div class="file-preview" id="incorp_file_preview">
                                                         @if ($fileUrl)
-                                                            <a href="{{ $fileUrl }}" target="_blank">
+
+                                                            <div onclick="getS3FileUrl('{{ $fileUrl }}')">
                                                                 @if ($imagePath)
-                                                                    <img src="{{ asset($imagePath) }}" class="img-fluid" alt="{{ $incorpField['file_label'] }}" style="width: 50px; height: auto;">
+                                                                    <img src="{{ asset($imagePath) }}"  class="img-fluid" alt="{{ $incorpField['file_label'] }}" style="width: 50px; height: auto;">
                                                                 @endif
-                                                            </a>
+                                                            </div>
                                                         @endif
                                                     </div>
                                                 </div>
@@ -246,7 +285,7 @@
 
                                                     <button type="button" class="btn btn-danger mt-2 mx-4" onclick="window.location='{{ url('/company-entity') }}'">Back</button>
                                                 </div>
-                                            
+
                                             </form>
                                         </div>
                                     </div>
@@ -256,7 +295,74 @@
                     </div>
                 </div>
 
-                
+
+<script>
+    // Function to toggle visibility of fields based on dropdown selection
+    function toggleFields(field) {
+        let selectElement = document.getElementById(field + '_available');
+        let inputField = document.getElementById(field + '_input');
+        let fileField = document.getElementById(field + '_file');
+        let editButton = document.querySelector(`#${field} ~ .col-md-2 button.btn-dark`);
+        let cancelButton = document.querySelector(`#${field} ~ .cancel`);
+
+        // Check if "No" is selected
+        if (selectElement.value === 'No') {
+            // Hide input field and file preview when "No" is selected
+            inputField.classList.add('d-none');
+            fileField.classList.add('d-none');
+        } else {
+            // Show input field and file preview when "Yes" is selected
+            inputField.classList.remove('d-none');
+            fileField.classList.remove('d-none');
+        }
+
+        // Enable "Edit" button even when "No" is selected
+        editButton.classList.remove('d-none');
+        cancelButton.classList.add('d-none');  // Hide Cancel button initially
+    }
+
+    // Function to toggle Edit mode (Enabling fields)
+    function toggleEditMode(field) {
+        let inputField = document.getElementById(field);
+        let selectElement = document.getElementById(field + '_available');
+        let previewDiv = document.getElementById(field + '_preview');
+        let fileUpload = document.getElementById(field + '_upload');
+        let parentDiv = inputField.closest('.row'); // Get the parent row
+        let editButton = parentDiv.querySelector('.btn-dark');
+        let cancelButton = parentDiv.querySelector('.cancel');
+
+        // When Edit button is clicked, enable input fields, dropdowns, and file input
+        if (inputField.disabled) {
+            inputField.disabled = false; // Enable the input field
+            selectElement.disabled = false; // Enable dropdown (Yes/No)
+            inputField.focus(); // Focus on the input field for editing
+            previewDiv.classList.add('d-none'); // Hide image preview
+            fileUpload.classList.remove('d-none'); // Show file input
+            editButton.classList.add('d-none'); // Hide Edit button
+            cancelButton.classList.remove('d-none'); // Show Cancel button
+        }
+    }
+
+    // Function to cancel editing and revert changes (Disabling fields)
+    function cancelEdit(field) {
+        let inputField = document.getElementById(field);
+        let selectElement = document.getElementById(field + '_available');
+        let previewDiv = document.getElementById(field + '_preview');
+        let fileUpload = document.getElementById(field + '_upload');
+        let parentDiv = inputField.closest('.row'); // Get the parent row
+        let editButton = parentDiv.querySelector('.btn-dark');
+        let cancelButton = parentDiv.querySelector('.cancel');
+
+        // Revert to initial state: disable input fields and dropdowns, hide file upload, and show preview
+        inputField.disabled = true; // Disable the input field
+        selectElement.disabled = true; // Disable dropdown (Yes/No)
+        previewDiv.classList.remove('d-none'); // Show image preview again
+        fileUpload.classList.add('d-none'); // Hide file input
+        cancelButton.classList.add('d-none'); // Hide Cancel button
+        editButton.classList.remove('d-none'); // Show Edit button
+    }
+</script>
+
 <script src="{{ asset('assets/js/select-compines.js') }}"></script>
 
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
@@ -264,12 +370,12 @@
 
 <script src="{{ asset('assets/js/pincode-apicall.js') }}"></script>
 
-@if(isset($companies) && !empty($companies))
-<script>
-const companyData = @json($companies);
-</script>
-@endif 
-<!-- Include JavaScript File for Dropdown Logic -->
+     @if(isset($companies) && !empty($companies))
+    <script>
+        const companyData = @json($companies);
+    </script>
+@endif
+ <!-- Include JavaScript File for Dropdown Logic -->
 <script>
 // Pre-selected values
 let selectedCompanyId = @json(old('company', isset($companyData) ? $companyData->company_id : ''));
@@ -279,4 +385,31 @@ let selectedBranchId = @json(old('branch', isset($branchData) ? $branchData->bra
 
 </script>
 
- <script src="{{ asset('assets\js\view-entity.js') }}"></script>
+
+<script>
+function toggleIncorEditMode() {
+    document.getElementById("incorporation_date").removeAttribute("disabled");
+
+    // Show file upload input and hide file preview & label
+    document.getElementById("incorp_file_upload").classList.remove("d-none");
+    document.getElementById("incorp_file_preview").classList.add("d-none");
+    document.getElementById("incorp_file_label").classList.add("d-none");
+
+    // Show cancel button, hide edit button
+    document.getElementById("incorp_cancel_btn").classList.remove("d-none");
+    document.getElementById("incorp_edit_btn").classList.add("d-none");
+}
+
+function cancelIncorEdit() {
+    document.getElementById("incorporation_date").setAttribute("disabled", true);
+
+    // Hide file upload input and show file preview & label
+    document.getElementById("incorp_file_upload").classList.add("d-none");
+    document.getElementById("incorp_file_preview").classList.remove("d-none");
+    document.getElementById("incorp_file_label").classList.remove("d-none");
+
+    // Hide cancel button, show edit button
+    document.getElementById("incorp_cancel_btn").classList.add("d-none");
+    document.getElementById("incorp_edit_btn").classList.remove("d-none");
+}
+</script>
