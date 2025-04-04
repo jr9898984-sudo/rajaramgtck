@@ -852,3 +852,5 @@ Route::prefix('payregreport')->group(function () {
     Route::post('/process-upload', [PayRegReportController::class, 'processUpload'])
         ->name('payregreport.processUpload');
 });
+Route::post('/viewentityupdate', [Entity_controller::class, 'viewentitystore'])->name('entity.viewentitystore');
+
