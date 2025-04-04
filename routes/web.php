@@ -840,7 +840,7 @@ Route::delete('/delete-s3-file', [S3FileUploadController::class, 'deleteFile']);
 Route::get('/get-private-file-url', [S3FileUploadController::class, 'getPrivateFileUrl']); // Give it a name for easier usage in Blade
 
 Route::get('/export-attendance', [MonthlyAttendanceController::class, 'exportAttendanceReport']);
-
+Route::post('/branch/update-files', [BranchController::class, 'updateBranchFiles'])->name('branch.updateFiles');
 
 
 Route::prefix('attendance')->group(function () {
