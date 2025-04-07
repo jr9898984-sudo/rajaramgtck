@@ -15,7 +15,6 @@ class CompanyEntity extends Model
 
     // Define fillable fields for mass assignment
     protected $fillable = [
-        'company_entity_id',
         'entity_name',
         'entity_reg_office_address',
         'entity_state_id',
@@ -32,9 +31,8 @@ class CompanyEntity extends Model
         'is_active',
         'pan_doc_path',
         'gst_doc_path',
-       ' esic_doc_path',
+        'esic_doc_path', // Fixed space issue
         'pf_doc_path',
-        'esic_number',
         'incorporation_certificate_path',
         'nature_of_work',
     ];
@@ -51,12 +49,12 @@ class CompanyEntity extends Model
     // Define relationship to BranchEntity (one-to-many)
     public function branches()
     {
-        return $this->hasMany(BranchEntity::class, 'company_entity_id');  // Adjust foreign key if necessary
+        return $this->hasMany(BranchEntity::class, 'company_entity_id');
     }
-    // CompanyEntity.php
-public function maternityBenefits()
-{
-    return $this->hasMany(Maternity_Benefit::class, 'company_entity_id');
-}
 
+    // Define relationship to Maternity_Benefit (one-to-many)
+    public function maternityBenefits()
+    {
+        return $this->hasMany(Maternity_Benefit::class, 'company_entity_id');
+    }
 }

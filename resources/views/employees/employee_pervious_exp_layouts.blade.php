@@ -25,7 +25,8 @@
                                     <a href="#" class="btn btn-primary btn-sm"
                                     data-toggle="modal"
                                     data-target="#editexperienceModal"
-                                    onclick="populateExperienceForm({{ json_encode($experience) }})">
+                                    onclick="populateExperienceForm({{ json_encode($experience) }}, {{ json_encode($latestExperienceFiles[$experience->exp_id] ?? []) }})">
+
                                         Edit
                                     </a>
                                 </div>

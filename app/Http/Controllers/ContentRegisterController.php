@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\ContentRegister;
-
+use Illuminate\Validation\Rule;
 
 class ContentRegisterController extends Controller
 {
@@ -49,49 +49,85 @@ class ContentRegisterController extends Controller
         $data['page'] = "contentRegister.add_content_register";
         return view('admin-main-view')->with($data);
     }
+    
     public function storeOrUpdate(Request $request, $id = null)
     {
         $request->validate([
-            'page_name' => 'required|string|max:255',
+            'page_name' => [
+                'required',
+                'string',
+                'max:255',
+                function ($attribute, $value, $fail) use ($id) {
+                    $exists = ContentRegister::where('page_name', $value)
+                                            ->when($id, function ($query, $id) {
+                                                return $query->where('id', '!=', $id);
+                                            })
+                                            ->exists();
+                    if ($exists) {
+                        $fail("The page name '{$value}' already exists. You can go to the edit page to modify it.");
+                    }
+                },
+            ],
             'header_names' => 'required|array',
             'header_details' => 'required|array',
         ]);
-    
+
+
         $existingContent = ContentRegister::where('page_name', $request->page_name)->first();
-    
         $headersToRemove = $request->input('headers_to_remove', []);
-    
+
         if ($existingContent) {
             $oldHeaderDetails = json_decode($existingContent->header_details, true) ?? [];
-    
-            // Remove deleted headers
-            foreach ($headersToRemove as $headerToRemove) {
-                unset($oldHeaderDetails[$headerToRemove]);
-            }
-    
-            // Merge new headers
-            foreach ($request->header_names as $index => $header_name) {
-                $value = $request->header_details[$index] ?? null;
-                $oldHeaderDetails[$header_name] = ($value === 'Yes') ? 'required' : '';
-            }
-    
-            $existingContent->update(['header_details' => json_encode($oldHeaderDetails, JSON_UNESCAPED_SLASHES)]);
+
+            // Call function to update or add headers correctly
+            $updatedHeaderDetails = $this->updateOrAddHeaders($oldHeaderDetails, $request->header_names, $request->header_details, $request->old_header_names, $headersToRemove);
+
+            // Update existing content
+            $existingContent->update(['header_details' => json_encode($updatedHeaderDetails, JSON_UNESCAPED_SLASHES)]);
         } else {
+            // Handling new entries
             $headerDetails = [];
             foreach ($request->header_names as $index => $header_name) {
                 $value = $request->header_details[$index] ?? null;
                 $headerDetails[$header_name] = ($value === 'Yes') ? 'required' : '';
             }
-    
+
             ContentRegister::create([
                 'page_name' => $request->page_name,
                 'header_details' => json_encode($headerDetails, JSON_UNESCAPED_SLASHES),
             ]);
         }
-    
+
         return redirect()->route('content-register.index')->with('success', 'Content Register updated successfully!');
     }
-    
+    private function updateOrAddHeaders($existingHeaders, $newHeaders, $headerDetails, $oldHeaders, $headersToRemove)
+    {
+        $updatedHeaders = [];
+
+        foreach ($newHeaders as $index => $newHeaderName) {
+            $oldHeaderName = $oldHeaders[$index] ?? null; 
+            $value = $headerDetails[$index] ?? null;
+            $requiredValue = ($value === 'Yes') ? 'required' : '';
+
+            if ($oldHeaderName && isset($existingHeaders[$oldHeaderName])) {
+                // If the header name changed, update it instead of adding
+                if ($oldHeaderName !== $newHeaderName) {
+                    unset($existingHeaders[$oldHeaderName]); // Remove old name
+                }
+            }
+
+            // Ensure only the updated header is stored
+            $updatedHeaders[$newHeaderName] = $requiredValue;
+        }
+
+        // Remove headers that are marked for deletion
+        foreach ($headersToRemove as $headerToRemove) {
+            unset($updatedHeaders[$headerToRemove]);
+        }
+
+        return $updatedHeaders; // Return array instead of JSON encoding here
+    }
+
     public function destroy($content)
     {
         try {

@@ -17,10 +17,11 @@ function populateCompanyDropdown() {
 function updateEntityDropdown() {
     const companyId = document.getElementById('company').value;
     const entityDropdown = document.getElementById('entity');
-    entityDropdown.innerHTML = '<option value="">Select Entity</option>'; 
+    if(entityDropdown!=null)
+        entityDropdown.innerHTML = '<option value="">Select Entity</option>';
 
     const selectedCompany = companyData.find(company => company.company_id == companyId);
-    if (selectedCompany) {
+    if (selectedCompany && entityDropdown!=null) {
         selectedCompany.entities.forEach(entity => {
             const option = document.createElement('option');
             option.value = entity.company_entity_id;
@@ -30,14 +31,15 @@ function updateEntityDropdown() {
             }
             entityDropdown.appendChild(option);
         });
+        updateBranchDropdown();
     }
-    updateBranchDropdown();
+
 }
 
 function updateBranchDropdown() {
     const entityId = document.getElementById('entity').value;
     const branchDropdown = document.getElementById('branch');
-    branchDropdown.innerHTML = '<option value="">Select Branch</option>'; 
+    branchDropdown.innerHTML = '<option value="">Select Branch</option>';
 
     const selectedCompany = companyData.find(company => company.company_id == document.getElementById('company').value);
     if (selectedCompany) {

@@ -88,13 +88,16 @@ use App\Http\Controllers\TnLwfQuarterlyFormCPdfFormController;
 use App\Http\Controllers\TnLwfFormBGranarayPdfFormController;
 use App\Http\Controllers\TnMaternityFormAPdfFormController;
 use App\Http\Controllers\TnNfHolidayFormPdfFormController;
-use App\Http\Controllers\TnRegisterEmpPdfFormController  ; 
-use App\Http\Controllers\TnWorkMenPdfFormController; 
-use App\Http\Controllers\TnLwfFormBGranarayHalfPdfFormController; 
+use App\Http\Controllers\TnRegisterEmpPdfFormController  ;
+use App\Http\Controllers\TnWorkMenPdfFormController;
+use App\Http\Controllers\TnLwfFormBGranarayHalfPdfFormController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\S3FileUploadController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\PayRegReportController;
+use App\Http\Controllers\CompanyContentRegisterController
+;
+
 
 
 use App\Http\Controllers\WebsiteController;
@@ -235,6 +238,7 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/download-lwf-document/{lwf_number}', [EntityDocController::class, 'downloadBranchLwfDocument'])->name('downloadBranchLwf');
     Route::get('/download-se-document/{registration_date}', [EntityDocController::class, 'downloadBranchSeDocument'])->name('downloadBranchSe');
 
+
     Route::get('/mail', function () {
         return view('website.mail');
     })->name('mail');
@@ -254,7 +258,7 @@ Route::middleware([LoginAuth::class])->group(function () {
 
        Route::get('/salary/edit', [PayRegisterController::class, 'edit'])->name('salary.edit');
        Route::put('/salary/update', [PayRegisterController::class, 'update'])->name('salary.update');
-       
+
        Route::get('/salary', [PayRegisterController::class, 'showPayRegForm'])->name('salary.showPayRegForm');
 
 
@@ -318,7 +322,7 @@ Route::middleware([LoginAuth::class])->group(function () {
      Route::get('/attendance-edit/{id}', [MonthlyAttendanceController::class, 'edit'])->name('atten-reg-edit');
      Route::put('/attendance/{id}', [MonthlyAttendanceController::class, 'update'])->name('atten-reg-update');
 
-     
+
      // Handle the file upload
      Route::post('/attendance', [MonthlyAttendanceController::class, 'uploadFile'])->name('file.upload');
 
@@ -353,7 +357,7 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/generate-report', [FormTAttendanceController::class, 'generateTablePdf']);
 
 
- 
+
     Route::get('/State-wise-form-generation', [AllPdfGenrationForms::class, 'StateWiseFormGeneration'])->name('State-wise-form-generation');
     Route::post('/State-wise-form-generation-list', [AllPdfGenrationForms::class, 'SetStateWiseFormGeneration']);
 
@@ -400,17 +404,17 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/child-labour-form-generate/{name}/{branchId}', [AllPdfGenrationForms::class, 'generateChildLabour']);
 
     Route::get('/maternity-form', [AllPdfGenrationForms::class, 'maternityFormData']);
-    Route::get('/maternity-form-generate/{prefix}/{branchId}/{employeeId}/{year}/{stateId}', 
+    Route::get('/maternity-form-generate/{prefix}/{branchId}/{employeeId}/{year}/{stateId}',
     [AllPdfGenrationForms::class, 'generatematernitypdf']);
 
     Route::post('/get-branch-code-by-branch', [ChildLabourController::class, 'getBranchCodesByBranch']);
 
    Route::get('/ot-register-list', [AllPdfGenrationForms::class, 'otlist']);
    Route::get('/ot-form-generate/{branchId}/{year}/{month}/{prefix}/{stateid}', [AllPdfGenrationForms::class, 'generateotpdf']);
-   
+
 //    Route::get('/nf-register-list', [AllPdfGenrationForms::class, 'NFlist']);
 //    Route::get('/nf-form-generate/{branchId}/{year}/{month}/{prefix}', [AllPdfGenrationForms::class, 'generatenfpdf']);
- 
+
 Route::get('/nf-register-list', [AllPdfGenrationForms::class, 'NFlist']);
 Route::get('/nf-form-generate/{branchId}/{year}/{month}/{prefix}/{stateId}', [AllPdfGenrationForms::class, 'generatenfpdf']);
 
@@ -462,6 +466,16 @@ Route::get('/nf-form-generate/{branchId}/{year}/{month}/{prefix}/{stateId}', [Al
     Route::get('/content-register', [ContentRegisterController::class, 'index'])->name('content-register.index');
     Route::post('/content-register/store-or-update/{id?}', [ContentRegisterController::class, 'storeOrUpdate'])->name('content-register.storeOrUpdate');
     Route::get('/delete-content-register/{content}', [ContentRegisterController::class, 'destroy'])->name('content-register.destroy');
+
+    Route::get('/Company-content-register', [CompanyContentRegisterController::class, 'index'])->name('Company-content-register.index');
+    Route::get('/company-content-register/create', [CompanyContentRegisterController::class, 'create'])
+    ->name('company-content-register.create');
+    Route::get('/get-header-details/{page_id}', [CompanyContentRegisterController::class, 'getHeaderDetails']);
+    Route::post('/company-content-register/store-or-update/{id?}', [CompanyContentRegisterController::class, 'storeOrUpdate'])->name('company-content-register.storeOrUpdate');
+    Route::get('/get-entities-branches/{company_id}', [CompanyContentRegisterController::class, 'getEntitiesAndBranches']);
+    Route::get('/delete-company-content-register/{content}', [CompanyContentRegisterController::class, 'destroy'])->name('company-content-register.destroy');
+    Route::get('/company-wise-content', [CompanyContentRegisterController::class, 'companywisecontent'])->name('file-display_view');
+
 
 
 
@@ -836,17 +850,20 @@ Route::get('/send-calender-reminder-email', [MailController::class, 'sendCommonE
 Route::get('/upload-form', [S3FileUploadController::class, 'showForm']); // Optional
 Route::post('/upload-s3', [S3FileUploadController::class, 'uploadFile']);
 Route::delete('/delete-s3-file', [S3FileUploadController::class, 'deleteFile']);
-Route::get('/api/get-private-file-url', [S3FileUploadController::class, 'getPrivateFileUrl']);
+Route::get('/get-private-file-url', [S3FileUploadController::class, 'getPrivateFileUrl']); // Give it a name for easier usage in Blade
 
 Route::get('/export-attendance', [MonthlyAttendanceController::class, 'exportAttendanceReport']);
-
+Route::post('/branch/update-files', [BranchController::class, 'updateBranchFiles'])->name('branch.updateFiles');
 
 
 Route::prefix('attendance')->group(function () {
     Route::post('/process-upload', [AttendanceController::class, 'processUpload'])->name('attendance.processUpload');
 });
 
+
 Route::prefix('payregreport')->group(function () {
     Route::post('/process-upload', [PayRegReportController::class, 'processUpload'])
         ->name('payregreport.processUpload');
 });
+Route::post('/viewentityupdate', [Entity_controller::class, 'viewentitystore'])->name('entity.viewentitystore');
+

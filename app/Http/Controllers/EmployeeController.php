@@ -177,6 +177,35 @@ class EmployeeController extends Controller
 
             $data['job_data'] = $this->EmpJobDetailController->getJobDetails($employeeId);
 
+            $empCompanyJob = DB::table('emp_company_table')
+            ->where('employee_personal_id', $employeeId)
+            ->first();
+
+            $empEducation = DB::table('emp_education_details')
+            ->where('employee_personal_id', $employeeId)
+            ->first();
+            
+            $data['latestFiles'] = $this->S3FileUploadController->EntitysubmitDoc($empCompanyJob->emp_comapny_job_id,'bank_table');
+            $data['latestPanFiles'] = $this->S3FileUploadController->EntitysubmitDoc($empCompanyJob->emp_comapny_job_id,'identity_table');
+            $educations = EducationDetail::all();
+            $latestEducationFiles = [];
+
+            foreach ($educations as $education) {
+                $latestEducationFiles[$education->education_id] = $this->S3FileUploadController->EntitysubmitDoc($education->education_id, 'education_table');
+            }
+            
+            $data['latestEducationFiles'] = $latestEducationFiles;
+
+            $experiences = Empexperienedetails::all();
+            $latestExperienceFiles = [];
+
+            foreach ($experiences as $experience) {
+                $latestExperienceFiles[$experience->exp_id] = $this->S3FileUploadController->EntitysubmitDoc($experience->exp_id, 'experience_table');
+            }
+            
+            $data['latestExperienceFiles'] = $latestExperienceFiles;
+
+
         } else {
             // Handle the case when employee_id is not provided
             $data['error'] = "No employee ID provided.";
@@ -715,17 +744,18 @@ public function companywiseemployee(Request $request)
                     $file = $request->file($doc['document']);
                     $fileName = "{$key}_{$doc['numberKey']}.{$file->getClientOriginalExtension()}";
     
-                    $foldername = "company_{$empCompDetails->company_id}/entity_{$empCompDetails->company_entity_id}/branch_{$empCompDetails->company_branch_id}/employee_{$empCompDetails->employee_id}/{$doc['folder']}";
-    
+                    $foldername = "company_{$empCompDetails->company_id}/entity_{$empCompDetails->company_entity_id}/branch_{$empCompDetails->company_branch_id}/employee_{$empCompDetails->employee_id}/{$doc['folder']}/";
+                    $document_type = $key;
+                    
                     // Collect file data for batch upload
-                    $allFiles[] = compact('foldername', 'fileName', 'file');
+                    $allFiles[] = compact('foldername', 'fileName', 'file', 'document_type');
                 }
             }
     
             // Upload files if available
             if (!empty($allFiles)) {
                 $uploadRequest = new \Illuminate\Http\Request(['files' => $allFiles]);
-                $this->S3FileUploadController->uploadFile($uploadRequest);
+                $this->S3FileUploadController->uploadFile($uploadRequest, 'identity_table', $empCompDetails->emp_comapny_job_id);
             }
     
             return redirect()->route('employee-all-details', ['employee_id' => $identityInfo->emp_personal_details_id])
@@ -1008,18 +1038,19 @@ public function storeJobInfo(Request $request, $emp_company_job_id = null)
                         $number = $doc['numberKey'] ?? 'default';
                         $fileName = "{$key}_{$number}.{$file->getClientOriginalExtension()}";
         
-                        $foldername = "company_{$empCompDetails->company_id}/entity_{$empCompDetails->company_entity_id}/branch_{$empCompDetails->company_branch_id}/employee_{$empCompDetails->employee_id}/{$doc['folder']}";
+                        $foldername = "company_{$empCompDetails->company_id}/entity_{$empCompDetails->company_entity_id}/branch_{$empCompDetails->company_branch_id}/employee_{$empCompDetails->employee_id}/{$doc['folder']}/";
                         $storageDisk = $doc['storageDisk'];
+                        $document_type = $key;
         
                         // Store file data for batch upload
-                        $allFiles[] = compact('foldername', 'fileName', 'storageDisk', 'file');
+                        $allFiles[] = compact('foldername', 'fileName', 'storageDisk', 'file','document_type');
                     }
                 }
         
                 // Upload files if available
                 if (!empty($allFiles)) {
                     $uploadRequest = new \Illuminate\Http\Request(['files' => $allFiles]);
-                    $uploadResponse = $this->S3FileUploadController->uploadFile($uploadRequest);
+                    $uploadResponse = $this->S3FileUploadController->uploadFile($uploadRequest, 'bank_table', $empCompDetails->emp_comapny_job_id);
                 }
         
                 // Redirect based on action
@@ -1374,17 +1405,17 @@ public function deleteEmployee($emp_per_id)
                 $degreeName = preg_replace('/\s+/', '_', strtolower($validatedData['degree_name'])); // Format degree name
                 $fileName = "education_{$degreeName}." . $file->getClientOriginalExtension();
 
-                $foldername = "company_{$empCompDetails->company_id}/entity_{$empCompDetails->company_entity_id}/branch_{$empCompDetails->company_branch_id}/employee_{$empCompDetails->employee_id}/EmpEducationInfo_{$educationDetail->education_id}";
-
+                $foldername = "company_{$empCompDetails->company_id}/entity_{$empCompDetails->company_entity_id}/branch_{$empCompDetails->company_branch_id}/employee_{$empCompDetails->employee_id}/EmpEducationInfo_{$educationDetail->education_id}/";
                 // Upload file to S3
                 $uploadRequest = new \Illuminate\Http\Request([
                     'files' => [[
                         'foldername' => $foldername,
                         'fileName' => $fileName,
-                        'file' => $file
+                        'file' => $file,
+                        'document_type' => 'education_file'
                     ]]
                 ]);
-                $this->S3FileUploadController->uploadFile($uploadRequest);
+                $this->S3FileUploadController->uploadFile($uploadRequest, 'education_table', $educationDetail->education_id);
             }
 
             return redirect()->route('employee-all-details', ['employee_id' => $educationDetail->employee_personal_id])
@@ -1478,7 +1509,7 @@ public function deleteEmployee($emp_per_id)
                 $file = $request->file('exp_doc_path');
                 $company_name = preg_replace('/\s+/', '_', strtolower($validatedData['company_name']));
                 $fileName = "experience_{$company_name}." . $file->getClientOriginalExtension();
-                $foldername = "company_{$empCompDetails->company_id}/entity_{$empCompDetails->company_entity_id}/branch_{$empCompDetails->company_branch_id}/employee_{$empCompDetails->employee_id}/EmpExperienceInfo_{$experienceDetail->exp_id}";
+                $foldername = "company_{$empCompDetails->company_id}/entity_{$empCompDetails->company_entity_id}/branch_{$empCompDetails->company_branch_id}/employee_{$empCompDetails->employee_id}/EmpExperienceInfo_{$experienceDetail->exp_id}/";
     
                 // If updating, remove the old file first
                 if ($exp_id && $experienceDetail->exp_doc_path) {
@@ -1490,10 +1521,11 @@ public function deleteEmployee($emp_per_id)
                     'files' => [[
                         'foldername' => $foldername,
                         'fileName' => $fileName,
-                        'file' => $file
+                        'file' => $file,
+                        'document_type' => 'experience_file'
                     ]]
                 ]);
-                $this->S3FileUploadController->uploadFile($uploadRequest);
+                $this->S3FileUploadController->uploadFile($uploadRequest, 'experience_table', $experienceDetail->exp_id);
     
                 // Update file path in the database
                 $experienceDetail->update(['exp_doc_path' => "$foldername/$fileName"]);
