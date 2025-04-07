@@ -64,8 +64,42 @@ public function index(Request $request)
     return view('admin-main-view')->with($data);
 }
 
- 
-    
+public function companywisecontent(Request $request)
+{
+    $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
+
+    // Join with the necessary tables
+    $query = DB::table('company_content_register as ccr')
+        ->join('company_branch as cb', 'ccr.branch_id', '=', 'cb.branch_entity_id')
+        ->join('company_entity as ce', 'ccr.entity_id', '=', 'ce.company_entity_id')
+        ->join('company as c', 'ccr.company_id', '=', 'c.company_id')
+        ->select(
+            'cb.branch_name',
+            'ce.entity_name',
+            'c.company_name',
+            'c.company_id',
+            'ce.company_entity_id',
+            'cb.branch_entity_id',
+            DB::raw('COUNT(ccr.id) as page_count')
+        )
+        ->where('ccr.status', '!=', 0) 
+        ->groupBy(
+            'cb.branch_entity_id',
+            'cb.branch_name',
+            'ce.company_entity_id',
+            'ce.entity_name',
+            'c.company_id',
+            'c.company_name'
+        )
+        ->orderBy('cb.branch_name', 'asc');
+
+    $data['company_pages'] = $query->get();
+
+    $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+    $data['page'] = "CompanyContentRegister.company_wise_content";
+    return view('admin-main-view')->with($data);
+}
+
 
     public function create(Request $request)
     {

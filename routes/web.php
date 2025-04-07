@@ -477,7 +477,9 @@ Route::get('/nf-form-generate/{branchId}/{year}/{month}/{prefix}/{stateId}', [Al
     Route::post('/company-content-register/store-or-update/{id?}', [CompanyContentRegisterController::class, 'storeOrUpdate'])->name('company-content-register.storeOrUpdate');
     Route::get('/get-entities-branches/{company_id}', [CompanyContentRegisterController::class, 'getEntitiesAndBranches']);
     Route::get('/delete-company-content-register/{content}', [CompanyContentRegisterController::class, 'destroy'])->name('company-content-register.destroy');
+    Route::get('view-company-pages', [CompanyContentRegisterController::class, 'viewCompanyPages'])->name('view-company-pages');
 
+    Route::get('/company-wise-content', [CompanyContentRegisterController::class, 'companywisecontent'])->name('file-display_view');
 
 
 
