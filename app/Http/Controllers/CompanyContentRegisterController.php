@@ -22,60 +22,64 @@ class CompanyContentRegisterController extends Controller
     }
    
 
-    // public function index()
-    // {
-    //     $data['page'] = "CompanyContentRegister.company_content_register_list";
-    //     $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+    public function index()
+    {
+        $data['page'] = "CompanyContentRegister.company_content_register_list";
+        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
 
-    //     $data['companyContentRegisters'] = DB::table('company_content_register')
-    //         ->leftJoin('content_register', 'company_content_register.page_id', '=', 'content_register.id')
-    //         ->leftJoin('company', 'company_content_register.company_id', '=', 'company.company_id')
-    //         ->leftJoin('company_entity', 'company_content_register.entity_id', '=', 'company_entity.company_entity_id')
-    //         ->leftJoin('company_branch', 'company_content_register.branch_id', '=', 'company_branch.branch_entity_id')
-    //         ->select(
-    //             'company_content_register.id',
-    //             'company_content_register.header_details',
-    //               'company_content_register.page_id',
-    //             'content_register.page_name',
-    //             'company.company_name',
-    //             'company_entity.entity_name',
-    //             'company_branch.branch_name'
-    //         )
+        $data['companyContentRegisters'] = DB::table('company_content_register')
+            ->leftJoin('content_register', 'company_content_register.page_id', '=', 'content_register.id')
+            ->leftJoin('company', 'company_content_register.company_id', '=', 'company.company_id')
+            ->leftJoin('company_entity', 'company_content_register.entity_id', '=', 'company_entity.company_entity_id')
+            ->leftJoin('company_branch', 'company_content_register.branch_id', '=', 'company_branch.branch_entity_id')
+            ->select(
+                'company_content_register.id',
+                'company_content_register.header_details',
+                  'company_content_register.page_id',
+                'content_register.page_name', 'company_content_register.company_id',
+                'company_content_register.entity_id',
+                'company_content_register.branch_id',
+                'company.company_name',
+                'company_entity.entity_name',
+                'company_branch.branch_name'
+            )
           
-    //         ->where('company_content_register.status', '!=', 0)
-    //         ->get();
+            ->where('company_content_register.status', '!=', 0)
+            ->get();
     
-    //     return view('admin-main-view')->with($data);
-    // }
-    public function index(Request $request)
-{
-    $data['page'] = "CompanyContentRegister.company_content_register_list";
-    $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
-
-    $query = DB::table('company_content_register')
-        ->leftJoin('content_register', 'company_content_register.page_id', '=', 'content_register.id')
-        ->leftJoin('company', 'company_content_register.company_id', '=', 'company.company_id')
-        ->leftJoin('company_entity', 'company_content_register.entity_id', '=', 'company_entity.company_entity_id')
-        ->leftJoin('company_branch', 'company_content_register.branch_id', '=', 'company_branch.branch_entity_id')
-        ->select(
-            'company_content_register.id',
-            'company_content_register.header_details',
-            'company_content_register.page_id',
-            'content_register.page_name',
-            'company.company_name',
-            'company_entity.entity_name',
-            'company_branch.branch_name'
-        )
-        ->where('company_content_register.status', '!=', 0);
-
-    if ($request->filled('branch')) {
-        $query->where('company_content_register.branch_id', $request->get('branch'));
+        return view('admin-main-view')->with($data);
     }
+//     public function index(Request $request)
+// {
+//     $data['page'] = "CompanyContentRegister.company_content_register_list";
+//     $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
 
-    $data['companyContentRegisters'] = $query->get();
+//     $query = DB::table('company_content_register')
+//         ->leftJoin('content_register', 'company_content_register.page_id', '=', 'content_register.id')
+//         ->leftJoin('company', 'company_content_register.company_id', '=', 'company.company_id')
+//         ->leftJoin('company_entity', 'company_content_register.entity_id', '=', 'company_entity.company_entity_id')
+//         ->leftJoin('company_branch', 'company_content_register.branch_id', '=', 'company_branch.branch_entity_id')
+//         ->select(
+//             'company_content_register.id',
+//             'company_content_register.header_details',
+//             'company_content_register.page_id',
+//             'content_register.page_name', 'company_content_register.company_id',
+//             'company_content_register.entity_id',
+//             'company_content_register.branch_id',
+//             'company.company_name',
+//             'company_entity.entity_name',
+//             'company_branch.branch_name'
+//         )
+//         ->where('company_content_register.status', '!=', 0);
 
-    return view('admin-main-view')->with($data);
-}
+//     if ($request->filled('branch')) {
+//         $query->where('company_content_register.branch_id', $request->get('branch'));
+//     }
+
+//     $data['companyContentRegisters'] = $query->get();
+
+//     return view('admin-main-view')->with($data);
+// }
 
  
     
