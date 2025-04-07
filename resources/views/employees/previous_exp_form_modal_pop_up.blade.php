@@ -65,20 +65,8 @@
                         <label for="exp_doc_path" class="ps-4"></label>
                     </div>
 
-
-                    <div class="form-group col-md-6">
-                        <div class="card-body image-thumb">
-                            <div class="mb-4 text-center p-3 rounded iq-thumb">
-                                @if(isset($exp_data['company_name']))
-                                    <a href="{{ route('downloadExpFile', ['companyName' => $exp_data['company_name']]) }}"
-                                    target="_blank">
-                                        <img src="{{ $exp_img_path ?? '../assets/images/layouts/page-7/default.png' }}"
-                                            class="img-fluid" alt="Experience Document" />
-                                        <h5 class="mt-2">{{ 'exp_' . $exp_data['company_name'] }}</h5>
-                                    </a>
-                                @endif
-                            </div>
-                        </div>
+                    <div class="col-md-6 mb-3 text-center">
+                        <div class="iq-thumb" id="filePreviewsContainer"></div>
                     </div>
 
                     </div>
@@ -196,61 +184,69 @@ function clearExperienceForm() {
         element.textContent = '';
     });
 }
-function populateExperienceForm(data) {
-// Populate form fields
-// Populate form fields
-document.getElementById('company_name').value = data.company_name || '';
-document.getElementById('job_title').value = data.job_title || '';
-document.getElementById('date_of_joining').value = data.date_of_joining || '';
-document.getElementById('date_of_relieving').value = data.date_of_relieving || '';
-document.getElementById('exppincode').value = data.pincode || '';
 
-// Handle select fields (State and City)
-let expStateSelect = document.getElementById('ExpStateSelect');
-let expCitySelect = document.getElementById('ExpCitySelect');
+function populateExperienceForm(data, fileData) {
+    document.getElementById('company_name').value = data.company_name || '';
+    document.getElementById('job_title').value = data.job_title || '';
+    document.getElementById('date_of_joining').value = data.date_of_joining || '';
+    document.getElementById('date_of_relieving').value = data.date_of_relieving || '';
+    document.getElementById('exppincode').value = data.pincode || '';
+    document.getElementById('exp_doc_path').value = ''; // Clear old file input
+    document.getElementById('exp_id').value = data.exp_id || '';
 
-// Ensure that select elements are not disabled when setting the values
-expStateSelect.disabled = false;
-expCitySelect.disabled = false;
-
-// Set the selected value for State
-if (data.state_name) {
-    // Ensure the options are populated before setting the selected option
-    for (let option of expStateSelect.options) {
-        // Compare value or text of the options with the data
-        if (option.text === data.state_name || option.value === data.state_name) {
-            option.selected = true;
-            break;
+    // State and City dropdowns (optional)
+    let expStateSelect = document.getElementById('ExpStateSelect');
+    if (expStateSelect && data.state_name) {
+        expStateSelect.disabled = false;
+        for (let option of expStateSelect.options) {
+            if (option.text === data.state_name || option.value === data.state_name) {
+                option.selected = true;
+                break;
+            }
         }
     }
-}
 
-// Set the selected value for City
-if (data.city_name) {
-    // Ensure the options are populated before setting the selected option
-    for (let option of expCitySelect.options) {
-        // Compare value or text of the options with the data
-        if (option.text === data.city_name || option.value === data.city_name) {
-            option.selected = true;
-            break;
+    let expCitySelect = document.getElementById('ExpCitySelect');
+    if (expCitySelect && data.city_name) {
+        expCitySelect.disabled = false;
+        for (let option of expCitySelect.options) {
+            if (option.text === data.city_name || option.value === data.city_name) {
+                option.selected = true;
+                break;
+            }
         }
     }
+
+    document.getElementById('ExperienceForm').setAttribute('action', `/store-exp-info/${data.exp_id}`);
+
+    // ✅ Correct usage: Pass experience_file
+    renderExperienceFilePreview(fileData?.experience_file);
 }
-// Log the options to see if they are populated correctly
-console.log('State options:', expStateSelect.options);
-console.log('City options:', expCitySelect.options);
 
-// Log the values to ensure the data is correct
-console.log('State from data:', data.state_name);
-console.log('City from data:', data.city_name);
+function renderExperienceFilePreview(fileInfo) {
 
-// Set the hidden exp_id field value
-document.getElementById('exp_id').value = data.exp_id || '';
+    const previewContainer = document.getElementById("filePreviewsContainer");
+    const defaultImage = "/assets/images/layouts/page-7/nofiles.png";
 
-// Update the form action
-let formAction = data.exp_id ? `/store-exp-info/${data.exp_id}` : `/store-exp-info`;
-document.getElementById('ExperienceForm').setAttribute('action', formAction);
+    previewContainer.innerHTML = "";
 
+    if (fileInfo && fileInfo.url) {
+        const img = fileInfo.imageurlpath || defaultImage;
+        const label = "EXPERIENCE FILE";
+
+        previewContainer.innerHTML = `
+            <div onclick="getS3FileUrl('${fileInfo.url}')" style="cursor:pointer;">
+                <img src="${img}" alt="${label}" style="width:80px; height:auto;" class="img-fluid" />
+                <h6 class="mt-2">${label}</h6>
+            </div>
+        `;
+    } else {
+        previewContainer.innerHTML = `
+            <img src="${defaultImage}" alt="No Document" style="width:80px; height:70px;" class="img-fluid" />
+            <h6>No Document</h6>
+        `;
+    }
 }
 
 </script>
+
