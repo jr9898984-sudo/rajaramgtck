@@ -35,7 +35,45 @@
                             <div class="d-flex justify-content-end gap-3 w-100 mb-4">
                                 <a href="{{ route('company-content-register.create') }}" class="btn btn-primary">Add  Company Content Register</a>
                             </div>
-                           
+                            <form action="{{'/Company-content-register'}}" method="GET">
+                            <div class="row">
+
+                            <div class="form-floating col-md-4 mb-3">
+                                        <select id="company" name="company" class="form-control @error('company') is-invalid @enderror" onchange="updateEntityDropdown()">
+                                            <option value="">Select Group</option>
+                                            <!-- Company options will be populated by JavaScript -->
+                                        </select>
+                                        <label for="company"  class="ps-4">Group Name</label>
+                                        @error('company')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <select id="entity" name="entity" class="form-control @error('entity') is-invalid @enderror" onchange="updateBranchDropdown()">
+                                            <option value="">Select Entity</option>
+                                            <!-- Entity options will be populated based on selected company -->
+                                        </select>
+                                        <label for="entity"  class="ps-4">Entity Name</label>
+                                        @error('entity')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+
+                                    <div class="form-floating col-md-4 mb-3">
+                                        <select id="branch" name="branch" class="form-control @error('branch') is-invalid @enderror">
+                                            <option value="">Select Branch</option>
+                                            <!-- Branch options will be populated based on selected entity -->
+                                        </select>
+                                        <label for="branch"  class="ps-4">Branch Name</label>
+                                        @error('branch')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>                            <div class="form-group mb-4">
+                                <button class="btn btn-primary" type="submit">Search</button>
+                                {!! request()->has('branch') ? '<a href="'.route('Company-content-register.index').'" class="btn btn-dark ms-2">List All</a>' : '' !!}
+                                </div>
+                            </form>
 
                             <table id="datatablesSimple" class="table table-striped table-bordered mt-4">
                                     <thead>
@@ -58,7 +96,8 @@
                                             <td>{{ $content->branch_name ?? 'N/A' }}</td>
                                             <td>
                                             <!-- Add this next to the Edit button -->
-                                            <button class="btn btn-info btn-sm view-details" 
+                                           <button type="button" class="btn btn-info btn-sm view-details"
+
                                                     data-page="{{ $content->page_name }}"
                                                     data-headers="{{ $content->header_details }}">
                                                 View Details
@@ -68,14 +107,13 @@
                                                 Edit
                                             </a>
                                             <button type="button" class="btn btn-danger btn-sm" 
-                                                    onclick="deleteContentSalary({{ $content->id }}, '{{ $content->page_id }}')">
+                                                    onclick="deleteContentSalary({{ $content->id }}, '{{ $content->page_name  }}')">
                                                     Delete
                                                 </button>
                                             </td>
                                         </tr>
                                         @endforeach
                                     </tbody>
-                                </table>
 
 
                             </table>
@@ -120,10 +158,10 @@ let selectedBranchId = @json(old('branch', isset($childLabour) ? $childLabour->b
 <script>
     var deletecontenteUrl = "{{ url('/delete-company-content-register')}}";
 
-    function deleteContentSalary(contentId, pageId) {
+    function deleteContentSalary(contentId, pagename) {
         Swal.fire({
             title: 'Are you sure?',
-            html: `Do you really want to deactivate the content register for "<span style="color: red;">${pageId}</span>"?`,
+            html: `Do you really want to deactivate the content register for "<span style="color: red;">${pagename}</span>"?`,
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#d33',

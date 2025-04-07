@@ -115,8 +115,8 @@
                                 @enderror
                             </div>
                             <div class="col-md-12 mt-3" id="dynamicHeadersContainer">
-    <!-- Dynamic headers will be appended here -->
-</div>
+                         <!-- Dynamic headers will be appended here -->
+                               </div>
 
                             </div>
                             <br>
@@ -215,45 +215,7 @@
 });
 
     </script>
-    <!-- <script>
-    $(document).ready(function () {
-        $('#page_id').change(function () {
-            var selectedPageId = $(this).val();
-            var headers = @json($pages->pluck('header_details', 'id'));
-
-            // Clear previous headers
-            $('#dynamicHeadersContainer').html('');
-
-            if (headers[selectedPageId]) {
-                let headerArray = headers[selectedPageId].split(',');
-
-                headerArray.forEach(function(header, index) {
-                    let headerId = 'header_' + index;
-
-                    let html = `
-                        <div class="row mb-3">
-                            <div class="col-md-6">
-                                <label class="form-label">${header.trim()}</label>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input header-radio" type="radio" name="header_options[${index}]" id="${headerId}_yes" value="yes" required>
-                                    <label class="form-check-label" for="${headerId}_yes">Yes</label>
-                                </div>
-                                <div class="form-check form-check-inline">
-                                    <input class="form-check-input header-radio" type="radio" name="header_options[${index}]" id="${headerId}_no" value="no">
-                                    <label class="form-check-label" for="${headerId}_no">No</label>
-                                </div>
-                                <input type="hidden" name="header_labels[${index}]" value="${header.trim()}">
-                            </div>
-                        </div>
-                    `;
-                    $('#dynamicHeadersContainer').append(html);
-                });
-            }
-        });
-    });
-</script> -->
+ 
 <script>
     $(document).ready(function () {
         const pages = @json($pages->keyBy('id'));
