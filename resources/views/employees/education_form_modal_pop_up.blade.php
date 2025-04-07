@@ -4,94 +4,76 @@
         <div class="modal-content">
             <div class="modal-header">
 
-                <h5 class="modal-title" id="editEducationModalLabel">
+            <h5 class="modal-title" id="editEducationModalLabel">
                 Add Education Information
                 </h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
+
             <div class="modal-body">
-                <form action="{{ isset($education_data['education_id']) ? route('storeEducationInfo', $education_data['education_id']) : route('storeEducationInfo') }}" method="post" id="EducationForm" enctype="multipart/form-data" novalidate>
-                    @csrf
-                    <input type="hidden" name="user_id" value="{{ isset($userDetails) ? $userDetails->id : '0'}}">
+            <form action="{{ isset($education_data['education_id']) ? route('storeEducationInfo', $education_data['education_id']) : route('storeEducationInfo') }}" method="post" id="EducationForm" enctype="multipart/form-data" novalidate>                    @csrf
+                    <input type="hidden" name="user_id" id="user_id" value="">
+                    <input type="hidden" name="employee_personal_id" id="employee_personal_id" value="">
                     <input type="hidden" name="employee_personal_id" value="{{ $personal_data['emp_per_id'] ?? '' }}">
 
                     <div class="row">
-                            <div class="form-floating col-md-6 mb-3">
-                                <input type="text" class="form-control @error('degree_name') is-invalid @enderror" id="degree_name" name="degree_name" placeholder="Enter Degree" required value="{{ isset($education_data['degree_name']) ? $education_data['degree_name'] : '' }}">
-                                <label for="degree_name" class="ps-4">Degree:<span class="requiredClass">*</span></label>
-                                <div class="invalid-feedback">This field is required.</div>
-                            </div>
-
-                            <div class="form-floating col-md-6 mb-3">
-                                <input type="text" class="form-control @error('college_name') is-invalid @enderror" id="college_name" name="college_name" placeholder="Enter College Name" value="{{ isset($education_data['college_name']) ? $education_data['college_name'] : '' }}">
-                                <label for="college_name" class="ps-4">College:<span class="requiredClass">*</span></label>
-                            </div>
-
-                            <div class="form-floating col-md-6 mb-3">
-                                <input type="text" class="form-control @error('branch_name') is-invalid @enderror" id="branch_name" name="branch_name" placeholder="Enter branch" required value="{{ isset($education_data['branch_name']) ? $education_data['branch_name'] : '' }}">
-                                <label for="branch_name" class="ps-4">Branch:<span class="requiredClass">*</span></label>
-                                <div class="invalid-feedback" class="ps-4">This field is required.</div>
-                            </div>
-
-                            <div class="form-floating col-md-6 mb-3">
-                                <input type="date" class="form-control @error('degree_joining_date') is-invalid @enderror" id="degree_joining_date" name="degree_joining_date" placeholder="" required value="{{ isset($education_data['degree_joining_date']) ? $education_data['degree_joining_date'] : '' }}">
-                                <label for="degree_joining_date" class="ps-4">Degree Joining date:<span class="requiredClass">*</span></label>
-                                <div class="invalid-feedback" class="ps-4">This field is required.</div>
-                            </div>
-
-                            <div class="form-floating col-md-6 mb-3">
-                                <select class="form-control @error('degree_status') is-invalid @enderror" id="degree_status" name="degree_status" required>
-                                    <option value="">Select Status</option>
-                                    <option value="completed" {{ old('degree_status', isset($education_data->first()->degree_ending_date) && $education_data->first()->degree_ending_date ? 'selected' : '') }}>Completed</option>
-                                    <option value="pursuing" {{ old('degree_status', isset($education_data->first()->degree_ending_date) && $education_data->first()->degree_ending_date == null) ? 'selected' : '' }}>Pursuing</option>
-                                </select>
-                                <label  class="ps-4" for="degree_status">Degree Status:<span class="requiredClass">*</span></label>
-                                <div class="invalid-feedback">This field is required.</div>
-                            </div>
-
-                            <div class="form-floating col-md-6 mb-3" id="degree_ending_date_field" style="{{ old('degree_status', (isset($education_data->first()->degree_ending_date) && $education_data->first()->degree_ending_date) ? 'completed' : '') == 'completed' ? '' : 'display:none;' }}">
-                                <input type="date" class="form-control" id="degree_ending_date" name="degree_ending_date" value="">
-                                <label for="degree_ending_date" class="ps-4">Degree Ending Date:</label>
-                                <div class="invalid-feedback">Please provide a valid date.</div>
-                            </div>
-
-                            <div class="form-floating col-md-6 mb-3">
-                                <input type="text" class="form-control @error('cgpa') is-invalid @enderror" id="cgpa" name="cgpa" placeholder="Enter CGPA" value="{{ isset($education_data['cgpa']) ? $education_data['cgpa'] : '' }}">
-                                <label for="cgpa" class="ps-4">CGPA</label>
-                            </div>
-                            <div class="row">
-                            <div class="form-floating col-md-6 mb-3">
-                                <input type="file" class="form-control-file" id="education_file" name="education_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
-                                <label for="education_file"></label>
-                            </div>
+                        <div class="form-floating col-md-6 mb-3">
+                            <input type="text" class="form-control @error('degree_name') is-invalid @enderror" id="degree_name" name="degree_name" placeholder="Enter Degree" required>
+                            <label for="degree_name" class="ps-4">Degree:<span class="requiredClass">*</span></label>
+                            <div class="invalid-feedback">This field is required.</div>
                         </div>
-                            <!-- <div class="row">
-                                <div class="col-md-6 mb-3">
-                                </div>
-                            </div> -->
 
-                            <div class="form-floating col-md-6 mb-3" >
-                                <div class="card-body image-thumb">
-                                    <div class="mb-4 text-center p-3 rounded iq-thumb">
-                                        @if(isset($education_data['education_id']))
-                                            <a href="{{ route('downloadEducationFile', ['education_id' => $education_data['education_id']]) }}" target="_blank">
-                                            <img src="{{ $education_img_path ?? '../assets/images/layouts/page-7/default.png' }}" class="img-fluid" alt="Education Image" />
-                                                <h5 class="mt-2">{{ 'education_' . $education_data['degree_name'] }}</h5>
-                                            </a>
-                                        @endif
-                                    </div>
-                                </div>
-                            </div>
+                        <div class="form-floating col-md-6 mb-3">
+                            <input type="text" class="form-control @error('college_name') is-invalid @enderror" id="college_name" name="college_name" placeholder="Enter College Name">
+                            <label for="college_name" class="ps-4">College:<span class="requiredClass">*</span></label>
+                        </div>
+
+                        <div class="form-floating col-md-6 mb-3">
+                            <input type="text" class="form-control @error('branch_name') is-invalid @enderror" id="branch_name" name="branch_name" placeholder="Enter Branch" required>
+                            <label for="branch_name" class="ps-4">Branch:<span class="requiredClass">*</span></label>
+                            <div class="invalid-feedback" class="ps-4">This field is required.</div>
+                        </div>
+
+                        <div class="form-floating col-md-6 mb-3">
+                            <input type="date" class="form-control @error('degree_joining_date') is-invalid @enderror" id="degree_joining_date" name="degree_joining_date" required>
+                            <label for="degree_joining_date" class="ps-4">Degree Joining Date:<span class="requiredClass">*</span></label>
+                            <div class="invalid-feedback" class="ps-4">This field is required.</div>
+                        </div>
+
+                        <div class="form-floating col-md-6 mb-3">
+                            <select class="form-control" id="degree_status" name="degree_status" required>
+                                <option value="">Select Status</option>
+                                <option value="completed">Completed</option>
+                                <option value="pursuing">Pursuing</option>
+                            </select>
+                            <label for="degree_status" class="ps-4">Degree Status:<span class="requiredClass">*</span></label>
+                        </div>
+
+                        <div class="form-floating col-md-6 mb-3" id="degree_ending_date_field" style="display: none;">
+                            <input type="date" class="form-control" id="degree_ending_date" name="degree_ending_date">
+                            <label for="degree_ending_date" class="ps-4">Degree Ending Date:</label>
+                        </div>
+
+                        <div class="form-floating col-md-6 mb-3">
+                            <input type="text" class="form-control @error('cgpa') is-invalid @enderror" id="cgpa" name="cgpa" placeholder="Enter CGPA">
+                            <label for="cgpa" class="ps-4">CGPA</label>
+                        </div>
+
+                        <div class="form-floating col-md-6 mb-3">
+                            <input type="file" class="form-control-file" id="education_file" name="education_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+                        </div>
+
+                        <div class="col-md-6 mb-3 text-center">
+                            <div class="iq-thumb" id="filePreviewContainer"></div>
                         </div>
 
 
-                    <!-- Button Group for Contact Details -->
+                    </div>
+
                     <div class="form-group text-center">
-                            <button type="submit" class="btn btn-dark mt-2 mx-4" id="updateEducationtBtn">
-                           Submit
-                            </button>
+                        <button type="submit" class="btn btn-dark mt-2 mx-4">Submit</button>
                         <button type="button" class="btn btn-danger mt-2" data-dismiss="modal">Cancel</button>
                     </div>
                 </form>
@@ -99,12 +81,6 @@
         </div>
     </div>
 </div>
-<style>
-.requiredClass {
-    color: red;
-    font-weight: bold;
-}
-</style>
 <script>
     // Function to set education data
     function setEducationData(education = {}) {
@@ -169,6 +145,7 @@
 
     function clearEducationForm() {
         // Clear input fields
+
         document.getElementById('degree_name').value = '';
         document.getElementById('college_name').value = '';
         document.getElementById('branch_name').value = '';
@@ -180,6 +157,7 @@
 
         // Hide the Degree Ending Date field by default
         document.getElementById('degree_ending_date_field').style.display = 'none';
+        document.getElementById('employee_personal_id').value = employeePersonalId || '';
 
         // // Clear any previously uploaded education image preview
         // const educationImage = document.querySelector('.iq-thumb img');
@@ -198,7 +176,9 @@
         document.getElementById('EducationForm').setAttribute('action', '{{ route("storeEducationInfo") }}');
     }
 
-    function populateEducationForm(data) {
+    function populateEducationForm(data, fileData) {
+        document.getElementById('employee_personal_id').value = data.employee_personal_id || '';
+
         document.getElementById('degree_name').value = data.degree_name || '';
         document.getElementById('college_name').value = data.college_name || '';
         document.getElementById('branch_name').value = data.branch_name || '';
@@ -206,16 +186,47 @@
         document.getElementById('degree_status').value = data.degree_status || '';
         document.getElementById('degree_ending_date').value = data.degree_ending_date || '';
         document.getElementById('cgpa').value = data.cgpa || '';
-        document.getElementById('education_file').value = ''; // Don't auto-fill file input for security reasons
+        document.getElementById('education_file').value = ''; // clear old file input
 
-        // Show or hide the Degree Ending Date field based on status
-        if (data.degree_status === 'completed') {
-            document.getElementById('degree_ending_date_field').style.display = 'block';
-        } else {
-            document.getElementById('degree_ending_date_field').style.display = 'none';
-        }
+        document.getElementById('degree_ending_date_field').style.display = data.degree_status === 'completed' ? 'block' : 'none';
 
-        // Update the form action to update the record
         document.getElementById('EducationForm').setAttribute('action', `/store-education-info/${data.education_id}`);
+
+        // 🔽 Render the file preview
+        renderFilePreview(fileData?.education_file);
     }
+
+    function renderFilePreview(fileInfo) {
+        const previewContainer = document.getElementById("filePreviewContainer");
+        const defaultImage = "/assets/images/layouts/page-7/nofiles.png";
+
+        previewContainer.innerHTML = ""; // Clear existing content
+
+        if (fileInfo && fileInfo.url) {
+            const img = fileInfo.imageurlpath || defaultImage;
+            const label = "EDUCATION FILE";
+
+            previewContainer.innerHTML = `
+                <div onclick="getS3FileUrl('${fileInfo.url}')" style="cursor:pointer;">
+                    <img src="${img}" alt="${label}" style="width:80px; height:auto;" class="img-fluid" />
+                    <h6 class="mt-2">${label}</h6>
+                </div>
+            `;
+        } else {
+            previewContainer.innerHTML = `
+                <img src="${defaultImage}" alt="No Document" style="width:80px; height:70px;" class="img-fluid" />
+                <h6>No Document</h6>
+            `;
+        }
+    }
+
+</script>
+<script>
+$('#editEducationModal').on('show.bs.modal', function (event) {
+    var button = $(event.relatedTarget); // Button that triggered the modal
+    var modalTitle = button.data('title'); // Extract info from data-title attribute
+    var modal = $(this);
+    modal.find('.modal-title').text(modalTitle);
+});
+
 </script>

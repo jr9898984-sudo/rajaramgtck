@@ -8,6 +8,7 @@
                     <a href="#" class="card-link bg-primary-light pl-3 pr-3 pt-2 pb-2 rounded d-inline-block"
                         data-toggle="modal"
                         data-target="#editEducationModal"
+                        data-title="Add Education Information"
                         onclick="clearEducationForm()"> <!-- Attach clearEducationForm function -->
                         Add Education
                     </a>
@@ -29,8 +30,9 @@
                                     <a href="#" class="btn btn-primary btn-sm"
                                     data-toggle="modal"
                                     data-target="#editEducationModal"
-                                    onclick="populateEducationForm({{ json_encode($education) }})">
-                                        Edit
+                                    data-title="Edit Education Information"
+                                    onclick="populateEducationForm({{ json_encode($education) }}, {{ json_encode($latestEducationFiles[$education->education_id] ?? []) }})">
+                                    Edit
                                     </a>
                                 </div>
                             </th>
