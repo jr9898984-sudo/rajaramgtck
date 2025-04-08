@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 
 use App\Http\Controllers\Controller;
 use App\Models\PayRegister;
+use App\Models\SubPayRegister;
 use App\Models\AttendanceRegister;
 use App\Models\ContentRegister;
 use Carbon\Carbon;
@@ -55,34 +56,65 @@ class PayRegReportController extends Controller
 
         if ($validEmployees->isNotEmpty()) {
             $branchEntityId = $employees->first()->company_branch_id ?? null;
-            $startingDate = $formattedData['start_date'] ?? null;
-            $endingDate = $formattedData['end_date'] ?? null;
-    
-            $payregRecords = $validEmployees->map(function ($result) use ($startingDate, $endingDate, $branchEntityId) {
-                // Store employee_id before unsetting
-                $employeeId = $result['emp_company_job_id'] ?? null;
-            
-                // Remove unwanted keys
-                unset($result['checkedstatus'], $result['status'], $result['emp_company_job_id']);
-            
-                return [
-                    'employee_id'       => $employeeId,  // Now it works correctly
-                    'emp_details'       => json_encode($result, JSON_THROW_ON_ERROR), // Safe JSON encoding
-                    'monthly_start_date'=> $startingDate,
-                    'monthly_end_date'  => $endingDate,
-                    'branch_entity_id'  => $branchEntityId,
-                ];
-            })->toArray(); // Convert collection to array
-            
-            // Insert payReg records in bulk if there are multiple records
-            if (!empty($payregRecords)) {
-                $inserted = PayRegister::insert($payregRecords);
-                if (!$inserted) {
-                    return back()->with('error', 'Failed to insert PayReg records.');
+            $startingDate   = $formattedData['start_date'] ?? null;
+            $endingDate     = $formattedData['end_date'] ?? null;
+            $timestamp      = now();
+        
+            $subPayRegRecords = [];
+        
+            foreach ($validEmployees as $emp) {
+                $employeeId = $emp['emp_company_job_id'] ?? null;
+        
+                // Clean employee data for PayRegister JSON
+                $empData = $emp;
+                unset(
+                    $empData['checkedstatus'], $empData['status'], $empData['emp_company_job_id'],
+                    $empData['BASIC'], $empData['H_R_A'], $empData['ESI'], $empData['PF'],
+                    $empData['PT'], $empData['SAL_ADV'], $empData['NET_PAYABLE']
+                );
+        
+                // Insert into PayRegister
+                $payRegister = PayRegister::create([
+                    'employee_id'        => $employeeId,
+                    'emp_details'        => json_encode($empData, JSON_THROW_ON_ERROR),
+                    'monthly_start_date' => $startingDate,
+                    'monthly_end_date'   => $endingDate,
+                    'branch_entity_id'   => $branchEntityId,
+                    'created_at'         => $timestamp,
+                    'updated_at'         => $timestamp,
+                ]);
+        
+                if (!$payRegister) {
+                    return back()->with('error', "Failed to insert PayRegister for employee ID: $employeeId");
                 }
+        
+                // Prepare SubPayRegister entry
+                $subPayRegRecords[] = [
+                    'employee_id'      => $employeeId,
+                    'pay_reg_id'       => $payRegister->pay_reg_id,
+                    'basic'            => $emp['BASIC'] ?? null,
+                    'hra'              => $emp['H_R_A'] ?? null,
+                    'esi'              => $emp['ESI'] ?? null,
+                    'pf'               => $emp['PF'] ?? null,
+                    'pt'               => $emp['PT'] ?? null,
+                    'salary_advance'   => $emp['SAL_ADV'] ?? null,
+                    'net_payable'      => $emp['NET_PAYABLE'] ?? null,
+                    'branch_entity_id' => $branchEntityId,
+                    'created_at'       => $timestamp,
+                    'updated_at'       => $timestamp,
+                ];
             }
+        
+            // Bulk insert SubPayRegister records
+            $subInserted = SubPayRegister::insert($subPayRegRecords);
+        
+            if (!$subInserted) {
+                return back()->with('error', 'Failed to insert SubPayRegister records.');
+            }
+        
         }
-    
+        
+
         // Step 6 & 7: Export employees with checkedstatus == 1 (already have payReg) and handle unmatched records
         $employeesWithAttendance = collect($payCheck['data'])->where('checkedstatus', 1);
         $filteredResults = array_filter($comparisonResults, fn($r) => in_array($r['status'], ['DuplicateEmployeeFound', 'EmployeeNotFound', 'MissingEmployee']));
