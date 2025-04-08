@@ -13,7 +13,7 @@ use Maatwebsite\Excel\Facades\Excel;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-
+use App\Models\DailyAttendanceRegister;
 
 
 class AttendanceController extends Controller
@@ -49,6 +49,7 @@ class AttendanceController extends Controller
     $attendanceCheck = $this->isAttendanceUploadAllowed($formattedData, $employees, $matchedResults);
     // Extract employees who can proceed (checkedstatus == 2)
     $validEmployees = collect($attendanceCheck['data'])->where('checkedstatus', 2);
+    
     if ($validEmployees->isNotEmpty()) {
         $branchEntityId = $employees->first()->company_branch_id ?? null;
         $startingDate = $formattedData['start_date'] ?? null;
@@ -61,6 +62,7 @@ class AttendanceController extends Controller
             // Remove unwanted keys
             unset($result['checkedstatus'], $result['status'], $result['emp_company_job_id']);
         
+
             return [
                 'employee_id'       => $employeeId,  // Now it works correctly
                 'emp_details'       => json_encode($result, JSON_THROW_ON_ERROR), // Safe JSON encoding
@@ -76,7 +78,43 @@ class AttendanceController extends Controller
             if (!$inserted) {
                 return back()->with('error', 'Failed to insert attendance records.');
             }
+            
+            $dailyAttendanceRecords = [];
+
+            foreach ($validEmployees as $employee) {
+                $employeeId = $employee['emp_company_job_id'];
+
+                foreach ($employee as $key => $value) {
+                    // Try to parse key as date
+                    try {
+                        $date = Carbon::parse($key);
+                    } catch (\Exception $e) {
+                        continue;
+                    }
+
+                    // Check if date is in range
+                    if ($date->between(Carbon::parse($startingDate), Carbon::parse($endingDate))) {
+                        $dailyAttendanceRecords[] = [
+                            'employee_id'       => $employeeId,
+                            'attendance_date'   => $date->format('Y-m-d'),
+                            'attendance_status' => $value,
+                            'created_at'        => now(),
+                            'updated_at'        => now(),
+                        ];
+                    }
+                }
+            }
+
+            // 👉 Only insert if we have records
+            if (!empty($dailyAttendanceRecords)) {
+                DailyAttendanceRegister::insert($dailyAttendanceRecords); // Bulk insert
+            } else {
+                return back()->with('error', 'No daily attendance records to insert. Check data or date range.');
+            }
+
+            
         }
+        
     }
 
     // Step 6 & 7: Export employees with checkedstatus == 1 (already have attendance) and handle unmatched records

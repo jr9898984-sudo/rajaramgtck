@@ -468,16 +468,13 @@ Route::get('/nf-form-generate/{branchId}/{year}/{month}/{prefix}/{stateId}', [Al
     Route::get('/delete-content-register/{content}', [ContentRegisterController::class, 'destroy'])->name('content-register.destroy');
 
     Route::get('/Company-content-register', [CompanyContentRegisterController::class, 'index'])->name('Company-content-register.index');
-
     Route::get('/company-content-register/create', [CompanyContentRegisterController::class, 'create'])
     ->name('company-content-register.create');
     Route::get('/get-header-details/{page_id}', [CompanyContentRegisterController::class, 'getHeaderDetails']);
-
-
     Route::post('/company-content-register/store-or-update/{id?}', [CompanyContentRegisterController::class, 'storeOrUpdate'])->name('company-content-register.storeOrUpdate');
     Route::get('/get-entities-branches/{company_id}', [CompanyContentRegisterController::class, 'getEntitiesAndBranches']);
     Route::get('/delete-company-content-register/{content}', [CompanyContentRegisterController::class, 'destroy'])->name('company-content-register.destroy');
-
+    Route::get('/company-wise-content', [CompanyContentRegisterController::class, 'companywisecontent'])->name('file-display_view');
 
 
 

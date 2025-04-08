@@ -58,7 +58,7 @@
                     <a class="nav-link {{ Request::is('content-register') ? 'active' : '' }}" href="{{ url('/content-register') }}">
                         <div class="sb-nav-link-icon"><i class="fas fa-building"></i></div> <!-- Changed icon -->
                       Content  Register                   </a>
-                      <a class="nav-link {{ Request::is('Company-content-register') ? 'active' : '' }}" href="{{ url('/Company-content-register') }}">
+                      <a class="nav-link {{ Request::is('company-wise-content') ? 'active' : '' }}" href="{{ url('/company-wise-content') }}">
                         <div class="sb-nav-link-icon"><i class="fas fa-building"></i></div> <!-- Changed icon -->
                     Company  Content  Register                   </a>
                  

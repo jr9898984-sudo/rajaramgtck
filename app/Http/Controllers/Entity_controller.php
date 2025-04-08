@@ -316,7 +316,7 @@ class Entity_controller extends Controller
             ->where('company_entity.company_entity_id', $id)  // Ensure the primary key is correct
             ->first();
         $data['companyData'] = $companyData;
-        $data['latestFiles'] = $this->S3FileUploadController->EntitysubmitDoc($id);
+        $data['latestFiles'] = $this->S3FileUploadController->EntitysubmitDoc($id, 'entity_table');
         // $data['latestFiles'] = $this->S3FileUploadController->getLatestFilesFromS3($companyData->company_entity_id, 'entity');
         return view('admin-main-view')->with($data);
     }
