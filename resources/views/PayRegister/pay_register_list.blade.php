@@ -92,33 +92,41 @@
                                     </thead>
                                     <tbody>
                                     @if (isset($employees) && count($employees))
-                                        @foreach ($employees as $index => $item)
+                                    @foreach ($employees as $index => $item)
                                             <tr>
                                                 <td>{{ $loop->iteration }}</td>
                                             
                                                 <td>{{ $item->employee_id }}</td>
                                                 <td>{{ $item->full_name }}</td>
-                                                <td>₹{{ number_format(json_decode($item->emp_details)->{'EARNED_WAGES_TOTAL'}) }}</td>
-                                                <td>₹{{ number_format(json_decode($item->emp_details)->{'DEDUCTIONS_TOTAL'}) }}</td>
-                                                <td>₹{{ number_format(json_decode($item->emp_details)->{'NET_PAYABLE'}) }}</td>
+                                                
+                                                {{-- Safely decode JSON --}}
+                                                @php
+                                                    $details = json_decode($item->emp_details);
+                                                @endphp
 
-                                                <td>{{ \Carbon\Carbon::parse(json_decode($item->emp_details)->{'DATE_OF_PAYMENT'})->format('d M, Y') }}</td>
+                                                <td>₹{{ number_format($details->EARNED_WAGES_TOTAL ?? 0) }}</td>
+                                                <td>₹{{ number_format($details->DEDUCTIONS_TOTAL ?? 0) }}</td>
 
-                                              
+                                                {{-- Now NET_PAYABLE will work correctly --}}
+                                                <td>₹{{ number_format($item->NET_PAYABLE ?? 0) }}</td>
+
+                                                <td>
+                                                    {{ \Carbon\Carbon::parse($details->DATE_OF_PAYMENT ?? now())->format('d M, Y') }}
+                                                </td>
+
                                                 <td style="display: flex; gap: 10px; align-items: center;">
                                                     <form action="{{ route('salary.edit') }}" method="GET">
                                                         <input type="hidden" name="pay_reg_id" value="{{ $item->pay_reg_id }}">
-                                                        <button type="submit" class="btn btn-success">Edit</button> <!-- Green for Edit -->
+                                                        <button type="submit" class="btn btn-success">Edit</button>
                                                     </form>
 
                                                     <button class="btn btn-info" id="ViewAllButton" data-pay_reg_id="{{ $item->pay_reg_id }}">
                                                         View All
-                                                    </button> <!-- Blue for View All -->
+                                                    </button>
                                                 </td>
-
-
                                             </tr>
                                         @endforeach
+
                                     @else
                                         <tr>
                                             <td colspan="10">No employees found for the selected payroll month.</td>
