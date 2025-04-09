@@ -60,32 +60,41 @@ class EmployeesUploadController extends Controller
         return back()->with('error', 'The file must contain a header row and at least one data row.');
     }
 
-    // Extract headers (First row)
-    $headers = array_map('strtoupper', array_map('trim', $sheet[1])); // Convert to uppercase
+        // Extract headers (First row of Excel)
+        $headers = array_map('strtoupper', array_map('trim', $sheet[1]));
 
-    // Fetch the expected headers from ContentRegister
-    $databaseHeaders = [];
-    $contentRegister = ContentRegister::where('page_name', 'employee-details')
-        ->where('is_active', '1')
-        ->first();
+        // Fetch all active ContentRegister entries for employee form sections
+        $databaseHeaders = [];
 
-    if (!$contentRegister) {
-        return back()->with('error', 'Content register not found or inactive for the page "employee-details".');
-    }
+        $contentRegisters = ContentRegister::where('is_active', '1')
+            ->whereIn('page_name', [
+                'personal-details',
+                'contact-details',
+                'address-details',
+                'bank-details',
+                'identity-information',
+                'job-details'
+            ])
+            ->get();
 
-    if (!empty($contentRegister->header_details)) {
-        $data = json_decode($contentRegister->header_details, true);
+        if ($contentRegisters->isEmpty()) {
+            return back()->with('error', 'No active content register sections found for employee details.');
+        }
 
-        if ($data) {
-            foreach ($data as $entry) {
-                foreach ($entry as $section => $values) {
-                    if (is_array($values)) {
-                        $databaseHeaders = array_merge($databaseHeaders, array_keys($values));
-                    }
+        // Loop through each section and merge keys
+        foreach ($contentRegisters as $register) {
+            if (!empty($register->header_details)) {
+                $sectionData = json_decode($register->header_details, true);
+
+                if ($sectionData && is_array($sectionData)) {
+                    $databaseHeaders = array_merge($databaseHeaders, array_keys($sectionData));
                 }
             }
         }
-    }
+
+        // Convert to uppercase to match Excel headers
+        $databaseHeaders = array_map('strtoupper', array_map('trim', $databaseHeaders));
+
 
     // Convert database headers to uppercase and remove duplicates
     $databaseHeaders = array_unique(array_map('strtoupper', $databaseHeaders));

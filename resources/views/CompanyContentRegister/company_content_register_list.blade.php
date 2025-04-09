@@ -56,9 +56,7 @@
                                 <i class="ri-arrow-left-line"></i> Back
                             </button>
 
-                            <a href="{{ route('company-content-register.create') }}" class="btn btn-primary">
-                                Add Company Content Register
-                            </a>
+                           
                         </div>
 
                           

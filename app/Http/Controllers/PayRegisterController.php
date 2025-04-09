@@ -17,6 +17,8 @@ use Illuminate\Support\Facades\Storage;
 use App\Exports\MismatchedEmployeeExport;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
 use App\Exports\SamplePayRegEmployeeExport;
+use Illuminate\Support\Arr;
+use App\Models\SubPayReg;
 
 class PayRegisterController extends Controller
 {
@@ -34,178 +36,155 @@ class PayRegisterController extends Controller
     }
 
 
-    
     public function showPayRegForm(Request $request)
-    {
-        $data['modelPopFiles'] = [
-            'PayRegister.pay_register_UploadFile_pop_up',
-            'PayRegister.pay_register_View_All_pop_up',
-        ];
-    
-        $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
-    
-        // Query to filter employees based on the selected payroll month and branch_entity_id
-        $query = DB::table('pay_register as pg')
-            ->join('emp_company_table as ec', 'pg.employee_id', '=', 'ec.emp_comapny_job_id')
-            ->join('company_branch as eb', 'ec.company_branch_id', '=', 'eb.branch_entity_id')
-            ->join('company_entity as ce', 'eb.company_entity_id', '=', 'ce.company_entity_id')
-            ->join('company as c', 'ce.company_id', '=', 'c.company_id')
-            ->join('states', 'eb.branch_state_id', '=', 'states.id')
-            ->join('emp_jobs_dept_detail as ej', 'ec.employee_personal_id', '=', 'ej.employee_personal_id')
-            ->join('employee_personal_details as epd', 'ej.employee_personal_id', '=', 'epd.emp_per_id')
-            ->where('pg.is_active', 1)
-            ->select(
-                'pg.pay_reg_id',
-                'pg.emp_details',
-                'pg.monthly_start_date',
-                'pg.monthly_end_date',
-                'ec.employee_id',
-                'eb.branch_entity_id',
-                'c.company_name',   // Added Company Name
-                'ce.entity_name',   // Added Entity Name
-                'eb.branch_name',   // Added Branch Name
-                DB::raw("CONCAT(
-                    IFNULL(epd.first_name, ''), ' ',
-                    IFNULL(epd.middle_name, ''), ' ',
-                    IFNULL(epd.last_name, '')
-                ) as full_name")
-            );
-    
-        // Apply filters if provided in the request
-        if ($request->filled('month')) {
-            $query->whereRaw("DATE_FORMAT(pg.monthly_start_date, '%Y-%m') = ?", [$request->month]);
-        }
-    
-        if ($request->filled('branch_entity_id')) {
-            $query->where('eb.branch_entity_id', $request->branch_entity_id);
-        }
-    
-        // Get the filtered employee records
-        $data['employees'] = $query->get();
-    
-        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
-        $data['statesandcitiesandzones'] = $this->GeographicEntityController->geographicEntities();
-    
-        $data['page'] = "PayRegister.pay_register_list";
-        return view('admin-main-view')->with($data);
+{
+    $data['modelPopFiles'] = [
+        'PayRegister.pay_register_UploadFile_pop_up',
+        'PayRegister.pay_register_View_All_pop_up',
+    ];
+
+    $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
+
+    // Query to filter employees
+    $query = DB::table('pay_register as pg')
+        ->join('sub_pay_reg as spr', 'spr.pay_reg_id', '=', 'pg.pay_reg_id')
+        ->join('emp_company_table as ec', 'pg.employee_id', '=', 'ec.emp_comapny_job_id')
+        ->join('company_branch as eb', 'ec.company_branch_id', '=', 'eb.branch_entity_id')
+        ->join('company_entity as ce', 'eb.company_entity_id', '=', 'ce.company_entity_id')
+        ->join('company as c', 'ce.company_id', '=', 'c.company_id')
+        ->join('states', 'eb.branch_state_id', '=', 'states.id')
+        ->join('emp_jobs_dept_detail as ej', 'ec.employee_personal_id', '=', 'ej.employee_personal_id')
+        ->join('employee_personal_details as epd', 'ej.employee_personal_id', '=', 'epd.emp_per_id')
+        ->where('pg.is_active', 1)
+        ->select(
+            'spr.*',
+            'pg.pay_reg_id',
+            'pg.monthly_start_date',
+            'pg.monthly_end_date',
+            'ec.employee_id',
+            'eb.branch_entity_id',
+            'c.company_name',
+            'ce.entity_name',
+            'eb.branch_name',
+            DB::raw("CONCAT(
+                IFNULL(epd.first_name, ''), ' ',
+                IFNULL(epd.middle_name, ''), ' ',
+                IFNULL(epd.last_name, '')
+            ) as full_name")
+        );
+
+    // Apply filters if provided
+    if ($request->filled('month')) {
+        $query->whereRaw("DATE_FORMAT(pg.monthly_start_date, '%Y-%m') = ?", [$request->month]);
     }
-    
+
+    if ($request->filled('branch_entity_id')) {
+        $query->where('eb.branch_entity_id', $request->branch_entity_id);
+    }
+
+    // Get and clean results
+    $employees = $query->get();
+
+    // Optionally trim all keys from SQL (if needed in future)
+    $data['employees'] = collect($employees)->map(function ($emp) {
+        $emp = (array) $emp;
+        $clean = [];
+
+        foreach ($emp as $key => $value) {
+            $clean[trim($key)] = $value;
+        }
+
+        return (object) $clean;
+    });
+
+    $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+    $data['statesandcitiesandzones'] = $this->GeographicEntityController->geographicEntities();
+    $data['page'] = "PayRegister.pay_register_list";
+    return view('admin-main-view')->with($data);
+}
+
+
 public function edit(Request $request)
 {
     $id = $request->query('pay_reg_id'); // Retrieve pay_reg_id from query string
 
     $query = PayRegister::where('pay_register.pay_reg_id', $id)
+        ->join('sub_pay_reg as spr', 'spr.pay_reg_id', '=', 'pay_register.pay_reg_id')
         ->join('emp_company_table', 'pay_register.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
         ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
         ->select(
             'pay_register.*',
-            'emp_company_table.*',
+            'spr.*',
             'emp_company_table.employee_id',
+            'emp_company_table.emp_comapny_job_id',
         )
         ->first();
 
     if ($query) {
-        $data['payRegister'] = $query;
-        $data['salaryDetails'] = json_decode($query->emp_details, true) ?? [];
+        // Convert to array and remove unnecessary fields
+        $payRegister = $query->toArray();
+
+        // Fields to skip
+        $skipFields = [
+             'is_active',
+            'created_at', 'updated_at', 'deleted_at'
+        ];
+
+        // Filter out the unwanted keys
+        foreach ($skipFields as $field) {
+            unset($payRegister[$field]);
+        }
+ 
+        $data['payRegister'] = $payRegister;
         $data['edit'] = true;
-
-        // Format `monthly_start_date` to 'YYYY-MM' for <input type="month">
-        $data['payRegister']->monthly_start_date = date('Y-m', strtotime($query->monthly_start_date));
-    } else {
-        $data['payRegister'] = null;
-        $data['salaryDetails'] = [];
-        $data['edit'] = false;
+        } else {
+            $data['payRegister'] = null;
+            $data['edit'] = false;
+        }
+        $data['page'] = "PayRegister.pay_register_edit";
+        return view('admin-main-view')->with($data);
     }
 
-    $data['page'] = "PayRegister.pay_register_edit";
-    return view('admin-main-view')->with($data);
-}
+    
+    public function update(Request $request)
+    {
+        $validated = $request->validate([
+            'emp_details' => 'required|array',
+        ]);
 
-public function update(Request $request)
-{
-    $id = $request->query('pay_reg_id'); // Retrieve pay_reg_id from query string
+        $empData = $validated['emp_details'];
 
-    $validated = $request->validate([
-        'emp_details' => 'nullable|array',
-    ]);
+        // Extract IDs
+        $payRegId = $empData['pay_reg_id'] ?? null;
+        $subpayRegId = $empData['id'] ?? null;
 
-    // Convert all relevant fields to numeric values (treat "Nil", "Nill", "0", and missing fields as zero)
-    $fieldsToConvert = [
-        'BASIC', 'DA_VDA', 'H_R_A', 'CONV.', 'H_R_A_ARREARS', 'MED_ALLOW',
-        'ATTENDANCE_BONUS', 'SPL_ALL', 'OT', 'NFT', 'MATERNITY_BENEFIT', 'OTHERS',
-        'SUSBSITENCE_ALLOWANCE_IF_ANY', 'EARNED_WAGES_TOTAL', 'ESI', 'PF', 'PT',
-        'TDS', 'SOCIETY', 'INSURANCE', 'SAL_ADV', 'FINES', 'DAMAGES_LOSS',
-        'OTHER_DEDUCTION', 'DEDUCTIONS_TOTAL', 'NET_PAYABLE'
-    ];
+        if (!$payRegId) {
+            return back()->with('error', 'Missing Pay Register ID.');
+        }
 
-    foreach ($fieldsToConvert as $field) {
-        $value = $request->input("emp_details.$field");
+        // ✅ Map emp_comapny_job_id to employee_id
+        if (isset($empData['emp_comapny_job_id'])) {
+            $empData['employee_id'] = $empData['emp_comapny_job_id'];
+            unset($empData['emp_comapny_job_id']); // Optional: remove it to avoid confusion
+        }
+        // ✅ Update PayRegister
+        $payRegister = PayRegister::find($payRegId);
+        if (!$payRegister) {
+            return back()->with('error', "PayRegister not found for ID: $payRegId");
+        }
 
-        // Treat "Nil", "Nill", empty, or missing fields as zero
-        $validated['emp_details'][$field] = is_numeric($value) && $value !== '0'
-            ? (float)$value
-            : 0;
+        $payRegColumns = (new PayRegister())->getFillable();
+        $payRegister->update(Arr::only($empData, $payRegColumns));
+
+        // ✅ Update SubPayReg
+        $subPayReg = SubPayReg::find($subpayRegId);
+        if ($subPayReg) {
+            $subPayReg->update(Arr::only($empData, (new SubPayReg())->getFillable()));
+        }
+
+        return redirect()->route('salary.showPayRegForm')
+            ->with('success', 'Pay register details updated successfully!');
     }
-
-    // Calculate totals
-    $earningsTotal =
-        $validated['emp_details']['BASIC'] +
-        $validated['emp_details']['DA_VDA'] +
-        $validated['emp_details']['H_R_A'] +
-        $validated['emp_details']['CONV.'] +
-        $validated['emp_details']['H_R_A_ARREARS'] +
-        $validated['emp_details']['MED_ALLOW'] +
-        $validated['emp_details']['ATTENDANCE_BONUS'] +
-        $validated['emp_details']['SPL_ALL'] +
-        $validated['emp_details']['OT'] +
-        $validated['emp_details']['NFT'] +
-        $validated['emp_details']['MATERNITY_BENEFIT'] +
-        $validated['emp_details']['OTHERS'] +
-        $validated['emp_details']['SUSBSITENCE_ALLOWANCE_IF_ANY'];
-
-    $deductionsTotal =
-        $validated['emp_details']['ESI'] +
-        $validated['emp_details']['PF'] +
-        $validated['emp_details']['PT'] +
-        $validated['emp_details']['TDS'] +
-        $validated['emp_details']['SOCIETY'] +
-        $validated['emp_details']['INSURANCE'] +
-        $validated['emp_details']['SAL_ADV'] +
-        $validated['emp_details']['FINES'] +
-        $validated['emp_details']['DAMAGES_LOSS'] +
-        $validated['emp_details']['OTHER_DEDUCTION'];
-
-    $earnedWagesTotal = $validated['emp_details']['EARNED_WAGES_TOTAL'];
-    $deductionsTotalDB = $validated['emp_details']['DEDUCTIONS_TOTAL'];
-    $netPayable = $validated['emp_details']['NET_PAYABLE'];
-
-    // Enhanced Error Messages
-    if ($earningsTotal !== $earnedWagesTotal) {
-        return back()
-            ->withInput()
-            ->with('error', "Error: EARNED_WAGES_TOTAL should be ₹{$earningsTotal}, but found ₹{$earnedWagesTotal}.");
-    }
-
-    if ($deductionsTotal !== $deductionsTotalDB) {
-        return back()
-            ->withInput()
-            ->with('error', "Error: DEDUCTIONS_TOTAL should be ₹{$deductionsTotal}, but found ₹{$deductionsTotalDB}.");
-    }
-
-    if ($earnedWagesTotal - $deductionsTotal !== $netPayable) {
-        return back()
-            ->withInput()
-            ->with('error', "Error: NET_PAYABLE should be ₹" . ($earnedWagesTotal - $deductionsTotal) . ", but found ₹{$netPayable}.");
-    }
-
-    // Proceed with update if all checks pass
-    $employee = PayRegister::findOrFail($id);
-    $validated['emp_details'] = json_encode($validated['emp_details']);
-    $employee->update($validated);
-
-    return redirect()->route('salary.showPayRegForm')
-        ->with('success', 'Salary details updated successfully!');
-}
 
 
     public function showmonthlyPayRegForm(Request $request)
@@ -520,13 +499,14 @@ public function update(Request $request)
     {
         // Fetch the pay register details
         $payRegister = DB::table('pay_register as pg')
+        ->join('sub_pay_reg as spr', 'spr.pay_reg_id', '=', 'pg.pay_reg_id')
             ->join('emp_company_table as ec', 'pg.employee_id', '=', 'ec.emp_comapny_job_id')
             ->join('company_branch as eb', 'ec.company_branch_id', '=', 'eb.branch_entity_id')
             ->where('pg.pay_reg_id', $payRegId)
             ->where('pg.is_active', 1)
             ->select(
+                'spr.*',
                 'pg.pay_reg_id',
-                'pg.emp_details',
                 'ec.employee_id',
                 'eb.branch_name'
             )

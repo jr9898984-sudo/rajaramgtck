@@ -31,7 +31,13 @@
                             <div class="header-title">
                                 <h4 class="card-title"> View Company Content Register</h4>
                             </div>
-                        </div>
+                        </div>  <br>
+                        <div class="d-flex justify-content-end mb-4 me-4">
+                    <a href="{{ route('company-content-register.create') }}" class="btn btn-primary">
+                        Add Company Content Register
+                    </a>
+                </div>
+
 
                         
                         <div class="card-body">
