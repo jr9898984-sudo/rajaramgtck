@@ -25,9 +25,10 @@
                     @if(session('danger'))
                         <br><b class="alert alert-danger">{{ session('danger') }}</b>
                     @endif
-                    @if(session()->has('exportData'))
+                    @if(session()->has('exportData') && session('danger'))
                         <br><a href="{{ route('download.mismatchedEmployees') }}" class="btn btn-success mt-2">Download Excel</a>
                     @endif
+
                 </div>
             @endif
 
@@ -98,15 +99,14 @@
                                     </thead>
                                     <tbody>
                                         @forelse ($employees as $index => $item)
-                                            @php $details = json_decode($item->emp_details); @endphp
                                             <tr>
                                                 <td>{{ $loop->iteration }}</td>
                                                 <td>{{ $item->employee_id }}</td>
                                                 <td>{{ $item->full_name }}</td>
-                                                <td>₹{{ number_format($details->EARNED_WAGES_TOTAL ?? 0) }}</td>
-                                                <td>₹{{ number_format($details->DEDUCTIONS_TOTAL ?? 0) }}</td>
+                                                <td>₹{{ number_format($item->EARNED_WAGES_TOTAL ?? 0) }}</td>
+                                                <td>₹{{ number_format($item->DEDUCTIONS_TOTAL ?? 0) }}</td>
                                                 <td>₹{{ number_format($item->NET_PAYABLE ?? 0) }}</td>
-                                                <td>{{ \Carbon\Carbon::parse($details->DATE_OF_PAYMENT ?? now())->format('d M, Y') }}</td>
+                                                <td>{{ \Carbon\Carbon::parse($item->DATE_OF_PAYMENT ?? now())->format('d M, Y') }}</td>
                                                 <td style="display: flex; gap: 10px;">
                                                     <form action="{{ route('salary.edit') }}" method="GET">
                                                         <input type="hidden" name="pay_reg_id" value="{{ $item->pay_reg_id }}">
@@ -150,48 +150,37 @@
     });
 </script>
 
-<!-- AJAX for View All -->
+
 <script>
 $(document).ready(function () {
     $(document).on('click', '#ViewAllButton', function () {
         const payRegId = $(this).data('pay_reg_id');
-        const modal = $('#viewAllModal');
 
-        $.ajax({
-            url: `/getEmployeeDetails/${payRegId}`,
-            method: 'GET',
-            success: function (response) {
-                if (!response || !response.branch_name) {
-                    alert('No data found for the selected record.');
-                    return;
-                }
+        $.get(`/getEmployeeDetails/${payRegId}`, function (response) {
+            $('#viewAllModalLabel').html(
+                `<strong>${response.branch_name}</strong> - Employee ID: <strong>${response.employee_id}</strong>`
+            );
 
-                $('#viewAllModalLabel').html(`<strong>${response.branch_name}</strong> - Employee Details <strong>${response.employee_id}</strong>`);
+            $('#detailsTable').empty();
 
-                let empDetails = {};
-                try {
-                    empDetails = JSON.parse(response.emp_details);
-                } catch (e) {
-                    console.error("Failed to parse emp_details:", e);
-                }
+            const skip = [
+                'id', 'pay_reg_id', 'branch_entity_id',
+                'employee_id', 'branch_name',
+                'is_active', 'created_at', 'updated_at'
+            ];
+            const data = Object.entries(response).filter(([key]) => !skip.includes(key));
 
-                $('#detailsTable').empty();
-                const fields = Object.entries(empDetails);
-                for (let i = 0; i < fields.length; i += 3) {
-                    const row = `
-                        <tr>
-                            <td>${fields[i] ? `${fields[i][0].replace(/_/g, ' ')}: <strong>${fields[i][1]}</strong>` : ''}</td>
-                            <td>${fields[i + 1] ? `${fields[i + 1][0].replace(/_/g, ' ')}: <strong>${fields[i + 1][1]}</strong>` : ''}</td>
-                            <td>${fields[i + 2] ? `${fields[i + 2][0].replace(/_/g, ' ')}: <strong>${fields[i + 2][1]}</strong>` : ''}</td>
-                        </tr>`;
-                    $('#detailsTable').append(row);
-                }
-
-                modal.modal('show');
-            },
-            error: function () {
-                alert('Failed to fetch details. Please try again.');
+            for (let i = 0; i < data.length; i += 3) {
+                $('#detailsTable').append(`
+                    <tr>
+                        <td>${data[i] ? `${data[i][0].replace(/_/g, ' ')}: <strong>${data[i][1]}</strong>` : ''}</td>
+                        <td>${data[i + 1] ? `${data[i + 1][0].replace(/_/g, ' ')}: <strong>${data[i + 1][1]}</strong>` : ''}</td>
+                        <td>${data[i + 2] ? `${data[i + 2][0].replace(/_/g, ' ')}: <strong>${data[i + 2][1]}</strong>` : ''}</td>
+                    </tr>
+                `);
             }
+
+            $('#viewAllModal').modal('show');
         });
     });
 });
