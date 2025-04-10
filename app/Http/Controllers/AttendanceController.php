@@ -350,6 +350,51 @@ private function isAttendanceUploadAllowed(array $formattedData, $employees, $ma
     ];
 }
 
+public function olddataRead()
+{
+    $attendanceData = AttendanceRegister::all();
+    $dailyAttendanceRecords = [];
+
+    foreach ($attendanceData as $employee) {
+        $employeeId = $employee['employee_id'];
+        $emp_details = json_decode($employee->emp_details);
+
+        foreach ($emp_details as $key => $value) {
+            try {
+                $date = Carbon::parse($key);
+            } catch (\Exception $e) {
+                continue;
+            }
+
+            // Check if a record with the same employee_id, date, and status already exists
+            $exists = DailyAttendanceRegister::where('employee_id', $employeeId)
+                        ->where('attendance_date', $date->format('Y-m-d'))
+                        ->where('attendance_status', $value)
+                        ->exists();
+
+            if (!$exists) {
+                $dailyAttendanceRecords[] = [
+                    'employee_id'       => $employeeId,
+                    'attendance_date'   => $date->format('Y-m-d'),
+                    'attendance_status' => $value,
+                    'created_at'        => now(),
+                    'updated_at'        => now(),
+                ];
+            }
+        }
+    }
+
+    if (!empty($dailyAttendanceRecords)) {
+        // Use insert since we’ve already filtered duplicates
+        DailyAttendanceRegister::insert($dailyAttendanceRecords);
+
+        return redirect()->to('/attendance-month')->with('success', 'New daily attendance records inserted successfully.');
+    } else {
+        return redirect()->route('attendance-month')
+        ->with('error', 'No new daily attendance records to insert. All entries already exist.');
+
+    }
+}
 
 
 }

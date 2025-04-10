@@ -203,6 +203,42 @@
                                                             @enderror
                                                         </div>
 
+                                                        <div class="form-floating col-md-4 mb-3">
+                                                        <input type="text"
+                                                            class="form-control @error('pf_no') is-invalid @enderror"
+                                                            id="pf_no"
+                                                            name="pf_no"
+                                                            placeholder="Enter PF Number" value="{{ old('pf_no', $job_data->pf_no ?? '') }}" required>
+                                                        <label for="pf_no" class="ps-4">PF Number:</label>
+                                                        @error('pf_no')
+                                                            <div class="invalid-feedback">{{ $message }}</div>
+                                                        @enderror
+                                                    </div>
+
+                                                    <div class="form-floating col-md-4 mb-3">
+                                                        <input type="text"
+                                                            class="form-control @error('esi_no') is-invalid @enderror"
+                                                            id="esi_no"
+                                                            name="esi_no"
+                                                            placeholder="Enter PF Number" value="{{ old('esi_no', $job_data->esi_no ?? '') }}" required>
+                                                        <label for="esi_no" class="ps-4">ESI Number :</label>
+                                                        @error('esi_no')
+                                                            <div class="invalid-feedback">{{ $message }}</div>
+                                                        @enderror
+                                                    </div>
+
+                                                    <div class="form-floating col-md-4 mb-3">
+                                                        <input type="text"
+                                                            class="form-control @error('working_location_code') is-invalid @enderror"
+                                                            id="working_location_code"
+                                                            name="working_location_code"
+                                                            placeholder="Enter Work Location Code" value="{{ old('working_location_code', $job_data->working_location_code ?? '') }}" required>
+                                                        <label for="working_location_code" class="ps-4">Working Location Code :<span class="requiredClass">*</span></label>
+                                                        @error('working_location_code')
+                                                            <div class="invalid-feedback">{{ $message }}</div>
+                                                        @enderror
+                                                    </div>
+
                                                     <div class="form-floating col-md-4 mb-3">
                                                         <input type="text"
                                                             class="form-control @error('working_location_code') is-invalid @enderror"
