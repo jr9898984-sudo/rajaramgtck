@@ -42,8 +42,13 @@ class PayRegReportController extends Controller
         $employees = $this->getEmployeesByBranch($request); // This returns a Collection of employees
     
         // Step 4: Compare the formatted data with existing employees
-        $comparisonResults = $this->compareEmployees($formattedData['data'], $employees);
-
+        $result = $this->compareEmployees($formattedData['data'], $employees);
+        if ($result['error']) {
+            return redirect()->back()->with('error', $result['message']);
+        }
+        
+        $comparisonResults = $result['data'];
+    
         // Separate matched employees based on status
         $matchedResults = array_filter($comparisonResults, fn($result) => $result['status'] === 'EmployeeFound');
     
@@ -88,7 +93,7 @@ class PayRegReportController extends Controller
                 if (!$payRegister) {
                     return back()->with('error', "Failed to insert PayRegister for employee ID: $employeeId");
                 }
-        
+
                 // Filter only fields that exist in sub_pay_reg
                 $subPayRegColumns = (new SubPayReg())->getFillable();
                 $subPayRegData = Arr::only($empData, $subPayRegColumns);
@@ -209,7 +214,6 @@ class PayRegReportController extends Controller
              // Extract headers from the uploaded file
              $uploadedHeaders = array_map('trim', $uploadsheet[0] ?? []);
              $missingHeaders = array_diff($requiredHeaders, $uploadedHeaders);
-         
              if ($missingHeaders) {
                  return ['error' => 'Missing required headers: ' . implode(', ', $missingHeaders)];
              }
@@ -257,45 +261,57 @@ class PayRegReportController extends Controller
         
             return $employees;
         }
-        
         private function compareEmployees(array $uploadedData, $employees)
-    {
-        $comparisonResults = [];
-        $processedEmployeeIds = [];
-    
-        foreach ($uploadedData as $row) {
-            $employeeId = $row['EMPLOYEE_ID'] ?? null;
-            $status = 'EmployeeNotFound';
-    
-            // Handle duplicates
-            if ($employeeId) {
+        {
+            $comparisonResults = [];
+            $processedEmployeeIds = [];
+        
+            foreach ($uploadedData as $row) {
+                $row = array_change_key_case($row, CASE_UPPER);
+                // Check if EMPLOYEE_ID exists
+                // if (!isset($row['EMPLOYEE_ID']) || empty(trim($row['EMPLOYEE_ID']))) {
+                //     return [
+                //         'error' => true,
+                //         'message' => 'We fixed system employee ID. Not found Uploaded data.'
+                //     ];
+                // }
+                $employeeId = $row['EMPLOYEE_ID'];
+                $status = 'EmployeeNotFound';
+                if (!empty($row['DATE_OF_PAYMENT'])) {
+                    try {
+                        $dateString = trim($row['DATE_OF_PAYMENT']);
+                        $date = Carbon::createFromFormat('d-m-Y', $dateString);
+                        $row['DATE_OF_PAYMENT'] = $date->format('Y-m-d');
+                    } catch (\Exception $e) {
+                        $row['DATE_OF_PAYMENT'] = null;
+                    }
+                }                
+        
                 if (in_array($employeeId, $processedEmployeeIds)) {
                     $comparisonResults[] = array_merge($row, ['status' => 'DuplicateEmployeeFound']);
-                    continue;  // Skip further processing for this row
+                    continue;
                 }
+        
                 $processedEmployeeIds[] = $employeeId;
+        
+                $employee = $employees->firstWhere('employee_id', $employeeId);
+                if ($employee) {
+                    $status = 'EmployeeFound';
+                    $comparisonResults[] = array_merge(
+                        $row,
+                        [
+                            'emp_company_job_id' => $employee->emp_comapny_job_id,
+                            'status' => $status
+                        ]
+                    );
+                } else {
+                    $comparisonResults[] = array_merge($row, ['status' => $status]);
+                }
             }
-    
-            // Find employee in the collection
-            $employee = $employees->firstWhere('employee_id', $employeeId);
-            if ($employee) {
-                $status = 'EmployeeFound';
-                $comparisonResults[] = array_merge(
-                    $row,
-                    [
-                        'emp_company_job_id' => $employee->emp_comapny_job_id,
-                        'status' => $status
-                    ]
-                );
-            } else {
-                $comparisonResults[] = array_merge($row, ['status' => $status]);
-            }
+        
+            return ['error' => false, 'data' => $comparisonResults];
         }
-    
-        return $comparisonResults;
-    }
-    
-    
+        
     
     private function isPayregUploadAllowed(array $formattedData, $employees, $matchedResults)
     {
