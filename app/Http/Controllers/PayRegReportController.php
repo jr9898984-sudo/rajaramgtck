@@ -43,7 +43,6 @@ class PayRegReportController extends Controller
     
         // Step 4: Compare the formatted data with existing employees
         $result = $this->compareEmployees($formattedData['data'], $employees);
-
         if ($result['error']) {
             return redirect()->back()->with('error', $result['message']);
         }
@@ -215,7 +214,6 @@ class PayRegReportController extends Controller
              // Extract headers from the uploaded file
              $uploadedHeaders = array_map('trim', $uploadsheet[0] ?? []);
              $missingHeaders = array_diff($requiredHeaders, $uploadedHeaders);
-         
              if ($missingHeaders) {
                  return ['error' => 'Missing required headers: ' . implode(', ', $missingHeaders)];
              }
@@ -270,15 +268,13 @@ class PayRegReportController extends Controller
         
             foreach ($uploadedData as $row) {
                 $row = array_change_key_case($row, CASE_UPPER);
-        
                 // Check if EMPLOYEE_ID exists
-                if (!isset($row['EMPLOYEE_ID']) || empty(trim($row['EMPLOYEE_ID']))) {
-                    return [
-                        'error' => true,
-                        'message' => 'We fixed system employee ID. Not found Uploaded data.'
-                    ];
-                }
-        
+                // if (!isset($row['EMPLOYEE_ID']) || empty(trim($row['EMPLOYEE_ID']))) {
+                //     return [
+                //         'error' => true,
+                //         'message' => 'We fixed system employee ID. Not found Uploaded data.'
+                //     ];
+                // }
                 $employeeId = $row['EMPLOYEE_ID'];
                 $status = 'EmployeeNotFound';
                 if (!empty($row['DATE_OF_PAYMENT'])) {
