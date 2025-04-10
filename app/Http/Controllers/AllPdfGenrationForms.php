@@ -127,7 +127,6 @@ class AllPdfGenrationForms extends Controller
             'StatesData' => $StatesData,
             'page' => "ALLPdfGenForm.all_pdf_generation_form_list",
         ];
-
         // Return the view with the data
         return view('admin-main-view')->with($data);
     }
