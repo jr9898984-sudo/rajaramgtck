@@ -51,11 +51,11 @@ class MonthlyAttendanceController extends Controller
         $data['page'] = "AttendanceRegister.attendance_register_list";
         $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
         $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
-
+    
         // Extracting filters from request
         $month = $request->input('month');  // Format: YYYY-MM
         $branch = $request->input('branch'); 
-
+    
         // Fetching filtered attendance data based on month and branch
         $query = DB::table('attendance_register as ag')
             ->join('emp_company_table as ec', 'ag.employee_id', '=', 'ec.emp_comapny_job_id')
@@ -80,46 +80,61 @@ class MonthlyAttendanceController extends Controller
                 'eb.branch_name',
                 'eb.branch_entity_id',
                 'c.company_name',  // Fetch company name
-                'ce.entity_name',  // Fetch entity name
+                'ce.entity_name'   // Fetch entity name
             );
-
+    
         // Apply filters if provided
         if ($month) {
             $query->whereYear('ag.monthly_start_date', \Carbon\Carbon::parse($month)->year)
-                ->whereMonth('ag.monthly_start_date', \Carbon\Carbon::parse($month)->month);
+                  ->whereMonth('ag.monthly_start_date', \Carbon\Carbon::parse($month)->month);
         }
-
+    
         // Get the filtered records
         $employees = $query->get();
-
-        // Iterate over the employees to decode 'emp_details' and add 'NO_OF_PAYABLE_DAYS'
+    
+        // Define status categories
+        $nonPayable = ['A', 'L', '0'];
+        $halfDayStatuses = ['P/A', 'A/P', 'H/P', 'P/H', 'P:A', 'A:P'];
+    
+        // Iterate over the employees to decode 'emp_details' and calculate attendance metrics
         foreach ($employees as $employee) {
             $empDetails = !empty($employee->emp_details) ? json_decode($employee->emp_details, true) : [];
-            $employee->NO_OF_PAYABLE_DAYS = $empDetails['NO_OF_PAYABLE_DAYS'] ?? 'N/A';
-        }
-        
-        // Iterate over employees to decode `emp_details` and count Present (P) and Absent (A)
-        foreach ($employees as $employee) {
-            $empDetails = !empty($employee->emp_details) ? json_decode($employee->emp_details, true) : [];
-
-            // Exclude non-date keys (like BRANCH_CODE, ESI_NO, etc.)
+    
+            // Filter to only date keys in DD-MM-YYYY format
             $attendanceData = array_filter($empDetails, function ($key) {
-                return preg_match('/^\d{2}-\d{2}-\d{4}$/', $key); // Matches "DD-MM-YYYY" format
+                return preg_match('/^\d{2}-\d{2}-\d{4}$/', $key);
             }, ARRAY_FILTER_USE_KEY);
-
-            // Count Present (P) and Absent (A)
-            $presentCount = count(array_filter($attendanceData, fn($status) => $status === 'P'));
-            $absentCount = count(array_filter($attendanceData, fn($status) => $status === 'A'));
-
-            // Assign the counts to the employee object
+    
+            $presentCount = 0;
+            $absentCount = 0;
+            $payableDays = 0;
+    
+            foreach ($attendanceData as $status) {
+                if ($status === 'P') {
+                    $presentCount++;
+                } elseif ($status === 'A') {
+                    $absentCount++;
+                }
+    
+                if (in_array($status, $nonPayable)) {
+                    continue;
+                } elseif (in_array($status, $halfDayStatuses)) {
+                    $payableDays += 0.5;
+                } else {
+                    $payableDays += 1;
+                }
+            }
+    
             $employee->PRESENT_COUNT = $presentCount;
             $employee->ABSENT_COUNT = $absentCount;
+            $employee->NO_OF_PAYABLE_DAYS = $payableDays;
         }
-
+    
         // Pass the filtered data to the view
         $data['attendance'] = $employees;
         return view('admin-main-view', $data);
     }
+    
 
     
 
@@ -632,52 +647,74 @@ foreach ($headers as $key => $header) {
 }
 
 
-    public function update(Request $request, $id)
-    {
-        $attendance = AttendanceRegister::findOrFail($id);
+public function update(Request $request, $id)
+{
+    $attendance = AttendanceRegister::findOrFail($id);
+
+    // Decode existing and new details
+    $oldDetails = json_decode($attendance->emp_details, true);
+    $newDetails = $request->input('emp_details');
+
+    // Variables for validation
+    $calculatedHD = 0;
+    $calculatedPayableDays = 0;
+
+    foreach ($newDetails as $key => $value) {
+        if (preg_match('/\d{2}-\d{2}-\d{4}/', $key)) { // key is a date
+            if ($value === 'H') {
+                $calculatedHD++;
+            }
+            if ($value === 'P:A' || $value === 'A:P') {
+                $calculatedPayableDays += 0.5;
+            } elseif (!in_array($value, ['A', 'E', '0', '-'])) {
+                $calculatedPayableDays++;
+            }
+        }
+    }
+
     
-        // Decode existing employee details
-        $empDetails = json_decode($attendance->emp_details, true);
-        
-        // Get input data
-        $inputDetails = $request->input('emp_details');
-    
-        // Count "H" occurrences for HD
-        $calculatedHD = 0;
-        $calculatedPayableDays = 0;
-    
-        foreach ($inputDetails as $key => $value) {
-            if (preg_match('/\d{2}-\d{2}-\d{4}/', $key)) { // If the key is a date
-                if ($value === 'H') {
-                    $calculatedHD++;
-                }
-                if ($value === 'P:A' || $value === 'A:P') {
-                    $calculatedPayableDays += 0.5; // Half-day present
-                } elseif (!in_array($value, ['A', 'E', '0', '-'])) {
-                    $calculatedPayableDays++; // Count full days
+
+    // Update daily attendance if date entries changed
+    $employeeId = $newDetails['EMPLOYEE_ID'];
+
+    $employee = DB::table('emp_company_table')
+        ->where('employee_id', $employeeId)
+        ->select('emp_comapny_job_id')
+        ->first();
+
+    $empJobId = $employee->emp_comapny_job_id ?? null;
+
+    if ($empJobId) {
+        foreach ($newDetails as $key => $newStatus) {
+            if (preg_match('/\d{2}-\d{2}-\d{4}/', $key)) {
+                $oldStatus = $oldDetails[$key] ?? null;
+                if ($oldStatus !== $newStatus) {
+                    // Convert date format to Y-m-d
+                    $date = \Carbon\Carbon::createFromFormat('d-m-Y', $key)->format('Y-m-d');
+
+                    \DB::table('daily_attendance_register')->updateOrInsert(
+                        [
+                            'employee_id' => $empJobId,
+                            'attendance_date' => $date,
+                        ],
+                        [
+                            'attendance_status' => $newStatus,
+                            'updated_at' => now()
+                        ]
+                    );
                 }
             }
         }
-    
-        // Validate HD
-        if ((int)$inputDetails['HD'] !== $calculatedHD) {
-            return back()->withErrors(['emp_details.HD' => "Mismatch in Holiday Count! Expected: $calculatedHD, Given: {$inputDetails['HD']}"])->withInput();
-        }
-    
-        // Validate NO_OF_PAYABLE_DAYS
-        if ((float) trim($inputDetails['NO_OF_PAYABLE_DAYS']) !== (float) $calculatedPayableDays) {
-            return back()->withErrors([
-                'emp_details.NO_OF_PAYABLE_DAYS' => "Mismatch in Payable Days! Expected: $calculatedPayableDays, Given: {$inputDetails['NO_OF_PAYABLE_DAYS']}"
-            ])->withInput();
-        }
-        
-    
-        // Save updated details
-        $attendance->emp_details = json_encode($inputDetails);
-        $attendance->save();
-    
-        return redirect()->route('file-display-view-month')->with('success', 'Attendance updated successfully.');
     }
+
+
+    // Save the updated attendance register
+    $attendance->emp_details = json_encode($newDetails);
+    $attendance->save();
+
+    return redirect()->route('file-display-view-month')->with('success', 'Attendance updated successfully.');
+}
+
     
 
 }

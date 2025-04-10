@@ -28,10 +28,6 @@
 
                                 
                                 <div class="row">
-                                    <div class="form-floating col-md-4 mb-3">
-                                        <input type="text" class="form-control" id="employee_id" value="{{ $employee->employee_id ?? 'N/A' }}" readonly>
-                                        <label for="employee_id" class="ps-4">Employee ID</label>
-                                    </div>
 
                                     @foreach($empDetails as $key => $value)
                                         <div class="form-floating col-md-4 mb-3">
