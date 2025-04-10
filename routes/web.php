@@ -867,3 +867,5 @@ Route::prefix('payregreport')->group(function () {
 });
 Route::post('/viewentityupdate', [Entity_controller::class, 'viewentitystore'])->name('entity.viewentitystore');
 
+
+Route::get('/olddataRead', [AttendanceController::class, 'olddataRead'])->name('attendance.olddataRead');
