@@ -305,7 +305,10 @@ class AllPdfGenrationForms extends Controller
                 break;
             case 'pay':
                 $detailsData = collect($this->fetchPayData($name, $branchId, $startDateCycle, $endDateCycle, $branchCode));
-
+                $dailyPCounts =0;
+                $totalPayableDays = 0;
+                $salaryData = 0;
+                $totalOtHours = 0;
                 break;
             default:
                 return back()->withErrors(['error' => 'Invalid form name provided.']);
