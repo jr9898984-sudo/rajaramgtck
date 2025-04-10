@@ -173,7 +173,6 @@ try {
         // Step 3: Check for unique fields while excluding current employee (if updating)
         $duplicateErrors = [];
 
-        $officialEmail = $rowData['OFFICIAL_EMAIL_ID'] ?? null;
         $bankAccount = $rowData['BANK_ACCOUNT_NUMBER'] ?? null;
         $aadhaarNumber = $rowData['AADHAAR_CARD_NUMBER'] ?? null;
         $panNumber = $rowData['PAN_CARD_NUMBER'] ?? null;
@@ -184,10 +183,7 @@ try {
     
         // Query the database while excluding the current employee's record (using emp_personal_id)
         $existingRecords = [
-            'official_email' => $officialEmail ? DB::table('emp_contact_info')
-                ->where('official_email', $officialEmail)
-                ->where('emp_personal_details_id', '!=', $emp_personal_id) // Exclude current record
-                ->exists() : false,
+            
         
             'bank_account_number' => $bankAccount ? DB::table('bank_detail')
                 ->where('bank_account_number', $bankAccount)
@@ -206,9 +202,7 @@ try {
         ];
         
         // Add errors dynamically based on existence
-        if ($existingRecords['official_email']) {
-            $duplicateErrors[] = "Official Email '{$officialEmail}' is already in use.";
-        }
+    
         if ($existingRecords['bank_account_number']) {
             $duplicateErrors[] = "Bank Account Number '{$bankAccount}' is already assigned to another employee.";
         }
