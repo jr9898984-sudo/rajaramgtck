@@ -29,6 +29,8 @@ class EmpJobsDeptDetail extends Model
         'shift_start_time',
         'shift_end_time',
         'total_break_hours',
+        'esi_no',
+        'pf_no',
         'is_active',
     ];
 
