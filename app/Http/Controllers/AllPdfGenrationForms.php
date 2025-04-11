@@ -127,7 +127,6 @@ class AllPdfGenrationForms extends Controller
             'StatesData' => $StatesData,
             'page' => "ALLPdfGenForm.all_pdf_generation_form_list",
         ];
-
         // Return the view with the data
         return view('admin-main-view')->with($data);
     }
@@ -305,7 +304,7 @@ class AllPdfGenrationForms extends Controller
                 break;
             case 'pay':
                 $detailsData = collect($this->fetchPayData($name, $branchId, $startDateCycle, $endDateCycle, $branchCode));
-                $dailyPCounts =0;
+              
                 $totalPayableDays = 0;
                 $salaryData = 0;
                 $totalOtHours = 0;
@@ -363,7 +362,7 @@ class AllPdfGenrationForms extends Controller
             'details' => $detailsData,
             'dates' => $dates,
             'dailyAttendance' => $dailyAttendance,
-            'dailyPCounts' => $dailyPCounts,
+            'dailyPCounts' => isset($dailyPCounts) ? $dailyPCounts : 0,
             'totalPayableDays' => $totalPayableDays,
             'salaryData' => $salaryData,
             'totalOtHours' => $totalOtHours,
@@ -659,6 +658,9 @@ class AllPdfGenrationForms extends Controller
 
     public function fetchPayData($generateFormName, $branchSelect, $startDateCycle, $endDateCycle, $branchCode)
     {
+        $year = date('Y', strtotime($startDateCycle));
+        
+
         $payRegisterDetails = PayRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
             ->join('sub_pay_reg as spr', 'spr.pay_reg_id', '=', 'pay_register.pay_reg_id')
             ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
@@ -826,7 +828,7 @@ class AllPdfGenrationForms extends Controller
                     }
                 }
             }
-
+   
             // Add calculated values to each item
             $item->recovery = $recovery;
             $item->pending = $pending;
@@ -835,9 +837,9 @@ class AllPdfGenrationForms extends Controller
             $item->recovery_damages = $recovery_damages;
             $item->pending_damages = $pending_damages;
             $item->beginingOfMonth_damages = $beginingOfMonth_damages;
+            $item->p_count = $totalPCount;
 
-            $item->present_days = $totalPCount;
-
+            $item->current_damages = $current_damages;
             return $item;
         });
     }
