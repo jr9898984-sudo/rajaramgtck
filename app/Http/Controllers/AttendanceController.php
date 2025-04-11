@@ -199,15 +199,13 @@ class AttendanceController extends Controller
         ->map(fn($i) => $selectedstartDate->copy()->addDays($i)->format('d-m-Y'))
         ->all();
     
-            // Step 2: Convert uploaded Excel dates
             $uploadedexceldatesOnly = collect($uploadsheet[0])
-            ->filter(fn($v) => preg_match('/^\d{2}-\d{2}-\d{4}$/', $v))
-            ->map(fn($date) => Carbon::createFromFormat('d-m-Y', $date)->format('d-m-Y')) // normalize
+            ->filter(fn($v) => is_numeric($v)) // filter Excel serial numbers
+            ->map(fn($excelDate) => Carbon::instance(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($excelDate))->format('d-m-Y'))
             ->values()
             ->all();
-            
 
-    
+        
         if ($missingDates = array_diff($expectedDates, $uploadedexceldatesOnly)) {
             return ['error' => 'Missing required Dates: ' . implode(', ', $missingDates)];
         }
