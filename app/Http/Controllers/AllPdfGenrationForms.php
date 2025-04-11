@@ -393,12 +393,17 @@ class AllPdfGenrationForms extends Controller
             ->leftJoin('designation', 'designation.designation_id', '=', 'ej.designation')
             ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
             ->leftJoin('master_holidays', function ($join) use ($month, $year) {
-                $join->on('master_holidays.state_id', '=', 'states.id')
-                    ->whereMonth('master_holidays.date', '=', $month)
-                    ->whereYear('master_holidays.date', '=', $year);
+                $join->on(function ($query) {
+                    $query->on('master_holidays.state_id', '=', DB::raw('states.id'))
+                          ->orWhere('master_holidays.state_id', '=', 0); // Global holidays
+                })
+                ->whereMonth('master_holidays.date', '=', $month)
+                ->whereYear('master_holidays.date', '=', $year);
             })
-            ->leftJoin('company_holidays_list as chl1', 'chl1.holiday_id', '=', 'master_holidays.holiday_id')
-            ->leftJoin('company_holidays_list as chl2', 'chl2.branch_id', '=', 'attendance_register.branch_entity_id')
+            ->leftJoin('company_holidays_list as chl1', function($join) use ($branchSelect) {
+                $join->on('chl1.holiday_id', '=', 'master_holidays.holiday_id')
+                     ->where('chl1.branch_id', '=', $branchSelect);
+            })
             ->where('attendance_register.branch_entity_id', $branchSelect)
             ->where('attendance_register.is_active', 1)
             ->where('attendance_register.monthly_start_date', $startDateCycle)
@@ -434,11 +439,15 @@ class AllPdfGenrationForms extends Controller
                 'ej.total_break_hours',
                 'ej.esi_no',
                 'ej.pf_no',
-                DB::raw('GROUP_CONCAT(DISTINCT CONCAT(DATE_FORMAT(master_holidays.date, "%d-%m-%Y"), " - ", master_holidays.holiday_name, " - ", master_holidays.holiday_type) ORDER BY master_holidays.date ASC SEPARATOR ", ") as holiday_details')
-            )
+                DB::raw('GROUP_CONCAT(DISTINCT 
+                IF(chl1.holiday_id IS NOT NULL, 
+                    CONCAT(DATE_FORMAT(master_holidays.date, "%d-%m-%Y"), " - ", master_holidays.holiday_name, " - ", master_holidays.holiday_type), 
+                    NULL
+                ) 
+            ORDER BY master_holidays.date ASC SEPARATOR ", ") as holiday_details')
+                        )
             ->groupBy('emp_company_table.employee_id')
             ->get();
-
         $employeeIds = $attendanceData->pluck('emp_comapny_job_id');
 
         $dailyAttendance = DB::table('daily_attendance_register')
@@ -505,6 +514,9 @@ class AllPdfGenrationForms extends Controller
 
         $salaryData = DB::table('sub_pay_reg')
             ->join('pay_register', 'sub_pay_reg.pay_reg_id', '=', 'pay_register.pay_reg_id')
+            ->where('pay_register.branch_entity_id',$branchSelect)
+            ->whereMonth('pay_register.monthly_start_date',$month)
+            ->whereYear('pay_register.monthly_start_date',$year)
             ->select(
                 'sub_pay_reg.employee_id',
                 DB::raw('YEAR(pay_register.monthly_start_date) as year'),
@@ -523,7 +535,6 @@ class AllPdfGenrationForms extends Controller
             ->orderBy('year')
             ->orderBy('month')
             ->get();
-
         $salaryMap = $salaryData->keyBy('employee_id');
 
         foreach ($attendanceData as $data) {
@@ -545,7 +556,94 @@ class AllPdfGenrationForms extends Controller
                 $data->ot_hours = 0;
             }
         }
+        $absentDaysPerEmployee = [];
 
+        foreach ($dailyAttendance as $employeeId => $attendances) {
+            $absent = 0;
+
+            foreach ($attendances as $attendance) {
+                if ($attendance->attendance_status === 'A') {
+                    $absent++;
+                }
+            }
+
+            $absentDaysPerEmployee[$employeeId] = $absent;
+        }
+        foreach ($attendanceData as $data) {
+            $empId = $data->emp_comapny_job_id;
+            $data->noOfAbsentDays = $absentDaysPerEmployee[$empId] ?? 0;
+        }
+        
+
+
+
+        $salaryMap = $salaryData->keyBy('employee_id');
+        foreach ($attendanceData as $data) {
+            $empId = $data->emp_comapny_job_id;
+            $year = date('Y', strtotime($startDateCycle));
+            $month = date('m', strtotime($startDateCycle));
+            $totalDaysInMonth = cal_days_in_month(CAL_GREGORIAN, $month, $year);
+
+            // Retrieve the salary entry from the salaryMap
+            $salaryEntry = $salaryMap->get($empId);
+            $employeeSalary = $salaryEntry ? $salaryEntry->total_salary : 0;
+            $perDayWage = $totalDaysInMonth > 0 ? $employeeSalary / $totalDaysInMonth : 0;
+
+            $totalWagesForNationalHolidays = 0;
+            $totalWagesForRegionalHolidays = 0;
+            $totalWagesForOptionalHolidays = 0;
+
+            // Extract holiday details
+            $holidayDetails = explode(', ', $data->holiday_details);
+            foreach ($holidayDetails as $holidayDetail) {
+                $holidayParts = explode(' - ', $holidayDetail);
+                if (count($holidayParts) !== 3) {
+                    error_log("Skipping invalid holiday detail: " . $holidayDetail);
+                    continue;
+                }
+
+                list($holidayDate, $holidayName, $holidayType) = $holidayParts;
+                $holiday = \DateTime::createFromFormat('d-m-Y', $holidayDate);
+                if (!$holiday) {
+                    error_log("Invalid date format for holiday: " . $holidayDate);
+                    continue;
+                }
+
+                $startDate = new \DateTime($startDateCycle);
+                $endDate = new \DateTime($endDateCycle);
+                if ($holiday >= $startDate && $holiday <= $endDate) {
+                    $formattedHoliday = $holiday->format('Y-m-d');
+                    // Get the daily attendance record for this employee on the holiday date.
+                    $attendanceForEmp = $dailyAttendance[$empId] ?? collect();
+                    $attendanceOnHoliday = $attendanceForEmp->firstWhere('attendance_date', $formattedHoliday);
+                    if ($attendanceOnHoliday) {
+                        $status = $attendanceOnHoliday->attendance_status;
+                        $isPresent = $status === 'P' || in_array($status, $partialStatuses);
+                        if ($isPresent) {
+                            switch (strtolower(trim($holidayType))) {
+                                case 'national':
+                                    $totalWagesForNationalHolidays += ($perDayWage * 2);
+                                    break;
+                                case 'regional':
+                                    $totalWagesForRegionalHolidays += ($perDayWage * 2);
+                                    break;
+                                case 'optional':
+                                    $totalWagesForOptionalHolidays += ($perDayWage * 2);
+                                    break;
+                                default:
+                                    \Log::warning("Unknown holiday type for employee $empId: $holidayType");
+                            }
+                            
+                        }
+                    }
+                }
+            }
+    $totalWagesForRegionalAndOptionalHolidays = $totalWagesForRegionalHolidays + $totalWagesForOptionalHolidays;
+
+    // Attach the calculated holiday wages to the attendance record.
+    $data->totalWagesForNationalHolidays = $totalWagesForNationalHolidays;
+    $data->totalWagesForRegionalAndOptionalHolidays = $totalWagesForRegionalAndOptionalHolidays;
+}
         $totalPayableDays = collect($attendanceData)->sum('noOfPayableDays');
         $totalOtHours = collect($attendanceData)->sum('ot_hours');
         return [
