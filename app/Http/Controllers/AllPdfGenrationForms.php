@@ -1672,7 +1672,7 @@ class AllPdfGenrationForms extends Controller
                         ->join('company_entity', 'company_entity.company_entity_id', '=', 'maternity_benefit.company_entity_id')
                         ->join('company_branch', 'company_branch.branch_entity_id', '=', 'maternity_benefit.branch_entity_id')
                         ->join('emp_jobs_dept_detail as ej', 'emp_company_table.employee_personal_id', '=', 'ej.employee_personal_id')
-                        ->join('pay_register', 'pay_register.employee_id', '=', 'maternity_benefit.employee_id')
+                        // ->join('pay_register', 'pay_register.employee_id', '=', 'maternity_benefit.employee_id')
                         ->leftJoin('designation', 'designation.designation_id', '=', 'ej.designation')
                         ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
                         ->leftJoin('attendance_register', 'attendance_register.employee_id', '=', 'maternity_benefit.employee_id')
@@ -1693,7 +1693,7 @@ class AllPdfGenrationForms extends Controller
                             'ej.group_date_of_joining',
                             'company.company_name',
                             'emp_company_table.employee_id',
-                            DB::raw("JSON_UNQUOTE(JSON_EXTRACT(pay_register.emp_details, '$.BASIC')) as BASIC"),
+                            // DB::raw("JSON_UNQUOTE(JSON_EXTRACT(pay_register.emp_details, '$.BASIC')) as BASIC"),
                             'company_branch.branch_address',
                             'company_branch.location_code',
                             'states.id',
@@ -2895,7 +2895,6 @@ private function calculatePL($detailsData, $month, $employeeId)
 
                 public function generateformUpdf($prefix, $branchId, $year, $State)
                 {
-
 
 
                 $collectedData = $this->formUData($State, $branchId, $year);
