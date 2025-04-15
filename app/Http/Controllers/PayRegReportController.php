@@ -93,7 +93,6 @@ class PayRegReportController extends Controller
                 if (!$payRegister) {
                     return back()->with('error', "Failed to insert PayRegister for employee ID: $employeeId");
                 }
-
                 // Filter only fields that exist in sub_pay_reg
                 $subPayRegColumns = (new SubPayReg())->getFillable();
                 $subPayRegData = Arr::only($empData, $subPayRegColumns);

@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use App\Models\DailyAttendanceRegister;
-
+use PhpOffice\PhpSpreadsheet\Shared\Date;
 
 class AttendanceController extends Controller
 {
@@ -27,7 +27,7 @@ class AttendanceController extends Controller
 
     // Step 2: Process the uploaded file and format the data
     $formattedData = $this->handleFileProcessing($request);
-    // Check if the data is empty or invalid
+// Check if the data is empty or invalid
     if (!empty($formattedData['error'])) {  
         return back()->with('error', $formattedData['error']);
     }
@@ -196,17 +196,20 @@ class AttendanceController extends Controller
         $selectedendDate = Carbon::parse($selectedendDate);
     
         $expectedDates = collect(range(0, $selectedstartDate->diffInDays($selectedendDate)))
-            ->map(fn($i) => $selectedstartDate->copy()->addDays($i)->format('d-m-Y'))
+        ->map(fn($i) => $selectedstartDate->copy()->addDays($i)->format('d-m-Y'))
+        ->all();
+    
+            $uploadedexceldatesOnly = collect($uploadsheet[0])
+            ->filter(fn($v) => is_numeric($v)) // filter Excel serial numbers
+            ->map(fn($excelDate) => Carbon::instance(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($excelDate))->format('d-m-Y'))
+            ->values()
             ->all();
-    
-        $uploadedexceldatesOnly = collect($uploadsheet[0])->filter(fn($v) => is_numeric($v) && $v > 40000)
-            ->map(fn($v) => Carbon::createFromFormat('Y-m-d', '1899-12-30')->addDays($v)->format('d-m-Y'))
-            ->values()->all();
-    
+
+        
         if ($missingDates = array_diff($expectedDates, $uploadedexceldatesOnly)) {
             return ['error' => 'Missing required Dates: ' . implode(', ', $missingDates)];
         }
-    
+
         $headers = array_shift($uploadsheet);
         return [
             'start_date' => $selectedstartDate->format('Y-m-d'),
