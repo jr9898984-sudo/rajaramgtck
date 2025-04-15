@@ -27,10 +27,7 @@
                                     </tr>
                                     <tr>
                                         <td colspan="8">Month</td>
-                                        <td colspan="5">@if (isset($details) && count($details))
-                                                    {{ \Carbon\Carbon::parse($details[0]['date_of_suspension'])->format('F-Y') }}
-
-                                                @endif</td>
+                                        <td colspan="5">{{ $monthyear ?? '' }}</td>
                                     </tr>
                                     
                                     
@@ -64,20 +61,21 @@
                                     @foreach($details as $detail)
                                         <tr style="text-align: center;">
                                             <td>{{ $i++ }}</td>
-                                            <td>{{ $detail->employee_id }}</td>
-                                            <td style="text-align: left;">{{ $detail->fullname }}</td>
-                                            <td style="text-align: left;">{{ $detail->designation_name }}</td>
-                                            <td>{{ $detail->BASIC }}</td>
-                                            <td>{{ $detail->nature_of_misconduct }} and {{ \Carbon\Carbon::parse($detail->date_of_suspension)->format('d M, Y') }}</td>
-                                            <td>{{ \Carbon\Carbon::parse($detail->commencement_start_date)->format('d M, Y') }}</td>
-                                            <td>{{ \Carbon\Carbon::parse($detail->commencement_end_date)->format('d M, Y') }}</td>
-                                            <td>{{ $detail->result_of_enquiry }}</td>
-                                            <td>{{ $detail->percentage_subsistance_allowance }}</td>
-                                            <td>{{ $detail->amount_of_subsistance_allowance_paid }}</td>
+                                            <td>{{ $detail->employee_id ?? 'Nill' }}</td>
+                                            <td style="text-align: left;">{{ $detail->fullname ?? 'Nill' }}</td>
+                                            <td style="text-align: left;">{{ $detail->designation_name ?? 'Nill' }}</td>
+                                            <td>{{ $detail->BASIC ?? 'Nill' }}</td>
+                                            <td>{{ $detail['nature_of_misconduct'] ?? 'Nill' }} and {{ isset($detail['date_of_suspension']) ? \Carbon\Carbon::parse($detail['date_of_suspension'])->format('d M, Y') : 'Nill' }}</td>
+                                            <td>{{ isset($detail['commencement_start_date']) ? \Carbon\Carbon::parse($detail['commencement_start_date'])->format('d M, Y') : 'Nill' }}</td>
+                                            <td>{{ isset($detail['commencement_end_date']) ? \Carbon\Carbon::parse($detail['commencement_end_date'])->format('d M, Y') : 'Nill' }}</td>
+                                            <td>{{ $detail->result_of_enquiry ?? 'Nill' }}</td>
+                                            <td>{{ $detail->percentage_subsistance_allowance ?? 'Nill' }}</td>
+                                            <td>{{ $detail->amount_of_subsistance_allowance_paid ?? 'Nill' }}</td>
                                             <td></td>
-                                            <td>{{ $detail->suspension_remarks }}</td>
+                                            <td>{{ $detail->suspension_remarks ?? 'Nill' }}</td>
                                         </tr>
-                                    @endforeach    
+                                    @endforeach
+   
                                 </tbody>
                             </table>
 

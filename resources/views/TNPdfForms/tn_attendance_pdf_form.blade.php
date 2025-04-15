@@ -243,11 +243,11 @@
                                             <td style="border: 1px solid black; text-align: center;">{{ $detail->employee_id }}</td>
                                             <td style="border: 1px solid black; text-align: center;">@if (!empty($detail->shift_start_time))
                                                     {{ \Carbon\Carbon::parse($detail->shift_start_time)->format('g:i A') }}
-                                                @else - @endif</td>
-                                            <td style="border: 1px solid black; text-align: center;">{{ $detail->total_break_hours }}</td>
+                                                @else Nil @endif</td>
+                                            <td style="border: 1px solid black; text-align: center;">{{ $detail->total_break_hours ?? 'Nil' }}</td>
                                             <td style="border: 1px solid black; text-align: center;">@if (!empty($detail->shift_start_time))
                                                     {{ \Carbon\Carbon::parse($detail->shift_start_time)->format('g:i A') }}
-                                                @else - @endif</td>
+                                                @else Nil @endif</td>
 
                                                     @foreach ($dates as $date)
                                                         @php
@@ -263,7 +263,7 @@
                                             <td style="border: 1px solid black; text-align: center;">{{ $detail->noOfAbsentDays }}</td>
                                             <td style="border: 1px solid black; text-align: center;">{{ number_format($detail->totalWagesForNationalHolidays, 2) }}</td>
                                             <td style="border: 1px solid black; text-align: center;">{{ number_format($detail->totalWagesForRegionalAndOptionalHolidays, 2) }}</td>
-                                            <td style="border: 1px solid black; text-align: center;">-</td>
+                                            <td style="border: 1px solid black; text-align: center;">Nil</td>
                                         </tr>
                                     @endforeach
 

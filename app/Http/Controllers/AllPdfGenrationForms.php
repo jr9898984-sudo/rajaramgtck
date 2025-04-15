@@ -485,7 +485,7 @@ class AllPdfGenrationForms extends Controller
 
         $payableDaysPerEmployee = [];
         $workingHoursPerDay = 8;
-        $nonPayable = ['A', 'L', '0', 'E'];
+        $nonPayable = ['A', 'L', '0', 'E', '-'];
         $halfDayStatuses = ['P/A', 'A/P', 'H/P', 'P/H', 'P:A', 'A:P'];
 
         foreach ($dailyAttendance as $employeeId => $attendances) {
@@ -848,6 +848,7 @@ class AllPdfGenrationForms extends Controller
         {
             // Fetch pay register details with necessary joins
             $payRegisterDetails = PayRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
+                ->join('sub_pay_reg as spr', 'spr.pay_reg_id', '=', 'pay_register.pay_reg_id')
                 ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
                 ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
                 ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
@@ -857,10 +858,10 @@ class AllPdfGenrationForms extends Controller
                 ->where('emp_company_table.is_active', 1)
                 ->select(
                     'pay_register.employee_id',
-                    'pay_register.emp_details',
                     'company.company_name',
                     'company_branch.location_code',
                     'states.state_name',
+                    'spr.*',
                     'states.id',
                     'company_branch.branch_address',
                     'company_branch.branch_entity_id',
@@ -868,7 +869,7 @@ class AllPdfGenrationForms extends Controller
                     'pay_register.monthly_end_date'
                 )
                 ->selectRaw('YEAR(pay_register.monthly_start_date) as year')
-                ->groupBy('pay_register.employee_id', 'company.company_name', 'company_branch.location_code', 'states.state_name', 'company_branch.branch_address', 'pay_register.emp_details')
+                ->groupBy('pay_register.employee_id', 'company.company_name', 'company_branch.location_code', 'states.state_name', 'company_branch.branch_address')
                 ->get();
 
             // Initialize totals
@@ -918,24 +919,19 @@ class AllPdfGenrationForms extends Controller
 
             // Iterate over each pay register detail to calculate totals
             foreach ($payRegisterDetails as $payRegister) {
-                // Decode emp_details to get the individual fields
-                $empDetails = json_decode($payRegister->emp_details, true) ?? [];
-
-
-                // Safely cast values to float, default to 0 if not set
-                $basic = (float) ($empDetails['BASIC'] ?? 0);
-                $ot = (float) ($empDetails['OT'] ?? 0);
-                $daVda = (float) ($empDetails['DA_VDA'] ?? 0);
-                $lwf = (float) ($empDetails['UNPAID_LWF'] ?? 0);
-                $gratuity = (float) ($empDetails['GRATUITY_AMOUNT'] ?? 0);
-                $pt = (float) ($empDetails['PT'] ?? 0);
-                $pf = (float) ($empDetails['PF'] ?? 0);
-                $esi = (float) ($empDetails['ESI'] ?? 0);
-                $tds = (float) ($empDetails['TDS'] ?? 0);
-                $fines = (float) ($empDetails['FINES'] ?? 0);
-                $damages = (float) ($empDetails['DAMAGES_LOSS'] ?? 0);
-                $otherDeduction = (float) ($empDetails['OTHER_DEDUCTION'] ?? 0);
-                $bonus = (float) ($empDetails['ATTENDANCE_BONUS'] ?? 0);
+                    $basic = (float) ($payRegister->BASIC ?? 0);
+                    $ot = (float) ($payRegister->OT ?? 0);
+                    $daVda = (float) ($payRegister->DA_VDA ?? 0);
+                    $lwf = (float) ($payRegister->UNPAID_LWF ?? 0);
+                    $gratuity = (float) ($payRegister->GRATUITY_AMOUNT ?? 0);
+                    $pt = (float) ($payRegister->PT ?? 0);
+                    $pf = (float) ($payRegister->PF ?? 0);
+                    $esi = (float) ($payRegister->ESI ?? 0);
+                    $tds = (float) ($payRegister->TDS ?? 0);
+                    $fines = (float) ($payRegister->FINES ?? 0);
+                    $damages = (float) ($payRegister->DAMAGES_LOSS ?? 0);
+                    $otherDeduction = (float) ($payRegister->OTHER_DEDUCTION ?? 0);
+                    $bonus = (float) ($payRegister->ATTENDANCE_BONUS ?? 0);
 
                 // Determine which quarter the entry belongs to
                 $startMonth = \Carbon\Carbon::parse($payRegister->monthly_start_date)->month;
@@ -1322,6 +1318,7 @@ class AllPdfGenrationForms extends Controller
             ->join('emp_jobs_dept_detail as ej', 'emp_company_table.employee_personal_id', '=', 'ej.employee_personal_id')
             ->join('address_details', 'address_details.emp_personal_details_id', '=', 'emp_company_table.employee_personal_id')
             ->join('pay_register', 'pay_register.employee_id', '=', 'suspension.employee_id')
+            ->join('sub_pay_reg as spr', 'spr.pay_reg_id', '=', 'pay_register.pay_reg_id')
             ->leftJoin('designation', 'designation.designation_id', '=', 'ej.designation')
             ->leftJoin('department', 'department.department_id', '=', 'ej.department')
             ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
@@ -1336,10 +1333,9 @@ class AllPdfGenrationForms extends Controller
                               IFNULL(employee_personal_details.last_name, '')
                           ) as fullname"),
                 'suspension.*',
-                'pay_register.emp_details',
                 'company.company_name',
+                'spr.BASIC',
                 'emp_company_table.employee_id',
-                DB::raw("JSON_UNQUOTE(JSON_EXTRACT(pay_register.emp_details, '$.BASIC')) as BASIC"),
                 'company_branch.branch_address',
                 'company_branch.location_code',
                 'states.state_name',
@@ -1399,9 +1395,8 @@ class AllPdfGenrationForms extends Controller
             } else {
                 $detailsnillData = $this->supensionNillData($branchId, $stateID);
                 $detailsnillData = collect($detailsnillData);
-                $data = ['detailsnillData' => $detailsnillData]; // ✅ Fixed missing semicolon
+                $data = ['details' => $detailsnillData]; // ✅ Fixed missing semicolon
             }
-
             // Fetch state-wise forms for the given state ID
             $stwa = StateWiseAllForms::where('state_id', $stateID)
                 ->where('form_prefix', $prefix)
@@ -1440,6 +1435,7 @@ class AllPdfGenrationForms extends Controller
         $data = PayRegister::with(['company', 'companyEntity', 'branchEntity'])
             ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
             ->join('company_branch as cb1', 'cb1.branch_entity_id', '=', 'pay_register.branch_entity_id')
+            ->join('sub_pay_reg as spr', 'spr.pay_reg_id', '=', 'pay_register.pay_reg_id')
             ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
             ->join('emp_jobs_dept_detail', 'emp_jobs_dept_detail.employee_personal_id', '=', 'emp_company_table.employee_personal_id')
             ->join('company', 'company.company_id', '=', 'cb1.company_id')
@@ -1455,7 +1451,7 @@ class AllPdfGenrationForms extends Controller
             })
             ->where('pay_register.branch_entity_id', $branchSelect)
             ->whereRaw("DATE_FORMAT(pay_register.monthly_start_date, '%Y-%m') = ?", [$advanceDate])
-            ->whereRaw("CAST(JSON_UNQUOTE(JSON_EXTRACT(pay_register.emp_details, '$.SAL_ADV')) AS DECIMAL) > 0")
+            ->whereRaw("CAST(spr.SAL_ADV AS DECIMAL(10,2)) > 0")
             ->select(
                 DB::raw("CONCAT(
                     IFNULL(employee_personal_details.first_name, ''), ' ',
@@ -1483,7 +1479,6 @@ class AllPdfGenrationForms extends Controller
                 'states.id',
                 'department.department_name',
                 'pay_register.monthly_start_date',
-                'pay_register.emp_details'
             )
             ->get();
             if ($data->isEmpty()) {
@@ -2318,7 +2313,6 @@ private function calculatePL($detailsData, $month, $employeeId)
             ->select('state_id', 'form_prefix', 'form_name', 'function_url_name')
             ->get()
             ->groupBy('state_id');
-
         // Fetch state dynamically from DB
         $tamilNaduState = DB::table('states')->where('state_name', 'Tamil Nadu')->first();
 
