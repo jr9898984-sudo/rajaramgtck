@@ -2483,6 +2483,7 @@ private function calculatePL($detailsData, $month, $employeeId)
     {
         // Fetch employee details
         $payRegisterDetails = PayRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
+            ->join('sub_pay_reg as spr', 'spr.pay_reg_id', '=', 'pay_register.pay_reg_id')
             ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
             ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
             ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
@@ -2501,7 +2502,8 @@ private function calculatePL($detailsData, $month, $employeeId)
                         ) as fullname"),
                 'emp_company_table.employee_id',
                 'pay_register.pay_reg_id',
-                'pay_register.emp_details',
+                'spr.*',
+                // 'pay_register.emp_details',
                 'company.company_name',
                 'company_branch.location_code',
                 'states.id',
@@ -2525,7 +2527,7 @@ private function calculatePL($detailsData, $month, $employeeId)
         }
         // Loop through employees and compute totals
         $payRegisterDetails->each(function ($item) use (&$totalEmolumentsPayable, &$totalFines, &$totalDeductions, &$totalnetpayable, &$countEmployeesWithDeductions) {
-            $empDetails = json_decode($item->emp_details, true);
+            $empDetails = $item->emp_details;
 
                             // Add to total emoluments payable
                         $totalEmolumentsPayable += getNumericValue($empDetails['BASIC'] ?? 0)
@@ -2626,60 +2628,6 @@ private function calculatePL($detailsData, $month, $employeeId)
         });
     }
 
-        // public function lwflist(Request $request) {
-        //     // $data['page'] = "FormBLWF.lwf_monthly_wise";
-        //     $data['page'] = "FormBLWF.lwf_monthly_pdf_list";
-
-        //     // Fetch the branchSelect parameter from the request or default to null
-        //     $branch = $request->query('branch', null);
-
-        //     // Fetch company hierarchy
-        //     $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
-
-        //     // Base query for fetching pay register and related data
-        //     $query = PayRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
-        //         ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
-        //         ->join('company_branch', 'company_branch.branch_entity_id', '=', 'pay_register.branch_entity_id')
-        //         ->join('states', 'company_branch.branch_state_id', '=', 'states.id') // Joining the states table
-        //         ->where('pay_register.is_active', 1)
-        //         ->select(
-        //             DB::raw("CONCAT(
-        //                         IFNULL(employee_personal_details.first_name, ''), ' ',
-        //                         IFNULL(employee_personal_details.middle_name, ''), ' ',
-        //                         IFNULL(employee_personal_details.last_name, '')
-        //                     ) as fullname"),
-        //             'pay_register.*',
-        //             'pay_register.branch_entity_id',
-        //             'pay_register.emp_details',
-        //             'emp_company_table.employee_id',
-        //             'company_branch.branch_name',
-        //             'states.id',        // Selecting states.id
-        //             'states.state_name', // Selecting states.state_name
-        //             DB::raw("JSON_UNQUOTE(JSON_EXTRACT(pay_register.emp_details, '$.BRANCH_CODE')) AS branch_code") // Extracting BRANCH_CODE from the JSON column
-        //         )
-        //         ->groupBy('pay_register.monthly_start_date', 'pay_register.branch_entity_id');
-
-        //     // Apply branch filter if branchSelect is provided
-        //     if ($branch) {
-        //         $query->where('pay_register.branch_entity_id', $branch);
-        //     }
-
-
-        //     // Execute the query and fetch the results
-        //     $payRecords = $query->get();
-        //     $collectid = collect($payRecords->pluck('id')); // Ensure it's a collection
-        //     $stateWiseForms  = StateWiseAllForms::whereIn('state_id', $collectid)->get();
-        //     $data['stateswiseprefix'] = $stateWiseForms->groupBy('state_id')->map(function ($forms) {
-        //         return $forms->pluck('form_prefix');
-        //     });
-
-        //     // Debug the output
-
-
-        //     $data['lwfwages'] = $payRecords;
-        //     // Return the view with the data
-        //     return view('admin-main-view', $data);
-        // }
         public function lwflist(Request $request) {
             $data['page'] = "FormBLWF.lwf_monthly_pdf_list";
 
@@ -2703,14 +2651,16 @@ private function calculatePL($detailsData, $month, $employeeId)
                             ) as fullname"),
                     'pay_register.*',
                     'pay_register.branch_entity_id',
-                    'pay_register.emp_details',
+                    // 'pay_register.emp_details',
                     'pay_register.monthly_start_date',
 
                     'emp_company_table.employee_id',
                     'company_branch.branch_name',
+                    'company_branch.branch_prefix',
+
                     'states.id as state_id',
                     'states.state_name',
-                    DB::raw("JSON_UNQUOTE(JSON_EXTRACT(pay_register.emp_details, '$.BRANCH_CODE')) AS branch_code")
+                    // DB::raw("JSON_UNQUOTE(JSON_EXTRACT(pay_register.emp_details, '$.BRANCH_CODE')) AS branch_code")
                 )
                 ->groupBy('pay_register.monthly_start_date', 'pay_register.branch_entity_id');
 
@@ -2745,7 +2695,7 @@ private function calculatePL($detailsData, $month, $employeeId)
                         return [
                             'branch_entity_id' => $payRecord->branch_entity_id,
                             'branch_name'      => $payRecord->branch_name,
-                            'branch_code'      => $payRecord->branch_code,
+                            'branch_code'      => $payRecord->branch_prefix,
                             'state_id'         => $payRecord->state_id,
                             'state_name'       => $payRecord->state_name,
                             'monthly_start_date' => $payRecord->monthly_start_date,
