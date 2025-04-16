@@ -2839,7 +2839,6 @@ private function calculatePL($detailsData, $month, $employeeId)
                 public function generateformUpdf($prefix, $branchId, $year, $State)
                 {
 
-
                 $collectedData = $this->formUData($State, $branchId, $year);
 
 
@@ -3137,14 +3136,12 @@ private function calculatePL($detailsData, $month, $employeeId)
                             employee_status.employee_status
                         ")
                         ->get();
-
                     return $FHEDCData;
                 }
 
 
         public function formUData($State, $branchId, $year)
         {
-
             $Establishmentdetails = BranchEntity::join('company', 'company.company_id', '=', 'company_branch.company_id')
             ->join('states', 'states.id', '=', 'company_branch.branch_state_id')
             ->where('company_branch.branch_entity_id', $branchId)
@@ -3178,9 +3175,9 @@ private function calculatePL($detailsData, $month, $employeeId)
                     'states.id as state_id'
                 )
                 ->get();
-
             // Fetch Payroll Data
             $payrollData = PayRegister::join('company_branch', 'company_branch.branch_entity_id', '=', 'pay_register.branch_entity_id')
+                ->join('sub_pay_reg as spr', 'spr.pay_reg_id', '=', 'pay_register.pay_reg_id')
                 ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
                 ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
                 ->join('states', 'states.id', '=', 'company_branch.branch_state_id')
@@ -3190,6 +3187,7 @@ private function calculatePL($detailsData, $month, $employeeId)
                 ->where('company_branch.branch_state_id', $State)
                 ->select(
                     'pay_register.*',
+                    'spr.*',
                     'company_branch.branch_name',
                     'states.state_name',
                     'employee_personal_details.gender',
@@ -3263,6 +3261,10 @@ private function calculatePL($detailsData, $month, $employeeId)
 
                 $AdditionalLeaveANDMaternitybenefitpaid = Maternity_Benefit::join('pay_register as pr', function ($join) {
                     $join->on('maternity_benefit.employee_id', '=', 'pr.employee_id');
+
+                })
+                ->join('sub_pay_reg as spr', function ($join) {
+                    $join->on('spr.pay_reg_id', '=', 'pr.pay_reg_id');
                 })
                 ->leftJoin('company_branch as cb', 'cb.branch_entity_id', '=', 'pr.branch_entity_id')
                 ->where(function ($query) use ($branchId) {
@@ -3294,14 +3296,13 @@ private function calculatePL($detailsData, $month, $employeeId)
                     GROUP_CONCAT(DISTINCT maternity_benefit.employee_id) AS all_claims_received_employees,
 
                     -- Total Benefit Paid
-                    COUNT(DISTINCT CASE WHEN JSON_UNQUOTE(JSON_EXTRACT(pr.emp_details, '$.MATERNITY_BENEFIT')) IS NOT NULL THEN maternity_benefit.employee_id END) AS medical_bons_claimed_employees,
+                      COUNT(DISTINCT CASE WHEN spr.MATERNITY_BENEFIT IS NOT NULL AND spr.MATERNITY_BENEFIT != '' THEN maternity_benefit.employee_id END) AS medical_bonus_claimed_employees,
+                        SUM(IFNULL(spr.MATERNITY_BENEFIT, 0)) AS total_compensation_medical_bonus_paid
 
-                    SUM(IFNULL(CAST(JSON_UNQUOTE(JSON_EXTRACT(pr.emp_details, '$.MATERNITY_BENEFIT')) AS DECIMAL(10,2)), 0)) AS total_compensation_medical_bonus_paid
                 ")
                 ->first();
-
-
                 $payrollDataonlyforearned = PayRegister::join('company_branch', 'company_branch.branch_entity_id', '=', 'pay_register.branch_entity_id')
+                ->join('sub_pay_reg as spr', 'spr.pay_reg_id', '=', 'pay_register.pay_reg_id')
                 ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
                 ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
                 ->join('emp_jobs_dept_detail', 'employee_personal_details.emp_per_id', '=', 'emp_jobs_dept_detail.employee_personal_id')
@@ -3312,35 +3313,34 @@ private function calculatePL($detailsData, $month, $employeeId)
                 ->where('company_branch.branch_state_id', $State)
                 ->where('attendance_register.branch_entity_id', $branchId)
                 ->whereYear('attendance_register.monthly_start_date', $year)
-                ->whereRaw("JSON_UNQUOTE(JSON_EXTRACT(pay_register.emp_details, '$.Earned_Cashless_Forward')) IS NOT NULL")
-                ->whereRaw("JSON_UNQUOTE(JSON_EXTRACT(pay_register.emp_details, '$.Earned_Cashless_Forward')) != ''
-                            AND JSON_UNQUOTE(JSON_EXTRACT(pay_register.emp_details, '$.Earned_Cashless_Forward')) != '0'")
+                ->whereRaw("JSON_UNQUOTE(JSON_EXTRACT(spr.Earned_Cashless_Forward, '$.Earned_Cashless_Forward')) IS NOT NULL")
+                ->whereRaw("JSON_UNQUOTE(JSON_EXTRACT(spr.Earned_Cashless_Forward, '$.Earned_Cashless_Forward')) != '' 
+                            AND JSON_UNQUOTE(JSON_EXTRACT(spr.Earned_Cashless_Forward, '$.Earned_Cashless_Forward')) != '0'")
                 ->selectRaw("
                     SUM(CASE WHEN LOWER(employee_personal_details.gender) = 'male'
-                            AND JSON_SEARCH(attendance_register.emp_details, 'one', 'PL') IS NOT NULL THEN 1 ELSE 0 END) as male_pl_leaves_taken,
+                             AND JSON_SEARCH(attendance_register.emp_details, 'one', 'PL') IS NOT NULL THEN 1 ELSE 0 END) as male_pl_leaves_taken,
                     SUM(CASE WHEN LOWER(employee_personal_details.gender) = 'female'
-                            AND JSON_SEARCH(attendance_register.emp_details, 'one', 'PL') IS NOT NULL THEN 1 ELSE 0 END) as female_pl_leaves_taken,
-
+                             AND JSON_SEARCH(attendance_register.emp_details, 'one', 'PL') IS NOT NULL THEN 1 ELSE 0 END) as female_pl_leaves_taken,
+            
                     SUM(CASE WHEN LOWER(employee_personal_details.gender) = 'male'
-                            THEN CAST(JSON_UNQUOTE(JSON_EXTRACT(pay_register.emp_details, '$.Earned_Cashless_Forward')) AS DECIMAL(10,2)) ELSE 0 END) as male_total_compensation,
+                             THEN CAST(JSON_UNQUOTE(JSON_EXTRACT(spr.Earned_Cashless_Forward, '$.Earned_Cashless_Forward')) AS DECIMAL(10,2)) ELSE 0 END) as male_total_compensation,
                     SUM(CASE WHEN LOWER(employee_personal_details.gender) = 'female'
-                            THEN CAST(JSON_UNQUOTE(JSON_EXTRACT(pay_register.emp_details, '$.Earned_Cashless_Forward')) AS DECIMAL(10,2)) ELSE 0 END) as female_total_compensation,
-
+                             THEN CAST(JSON_UNQUOTE(JSON_EXTRACT(spr.Earned_Cashless_Forward, '$.Earned_Cashless_Forward')) AS DECIMAL(10,2)) ELSE 0 END) as female_total_compensation,
+            
                     GROUP_CONCAT(DISTINCT CASE WHEN LOWER(employee_personal_details.gender) = 'male'
-                                            THEN pay_register.monthly_start_date END ORDER BY pay_register.monthly_start_date ASC) as male_monthly_start_dates,
+                                    THEN pay_register.monthly_start_date END ORDER BY pay_register.monthly_start_date ASC) as male_monthly_start_dates,
                     GROUP_CONCAT(DISTINCT CASE WHEN LOWER(employee_personal_details.gender) = 'female'
-                                            THEN pay_register.monthly_start_date END ORDER BY pay_register.monthly_start_date ASC) as female_monthly_start_dates,
-
+                                    THEN pay_register.monthly_start_date END ORDER BY pay_register.monthly_start_date ASC) as female_monthly_start_dates,
+            
                     GROUP_CONCAT(DISTINCT CASE WHEN LOWER(employee_personal_details.gender) = 'male'
-                                            THEN emp_jobs_dept_detail.entity_date_of_joining END ORDER BY emp_jobs_dept_detail.entity_date_of_joining ASC) as male_joining_dates,
+                                    THEN emp_jobs_dept_detail.entity_date_of_joining END ORDER BY emp_jobs_dept_detail.entity_date_of_joining ASC) as male_joining_dates,
                     GROUP_CONCAT(DISTINCT CASE WHEN LOWER(employee_personal_details.gender) = 'female'
-                                            THEN emp_jobs_dept_detail.entity_date_of_joining END ORDER BY emp_jobs_dept_detail.entity_date_of_joining ASC) as female_joining_dates,
-
+                                    THEN emp_jobs_dept_detail.entity_date_of_joining END ORDER BY emp_jobs_dept_detail.entity_date_of_joining ASC) as female_joining_dates,
+            
                     COUNT(CASE WHEN LOWER(employee_personal_details.gender) = 'male' THEN 1 END) as male_count,
                     COUNT(CASE WHEN LOWER(employee_personal_details.gender) = 'female' THEN 1 END) as female_count
                 ")
                 ->first();
-
 
             // Initialize Maternity and Contractor Labour Data (ensure they exist even if no data)
             $maternityData = collect();
@@ -3368,8 +3368,7 @@ private function calculatePL($detailsData, $month, $employeeId)
                     $monthKey = \Carbon\Carbon::parse($item->monthly_start_date)->format('Y-m');
 
                     // Parse employee details JSON and get the earned wages (gross salary)
-                    $empDetails = json_decode($item->emp_details, true);
-                    $earnedWagesTotal = $empDetails['EARNED_WAGES_TOTAL'] ?? 0;
+                    $earnedWagesTotal = $item['EARNED_WAGES_TOTAL'] ?? 0;
 
                     return [$monthKey => $earnedWagesTotal]; // Group each month with its gross salary
                 });
@@ -3461,7 +3460,7 @@ private function calculatePL($detailsData, $month, $employeeId)
 
             // Process Payroll Data: Gender counts and earned wages calculation
             $payrollDetails = $payrollData->map(function ($item) {
-                $empDetails = json_decode($item->emp_details, true);
+                $empDetails = $item->emp_details;
                 $gender = strtolower($item->gender); // Normalize gender value to lowercase for consistency
 
                 // Initialize gender counts and earned wages
