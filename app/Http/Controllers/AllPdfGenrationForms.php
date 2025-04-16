@@ -304,7 +304,7 @@ class AllPdfGenrationForms extends Controller
                 break;
             case 'pay':
                 $detailsData = collect($this->fetchPayData($name, $branchId, $startDateCycle, $endDateCycle, $branchCode));
-              
+
                 $totalPayableDays = 0;
                 $salaryData = 0;
                 $totalOtHours = 0;
@@ -438,11 +438,11 @@ class AllPdfGenrationForms extends Controller
                 'ej.total_break_hours',
                 'ej.esi_no',
                 'ej.pf_no',
-                DB::raw('GROUP_CONCAT(DISTINCT 
-                IF(chl1.holiday_id IS NOT NULL, 
-                    CONCAT(DATE_FORMAT(master_holidays.date, "%d-%m-%Y"), " - ", master_holidays.holiday_name, " - ", master_holidays.holiday_type), 
+                DB::raw('GROUP_CONCAT(DISTINCT
+                IF(chl1.holiday_id IS NOT NULL,
+                    CONCAT(DATE_FORMAT(master_holidays.date, "%d-%m-%Y"), " - ", master_holidays.holiday_name, " - ", master_holidays.holiday_type),
                     NULL
-                ) 
+                )
             ORDER BY master_holidays.date ASC SEPARATOR ", ") as holiday_details')
                         )
             ->groupBy('emp_company_table.employee_id')
@@ -572,7 +572,7 @@ class AllPdfGenrationForms extends Controller
             $empId = $data->emp_comapny_job_id;
             $data->noOfAbsentDays = $absentDaysPerEmployee[$empId] ?? 0;
         }
-        
+
 
 
 
@@ -632,7 +632,7 @@ class AllPdfGenrationForms extends Controller
                                 default:
                                     \Log::warning("Unknown holiday type for employee $empId: $holidayType");
                             }
-                            
+
                         }
                     }
                 }
@@ -659,7 +659,7 @@ class AllPdfGenrationForms extends Controller
     public function fetchPayData($generateFormName, $branchSelect, $startDateCycle, $endDateCycle, $branchCode)
     {
         $year = date('Y', strtotime($startDateCycle));
-        
+
 
         $payRegisterDetails = PayRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
             ->join('sub_pay_reg as spr', 'spr.pay_reg_id', '=', 'pay_register.pay_reg_id')
@@ -828,7 +828,7 @@ class AllPdfGenrationForms extends Controller
                     }
                 }
             }
-   
+
             // Add calculated values to each item
             $item->recovery = $recovery;
             $item->pending = $pending;
@@ -1792,7 +1792,6 @@ class AllPdfGenrationForms extends Controller
                                     ->where('branch_entity_id', $branchId)
                                     ->select('monthly_start_date', 'emp_details')
                                     ->get();
-
                                 if ($attendanceRecords->isEmpty()) {
                                     continue;
                                 }
@@ -1833,7 +1832,7 @@ class AllPdfGenrationForms extends Controller
 
                             return $item;
                         });
-
+// dd($data);
 
                     return $data;
                 }
@@ -3633,129 +3632,160 @@ private function calculatePL($detailsData, $month, $employeeId)
 
     ];
 }
-            public function otFormData($branchSelect, $year, $month)
-        {
-            // Fetch employee details with the attendance_register emp_details
-            $payRegisterDetails = PayRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
-            ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
+
+public function otFormData($branchSelect, $year, $month)
+{
+    $payRegisterDetails = PayRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
+        ->join('sub_pay_reg as spr', 'spr.pay_reg_id', '=', 'pay_register.pay_reg_id')
+        ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
+        ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
+        ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
+        ->join('emp_jobs_dept_detail as ej', 'emp_company_table.employee_personal_id', '=', 'ej.employee_personal_id')
+        ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
+        ->leftJoin('designation', 'designation.designation_id', '=', 'ej.designation')
+        ->leftJoin('department', 'department.department_id', '=', 'ej.department')
+        ->leftJoin('attendance_register', function ($join) use ($year, $month) {
+            $join->on('attendance_register.employee_id', '=', 'pay_register.employee_id')
+                ->whereYear('attendance_register.monthly_start_date', $year)
+                ->whereMonth('attendance_register.monthly_start_date', $month);
+        })
+        ->where('pay_register.branch_entity_id', $branchSelect)
+        ->where('spr.OT', '>', 0)
+        ->where('emp_company_table.is_active', 1)
+        ->whereYear('pay_register.monthly_start_date', $year)
+        ->whereMonth('pay_register.monthly_start_date', $month)
+        ->select(
+            DB::raw("CONCAT(
+                        IFNULL(employee_personal_details.first_name, ''), ' ',
+                        IFNULL(employee_personal_details.middle_name, ''), ' ',
+                        IFNULL(employee_personal_details.last_name, ''))
+                    as fullname"),
+            'emp_company_table.emp_comapny_job_id',
+            'pay_register.pay_reg_id',
+            'company.company_name',
+            'company_branch.location_code',
+            'states.id',
+            'spr.*',
+            'company_branch.branch_name',
+            'states.state_name',
+            'company_branch.branch_address',
+            'employee_personal_details.gender',
+            'employee_personal_details.father_name',
+            'company_branch.emp_name',
+            'pay_register.monthly_start_date',
+            'designation.designation_name',
+            'department.department_name',
+            'attendance_register.emp_details as attendance_emp_details',
+            'emp_company_table.employee_id'
+        )
+        ->groupBy('emp_company_table.employee_id')
+        ->get();
+
+    if ($payRegisterDetails->isEmpty()) {
+        // Get fallback info from any available company & branch record
+        $fallback = PayRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
             ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
             ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
-            ->join('emp_jobs_dept_detail as ej', 'emp_company_table.employee_personal_id', '=', 'ej.employee_personal_id')
-            ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
-            ->leftJoin('designation', 'designation.designation_id', '=', 'ej.designation')
-            ->leftJoin('department', 'department.department_id', '=', 'ej.department')
-            ->leftJoin('attendance_register', function ($join) use ($year, $month) {
-                $join->on('attendance_register.employee_id', '=', 'pay_register.employee_id')
-                    ->whereYear('attendance_register.monthly_start_date', $year)
-                    ->whereMonth('attendance_register.monthly_start_date', $month); // Ensure attendance data is for selected month
-            })
             ->where('pay_register.branch_entity_id', $branchSelect)
-            ->where('emp_company_table.is_active', 1)
             ->whereYear('pay_register.monthly_start_date', $year)
             ->whereMonth('pay_register.monthly_start_date', $month)
             ->select(
-                DB::raw("CONCAT(
-                            IFNULL(employee_personal_details.first_name, ''), ' ',
-                            IFNULL(employee_personal_details.middle_name, ''), ' ',
-                            IFNULL(employee_personal_details.last_name, ''))
-                        as fullname"),
-                'emp_company_table.employee_id',
-                'pay_register.pay_reg_id',
-                'pay_register.emp_details',
+                'company_branch.branch_address',
                 'company.company_name',
                 'company_branch.location_code',
-                'states.id',
-                'states.state_name',
-                'company_branch.branch_address',
-                'employee_personal_details.gender',
-                'employee_personal_details.father_name',
-                'company_branch.emp_name',
-                'pay_register.monthly_start_date',
-                'designation.designation_name',
-                'department.department_name',
-                'attendance_register.emp_details as attendance_emp_details' // Select emp_details from attendance_register
+                'pay_register.monthly_start_date'
             )
-            ->groupBy('emp_company_table.employee_id')
-            ->get();
+            ->first();
 
+        return collect([[
+            'employee_name' => 'NIL',
+            'branch_address' => $fallback->branch_address ?? 'NIL',
+            'designation' => 'NIL',
+            'employee_id' => 'NIL',
+            'company_name' => $fallback->company_name ?? 'NIL',
+            'location_code' => $fallback->location_code ?? 'NIL',
+            'department' => 'NIL',
+            'earned_wages_total' => 'NIL',
+            'payable_days' => 'NIL',
+            'state_name' => 'NIL',
+            'monthly_start_date' => $fallback->monthly_start_date ?? 'NIL',
+            'ot_hours' => 'NIL',
+            'ot_dates' => [],
+        ]]);
+    }
 
-    // Process and return employees who have "P/OT" in attendance
-    $filteredEmployees = $payRegisterDetails->map(function ($item) {
-        $empDetails = json_decode($item->emp_details, true); // Decode pay register emp_details
-        $attendanceDetails = json_decode($item->attendance_emp_details, true); // Decode attendance emp_details
-// dd($attendanceDetails);
-        $otDates = []; // Array to store dates where "P/OT" is found
+    $workingHoursPerDay = 8;
+    $nonPayable = ['A', 'L', '0', 'E'];
+    $halfDayStatuses = ['P/A', 'A/P', 'H/P', 'P/H', 'P:A', 'A:P'];
+
+    $filteredEmployees = $payRegisterDetails->map(function ($item) use ($workingHoursPerDay, $nonPayable, $halfDayStatuses, $branchSelect, $year, $month) {
+        $attendanceDetails = json_decode($item->attendance_emp_details, true);
+        $otDates = [];
+        $payableDays = 0;
 
         if (is_array($attendanceDetails)) {
-            foreach ($attendanceDetails as $key => $value) {
-                $cleanValue = trim($value); // Remove extra spaces
-
-                // Check if the value contains "P/OT"
-                if (preg_match('/^\d{2}-\d{2}-\d{4}$/', $key) && strcasecmp($cleanValue, 'P/OT') === 0) {
-                    $otDates[] = $key; // Store the date where "P/OT" occurs
+            foreach ($attendanceDetails as $key => $status) {
+                $cleanValue = trim($status);
+                if (preg_match('/^\d{2}-\d{2}-\d{4}$/', $key)) {
+                    if (strcasecmp($cleanValue, 'P/OT') === 0) {
+                        $otDates[] = $key;
+                    }
+                    if (!in_array($cleanValue, $nonPayable)) {
+                        if (in_array($cleanValue, $halfDayStatuses)) {
+                            $payableDays += 0.5;
+                        } else {
+                            $payableDays += 1;
+                        }
+                    }
                 }
             }
         }
 
-        // If "P/OT" is found, return the employee details, else return NIL for OT data
-        if (!empty($otDates)) {
-            return [
-                'employee_id' => $item->employee_id,
-                'fullname' => $item->fullname,
-                'gender' => $item->gender,
-                'department_name' => $item->department_name,
-                'designation_name' => $item->designation_name,
-                'father_name' => $item->father_name,
-                'pay_reg_id' => $item->pay_reg_id,
-                'emp_details' => $empDetails,
-                'attendance_details' => $attendanceDetails,
-                'ot_dates' => $otDates, // Store extracted dates
-                'total_basic' => $empDetails['BASIC'] ?? 0,
-                'ot' => $empDetails['OT'] ?? 0,
-                'earned_wages_total' => $empDetails['EARNED_WAGES_TOTAL'] ?? 0,
-                'date_of_payment' => $empDetails['DATE_OF_PAYMENT'] ?? 0,
-                'company_name' => $item->company_name,
-                'branch_address' => $item->branch_address,
-                'emp_name' => $item->emp_name,
-                'monthly_start_date' => $item->monthly_start_date,
-                'location_code' => $item->location_code,
-                'state_name' => $item->state_name,
-                'total_ot_hours_worked' => $attendanceDetails['TOTAL_OT_HOURS_WORKED'] ?? 0, // Extract from attendance data
-                'no_of_payable_days' => $attendanceDetails['NO_OF_PAYABLE_DAYS'] ?? 0, // Extract from attendance data
-            ];
-        } else {
-            return [
-                'employee_id' => $item->employee_id,
-                'fullname' => $item->fullname,
-                'gender' => $item->gender,
-                'department_name' => $item->department_name,
-                'designation_name' => $item->designation_name,
-                'father_name' => $item->father_name,
-                'pay_reg_id' => $item->pay_reg_id,
-                'emp_details' => $empDetails,
-                'attendance_details' => $attendanceDetails,
-                'ot_dates' => [], // No P/OT, set to empty array
-                'total_basic' => 0, // Set OT-related fields to NIL
-                'ot' => 0,
-                'earned_wages_total' => 0,
-                'date_of_payment' => 'NIL',
-                'company_name' => $item->company_name,
-                'branch_address' => $item->branch_address,
-                'emp_name' => $item->emp_name,
-                'monthly_start_date' => $item->monthly_start_date,
-                'location_code' => $item->location_code,
-                'state_name' => $item->state_name,
-                'total_ot_hours_worked' => 'NIL', // NIL if no OT data
-                'no_of_payable_days' => 'NIL', // NIL if no OT data
-            ];
-        }
+        $salary = DB::table('sub_pay_reg')
+            ->join('pay_register', 'sub_pay_reg.pay_reg_id', '=', 'pay_register.pay_reg_id')
+            ->where('sub_pay_reg.employee_id', $item->emp_comapny_job_id)
+            ->where('pay_register.branch_entity_id', $branchSelect)
+            ->whereMonth('pay_register.monthly_start_date', $month)
+            ->whereYear('pay_register.monthly_start_date', $year)
+            ->select(
+                DB::raw('SUM(
+                    COALESCE(sub_pay_reg.BASIC, 0) +
+                    COALESCE(sub_pay_reg.DA_VDA, 0) +
+                    COALESCE(sub_pay_reg.H_R_A, 0) +
+                    COALESCE(sub_pay_reg.SPL_ALL, 0) +
+                    COALESCE(sub_pay_reg.OTHERS, 0)
+                ) as total_salary'),
+                DB::raw('SUM(COALESCE(sub_pay_reg.OT, 0)) as total_ot_amount')
+            )
+            ->first();
 
-    })->filter(); // Remove null values (employees without P/OT)
+        $totalSalary = $salary->total_salary ?? 0;
+        $otAmount = $salary->total_ot_amount ?? 0;
+        $perDaySalary = ($payableDays > 0) ? $totalSalary / $payableDays : 0;
+        $perHourSalary = ($workingHoursPerDay > 0) ? $perDaySalary / $workingHoursPerDay : 0;
+        $otHours = ($perHourSalary > 0) ? round($otAmount / $perHourSalary, 2) : 0;
 
-    return $filteredEmployees->values(); // Reset array keys
+        return [
+            'employee_name' => $item->fullname,
+            'branch_address' => $item->branch_address,
+            'designation' => $item->designation_name,
+            'employee_id' => $item->employee_id,
+            'company_name' => $item->company_name,
+            'location_code' => $item->location_code,
+            'department' => $item->department_name,
+            'earned_wages_total' => $item->EARNED_WAGES_TOTAL,
+            'payable_days' => round($payableDays, 2),
+            'state_name' => $item->state_name,
+            'gender' => $item->gender,
+            'father_name' => $item->father_name,
+            'monthly_start_date' => $item->monthly_start_date,
+            'ot_hours' => $otHours > 0 ? $otHours : 'NIL',
+            'ot_dates' => $otDates,
+        ];
+    });
 
+    return $filteredEmployees->values();
 }
-
 
         public function otlist(Request $request)
         {
