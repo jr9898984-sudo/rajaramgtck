@@ -63,7 +63,7 @@
                                                     <tr>
                                                         <td>{{ $serialNumber++ }}</td>
                                                         <td>{{ $state['state_name'] }}</td>
-                                                        <td>{{ $branch['branch_code'] ?? 'N/A' }}</td>
+                                                        <td>{{ $branch['branch_prefix'] ?? 'N/A' }}</td>
                                                         <td>{{ $branch['branch_name'] ?? 'N/A' }}</td>
                                                         <td>{{ $branch['form_name'] ?? 'N/A' }}</td>
                                                         <td>{{ isset($branch['month_year']) ? \Carbon\Carbon::parse($branch['month_year'])->format('M, Y') : 'N/A' }}</td>
