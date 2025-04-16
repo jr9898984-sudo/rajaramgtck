@@ -526,6 +526,7 @@ Route::get('/nf-form-generate/{branchId}/{year}/{month}/{prefix}/{stateId}', [Al
         // In routes/web.php
 
 
+        Route::post('/store-attendance-json', [CompanyWiseBulkUploadController::class, 'storeAttendanceJson'])->name('store.attendance.json');
 
     // Route::resource('formTpayRoll', FormTpayrollController::class);
     // Route::get('/formT-pay-roll', [FormTpayrollController::class, 'generateFormTPayRollPdf']);

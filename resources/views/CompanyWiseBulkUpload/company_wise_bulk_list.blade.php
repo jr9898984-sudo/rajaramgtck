@@ -60,6 +60,7 @@
                                             <th>Group Name</th>
                                             <th>Entity Name</th>
                                             <th>Branch Name</th>
+                                            <th>Branch Code</th>
                                             <th>Month & Year</th>
                                             <th>Action</th>
                                         </tr>
@@ -73,18 +74,20 @@
                                                 <td>{{ $regAttendance->company_name }}</td>
                                                 <td>{{ $regAttendance->entity_name }}</td>
                                                 <td>{{ $regAttendance->branch_name }}</td>
+                                                <td>{{ $regAttendance->branch_prefix }}</td>
                                                 <td>{{ \Carbon\Carbon::parse($regAttendance->monthly_start_date)->format('M Y') }}</td>
                                                 <td>
-                                                    <button type="button" 
-                                                        class="btn btn-primary btn-sm sendDataBtn"
-                                                        data-company="{{ $regAttendance->company_id ?? '' }}" 
-                                                        data-entity="{{ $regAttendance->company_entity_id ?? '' }}" 
-                                                        data-branch="{{ $regAttendance->branch_entity_id ?? '' }}" 
-                                                        data-state-id="{{ $regAttendance->branch_state_id ?? '' }}" 
-                                                        data-month="{{ \Carbon\Carbon::parse($regAttendance->monthly_start_date)->format('m') }}" 
-                                                        data-year="{{ \Carbon\Carbon::parse($regAttendance->monthly_start_date)->format('Y') }}"> 
-                                                        Download
-                                                    </button>
+                                                <button type="button" 
+                                                    class="btn btn-primary btn-sm sendDataBtn"
+                                                    data-company="{{ $regAttendance->company_id ?? '' }}" 
+                                                    data-entity="{{ $regAttendance->company_entity_id ?? '' }}" 
+                                                    data-branch="{{ $regAttendance->branch_entity_id ?? '' }}" 
+                                                    data-state-id="{{ $regAttendance->id ?? '' }}" 
+                                                    data-month="{{ \Carbon\Carbon::parse($regAttendance->monthly_start_date)->format('m') }}" 
+                                                    data-year="{{ \Carbon\Carbon::parse($regAttendance->monthly_start_date)->format('Y') }}"> 
+                                                    Download
+                                                </button>
+
                                                 </td>
 
                                             </tr>
@@ -133,4 +136,33 @@ $(document).ready(function () {
 <!-- jQuery -->
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <!-- Bootstrap JS -->
-<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script><script>
+    $(document).ready(function() {
+        $('.sendDataBtn').click(function() {
+            const button = $(this);
+            const dataToSend = {
+                company_id: button.data('company'),
+                entity_id: button.data('entity'),
+                branch_id: button.data('branch'),  
+                state_id: button.data('state-id'),
+                month: button.data('month'),
+                year: button.data('year'),
+                _token: '{{ csrf_token() }}'
+            };
+          
+            $.ajax({
+                url: '{{ route("store.attendance.json") }}', // define this route
+                method: 'POST',
+                data: dataToSend,
+                success: function(response) {
+                    alert('Stored successfully!');
+                    console.log(response);
+                },
+                error: function(xhr) {
+                    alert('Something went wrong!');
+                    console.error(xhr.responseText);
+                }
+            });
+        });
+    });
+</script>
