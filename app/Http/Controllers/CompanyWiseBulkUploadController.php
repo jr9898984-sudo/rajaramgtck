@@ -3,17 +3,25 @@
 namespace App\Http\Controllers;
 use Illuminate\Support\Facades\DB;
 
+use App\Models\StateWiseAllForms;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
+use PDF;
 
 class CompanyWiseBulkUploadController extends Controller
 {
-      protected $CompanyHierarchyController;
+    protected $CompanyHierarchyController;
+    protected $AllPdfGenrationForms;
 
-    public function __construct(CompanyHierarchyController $CompanyHierarchyController)
+    // Constructor for injecting dependencies
+    public function __construct(CompanyHierarchyController $CompanyHierarchyController, AllPdfGenrationForms $AllPdfGenrationForms)
     {
         $this->CompanyHierarchyController = $CompanyHierarchyController;
+        $this->AllPdfGenrationForms = $AllPdfGenrationForms;
     }
-   
+
     public function index(Request $request)
     {
         $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
