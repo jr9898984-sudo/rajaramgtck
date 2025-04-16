@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Http\Controllers;
+use Illuminate\Support\Facades\DB;
 
 use Illuminate\Http\Request;
 
@@ -15,14 +16,42 @@ class CompanyWiseBulkUploadController extends Controller
    
     public function index(Request $request)
     {
-      
         $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
         $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
-        $state = $request->input('state');
-        $branchSelect = $request->input('branch');
-        
-     
-        $data['page'] = "CompanyWiseBulkUpload.company_wise_bulk_list";
+    
+        $query = DB::table('attendance_register as ag')
+            ->join('company_branch as eb', 'ag.branch_entity_id', '=', 'eb.branch_entity_id')
+            ->join('company_entity as ce', 'eb.company_entity_id', '=', 'ce.company_entity_id')
+            ->join('company as c', 'ce.company_id', '=', 'c.company_id')
+            ->leftJoin('states', 'eb.branch_state_id', '=', 'states.id')
+            ->where('ag.is_active', 1)
+            ->select(
+                'ag.monthly_start_date',
+                'eb.branch_entity_id',
+                'eb.branch_name',
+                'c.company_name',
+                'ag.branch_entity_id',
+                'ce.company_id', 
+                 'eb.company_entity_id',
+                 'ce.entity_name',
+                 'states.id',
+                'states.state_name'
+            )
+            ->groupBy(
+                'ag.monthly_start_date',
+                'eb.branch_entity_id',
+                'eb.branch_name',
+                'c.company_name',
+                'ce.entity_name',
+                'states.id',
+                'states.state_name'
+            )
+            ->orderBy('ag.monthly_start_date', 'asc');
+    
+        $data['attendance'] = $query->get();
+       $data['page'] = "CompanyWiseBulkUpload.company_wise_bulk_list";
+    
         return view('admin-main-view')->with($data);
     }
+    
 }

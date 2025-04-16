@@ -17,6 +17,7 @@ use App\Http\Controllers\LoginController;
 use App\Http\Controllers\ViewCompany;
 use App\Http\Controllers\StateController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\CompanyWiseBulkUploadController; 
 use App\Http\Controllers\CityController;
 use App\Http\Controllers\ZoneController;
 use App\Http\Controllers\CompanyTypeController;
@@ -651,7 +652,7 @@ Route::post('/maternity-benefit-upload', [MaternitybenefitController::class, 'up
 Route::get('/download-maternity-paid', [MaternitybenefitController::class, 'downloadMaternityPaidSample'])->name('downloadMaternityPaidSample');
 Route::post('/maternity-paid-upload', [MaternitybenefitController::class, 'uploadMaternityPaidFile'])->name('file.upload');
 
-  
+  Route::get('/company-wise-bulk', [CompanyWiseBulkUploadController::class, 'index'])->name('company-wise-bulk-upload.index');
   Route::resource('formU', FormUController::class);
 Route::resource('tnattendanceform', TNAttendancePdfFormController::class);
 Route::get('/table-pdf-attendance', [TNAttendancePdfFormController::class, 'generateTablePdf']);

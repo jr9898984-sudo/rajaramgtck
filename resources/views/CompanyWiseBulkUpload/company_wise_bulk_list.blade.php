@@ -40,14 +40,10 @@
                                 <!-- Action Buttons -->
                                 <div class="col-sm-12">
                                 <div class="mt-4 mb-2 text-end">
-                                    <!-- Button to Trigger Upload File Modal with spacing on the right -->
-                                    <!-- <button class="btn bg-primary me-2" id="uploadFileButton" data-toggle="modal" data-target="#uploadModal">
-                                        Upload File
-                                    </button> -->
-
+                                  
                                 </div>
 
-                                <form action="{{ url('attendance-month') }}" method="GET">
+                                <form action="{{ url('company-wise-bulk') }}" method="GET">
                                 @include('states.state_wise_format')
 
                                 </form>
@@ -56,26 +52,47 @@
                                 </div>
                             </div><br>
                             <div class="table-responsive">
-                                <table id="datatablesSimple" class="table table-striped table-bordered mt-4">
+                            <table id="datatablesSimple" class="table table-striped table-bordered mt-4">
                                     <thead>
                                         <tr>
                                             <th>SI No</th>
+                                            <th>State Name</th>
                                             <th>Group Name</th>
                                             <th>Entity Name</th>
-                                            <th>Branch Name</th>                                          
-                                            <th>Month & Year</th>                                     
-                                        </tr>  </thead><tbody><tr>
-                                            <td>1</td>
-                                            <td>Greentick</td>
-                                            <td>Greentick H R</td>
-                                            <td>Greentick H R solutions</td>                                          
-                                            <td>    <button type="button" class="btn btn-primary btn-sm" >
-                                                   Jan 2025
-                                                </button>  </td>                                       </tr></tbody>
-                                  
-                                    
-                                 
+                                            <th>Branch Name</th>
+                                            <th>Month & Year</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <?php $i = 1; ?>
+                                        @foreach($attendance as $regAttendance)
+                                            <tr>
+                                                <td>{{ $i++ }}</td>
+                                                <td>{{ $regAttendance->state_name ?? 'N/A' }}</td>
+                                                <td>{{ $regAttendance->company_name }}</td>
+                                                <td>{{ $regAttendance->entity_name }}</td>
+                                                <td>{{ $regAttendance->branch_name }}</td>
+                                                <td>{{ \Carbon\Carbon::parse($regAttendance->monthly_start_date)->format('M Y') }}</td>
+                                                <td>
+                                                    <button type="button" 
+                                                        class="btn btn-primary btn-sm sendDataBtn"
+                                                        data-company="{{ $regAttendance->company_id ?? '' }}" 
+                                                        data-entity="{{ $regAttendance->company_entity_id ?? '' }}" 
+                                                        data-branch="{{ $regAttendance->branch_entity_id ?? '' }}" 
+                                                        data-state-id="{{ $regAttendance->branch_state_id ?? '' }}" 
+                                                        data-month="{{ \Carbon\Carbon::parse($regAttendance->monthly_start_date)->format('m') }}" 
+                                                        data-year="{{ \Carbon\Carbon::parse($regAttendance->monthly_start_date)->format('Y') }}"> 
+                                                        Download
+                                                    </button>
+                                                </td>
+
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
                                 </table>
+
+
                             </div>
                         </div>
                     </div>
