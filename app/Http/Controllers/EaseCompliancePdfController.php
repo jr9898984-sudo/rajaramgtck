@@ -47,7 +47,6 @@ class EaseCompliancePdfController extends Controller
                 'states.state_name',
                 'company_branch.branch_prefix',
                 // 'ease_compliance_lwf.ease_compliance_date',
-                DB::raw("JSON_UNQUOTE(JSON_EXTRACT(pay_register.emp_details, '$.BRANCH_CODE')) as branch_code") // Extracting branch_code from emp_details JSON
             );
             if (!empty($branchSelect)) {
                 $query->where('pay_register.branch_entity_id', $branchSelect);
@@ -110,6 +109,7 @@ class EaseCompliancePdfController extends Controller
     // dd($startDateCycle);
     // Fetch pay register details with multiple joins
     $payRegisterDetails = PayRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
+        ->join('sub_pay_reg as spr', 'spr.pay_reg_id', '=', 'pay_register.pay_reg_id')
         ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
         ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
         ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
@@ -131,9 +131,8 @@ class EaseCompliancePdfController extends Controller
                         IFNULL(employee_personal_details.middle_name, ''), ' ', 
                         IFNULL(employee_personal_details.last_name, '')
                     ) as fullname"),
-            'emp_company_table.employee_id',
             'pay_register.pay_reg_id',
-            'pay_register.emp_details',
+            'spr.*',
             'company.company_name',
             'company_branch.location_code',
             'states.state_name',
@@ -146,14 +145,69 @@ class EaseCompliancePdfController extends Controller
             'wages.skilled',
             'wages.semi_skilled',
             'wages.unskilled',
+            'emp_company_table.employee_id',
+            'emp_company_table.emp_comapny_job_id',
             'attendance_register_employee.emp_details as attendance_emp_details'
         )
         ->groupBy('emp_company_table.employee_id')
         ->get();
-
     $totalPCount = 0;
 
-    return $payRegisterDetails->map(function ($item) use ($branchSelect, $startDateCycle, &$totalPCount, $state_id) {
+    $employeeIds = $payRegisterDetails->pluck('emp_comapny_job_id')->toArray();
+    $month = date('m', strtotime($startDateCycle));
+    $year = date('Y', strtotime($startDateCycle));
+
+    // Step 1: Fetch daily attendance for the given month and year
+    $dailyAttendance = DB::table('daily_attendance_register')
+        ->whereIn('employee_id', $employeeIds)
+        ->whereMonth('attendance_date', $month)
+        ->whereYear('attendance_date', $year)
+        ->orderBy('employee_id')
+        ->orderBy('attendance_date')
+        ->get()
+        ->groupBy('employee_id');
+
+    // Step 2: Fetch salary data for each employee for the given month
+    $salaryData = DB::table('sub_pay_reg')
+        ->join('pay_register', 'sub_pay_reg.pay_reg_id', '=', 'pay_register.pay_reg_id')
+        ->where('pay_register.branch_entity_id', $branchSelect)
+        ->whereMonth('pay_register.monthly_start_date', $month)
+        ->whereYear('pay_register.monthly_start_date', $year)
+        ->select(
+            'sub_pay_reg.employee_id',
+            DB::raw('SUM(COALESCE(sub_pay_reg.BASIC, 0) + COALESCE(sub_pay_reg.DA_VDA, 0) + COALESCE(sub_pay_reg.H_R_A, 0) + COALESCE(sub_pay_reg.SPL_ALL, 0) + COALESCE(sub_pay_reg.OTHERS, 0)) as total_salary'),
+            DB::raw('SUM(COALESCE(sub_pay_reg.OT, 0)) as total_ot_amount')
+        )
+        ->groupBy('sub_pay_reg.employee_id')
+        ->get()
+        ->keyBy('employee_id'); // Map by employee_id for easy lookup
+
+    // Step 3: Define the logic for calculating payable days based on attendance status
+    $nonPayableStatuses = ['A', 'L', '0', 'E', '-']; // Non-payable statuses
+    $halfDayStatuses = ['P/A', 'A/P', 'H/P', 'P/H', 'P:A', 'A:P']; // Half day statuses
+    $payableDaysPerEmployee = [];
+
+    // Calculate payable days for each employee
+    foreach ($dailyAttendance as $employeeId => $attendances) {
+        $payable = 0;
+        foreach ($attendances as $attendance) {
+            $status = $attendance->attendance_status;
+
+            if (in_array($status, $nonPayableStatuses)) {
+                continue;
+            } elseif (in_array($status, $halfDayStatuses)) {
+                $payable += 0.5;
+            } else {
+                $payable += 1;
+            }
+        }
+        $payableDaysPerEmployee[$employeeId] = $payable;
+    }
+
+    
+    
+
+    return $payRegisterDetails->map(function ($item) use ($branchSelect, $startDateCycle, &$totalPCount, $state_id, $payableDaysPerEmployee,$salaryData ) {
         $empDetails = json_decode($item->emp_details, true);
         $attendanceEmpDetails = json_decode($item->attendance_emp_details, true);
 
@@ -207,39 +261,64 @@ class EaseCompliancePdfController extends Controller
         $item->semi_skilled = $selectedNotification->semi_skilled ?? 0;
         $item->unskilled = $selectedNotification->unskilled ?? 0;
 
+        $salary = $salaryData[$item->emp_comapny_job_id] ?? null;
+
+        if ($salary) {
+            $noOfPayableDays = $payableDaysPerEmployee[$item->emp_comapny_job_id] ?? 0;
+            $totalSalary = $salary->total_salary ?? 0;
+            $workingHoursPerDay = 8; // Assuming 8 working hours per day
+    
+            // Calculate per day salary and per hour salary
+            $perDaySalary = ($noOfPayableDays > 0) ? $totalSalary / $noOfPayableDays : 0;
+            $perHourSalary = ($workingHoursPerDay > 0) ? $perDaySalary / $workingHoursPerDay : 0;
+    
+            // Calculate OT hours based on OT amount and per hour salary
+            $otAmount = $salary->total_ot_amount ?? 0;
+            $otHours = ($perHourSalary > 0) ? round($otAmount / $perHourSalary, 2) : 0;
+    
+            // Update OT hours in the employee data
+            $item->ot_hours = round($otHours, 2);
+        } else {
+            // If no salary data is found, set OT hours to 0
+            $item->ot_hours = 0;
+        }
+    
         return [
             'branchSelect' => $branchSelect,
             'startDateCycle' => $startDateCycle,
             'employee_id' => $item->employee_id,
+            'emp_comapny_job_id' => $item->emp_comapny_job_id,
             'fullname' => $item->fullname,
             'pay_reg_id' => $item->pay_reg_id,
             'emp_details' => $empDetails,
-            'total_basic' => $empDetails['BASIC'] ?? 0,
-            'da_vda' => $empDetails['DA_VDA'] ?? 0,
-            'hra' => $empDetails['H_R_A'] ?? 0,
-            'conv' => $empDetails['CONV.'] ?? 0,
-            'med_allow' => $empDetails['MED_ALLOW'] ?? 0,
-            'attendance_bonus' => $empDetails['ATTENDANCE_BONUS'] ?? 0,
-            'spl_all' => $empDetails['SPL_ALL'] ?? 0,
-            'ot' => $empDetails['OT'] ?? 0,
-            'nft' => $empDetails['NFT'] ?? 0,
-            'maternity_benefit' => $empDetails['MATERNITY_BENEFIT'] ?? 0,
-            'others' => $empDetails['OTHERS'] ?? 0,
-            'subsistence_allow' => $empDetails['SUSBSITENCE_ALLOWANCE_IF_ANY'] ?? 0,
-            'earned_wages_total' => $empDetails['EARNED_WAGES_TOTAL'] ?? 0,
-            'payment_cash_cheque' => $empDetails['MODE_OF_PAYMENT_CASH_CHEQUE_NO'] ?? 0,
-            'esi' => $empDetails['ESI'] ?? 0,
-            'pf' => $empDetails['PF'] ?? 0,
-            'pt' => $empDetails['PT'] ?? 0,
-            'tds' => $empDetails['TDS'] ?? 0,
-            'dateofpayment' => $empDetails['DATE_OF_PAYMENT'] ?? 0,
-            'society' => $empDetails['SOCIETY'] ?? 0,
-            'insurance' => $empDetails['INSURANCE'] ?? 0,
-            'sal_adv' => $empDetails['SAL_ADV'] ?? 0,
-            'fines' => $empDetails['FINES'] ?? 0,
-            'damages_loss' => $empDetails['DAMAGES_LOSS'] ?? 0,
-            'deductions_total' => $empDetails['DEDUCTIONS_TOTAL'] ?? 0,
-            'net_payable' => $empDetails['NET_PAYABLE'] ?? 0,
+            'total_basic' => $item->BASIC ?? 0,
+            'da_vda' => $item->DA_VDA ?? 0,
+            'hra' => $item->H_R_A ?? 0,
+            'conv' => $item->CONV ?? 0,
+            'med_allow' => $item->MED_ALLOW ?? 0,
+            'attendance_bonus' => $item->ATTENDANCE_BONUS ?? 0,
+            'spl_all' => $item->SPL_ALL?? 0,
+            'ot' => $item->OT ?? 0,
+            'nft' => $item->NFT ?? 0,
+            'maternity_benefit' => $item->MATERNITY_BENEFIT ?? 0,
+            'others' => $item->OTHERS ?? 0,
+            'subsistence_allow' => $item->SUSBSITENCE_ALLOWANCE_IF_ANY ?? 0,
+            'earned_wages_total' => $item->EARNED_WAGES_TOTAL ?? 0,
+            'payment_cash_cheque' => $item->MODE_OF_PAYMENT_CASH_CHEQUE_NO ?? 0,
+            'other_deduction' => $item->OTHER_DEDUCTION ?? 0,
+            'esi' => $item->ESI ?? 0,
+            'pf' => $item->PF ?? 0,
+            'pt' => $item->PT ?? 0,
+            'tds' => $item->TDS ?? 0,
+            'dateofpayment' => $item->DATE_OF_PAYMENT ?? 0,
+            'society' => $item->SOCIETY ?? 0,
+            'insurance' => $item->INSURANCE ?? 0,
+            'sal_adv' =>$item->SAL_ADV ?? 0,
+            'fines' => $item->FINES ?? 0,
+            'remarks' => $item->REMARKS ?? 0,
+            'damages_loss' => $item->DAMAGES_LOSS ?? 0,
+            'deductions_total' => $item->DEDUCTIONS_TOTAL ?? 0,
+            'net_payable' => $item->NET_PAYABLE ?? 0,
             'company_name' => $item->company_name,
             'branch_address' => $item->branch_address,
             'emp_name' => $item->emp_name,
@@ -254,8 +333,11 @@ class EaseCompliancePdfController extends Controller
             'attendance_emp_details' => $item->attendance_emp_details,
             'p_count' => $item->p_count,
             'id' => $item->id,
+            'noOfPayableDays' => $payableDaysPerEmployee[$item->emp_comapny_job_id] ?? 0,
+            'otHours'=> $otHours
         ];
     });
+
 }
 
     public function generateCompliancePdf($branchId, $year, $month, $prefix, $state_id)
@@ -298,7 +380,7 @@ class EaseCompliancePdfController extends Controller
         ];
     
         // Generate PDF using DomPDF
-        $pdf = PDF::loadView($data['page'], $data)->setPaper('a3', 'landscape');
+        $pdf = PDF::loadView($data['page'], $data)->setPaper('a2', 'landscape');
     
         // Return PDF as a stream
         return $pdf->stream('compliance-form.pdf');

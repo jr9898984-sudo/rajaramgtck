@@ -91,73 +91,79 @@
 
 
                                     </thead>
-
                                     <tbody>
-                                        @php
-                                            $hasOTData = false;
-                                            if (isset($details) && count($details)) {
-                                                foreach ($details as $item) {
-                                                    if (!empty($item['ot_dates'])) {
-                                                        $hasOTData = true;
-                                                        break;
-                                                    }
-                                                }
-                                            }
-                                        @endphp
+    @php $hasData = false; @endphp
 
-                                        @if ($hasOTData)
-                                            @foreach ($details as $index => $item)
-                                                @if (!empty($item['ot_dates']))
-                                                    @php
-                                                        $earned_wages_total = (float) ($item['earned_wages_total'] ?? 0);
-                                                        $no_of_payable_days = (float) ($item['no_of_payable_days'] ?? 0);
-                                                        $total_ot_hours_worked = (float) ($item['total_ot_hours_worked'] ?? 0);
+    @foreach ($details as $index => $item)
+        @if (!empty($item['ot_dates']))
+            @php
+                $hasData = true;
 
-                                                        if ($no_of_payable_days <= 0) {
-                                                            $normalrate = $overtimerate = $normalearnings = $overtimeearnings = $totalearnings = 'NIL';
-                                                        } else {
-                                                            $normalrate = $earned_wages_total / ($no_of_payable_days * 8);
-                                                            $overtimerate = ($earned_wages_total * 2) / ($no_of_payable_days * 8);
-                                                            $normalearnings = $normalrate * 8;
-                                                            $overtimeearnings = $overtimerate * $total_ot_hours_worked;
-                                                            $totalearnings = $overtimeearnings;
-                                                        }
-                                                    @endphp
+                $earned_wages_total = (float) ($item['earned_wages_total'] ?? 0);
+                $no_of_payable_days = (float) ($item['payable_days'] ?? 0);
+                $total_ot_hours_worked = (float) ($item['ot_hours'] ?? 0);
 
-                                                    <tr style="text-align: center;">
-                                                        <td>{{ $loop->iteration }}</td>
-                                                        <td>{{ $item['employee_id'] }}</td>
-                                                        <td  style="text-align: left;">{{ $item['fullname'] }}</td>
-                                                        <td  style="text-align: left;">{{ $item['father_name'] }}</td>
-                                                        <td  style="text-align: left;">{{ $item['gender'] }}</td>
-                                                        <td  style="text-align: left;">{{ $item['designation_name'] }} & {{ $item['department_name'] }}</td>
-                                                        <td>
-                                                            @foreach ($item['ot_dates'] as $date)
-                                                                {{ \Carbon\Carbon::parse($date)->format('d, M Y') }}<br>
-                                                            @endforeach
-                                                        </td>
-                                                        <td>{{ $total_ot_hours_worked ?: 'NIL' }}</td>
-                                                        <td>{{ $total_ot_hours_worked ?: 'NIL' }}</td>
-                                                        <td>8</td>
-                                                        <td>{{ ($normalrate == 'NIL') ? 'NIL' : number_format($normalrate, 2) }}</td>
-                                                        <td>{{ ($overtimerate == 'NIL') ? 'NIL' : number_format($overtimerate, 2) }}</td>
-                                                        <td>{{ ($normalearnings == 'NIL') ? 'NIL' : number_format($normalearnings, 2) }}</td>
-                                                        <td>{{ ($overtimeearnings == 'NIL') ? 'NIL' : number_format($overtimeearnings, 2) }}</td>
-                                                        <td>{{ ($totalearnings == 'NIL') ? 'NIL' : number_format($totalearnings, 2) }}</td>
-                                                        <td>{{ $item['date_of_payment'] ?? 'NIL' }}</td>
-                                                    </tr>
-                                                @endif
-                                            @endforeach
-                                                @else
-                                                    <!-- Show NIL row if no employees have OT -->
-                                                    <tr style="text-align: center;">
-                                                        @for ($i = 1; $i <= 16; $i++)
-                                                            <td>{{ $i == 1 ? 1 : 'NIL' }}</td>
-                                                        @endfor
-                                                    </tr>
+                if ($no_of_payable_days <= 0) {
+                    $normalrate = $overtimerate = $normalearnings = $overtimeearnings = $totalearnings = 'NIL';
+                } else {
+                    $normalrate = $earned_wages_total / ($no_of_payable_days * 8);
+                    $overtimerate = ($earned_wages_total * 2) / ($no_of_payable_days * 8);
+                    $normalearnings = $normalrate * 8;
+                    $overtimeearnings = $overtimerate * $total_ot_hours_worked;
+                    $totalearnings = $overtimeearnings;
+                }
+            @endphp
 
-                                                @endif
-                                    </tbody>
+            <tr style="text-align: center;">
+                <td>{{ $loop->iteration }}</td>
+                <td>{{ $item['employee_id'] ?? 'NIL' }}</td>
+                <td style="text-align: left;">{{ $item['employee_name'] ?? 'NIL' }}</td>
+                <td style="text-align: left;">{{ $item['father_name'] ?? 'NIL' }}</td>
+                <td style="text-align: left;">{{ $item['gender'] ?? 'NIL' }}</td>
+                <td style="text-align: left;">
+                    {{ ($item['designation'] ?? 'NIL') }} & {{ ($item['department'] ?? 'NIL') }}
+                </td>
+
+                <td>
+                    @foreach ($item['ot_dates'] as $date)
+                        {{ \Carbon\Carbon::parse($date)->format('d, M Y') }}<br>
+                    @endforeach
+                </td>
+                <td>{{ $total_ot_hours_worked ?: 'NIL' }}</td>
+                <td>{{ $total_ot_hours_worked ?: 'NIL' }}</td>
+                <td>8</td>
+                <td>{{ is_numeric($normalrate) ? number_format($normalrate, 2) : 'NIL' }}</td>
+                <td>{{ is_numeric($overtimerate) ? number_format($overtimerate, 2) : 'NIL' }}</td>
+                <td>{{ is_numeric($normalearnings) ? number_format($normalearnings, 2) : 'NIL' }}</td>
+                <td>{{ is_numeric($overtimeearnings) ? number_format($overtimeearnings, 2) : 'NIL' }}</td>
+                <td>{{ is_numeric($totalearnings) ? number_format($totalearnings, 2) : 'NIL' }}</td>
+                <td>-</td> <!-- date_of_payment not returned -->
+            </tr>
+        @endif
+    @endforeach
+
+    @if (!$hasData)
+        <tr style="text-align: center;">
+            <td>1</td>
+            <td>NIL</td>
+            <td style="text-align: left;">NIL</td>
+            <td style="text-align: left;">NIL</td>
+            <td style="text-align: left;">NIL</td>
+            <td style="text-align: left;">NIL & NIL</td>
+            <td>NIL</td>
+            <td>NIL</td>
+            <td>NIL</td>
+            <td>8</td>
+            <td>NIL</td>
+            <td>NIL</td>
+            <td>NIL</td>
+            <td>NIL</td>
+            <td>NIL</td>
+            <td>NIL</td>
+        </tr>
+    @endif
+</tbody>
+
                                 </table>
                             </div> <!-- Table Responsive -->
                         </div> <!-- Card Body -->
