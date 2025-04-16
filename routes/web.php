@@ -651,8 +651,8 @@ Route::post('/maternity-benefit-upload', [MaternitybenefitController::class, 'up
 Route::get('/download-maternity-paid', [MaternitybenefitController::class, 'downloadMaternityPaidSample'])->name('downloadMaternityPaidSample');
 Route::post('/maternity-paid-upload', [MaternitybenefitController::class, 'uploadMaternityPaidFile'])->name('file.upload');
 
-
-Route::resource('formU', FormUController::class);
+  
+  Route::resource('formU', FormUController::class);
 Route::resource('tnattendanceform', TNAttendancePdfFormController::class);
 Route::get('/table-pdf-attendance', [TNAttendancePdfFormController::class, 'generateTablePdf']);
 
