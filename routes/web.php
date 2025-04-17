@@ -871,3 +871,4 @@ Route::post('/viewentityupdate', [Entity_controller::class, 'viewentitystore'])-
 
 
 Route::get('/olddataRead', [AttendanceController::class, 'olddataRead'])->name('attendance.olddataRead');
+Route::post('/send-bulk-report', [BulkReportMailController::class, 'send'])->name('send.bulk.report');
