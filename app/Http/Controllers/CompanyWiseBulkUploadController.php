@@ -36,7 +36,8 @@ class CompanyWiseBulkUploadController extends Controller
                 'ag.monthly_start_date',
                 'eb.branch_entity_id',
                 'eb.branch_name',
-                'c.company_name',
+                 'eb.branch_prefix',
+                 'c.company_name',
                 'ag.branch_entity_id',
                 'ce.company_id', 
                  'eb.company_entity_id',
@@ -48,6 +49,7 @@ class CompanyWiseBulkUploadController extends Controller
                 'ag.monthly_start_date',
                 'eb.branch_entity_id',
                 'eb.branch_name',
+                'eb.branch_prefix',
                 'c.company_name',
                 'ce.entity_name',
                 'states.id',
@@ -346,5 +348,25 @@ class CompanyWiseBulkUploadController extends Controller
         unlink($pdfPath);
         return back()->withErrors(['error' => 'Failed to upload Pay PDF to S3.']);
     }
+}public function storeAttendanceJson(Request $request)
+{
+    $data = $request->only(['company_id', 'entity_id', 'branch_id', 'state_id', 'month', 'year']);
+
+    // Save JSON to storage (example path: storage/app/attendance_data.json)
+    $jsonPath = 'attendance_data.json';
+
+    // Get existing data if any
+    $existingData = [];
+    if (Storage::exists($jsonPath)) {
+        $existingData = json_decode(Storage::get($jsonPath), true);
+    }
+
+    // Add new data
+    $existingData[] = $data;
+
+    // Save back to file
+    Storage::put($jsonPath, json_encode($existingData, JSON_PRETTY_PRINT));
+
+    return response()->json(['message' => 'Stored successfully']);
 }
 }
