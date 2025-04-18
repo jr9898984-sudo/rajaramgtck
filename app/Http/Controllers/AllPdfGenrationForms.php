@@ -2249,15 +2249,19 @@ private function calculatePL($detailsData, $month, $employeeId)
     return $pdf->stream('pdf-generation.pdf');
     }
 
-    public function suspensionRegisterData(Request $request)
-    {
-        // Fetch company hierarchy data
+    public function suspensionRegisterData(Request $request){
+    
         // Retrieve filter inputs
-        $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
-        $state = $request->input('state');
+        $StatesData = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
+        // Fetch company hierarchy data
+        $companies = $this->CompanyHierarchyController->getCompanyHierarchy();
+        $companySelect = $request->input('company');
+        $entitySelect = $request->input('entity');
+        $branchSelect = $request->input('branch');
+
+            $state = $request->input('state');
         $branchSelect = $request->input('branch');
         $monthYear = $request->input('month');
-
         // Set default month and year as current
         $currentMonth = now()->month;
         $currentYear = now()->year;
@@ -2374,12 +2378,14 @@ private function calculatePL($detailsData, $month, $employeeId)
                 }),
             ];
         });
-
-        // Prepare data for view
+      
         $data = [
             'SuspensionData' => $suspensionData,
+            'companies' => $companies,   
+            'StatesData' => $StatesData,
             'page' => "suspension.suspension_pdf_generation",
         ];
+        
 
         // Return view with data
         return view('admin-main-view')->with($data);
