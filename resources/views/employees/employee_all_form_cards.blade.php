@@ -8,3 +8,5 @@
         </div>
 
     </div>
+    @include('employees.personal_form_modal_pop_up')
+    @include('employees.contact_form_modal_pop_up')

@@ -143,4 +143,3 @@
         </div>
     </div>
 </div>
-@include('employees.personal_form_modal_pop_up')
