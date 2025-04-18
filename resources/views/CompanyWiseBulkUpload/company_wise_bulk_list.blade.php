@@ -1,6 +1,14 @@
 
 <!-- Wrapper Start -->
 <div class="wrapper">
+    <!-- Loader -->
+    <div id="loader" style="display: none;">
+        <div class="loader-content">
+            <div class="spinner"></div>
+            <div class="loader-text">Processing your request, please wait...</div>
+        </div>
+    </div>
+
     <div class="content-page">
     <div class="container-fluid px-4">
     <!-- Welcome Section -->  
@@ -136,33 +144,125 @@ $(document).ready(function () {
 <!-- jQuery -->
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <!-- Bootstrap JS -->
-<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script><script>
-    $(document).ready(function() {
-        $('.sendDataBtn').click(function() {
-            const button = $(this);
-            const dataToSend = {
-                company_id: button.data('company'),
-                entity_id: button.data('entity'),
-                branch_id: button.data('branch'),  
-                state_id: button.data('state-id'),
-                month: button.data('month'),
-                year: button.data('year'),
-                _token: '{{ csrf_token() }}'
-            };
-          
-            $.ajax({
-                url: '{{ route("store.attendance.json") }}', // define this route
-                method: 'POST',
-                data: dataToSend,
-                success: function(response) {
-                    alert('Stored successfully!');
-                    console.log(response);
-                },
-                error: function(xhr) {
-                    alert('Something went wrong!');
-                    console.error(xhr.responseText);
-                }
-            });
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+
+<!-- Include SweetAlert2 CSS and JS -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+   $(document).ready(function() {
+    $('.sendDataBtn').click(function() {
+        const button = $(this);
+        const dataToSend = {
+            company_id: button.data('company'),
+            entity_id: button.data('entity'),
+            branch_id: button.data('branch'),  
+            state_id: button.data('state-id'),
+            month: button.data('month'),
+            year: button.data('year'),
+            _token: '{{ csrf_token() }}'
+        };
+
+        // Show loader
+        Swal.fire({
+            title: 'Processing...',
+            html: 'Please wait while we process your request.',
+            allowOutsideClick: false,
+            didOpen: () => {
+                Swal.showLoading();
+            }
+        });
+
+        $.ajax({
+            url: '{{ route("store.attendance.json") }}',
+            method: 'POST',
+            data: dataToSend,
+            success: function(response) {
+                Swal.close(); // Close the loader
+
+                // Show confirmation dialog after successful AJAX
+                Swal.fire({
+                    title: 'Are you sure?',
+                    text: 'We will send all documents to the anjali.c@greentickhr.com email.',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Yes, send it!',
+                    cancelButtonText: 'No, cancel',
+                    reverseButtons: true
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        // Proceed with sending documents
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Success',
+                            text: 'Documents sent successfully!',
+                            confirmButtonText: 'OK'
+                        });
+                        console.log(response);
+                    } else if (result.dismiss === Swal.DismissReason.cancel) {
+                        Swal.fire({
+                            icon: 'info',
+                            title: 'Cancelled',
+                            text: 'Your action has been cancelled.',
+                            confirmButtonText: 'OK'
+                        });
+                    }
+                });
+            },
+            error: function(xhr) {
+                Swal.close(); // Close the loader
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: 'Something went wrong!',
+                    confirmButtonText: 'OK'
+                });
+                console.error(xhr.responseText);
+            }
         });
     });
+});
+
 </script>
+
+
+<style>
+#loader {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(255,255,255,0.8);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+}
+
+.loader-content {
+    text-align: center;
+}
+
+.spinner {
+    width: 60px;
+    height: 60px;
+    border: 6px solid #ccc;
+    border-top: 6px solid #007bff;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto;
+}
+
+.loader-text {
+    margin-top: 15px;
+    font-size: 18px;
+    color: #333;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+    </style>
