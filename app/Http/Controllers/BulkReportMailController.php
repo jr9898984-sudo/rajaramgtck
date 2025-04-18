@@ -27,7 +27,7 @@ class BulkReportMailController extends Controller
         $month_year = $request->year . '-' . sprintf('%02d', $request->month);
 
         // Fetch the latest document file paths from the database
-        $uploads = CompanyWiseBulkUpload::from('company_wise_bulk_uploads as cwb')
+        $uploads = CompanyWiseBulkUpload::from('bulk_submit_documents as cwb')
             ->joinSub(
                 CompanyWiseBulkUpload::select('document_file_path', \DB::raw('MAX(created_at) AS latest_created'))
                     ->where('company_id', $request->company_id)
