@@ -157,7 +157,7 @@ $(document).ready(function () {
         const dataToSend = {
             company_id: button.data('company'),
             entity_id: button.data('entity'),
-            branch_id: button.data('branch'),  
+            branch_id: button.data('branch'),
             state_id: button.data('state-id'),
             month: button.data('month'),
             year: button.data('year'),
@@ -174,6 +174,7 @@ $(document).ready(function () {
             }
         });
 
+        // First AJAX call to upload documents
         $.ajax({
             url: '{{ route("store.attendance.json") }}',
             method: 'POST',
@@ -181,10 +182,10 @@ $(document).ready(function () {
             success: function(response) {
                 Swal.close(); // Close the loader
 
-                // Show confirmation dialog after successful AJAX
+                // Show confirmation dialog after successful upload
                 Swal.fire({
                     title: 'Are you sure?',
-                    text: 'We will send all documents to the anjali.c@greentickhr.com email.',
+                    text: 'We will send all documents to the specified email.',
                     icon: 'warning',
                     showCancelButton: true,
                     confirmButtonText: 'Yes, send it!',
@@ -192,14 +193,36 @@ $(document).ready(function () {
                     reverseButtons: true
                 }).then((result) => {
                     if (result.isConfirmed) {
-                        // Proceed with sending documents
-                        Swal.fire({
-                            icon: 'success',
-                            title: 'Success',
-                            text: 'Documents sent successfully!',
-                            confirmButtonText: 'OK'
+                        // Prepare data for sending report
+                        const reportData = {
+                            ...dataToSend,
+                            s3_paths: response.s3_paths // Assuming 's3_paths' is returned from the first AJAX call
+                        };
+
+                        // Second AJAX call to send the report
+                        $.ajax({
+                            url: '{{ route("send.bulk.report") }}',
+                            method: 'POST',
+                            data: reportData,
+                            success: function(sendResponse) {
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Success',
+                                    text: 'Documents sent successfully!',
+                                    confirmButtonText: 'OK'
+                                });
+                                console.log(sendResponse);
+                            },
+                            error: function(xhr) {
+                                Swal.fire({
+                                    icon: 'error',
+                                    title: 'Error',
+                                    text: 'Failed to send documents.',
+                                    confirmButtonText: 'OK'
+                                });
+                                console.error(xhr.responseText);
+                            }
                         });
-                        console.log(response);
                     } else if (result.dismiss === Swal.DismissReason.cancel) {
                         Swal.fire({
                             icon: 'info',
@@ -215,7 +238,7 @@ $(document).ready(function () {
                 Swal.fire({
                     icon: 'error',
                     title: 'Error',
-                    text: 'Something went wrong!',
+                    text: 'Something went wrong during the upload!',
                     confirmButtonText: 'OK'
                 });
                 console.error(xhr.responseText);

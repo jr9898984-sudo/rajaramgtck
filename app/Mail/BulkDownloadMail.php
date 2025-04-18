@@ -1,41 +1,41 @@
 <?php
-
 namespace App\Mail;
 
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
-use Illuminate\Mail\Mailables\Content;
-use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 
 class BulkDownloadMail extends Mailable
 {
     use Queueable, SerializesModels;
 
+    public $zipPath;
+    public $customMessage;
+
     /**
      * Create a new message instance.
      */
-  
-     public $zipPath;
-     public $customMessage;
- 
-     public function __construct($zipPath, $customMessage)
-     {
-         $this->zipPath = $zipPath;
-         $this->customMessage = $customMessage;
-     }
- 
-     public function build()
-     {
-         return $this->subject('Bulk Report Download')
-                     ->view('emails.bulk_download_message')
-                     ->attach($this->zipPath, [
-                         'as' => 'reports.zip',
-                         'mime' => 'application/zip',
-                     ])
-                     ->with(['messageContent' => $this->customMessage]);
-     }
+    public function __construct($zipPath, $customMessage)
+    {
+        $this->zipPath = $zipPath;
+        $this->customMessage = $customMessage;
+    }
+
+    /**
+     * Build the message.
+     */
+    public function build()
+    {
+        return $this->subject('Bulk Report Download') // Set the email subject
+                    ->view('emails.bulk_download') // View for the email content
+                    ->attach($this->zipPath, [ // Attach the zip file
+                        'as' => 'reports.zip',
+                        'mime' => 'application/zip',
+                    ])
+                    ->with(['messageContent' => $this->customMessage]); // Pass custom message to the view
+    }
+
     /**
      * Get the message envelope.
      */

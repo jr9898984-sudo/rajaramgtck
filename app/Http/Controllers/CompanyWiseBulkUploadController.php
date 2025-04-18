@@ -165,6 +165,7 @@ class CompanyWiseBulkUploadController extends Controller
             'company_id'     => $company,
             'entity_id'      => $entity,
             'branch_id'      => $branch,
+            'state_id'       => $state_id,
             'document_type'  => 'ChildLabour',
             'month_year'     => $year . '-' . sprintf('%02d', $month),
             'document_file_path' => $s3Path,
@@ -315,6 +316,7 @@ class CompanyWiseBulkUploadController extends Controller
                     'company_id'         => $company,
                     'entity_id'          => $entity,
                     'branch_id'          => $branch,
+                    'state_id'           => $state_id,
                     'document_type'      => 'Attendance',
                     'month_year'         => $year . '-' . sprintf('%02d', $month),
                     'document_file_path' => $s3Path,
@@ -479,6 +481,7 @@ public function generateadvanceAmount($companyId, $entityId, $branchId, $stateId
             'company_id'     => $companyId,
             'entity_id'      => $entityId,
             'branch_id'      => $branchId,
+            'state_id'       => $stateId,
             'document_type'  => 'Advance',
             'month_year'     => $year . '-' . sprintf('%02d', $month),
             'document_file_path' => $s3Path,
@@ -560,6 +563,7 @@ public function generateSuspesion($companyId, $entityId, $branchId, $stateId, $m
             'company_id'     => $companyId,
             'entity_id'      => $entityId,
             'branch_id'      => $branchId,
+            'state_id'       => $stateId,
             'document_type'  => 'Suspension',
             'month_year'     => $year . '-' . sprintf('%02d', $month),
             'document_file_path' => $s3Path,
@@ -674,6 +678,7 @@ public function generatematernitypdf($company, $entity, $branch, $month, $year, 
                 'company_id'         => $company,
                 'entity_id'          => $entity,
                 'branch_id'          => $branch,
+                'state_id'           => $state_id,
                 'document_type'      => 'Maternity',
                 'month_year'         => $year . '-' . sprintf('%02d', $month),
                 'document_file_path' => $s3Path,
@@ -760,6 +765,7 @@ public function generateCompliancePdf($companyId, $entityId, $branchId, $stateId
             'company_id'     => $companyId,
             'entity_id'      => $entityId,
             'branch_id'      => $branchId,
+            'state_id'       => $stateId,
             'document_type'  => 'EaseOfCompliance',
             'month_year'     => $year . '-' . sprintf('%02d', $month),
             'document_file_path' => $s3Path,
@@ -842,6 +848,7 @@ public function generateCompliancePdf($companyId, $entityId, $branchId, $stateId
             'company_id'     => $company,
             'entity_id'      => $entity,
             'branch_id'      => $branch,
+            'state_id'       => $state_id,
             'document_type'  => 'FormB',
             'month_year'     => $year . '-' . sprintf('%02d', $month),
             'document_file_path' => $s3Path,
@@ -927,6 +934,7 @@ public function generateCompliancePdf($companyId, $entityId, $branchId, $stateId
                 'company_id'     => $companyId,
                 'entity_id'      => $entityId,
                 'branch_id'      => $branchId,
+                'state_id'       => $stateId,
                 'document_type'  => 'LWF Form',
                 'month_year'     => $year . '-' . sprintf('%02d', $month),
                 'document_file_path' => $s3Path,
@@ -1020,6 +1028,7 @@ public function generateCompliancePdf($companyId, $entityId, $branchId, $stateId
             'company_id'     => $companyId,
             'entity_id'      => $entityId,
             'branch_id'      => $branchId,
+            'state_id'       => $stateId,
             'document_type'  => 'Workmen',
             'month_year'     => $year . '-' . sprintf('%02d', $month),
             'document_file_path' => $s3Path,
@@ -1089,6 +1098,7 @@ public function generateCompliancePdf($companyId, $entityId, $branchId, $stateId
             'company_id'     => $companyId,
             'entity_id'      => $entityId,
             'branch_id'      => $branchId,
+            'state_id'       => $stateId,
             'document_type'  => 'NFH Form',
             'month_year'     => $year . '-' . sprintf('%02d', $month),
             'document_file_path' => $s3Path,
@@ -1190,6 +1200,7 @@ public function generateCompliancePdf($companyId, $entityId, $branchId, $stateId
                         'company_id' => $company,
                         'entity_id' => $entity,
                         'branch_id' => $branch,
+                        'state_id'  => $state_id,
                         'document_type' => 'Pay',
                         'month_year' => $year . '-' . sprintf('%02d', $month),
                         'document_file_path' => $s3Path,
@@ -1229,7 +1240,7 @@ public function generateCompliancePdf($companyId, $entityId, $branchId, $stateId
             'results' => $resultData
         ]);
     }
-    
+
     public function generateOtPdf($company, $entity, $branch, $month, $year, $state_id)
     {
         $detailsData = $this->AllPdfGenrationForms->otFormData($branch, $year, $month, $state_id);
@@ -1280,6 +1291,7 @@ public function generateCompliancePdf($companyId, $entityId, $branchId, $stateId
             'company_id'     => $company,
             'entity_id'      => $entity,
             'branch_id'      => $branch,
+            'state_id'       => $state_id,
             'document_type'  => 'OT Form',
             'month_year'     => $year . '-' . sprintf('%02d', $month),
             'document_file_path' => $s3Path,
@@ -1371,6 +1383,7 @@ public function generateCompliancePdf($companyId, $entityId, $branchId, $stateId
             'company_id'     => $companyId,
             'entity_id'      => $entityId,
             'branch_id'      => $branchId,
+            'state_id'       => $stateId,
             'document_type'  => 'Accidant',
             'month_year'     => $year . '-' . sprintf('%02d', $month),
             'document_file_path' => $s3Path,
@@ -1392,6 +1405,307 @@ public function generateCompliancePdf($companyId, $entityId, $branchId, $stateId
         'url'     => $uploadResult['url'],
     ]);
 }
+
+    public function generateforformTNFUDate($company, $entity, $branch, $year, $state_id)
+    {
+        $stwa = StateWiseAllForms::where('state_id', $state_id)
+        ->where('form_prefix', 'LIKE', '%FU%')
+        ->where('is_active', 1)
+        ->first();
+
+        if (!$stwa) {
+            return back()->withErrors(['error' => 'No active forms found for this state.']);
+        }
+
+        $form_name = $stwa->html_form_name;
+        $directory_name = $stwa->directory_name;
+        $pdfViewName = "{$directory_name}.{$form_name}";
+
+        if (!$pdfViewName) {
+            return back()->withErrors(['error' => 'No matching form found.']);
+        }
+
+        $FHEDCData = collect();
+        if ($stwa->form_prefix === "TNFU") {
+            $FHEDCData = $this->AllPdfGenrationForms->getDetailsTNFU($stwa->form_prefix, $branch, $year, $state_id);
+        }
+
+        if ($FHEDCData->isEmpty()) {
+            return back()->withErrors(['error' => 'No relevant data found for PDF generation.']);
+        }
+
+        // Convert collection to array for PDF generation
+        $pdfData = [
+            'page' => $pdfViewName,
+            'FHEDCData' => $FHEDCData->toArray(),
+            'is_pdf' => true,
+        ];
+
+        $pdfContent = PDF::loadView($pdfViewName, $pdfData)
+        ->setPaper('a4', 'landscape')
+        ->output();
+        // Define the S3 path for the PDF
+        $s3Path = "State_{$state_id}/Company_{$company}/Entity_{$entity}/Branch_{$branch}/year_{$year}/{$stwa->form_prefix }FormU.pdf";
+        // Upload the PDF content to S3
+        $uploadResult = S3UploadHelper::uploadToCustomBucket($pdfContent, $s3Path);
+
+        // Check if the upload was successful
+        if ($uploadResult['success']) {
+            // Insert a new record into the CompanyWiseBulkUpload table
+            CompanyWiseBulkUpload::create([
+                'company_id'     => $company,
+                'entity_id'      => $entity,
+                'branch_id'      => $branch,
+                'state_id'       => $state_id,
+                'document_type' => "{$stwa->form_prefix} FormU",
+                'month_year'     => $year,
+                'document_file_path' => $s3Path,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        } else {
+            // Handle the upload failure
+            $errorFile['name'] = $fileData['document_type'];
+        }
+
+        // Return a JSON response with the upload status
+        return response()->json([
+            'status'  => $uploadResult['success'] ? 'success' : 'failed',
+            'message' => $uploadResult['success']
+                ? "{$stwa->form_prefix} FormU PDF uploaded successfully to S3 bucket."
+                : 'Failed to upload FormU PDF.',
+            's3Path'  => $uploadResult['path'],
+            'url'     => $uploadResult['url'],
+        ]);
+        
+
+    }
+    public function mainFormU($company, $entity, $branch, $year, $state_id){
+        $stwa = StateWiseAllForms::where('state_id', $state_id)
+        ->where('form_prefix', 'LIKE', '%KAFU%')
+        ->where('is_active', 1)
+        ->first();
+        if( $stwa){
+            $collectedData = $this->generateformUpdf($company, $entity, $branch, $year, $state_id);
+
+        }else{
+            $collectedData = $this->generateforformTNFUDate($company, $entity, $branch, $year, $state_id);
+        }
+        
+    }
+
+    public function generateformUpdf($company, $entity, $branch, $year, $state_id)
+    {
+
+        $collectedData = $this->AllPdfGenrationForms->formUData($state_id, $branch, $year);
+
+
+            $holidayCount = DB::table('company_holidays_list')
+                ->join('master_holidays', 'master_holidays.holiday_id', '=', 'company_holidays_list.holiday_id')
+                ->where('company_holidays_list.branch_id', $branch)
+                ->where('company_holidays_list.is_active', 1)
+                ->whereYear('master_holidays.date', $year)
+                ->count();
+
+            $totalHolidays = $holidayCount;
+            $isLeapYear = Carbon::createFromDate($year, 1, 1)->isLeapYear();
+            $totalDays = $isLeapYear ? 366 : 365;
+
+
+            $totalSundays = 0;
+            $totalSaturdays = 0;
+            $sundays = [];
+            $saturdays = [];
+
+            for ($month = 1; $month <= 12; $month++) {
+                $daysInMonth = cal_days_in_month(CAL_GREGORIAN, $month, $year);
+
+                for ($day = 1; $day <= $daysInMonth; $day++) {
+                    $date = Carbon::createFromDate($year, $month, $day);
+                    $dayName = $date->format('l');
+
+                    if ($dayName == 'Sunday') {
+                        $totalSundays++;
+                        $sundays[] = $date->format('Y-m-d');
+                    } elseif ($dayName == 'Saturday') {
+                        $totalSaturdays++;
+                        $saturdays[] = $date->format('Y-m-d');
+                    }
+                }
+            }
+
+            // Fetch all holiday dates for the given branch and year
+            $holidayDates = DB::table('company_holidays_list')
+                ->join('master_holidays', 'master_holidays.holiday_id', '=', 'company_holidays_list.holiday_id')
+                ->where('company_holidays_list.branch_id', $branch)
+                ->where('company_holidays_list.is_active', 1)
+                ->whereYear('master_holidays.date', $year)
+                ->pluck('master_holidays.date')
+                ->map(fn($date) => Carbon::parse($date)->toDateString())
+                ->toArray();
+
+            // Calculate working days (excluding weekends and holidays)
+            $workingDays = [];
+            for ($dayNumber = 0; $dayNumber < $totalDays; $dayNumber++) {
+                $date = Carbon::createFromDate($year, 1, 1)->addDays($dayNumber);
+
+                if (!in_array($date->toDateString(), $holidayDates) && !$date->isWeekend()) {
+                    $workingDays[] = $date->format('Y-m-d');
+                }
+            }
+
+            $totalWorkingDays = count($workingDays);
+            $totalNonWorkingDays = $totalDays - $totalWorkingDays;
+
+            // Initialize counters for total absences for the year
+            $totalMaleAbsencesYear = 0;
+            $totalFemaleAbsencesYear = 0;
+
+            $total_male_ot = 0;
+            $total_female_ot = 0;
+
+            // Merging Payroll and Attendance Data
+            $mergedData = [];
+
+            foreach ($collectedData['payrollData'] as $month => $monthData) {
+                foreach ($monthData as $day => $payroll) {
+                    $attendance = $collectedData['attendanceData'][$month][$day] ?? null;
+
+                    // If attendance data exists, track male and female absences separately
+                    if ($attendance) {
+                        // Add male and female absences for the current day to the yearly total
+                        $totalMaleAbsencesYear += $attendance['totalMaleAbsences'] ?? 0;
+                        $totalFemaleAbsencesYear += $attendance['totalFemaleAbsences'] ?? 0;
+                        $total_male_ot += $attendance['total_male_ot'] ?? 0;
+                        $total_female_ot += $attendance['total_female_ot'] ?? 0;
+                    }
+
+                    $maternityBenefitmGSSum = $collectedData['maternityBenefitmGSSum'][$month] ?? 0;
+
+                    // Merging payroll and attendance data for each day
+                    $mergedData[$month][$day] = [
+                        'total_male_count' => $payroll['total_male_count'] ?? 0,
+                        'total_female_count' => $payroll['total_female_count'] ?? 0,
+                        'total_male_earned_wages' => $payroll['total_male_earned_wages'] ?? 0,
+                        'total_female_earned_wages' => $payroll['total_female_earned_wages'] ?? 0,
+                        'total_attendance_male' => $attendance['total_male_count'] ?? 0,
+                        'total_attendance_female' => $attendance['total_female_count'] ?? 0,
+                        'total_attendance_records' => $attendance['total_records'] ?? 0,
+                        'total_payroll_records' => $payroll['total_records'] ?? 0,
+                        'maternity_sum' => $maternityBenefitmGSSum,
+                        'details' => $payroll['details'] ?? collect(),
+                        'main_attendance_male' => $attendance['main_male_attendance'] ?? 0,
+                        'main_attendance_female' => $attendance['main_female_attendance'] ?? 0,
+
+
+                    ];
+                }
+            }
+
+            // Ensure Attendance records not in Payroll are included
+            foreach ($collectedData['attendanceData'] as $month => $monthData) {
+                foreach ($monthData as $day => $attendance) {
+                    // If attendance is not in merged data, add it
+                    if (!isset($mergedData[$month][$day])) {
+                        $mergedData[$month][$day] = [
+                            'total_male_count' => 0,
+                            'total_female_count' => 0,
+                            'total_male_earned_wages' => 0,
+                            'total_female_earned_wages' => 0,
+                            'total_attendance_male' => $attendance['total_male_count'] ?? 0,
+                            'total_attendance_female' => $attendance['total_female_count'] ?? 0,
+                            'total_attendance_records' => $attendance['total_records'] ?? 0,
+                            'total_payroll_records' => 0,
+                            'maternity_sum' => 0,
+                            'details' => $attendance['details'] ?? collect(),
+                            'main_attendance_male' => $attendance['main_male_attendance'] ?? 0,
+                            'main_attendance_female' => $attendance['main_female_attendance'] ?? 0,
+                        ];
+
+                        // Add to total absences
+                        $totalMaleAbsencesYear += $attendance['totalMaleAbsences'] ?? 0;
+                        $totalFemaleAbsencesYear += $attendance['totalFemaleAbsences'] ?? 0;
+
+                        // Add to total absences
+                        $total_male_ot += $attendance['total_male_ot'] ?? 0;
+                        $total_female_ot += $attendance['total_female_ot'] ?? 0;
+                    }
+                }
+            }
+            $finalDeductions =$collectedData['finalDeductions'] ;
+            $contractorLabourData =$collectedData['contractorLabourData'] ;
+            $finalSuspendedandCompensationData =$collectedData['finalSuspendedandCompensationData'] ;
+            $payrollDataonlyforearned =$collectedData['payrollDataonlyforearned'] ;
+            $womenworkers160daysAfter =$collectedData['womenworkers160daysAfter'] ;
+            $dischargedDismissedWomenWorkersCount =$collectedData['dischargedDismissedWomenWorkersCount'] ;
+            $AdditionalLeaveANDMaternitybenefitpaid =$collectedData['AdditionalLeaveANDMaternitybenefitpaid'] ;
+            $Establishmentdetails =$collectedData['Establishmentdetails'] ;
+
+
+            $pdfData = [
+                'Establishmentdetails' =>$Establishmentdetails,
+                'AdditionalLeaveANDMaternitybenefitpaid' =>$AdditionalLeaveANDMaternitybenefitpaid,
+                'womenworkers160daysAfter' =>$womenworkers160daysAfter,
+                'dischargedDismissedWomenWorkersCount'=>$dischargedDismissedWomenWorkersCount,
+                'payrollDataonlyforearned' =>$payrollDataonlyforearned,
+                'finalSuspendedandCompensationData' =>$finalSuspendedandCompensationData,
+                'finalDeductions' => $finalDeductions,
+                'contractorLabourData' => $contractorLabourData,
+                'mergedData' => $mergedData,
+                'year' => $year,
+                'totalMaleAbsencesYear' => $totalMaleAbsencesYear,
+                'totalFemaleAbsencesYear' => $totalFemaleAbsencesYear,
+                'total_male_ot' => $total_male_ot,
+                'total_female_ot' => $total_female_ot,
+                'totalDays' => $totalDays,
+                'totalSundays' => $totalSundays,
+                'totalSaturdays' => $totalSaturdays,
+                'totalWorkingDays' => $totalWorkingDays,
+                'totalHolidays' => $totalHolidays,
+                'page' => 'pdfformate.pdfformU',
+                'is_pdf' => true,
+            ];
+
+        $pdfContent = PDF::loadView('pdfformate.pdfformU', $pdfData)
+        ->setPaper('a4', 'landscape')
+        ->output();
+        // Define the S3 path for the PDF
+        $s3Path = "State_{$state_id}/Company_{$company}/Entity_{$entity}/Branch_{$branch}/year_{$year}/KAFormU.pdf";
+        // Upload the PDF content to S3
+        $uploadResult = S3UploadHelper::uploadToCustomBucket($pdfContent, $s3Path);
+    
+        // Check if the upload was successful
+        if ($uploadResult['success']) {
+            // Insert a new record into the CompanyWiseBulkUpload table
+            CompanyWiseBulkUpload::create([
+                'company_id'     => $company,
+                'entity_id'      => $entity,
+                'branch_id'      => $branch,
+                'state_id'       => $state_id,
+                'document_type'  => 'KAFormU',
+                'month_year'     => $year,
+                'document_file_path' => $s3Path,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        } else {
+            // Handle the upload failure
+            $errorFile['name'] = $fileData['document_type'];
+        }
+    
+        // Return a JSON response with the upload status
+        return response()->json([
+            'status'  => $uploadResult['success'] ? 'success' : 'failed',
+            'message' => $uploadResult['success']
+                ? "FormU PDF uploaded successfully to S3 bucket."
+                : 'Failed to upload FormU PDF.',
+            's3Path'  => $uploadResult['path'],
+            'url'     => $uploadResult['url'],
+        ]);
+            
+            // Generate the PDF
+
+    }
 
 
 public function storeAttendanceJson(Request $request)
@@ -1504,6 +1818,13 @@ public function storeAttendanceJson(Request $request)
         $results['success']['accidant'] = $accidant;
     } else {
         $results['failed'][] = 'accidant form not generated';
+    }
+
+    $formU = $this->mainFormU($companyId, $entityId, $branchId, $year, $stateId);
+    if ($formU) {
+        $results['success']['formU'] = $formU;
+    } else {
+        $results['failed'][] = 'FormU form not generated';
     }
     // Final response
     return response()->json([

@@ -14,6 +14,7 @@ class CompanyWiseBulkUpload extends Model
     protected $fillable = ['company_id',
      'entity_id',
      'branch_id',
+     'state_id',
      'document_type',
      'document_file_path',
      'month_year','status'];
