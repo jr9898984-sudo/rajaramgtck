@@ -96,10 +96,8 @@ use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\S3FileUploadController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\PayRegReportController;
-use App\Http\Controllers\CompanyContentRegisterController
-;
-
-
+use App\Http\Controllers\CompanyContentRegisterController;
+use App\Http\Controllers\BulkReportMailController;
 
 use App\Http\Controllers\WebsiteController;
 use App\Http\Middleware\LoginAuth;
