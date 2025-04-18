@@ -149,6 +149,7 @@ $(document).ready(function () {
 <!-- Include SweetAlert2 CSS and JS -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<link href="assets/css/loader.css" rel="stylesheet">
 
 <script>
    $(document).ready(function() {
@@ -249,43 +250,3 @@ $(document).ready(function () {
 
 </script>
 
-
-<style>
-#loader {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(255,255,255,0.8);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 9999;
-}
-
-.loader-content {
-    text-align: center;
-}
-
-.spinner {
-    width: 60px;
-    height: 60px;
-    border: 6px solid #ccc;
-    border-top: 6px solid #007bff;
-    border-radius: 50%;
-    animation: spin 1s linear infinite;
-    margin: 0 auto;
-}
-
-.loader-text {
-    margin-top: 15px;
-    font-size: 18px;
-    color: #333;
-}
-
-@keyframes spin {
-    to { transform: rotate(360deg); }
-}
-
-    </style>
