@@ -165,7 +165,7 @@ $(document).ready(function () {
             _token: '{{ csrf_token() }}'
         };
 
-        // Show loader
+        // Show loader for the initial upload
         Swal.fire({
             title: 'Processing...',
             html: 'Please wait while we process your request.',
@@ -194,6 +194,16 @@ $(document).ready(function () {
                     reverseButtons: true
                 }).then((result) => {
                     if (result.isConfirmed) {
+                        // Show loader before sending the report
+                        Swal.fire({
+                            title: 'Sending...',
+                            html: 'Please wait while we send the documents.',
+                            allowOutsideClick: false,
+                            didOpen: () => {
+                                Swal.showLoading();
+                            }
+                        });
+
                         // Prepare data for sending report
                         const reportData = {
                             ...dataToSend,
@@ -206,6 +216,7 @@ $(document).ready(function () {
                             method: 'POST',
                             data: reportData,
                             success: function(sendResponse) {
+                                Swal.close(); // Close the loader
                                 Swal.fire({
                                     icon: 'success',
                                     title: 'Success',
@@ -215,6 +226,7 @@ $(document).ready(function () {
                                 console.log(sendResponse);
                             },
                             error: function(xhr) {
+                                Swal.close(); // Close the loader
                                 Swal.fire({
                                     icon: 'error',
                                     title: 'Error',
@@ -247,6 +259,7 @@ $(document).ready(function () {
         });
     });
 });
+
 
 </script>
 
