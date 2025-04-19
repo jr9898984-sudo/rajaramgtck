@@ -150,7 +150,7 @@ class CompanyWiseBulkUploadController extends Controller
 
         // Construct S3 path
         $pdfContent = PDF::loadView($pdfViewName, $pdfData)
-        ->setPaper('a1', 'landscape')
+        ->setPaper('a4', 'landscape')
         ->output();
      // Define the S3 path for the PDF
     $s3Path = "State_{$state_id}/Company_{$company}/Entity_{$entity}/Branch_{$branch}/month_{$month}/year_{$year}/ChildLabourForm.pdf";
@@ -466,7 +466,7 @@ public function generateadvanceAmount($companyId, $entityId, $branchId, $stateId
 
     
     $pdfContent = PDF::loadView($pdfViewName, $pdfData)
-        ->setPaper('a1', 'landscape')
+        ->setPaper('a4', 'landscape')
         ->output();
      // Define the S3 path for the PDF
      $s3Path = "State_{$stateId}/Company_{$companyId}/Entity_{$entityId}/Branch_{$branchId}/month_{$month}/year_{$year}/AdvanceAmount.pdf";
@@ -548,7 +548,7 @@ public function generateSuspesion($companyId, $entityId, $branchId, $stateId, $m
 
 
     $pdfContent = PDF::loadView($pdfViewName, $pdfData)
-        ->setPaper('a1', 'landscape')
+        ->setPaper('a4', 'landscape')
         ->output();
      // Define the S3 path for the PDF
      $s3Path = "State_{$stateId}/Company_{$companyId}/Entity_{$entityId}/Branch_{$branchId}/month_{$month}/year_{$year}/Suspension.pdf";
@@ -664,7 +664,7 @@ public function generatematernitypdf($company, $entity, $branch, $month, $year, 
 
 
         $pdfContent = PDF::loadView($pdfViewName, $pdfData)
-        ->setPaper('a1', 'landscape')
+        ->setPaper('a4', 'landscape')
         ->output();
      // Define the S3 path for the PDF
      $s3Path = "State_{$state_id}/Company_{$company}/Entity_{$entity}/Branch_{$branch}/month_{$month}/year_{$year}/{$employeeId}_maternityForm.pdf";
@@ -750,7 +750,7 @@ public function generateCompliancePdf($companyId, $entityId, $branchId, $stateId
     
             
     $pdfContent = PDF::loadView($pdfViewName, $pdfData)
-    ->setPaper('a1', 'landscape')
+    ->setPaper('a2', 'landscape')
     ->output();
     // Define the S3 path for the PDF
     $s3Path = "State_{$stateId}/Company_{$companyId}/Entity_{$entityId}/Branch_{$branchId}/month_{$month}/year_{$year}/EaseOfCompliances.pdf";
@@ -1189,7 +1189,7 @@ public function generateCompliancePdf($companyId, $entityId, $branchId, $stateId
                     'dates' => $dates,
                     'page' => $pdfViewName,
                     'is_pdf' => true,
-                ])->setPaper('a4', 'landscape')->output();
+                ])->setPaper('a1', 'landscape')->output();
     
                 $s3Path = "State_{$state_id}/Company_{$company}/Entity_{$entity}/Branch_{$branch}/month_{$month}/year_{$year}/Start_{$startDate->format('Ymd')}End{$endDate->format('Ymd')}_payreg.pdf";
     
@@ -1276,7 +1276,7 @@ public function generateCompliancePdf($companyId, $entityId, $branchId, $stateId
 
 
         $pdfContent = PDF::loadView($pdfViewName, $pdfData)
-        ->setPaper('a4', 'landscape')
+        ->setPaper('a3', 'landscape')
         ->output();
      // Define the S3 path for the PDF
      $s3Path = "State_{$state_id}/Company_{$company}/Entity_{$entity}/Branch_{$branch}/month_{$month}/year_{$year}/OTForm.pdf";
@@ -1368,7 +1368,7 @@ public function generateCompliancePdf($companyId, $entityId, $branchId, $stateId
     ];
 
         $pdfContent = PDF::loadView($pdfViewName, $pdfData)
-        ->setPaper('a4', 'landscape')
+        ->setPaper('a3', 'landscape')
         ->output();
      // Define the S3 path for the PDF
      $s3Path = "State_{$stateId}/Company_{$companyId}/Entity_{$entityId}/Branch_{$branchId}/month_{$month}/year_{$year}/Accidant.pdf";
@@ -1442,7 +1442,7 @@ public function generateCompliancePdf($companyId, $entityId, $branchId, $stateId
         ];
 
         $pdfContent = PDF::loadView($pdfViewName, $pdfData)
-        ->setPaper('a4', 'landscape')
+        ->setPaper('a2', 'landscape')
         ->output();
         // Define the S3 path for the PDF
         $s3Path = "State_{$state_id}/Company_{$company}/Entity_{$entity}/Branch_{$branch}/year_{$year}/{$stwa->form_prefix }FormU.pdf";
@@ -1667,7 +1667,7 @@ public function generateCompliancePdf($companyId, $entityId, $branchId, $stateId
             ];
 
         $pdfContent = PDF::loadView('pdfformate.pdfformU', $pdfData)
-        ->setPaper('a4', 'landscape')
+        ->setPaper('a2', 'landscape')
         ->output();
         // Define the S3 path for the PDF
         $s3Path = "State_{$state_id}/Company_{$company}/Entity_{$entity}/Branch_{$branch}/year_{$year}/KAFormU.pdf";

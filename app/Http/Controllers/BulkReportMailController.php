@@ -28,24 +28,26 @@ class BulkReportMailController extends Controller
 
         // Fetch latest document paths (no duplicates)
         $uploads = CompanyWiseBulkUpload::from('bulk_submit_documents as cwb')
-            ->joinSub(
-                CompanyWiseBulkUpload::select('document_file_path', \DB::raw('MAX(created_at) as latest_created'))
-                    ->where([
-                        ['company_id', '=', $request->company_id],
-                        ['entity_id', '=', $request->entity_id],
-                        ['branch_id', '=', $request->branch_id],
-                        ['state_id', '=', $request->state_id],
-                        ['month_year', '=', $month_year],
-                    ])
-                    ->groupBy('document_file_path'),
-                'latest_docs',
-                function ($join) {
-                    $join->on('cwb.document_file_path', '=', 'latest_docs.document_file_path')
-                         ->on('cwb.created_at', '=', 'latest_docs.latest_created');
-                }
-            )
-            ->select('cwb.document_file_path')
-            ->get();
+        ->joinSub(
+            CompanyWiseBulkUpload::select('document_file_path', \DB::raw('MAX(created_at) as latest_created'))
+                ->where('company_id', $request->company_id)
+                ->where('entity_id', $request->entity_id)
+                ->where('branch_id', $request->branch_id)
+                ->where('state_id', $request->state_id)
+                ->where(function ($query) use ($month_year) {
+                    $query->where('month_year', $month_year)
+                        ->orWhereRaw('LEFT(month_year, 4) = ?', [substr($month_year, 0, 4)]);
+                })
+                ->groupBy('document_file_path'),
+            'latest_docs',
+            function ($join) {
+                $join->on('cwb.document_file_path', '=', 'latest_docs.document_file_path')
+                    ->on('cwb.created_at', '=', 'latest_docs.latest_created');
+            }
+        )
+        ->select('cwb.document_file_path')
+        ->get();
+
 
         $filePaths = $uploads->pluck('document_file_path')->toArray();
 
