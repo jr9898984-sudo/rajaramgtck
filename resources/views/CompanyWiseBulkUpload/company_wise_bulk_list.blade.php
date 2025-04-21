@@ -214,7 +214,6 @@ $(document).ready(function () {
                             ...dataToSend,
                             s3_paths: response.s3_paths // Assuming 's3_paths' is returned from the first AJAX call
                         };
-console.log(reportData);
                         // Second AJAX call to send the report
                         $.ajax({
                             url: '{{ route("send.bulk.report") }}',
@@ -251,7 +250,9 @@ console.log(reportData);
                     }
                 });
             },
+            
             error: function(xhr) {
+
                 Swal.close(); // Close the loader
                 Swal.fire({
                     icon: 'error',
