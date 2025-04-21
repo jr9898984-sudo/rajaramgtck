@@ -2493,7 +2493,6 @@ private function calculatePL($detailsData, $month, $employeeId)
                             IFNULL(employee_personal_details.middle_name, ''), ' ',
                             IFNULL(employee_personal_details.last_name, '')
                         ) as fullname"),
-                'emp_company_table.employee_id',
                 'pay_register.pay_reg_id',
                 'spr.*',
                 // 'pay_register.emp_details',
@@ -2504,7 +2503,8 @@ private function calculatePL($detailsData, $month, $employeeId)
                 'company_branch.branch_address',
                 'company_branch.emp_name',
                 'pay_register.monthly_start_date',
-                'designation.designation_name'
+                'designation.designation_name',
+                'emp_company_table.employee_id',
             )
             ->groupBy('emp_company_table.employee_id')
             ->get();
@@ -2523,21 +2523,21 @@ private function calculatePL($detailsData, $month, $employeeId)
             $empDetails = $item->emp_details;
 
                             // Add to total emoluments payable
-                        $totalEmolumentsPayable += getNumericValue($empDetails['BASIC'] ?? 0)
-                        + getNumericValue($empDetails['DA_VDA'] ?? 0)
-                        + getNumericValue($empDetails['OT'] ?? 0)
-                        + getNumericValue($empDetails['ATTENDANCE_BONUS'] ?? 0);
+                        $totalEmolumentsPayable += getNumericValue($item['BASIC'] ?? 0)
+                        + getNumericValue($item['DA_VDA'] ?? 0)
+                        + getNumericValue($item['OT'] ?? 0)
+                        + getNumericValue($item['ATTENDANCE_BONUS'] ?? 0);
 
                     // Add to total fines (ensure it's numeric)
-                    $totalFines += getNumericValue($empDetails['FINES'] ?? 0);
+                    $totalFines += getNumericValue($item['FINES'] ?? 0);
 
                     // Add to total deductions (ensure it's numeric)
-                    $totalDeductions += getNumericValue($empDetails['DEDUCTIONS_TOTAL'] ?? 0);
+                    $totalDeductions += getNumericValue($item['DEDUCTIONS_TOTAL'] ?? 0);
 
                     // Add to total net payable (ensure it's numeric)
-                    $totalnetpayable += getNumericValue($empDetails['NET_PAYABLE'] ?? 0);
+                    $totalnetpayable += getNumericValue($item['NET_PAYABLE'] ?? 0);
             // Count employees with non-zero deductions
-            if (($empDetails['DEDUCTIONS_TOTAL'] ?? 0) > 0) {
+            if (($item['DEDUCTIONS_TOTAL'] ?? 0) > 0) {
                 $countEmployeesWithDeductions++;
             }
         });
@@ -2553,17 +2553,17 @@ private function calculatePL($detailsData, $month, $employeeId)
 
         // Process & return transformed data
         return $payRegisterDetails->map(function ($item) use ($branchSelect, $year, $month, $totalEmolumentsPayable, $employeeCountForState, $totalFines, $totalDeductions, $totalnetpayable, $countEmployeesWithDeductions) {
-            $empDetails = json_decode($item->emp_details, true);
-            $totalAllowance = ($empDetails['DA_VDA'] ?? 0) + ($empDetails['OTHERS'] ?? 0) + ($empDetails['H_R_A'] ?? 0) + ($empDetails['CONV.'] ?? 0)
-                            + ($empDetails['MED_ALLOW'] ?? 0) + ($empDetails['ATTENDANCE_BONUS'] ?? 0) + ($empDetails['SPL_ALL'] ?? 0)
-                            + ($empDetails['OT'] ?? 0) + ($empDetails['NFT'] ?? 0) + ($empDetails['MATERNITY_BENEFIT'] ?? 0) + ($empDetails['SUSBSITENCE_ALLOWANCE_IF_ANY'] ?? 0);
+            // $empDetails = json_decode($item->emp_details, true);
+            $totalAllowance = ($item['DA_VDA'] ?? 0) + ($item['OTHERS'] ?? 0) + ($item['H_R_A'] ?? 0) + ($item['CONV.'] ?? 0)
+                            + ($item['MED_ALLOW'] ?? 0) + ($item['ATTENDANCE_BONUS'] ?? 0) + ($item['SPL_ALL'] ?? 0)
+                            + ($item['OT'] ?? 0) + ($item['NFT'] ?? 0) + ($item['MATERNITY_BENEFIT'] ?? 0) + ($item['SUSBSITENCE_ALLOWANCE_IF_ANY'] ?? 0);
 
-            $totalDeductions = $totalAllowance - ($empDetails['DEDUCTIONS_TOTAL'] ?? 0);
+            $totalDeductions = $totalAllowance - ($item['DEDUCTIONS_TOTAL'] ?? 0);
 
-            $basicwagesbalance = ($empDetails['NET_PAYABLE'] ?? 0) < 0 ? ($empDetails['BASIC'] ?? 0) :'Nil' ;
-            $otbalance = ($empDetails['NET_PAYABLE'] ?? 0) < 0 ? ($empDetails['OT'] ?? 0) : 'Nil';
-            $bonusbalance = ($empDetails['NET_PAYABLE'] ?? 0) < 0 ? 0 : 'Nil';
-            $daVdabalance = isset($empDetails['NET_PAYABLE']) && $empDetails['NET_PAYABLE'] < 0 ? $totalAllowance : 'Nil';
+            $basicwagesbalance = ($item['NET_PAYABLE'] ?? 0) < 0 ? ($item['BASIC'] ?? 0) :'Nil' ;
+            $otbalance = ($item['NET_PAYABLE'] ?? 0) < 0 ? ($item['OT'] ?? 0) : 'Nil';
+            $bonusbalance = ($item['NET_PAYABLE'] ?? 0) < 0 ? 0 : 'Nil';
+            $daVdabalance = isset($item['NET_PAYABLE']) && $item['NET_PAYABLE'] < 0 ? $totalAllowance : 'Nil';
 
 
             return [
@@ -2572,32 +2572,32 @@ private function calculatePL($detailsData, $month, $employeeId)
                 'fullname' => $item->fullname,
                 'id' => $item->id,
                 'pay_reg_id' => $item->pay_reg_id,
-                'emp_details' => $empDetails,
-                'total_basic' => $empDetails['BASIC'] ?? 0,
-                'da_vda' => $empDetails['DA_VDA'] ?? 0,
-                'hra' => $empDetails['H_R_A'] ?? 0,
-                'conv' => $empDetails['CONV.'] ?? 0,
-                'med_allow' => $empDetails['MED_ALLOW'] ?? 0,
-                'attendance_bonus' => $empDetails['ATTENDANCE_BONUS'] ?? 0,
-                'spl_all' => $empDetails['SPL_ALL'] ?? 0,
-                'ot' => $empDetails['OT'] ?? 0,
-                'nft' => $empDetails['NFT'] ?? 0,
-                'maternity_benefit' => $empDetails['MATERNITY_BENEFIT'] ?? 0,
-                'others' => $empDetails['OTHERS'] ?? 0,
-                'subsistence_allow' => $empDetails['SUSBSITENCE_ALLOWANCE_IF_ANY'] ?? 0,
-                'earned_wages_total' => $empDetails['EARNED_WAGES_TOTAL'] ?? 0,
-                'esi' => $empDetails['ESI'] ?? 0,
-                'pf' => $empDetails['PF'] ?? 0,
-                'pt' => $empDetails['PT'] ?? 0,
-                'tds' => $empDetails['TDS'] ?? 0,
-                'society' => $empDetails['SOCIETY'] ?? 0,
-                'insurance' => $empDetails['INSURANCE'] ?? 0,
-                'sal_adv' => $empDetails['SAL_ADV'] ?? 0,
-                'fines' => $empDetails['FINES'] ?? 0,
-                'damages_loss' => $empDetails['DAMAGES_LOSS'] ?? 0,
-                'deductions_total' => $empDetails['DEDUCTIONS_TOTAL'] ?? 0,
-                'other_deduction' => $empDetails['OTHER_DEDUCTION'] ?? 0,
-                'net_payable' => $empDetails['NET_PAYABLE'] ?? 0,
+                'emp_details' => $item,
+                'total_basic' => $item['BASIC'] ?? 0,
+                'da_vda' => $item['DA_VDA'] ?? 0,
+                'hra' => $item['H_R_A'] ?? 0,
+                'conv' => $item['CONV.'] ?? 0,
+                'med_allow' => $item['MED_ALLOW'] ?? 0,
+                'attendance_bonus' => $item['ATTENDANCE_BONUS'] ?? 0,
+                'spl_all' => $item['SPL_ALL'] ?? 0,
+                'ot' => $item['OT'] ?? 0,
+                'nft' => $item['NFT'] ?? 0,
+                'maternity_benefit' => $item['MATERNITY_BENEFIT'] ?? 0,
+                'others' => $item['OTHERS'] ?? 0,
+                'subsistence_allow' => $item['SUSBSITENCE_ALLOWANCE_IF_ANY'] ?? 0,
+                'earned_wages_total' => $item['EARNED_WAGES_TOTAL'] ?? 0,
+                'esi' => $item['ESI'] ?? 0,
+                'pf' => $item['PF'] ?? 0,
+                'pt' => $item['PT'] ?? 0,
+                'tds' => $item['TDS'] ?? 0,
+                'society' => $item['SOCIETY'] ?? 0,
+                'insurance' => $item['INSURANCE'] ?? 0,
+                'sal_adv' => $item['SAL_ADV'] ?? 0,
+                'fines' => $item['FINES'] ?? 0,
+                'damages_loss' => $item['DAMAGES_LOSS'] ?? 0,
+                'deductions_total' => $item['DEDUCTIONS_TOTAL'] ?? 0,
+                'other_deduction' => $item['OTHER_DEDUCTION'] ?? 0,
+                'net_payable' => $item['NET_PAYABLE'] ?? 0,
                 'company_name' => $item->company_name,
                 'branch_address' => $item->branch_address,
                 'emp_name' => $item->emp_name,

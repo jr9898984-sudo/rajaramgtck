@@ -17,6 +17,7 @@ use App\Http\Controllers\LoginController;
 use App\Http\Controllers\ViewCompany;
 use App\Http\Controllers\StateController;
 use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\CompanyWiseBulkUploadController; 
 use App\Http\Controllers\CityController;
 use App\Http\Controllers\ZoneController;
 use App\Http\Controllers\CompanyTypeController;
@@ -95,10 +96,8 @@ use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\S3FileUploadController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\PayRegReportController;
-use App\Http\Controllers\CompanyContentRegisterController
-;
-
-
+use App\Http\Controllers\CompanyContentRegisterController;
+use App\Http\Controllers\BulkReportMailController;
 
 use App\Http\Controllers\WebsiteController;
 use App\Http\Middleware\LoginAuth;
@@ -111,6 +110,13 @@ use App\Models\ServiceType;
 use Illuminate\Support\Facades\Route;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\MismatchedEmployeeExport;
+ use App\Mail\MyTestEmail;
+
+Route::get('/testroute', function(){
+
+    $name = "greentickhr";
+    Mail::to('n.raju@greentickhr.com')->send(new MyTestEmail($name));
+});
 
 Route::get('/', function () {
     return view('website_view/header');
@@ -525,6 +531,7 @@ Route::get('/nf-form-generate/{branchId}/{year}/{month}/{prefix}/{stateId}', [Al
         // In routes/web.php
 
 
+        Route::post('/store-attendance-json', [CompanyWiseBulkUploadController::class, 'storeAttendanceJson'])->name('store.attendance.json');
 
     // Route::resource('formTpayRoll', FormTpayrollController::class);
     // Route::get('/formT-pay-roll', [FormTpayrollController::class, 'generateFormTPayRollPdf']);
@@ -651,8 +658,8 @@ Route::post('/maternity-benefit-upload', [MaternitybenefitController::class, 'up
 Route::get('/download-maternity-paid', [MaternitybenefitController::class, 'downloadMaternityPaidSample'])->name('downloadMaternityPaidSample');
 Route::post('/maternity-paid-upload', [MaternitybenefitController::class, 'uploadMaternityPaidFile'])->name('file.upload');
 
-
-Route::resource('formU', FormUController::class);
+  Route::get('/company-wise-bulk', [CompanyWiseBulkUploadController::class, 'index'])->name('company-wise-bulk-upload.index');
+  Route::resource('formU', FormUController::class);
 Route::resource('tnattendanceform', TNAttendancePdfFormController::class);
 Route::get('/table-pdf-attendance', [TNAttendancePdfFormController::class, 'generateTablePdf']);
 
@@ -869,3 +876,4 @@ Route::post('/viewentityupdate', [Entity_controller::class, 'viewentitystore'])-
 
 
 Route::get('/olddataRead', [AttendanceController::class, 'olddataRead'])->name('attendance.olddataRead');
+Route::post('/send-bulk-report', [BulkReportMailController::class, 'send'])->name('send.bulk.report');
