@@ -92,7 +92,9 @@
                                                     data-branch="{{ $regAttendance->branch_entity_id ?? '' }}" 
                                                     data-state-id="{{ $regAttendance->id ?? '' }}" 
                                                     data-month="{{ \Carbon\Carbon::parse($regAttendance->monthly_start_date)->format('m') }}" 
-                                                    data-year="{{ \Carbon\Carbon::parse($regAttendance->monthly_start_date)->format('Y') }}"> 
+                                                    data-year="{{ \Carbon\Carbon::parse($regAttendance->monthly_start_date)->format('Y') }}"
+                                                    data-email="{{$userEmail}}"
+                                                    > 
                                                     Download
                                                 </button>
 
@@ -162,6 +164,8 @@ $(document).ready(function () {
             state_id: button.data('state-id'),
             month: button.data('month'),
             year: button.data('year'),
+            email: button.data('email'),
+
             _token: '{{ csrf_token() }}'
         };
         // console.log('Input Data:', dataToSend); // <-- ✅ This will show all input request data
@@ -210,7 +214,7 @@ $(document).ready(function () {
                             ...dataToSend,
                             s3_paths: response.s3_paths // Assuming 's3_paths' is returned from the first AJAX call
                         };
-
+console.log(reportData);
                         // Second AJAX call to send the report
                         $.ajax({
                             url: '{{ route("send.bulk.report") }}',

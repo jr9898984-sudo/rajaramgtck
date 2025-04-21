@@ -33,6 +33,7 @@ class CompanyWiseBulkUploadController extends Controller
 
     public function index(Request $request)
     {
+        $data['userEmail'] = session('user_details')['email'];
         $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
         $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
     
@@ -71,6 +72,7 @@ class CompanyWiseBulkUploadController extends Controller
        $data['page'] = "CompanyWiseBulkUpload.company_wise_bulk_list";
     
         return view('admin-main-view')->with($data);
+
     }
     public function uploadData(Request $request)
     {

@@ -22,32 +22,32 @@ class BulkReportMailController extends Controller
             'state_id'   => 'required',
             'month'      => 'required',
             'year'       => 'required',
+            'email'      => 'required|email',
         ]);
 
         $month_year = $request->year . '-' . str_pad($request->month, 2, '0', STR_PAD_LEFT);
 
         // Fetch latest document paths (no duplicates)
         $uploads = CompanyWiseBulkUpload::from('bulk_submit_documents as cwb')
-        ->joinSub(
-            CompanyWiseBulkUpload::select('document_file_path', \DB::raw('MAX(created_at) as latest_created'))
-                ->where('company_id', $request->company_id)
-                ->where('entity_id', $request->entity_id)
-                ->where('branch_id', $request->branch_id)
-                ->where('state_id', $request->state_id)
-                ->where(function ($query) use ($month_year) {
-                    $query->where('month_year', $month_year)
-                        ->orWhereRaw('LEFT(month_year, 4) = ?', [substr($month_year, 0, 4)]);
-                })
-                ->groupBy('document_file_path'),
-            'latest_docs',
-            function ($join) {
-                $join->on('cwb.document_file_path', '=', 'latest_docs.document_file_path')
-                    ->on('cwb.created_at', '=', 'latest_docs.latest_created');
-            }
-        )
-        ->select('cwb.document_file_path')
-        ->get();
-
+            ->joinSub(
+                CompanyWiseBulkUpload::select('document_file_path', \DB::raw('MAX(created_at) as latest_created'))
+                    ->where('company_id', $request->company_id)
+                    ->where('entity_id', $request->entity_id)
+                    ->where('branch_id', $request->branch_id)
+                    ->where('state_id', $request->state_id)
+                    ->where(function ($query) use ($month_year) {
+                        $query->where('month_year', $month_year)
+                            ->orWhereRaw('LEFT(month_year, 4) = ?', [substr($month_year, 0, 4)]);
+                    })
+                    ->groupBy('document_file_path'),
+                'latest_docs',
+                function ($join) {
+                    $join->on('cwb.document_file_path', '=', 'latest_docs.document_file_path')
+                         ->on('cwb.created_at', '=', 'latest_docs.latest_created');
+                }
+            )
+            ->select('cwb.document_file_path')
+            ->get();
 
         $filePaths = $uploads->pluck('document_file_path')->toArray();
 
@@ -84,8 +84,8 @@ class BulkReportMailController extends Controller
                         'Bucket' => $bucketName,
                         'Key'    => $path,
                     ]);
-                    $request = $s3->createPresignedRequest($cmd, '+10 minutes');
-                    $url = (string) $request->getUri();
+                    $presignedRequest = $s3->createPresignedRequest($cmd, '+10 minutes');
+                    $url = (string) $presignedRequest->getUri();
 
                     $response = $client->get($url);
                     $fileContents = $response->getBody()->getContents();
@@ -102,11 +102,16 @@ class BulkReportMailController extends Controller
 
         // Send email
         try {
-        Mail::to(['n.raju@greentickhr.com', 'techsupport@greentickhr.com'])->send(
-            new BulkDownloadMail($localZipPath, 'Please find the attached bulk report ZIP file.')
-            );
+            $ccEmails = ['techsupport@greentickhr.com'];
+
+            Mail::to($request->email)
+                ->cc($ccEmails)
+                ->send(new BulkDownloadMail($localZipPath, 'Please find the attached bulk report ZIP file.'));
         } catch (\Exception $e) {
-            return response()->json(['message' => 'Failed to send email.', 'error' => $e->getMessage()], 500);
+            return response()->json([
+                'message' => 'Failed to send email.',
+                'error'   => $e->getMessage(),
+            ], 500);
         }
 
         // Delete zip after sending
