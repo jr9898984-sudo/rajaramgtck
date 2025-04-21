@@ -102,8 +102,8 @@ class BulkReportMailController extends Controller
 
         // Send email
         try {
-            Mail::to('anjali.c@greentickhr.com')->send(
-                new BulkDownloadMail($localZipPath, 'Please find the attached bulk report ZIP file.')
+        Mail::to(['n.raju@greentickhr.com', 'techsupport@greentickhr.com'])->send(
+            new BulkDownloadMail($localZipPath, 'Please find the attached bulk report ZIP file.')
             );
         } catch (\Exception $e) {
             return response()->json(['message' => 'Failed to send email.', 'error' => $e->getMessage()], 500);

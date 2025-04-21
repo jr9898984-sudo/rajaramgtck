@@ -110,6 +110,13 @@ use App\Models\ServiceType;
 use Illuminate\Support\Facades\Route;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\MismatchedEmployeeExport;
+ use App\Mail\MyTestEmail;
+
+Route::get('/testroute', function(){
+
+    $name = "greentickhr";
+    Mail::to('n.raju@greentickhr.com')->send(new MyTestEmail($name));
+});
 
 Route::get('/', function () {
     return view('website_view/header');

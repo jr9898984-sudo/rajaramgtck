@@ -164,6 +164,7 @@ $(document).ready(function () {
             year: button.data('year'),
             _token: '{{ csrf_token() }}'
         };
+        // console.log('Input Data:', dataToSend); // <-- ✅ This will show all input request data
 
         // Show loader for the initial upload
         Swal.fire({
