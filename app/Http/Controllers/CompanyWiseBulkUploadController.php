@@ -176,7 +176,7 @@ class CompanyWiseBulkUploadController extends Controller
         ]);
     } else {
         // Handle the upload failure
-        $errorFile['name'] = $fileData['document_type'];
+        $errorFile['name'] = 'ChildLabour';
     }
 
     // Return a JSON response with the upload status
@@ -492,7 +492,7 @@ public function generateadvanceAmount($companyId, $entityId, $branchId, $stateId
         ]);
     } else {
         // Handle the upload failure
-        $errorFile['name'] = $fileData['document_type'];
+        $errorFile['name'] ='advance';
     }
 
     // Return a JSON response with the upload status
@@ -574,7 +574,7 @@ public function generateSuspesion($companyId, $entityId, $branchId, $stateId, $m
         ]);
     } else {
         // Handle the upload failure
-        $errorFile['name'] = $fileData['document_type'];
+        $errorFile['name'] = 'Suspension';
     }
 
     // Return a JSON response with the upload status
@@ -776,7 +776,7 @@ public function generateCompliancePdf($companyId, $entityId, $branchId, $stateId
         ]);
     } else {
         // Handle the upload failure
-        $errorFile['name'] = $fileData['document_type'];
+        $errorFile['name'] = 'EaseOfCompliance';
     }
 
     // Return a JSON response with the upload status
@@ -859,7 +859,7 @@ public function generateCompliancePdf($companyId, $entityId, $branchId, $stateId
         ]);
     } else {
         // Handle the upload failure
-        $errorFile['name'] = $fileData['document_type'];
+        $errorFile['name'] = 'FormB';
     }
 
     // Return a JSON response with the upload status
@@ -945,7 +945,7 @@ public function generateCompliancePdf($companyId, $entityId, $branchId, $stateId
             ]);
         } else {
             // Handle the upload failure
-            $errorFile['name'] = $fileData['document_type'];
+            $errorFile['name'] = 'LWF Form';
         }
 
         // Return a JSON response with the upload status
@@ -1039,7 +1039,7 @@ public function generateCompliancePdf($companyId, $entityId, $branchId, $stateId
         ]);
     } else {
         // Handle the upload failure
-        $errorFile['name'] = $fileData['document_type'];
+        $errorFile['name'] =  'Workmen';
     }
 
     // Return a JSON response with the upload status
@@ -1109,7 +1109,7 @@ public function generateCompliancePdf($companyId, $entityId, $branchId, $stateId
         ]);
     } else {
         // Handle the upload failure
-        $errorFile['name'] = $fileData['document_type'];
+        $errorFile['name'] = 'NFH Form';
     }
 
     // Return a JSON response with the upload status
@@ -1302,7 +1302,7 @@ public function generateCompliancePdf($companyId, $entityId, $branchId, $stateId
         ]);
     } else {
         // Handle the upload failure
-        $errorFile['name'] = $fileData['document_type'];
+        $errorFile['name'] =  'OT Form';
     }
 
     // Return a JSON response with the upload status
@@ -1394,7 +1394,7 @@ public function generateCompliancePdf($companyId, $entityId, $branchId, $stateId
         ]);
     } else {
         // Handle the upload failure
-        $errorFile['name'] = $fileData['document_type'];
+        $errorFile['name'] = 'Accidant';
     }
 
     // Return a JSON response with the upload status
@@ -1467,7 +1467,7 @@ public function generateCompliancePdf($companyId, $entityId, $branchId, $stateId
             ]);
         } else {
             // Handle the upload failure
-            $errorFile['name'] = $fileData['document_type'];
+            $errorFile['name'] = "{$stwa->form_prefix} FormU";
         }
 
         // Return a JSON response with the upload status
@@ -1692,7 +1692,7 @@ public function generateCompliancePdf($companyId, $entityId, $branchId, $stateId
             ]);
         } else {
             // Handle the upload failure
-            $errorFile['name'] = $fileData['document_type'];
+            $errorFile['name'] = 'KAFormU';
         }
     
         // Return a JSON response with the upload status
