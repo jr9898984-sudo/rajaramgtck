@@ -121,28 +121,60 @@
                                                     $dateRange = new DatePeriod($startDate, $interval, $endDate->modify('+1 day')); // Include the last date
 
                                                     // Calculate months worked since joining
-                                                    $monthsWorked = max(0, $joiningDate->diff($endDate)->m + 1);
-                                                    $leaveEntitlement = $monthsWorked;
+                                                    // Extract years
+                                                        $joiningYear = (int) $joiningDate->format('Y');
+                                                        $startYear = (int) $startDate->format('Y');
+                                                        $endYear = (int) $endDate->format('Y');
+
+                                                        // If the joining year and the current year are the same, count months normally
+                                                        if ($joiningYear == $endYear) {
+                                                            $monthsWorked = max(0, $joiningDate->diff($endDate)->m + 1);
+                                                        } else {
+                                                            // If transitioning to a new year (January), reset leave entitlement
+                                                            if ($endDate->format('m') == '01') {
+                                                                $monthsWorked = 1; // Start fresh for the new year
+                                                            } else {
+                                                                // For months within the same new year, count from Jan
+                                                                $monthsWorked = max(0, $startDate->diff($endDate)->m + 1);
+                                                            }
+                                                        }
+
+                                                        $leaveEntitlement = $monthsWorked;
+
 
                                                     // Loop through all dates in the range to ensure complete processing
                                                     foreach ($dateRange as $date) {
-                                                        $formattedDate = $date->format('d-M-y');
+                                                        $formattedDate = $date->format('d-m-Y');
                                                         if (isset($empDetails[$formattedDate])) {
                                                             $status = $empDetails[$formattedDate];
-                                                            if ($status === "P") {
-                                                                $totalDaysWorked++;
-                                                            } elseif ($status === "PL") {
+                                                            $nonPayable = ['A', 'L', '0', 'E'];
+                                                            $halfDayStatuses = ['P/A', 'A/P', 'H/P', 'P/H', 'P:A', 'A:P'];
+
+                                                            $cleanStatus = trim($status);
+
+                                                            // Count total days worked
+                                                            if (!in_array($cleanStatus, $nonPayable)) {
+                                                                if (in_array($cleanStatus, $halfDayStatuses)) {
+                                                                    $totalDaysWorked += 0.5;
+                                                                } else {
+                                                                    $totalDaysWorked += 1;
+                                                                }
+                                                            }
+
+                                                            // Count leave types
+                                                            if ($cleanStatus === 'PL') {
                                                                 $totalPLDays++;
                                                                 $plDays[] = $date->format('d');
-                                                            } elseif ($status === "CL" || $status === "SL") {
+                                                            } elseif ($cleanStatus === 'CL' || $cleanStatus === 'SL') {
                                                                 $totalLeaveDays++;
                                                                 $leaveDays[] = $date->format('d');
                                                             }
+
                                                         }
                                                     }
 
                                                     // Calculate leave earned
-                                                    $leaveEarned = ($totalDaysWorked >= 30) ? 1.5 : (($totalDaysWorked >= 20) ? 1 : 0);
+                                                    $leaveEarned = ($totalDaysWorked >= 20) ? 1.5 : (($totalDaysWorked <= 20) ? 1 : 0);
                                                     $cumulativeEarnedLeave = ($index > 0 ? $details[$index - 1]['cumulative_leave'] : 0) + $leaveEarned;
 
                                                     // Leave at credit for the current month
@@ -167,7 +199,7 @@
                                                     $remainingLeaves = $leaveEntitlement - $totalLeaveDays;
                                                 @endphp
 
-                                                <tr style="text-align: center;">
+                                                <tr>
                                                     <td>{{ $index + 1 }}</td>
                                                     <td>{{ \Carbon\Carbon::parse($detail['monthly_start_date'])->format('d-m-Y') }}</td>
                                                     <td>{{ \Carbon\Carbon::parse($detail['monthly_end_date'])->format('d-m-Y') }}</td>
@@ -193,7 +225,7 @@
 
                                             @endforeach
 
-                                            <!-- Add a final row for the totals -->
+                                                                                        <!-- Add a final row for the totals -->
                                             <tr style="text-align: center;">
                                                 <td colspan="4">Total</td>
                                                 <td>{{max(0, $totalLeaveEarnedSum) }}</td>
