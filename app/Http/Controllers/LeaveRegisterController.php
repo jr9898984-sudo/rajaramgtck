@@ -34,64 +34,111 @@ class LeaveRegisterController extends Controller
         $this->CompanyHierarchyController = $CompanyHierarchyController;
     }
 
-    public function leaveRegisterData(Request $request)
+
+public function leaveRegisterData(Request $request)
 {
-    $companies = $this->CompanyHierarchyController->getCompanyHierarchy();
-    $companySelect = $request->input('company');
-    $entitySelect = $request->input('entity');
+    $data['page'] = "leaveRegister.leave_register_list";
+    $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
+    
+    $state = $request->input('state');
     $branchSelect = $request->input('branch');
+    $year = $request->get('year');
+    
+    // Fetch company hierarchy
+    $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
 
-    // Build the base query
+    // Start the query for fetching the attendance data
     $query = AttendanceRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
-        ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
-        ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
-        ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
-        ->join('states', 'company_branch.branch_state_id', '=', 'states.id')
-        ->where('attendance_register.is_active', 1)
-        ->select(
-            DB::raw("CONCAT(
-                          IFNULL(employee_personal_details.first_name, ''), ' ', 
-                          IFNULL(employee_personal_details.middle_name, ''), ' ', 
-                          IFNULL(employee_personal_details.last_name, '')
-                      ) as fullname"),
-            'emp_company_table.employee_id',
-            'attendance_register.attendance_reg_id',
-            'attendance_register.monthly_start_date',
-            'company_branch.branch_name',
-            'company_branch.branch_entity_id',
-            'company_branch.branch_prefix',
-            'states.state_name',
-            'states.id'
-        );
-
-    // Apply conditional filters
+            ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
+            ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
+            ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
+            ->join('states', 'company_branch.branch_state_id', '=', 'states.id')
+            ->where('attendance_register.is_active', 1)
+            ->select(
+                DB::raw("CONCAT(
+                              IFNULL(employee_personal_details.first_name, ''), ' ', 
+                              IFNULL(employee_personal_details.middle_name, ''), ' ', 
+                              IFNULL(employee_personal_details.last_name, '')
+                          ) as fullname"),
+                'emp_company_table.employee_id',
+                'attendance_register.attendance_reg_id',
+                'attendance_register.monthly_start_date',
+                'company_branch.branch_name',
+                'company_branch.branch_entity_id',
+                'company_branch.branch_prefix',
+                'states.state_name',
+                'states.id as state_id' 
+            );
+    
     if ($branchSelect) {
         $query->where('company_branch.branch_entity_id', $branchSelect);
     }
 
-    // Check state_id and apply grouping accordingly
-    if ($request->input('state_id') == 31) {
-        $query->groupBy(
-            DB::raw('YEAR(attendance_register.monthly_start_date)'),
-            DB::raw('MONTH(attendance_register.monthly_start_date)')
-        );
-    } 
-    if($request->input('state_id') == 29) {
-        $query->groupBy(
-            'emp_company_table.employee_id',
-            DB::raw('YEAR(attendance_register.monthly_start_date)')
-        );
-    }
+    // Execute query and get results
+    $attendanceData = $query->get();
 
-    $detailsData = $query->get();
+    // Fetch state-wise form prefixes
+    $stateIds = $attendanceData->pluck('state_id')->toArray();
+    $forms = StateWiseAllForms::where('form_prefix', 'LIKE', '%LR%')  // Match anything containing 'LR'
+        ->orWhere('form_prefix', 'LIKE', '%LH%')  // Match anything containing 'LH'
+        ->select('state_id', 'form_prefix', 'form_name','view_file_name')
+        ->get()
+        ->groupBy('state_id');
 
-    // Prepare data for the view
-    $data = [
-        'detailsData' => $detailsData,
-        'companies' => $companies,
-        'page' => "leaveRegister.leave_register_list",
-    ];
-    return view('admin-main-view')->with($data);
+    // Merge data and group by state and branch
+    $data['leave_register'] = $attendanceData->groupBy('state_id')->map(function ($branches, $stateId) use ($forms) {
+        // Get all forms for each state
+        $stateForms = $forms[$stateId] ?? collect();
+        $stateName = $branches->first()->state_name;
+
+        return [
+            'state_id' => $stateId,
+            'state_name' => $stateName,
+            'branches' => $branches->groupBy('branch_entity_id')->map(function ($branchData) use ($stateForms, $stateId, $stateName) {
+                return $branchData->map(function ($child) use ($stateForms, $stateId, $stateName) {
+                    // Ensure monthly_start_date is a Carbon instance
+                    $monthlyStartDate = Carbon::parse($child->monthly_start_date);
+
+                    // Default grouping is by year
+                    // $groupBy = 'year';  // Default to grouping by year
+                    // $orderBy = 'year';  // Default to ordering by year
+
+                    // Check if the form prefix contains 'TN' to group by month
+                    // $isTN = $stateForms->pluck('form_prefix')->contains(function($prefix) {
+                    //     return strpos($prefix, 'TN') !== false;
+                    // });
+
+                    // if ($isTN) {
+                    //     // If the form prefix contains 'TN', group by month
+                    //     $groupBy = 'month';
+                    //     $orderBy = 'month';
+                    // }
+
+                    // Create the return structure
+                    return [
+                        'fullname' => $child->fullname,
+                        'form_prefix' => $stateForms->pluck('form_prefix')->toArray(),
+                        'form_name' => $stateForms->pluck('form_name')->toArray(),
+                        'branch_entity_id' => $child->branch_entity_id,
+                        'branch_name' => $child->branch_name,
+                        'branch_prefix' => $child->branch_prefix,
+                        'month_year' => $monthlyStartDate,
+                        'month' => $monthlyStartDate->format('m'),
+                        'year' => $monthlyStartDate->format('Y'),
+                        'state_id' => $stateId,
+                        'state_name' => $stateName,
+                        'employee_id' => $child->employee_id,
+                        'forms' => $stateForms, // Pass all forms for each state
+                    //     'group_by' => $groupBy,  // Add grouping type (month or year)
+                    //     'order_by' => $orderBy,  // Add ordering type (month or year)
+                     ];
+                });
+            }),
+        ];
+    });
+
+    // Return the view with data
+    return view('admin-main-view', $data);
 }
 
 
@@ -173,7 +220,7 @@ public function generateLeaveRegisterFormH($name,$branchId,$employeeId,$date,$mo
     if ($filteredDataMonthly->isNotEmpty()) {
         $templateName = "TNPdfForms.tn_form_x_leave_register_pdf_form"; 
     } elseif ($filteredDataYearly->isNotEmpty()) {
-        $templateName = "PDFformat1.pdfform4"; 
+        $templateName = "pdfFormate.form_11"; 
     } else {
         return back()->withErrors(['error' => 'Invalid form name specified.']);
     }

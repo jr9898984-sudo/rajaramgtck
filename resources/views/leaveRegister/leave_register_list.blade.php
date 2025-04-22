@@ -96,50 +96,67 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                <?php $i = 1; ?>
-                                @foreach($detailsData as $detail)
-                                <tr>
-                                    <td>{{$i++}}</td>
-                                    <td>{{ $detail->state_name ?? '--' }}</td>
-                                    <td>{{ $detail->branch_prefix ?? '--' }}</td>
-                                    <td>{{ $detail->branch_name ?? '--' }}</td>
+                                    <?php $i = 1; ?>
+                                    @foreach($leave_register as $stateData)
+                                        @foreach($stateData['branches'] as $branchCollection)
+                                            @foreach($branchCollection as $detail)
+                                                <tr>
+                                                    <td>{{ $i++ }}</td>
+                                                    <td>{{ $detail['state_name'] ?? '--' }}</td>
+                                                    <td>{{ $detail['branch_prefix'] ?? '--' }}</td>
+                                                    <td>{{ $detail['branch_name'] ?? '--' }}</td>
+                                                    <td>{{ $detail['fullname'] ?? '--' }}</td>
+                                                    <td>{{ $detail['employee_id'] ?? '--' }}</td>
+                                                    <td>{{ isset($detail['month_year']) ? \Carbon\Carbon::parse($detail['month_year'])->format('M-Y') : '--' }}</td>
 
-                                    @if ($detail->id == 29)
-                                        <!-- Columns for state_id == 29 -->
-                                        <td>{{ $detail->fullname ?? '--' }}</td>
-                                        <td>{{ $detail->employee_id ?? '--' }}</td>
-                                        <td>{{ \Carbon\Carbon::parse($detail->monthly_start_date)->format('Y') ?? '--' }}</td>
-                                    @elseif ($detail->id == 31)
-                                        <!-- Columns for state_id == 31 (Month-Year) -->
-                                        <td>--</td> <!-- Placeholder for Employee Name -->
-                                        <td>--</td> <!-- Placeholder for Employee ID -->
-                                        <td>{{ $detail->monthly_start_date ? \Carbon\Carbon::parse($detail->monthly_start_date)->format('M-Y') : '--' }}</td>
-                                    @endif
+                                                    <td>
+                                                    @php
+                                                        $year = \Carbon\Carbon::parse($detail['month_year'])->format('Y');
+                                                        $month = \Carbon\Carbon::parse($detail['month_year'])->format('m');
+                                                        $formAvailable = false;
 
-                                    <td>
-                                        @if ($detail->id == 29)
-                                            <a class="btn btn-primary btn-sm" 
-                                                href="{{ url('leave-register-formf-generate/leaveFormF/' . $detail->branch_entity_id . '/' . $detail->employee_id . '/' . (\Carbon\Carbon::parse($detail->monthly_start_date)->format('Y') ?? '--') . '/' . (\Carbon\Carbon::parse($detail->monthly_start_date)->format('m') ?? '--')) }}">
-                                                Download Form F
-                                            </a>
+                                                        // Button colors to rotate
+                                                        $buttonColors = ['btn-primary', 'btn-success', 'btn-warning', 'btn-info', 'btn-secondary', 'btn-dark'];
+                                                        $colorIndex = 0;
+                                                    @endphp
 
-                                            <a class="btn btn-secondary btn-sm" 
-                                                href="{{ url('leave-register-formh-generate/leaveFormH/' . $detail->branch_entity_id . '/' . $detail->employee_id . '/' . (\Carbon\Carbon::parse($detail->monthly_start_date)->format('Y') ?? '--') . '/' . (\Carbon\Carbon::parse($detail->monthly_start_date)->format('m') ?? '--')) }}">
-                                                Download Form H
-                                            </a>
+                                                    {{-- Loop through all available forms for the state --}}
+                                                    @foreach($detail['forms'] as $form)
+                                                        @php
+                                                            $viewFile = $form['view_file_name'] ?? null;
 
-                                        @elseif ($detail->id == 31)
-                                            <a class="btn btn-primary btn-sm" 
-                                                href="{{ url('leave-register-formf-generate/leaveFormF/' . $detail->branch_entity_id . '/' . $detail->employee_id . '/' . (\Carbon\Carbon::parse($detail->monthly_start_date)->format('Y') ?? '--') . '/' . (\Carbon\Carbon::parse($detail->monthly_start_date)->format('m') ?? '--')) }}">
-                                                Download Form X
-                                            </a>
-                                        @endif
-                                    </td>
-                                </tr>
-                                @endforeach
+                                                            // Skip if no route path (view_file_name)
+                                                            if (!$viewFile) continue;
+
+                                                            // Set dynamic button color
+                                                            $buttonClass = $buttonColors[$colorIndex % count($buttonColors)];
+                                                            $colorIndex++;
+
+                                                            $url = url($viewFile . '/' . $detail['branch_entity_id'] . '/' . $detail['employee_id'] . '/' . $year . '/' . $month);
+                                                        @endphp
+
+                                                        <a class="btn {{ $buttonClass }} btn-sm mb-1" href="{{ $url }}">
+                                                            Download
+                                                        </a>
+
+                                                        @php $formAvailable = true; @endphp
+                                                    @endforeach
+
+                                                    {{-- Fallback if no form is available --}}
+                                                    @unless($formAvailable)
+                                                        <span>No forms available</span>
+                                                    @endunless
 
 
-                                </tbody>
+
+                                                    </td>
+                                                </tr>
+                                            @endforeach
+                                        @endforeach
+                                    @endforeach
+                                    </tbody>  
+
+
                             </table>
                         </div>
                 

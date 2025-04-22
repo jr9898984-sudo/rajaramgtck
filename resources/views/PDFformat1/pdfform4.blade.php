@@ -161,20 +161,34 @@
                                                         $formattedDate = $date->format('d-m-Y');
                                                         if (isset($empDetails[$formattedDate])) {
                                                             $status = $empDetails[$formattedDate];
-                                                            if ($status === "P") {
-                                                                $totalDaysWorked++;
-                                                            } elseif ($status === "PL") {
+                                                            $nonPayable = ['A', 'L', '0', 'E'];
+                                                            $halfDayStatuses = ['P/A', 'A/P', 'H/P', 'P/H', 'P:A', 'A:P'];
+
+                                                            $cleanStatus = trim($status);
+
+                                                            // Count total days worked
+                                                            if (!in_array($cleanStatus, $nonPayable)) {
+                                                                if (in_array($cleanStatus, $halfDayStatuses)) {
+                                                                    $totalDaysWorked += 0.5;
+                                                                } else {
+                                                                    $totalDaysWorked += 1;
+                                                                }
+                                                            }
+
+                                                            // Count leave types
+                                                            if ($cleanStatus === 'PL') {
                                                                 $totalPLDays++;
                                                                 $plDays[] = $date->format('d');
-                                                            } elseif ($status === "CL" || $status === "SL") {
+                                                            } elseif ($cleanStatus === 'CL' || $cleanStatus === 'SL') {
                                                                 $totalLeaveDays++;
                                                                 $leaveDays[] = $date->format('d');
                                                             }
+
                                                         }
                                                     }
 
                                                     // Calculate leave earned
-                                                    $leaveEarned = ($totalDaysWorked >= 30) ? 1.5 : (($totalDaysWorked >= 20) ? 1 : 0);
+                                                    $leaveEarned = ($totalDaysWorked >= 20) ? 1.5 : (($totalDaysWorked <= 20) ? 1 : 0);
                                                     $cumulativeEarnedLeave = ($index > 0 ? $details[$index - 1]['cumulative_leave'] : 0) + $leaveEarned;
 
                                                     // Leave at credit for the current month
