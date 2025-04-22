@@ -199,7 +199,7 @@
                                                     $remainingLeaves = $leaveEntitlement - $totalLeaveDays;
                                                 @endphp
 
-                                                <tr>
+                                                <tr style="text-align: center;">
                                                     <td>{{ $index + 1 }}</td>
                                                     <td>{{ \Carbon\Carbon::parse($detail['monthly_start_date'])->format('d-m-Y') }}</td>
                                                     <td>{{ \Carbon\Carbon::parse($detail['monthly_end_date'])->format('d-m-Y') }}</td>

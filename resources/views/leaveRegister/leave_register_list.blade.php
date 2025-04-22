@@ -96,40 +96,55 @@
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <?php $i = 1; ?>
-                                    @foreach($leave_register as $stateData)
-                                        @foreach($stateData['branches'] as $branchCollection)
-                                            @foreach($branchCollection as $detail)
-                                                <tr>
-                                                    <td>{{ $i++ }}</td>
-                                                    <td>{{ $detail['state_name'] ?? '--' }}</td>
-                                                    <td>{{ $detail['branch_prefix'] ?? '--' }}</td>
-                                                    <td>{{ $detail['branch_name'] ?? '--' }}</td>
-                                                    <td>{{ $detail['fullname'] ?? '--' }}</td>
-                                                    <td>{{ $detail['employee_id'] ?? '--' }}</td>
-                                                    <td>{{ isset($detail['month_year']) ? \Carbon\Carbon::parse($detail['month_year'])->format('M-Y') : '--' }}</td>
+                                <?php $i = 1; ?>
+                                @foreach($leave_register as $stateData)
+                                    @foreach($stateData['branches'] as $branchCollection)
+                                        @foreach($branchCollection as $detail)
+                                            <tr>
+                                                <td>{{ $i++ }}</td>
+                                                <td>{{ $detail['state_name'] ?? '--' }}</td>
+                                                <td>{{ $detail['branch_prefix'] ?? '--' }}</td>
+                                                <td>{{ $detail['branch_name'] ?? '--' }}</td>
+                                                <td>{{ $detail['fullname'] ?? '--' }}</td>
+                                                <td>{{ $detail['employee_id'] ?? '--' }}</td>
 
-                                                    <td>
+                                                @php
+                                                    $year = \Carbon\Carbon::parse($detail['month_year'])->format('Y');
+                                                    $month = \Carbon\Carbon::parse($detail['month_year'])->format('m');
+                                                    $formAvailable = false;
+
+                                                    // Check if form_prefix is KALR or KALH
+                                                    $isKALRorKALH = false;
+                                                    foreach ($detail['forms'] ?? [] as $form) {
+                                                        if (in_array($form['form_prefix'], ['KALR', 'KALH'])) {
+                                                            $isKALRorKALH = true;
+                                                            break;
+                                                        }
+                                                    }
+                                                @endphp
+
+                                                <td>
+                                                    @if($isKALRorKALH)
+                                                        {{ $year }}
+                                                    @else
+                                                        {{ $month . '-' . $year }}
+                                                    @endif
+                                                </td>
+
+                                                <td>
                                                     @php
-                                                        $year = \Carbon\Carbon::parse($detail['month_year'])->format('Y');
-                                                        $month = \Carbon\Carbon::parse($detail['month_year'])->format('m');
-                                                        $formAvailable = false;
-
-                                                        // Button colors to rotate
                                                         $buttonColors = ['btn-primary', 'btn-success', 'btn-warning', 'btn-info', 'btn-secondary', 'btn-dark'];
+                                                        $colorCount = is_array($buttonColors) ? count($buttonColors) : 1;
                                                         $colorIndex = 0;
                                                     @endphp
 
-                                                    {{-- Loop through all available forms for the state --}}
-                                                    @foreach($detail['forms'] as $form)
+                                                    @foreach($detail['forms'] ?? [] as $form)
                                                         @php
                                                             $viewFile = $form['view_file_name'] ?? null;
 
-                                                            // Skip if no route path (view_file_name)
                                                             if (!$viewFile) continue;
 
-                                                            // Set dynamic button color
-                                                            $buttonClass = $buttonColors[$colorIndex % count($buttonColors)];
+                                                            $buttonClass = $buttonColors[$colorIndex % $colorCount];
                                                             $colorIndex++;
 
                                                             $url = url($viewFile . '/' . $detail['branch_entity_id'] . '/' . $detail['employee_id'] . '/' . $year . '/' . $month);
@@ -142,19 +157,17 @@
                                                         @php $formAvailable = true; @endphp
                                                     @endforeach
 
-                                                    {{-- Fallback if no form is available --}}
                                                     @unless($formAvailable)
                                                         <span>No forms available</span>
                                                     @endunless
-
-
-
-                                                    </td>
-                                                </tr>
-                                            @endforeach
+                                                </td>
+                                            </tr>
                                         @endforeach
                                     @endforeach
-                                    </tbody>  
+                                @endforeach
+                            </tbody>
+
+  
 
 
                             </table>
