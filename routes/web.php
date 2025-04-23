@@ -484,8 +484,10 @@ Route::get('/nf-form-generate/{branchId}/{year}/{month}/{prefix}/{stateId}', [Al
 
 
 
+    Route::get('/leave-register-list', [LeaveRegisterController::class, 'combinedLeaveRegister']);
 
-    Route::get('/leave-register-list', [LeaveRegisterController::class, 'leaveRegisterData']);
+    // Route::get('/leave-register-list', [LeaveRegisterController::class, 'leaveRegisterData']);
+    // Route::get('/all-leave-register-list', [LeaveRegisterController::class, 'leaveRegisterAllStatesExceptKarnataka']);
     Route::get('/leave-register-formf-generate/{name}/{branchId}/{employeeId}/{date}/{month}', [LeaveRegisterController::class, 'generateLeaveRegisterFormF']);
     Route::get('/leave-register-formh-generate/{name}/{branchId}/{employeeId}/{date}/{month}', [LeaveRegisterController::class, 'generateLeaveRegisterFormH']);
 

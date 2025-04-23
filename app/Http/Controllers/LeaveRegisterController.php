@@ -35,14 +35,17 @@ class LeaveRegisterController extends Controller
     }
 
 
-public function leaveRegisterData(Request $request)
-{
+
+
+    public function leaveRegisterData(Request $request = null, $returnDataOnly = false)
+    {
     $data['page'] = "leaveRegister.leave_register_list";
     $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
     
-    $state = $request->input('state');
-    $branchSelect = $request->input('branch');
-    $year = $request->get('year');
+    $state = $request?->input('state');
+    $branchSelect = $request?->input('branch');
+    $year = $request?->get('year');
+
     
     // Fetch company hierarchy
     $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
@@ -67,54 +70,47 @@ public function leaveRegisterData(Request $request)
                 'company_branch.branch_entity_id',
                 'company_branch.branch_prefix',
                 'states.state_name',
-                'states.id as state_id' 
-            );
+                'states.id as state_id', 
+                DB::raw('YEAR(attendance_register.monthly_start_date) as year') );
     
     if ($branchSelect) {
         $query->where('company_branch.branch_entity_id', $branchSelect);
     }
-
+    $query->groupBy(
+        'company.company_id',
+        'attendance_register.employee_id',
+        DB::raw('YEAR(attendance_register.monthly_start_date)')
+    );
     // Execute query and get results
     $attendanceData = $query->get();
-
+// dd($attendanceData);
     // Fetch state-wise form prefixes
     $stateIds = $attendanceData->pluck('state_id')->toArray();
-    $forms = StateWiseAllForms::where('form_prefix', 'LIKE', '%LR%')  // Match anything containing 'LR'
-        ->orWhere('form_prefix', 'LIKE', '%LH%')  // Match anything containing 'LH'
-        ->select('state_id', 'form_prefix', 'form_name','view_file_name')
-        ->get()
-        ->groupBy('state_id');
+   
+    $forms = StateWiseAllForms::where(function ($query) {
+        $query->where('form_prefix', 'LIKE', 'KALH%')
+              ->orWhere('form_prefix', 'LIKE', 'KALR%');
+    })
+    ->select('state_id', 'form_prefix', 'form_name', 'view_file_name')
+    ->get()
+    ->groupBy('state_id');
 
-    // Merge data and group by state and branch
     $data['leave_register'] = $attendanceData->groupBy('state_id')->map(function ($branches, $stateId) use ($forms) {
-        // Get all forms for each state
-        $stateForms = $forms[$stateId] ?? collect();
+        // Skip if state has no KALH or KALR forms
+        if (!isset($forms[$stateId]) || $forms[$stateId]->isEmpty()) {
+            return null; // skip this state
+        }
+    
+        $stateForms = $forms[$stateId];
         $stateName = $branches->first()->state_name;
-
+    
         return [
             'state_id' => $stateId,
             'state_name' => $stateName,
             'branches' => $branches->groupBy('branch_entity_id')->map(function ($branchData) use ($stateForms, $stateId, $stateName) {
                 return $branchData->map(function ($child) use ($stateForms, $stateId, $stateName) {
-                    // Ensure monthly_start_date is a Carbon instance
                     $monthlyStartDate = Carbon::parse($child->monthly_start_date);
-
-                    // Default grouping is by year
-                    // $groupBy = 'year';  // Default to grouping by year
-                    // $orderBy = 'year';  // Default to ordering by year
-
-                    // Check if the form prefix contains 'TN' to group by month
-                    // $isTN = $stateForms->pluck('form_prefix')->contains(function($prefix) {
-                    //     return strpos($prefix, 'TN') !== false;
-                    // });
-
-                    // if ($isTN) {
-                    //     // If the form prefix contains 'TN', group by month
-                    //     $groupBy = 'month';
-                    //     $orderBy = 'month';
-                    // }
-
-                    // Create the return structure
+    
                     return [
                         'fullname' => $child->fullname,
                         'form_prefix' => $stateForms->pluck('form_prefix')->toArray(),
@@ -128,17 +124,123 @@ public function leaveRegisterData(Request $request)
                         'state_id' => $stateId,
                         'state_name' => $stateName,
                         'employee_id' => $child->employee_id,
-                        'forms' => $stateForms, // Pass all forms for each state
-                    //     'group_by' => $groupBy,  // Add grouping type (month or year)
-                    //     'order_by' => $orderBy,  // Add ordering type (month or year)
-                     ];
+                        'forms' => $stateForms,
+                    ];
                 });
             }),
         ];
-    });
-
-    // Return the view with data
+    })->filter(); // Remove null states
+    
+    if ($returnDataOnly) {
+        return $data['leave_register'];
+    }
+    
     return view('admin-main-view', $data);
+}
+
+public function leaveRegisterAllStatesExceptKarnataka(Request $request = null, $returnDataOnly = false)
+{
+    // Set page data
+    $data['page'] = "leaveRegister.leave_register_list";
+    $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
+
+    $query = AttendanceRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
+    ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
+    ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
+    ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
+    ->join('states', 'company_branch.branch_state_id', '=', 'states.id')
+    ->join('state_wise_forms', 'state_wise_forms.state_id', '=', 'states.id') // Add the join for state_wise_forms
+    ->where('attendance_register.is_active', 1)
+    ->where('states.state_name', '!=', 'Karnataka') // Exclude Karnataka state
+    ->whereNotIn('state_wise_forms.form_prefix', ['KALR', 'KALH']) ->select(
+        'emp_company_table.employee_id',
+        'attendance_register.attendance_reg_id',
+        'attendance_register.monthly_start_date',
+        'company_branch.branch_name',
+        'company_branch.branch_entity_id',
+        'company_branch.branch_prefix',
+        'states.state_name',
+        'states.id as state_id',
+        'state_wise_forms.form_name', // You can select any columns from the state_wise_forms table you need
+        'state_wise_forms.form_prefix' // Example column from state_wise_forms
+    );
+  $query->groupBy(
+    'company.company_id',
+      'company_branch.branch_entity_id',
+    DB::raw('YEAR(attendance_register.monthly_start_date)'),
+    DB::raw('MONTH(attendance_register.monthly_start_date)')
+);
+
+$attendanceData = $query->get();
+
+// dd($attendanceData);
+    // Fetch forms excluding those with form_prefix containing 'KALR' or 'KALH' (i.e., Karnataka forms)
+    $forms = StateWiseAllForms::where(function ($query) {
+        // Fetch all forms with 'LH' or 'LR' in form_prefix
+        $query->where('form_prefix', 'LIKE', '%LH%')
+              ->orWhere('form_prefix', 'LIKE', '%LR%');
+    })
+    ->whereNotIn('form_prefix', ['KALR', 'KALH']) // Exclude KALR and KALH
+    ->select('state_id', 'form_prefix', 'form_name', 'view_file_name')
+    ->get()
+    ->groupBy('state_id');
+    
+    // dd($forms);
+    
+    // Merge attendance data with the forms based on the state
+    $data['leave_register'] = $attendanceData->groupBy('state_id')->map(function ($branches, $stateId) use ($forms) {
+        // Get forms for the state, excluding KALR and KALH
+        $stateForms = $forms[$stateId] ?? collect();
+        $stateName = $branches->first()->state_name;
+
+        // Return data for the state
+        return [
+            'state_id' => $stateId,
+            'state_name' => $stateName,
+            'branches' => $branches->groupBy('branch_entity_id')->map(function ($branchData) use ($stateForms, $stateId, $stateName) {
+                return $branchData->map(function ($child) use ($stateForms, $stateId, $stateName) {
+                    $monthlyStartDate = Carbon::parse($child->monthly_start_date);
+
+                    // Return the attendance data and forms for each branch
+                    return [
+                        'fullname' => $child->fullname,
+                        'form_prefix' => $stateForms->pluck('form_prefix')->toArray(),
+                        'form_name' => $stateForms->pluck('form_name')->toArray(),
+                        'branch_entity_id' => $child->branch_entity_id,
+                        'branch_name' => $child->branch_name,
+                        'branch_prefix' => $child->branch_prefix,
+                        'month_year' => $monthlyStartDate,
+                        'month' => $monthlyStartDate->format('m'),
+                        'year' => $monthlyStartDate->format('Y'),
+                        'state_id' => $stateId,
+                        'state_name' => $stateName,
+                        'employee_id' => $child->employee_id,
+                        'forms' => $stateForms,
+                    ];
+                });
+            }),
+        ];
+    })->filter();
+
+    if ($returnDataOnly) {
+        return $data['leave_register'];
+    }
+    
+    return view('admin-main-view', $data);
+}
+
+public function combinedLeaveRegister(Request $request)
+{
+    $karnatakaData = $this->leaveRegisterData($request, true);
+    $otherStatesData = $this->leaveRegisterAllStatesExceptKarnataka($request, true);
+
+    $combined = $karnatakaData->mergeRecursive($otherStatesData);
+
+    return view('admin-main-view', [
+        'page' => 'leaveRegister.leave_register_list',
+        'leave_register' => $combined,
+        'StatesData' => $this->CompanyHierarchyController->getStateWiseCompanyHierarchy(),
+    ]);
 }
 
 
