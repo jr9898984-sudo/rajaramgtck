@@ -13,6 +13,7 @@ use App\Models\PayRegister;
 use App\Helpers\S3UploadHelper;
 use App\Models\CompanyWiseBulkUpload;
 
+
 class CompanyWiseBulkUploadController extends Controller
 {
     protected $CompanyHierarchyController;
@@ -33,6 +34,9 @@ class CompanyWiseBulkUploadController extends Controller
 
     public function index(Request $request)
     {
+
+    
+
         $data['userEmail'] = session('user_details')['email'];
         $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
         $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
@@ -74,48 +78,11 @@ class CompanyWiseBulkUploadController extends Controller
         return view('admin-main-view')->with($data);
 
     }
-    public function uploadData(Request $request)
-    {
-   
-        // Fetch state-wise form data
-        $stateId     = $request->state_id;
-        $branchId    = $request->branch_id;
-        $date        = $request->date;
-        $branchCode  = $request->branch_code;
     
-        // Get all forms for the given state
-        $stateForms = StateWiseAllForms::where('state_id', 145)
-            ->select('form_name', 'form_prefix')
-            ->get();
 
-
-        $attendancePdf = $this->generateAttendancePdf($branchId, $date, $branchCode, $prefix);
-    
-    
-    
-        // Generate Pay PDF
-        $payPdf = $this->generatePayPdf($branchId, $date, $branchCode, $prefix);
-    
-             $childlabour =    $this->generateChildLabourForm($prefix, $branch_entity_id, $month_year, $state_id);
-
-        // Fetch company and state-wise hierarchy
-        $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
-        $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
-
-        // Get input from request
-        $state = $request->input('state');
-        $branchSelect = $request->input('branch');
-        
-        $data['page'] = "CompanyWiseBulkUpload.company_wise_bulk_list";
-
-        // Return the view with necessary data
-        return view('admin-main-view')->with($data);
-    }
-
-
-    
     public function generateChildLabourForm($company, $entity, $branch, $month, $year, $state_id)
-    {
+{
+    try {
         // Prepare month-year string
         $month_year = $year . '-' . sprintf('%02d', $month);
 
@@ -129,7 +96,7 @@ class CompanyWiseBulkUploadController extends Controller
             ->first();
 
         if (!$stwa) {
-            return back()->withErrors(['error' => 'No active forms found for this state.']);
+            return ['error' => 'No active forms found for this state.'];
         }
 
         // Generate view name
@@ -139,7 +106,7 @@ class CompanyWiseBulkUploadController extends Controller
 
         // Check if the blade view exists
         if (!view()->exists($pdfViewName)) {
-            return back()->withErrors(['error' => "The view '{$pdfViewName}' does not exist."]);
+            return ['error' => "The view '{$pdfViewName}' does not exist."];
         }
 
         // Data passed to the PDF view
@@ -149,220 +116,208 @@ class CompanyWiseBulkUploadController extends Controller
             'is_pdf' => true,
         ];
 
-
-        // Construct S3 path
+        // Generate the PDF content
         $pdfContent = PDF::loadView($pdfViewName, $pdfData)
-        ->setPaper('a4', 'landscape')
-        ->output();
-     // Define the S3 path for the PDF
-    $s3Path = "State_{$state_id}/Company_{$company}/Entity_{$entity}/Branch_{$branch}/month_{$month}/year_{$year}/ChildLabourForm.pdf";
+            ->setPaper('a4', 'landscape')
+            ->output();
 
-    // Upload the PDF content to S3
-    $uploadResult = S3UploadHelper::uploadToCustomBucket($pdfContent, $s3Path);
+        // Define the S3 path for the PDF
+        $s3Path = "State_{$state_id}/Company_{$company}/Entity_{$entity}/Branch_{$branch}/month_{$month}/year_{$year}/ChildLabourForm.pdf";
 
-    // Check if the upload was successful
-    if ($uploadResult['success']) {
-        // Insert a new record into the CompanyWiseBulkUpload table
-        CompanyWiseBulkUpload::create([
-            'company_id'     => $company,
-            'entity_id'      => $entity,
-            'branch_id'      => $branch,
-            'state_id'       => $state_id,
-            'document_type'  => 'ChildLabour',
-            'month_year'     => $year . '-' . sprintf('%02d', $month),
-            'document_file_path' => $s3Path,
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
-    } else {
-        // Handle the upload failure
-        $errorFile['name'] = 'ChildLabour';
-    }
+        // Upload the PDF content to S3
+        $uploadResult = S3UploadHelper::uploadToCustomBucket($pdfContent, $s3Path);
 
-    // Return a JSON response with the upload status
-    return response()->json([
-        'status'  => $uploadResult['success'] ? 'success' : 'failed',
-        'message' => $uploadResult['success']
-            ? 'Child Labour Form PDF uploaded successfully to S3 bucket.'
-            : 'Failed to upload Child Labour Form PDF.',
-        's3Path'  => $uploadResult['path'],
-        'url'     => $uploadResult['url'],
-    ]);
+        // Check if the upload was successful
+        if ($uploadResult['success']) {
+            // Insert a new record into the CompanyWiseBulkUpload table
+            $CompanyWiseBulkUpload = CompanyWiseBulkUpload::create([
+                'company_id'     => $company,
+                'entity_id'      => $entity,
+                'branch_id'      => $branch,
+                'state_id'       => $state_id,
+                'document_type'  => 'ChildLabour',
+                'month_year'     => $year . '-' . sprintf('%02d', $month),
+                'document_file_path' => $s3Path,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
 
-    }
+            // Check if the record was created successfully
+            if (!$CompanyWiseBulkUpload) {
+                return ['error' => 'Failed to create CompanyWiseBulkUpload record.'];
+            }
 
-    
-
-
-    public function generateAttendancePdf($company, $entity, $branch, $month, $year, $state_id)
-    {
-        $attendanceData = AttendanceRegister::whereMonth('attendance_register.monthly_start_date', $month)
-            ->whereYear('attendance_register.monthly_start_date', $year)
-            ->where('attendance_register.is_active', 1)
-            ->where('attendance_register.branch_entity_id', $branch)
-            ->join('company_branch', 'company_branch.branch_entity_id', '=', 'attendance_register.branch_entity_id')
-            ->select('monthly_start_date', 'monthly_end_date', 'company_branch.branch_prefix')
-            ->groupBy('monthly_start_date', 'monthly_end_date', 'company_branch.branch_prefix')
-            ->get();
-        if ($attendanceData->isEmpty()) {
-            return response()->json([
-                'message' => 'Attendance PDF processing completed.',
-                'results' => [],
-                'error' => 'No attendance cycles found for the selected month and branch.'
-            ], 404);
+        } else {
+            // Handle the upload failure
+            return ['error' => 'Failed to upload Child Labour form to S3.'];
         }
-    
-        $resultData = [];
-    
-        foreach ($attendanceData as $cycle) {
-            try {
-                $startDateCycle = Carbon::parse($cycle->monthly_start_date);
-                $endDateCycle = Carbon::parse($cycle->monthly_end_date);
-                $branchCode = $cycle->branch_prefix;
-            } catch (\Exception $e) {
-                $resultData[] = [
-                    'start_date' => $cycle->monthly_start_date,
-                    'end_date' => $cycle->monthly_end_date,
-                    'status' => 'failed',
-                    'message' => 'Invalid date format'
-                ];
-                continue;
-            }
-    
-            $dataFetched = $this->AllPdfGenrationForms->fetchAttendanceData(
-                'attendance', $branch, $startDateCycle, $endDateCycle, $branchCode
-            );
-    
-            $detailsData = $dataFetched['attendanceData'];
-            $dailyPCounts = $dataFetched['dailyPCounts'];
-            $totalPayableDays = $dataFetched['totalPayableDays'];
-            $salaryData = $dataFetched['salaryData'];
-            $totalOtHours = $dataFetched['totalOtHours'];
-    
-            if ($detailsData->isEmpty()) {
-                $resultData[] = [
-                    'start_date' => $startDateCycle->toDateString(),
-                    'end_date' => $endDateCycle->toDateString(),
-                    'status' => 'skipped',
-                    'message' => 'No attendance data found'
-                ];
-                continue;
-            }
-    
-            $data = $detailsData->first();
-    
-            $stateWiseForm = StateWiseAllForms::where('state_id', $state_id)
-                ->where('form_prefix', 'LIKE', '%AR%') 
-                ->where('is_active', 1)
-                ->first();
-    
-            if (!$stateWiseForm) {
-                $resultData[] = [
-                    'start_date' => $startDateCycle->toDateString(),
-                    'end_date' => $endDateCycle->toDateString(),
-                    'status' => 'skipped',
-                    'message' => 'No active state form found'
-                ];
-                continue;
-            }
-    
-            $pdfViewName = "{$stateWiseForm->directory_name}.{$stateWiseForm->html_form_name}";
-    
-            $dates = [];
-            $tempDate = clone $startDateCycle;
-            while ($tempDate <= $endDateCycle) {
-                $dates[] = $tempDate->format('d-m-Y');
-                $tempDate->addDay();
-            }
-    
-            $employeeIds = $detailsData->pluck('emp_comapny_job_id');
-    
-            $dailyAttendance = DB::table('daily_attendance_register')
-                ->whereIn('employee_id', $employeeIds)
-                ->whereBetween('attendance_date', [$startDateCycle, $endDateCycle])
-                ->orderBy('employee_id')
-                ->orderBy('attendance_date')
-                ->get()
-                ->groupBy('employee_id');
-    
-            $pdfData = [
-                'details' => $detailsData,
-                'dates' => $dates,
-                'dailyAttendance' => $dailyAttendance,
-                'dailyPCounts' => $dailyPCounts,
-                'totalPayableDays' => $totalPayableDays,
-                'salaryData' => $salaryData,
-                'totalOtHours' => $totalOtHours,
-                'page' => $pdfViewName,
-                'is_pdf' => true,
-            ];
-    
-           
-            
-            // Generate the PDF
-            $pdf = PDF::loadView($pdfViewName, $pdfData)
-                      ->setPaper('a1', 'landscape');
-            
-            // Extract the raw PDF content
-            $pdfContent = $pdf->output();
-            
-            // Construct the S3 path
-            $s3Path = "State_{$state_id}/Company_{$company}/Entity_{$entity}/Branch_{$branch}/month_{$month}/year_{$year}/Start_{$startDateCycle->format('Ymd')}End{$endDateCycle->format('Ymd')}_Attendance.pdf";
-            
-            // Upload the PDF content to S3
-            $uploaded = S3UploadHelper::uploadToCustomBucket($pdfContent, $s3Path);
-            
-            // Record the upload in the database if successful
-            if ($uploaded) {
-                CompanyWiseBulkUpload::create([
-                    'company_id'         => $company,
-                    'entity_id'          => $entity,
-                    'branch_id'          => $branch,
-                    'state_id'           => $state_id,
-                    'document_type'      => 'Attendance',
-                    'month_year'         => $year . '-' . sprintf('%02d', $month),
-                    'document_file_path' => $s3Path,
-                    'created_at'         => now(),
-                    'updated_at'         => now(),
-                ]);
-            }
-            
-            // Prepare the result data
+    } catch (\Exception $e) {
+        // Catch any exception that occurs during the process
+        return ['error' => 'An error occurred: ' . $e->getMessage()];
+    }
+}
+
+public function generateAttendancePdf($company, $entity, $branch, $month, $year, $state_id)
+{
+    // Fetch the attendance data for the given month and year
+    $attendanceData = AttendanceRegister::whereMonth('attendance_register.monthly_start_date', $month)
+    ->whereYear('attendance_register.monthly_start_date', $year)
+    ->where('attendance_register.is_active', 1)
+    ->where('attendance_register.branch_entity_id', $branch)
+    ->join('company_branch', 'company_branch.branch_entity_id', '=', 'attendance_register.branch_entity_id')
+    ->select('attendance_register.monthly_start_date', 'attendance_register.monthly_end_date', 'company_branch.branch_prefix')
+    ->groupBy('attendance_register.monthly_start_date', 'attendance_register.monthly_end_date', 'company_branch.branch_prefix')
+    ->get();
+
+
+    // Check if attendance data is empty
+    if ($attendanceData->isEmpty()) {
+        return ['error' => 'No attendance data found for this state.'];
+    }
+
+    $resultData = [];
+    foreach ($attendanceData as $cycle) {
+        try {
+            // Parse the start and end dates of the cycle
+            $startDateCycle = Carbon::parse($cycle->monthly_start_date);
+            $endDateCycle = Carbon::parse($cycle->monthly_end_date);
+            $branchCode = $cycle->branch_prefix;
+        } catch (\Exception $e) {
+            // Handle invalid date format
             $resultData[] = [
-                'start_date' => $startDateCycle->toDateString(),
-                'end_date'   => $endDateCycle->toDateString(),
-                'status'     => $uploaded ? 'success' : 'failed',
-                's3_path'    => $uploaded ? $s3Path : null,
-                'message'    => $uploaded ? 'Uploaded successfully' : 'Upload failed',
+                'start_date' => $cycle->monthly_start_date,
+                'end_date' => $cycle->monthly_end_date,
+                'status' => 'failed',
+                'message' => 'Invalid date format'
             ];
-            
+            continue;
         }
-    
-         // Return the JSON response
-        return response()->json([
-            'message' => 'Attendance PDF processing completed.',
-            'results' => $resultData,
-            
-        ]);
-        
+
+        // Fetch attendance data
+        $dataFetched = $this->AllPdfGenrationForms->fetchAttendanceData(
+            'attendance', $branch, $startDateCycle, $endDateCycle, $branchCode
+        );
+
+
+        // Check if attendance data is fetched
+        if (empty($dataFetched)) {
+            return ['error' => 'No attendance data retrieved for this state.'];
+        }
+        // Extract fetched data
+        $detailsData = $dataFetched['attendanceData'];
+        $dailyPCounts = $dataFetched['dailyPCounts'];
+        $totalPayableDays = $dataFetched['totalPayableDays'];
+        $salaryData = $dataFetched['salaryData'];
+        $totalOtHours = $dataFetched['totalOtHours'];
+
+  // If no attendance details, skip this cycle
+            if ($detailsData->isEmpty()) {
+                return [
+                    'error' => 'No attendance data found',
+                ];
+            }
+        // Fetch the state-wise form
+        $stateWiseForm = StateWiseAllForms::where('state_id', $state_id)
+            ->where('form_prefix', 'LIKE', '%AR%') 
+            ->where('is_active', 1)
+            ->first();
+
+        // Check if state-wise form exists
+        if (!$stateWiseForm) {
+            return ['error' => 'No state-wise form found for this state.'];
+        }
+        // Get the PDF view name from the form
+        $pdfViewName = "{$stateWiseForm->directory_name}.{$stateWiseForm->html_form_name}";
+
+        // Generate the date range for the attendance
+        $dates = [];
+        $tempDate = clone $startDateCycle;
+        while ($tempDate <= $endDateCycle) {
+            $dates[] = $tempDate->format('d-m-Y');
+            $tempDate->addDay();
+        }
+
+        // Fetch employee IDs for the attendance data
+        $employeeIds = $detailsData->pluck('emp_comapny_job_id');
+
+        // Fetch daily attendance
+        $dailyAttendance = DB::table('daily_attendance_register')
+            ->whereIn('employee_id', $employeeIds)
+            ->whereBetween('attendance_date', [$startDateCycle, $endDateCycle])
+            ->orderBy('employee_id')
+            ->orderBy('attendance_date')
+            ->get()
+            ->groupBy('employee_id');
+
+        // Prepare data for the PDF
+        $pdfData = [
+            'details' => $detailsData,
+            'dates' => $dates,
+            'dailyAttendance' => $dailyAttendance,
+            'dailyPCounts' => $dailyPCounts,
+            'totalPayableDays' => $totalPayableDays,
+            'salaryData' => $salaryData,
+            'totalOtHours' => $totalOtHours,
+            'page' => $pdfViewName,
+            'is_pdf' => true,
+        ];
+
+        // Generate the PDF
+        $pdf = PDF::loadView($pdfViewName, $pdfData)
+                  ->setPaper('a1', 'landscape');
+
+
+        // Extract the raw PDF content
+        $pdfContent = $pdf->output();
+
+        // Construct the S3 path for saving the PDF
+        $s3Path = "State_{$state_id}/Company_{$company}/Entity_{$entity}/Branch_{$branch}/month_{$month}/year_{$year}/Start_{$startDateCycle->format('Ymd')}End{$endDateCycle->format('Ymd')}_Attendance.pdf";
+
+        // Upload the PDF content to S3
+        $uploaded = S3UploadHelper::uploadToCustomBucket($pdfContent, $s3Path);
+
+        // Check if the upload was successful
+        if ($uploaded['success']) {
+            // Insert the record into the CompanyWiseBulkUpload table
+            $CompanyWiseBulkUpload = CompanyWiseBulkUpload::create([
+                'company_id'         => $company,
+                'entity_id'          => $entity,
+                'branch_id'          => $branch,
+                'state_id'           => $state_id,
+                'document_type'      => 'Attendance',
+                'month_year'         => $year . '-' . sprintf('%02d', $month),
+                'document_file_path' => $s3Path,
+                'created_at'         => now(),
+                'updated_at'         => now(),
+            ]);
+
+            // Check if the database entry was unsuccessful
+            if (!$CompanyWiseBulkUpload) {
+                return ['error' => 'Failed to save uploaded file information to the database.'];
+            }
+        } else {
+            // Handle upload failure
+            return ['error' => 'Failed to upload the PDF to S3.'];
+        }
     }
 
+}
 
-
-    public function generatePayPdf($branchId, $date, $branchCode, $prefix)
+    
+public function generatePayPdf($branchId, $date, $branchCode, $prefix)
 {
     // Validate and process input parameters
     $dateRange = str_replace('to', ' - ', $date);
     $dateParts = explode(' - ', $dateRange);
 
     if (count($dateParts) !== 2) {
-        return back()->withErrors(['error' => 'Invalid date range format.']);
+        return ['error' => 'Invalid date range format.'];
     }
 
     try {
         [$startDateCycle, $endDateCycle] = array_map(fn($d) => Carbon::parse(trim($d)), $dateParts);
     } catch (\Exception $e) {
-        return back()->withErrors(['error' => 'Invalid date format provided.']);
+        return ['error' => 'Invalid date format provided.'];
     }
 
     // Fetch pay data
@@ -372,7 +327,7 @@ class CompanyWiseBulkUploadController extends Controller
     $totalOtHours = 0;
 
     if ($detailsData->isEmpty()) {
-        return back()->withErrors(['error' => 'No pay data found for the given criteria.']);
+        return ['error' => 'No pay data found for the given criteria.'];
     }
 
     $data = $detailsData->first();
@@ -385,7 +340,7 @@ class CompanyWiseBulkUploadController extends Controller
     ])->first();
 
     if (!$stateWiseForm) {
-        return back()->withErrors(['error' => 'No active forms found for this state.']);
+        return ['error' => 'No active forms found for this state.'];
     }
 
     // Construct PDF view name
@@ -417,179 +372,209 @@ class CompanyWiseBulkUploadController extends Controller
     // Define file path and S3 upload path
     $pdfPath = storage_path('app/temp_pdf_file.pdf');
     file_put_contents($pdfPath, $pdf->output());
+
     $s3Path = "State_{$data['state_id']}/Company_{$branchCode}/Entity_{$prefix}/Branch_{$branchId}/month_{$startDateCycle->format('m')}/year_{$startDateCycle->format('Y')}Pay.pdf";
 
     // Upload PDF to S3
     $uploaded = Storage::disk('s3')->put($s3Path, file_get_contents($pdfPath));
 
     if ($uploaded) {
-        // Delete temporary file after upload
-        unlink($pdfPath);
-        return response()->json(['message' => 'Pay PDF uploaded to S3 successfully.', 's3Path' => $s3Path]);
-    } else {
-        unlink($pdfPath);
-        return back()->withErrors(['error' => 'Failed to upload Pay PDF to S3.']);
-    }
+        // Insert the record into the CompanyWiseBulkUpload table
+        $CompanyWiseBulkUpload = CompanyWiseBulkUpload::create([
+            'company_id'         => $company,
+            'entity_id'          => $entity,
+            'branch_id'          => $branchId,
+            'state_id'           => $data['state_id'],
+            'document_type'      => 'pay',
+            'month_year'         => $startDateCycle->format('Y-m'),
+            'document_file_path' => $s3Path,
+            'created_at'         => now(),
+            'updated_at'         => now(),
+        ]);
 
+        // Check if the database entry was unsuccessful
+        if (!$CompanyWiseBulkUpload) {
+            return ['error' => 'Failed to save uploaded file information to the database.'];
+        }
+    } else {
+        // Handle upload failure
+        return ['error' => 'Failed to upload the PDF to S3.'];
+    }
 
 }
-public function generateadvanceAmount($companyId, $entityId, $branchId, $stateId, $month, $year)
-{
-    $advanceDate = Carbon::createFromDate($year, $month)->format('Y-m');
-
-    $detailsData = $this->AllPdfGenrationForms->advanceAmountData($branchId,$advanceDate);
-
-    // Get the active form template for the specified state
-    $stwa = StateWiseAllForms::where('state_id', $stateId)
-    ->where('form_prefix', 'LIKE', '%AD%') // CL - Child Labour
-    ->where('is_active', 1)
-    ->first();
-
-    if (!$stwa) {
-        return back()->withErrors(['error' => 'No active forms found for this state.']);
-    }
-
-    // Generate view name
-    $form_name = $stwa->html_form_name;
-    $directory_name = $stwa->directory_name;
-    $pdfViewName = "{$directory_name}.{$form_name}";
-
-    // Check if the blade view exists
-    if (!view()->exists($pdfViewName)) {
-        return back()->withErrors(['error' => "The view '{$pdfViewName}' does not exist."]);
-    }
-
-    // Data passed to the PDF view
-    $pdfData = [
-        'details' => $detailsData,
-        'page' => $pdfViewName,
-        'is_pdf' => true,
-    ];
 
     
-    $pdfContent = PDF::loadView($pdfViewName, $pdfData)
-        ->setPaper('a4', 'landscape')
-        ->output();
-     // Define the S3 path for the PDF
-     $s3Path = "State_{$stateId}/Company_{$companyId}/Entity_{$entityId}/Branch_{$branchId}/month_{$month}/year_{$year}/AdvanceAmount.pdf";
 
-    // Upload the PDF content to S3
-    $uploadResult = S3UploadHelper::uploadToCustomBucket($pdfContent, $s3Path);
-
-    // Check if the upload was successful
-    if ($uploadResult['success']) {
-        // Insert a new record into the CompanyWiseBulkUpload table
-        CompanyWiseBulkUpload::create([
-            'company_id'     => $companyId,
-            'entity_id'      => $entityId,
-            'branch_id'      => $branchId,
-            'state_id'       => $stateId,
-            'document_type'  => 'Advance',
-            'month_year'     => $year . '-' . sprintf('%02d', $month),
-            'document_file_path' => $s3Path,
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
-    } else {
-        // Handle the upload failure
-        $errorFile['name'] ='advance';
-    }
-
-    // Return a JSON response with the upload status
-    return response()->json([
-        'status'  => $uploadResult['success'] ? 'success' : 'failed',
-        'message' => $uploadResult['success']
-            ? 'Advance Form PDF uploaded successfully to S3 bucket.'
-            : 'Failed to upload Advance Form PDF.',
-        's3Path'  => $uploadResult['path'],
-        'url'     => $uploadResult['url'],
-    ]);
-
-}
-
-
-public function generateSuspesion($companyId, $entityId, $branchId, $stateId, $month, $year)
-{
-    $supensionDate = Carbon::createFromDate($year, $month)->format('Y-m');
-    // Fetch data based on form name (attendance or pay)
-    $detailsData = $this->AllPdfGenrationForms->supensionData($branchId, $supensionDate);
-    $data = $detailsData->first();
-
-    if ($data) {
-        $detailsData = collect($detailsData);
-        $data = ['details' => $detailsData]; // ✅ Fixed missing semicolon
-    } else {
-        $detailsnillData = $this->supensionNillData($branchId, $stateId);
-        $detailsnillData = collect($detailsnillData);
-        $data = ['details' => $detailsnillData]; // ✅ Fixed missing semicolon
-    }
-    // Fetch state-wise forms for the given state ID
-    $stwa = StateWiseAllForms::where('state_id', $stateId)
-        ->where('form_prefix', 'LIKE', '%SF%')
-        ->where('is_active', 1)
-        ->first();
-
-    if (!$stwa) {
-        return back()->withErrors(['error' => 'No active forms found for this state.']);
-    }
-
-    $form_name = $stwa->html_form_name;
-    $directory_name = $stwa->directory_name;
-    $pdfViewName = "{$directory_name}.{$form_name}";
-
-    if (!$pdfViewName) {
-        return back()->withErrors(['error' => 'No matching form found.']);
-    }
-
-    // Merge additional data for PDF generation
-    $pdfData = array_merge($data, [
-        'monthyear' => $supensionDate,
-        'page' => $pdfViewName,
-        'is_pdf' => true,
-    ]);
-
-
-    $pdfContent = PDF::loadView($pdfViewName, $pdfData)
-        ->setPaper('a4', 'landscape')
-        ->output();
-     // Define the S3 path for the PDF
-     $s3Path = "State_{$stateId}/Company_{$companyId}/Entity_{$entityId}/Branch_{$branchId}/month_{$month}/year_{$year}/Suspension.pdf";
-
-    // Upload the PDF content to S3
-    $uploadResult = S3UploadHelper::uploadToCustomBucket($pdfContent, $s3Path);
-
-    // Check if the upload was successful
-    if ($uploadResult['success']) {
-        // Insert a new record into the CompanyWiseBulkUpload table
-        CompanyWiseBulkUpload::create([
-            'company_id'     => $companyId,
-            'entity_id'      => $entityId,
-            'branch_id'      => $branchId,
-            'state_id'       => $stateId,
-            'document_type'  => 'Suspension',
-            'month_year'     => $year . '-' . sprintf('%02d', $month),
-            'document_file_path' => $s3Path,
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
-    } else {
-        // Handle the upload failure
-        $errorFile['name'] = 'Suspension';
-    }
-
-    // Return a JSON response with the upload status
-    return response()->json([
-        'status'  => $uploadResult['success'] ? 'success' : 'failed',
-        'message' => $uploadResult['success']
-            ? 'Suspension Form PDF uploaded successfully to S3 bucket.'
-            : 'Failed to upload Suspension Form PDF.',
-        's3Path'  => $uploadResult['path'],
-        'url'     => $uploadResult['url'],
-    ]);
-
-}
-public function supensionNillData($branchId, $stateID)
+    public function generateadvanceAmount($companyId, $entityId, $branchId, $stateId, $month, $year)
     {
+        try {
+            // Prepare the advance date
+            $advanceDate = Carbon::createFromDate($year, $month)->format('Y-m');
+    
+            // Fetch the details data
+            $detailsData = $this->AllPdfGenrationForms->advanceAmountData($branchId, $advanceDate);
+    
+            // Get the active form template for the specified state
+            $stwa = StateWiseAllForms::where('state_id', $stateId)
+                ->where('form_prefix', 'LIKE', '%AD%') // CL - Child Labour
+                ->where('is_active', 1)
+                ->first();
+    
+            if (!$stwa) {
+                // Return error with a key
+                return ['error' => 'No active forms found for this state.'];
+            }
+    
+            // Generate the view name
+            $form_name = $stwa->html_form_name;
+            $directory_name = $stwa->directory_name;
+            $pdfViewName = "{$directory_name}.{$form_name}";
+    
+            // Check if the blade view exists
+            if (!view()->exists($pdfViewName)) {
+                // Return error with a key
+                return ['error' => "The view '{$pdfViewName}' does not exist."];
+            }
+    
+            // Prepare the data for the PDF
+            $pdfData = [
+                'details' => $detailsData,
+                'page' => $pdfViewName,
+                'is_pdf' => true,
+            ];
+    
+            // Generate the PDF content
+            $pdfContent = PDF::loadView($pdfViewName, $pdfData)
+                ->setPaper('a4', 'landscape')
+                ->output();
+    
+            // Define the S3 path for the PDF
+            $s3Path = "State_{$stateId}/Company_{$companyId}/Entity_{$entityId}/Branch_{$branchId}/month_{$month}/year_{$year}/AdvanceAmount.pdf";
+    
+            // Upload the PDF to S3
+            $uploadResult = S3UploadHelper::uploadToCustomBucket($pdfContent, $s3Path);
+    
+            // Check if the upload was successful
+            if (!$uploadResult['success']) {
+                // Return error with a key
+                return ['error' => 'Failed to upload Advance Form PDF to S3 bucket.'];
+            }
+    
+            // Insert a new record into the CompanyWiseBulkUpload table
+            $CompanyWiseBulkUpload = CompanyWiseBulkUpload::create([
+                'company_id' => $companyId,
+                'entity_id' => $entityId,
+                'branch_id' => $branchId,
+                'state_id' => $stateId,
+                'document_type' => 'Advance',
+                'month_year' => $year . '-' . sprintf('%02d', $month),
+                'document_file_path' => $s3Path,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+    
+            // Check if the CompanyWiseBulkUpload was created successfully
+            if (!$CompanyWiseBulkUpload) {
+                // Return error with a key
+                return ['error' => 'Failed to insert Advance Form PDF record into CompanyWiseBulkUpload.'];
+            }
+    
+        } catch (\Exception $e) {
+            // Catch any general exceptions and return the error message with a key
+            return ['error' => 'An unexpected error occurred: ' . $e->getMessage()];
+        }
+    }
+
+    public function generateSuspesion($companyId, $entityId, $branchId, $stateId, $month, $year)
+    {
+        $supensionDate = Carbon::createFromDate($year, $month)->format('Y-m');
+    
+        // Fetch suspension data based on form (attendance or pay)
+        $detailsData = $this->AllPdfGenrationForms->supensionData($branchId, $supensionDate);
+        $data = $detailsData->first();
+    
+        if (!$detailsData) {
+            return ['error' => 'No supensionData found for this state.'];
+        }
+    
+        if (!$data) {
+            return ['error' => 'No supensionData found for this state.'];
+        }
+    
+        if ($data) {
+            $detailsData = collect($detailsData);
+            $data = ['details' => $detailsData];
+        } else {
+            $detailsnillData = $this->supensionNillData($branchId, $stateId);
+            if (!($detailsnillData && !empty($detailsnillData))) {
+                return ['error' => 'No suspension nill data found for this state.'];
+            }
+            
+            $detailsnillData = collect($detailsnillData);
+            $data = ['details' => $detailsnillData];
+        }
+    
+        // Fetch form details based on state
+        $stwa = StateWiseAllForms::where('state_id', $stateId)
+            ->where('form_prefix', 'LIKE', '%SF%')
+            ->where('is_active', 1)
+            ->first();
+    
+        if (!$stwa) {
+            return ['error' => 'No active forms found for this state.'];
+        }
+    
+        $form_name = $stwa->html_form_name;
+        $directory_name = $stwa->directory_name;
+        $pdfViewName = "{$directory_name}.{$form_name}";
+    
+        if (!$pdfViewName) {
+            return ['error' => 'No matching form found.'];
+        }
+    
+        // Prepare PDF data
+        $pdfData = array_merge($data, [
+            'monthyear' => $supensionDate,
+            'page'      => $pdfViewName,
+            'is_pdf'    => true,
+        ]);
+    
+        // Generate PDF
+        $pdfContent = PDF::loadView($pdfViewName, $pdfData)
+            ->setPaper('a4', 'landscape')
+            ->output();
+    
+        // Define S3 path
+        $s3Path = "State_{$stateId}/Company_{$companyId}/Entity_{$entityId}/Branch_{$branchId}/month_{$month}/year_{$year}/Suspension.pdf";
+    
+        // Upload to S3
+        $uploadResult = S3UploadHelper::uploadToCustomBucket($pdfContent, $s3Path);
+    
+        // Log upload result
+        if ($uploadResult['success']) {
+            $CompanyWiseBulkUpload = CompanyWiseBulkUpload::create([
+                'company_id'          => $companyId,
+                'entity_id'           => $entityId,
+                'branch_id'           => $branchId,
+                'state_id'            => $stateId,
+                'document_type'       => 'Suspension',
+                'month_year'          => $year . '-' . sprintf('%02d', $month),
+                'document_file_path'  => $s3Path,
+                'created_at'          => now(),
+                'updated_at'          => now(),
+            ]);
+    
+            if (!$CompanyWiseBulkUpload) {
+                return ['error' => 'CompanyWiseBulkUpload record creation failed.'];
+            }
+        } else {
+            return ['error' => 'S3 upload failed, form not saved.'];
+        }
+    
+    }
+    
+    public function supensionNillData($branchId, $stateID)
+        {
         return  DB::table('company_branch')
             ->join('company_entity', 'company_branch.company_entity_id', '=', 'company_entity.company_entity_id')
             ->join('company', 'company.company_id', '=', 'company_entity.company_id')
@@ -614,218 +599,201 @@ public function supensionNillData($branchId, $stateID)
 
                 ];
             });
+    }
+        public function generatematernitypdf($company, $entity, $branch, $month, $year, $state_id)
+        {
+            // Query to fetch all eligible female employees
+            $employees = DB::table('attendance_register')
+                ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
+                ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
+                ->leftJoin('maternity_benefit', 'maternity_benefit.employee_id', '=', 'attendance_register.employee_id')
+                ->join('company_branch', 'company_branch.branch_entity_id', '=', 'attendance_register.branch_entity_id')
+                ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
+                ->where('employee_personal_details.gender', 'Female')
+                ->where('attendance_register.branch_entity_id', $branch)
+                ->where('company_branch.branch_state_id', $state_id)
+                ->select('emp_company_table.employee_id')
+                ->groupBy('emp_company_table.employee_id')
+                ->get();
+        
+            if ($employees->isEmpty()) {
+                return ['error' => 'No female employees found for maternity leave in this branch and state.'];
+            }
+        
+            // Get the active form template
+            $stwa = StateWiseAllForms::where('state_id', $state_id)
+                ->where('form_prefix', 'LIKE', '%MF%')
+                ->where('is_active', 1)
+                ->first();
+        
+            if (!$stwa) {
+                return ['error' => 'No active maternity forms found for this state.'];
+            }
+        
+            $form_name = $stwa->html_form_name;
+            $directory_name = $stwa->directory_name;
+            $pdfViewName = "{$directory_name}.{$form_name}";
+        
+            if (!view()->exists($pdfViewName)) {
+                return ['error' => "The view '{$pdfViewName}' does not exist."];
+            }
+        
+            foreach ($employees as $employee) {
+                $employeeId = $employee->employee_id;
+        
+                // Get individual employee details for the maternity form
+                $detailsData = $this->AllPdfGenrationForms->maternityFormData($branch, $employeeId, $year, $state_id);
+        
+                if ($detailsData->isEmpty()) {
+                    return ['error' => "No maternity form data found for employee ID {$employeeId}."];
+                }
+        
+                $pdfData = [
+                    'details' => $detailsData,
+                    'page' => $pdfViewName,
+                    'is_pdf' => true,
+                ];
+        
+                // Generate the PDF content
+                $pdfContent = PDF::loadView($pdfViewName, $pdfData)
+                    ->setPaper('a4', 'landscape')
+                    ->output();
+        
+                // Define the S3 path for the PDF
+                $s3Path = "State_{$state_id}/Company_{$company}/Entity_{$entity}/Branch_{$branch}/month_{$month}/year_{$year}/{$employeeId}_maternityForm.pdf";
+        
+                // Upload the PDF content to S3
+                $uploadResult = S3UploadHelper::uploadToCustomBucket($pdfContent, $s3Path);
+        
+                if ($uploadResult['success']) {
+                    // Insert a new record into the CompanyWiseBulkUpload table
+                    $CompanyWiseBulkUpload = CompanyWiseBulkUpload::create([
+                        'company_id'         => $company,
+                        'entity_id'          => $entity,
+                        'branch_id'          => $branch,
+                        'state_id'           => $state_id,
+                        'document_type'      => 'Maternity',
+                        'month_year'         => $year . '-' . sprintf('%02d', $month),
+                        'document_file_path' => $s3Path,
+                        'created_at'         => now(),
+                        'updated_at'         => now(),
+                    ]);
+        
+                    if (!$CompanyWiseBulkUpload) {
+                        return ['error' => 'Failed to insert data into CompanyWiseBulkUpload table.'];
+                    }
+        
+                } else {
+                    return ['error' => 'Failed to upload maternity form PDF to S3.'];
+                }
+            }
+        
         }
-
-public function generatematernitypdf($company, $entity, $branch, $month, $year, $state_id)
-{
-    // Query to fetch all eligible female employees
-    $employees = DB::table('attendance_register')
-        ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
-        ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
-        ->leftJoin('maternity_benefit', 'maternity_benefit.employee_id', '=', 'attendance_register.employee_id')
-        ->join('company_branch', 'company_branch.branch_entity_id', '=', 'attendance_register.branch_entity_id')
-        ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
-        ->where('employee_personal_details.gender', 'Female')
-        ->where('attendance_register.branch_entity_id', $branch)
-        ->where('company_branch.branch_state_id', $state_id)
-        ->select('emp_company_table.employee_id')
-        ->groupBy('emp_company_table.employee_id')
-        ->get();
-
-    // Get the active form template
-    $stwa = StateWiseAllForms::where('state_id', $state_id)
-        ->where('form_prefix', 'LIKE', '%MF%')
-        ->where('is_active', 1)
-        ->first();
-
-    if (!$stwa) {
-        return back()->withErrors(['error' => 'No active forms found for this state.']);
-    }
-
-    $form_name = $stwa->html_form_name;
-    $directory_name = $stwa->directory_name;
-    $pdfViewName = "{$directory_name}.{$form_name}";
-
-    if (!view()->exists($pdfViewName)) {
-        return back()->withErrors(['error' => "The view '{$pdfViewName}' does not exist."]);
-    }
-
-    $uploadedFiles = [];
-
-    foreach ($employees as $employee) {
-        $employeeId = $employee->employee_id;
-
-        // Get individual employee details
-        $detailsData = $this->AllPdfGenrationForms->maternityFormData($branch, $employeeId, $year, $state_id);
-
-        $pdfData = [
-            'details' => $detailsData,
-            'page' => $pdfViewName,
-            'is_pdf' => true,
-        ];
-
-
-        $pdfContent = PDF::loadView($pdfViewName, $pdfData)
-        ->setPaper('a4', 'landscape')
-        ->output();
-     // Define the S3 path for the PDF
-     $s3Path = "State_{$state_id}/Company_{$company}/Entity_{$entity}/Branch_{$branch}/month_{$month}/year_{$year}/{$employeeId}_maternityForm.pdf";
-
-        // Upload the PDF content to S3
-        $uploadResult = S3UploadHelper::uploadToCustomBucket($pdfContent, $s3Path);
-
-        if ($uploadResult['success']) {
-            // Insert a new record into the CompanyWiseBulkUpload table
-            CompanyWiseBulkUpload::create([
-                'company_id'         => $company,
-                'entity_id'          => $entity,
-                'branch_id'          => $branch,
-                'state_id'           => $state_id,
-                'document_type'      => 'Maternity',
-                'month_year'         => $year . '-' . sprintf('%02d', $month),
+        public function generateCompliancePdf($companyId, $entityId, $branchId, $stateId, $month, $year)
+        {
+            $month_year = $year . '-' . sprintf('%02d', $month);
+        
+            // Fetch compliance data
+            $detailsData = $this->EaseCompliancePdfController->fetchPayData($branchId, $month_year, $stateId);
+        
+            if ($detailsData->isEmpty()) {
+                return ['error' => 'No form data available for the given parameters.'];
+            }
+        
+            // Fetch the active form details
+            $stwa = StateWiseAllForms::where('state_id', $stateId)
+                ->where('form_prefix', 'LIKE', '%EC%')
+                ->where('is_active', 1)
+                ->first();
+        
+            if (!$stwa) {
+                return ['error' => 'No active forms found for this state.'];
+            }
+        
+            $form_name = $stwa->html_form_name;
+            $directory_name = $stwa->directory_name;
+            $pdfViewName = "{$directory_name}.{$form_name}";
+        
+            if (!view()->exists($pdfViewName)) {
+                return ['error' => "The view '{$pdfViewName}' does not exist."];
+            }
+        
+            $pdfData = [
+                'details' => $detailsData,
+                'page' => $pdfViewName,
+                'is_pdf' => true,
+            ];
+        
+            try {
+                $pdfContent = PDF::loadView($pdfViewName, $pdfData)
+                    ->setPaper('a2', 'landscape')
+                    ->output();
+            } catch (\Throwable $e) {
+                return ['error' => 'PDF generation error: ' . $e->getMessage()];
+            }
+        
+            $s3Path = "State_{$stateId}/Company_{$companyId}/Entity_{$entityId}/Branch_{$branchId}/month_{$month}/year_{$year}/EaseOfCompliances.pdf";
+        
+            $uploadResult = S3UploadHelper::uploadToCustomBucket($pdfContent, $s3Path);
+        
+            if (!$uploadResult['success']) {
+                return ['error' => 'Failed to upload PDF to S3 for EaseOfCompliance.'];
+            }
+        
+            $CompanyWiseBulkUpload = CompanyWiseBulkUpload::create([
+                'company_id'     => $companyId,
+                'entity_id'      => $entityId,
+                'branch_id'      => $branchId,
+                'state_id'       => $stateId,
+                'document_type'  => 'EaseOfCompliance',
+                'month_year'     => $month_year,
                 'document_file_path' => $s3Path,
-                'created_at'         => now(),
-                'updated_at'         => now(),
+                'created_at' => now(),
+                'updated_at' => now(),
             ]);
-
-            $uploadedFiles[] = [
-                'employee_id' => $employeeId,
-                'status'      => 'success',
-                'message'     => 'Maternity Form PDF uploaded successfully to S3 bucket.',
-            ];
-        } else {
-            $uploadedFiles[] = [
-                'employee_id' => $employeeId,
-                'status'      => 'failed',
-                'message'     => 'Failed to upload Maternity Form PDF.',
-            ];
+        
+            if (!$CompanyWiseBulkUpload) {
+                return ['error' => 'Failed to save document record for EaseOfCompliance.'];
+            }
+        
+            return ['success' => true, 'message' => 'PDF generated and uploaded successfully.'];
         }
-    }
-
-    // Return a JSON response with the upload statuses
-    return response()->json([
-        'status' => 'completed',
-        'results' => $uploadedFiles,
-    ]);
-
-
-}
-
-public function generateCompliancePdf($companyId, $entityId, $branchId, $stateId, $month, $year)
-    {
-        // Format month_year like "YYYY-MM"
-        $month_year = $year . '-' . sprintf('%02d', $month);
-    
-        // Fetch compliance data
-        $detailsData = $this->EaseCompliancePdfController->fetchPayData($branchId, $month_year, $stateId);
-        if ($detailsData->isEmpty()) {
-            return back()->withErrors(['error' => 'No form data available for the given parameters.']);
-        }
-        // dd($detailsData);
-
-        // Fetch the active form details
-        $stwa = StateWiseAllForms::where('state_id', $stateId)
-            ->where('form_prefix', 'LIKE', '%EC%')
-            ->where('is_active', 1)
-            ->first();
-            // dd($stwa);
-
-        if (!$stwa) {
-            return back()->withErrors(['error' => 'No active forms found for this state.']);
-        }
-    
-        $form_name = $stwa->html_form_name;
-        $directory_name = $stwa->directory_name;
-        $pdfViewName = "{$directory_name}.{$form_name}";
-    
-        // Validate if the view exists
-        if (!view()->exists($pdfViewName)) {
-            return back()->withErrors(['error' => "The view '{$pdfViewName}' does not exist."]);
-        }
-    
-        // Prepare data for PDF
-        $pdfData = [
-            'details' => $detailsData,
-            'page' => $pdfViewName,
-            'is_pdf' => true,
-        ];
-    
-            
-    $pdfContent = PDF::loadView($pdfViewName, $pdfData)
-    ->setPaper('a2', 'landscape')
-    ->output();
-    // Define the S3 path for the PDF
-    $s3Path = "State_{$stateId}/Company_{$companyId}/Entity_{$entityId}/Branch_{$branchId}/month_{$month}/year_{$year}/EaseOfCompliances.pdf";
-
-    // Upload the PDF content to S3
-    $uploadResult = S3UploadHelper::uploadToCustomBucket($pdfContent, $s3Path);
-
-    // Check if the upload was successful
-    if ($uploadResult['success']) {
-        // Insert a new record into the CompanyWiseBulkUpload table
-        CompanyWiseBulkUpload::create([
-            'company_id'     => $companyId,
-            'entity_id'      => $entityId,
-            'branch_id'      => $branchId,
-            'state_id'       => $stateId,
-            'document_type'  => 'EaseOfCompliance',
-            'month_year'     => $year . '-' . sprintf('%02d', $month),
-            'document_file_path' => $s3Path,
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
-    } else {
-        // Handle the upload failure
-        $errorFile['name'] = 'EaseOfCompliance';
-    }
-
-    // Return a JSON response with the upload status
-    return response()->json([
-        'status'  => $uploadResult['success'] ? 'success' : 'failed',
-        'message' => $uploadResult['success']
-            ? 'Ease of Compliance Form PDF uploaded successfully to S3 bucket.'
-            : 'Failed to upload Ease of Compliance Form PDF.',
-        's3Path'  => $uploadResult['path'],
-        'url'     => $uploadResult['url'],
-    ]);
-
-    }
-
+        
     public function generateFormB($company, $entity, $branch, $month, $year, $state_id)
     {
         // Step 1: Fetch all required data for Form B
         $detailsData = $this->AllPdfGenrationForms->fetchFormBData($branch, $year);
-    
+
         // Step 2: Validate that 'pay_register_details' is available and is a Collection
         if (
             !isset($detailsData['pay_register_details']) ||
             !$detailsData['pay_register_details'] instanceof \Illuminate\Support\Collection
         ) {
-            return response()->json(['error' => 'Missing or invalid pay register details.'], 422);
+            return ['error' => 'Missing or invalid pay register details.'];
         }
-    
+
         // Step 3: Ensure the first item has an 'id' field (used for state validation)
         $firstItem = $detailsData['pay_register_details']->first();
         if (!$firstItem || !isset($firstItem->id)) {
-            return response()->json(['error' => 'Invalid data structure: missing ID in pay register entry.'], 422);
+            return ['error' => 'Invalid data structure: missing ID in pay register entry.'];
         }
-    
+
         // Step 4: Retrieve active Form B definition for the given state
         $formDetails = StateWiseAllForms::where('state_id', $state_id)
             ->where('form_prefix', 'LIKE', '%QF%') // Assuming QF is for Form B
             ->where('is_active', 1)
             ->first();
-    
+
         if (!$formDetails) {
-            return response()->json(['error' => 'No active Form B found for this state.'], 422);
+            return ['error' => 'No active Form B found for this state.'];
         }
-    
+
         // Step 5: Prepare view name
         $pdfViewName = "{$formDetails->directory_name}.{$formDetails->html_form_name}";
         if (!view()->exists($pdfViewName)) {
-            return response()->json(['error' => "PDF view '{$pdfViewName}' not found."], 422);
+            return ['error' => "PDF view '{$pdfViewName}' not found."];
         }
-    
+
         // Step 6: Set up data for the PDF view
         $pdfData = [
             'payRegisterDetails' => $detailsData['pay_register_details'],
@@ -833,63 +801,72 @@ public function generateCompliancePdf($companyId, $entityId, $branchId, $stateId
             'page' => $pdfViewName,
             'is_pdf' => true,
         ];
-    
-        $pdfContent = PDF::loadView($pdfViewName, $pdfData)
-        ->setPaper('a4', 'landscape')
-        ->output();
-     // Define the S3 path for the PDF
-     $s3Path = "State_{$state_id}/Company_{$company}/Entity_{$entity}/Branch_{$branch}/month_{$month}/year_{$year}/FORMB.pdf";
 
-    // Upload the PDF content to S3
-    $uploadResult = S3UploadHelper::uploadToCustomBucket($pdfContent, $s3Path);
-
-    // Check if the upload was successful
-    if ($uploadResult['success']) {
-        // Insert a new record into the CompanyWiseBulkUpload table
-        CompanyWiseBulkUpload::create([
-            'company_id'     => $company,
-            'entity_id'      => $entity,
-            'branch_id'      => $branch,
-            'state_id'       => $state_id,
-            'document_type'  => 'FormB',
-            'month_year'     => $year . '-' . sprintf('%02d', $month),
-            'document_file_path' => $s3Path,
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
-    } else {
-        // Handle the upload failure
-        $errorFile['name'] = 'FormB';
-    }
-
-    // Return a JSON response with the upload status
-    return response()->json([
-        'status'  => $uploadResult['success'] ? 'success' : 'failed',
-        'message' => $uploadResult['success']
-            ? 'Form B quaterly PDF uploaded successfully to S3 bucket.'
-            : 'Failed to upload Form B quaterly PDF.',
-        's3Path'  => $uploadResult['path'],
-        'url'     => $uploadResult['url'],
-    ]);
-
-    }
-    
-    public function generatelwfpdf ($companyId, $entityId, $branchId, $stateId, $month, $year)
-    {
-
-        // Ensure $state_id is valid before proceeding
-        if (!$stateId) {
-            return back()->withErrors(['error' => 'State ID not found for the given branch.']);
+        // Step 7: Generate PDF content
+        try {
+            $pdfContent = PDF::loadView($pdfViewName, $pdfData)
+                ->setPaper('a4', 'landscape')
+                ->output();
+        } catch (\Exception $e) {
+            return ['error' => 'Error generating the PDF: ' . $e->getMessage()];
         }
 
+        // Step 8: Define the S3 path for the PDF
+        $s3Path = "State_{$state_id}/Company_{$company}/Entity_{$entity}/Branch_{$branch}/month_{$month}/year_{$year}/FORMB.pdf";
+
+        // Step 9: Upload the PDF content to S3
+        try {
+            $uploadResult = S3UploadHelper::uploadToCustomBucket($pdfContent, $s3Path);
+        } catch (\Exception $e) {
+            return ['error' => 'Error uploading the PDF to S3: ' . $e->getMessage()];
+        }
+
+        // Step 10: Check if the upload was successful
+        if ($uploadResult['success']) {
+            // Step 11: Insert a new record into the CompanyWiseBulkUpload table
+            try {
+                $CompanyWiseBulkUpload = CompanyWiseBulkUpload::create([
+                    'company_id' => $company,
+                    'entity_id' => $entity,
+                    'branch_id' => $branch,
+                    'state_id' => $state_id,
+                    'document_type' => 'FormB',
+                    'month_year' => $year . '-' . sprintf('%02d', $month),
+                    'document_file_path' => $s3Path,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+
+                if (!$CompanyWiseBulkUpload) {
+                    return ['error' => 'Failed to create CompanyWiseBulkUpload record.'];
+                }
+
+                return ['success' => 'Form B successfully generated and uploaded.'];
+
+            } catch (\Exception $e) {
+                return ['error' => 'Error saving to database: ' . $e->getMessage()];
+            }
+        } else {
+            // Handle the upload failure
+            return ['error' => 'Failed to upload Form B to S3.'];
+        }
+    }
+    
+    public function generatelwfpdf($companyId, $entityId, $branchId, $stateId, $month, $year)
+    {
+        // Ensure $stateId is valid before proceeding
+        if (!$stateId) {
+            return ['error' => 'State ID not found for the given branch.'];
+        }
+    
         // Fetch LWF form data
         $detailsData = $this->AllPdfGenrationForms->lwfFormData($branchId, $year, $month, $stateId); // Use $branchId instead of $branch_entity_id
-
+    
         // Validate if data exists
-        if ($detailsData->isEmpty()) {
-            return back()->withErrors(['error' => 'No form data available for the given parameters.']);
+        if (empty($detailsData)) {
+            return ['error' => 'No form data available for the given parameters.'];
         }
-
+    
         // Fetch the active form details
         $stwa = StateWiseAllForms::where('state_id', $stateId)
             ->where(function ($query) {
@@ -898,41 +875,47 @@ public function generateCompliancePdf($companyId, $entityId, $branchId, $stateId
             })
             ->where('is_active', 1)
             ->first();
-
+    
         if (!$stwa) {
-            return back()->withErrors(['error' => 'No active forms found for this state.']);
+            return ['error' => 'No active forms found for this state.'];
         }
-
+    
         // Construct view name
         $form_name = $stwa->html_form_name;
         $directory_name = $stwa->directory_name;
         $pdfViewName = "{$directory_name}.{$form_name}";
-
+    
         // Validate if the view exists
         if (!view()->exists($pdfViewName)) {
-            return back()->withErrors(['error' => "The view '{$pdfViewName}' does not exist."]);
+            return ['error' => "The view '{$pdfViewName}' does not exist."];
         }
-
+    
         // Prepare data for PDF
         $pdfData = [
             'details' => $detailsData,
             'page' => $pdfViewName,
             'is_pdf' => true,
         ];
-
-    $pdfContent = PDF::loadView($pdfViewName, $pdfData)
-    ->setPaper('a4', 'landscape')
-    ->output();
+    
+        // Generate PDF content
+        try {
+            $pdfContent = PDF::loadView($pdfViewName, $pdfData)
+                ->setPaper('a4', 'landscape')
+                ->output();
+        } catch (\Exception $e) {
+            return ['error' => 'Error generating PDF: ' . $e->getMessage()];
+        }
+    
         // Define the S3 path for the PDF
         $s3Path = "State_{$stateId}/Company_{$companyId}/Entity_{$entityId}/Branch_{$branchId}/month_{$month}/year_{$year}/FormALWF.pdf";
-
+    
         // Upload the PDF content to S3
         $uploadResult = S3UploadHelper::uploadToCustomBucket($pdfContent, $s3Path);
-
+    
         // Check if the upload was successful
         if ($uploadResult['success']) {
             // Insert a new record into the CompanyWiseBulkUpload table
-            CompanyWiseBulkUpload::create([
+            $CompanyWiseBulkUpload = CompanyWiseBulkUpload::create([
                 'company_id'     => $companyId,
                 'entity_id'      => $entityId,
                 'branch_id'      => $branchId,
@@ -943,599 +926,478 @@ public function generateCompliancePdf($companyId, $entityId, $branchId, $stateId
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
+    
+            if (!$CompanyWiseBulkUpload) {
+                return ['error' => 'Failed to create CompanyWiseBulkUpload record.'];
+            }
+    
         } else {
             // Handle the upload failure
-            $errorFile['name'] = 'LWF Form';
+            return ['error' => 'Failed to upload LWF form to S3.'];
         }
-
-        // Return a JSON response with the upload status
-        return response()->json([
-            'status'  => $uploadResult['success'] ? 'success' : 'failed',
-            'message' => $uploadResult['success']
-                ? 'LWF Monthly PDF uploaded successfully to S3 bucket.'
-                : 'Failed to upload LWF Monthly PDF.',
-            's3Path'  => $uploadResult['path'],
-            'url'     => $uploadResult['url'],
-        ]);
-
     }
-
-
-    public function generateWorkmen($companyId, $entityId, $branchId, $stateId, $month, $year)
-    {   
-        $monthYear = Carbon::createFromDate($year, $month)->format('Y-m');
-        // Fetch data based on form name
-        $detailsData = $this->WorkmenForm1Controller->workmenData($branchId, $monthYear,$stateId);
-        if ($detailsData->isEmpty()) {
-            return back()->withErrors(['error' => 'No form data available for the given parameters.']);
-        }
-
-        $data = $detailsData->first(); 
-
-        if (!isset($data->id)) {
-            return back()->withErrors(['error' => 'Invalid data received.']);
-        }
-
-        // Fetch state-wise forms for the given state ID
-        $stwa = StateWiseAllForms::where('state_id', $stateId)
-        ->where('form_prefix', 'LIKE', '%WM%')
-        ->where('is_active', 1)
-        ->first();
-        
-        if (!$stwa) { // Check if no active form exists
-            return back()->withErrors(['error' => 'No active forms found for this state.']);
-        }
-        
-        $pdfViewName = null;
-        
-        $form_name = $stwa->html_form_name; 
-        $directory_name = $stwa->directory_name;
-        
-        $pdfViewName = "{$directory_name}.{$form_name}";
-        
-        
-
-        if (!$pdfViewName) {
-            return back()->withErrors(['error' => 'No matching form found.']);
-        }
-
-        // Convert detailsData to collection if it's an array
-        $detailsData = collect($detailsData);
-
-        if ($detailsData->isEmpty()) {
-            return back()->withErrors(['error' => 'No records found for the given date range.']);
-        }
-
-        // Prepare data for the PDF view
-        $pdfData = [
-            'details' => $detailsData,
-            'page' => $pdfViewName,
-            'is_pdf' => true,
-        ];
-
-       
-    $pdfContent = PDF::loadView($pdfViewName, $pdfData)
-        ->setPaper('a4', 'landscape')
-        ->output();
-     // Define the S3 path for the PDF
-     $s3Path = "State_{$stateId}/Company_{$companyId}/Entity_{$entityId}/Branch_{$branchId}/month_{$month}/year_{$year}/WorkmenForm1.pdf";
-
-    // Upload the PDF content to S3
-    $uploadResult = S3UploadHelper::uploadToCustomBucket($pdfContent, $s3Path);
-
-    // Check if the upload was successful
-    if ($uploadResult['success']) {
-        // Insert a new record into the CompanyWiseBulkUpload table
-        CompanyWiseBulkUpload::create([
-            'company_id'     => $companyId,
-            'entity_id'      => $entityId,
-            'branch_id'      => $branchId,
-            'state_id'       => $stateId,
-            'document_type'  => 'Workmen',
-            'month_year'     => $year . '-' . sprintf('%02d', $month),
-            'document_file_path' => $s3Path,
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
-    } else {
-        // Handle the upload failure
-        $errorFile['name'] =  'Workmen';
-    }
-
-    // Return a JSON response with the upload status
-    return response()->json([
-        'status'  => $uploadResult['success'] ? 'success' : 'failed',
-        'message' => $uploadResult['success']
-            ? 'Workmen PDF uploaded successfully to S3 bucket.'
-            : 'Failed to upload Workmen PDF.',
-        's3Path'  => $uploadResult['path'],
-        'url'     => $uploadResult['url'],
-    ]);
-
-    }
-
-    public function generatenfpdf($companyId, $entityId, $branchId, $month, $year, $stateId)
-    {
-        // Fetch the required data
-        $detailsData = $this->AllPdfGenrationForms->nfFormData($branchId, $year, $month, $stateId);
-        // Fetch the active form details
-        $stwa = StateWiseAllForms::where('state_id', $stateId)
-            ->where('form_prefix', 'LIKE', '%NF%')
-            ->where('is_active', 1)
-            ->first();
-
-        if (!$stwa) {
-            return back()->withErrors(['error' => 'No active forms found for this state.']);
-        }
-
-        $form_name = $stwa->html_form_name;
-        $directory_name = $stwa->directory_name;
-        $pdfViewName = "{$directory_name}.{$form_name}";
-
-        // Debugging: Ensure the view file exists
-        if (!view()->exists($pdfViewName)) {
-            return back()->withErrors(['error' => "The view '{$pdfViewName}' does not exist."]);
-        }
-
-        // Prepare data for PDF
-        $pdfData = [
-            'details' => $detailsData,
-            'page' => $pdfViewName,
-            'is_pdf' => true,
-        ];
-
-        $pdfContent = PDF::loadView($pdfViewName, $pdfData)
-        ->setPaper('a4', 'landscape')
-        ->output();
-     // Define the S3 path for the PDF
-     $s3Path = "State_{$stateId}/Company_{$companyId}/Entity_{$entityId}/Branch_{$branchId}/month_{$month}/year_{$year}/NFHForm.pdf";
-
-    // Upload the PDF content to S3
-    $uploadResult = S3UploadHelper::uploadToCustomBucket($pdfContent, $s3Path);
-
-    // Check if the upload was successful
-    if ($uploadResult['success']) {
-        // Insert a new record into the CompanyWiseBulkUpload table
-        CompanyWiseBulkUpload::create([
-            'company_id'     => $companyId,
-            'entity_id'      => $entityId,
-            'branch_id'      => $branchId,
-            'state_id'       => $stateId,
-            'document_type'  => 'NFH Form',
-            'month_year'     => $year . '-' . sprintf('%02d', $month),
-            'document_file_path' => $s3Path,
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
-    } else {
-        // Handle the upload failure
-        $errorFile['name'] = 'NFH Form';
-    }
-
-    // Return a JSON response with the upload status
-    return response()->json([
-        'status'  => $uploadResult['success'] ? 'success' : 'failed',
-        'message' => $uploadResult['success']
-            ? 'NFH PDF uploaded successfully to S3 bucket.'
-            : 'Failed to upload NFH PDF.',
-        's3Path'  => $uploadResult['path'],
-        'url'     => $uploadResult['url'],
-    ]);
-    }
-
-    public function generatePayRegPdf($company, $entity, $branch, $month, $year, $state_id)
-    {
-        $payCycles = PayRegister::whereMonth('pay_register.monthly_start_date', $month)
-            ->whereYear('pay_register.monthly_start_date', $year)
-            ->where('pay_register.is_active', 1)
-            ->where('pay_register.branch_entity_id', $branch)
-            ->join('company_branch', 'company_branch.branch_entity_id', '=', 'pay_register.branch_entity_id')
-            ->select('pay_register.monthly_start_date', 'pay_register.monthly_end_date', 'company_branch.branch_prefix')
-            ->groupBy('pay_register.monthly_start_date', 'pay_register.monthly_end_date', 'company_branch.branch_prefix')
-            ->get();
-    
-        if ($payCycles->isEmpty()) {
-            return response()->json([
-                'message' => 'Pay register PDF generation completed.',
-                'results' => [],
-                'error' => 'No pay register cycles found for the selected criteria.'
-            ], 404);
-        }
-    
-        $resultData = [];
-    
-        foreach ($payCycles as $cycle) {
+            
+        public function generateWorkmen($companyId, $entityId, $branchId, $stateId, $month, $year)
+        {   
             try {
+                // Format the month-year for filtering purposes
+                $monthYear = Carbon::createFromDate($year, $month)->format('Y-m');
+                
+                // Fetch workmen data based on provided parameters
+                $detailsData = $this->WorkmenForm1Controller->workmenData($branchId, $monthYear, $stateId);
+        
+                if ($detailsData->isEmpty()) {
+                    return ['error' => 'No form data available for the given parameters.'];
+                }
+        
+                $data = $detailsData->first(); 
+        
+                if (!isset($data->id)) {
+                    return ['error' => 'Invalid data received.'];
+                }
+        
+                // Fetch state-wise forms for the given state ID with the form prefix 'WM' (Workmen)
+                $stwa = StateWiseAllForms::where('state_id', $stateId)
+                    ->where('form_prefix', 'LIKE', '%WM%')
+                    ->where('is_active', 1)
+                    ->first();
+                
+                if (!$stwa) { // If no active form is found
+                    return ['error' => 'No active forms found for this state.'];
+                }
+        
+                // Prepare the form name and directory
+                $form_name = $stwa->html_form_name; 
+                $directory_name = $stwa->directory_name;
+                
+                // Construct the full view name for the form
+                $pdfViewName = "{$directory_name}.{$form_name}";
+        
+                if (!view()->exists($pdfViewName)) {
+                    return ['error' => "The view '{$pdfViewName}' does not exist."]; // Ensure the view exists
+                }
+        
+                // Convert detailsData to a collection if it's an array
+                $detailsData = collect($detailsData);
+        
+                if ($detailsData->isEmpty()) {
+                    return ['error' => 'No records found for the given date range.'];
+                }
+        
+                // Prepare data for the PDF view
+                $pdfData = [
+                    'details' => $detailsData,
+                    'page' => $pdfViewName,
+                    'is_pdf' => true,
+                ];
+        
+                // Generate the PDF content
+                $pdfContent = PDF::loadView($pdfViewName, $pdfData)
+                    ->setPaper('a4', 'landscape')
+                    ->output();
+        
+                // Define the S3 path for the PDF document
+                $s3Path = "State_{$stateId}/Company_{$companyId}/Entity_{$entityId}/Branch_{$branchId}/month_{$month}/year_{$year}/WorkmenForm1.pdf";
+        
+                // Upload the PDF content to S3
+                $uploadResult = S3UploadHelper::uploadToCustomBucket($pdfContent, $s3Path);
+        
+                if ($uploadResult['success']) {
+                    // Insert a new record into the CompanyWiseBulkUpload table
+                    $CompanyWiseBulkUpload = CompanyWiseBulkUpload::create([
+                        'company_id' => $companyId,
+                        'entity_id' => $entityId,
+                        'branch_id' => $branchId,
+                        'state_id' => $stateId,
+                        'document_type' => 'Workmen',
+                        'month_year' => $year . '-' . sprintf('%02d', $month),
+                        'document_file_path' => $s3Path,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
+        
+                    if (!$CompanyWiseBulkUpload) {
+                        return ['error' => 'Failed to create Workmen record in database.'];
+                    }
+        
+        
+                } else {
+                    return ['error' => 'Failed to upload Workmen form to S3.'];
+                }
+        
+            } catch (\Exception $e) {
+                // Catch any exceptions and return the error message
+                return ['error' => 'An error occurred while generating the Workmen form: ' . $e->getMessage()];
+            }
+        }
+    
+        public function generatenfpdf($companyId, $entityId, $branchId, $month, $year, $stateId)
+        {
+            // Fetch the required data
+            $detailsData = $this->AllPdfGenrationForms->nfFormData($branchId, $year, $month, $stateId);
+            
+            // Fetch the active form details
+            $stwa = StateWiseAllForms::where('state_id', $stateId)
+                ->where('form_prefix', 'LIKE', '%NF%')
+                ->where('is_active', 1)
+                ->first();
+        
+            if (!$stwa) {
+                return ['error' => 'No active forms found for this state.'];
+            }
+        
+            $form_name = $stwa->html_form_name;
+            $directory_name = $stwa->directory_name;
+            $pdfViewName = "{$directory_name}.{$form_name}";
+        
+            // Debugging: Ensure the view file exists
+            if (!view()->exists($pdfViewName)) {
+                return ['error' => "The view '{$pdfViewName}' does not exist."];
+            }
+        
+            // Prepare data for PDF
+            $pdfData = [
+                'details' => $detailsData,
+                'page' => $pdfViewName,
+                'is_pdf' => true,
+            ];
+        
+            // Generate PDF content
+            $pdfContent = PDF::loadView($pdfViewName, $pdfData)
+                ->setPaper('a4', 'landscape')
+                ->output();
+            
+            // Define the S3 path for the PDF
+            $s3Path = "State_{$stateId}/Company_{$companyId}/Entity_{$entityId}/Branch_{$branchId}/month_{$month}/year_{$year}/NFHForm.pdf";
+        
+            // Upload the PDF content to S3
+            $uploadResult = S3UploadHelper::uploadToCustomBucket($pdfContent, $s3Path);
+        
+            // Check if the upload was successful
+            if ($uploadResult['success']) {
+                // Insert a new record into the CompanyWiseBulkUpload table
+                $CompanyWiseBulkUpload = CompanyWiseBulkUpload::create([
+                    'company_id'         => $companyId,
+                    'entity_id'          => $entityId,
+                    'branch_id'          => $branchId,
+                    'state_id'           => $stateId,
+                    'document_type'      => 'NFH Form',
+                    'month_year'         => $year . '-' . sprintf('%02d', $month),
+                    'document_file_path' => $s3Path,
+                    'created_at'         => now(),
+                    'updated_at'         => now(),
+                ]);
+        
+                // Check if the database insertion was unsuccessful
+                if (!$CompanyWiseBulkUpload) {
+                    return ['error' => 'Failed to save NFH form data to CompanyWiseBulkUpload table.'];
+                }
+            } else {
+                // Handle the upload failure
+                return ['error' => 'Failed to upload NFH form to S3.'];
+            }
+        
+            // Return success
+        }
+        
+        public function generatePayRegPdf($company, $entity, $branch, $month, $year, $state_id)
+        {
+            $payCycles = PayRegister::whereMonth('pay_register.monthly_start_date', $month)
+                ->whereYear('pay_register.monthly_start_date', $year)
+                ->where('pay_register.is_active', 1)
+                ->where('pay_register.branch_entity_id', $branch)
+                ->join('company_branch', 'company_branch.branch_entity_id', '=', 'pay_register.branch_entity_id')
+                ->select('pay_register.monthly_start_date', 'pay_register.monthly_end_date', 'company_branch.branch_prefix')
+                ->groupBy('pay_register.monthly_start_date', 'pay_register.monthly_end_date', 'company_branch.branch_prefix')
+                ->get();
+        
+            if ($payCycles->isEmpty()) {
+                return ['error' => 'No pay cycles found for the given input.'];
+            }
+        
+            foreach ($payCycles as $cycle) {
                 $startDate = Carbon::parse($cycle->monthly_start_date);
                 $endDate = Carbon::parse($cycle->monthly_end_date);
                 $branchPrefix = $cycle->branch_prefix;
-    
+        
                 $regData = collect($this->AllPdfGenrationForms->fetchPayData('payreg', $branch, $startDate, $endDate, $branchPrefix));
-    
+        
                 if ($regData->isEmpty()) {
-                    $resultData[] = [
-                        'start_date' => $startDate->toDateString(),
-                        'end_date' => $endDate->toDateString(),
-                        'status' => 'failed',
-                        'message' => 'No pay register data found'
-                    ];
-                    continue;
+                    return ['error' => 'No data found in fetchPayData for the given input.'];
                 }
-    
+        
                 $stateForm = StateWiseAllForms::where('state_id', $state_id)
                     ->where('form_prefix', 'LIKE', '%PR%')
                     ->where('is_active', 1)
                     ->first();
-    
+        
                 if (!$stateForm) {
-                    $resultData[] = [
-                        'start_date' => $startDate->toDateString(),
-                        'end_date' => $endDate->toDateString(),
-                        'status' => 'failed',
-                        'message' => 'No active pay register forms found for this state.'
-                    ];
-                    continue;
+                    return ['error' => 'No active pay register form configuration found for the selected state.'];
                 }
-    
+        
                 $pdfViewName = "{$stateForm->directory_name}.{$stateForm->html_form_name}";
-    
+        
                 $dates = [];
                 $temp = clone $startDate;
                 while ($temp <= $endDate) {
                     $dates[] = $temp->format('d-m-Y');
                     $temp->addDay();
                 }
-    
+        
                 $pdfContent = PDF::loadView($pdfViewName, [
                     'details' => $regData,
                     'dates' => $dates,
                     'page' => $pdfViewName,
                     'is_pdf' => true,
                 ])->setPaper('a1', 'landscape')->output();
-    
+        
                 $s3Path = "State_{$state_id}/Company_{$company}/Entity_{$entity}/Branch_{$branch}/month_{$month}/year_{$year}/Start_{$startDate->format('Ymd')}End{$endDate->format('Ymd')}_payreg.pdf";
-    
+        
                 $uploadResult = S3UploadHelper::uploadToCustomBucket($pdfContent, $s3Path);
-    
-                if ($uploadResult['success']) {
-                    CompanyWiseBulkUpload::create([
-                        'company_id' => $company,
-                        'entity_id' => $entity,
-                        'branch_id' => $branch,
-                        'state_id'  => $state_id,
-                        'document_type' => 'Pay',
-                        'month_year' => $year . '-' . sprintf('%02d', $month),
-                        'document_file_path' => $s3Path,
-                        'created_at' => now(),
-                        'updated_at' => now(),
-                    ]);
-    
-                    $resultData[] = [
-                        'start_date' => $startDate->toDateString(),
-                        'end_date' => $endDate->toDateString(),
-                        'status' => 'success',
-                        's3_path' => $s3Path,
-                        'message' => 'Pay Register PDF uploaded successfully to S3 bucket.'
-                    ];
-                } else {
-                    $resultData[] = [
-                        'start_date' => $startDate->toDateString(),
-                        'end_date' => $endDate->toDateString(),
-                        'status' => 'failed',
-                        'message' => 'Failed to upload Pay Register PDF.'
-                    ];
+        
+                if (!$uploadResult['success']) {
+                    return ['error' => 'Failed to upload pay register PDF to S3.'];
                 }
-            } catch (\Exception $e) {
-                Log::error('Error generating or uploading Pay Register PDF: ' . $e->getMessage());
-    
-                $resultData[] = [
-                    'start_date' => $cycle->monthly_start_date,
-                    'end_date' => $cycle->monthly_end_date,
-                    'status' => 'error',
-                    'message' => 'An error occurred during PDF generation or upload'
-                ];
+        
+                $uploadRecord = CompanyWiseBulkUpload::create([
+                    'company_id'         => $company,
+                    'entity_id'          => $entity,
+                    'branch_id'          => $branch,
+                    'state_id'           => $state_id,
+                    'document_type'      => 'Pay',
+                    'month_year'         => $year . '-' . sprintf('%02d', $month),
+                    'document_file_path' => $s3Path,
+                    'created_at'         => now(),
+                    'updated_at'         => now(),
+                ]);
+        
+                if (!$uploadRecord) {
+                    return ['error' => 'Failed to save pay register details in the database.'];
+                }
             }
+        
         }
-    
-        return response()->json([
-            'message' => 'Pay register PDF generation completed.',
-            'results' => $resultData
-        ]);
-    }
-
-    public function generateOtPdf($company, $entity, $branch, $month, $year, $state_id)
-    {
-        $detailsData = $this->AllPdfGenrationForms->otFormData($branch, $year, $month, $state_id);
-    
-        if ($detailsData->isEmpty()) {
-            return response()->json([
-                'status' => 'failed',
-                'message' => 'No OT form data available for the given parameters.',
-                's3Path' => null
-            ], 404);
-        }
-    
-        $formInfo = StateWiseAllForms::where('state_id', $state_id)
-            ->where('form_prefix', 'LIKE', '%OT%')
-            ->where('is_active', 1)
-            ->first();
-    
-        if (!$formInfo) {
-            return response()->json([
-                'status' => 'failed',
-                'message' => 'No active OT form found for the selected state.',
-                's3Path' => null
-            ], 404);
-        }
-    
-        $pdfViewName = "{$formInfo->directory_name}.{$formInfo->html_form_name}";
-    
-        $pdfData = [
-            'details' => $detailsData,
-            'page' => $pdfViewName,
-            'is_pdf' => true,
-        ];
-
-
-        $pdfContent = PDF::loadView($pdfViewName, $pdfData)
-        ->setPaper('a3', 'landscape')
-        ->output();
-     // Define the S3 path for the PDF
-     $s3Path = "State_{$state_id}/Company_{$company}/Entity_{$entity}/Branch_{$branch}/month_{$month}/year_{$year}/OTForm.pdf";
-
-    // Upload the PDF content to S3
-    $uploadResult = S3UploadHelper::uploadToCustomBucket($pdfContent, $s3Path);
-
-    // Check if the upload was successful
-    if ($uploadResult['success']) {
-        // Insert a new record into the CompanyWiseBulkUpload table
-        CompanyWiseBulkUpload::create([
-            'company_id'     => $company,
-            'entity_id'      => $entity,
-            'branch_id'      => $branch,
-            'state_id'       => $state_id,
-            'document_type'  => 'OT Form',
-            'month_year'     => $year . '-' . sprintf('%02d', $month),
-            'document_file_path' => $s3Path,
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
-    } else {
-        // Handle the upload failure
-        $errorFile['name'] =  'OT Form';
-    }
-
-    // Return a JSON response with the upload status
-    return response()->json([
-        'status'  => $uploadResult['success'] ? 'success' : 'failed',
-        'message' => $uploadResult['success']
-            ? 'OT PDF uploaded successfully to S3 bucket.'
-            : 'Failed to upload OT PDF.',
-        's3Path'  => $uploadResult['path'],
-        'url'     => $uploadResult['url'],
-    ]);
-
-    }
-    
-    public function generateAccidentRegister($companyId, $entityId, $branchId, $month, $year, $stateId)
-{   
-    $monthYear = Carbon::createFromDate($year, $month)->format('Y-m');
-    // Fetch data based on form name
-    $detailsData = $this->AccidentController->accidentData($branchId, $monthYear);
-    if ($detailsData->isEmpty()) {
-        return back()->withErrors(['error' => 'No form data available for the given parameters.']);
-    }
-
-    $data = $detailsData->first(); 
-
-    if (!isset($data->id)) {
-        return back()->withErrors(['error' => 'Invalid data received.']);
-    }
-
-    // Fetch state-wise forms for the given state ID
-    $stwa = StateWiseAllForms::where('state_id', $stateId)
-    ->where('form_prefix', 'LIKE', '%AAC%')
-    ->where('is_active', 1)
-    ->first();
-    
-    if (!$stwa) { // Check if no active form exists
-        return back()->withErrors(['error' => 'No active forms found for this state.']);
-    }
-    
-    $pdfViewName = null;
-    
-    $form_name = $stwa->html_form_name; 
-    $directory_name = $stwa->directory_name;
-    
-    $pdfViewName = "{$directory_name}.{$form_name}";
-    
-    
-
-    if (!$pdfViewName) {
-        return back()->withErrors(['error' => 'No matching form found.']);
-    }
-
-    // Convert detailsData to collection if it's an array
-    $detailsData = collect($detailsData);
+        public function generateOtPdf($company, $entity, $branch, $month, $year, $state_id)
+{
+    // Step 1: Fetch OT form data
+    $detailsData = $this->AllPdfGenrationForms->otFormData($branch, $year, $month, $state_id);
 
     if ($detailsData->isEmpty()) {
-        return back()->withErrors(['error' => 'No records found for the given date range.']);
+        return ['error' => 'No OT form data found for the given input.'];
     }
 
-    // Prepare data for the PDF view
+    // Step 2: Get form info from the StateWiseAllForms table
+    $formInfo = StateWiseAllForms::where('state_id', $state_id)
+        ->where('form_prefix', 'LIKE', '%OT%')
+        ->where('is_active', 1)
+        ->first();
+
+    if (!$formInfo) {
+        return ['error' => 'No active OT form configuration found for this state.'];
+    }
+
+    // Step 3: Prepare view and data for PDF
+    $pdfViewName = "{$formInfo->directory_name}.{$formInfo->html_form_name}";
+
     $pdfData = [
         'details' => $detailsData,
         'page' => $pdfViewName,
         'is_pdf' => true,
     ];
 
-        $pdfContent = PDF::loadView($pdfViewName, $pdfData)
+    // Step 4: Generate PDF content
+    $pdfContent = PDF::loadView($pdfViewName, $pdfData)
         ->setPaper('a3', 'landscape')
         ->output();
-     // Define the S3 path for the PDF
-     $s3Path = "State_{$stateId}/Company_{$companyId}/Entity_{$entityId}/Branch_{$branchId}/month_{$month}/year_{$year}/Accidant.pdf";
 
-    // Upload the PDF content to S3
+    // Step 5: Define S3 path
+    $s3Path = "State_{$state_id}/Company_{$company}/Entity_{$entity}/Branch_{$branch}/month_{$month}/year_{$year}/OTForm.pdf";
+
+    // Step 6: Upload PDF to S3
     $uploadResult = S3UploadHelper::uploadToCustomBucket($pdfContent, $s3Path);
 
-    // Check if the upload was successful
-    if ($uploadResult['success']) {
-        // Insert a new record into the CompanyWiseBulkUpload table
-        CompanyWiseBulkUpload::create([
-            'company_id'     => $companyId,
-            'entity_id'      => $entityId,
-            'branch_id'      => $branchId,
-            'state_id'       => $stateId,
-            'document_type'  => 'Accidant',
-            'month_year'     => $year . '-' . sprintf('%02d', $month),
-            'document_file_path' => $s3Path,
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
-    } else {
-        // Handle the upload failure
-        $errorFile['name'] = 'Accidant';
+    if (!$uploadResult['success']) {
+        return ['error' => 'Failed to upload OT PDF to S3.'];
     }
 
-    // Return a JSON response with the upload status
-    return response()->json([
-        'status'  => $uploadResult['success'] ? 'success' : 'failed',
-        'message' => $uploadResult['success']
-            ? 'Accidant Register PDF uploaded successfully to S3 bucket.'
-            : 'Failed to upload Accidant Register PDF.',
-        's3Path'  => $uploadResult['path'],
-        'url'     => $uploadResult['url'],
+    // Step 7: Save entry in CompanyWiseBulkUpload table
+    $bulkUpload = CompanyWiseBulkUpload::create([
+        'company_id'         => $company,
+        'entity_id'          => $entity,
+        'branch_id'          => $branch,
+        'state_id'           => $state_id,
+        'document_type'      => 'OT Form',
+        'month_year'         => $year . '-' . sprintf('%02d', $month),
+        'document_file_path' => $s3Path,
+        'created_at'         => now(),
+        'updated_at'         => now(),
     ]);
+
+    if (!$bulkUpload) {
+        return ['error' => 'Failed to save OT PDF upload record in the database.'];
+    }
+
 }
 
-    public function generateforformTNFUDate($company, $entity, $branch, $year, $state_id)
+
+// public function generateAccidentRegister($companyId, $entityId, $branchId, $month, $year, $stateId)
+// {
+//     $monthYear = Carbon::createFromDate($year, $month)->format('Y-m');
+
+//     // Step 1: Fetch accident data
+//     $detailsData = $this->AccidentController->accidentData($branchId, $monthYear);
+//     if ($detailsData->isEmpty()) {
+//         return ['error' => 'No accident data available for the given parameters.'];
+//     }
+
+//     $data = $detailsData->first();
+//     if (!isset($data->id)) {
+//         return ['error' => 'Invalid accident data received.'];
+//     }
+
+//     // Step 2: Fetch form info
+//     $formInfo = StateWiseAllForms::where('state_id', $stateId)
+//         ->where('form_prefix', 'LIKE', '%AAC%')
+//         ->where('is_active', 1)
+//         ->first();
+
+//     if (!$formInfo) {
+//         return ['error' => 'No active AAC form found for this state.'];
+//     }
+
+//     $pdfViewName = "{$formInfo->directory_name}.{$formInfo->html_form_name}";
+
+//     // Step 3: Prepare data for the PDF
+//     $pdfData = [
+//         'details' => collect($detailsData), // Ensure it's a collection
+//         'page' => $pdfViewName,
+//         'is_pdf' => true,
+//     ];
+
+//     // Step 4: Generate PDF
+//     $pdfContent = PDF::loadView($pdfViewName, $pdfData)
+//         ->setPaper('a3', 'landscape')
+//         ->output();
+
+//     // Step 5: Define the S3 path
+//     $s3Path = "State_{$stateId}/Company_{$companyId}/Entity_{$entityId}/Branch_{$branchId}/month_{$month}/year_{$year}/Accident.pdf";
+
+//     // Step 6: Upload to S3
+//     $uploadResult = S3UploadHelper::uploadToCustomBucket($pdfContent, $s3Path);
+
+//     if (!$uploadResult['success']) {
+//         return ['error' => 'Failed to upload accident register PDF to S3.'];
+//     }
+
+//     // Step 7: Insert into CompanyWiseBulkUpload
+//     $bulkUpload = CompanyWiseBulkUpload::create([
+//         'company_id'         => $companyId,
+//         'entity_id'          => $entityId,
+//         'branch_id'          => $branchId,
+//         'state_id'           => $stateId,
+//         'document_type'      => 'Accident',
+//         'month_year'         => $year . '-' . sprintf('%02d', $month),
+//         'document_file_path' => $s3Path,
+//         'created_at'         => now(),
+//         'updated_at'         => now(),
+//     ]);
+
+//     if (!$bulkUpload) {
+//         return ['error' => 'Failed to record accident PDF info in the database.'];
+//     }
+
+// }
+
+
+
+
+
+    public function mainFormU($company, $entity, $branch, $year, $state_id)
     {
-        $stwa = StateWiseAllForms::where('state_id', $state_id)
-        ->where('form_prefix', 'LIKE', '%FU%')
-        ->where('is_active', 1)
-        ->first();
+        try {
+            $formConfig = StateWiseAllForms::where('state_id', $state_id)
+                ->where('form_prefix', 'LIKE', '%KAFU%')
+                ->where('is_active', 1)
+                ->first();
 
-        if (!$stwa) {
-            return back()->withErrors(['error' => 'No active forms found for this state.']);
-        }
+            if ($formConfig) {
+                $collectedData = $this->generateformUpdf($company, $entity, $branch, $year, $state_id);
 
-        $form_name = $stwa->html_form_name;
-        $directory_name = $stwa->directory_name;
-        $pdfViewName = "{$directory_name}.{$form_name}";
+                if (isset($collectedData['error'])) {
+                    return ['error' => 'Failed to collect data in mainFormU from generateformUpdf.'];
+                }
+            } else {
+                $collectedData = $this->generateforformTNFUDate($company, $entity, $branch, $year, $state_id);
 
-        if (!$pdfViewName) {
-            return back()->withErrors(['error' => 'No matching form found.']);
-        }
-
-        $FHEDCData = collect();
-        if ($stwa->form_prefix === "TNFU") {
-            $FHEDCData = $this->AllPdfGenrationForms->getDetailsTNFU($stwa->form_prefix, $branch, $year, $state_id);
-        }
-
-        if ($FHEDCData->isEmpty()) {
-            return back()->withErrors(['error' => 'No relevant data found for PDF generation.']);
-        }
-
-        // Convert collection to array for PDF generation
-        $pdfData = [
-            'page' => $pdfViewName,
-            'FHEDCData' => $FHEDCData->toArray(),
-            'is_pdf' => true,
-        ];
-
-        $pdfContent = PDF::loadView($pdfViewName, $pdfData)
-        ->setPaper('a2', 'landscape')
-        ->output();
-        // Define the S3 path for the PDF
-        $s3Path = "State_{$state_id}/Company_{$company}/Entity_{$entity}/Branch_{$branch}/year_{$year}/{$stwa->form_prefix }FormU.pdf";
-        // Upload the PDF content to S3
-        $uploadResult = S3UploadHelper::uploadToCustomBucket($pdfContent, $s3Path);
-
-        // Check if the upload was successful
-        if ($uploadResult['success']) {
-            // Insert a new record into the CompanyWiseBulkUpload table
-            CompanyWiseBulkUpload::create([
-                'company_id'     => $company,
-                'entity_id'      => $entity,
-                'branch_id'      => $branch,
-                'state_id'       => $state_id,
-                'document_type' => "{$stwa->form_prefix} FormU",
-                'month_year'     => $year,
-                'document_file_path' => $s3Path,
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-        } else {
-            // Handle the upload failure
-            $errorFile['name'] = "{$stwa->form_prefix} FormU";
-        }
-
-        // Return a JSON response with the upload status
-        return response()->json([
-            'status'  => $uploadResult['success'] ? 'success' : 'failed',
-            'message' => $uploadResult['success']
-                ? "{$stwa->form_prefix} FormU PDF uploaded successfully to S3 bucket."
-                : 'Failed to upload FormU PDF.',
-            's3Path'  => $uploadResult['path'],
-            'url'     => $uploadResult['url'],
-        ]);
-        
-
-    }
-    public function mainFormU($company, $entity, $branch, $year, $state_id){
-        $stwa = StateWiseAllForms::where('state_id', $state_id)
-        ->where('form_prefix', 'LIKE', '%KAFU%')
-        ->where('is_active', 1)
-        ->first();
-        if( $stwa){
-            $collectedData = $this->generateformUpdf($company, $entity, $branch, $year, $state_id);
-
-        }else{
-            $collectedData = $this->generateforformTNFUDate($company, $entity, $branch, $year, $state_id);
-        }
-        
-    }
-
-    public function generateformUpdf($company, $entity, $branch, $year, $state_id)
-    {
-
-        $collectedData = $this->AllPdfGenrationForms->formUData($state_id, $branch, $year);
-
-
-            $holidayCount = DB::table('company_holidays_list')
-                ->join('master_holidays', 'master_holidays.holiday_id', '=', 'company_holidays_list.holiday_id')
-                ->where('company_holidays_list.branch_id', $branch)
-                ->where('company_holidays_list.is_active', 1)
-                ->whereYear('master_holidays.date', $year)
-                ->count();
-
-            $totalHolidays = $holidayCount;
-            $isLeapYear = Carbon::createFromDate($year, 1, 1)->isLeapYear();
-            $totalDays = $isLeapYear ? 366 : 365;
-
-
-            $totalSundays = 0;
-            $totalSaturdays = 0;
-            $sundays = [];
-            $saturdays = [];
-
-            for ($month = 1; $month <= 12; $month++) {
-                $daysInMonth = cal_days_in_month(CAL_GREGORIAN, $month, $year);
-
-                for ($day = 1; $day <= $daysInMonth; $day++) {
-                    $date = Carbon::createFromDate($year, $month, $day);
-                    $dayName = $date->format('l');
-
-                    if ($dayName == 'Sunday') {
-                        $totalSundays++;
-                        $sundays[] = $date->format('Y-m-d');
-                    } elseif ($dayName == 'Saturday') {
-                        $totalSaturdays++;
-                        $saturdays[] = $date->format('Y-m-d');
-                    }
+                if (isset($collectedData['error'])) {
+                    return ['error' => 'Failed to collect data in mainFormU from generateforformTNFUDate.'];
                 }
             }
 
+
+        } catch (\Exception $e) {
+            return ['error' => 'An unexpected error occurred in mainFormU: ' . $e->getMessage()];
+        }
+    }
+
+    public function generateFormUpdf($company, $entity, $branch, $year, $state_id)
+    {
+
+        // Fetching the form data
+        $collectedData = $this->AllPdfGenrationForms->formUData($state_id, $branch, $year);
+        // Check if data is collected successfully
+
+        if (empty($collectedData)) {
+            return back()->withErrors(['message' => 'No collected data found.']);
+        }
+        
+        // Fetching holiday count from the database
+        $holidayCount = DB::table('company_holidays_list')
+            ->join('master_holidays', 'master_holidays.holiday_id', '=', 'company_holidays_list.holiday_id')
+            ->where('company_holidays_list.branch_id', $branch)
+            ->where('company_holidays_list.is_active', 1)
+            ->whereYear('master_holidays.date', $year)
+            ->count();
+    
+        // Check if holiday count is successfully retrieved
+        if ($holidayCount === 0) {
+            return ['error' => 'Failed to retrieve holiday count from the database in generateFormUpdf.'];
+        }
+    
+        // Total number of holidays
+        $totalHolidays = $holidayCount;
+    
+        // Determine if the year is a leap year
+        $isLeapYear = Carbon::createFromDate($year, 1, 1)->isLeapYear();
+        $totalDays = $isLeapYear ? 366 : 365;
+    
+        // Initialize counters for weekends
+        $totalSundays = 0;
+        $totalSaturdays = 0;
+        $sundays = [];
+        $saturdays = [];
+    
+        // Loop through each month to calculate Sundays and Saturdays
+        for ($month = 1; $month <= 12; $month++) {
+            $daysInMonth = cal_days_in_month(CAL_GREGORIAN, $month, $year);
+    
+            for ($day = 1; $day <= $daysInMonth; $day++) {
+                $date = Carbon::createFromDate($year, $month, $day);
+                $dayName = $date->format('l');
+    
+                // Check if the day is a Sunday or Saturday
+                if ($dayName == 'Sunday') {
+                    $totalSundays++;
+                    $sundays[] = $date->format('Y-m-d');
+                } elseif ($dayName == 'Saturday') {
+                    $totalSaturdays++;
+                    $saturdays[] = $date->format('Y-m-d');
+                }
+            }
+        }
+    
+    
+    
             // Fetch all holiday dates for the given branch and year
             $holidayDates = DB::table('company_holidays_list')
                 ->join('master_holidays', 'master_holidays.holiday_id', '=', 'company_holidays_list.holiday_id')
@@ -1546,6 +1408,10 @@ public function generateCompliancePdf($companyId, $entityId, $branchId, $stateId
                 ->map(fn($date) => Carbon::parse($date)->toDateString())
                 ->toArray();
 
+             // Ensure holiday dates were retrieved successfully
+                if (empty($holidayDates)) {
+                    return ['error' => 'Failed to retrieve holiday dates from the database in generateFormUpdf.'];
+                }
             // Calculate working days (excluding weekends and holidays)
             $workingDays = [];
             for ($dayNumber = 0; $dayNumber < $totalDays; $dayNumber++) {
@@ -1679,7 +1545,7 @@ public function generateCompliancePdf($companyId, $entityId, $branchId, $stateId
         // Check if the upload was successful
         if ($uploadResult['success']) {
             // Insert a new record into the CompanyWiseBulkUpload table
-            CompanyWiseBulkUpload::create([
+           $CompanyWiseBulkUpload = CompanyWiseBulkUpload::create([
                 'company_id'     => $company,
                 'entity_id'      => $entity,
                 'branch_id'      => $branch,
@@ -1690,151 +1556,323 @@ public function generateCompliancePdf($companyId, $entityId, $branchId, $stateId
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
+            if (empty($CompanyWiseBulkUpload)) {
+                return ['error' => 'Failed to fetch CompanyWiseBulkUpload from generateformUpdf.'];
+            }
+            
         } else {
             // Handle the upload failure
-            $errorFile['name'] = 'KAFormU';
+            return ['error' => 'Failed to upload to S3 in generateformUpdf.'];
         }
     
-        // Return a JSON response with the upload status
-        return response()->json([
-            'status'  => $uploadResult['success'] ? 'success' : 'failed',
-            'message' => $uploadResult['success']
-                ? "FormU PDF uploaded successfully to S3 bucket."
-                : 'Failed to upload FormU PDF.',
-            's3Path'  => $uploadResult['path'],
-            'url'     => $uploadResult['url'],
-        ]);
-            
             // Generate the PDF
 
     }
 
 
-public function storeAttendanceJson(Request $request)
+
+
+
+    
+public function generateAccidentRegister($companyId, $entityId, $branchId, $month, $year, $stateId)
 {
-    $data = $request->only(['company_id', 'entity_id', 'branch_id', 'state_id', 'month', 'year']);
+    try {
+        $monthYear = Carbon::createFromDate($year, $month)->format('Y-m');
 
-    $companyId = $data['company_id'];
-    $entityId = $data['entity_id'];
-    $branchId = $data['branch_id'];
-    $stateId = $data['state_id'];
-    $month = $data['month'];
-    $year = $data['year'];
+        // Fetch accident data
+        $accidentData = $this->AccidentController->accidentData($branchId, $monthYear);
 
-    $results = [
-        'success' => [],
-        'failed' => [],
-    ];
+        if ($accidentData->isEmpty()) {
+            return ['error' => 'No accident data found for the specified month and branch.'];
+        }
 
-    // Advance PDF
-    $advance = $this->generateadvanceAmount($companyId, $entityId, $branchId, $stateId, $month, $year);
-    if ($advance) {
-        $results['success']['advance'] = $advance;
-    } else {
-        $results['failed'][] = 'Advance form not generated';
+        $firstEntry = $accidentData->first();
+        if (empty($firstEntry->id)) {
+            return ['error' => 'Invalid accident data format received.'];
+        }
+
+        // Fetch the appropriate state form configuration
+        $formConfig = StateWiseAllForms::where('state_id', $stateId)
+            ->where('form_prefix', 'LIKE', '%AAC%')
+            ->where('is_active', 1)
+            ->first();
+
+        if (!$formConfig) {
+            return ['error' => 'No active accident form found for the selected state.'];
+        }
+
+        $formName = $formConfig->html_form_name;
+        $directoryName = $formConfig->directory_name;
+        $pdfView = "{$directoryName}.{$formName}";
+
+        if (!view()->exists($pdfView)) {
+            return ['error' => "PDF template view not found: {$pdfView}"];
+        }
+
+        // Prepare PDF data
+        $pdfData = [
+            'details' => collect($accidentData),
+            'page' => $pdfView,
+            'is_pdf' => true,
+        ];
+
+        // Generate PDF content
+        $pdfContent = PDF::loadView($pdfView, $pdfData)
+            ->setPaper('a3', 'landscape')
+            ->output();
+
+        // Define S3 file path
+        $s3Path = "State_{$stateId}/Company_{$companyId}/Entity_{$entityId}/Branch_{$branchId}/month_{$month}/year_{$year}/Accident.pdf";
+
+        // Upload PDF to S3
+        $uploadResult = S3UploadHelper::uploadToCustomBucket($pdfContent, $s3Path);
+
+        if (!$uploadResult['success']) {
+            return ['error' => 'Failed to upload the PDF to the S3 bucket.'];
+        }
+
+        // Log the upload
+        $uploadLog = CompanyWiseBulkUpload::create([
+            'company_id'         => $companyId,
+            'entity_id'          => $entityId,
+            'branch_id'          => $branchId,
+            'state_id'           => $stateId,
+            'document_type'      => 'Accident',
+            'month_year'         => "{$year}-" . sprintf('%02d', $month),
+            'document_file_path' => $s3Path,
+            'created_at'         => now(),
+            'updated_at'         => now(),
+        ]);
+
+        if (!$uploadLog) {
+            return ['error' => 'Failed to log the PDF upload in the database.'];
+        }
+
+
+    } catch (\Exception $e) {
+        return ['error' => 'An unexpected error occurred while generating the accident register: ' . $e->getMessage()];
     }
-
-    // Child Labour PDF
-    $childlabour = $this->generateChildLabourForm($companyId, $entityId, $branchId, $month, $year, $stateId);
-    if ($childlabour) {
-        $results['success']['childlabour'] = $childlabour;
-    } else {
-        $results['failed'][] = 'Child Labour form not generated';
-    }
-
-    // Suspension PDF
-    $suspension = $this->generateSuspesion($companyId, $entityId, $branchId, $stateId, $month, $year);
-    if ($suspension) {
-        $results['success']['suspension'] = $suspension;
-    } else {
-        $results['failed'][] = 'Suspension form not generated';
-    }
-
-    // Maternity PDF
-    $maternity = $this->generatematernitypdf($companyId, $entityId, $branchId, $month, $year, $stateId);
-    if ($maternity) {
-        $results['success']['maternity'] = $maternity;
-    } else {
-        $results['failed'][] = 'Maternity form not generated';
-    }
-
-    $formb = $this->generateFormB($companyId, $entityId, $branchId, $month, $year, $stateId);
-    if ($formb) {
-        $results['success']['formb'] = $formb;
-    } else {
-        $results['failed'][] = 'FormB form not generated';
-    }
-
-    $easeOfCompliances = $this->generateCompliancePdf($companyId, $entityId, $branchId, $stateId, $month, $year);
-    if ($easeOfCompliances) {
-        $results['success']['formb'] = $easeOfCompliances;
-    } else {
-        $results['failed'][] = 'Ease of Compliances form not generated';
-    }
-
-    $lwfMonthly = $this->generatelwfpdf($companyId, $entityId, $branchId, $stateId, $month, $year);
-    if ($lwfMonthly) {
-        $results['success']['formb'] = $lwfMonthly;
-    } else {
-        $results['failed'][] = 'LWF Monthly form not generated';
-    }
-
-    $workmen = $this->generateWorkmen($companyId, $entityId, $branchId, $stateId, $month, $year);
-    if ($workmen) {
-        $results['success']['workmen'] = $workmen;
-    } else {
-        $results['failed'][] = 'Workmen form not generated';
-    }
-
-    $attendance = $this->generateAttendancePdf($companyId, $entityId, $branchId, $month, $year, $stateId);
-    if ($attendance) {
-        $results['success']['attendance'] = $attendance;
-    } else {
-        $results['failed'][] = 'attendance form not generated';
-    }
-
-    $pay = $this->generatePayRegPdf($companyId, $entityId, $branchId, $month, $year, $stateId);
-    if ($pay) {
-        $results['success']['pay'] = $pay;
-    } else {
-        $results['failed'][] = 'pay form not generated';
-    }
-
-    $nfhForm = $this->generatenfpdf($companyId, $entityId, $branchId, $month, $year, $stateId);
-    if ($nfhForm) {
-        $results['success']['nfhForm'] = $nfhForm;
-    } else {
-        $results['failed'][] = 'NFH form not generated';
-    }
-
-    $ot = $this->generateotpdf($companyId, $entityId, $branchId, $month, $year, $stateId);
-    if ($ot) {
-        $results['success']['ot'] = $ot;
-    } else {
-        $results['failed'][] = 'OT form not generated';
-    }
-
-
-    $accidant = $this->generateAccidentRegister($companyId, $entityId, $branchId, $month, $year, $stateId);
-    if ($accidant) {
-        $results['success']['accidant'] = $accidant;
-    } else {
-        $results['failed'][] = 'accidant form not generated';
-    }
-
-    $formU = $this->mainFormU($companyId, $entityId, $branchId, $year, $stateId);
-    if ($formU) {
-        $results['success']['formU'] = $formU;
-    } else {
-        $results['failed'][] = 'FormU form not generated';
-    }
-    // Final response
-    return response()->json([
-        'message' => empty($results['failed']) ? 'All forms generated successfully' : 'Some forms failed to generate',
-        's3_paths' => $results['success'],
-        'failed' => $results['failed'],
-    ]);
 }
 
 
-}
+
+    public function storeAttendanceJson(Request $request)
+    {
+        $data = $request->only(['company_id', 'entity_id', 'branch_id', 'state_id', 'month', 'year']);
+    
+        $companyId = $data['company_id'];
+        $entityId = $data['entity_id'];
+        $branchId = $data['branch_id'];
+        $stateId = $data['state_id'];
+        $month = $data['month'];
+        $year = $data['year'];
+    
+        $results = [
+            'success' => [],
+            'failed' => [],
+        ];
+    
+        // Advance PDF
+        $advance = $this->generateadvanceAmount($companyId, $entityId, $branchId, $stateId, $month, $year);
+        if ($advance) {
+            $results['success']['advance'] = $advance;
+        } else {
+            $results['failed'][] = '❌ Advance form not generated';
+        }
+    
+        // Child Labour PDF
+        $childlabour = $this->generateChildLabourForm($companyId, $entityId, $branchId, $month, $year, $stateId);
+        if ($childlabour) {
+            $results['success']['childlabour'] = $childlabour;
+        } else {
+            $results['failed'][] = '❌ Child Labour form not generated';
+        }
+    
+        // Suspension PDF
+        $suspension = $this->generateSuspesion($companyId, $entityId, $branchId, $stateId, $month, $year);
+        if ($suspension) {
+            $results['success']['suspension'] = $suspension;
+        } else {
+            $results['failed'][] = '❌ Suspension form not generated';
+        }
+    
+        // Maternity PDF
+        $maternity = $this->generatematernitypdf($companyId, $entityId, $branchId, $month, $year, $stateId);
+        if ($maternity) {
+            $results['success']['maternity'] = $maternity;
+        } else {
+            $results['failed'][] = '❌ Maternity form not generated';
+        }
+    
+        // FormB PDF
+        $formb = $this->generateFormB($companyId, $entityId, $branchId, $month, $year, $stateId);
+        if ($formb) {
+            $results['success']['formb'] = $formb;
+        } else {
+            $results['failed'][] = '❌ FormB form not generated';
+        }
+    
+        // Ease of Compliances
+        $easeOfCompliances = $this->generateCompliancePdf($companyId, $entityId, $branchId, $stateId, $month, $year);
+        if ($easeOfCompliances) {
+            $results['success']['ease_of_compliances'] = $easeOfCompliances;
+        } else {
+            $results['failed'][] = '❌ Ease of Compliances form not generated';
+        }
+    
+        // LWF Monthly
+        $lwfMonthly = $this->generatelwfpdf($companyId, $entityId, $branchId, $stateId, $month, $year);
+        if ($lwfMonthly) {
+            $results['success']['lwf_monthly'] = $lwfMonthly;
+        } else {
+            $results['failed'][] = '❌ LWF Monthly form not generated';
+        }
+    
+        // Workmen
+        $workmen = $this->generateWorkmen($companyId, $entityId, $branchId, $stateId, $month, $year);
+        if ($workmen) {
+            $results['success']['workmen'] = $workmen;
+        } else {
+            $results['failed'][] = '❌ Workmen form not generated';
+        }
+    
+        // Attendance
+        $attendance = $this->generateAttendancePdf($companyId, $entityId, $branchId, $month, $year, $stateId);
+        if ($attendance) {
+            $results['success']['attendance'] = $attendance;
+        } else {
+            $results['failed'][] = '❌ Attendance form not generated';
+        }
+    
+        // Pay Register
+        $pay = $this->generatePayRegPdf($companyId, $entityId, $branchId, $month, $year, $stateId);
+        if ($pay) {
+            $results['success']['pay'] = $pay;
+        } else {
+            $results['failed'][] = '❌ Pay Register form not generated';
+        }
+    
+        // NFH Form
+        $nfhForm = $this->generatenfpdf($companyId, $entityId, $branchId, $month, $year, $stateId);
+        if ($nfhForm) {
+            $results['success']['nfhForm'] = $nfhForm;
+        } else {
+            $results['failed'][] = '❌ NFH form not generated';
+        }
+    
+        // OT Form
+        $ot = $this->generateotpdf($companyId, $entityId, $branchId, $month, $year, $stateId);
+        if ($ot) {
+            $results['success']['ot'] = $ot;
+        } else {
+            $results['failed'][] = '❌ OT form not generated';
+        }
+    
+        // Accident Register
+        $accidant = $this->generateAccidentRegister($companyId, $entityId, $branchId, $month, $year, $stateId);
+        if ($accidant) {
+            $results['success']['accidant'] = $accidant;
+        } else {
+            $results['failed'][] = '❌ Accident Register form not generated';
+        }
+    
+        // Form U
+        $formU = $this->mainFormU($companyId, $entityId, $branchId, $year, $stateId);
+        if ($formU) {
+            $results['success']['formU'] = $formU;
+        } else {
+            $results['failed'][] = '❌ Form U not generated';
+        }
+    
+        // Final response
+        return response()->json([
+            'message' => empty($results['failed']) 
+                ? '✅ All forms generated and uploaded successfully.'
+                : '⚠️ Some forms failed to generate or upload. Please review the failed list.',
+            's3_paths' => $results['success'],
+            'failed' => [
+                'count' => count($results['failed']),
+                'forms' => $results['failed']
+            ],
+        ]);
+    }
+    public function stores3anddatbase(Request $request)
+    {
+        // 1. Validate input
+        $validated = $request->validate([
+            'company_id'         => 'required|integer',
+            'company_entity_id'  => 'required|integer',
+            'branch_entity_id'   => 'required|integer',
+            'state_id'           => 'required|integer',
+            'month'              => 'required|digits:2',
+            'year'               => 'required|digits:4',
+        ]);
+    
+        // 2. Extract validated data
+        $companyId  = $validated['company_id'];
+        $entityId   = $validated['company_entity_id'];
+        $branchId   = $validated['branch_entity_id'];
+        $stateId    = $validated['state_id'];
+        $month      = $validated['month'];
+        $year       = $validated['year'];
+    
+        // 3. Fetch active forms for this state
+        $statewise = StateWiseAllForms::where('state_id', $stateId)
+            ->where('is_active', 1)
+            ->select('form_name', 'state_id', 'form_prefix', 'html_form_name', 'directory_name', 'is_active', 'bulkss3pdfsave_functions')
+            ->get();
+
+    
+        // 4. Separate those with and without function names
+        $withFunction = $statewise->filter(function ($item) {
+            return isset($item->bulkss3pdfsave_functions) && !empty($item->bulkss3pdfsave_functions);
+        });
+
+        $withoutFunction = $statewise->filter(function ($item) {
+            return empty($item->bulkss3pdfsave_functions);
+        });
+    
+        // 5. Execute each valid function dynamically if functions exist
+        $errorsInFunctions = [];
+        $missingFunctions = [];
+        if ($withFunction->isNotEmpty()) {
+            // $bulksfunctions =  $withFunction->pluck('bulkss3pdfsave_functions')->toArray();
+             $bulksfunctions =  ["generateAttendancePdf"];
+            // Loop through each function in the array
+            foreach ($bulksfunctions as $bulk) {
+                if (method_exists($this, $bulk)) {
+                    // Call the function dynamically
+                    $result = $this->$bulk($companyId, $entityId, $branchId,$month, $year, $stateId);
+                    // Check if the result has an error
+                    if (isset($result['error']) && $result['error']) {
+                        $errorsInFunctions[] = "Function {$bulk} returned an error: " . $result['error'];
+                    }
+                } else {
+                    $missingFunctions[] = $bulk;
+                }
+            }
+        }
+        dd($errorsInFunctions);
+        // 6. Return appropriate response based on missing functions or errors
+        if (!empty($missingFunctions) || !empty($errorsInFunctions)) {
+            $allErrors = array_merge(
+                !empty($missingFunctions) ? ['Missing functions: ' . implode(', ', $missingFunctions)] : [],
+                $errorsInFunctions
+            );
+        
+            // Format as 1. error1, 2. error2...
+            $formattedErrors = [];
+            foreach ($allErrors as $index => $error) {
+                $formattedErrors[] = ($index + 1) . '. ' . $error;
+            }
+        
+            return back()->withErrors([
+                'error' => implode(' | ', $formattedErrors)
+            ]);
+        }
+        
+    
+        // 7. If everything is processed successfully
+        return back()->with('success', 'All forms processed successfully.');
+    }
+}    

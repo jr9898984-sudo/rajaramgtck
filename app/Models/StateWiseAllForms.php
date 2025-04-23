@@ -19,7 +19,9 @@ class StateWiseAllForms extends Model
         'directory_name',
         'is_active',
         'view_file_name',
-        'function_url_name',    
+        'function_url_name',  
+        'bulkss3pdfsave_functions',    
+  
     ];
     public function state()
     {
