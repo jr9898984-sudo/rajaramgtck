@@ -122,55 +122,7 @@
                                         <th>23</th>
                                         <th>24</th>
                                     </tr>
-                                    <?php $i = 1; ?>
-                                    @foreach ($tnDetails as $index => $item)
-                                    @php
-                                        // Get current employee's leave details for the selected month
-                                        $leaveInfo = collect($leaveData)->firstWhere('employee_id', $item->employee_id);
-
-                                        // Get previous month's PL balance
-                                        $previousPLBalance = $previousPLBalances[$item->employee_id] ?? 0;
-
-                                        // Get carry forward leave for January from December
-                                        $carryForwardLeave = $carryForwardLeaves[$item->employee_id] ?? 0;
-
-                                        // Determine PL balance display
-                                        $displayPreviousBalance = ($month == '01') ? $carryForwardLeave : $previousPLBalance;
-
-                                        // Get previous month's SL & CL balances (Allow negative values)
-                                        $previousSLBalance = $previousSLBalances[$item->employee_id] ?? 0;
-                                        $previousCLBalance = $previousCLBalances[$item->employee_id] ?? 0;
-
-                                        // In January, SL & CL reset to 1 but do not ignore negative carry forward
-                                        $displayPreviousSLBalance = ($month == '01' && $previousSLBalance >= 0) ? 1 : $previousSLBalance;
-                                        $displayPreviousCLBalance = ($month == '01' && $previousCLBalance >= 0) ? 1 : $previousCLBalance;
-                                    @endphp
-                                    <tr>
-                                        <td>{{ $index + 1 }}</td>
-                                        <td>{{ $item->fullname }}</td>
-                                        <td>{{ $item->employee_id }}</td>
-                                        
-                                        <!-- PL -->
-                                        <td>{{ $displayPreviousBalance }}</td> <!-- Carry Forward Leave (January) or Previous PL Balance -->
-                                        <td>{{ $leaveInfo['earned_leave'] ?? '-' }}</td>
-                                        <td>{{ $leaveInfo['total_pl_days'] ?? '-' }}</td>
-                                        <td>{{ $leaveInfo['pl_balance'] ?? '-' }}</td>
-
-                                        <!-- SL -->
-                                        <td>{{ $displayPreviousSLBalance }}</td> <!-- Previous SL Balance or 1 in Jan -->
-                                        <td>{{ $leaveInfo['total_sl_days'] ?? '-' }}</td>
-                                        <td>{{ $leaveInfo['sl_balance'] ?? '-' }}</td>
-
-                                        <!-- CL -->
-                                        <td>{{ $displayPreviousCLBalance }}</td> <!-- Previous CL Balance or 1 in Jan -->
-                                        <td>{{ $leaveInfo['total_cl_days'] ?? '-' }}</td>
-                                        <td>{{ $leaveInfo['cl_balance'] ?? '-' }}</td>
-
-                                        <td></td>
-                                    </tr>
-                                @endforeach
-
-
+                                   
                                 </tbody>
                             </table>
 
