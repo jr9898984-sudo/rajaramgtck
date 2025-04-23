@@ -246,6 +246,7 @@ public function combinedLeaveRegister(Request $request)
 
 public function fetchLeaveRegister($branchSelect, $employeeId, $date)
 {
+    
     return AttendanceRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
         ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
         ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
@@ -254,7 +255,8 @@ public function fetchLeaveRegister($branchSelect, $employeeId, $date)
         ->leftJoin('designation', 'designation.designation_id', '=', 'ej.designation')
         ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
         ->where('attendance_register.branch_entity_id', $branchSelect)
-        ->whereYear('attendance_register.monthly_start_date', $date)
+        ->where('emp_company_table.employee_id',  $employeeId)
+        ->where('attendance_register.is_active', 1)
         ->where('attendance_register.is_active', 1)
 
         ->select(
@@ -270,6 +272,8 @@ public function fetchLeaveRegister($branchSelect, $employeeId, $date)
             'attendance_register.emp_details',
             'company.company_name',
             'company_branch.branch_address',
+            'company_branch.branch_name',
+            'company.prefix',
             'company_branch.emp_name',
             'company_branch.location_code',
             'states.state_name',
@@ -277,180 +281,111 @@ public function fetchLeaveRegister($branchSelect, $employeeId, $date)
             'employee_personal_details.father_name',
             'employee_personal_details.gender',
             'ej.group_date_of_joining',
-            'designation.designation_name'
+            'designation.designation_name',
         )
         ->groupBy('attendance_register.monthly_start_date','emp_company_table.employee_id')
+        ->orderby('attendance_register.monthly_start_date')
         ->get();
 }
 
 
 
-public function generateLeaveRegisterFormH($name,$branchId,$employeeId,$date,$month)
-    {  
-        
-    if ($name !== 'leaveFormH') {
-        return back()->withErrors(['error' => 'Invalid form name specified.']);
-    }
-
-    // Fetch Attendance Data
+public function generateLeaveRegisterFormH($name, $branchId, $employeeId, $date, $month)
+{
+    
+    // Fetch Attendance/Leave Register Data
     $detailsData = $this->fetchLeaveRegister($branchId, $employeeId, $date);
+    
     // Check if no records are found
     if (empty($detailsData)) {
         return back()->withErrors(['error' => 'No records found for the given date range.']);
     }
 
-    // Ensure $detailsData is a collection
+    // Convert to collection if not already
     $detailsData = collect($detailsData);
-    // Filter data based on the selected month
-    $filteredData = $detailsData->filter(function ($item) use ($month) {
+    
+    // Filter data for selected month
+    $filteredDataMonthly = $detailsData->filter(function ($item) use ($month) {
         return Carbon::parse($item['monthly_start_date'])->format('m') == $month;
     });
 
-    // Call the calculatePL function to get the PL data
-    // Filter for id == 29 (Yearly data)
-    $filteredDataYearly = $detailsData->where('employee_id', $employeeId)
-                                       ->where('id', 29)
-                                       ->values();
-    // Filter for id == 31 (Monthly data)
-    $filteredDataMonthly = $filteredData->filter(function ($item) use ($month) {
-        return isset($item['monthly_start_date']) 
-            && $item['id'] == 31 
-            && Carbon::parse($item['monthly_start_date'])->format('m') == $month;
-    })->values();
+    // Optionally: filter data for year (if needed)
+    $filteredDataYearly = $detailsData; // Adjust if you want to filter yearly
+    $stateId = optional($filteredDataYearly->first())->id;
 
-    // Determine template name based on available data
-    if ($filteredDataMonthly->isNotEmpty()) {
-        $templateName = "TNPdfForms.tn_form_x_leave_register_pdf_form"; 
-    } elseif ($filteredDataYearly->isNotEmpty()) {
-        $templateName = "pdfFormate.form_11"; 
-    } else {
-        return back()->withErrors(['error' => 'Invalid form name specified.']);
+    $stateForm = StateWiseAllForms::where('state_id', $stateId)
+        ->where('form_prefix', 'LIKE', '%KALH%') // Adjust as needed
+        ->where('is_active', 1)
+        ->first();
+    
+    if (!$stateForm) {
+        return back()->withErrors(['error' => 'No active leave form found for this state.']);
     }
 
-    // Prepare the data for the PDF view
+    // Form view name from database
+    $templateName = "{$stateForm->directory_name}.{$stateForm->html_form_name}";
+
+    // Prepare data for the PDF
     $data = [
-        'details' => $filteredDataYearly, // Yearly data
-        'tnDetails' => $filteredDataMonthly, // Monthly data
+        'details' => $filteredDataYearly,
+        'tnDetails' => $filteredDataMonthly,
         'page' => $templateName,
         'is_pdf' => true,
     ];
 
-    // Generate the PDF using DomPDF
-    $pdf = PDF::loadView($data['page'], $data)->setPaper('a3', 'landscape');
+    // Generate PDF
+    $pdf = PDF::loadView($templateName, $data)->setPaper('a3', 'landscape');
 
-    // Return the PDF as a stream
-    return $pdf->stream('pdf-generation.pdf');
+    return $pdf->stream('leave-register-form.pdf');
 }
-public function generateLeaveRegisterFormF($name, $branchId, $employeeId, $date, $month)
-{  
-    if ($name !== 'leaveFormF') {
-        return back()->withErrors(['error' => 'Invalid form name specified.']);
-    }
 
-    // Fetch Attendance Data
+public function generateLeaveRegisterFormF($name, $branchId, $employeeId, $date, $month)
+{
+    
+    // Fetch Attendance/Leave Register Data
     $detailsData = $this->fetchLeaveRegister($branchId, $employeeId, $date);
     
+    // Check if no records are found
     if (empty($detailsData)) {
         return back()->withErrors(['error' => 'No records found for the given date range.']);
     }
 
+    // Convert to collection if not already
     $detailsData = collect($detailsData);
     
-    // Store leave data for all months
-    $allLeaveData = [];
-
-    // Initialize PL, SL, and CL balances
-    $plBalances = [];
-    $previousSLBalances = [];
-    $previousCLBalances = [];
-
-    // Get all unique months in the data and sort them
-    $months = $detailsData->map(function ($item) {
-        return Carbon::parse($item['monthly_start_date'])->format('m');
-    })->unique()->sort();
-
-    // Initialize carry forward leave storage (for January)
-    $carryForwardLeaves = [];
-
-    foreach ($months as $currentMonth) {
-        // Filter data for the current month
-        $currentMonthData = $detailsData->filter(function ($item) use ($currentMonth) {
-            return Carbon::parse($item['monthly_start_date'])->format('m') == $currentMonth;
-        });
-
-        // Calculate leave for the current month using previous month's balances
-// Ensure all required parameters are passed to calculatePL
-list($monthlyLeaveData, $plBalances) = $this->calculatePL(
-    $currentMonthData, 
-    $currentMonth, 
-    $employeeId, 
-    $plBalances, 
-    $previousSLBalances,  // Add previous SL balances
-    $previousCLBalances   // Add previous CL balances
-);
-
-        // Store calculated leave data
-        $allLeaveData[$currentMonth] = $monthlyLeaveData;
-
-        // If December, extract carry_forward_leave from emp_details JSON
-        if ($currentMonth == '12') {
-            foreach ($currentMonthData as $item) {
-                $empDetails = json_decode($item->emp_details, true);
-                $carryForwardLeaves[$item->employee_id] = $empDetails['CARRY_FORWARD_LEAVE'] ?? 0;
-            }
-        }
-    }
-
-    // Get only the selected month's leave data
-    $selectedMonthLeaveData = $allLeaveData[$month] ?? [];
-
-    // Calculate previous month
-    $previousMonth = Carbon::parse($date)->subMonth()->format('m');
-
-    // Get previous month's leave data (if exists)
-    $previousMonthLeaveData = $allLeaveData[$previousMonth] ?? [];
-    // Map previous month's PL, SL, and CL balances to employee IDs
-    $previousPLBalances = [];
-    $previousSLBalances = [];
-    $previousCLBalances = [];
-
-    foreach ($previousMonthLeaveData as $leave) {
-        $previousPLBalances[$leave['employee_id']] = $leave['pl_balance'] ?? 0;
-        $previousSLBalances[$leave['employee_id']] = $leave['sl_balance'] ?? 0;
-        $previousCLBalances[$leave['employee_id']] = $leave['cl_balance'] ?? 0;
-    }
-
-    // Get filtered data for yearly and monthly PDFs
-    $filteredDataYearly = $detailsData->where('employee_id', $employeeId)->where('id', 29)->values();
+    // Filter data for selected month
     $filteredDataMonthly = $detailsData->filter(function ($item) use ($month) {
-        return isset($item['monthly_start_date']) && $item['id'] == 31 && Carbon::parse($item['monthly_start_date'])->format('m') == $month;
-    })->values();
+        return Carbon::parse($item['monthly_start_date'])->format('m') == $month;
+    });
 
-    // Determine the correct template
-    $templateName = $filteredDataMonthly->isNotEmpty() ? 
-        "TNPdfForms.tn_form_x_leave_register_pdf_form" : 
-        ($filteredDataYearly->isNotEmpty() ? "PDFformat1.pdfform4" : null);
+    // Optionally: filter data for year (if needed)
+    $filteredDataYearly = $detailsData; // Adjust if you want to filter yearly
+    $stateId = optional($filteredDataYearly->first())->id;
 
-    if (!$templateName) {
-        return back()->withErrors(['error' => 'Invalid form name specified.']);
+    $stateForm = StateWiseAllForms::where('state_id', $stateId)
+        ->where('form_prefix', 'LIKE', '%KALR%') // Adjust as needed
+        ->where('is_active', 1)
+        ->first();
+    
+    if (!$stateForm) {
+        return back()->withErrors(['error' => 'No active leave form found for this state.']);
     }
 
-    // Prepare the data for the PDF view
+    // Form view name from database
+    $templateName = "{$stateForm->directory_name}.{$stateForm->html_form_name}";
+
+    // Prepare data for the PDF
     $data = [
         'details' => $filteredDataYearly,
         'tnDetails' => $filteredDataMonthly,
-        'leaveData' => $selectedMonthLeaveData, // Only pass selected month’s leave data
-        'previousPLBalances' => $previousPLBalances, // Previous month's PL balance
-        'previousSLBalances' => $previousSLBalances, // Previous month's SL balance
-        'previousCLBalances' => $previousCLBalances, // Previous month's CL balance
-        'carryForwardLeaves' => $carryForwardLeaves, // Carry forward leave for January
-        'month' => $month,
         'page' => $templateName,
         'is_pdf' => true,
     ];
-    // Generate the PDF
-    $pdf = PDF::loadView($data['page'], $data)->setPaper('a3', 'landscape');
-    return $pdf->stream('pdf-generation.pdf');
+
+    // Generate PDF
+    $pdf = PDF::loadView($templateName, $data)->setPaper('a3', 'landscape');
+
+    return $pdf->stream('leave-register-form.pdf');
 }
 private function calculatePL($detailsData, $month, $employeeId, $previousMonthPLBalances, $previousMonthSLBalances, $previousMonthCLBalances)
 {
@@ -551,6 +486,283 @@ private function calculatePL($detailsData, $month, $employeeId, $previousMonthPL
     }
 
     return [$leaveResults, $employeePLBalances];
+}
+
+// public function fetchLeaveRegisterFormX($branchSelect, $date, $month)
+// {
+//     return AttendanceRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
+//         ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
+//         ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
+//         ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
+//         ->join('emp_jobs_dept_detail as ej', 'emp_company_table.employee_personal_id', '=', 'ej.employee_personal_id')
+//         ->leftJoin('designation', 'designation.designation_id', '=', 'ej.designation')
+//         ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
+//         ->where('attendance_register.branch_entity_id', $branchSelect)
+//         ->whereYear('attendance_register.monthly_start_date', $date)
+//         ->where('attendance_register.is_active', 1)
+//         ->select(
+//             DB::raw("CONCAT(
+//                 IFNULL(employee_personal_details.first_name, ''), ' ', 
+//                 IFNULL(employee_personal_details.middle_name, ''), ' ', 
+//                 IFNULL(employee_personal_details.last_name, '')
+//             ) as fullname"),
+//             'emp_company_table.employee_id',
+//             'attendance_register.attendance_reg_id',
+//             'attendance_register.monthly_start_date',
+//             'attendance_register.monthly_end_date',
+//             'attendance_register.emp_details',
+//             'company.company_name',
+//             'company_branch.branch_address',
+//             'company_branch.emp_name',
+//             'company_branch.location_code',
+//             'states.state_name',
+//             'states.id',
+//             'employee_personal_details.father_name',
+//             'employee_personal_details.gender',
+//             'ej.group_date_of_joining',
+//             'designation.designation_name'
+//         )
+//         ->get();  // Removed groupBy to avoid aggregation issue
+// }
+
+public function generateLeaveRegisterFormX($name, $branchId, $year, $month)
+{
+    // Fetch Attendance Data for the entire year or selected months
+    $detailsData = $this->fetchLeaveRegisterFormX($branchId, $year, $month);  // Call fetchLeaveRegisterFormX
+    if (empty($detailsData)) {
+        return back()->withErrors(['error' => 'No records found for the given date range.']);
+    }
+
+    $detailsData = collect($detailsData);
+
+    // Get the month name from the month number using Carbon
+    $monthName = Carbon::createFromFormat('m', $month)->format('F');  // 'F' gives the full month name (e.g., 'March')
+
+    // Filter detailsData to only include data for the selected month
+    $filteredDetailsData = $detailsData->only([$monthName]);
+
+    // Safely get the first employee from the selected month's data
+    $firstMonthEmployees = $filteredDetailsData->first(); // This is an array of employees
+    $firstEmployee = is_array($firstMonthEmployees) ? reset($firstMonthEmployees) : null;
+
+    // Now safely get the state ID
+    $stateId = $firstEmployee['state_id'] ?? null;
+    // Fetch template details from the statewise forms table
+    $stateForm = StateWiseAllForms::where('state_id',$stateId)
+        ->where('form_prefix', 'LIKE', '%TNLR%') // Adjust prefix for FormX
+        ->where('is_active', 1)
+        ->first();
+
+    if (!$stateForm) {
+        return back()->withErrors(['error' => 'No active FormX found for this state.']);
+    }
+
+    // Compose the Blade view path from DB
+    $templateName = "{$stateForm->directory_name}.{$stateForm->html_form_name}";
+
+    $data = [
+        'tnDetails' => $filteredDetailsData,  // Pass only the selected month data
+        'month' => $month,
+        'page' => $templateName,
+        'is_pdf' => true,
+    ];
+    // Generate PDF
+    $pdf = PDF::loadView($templateName, $data)->setPaper('a3', 'landscape');
+
+    return $pdf->stream('formx-leave-register.pdf');
+}
+
+    public function fetchLeaveRegisterFormX($branchSelect, $year)
+{
+    $employees = AttendanceRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
+        ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
+        ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
+        ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
+        ->join('emp_jobs_dept_detail as ej', 'emp_company_table.employee_personal_id', '=', 'ej.employee_personal_id')
+        ->leftJoin('designation', 'designation.designation_id', '=', 'ej.designation')
+        ->leftJoin('sub_pay_reg', 'sub_pay_reg.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
+        ->leftJoin('pay_register', 'sub_pay_reg.pay_reg_id', '=', 'pay_register.pay_reg_id')
+        ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
+        ->where('attendance_register.branch_entity_id', $branchSelect)
+        ->whereYear('attendance_register.monthly_start_date', $year)
+        ->where('attendance_register.is_active', 1)
+        ->select(
+            DB::raw("CONCAT(
+                IFNULL(employee_personal_details.first_name, ''), ' ', 
+                IFNULL(employee_personal_details.middle_name, ''), ' ', 
+                IFNULL(employee_personal_details.last_name, '')
+            ) as fullname"),
+            'emp_company_table.employee_id',
+            'attendance_register.attendance_reg_id',
+            'attendance_register.monthly_start_date',
+            'attendance_register.monthly_end_date',
+            'attendance_register.emp_details',
+            'company.company_name',
+            'company_branch.branch_address',
+            'company_branch.branch_entity_id',
+            'company_branch.emp_name',
+            'company_branch.location_code',
+            'states.state_name',
+            'states.id',
+            'sub_pay_reg.GRATUITY_AMOUNT'
+        )
+        ->orderBy('attendance_register.monthly_start_date')
+        ->get();
+
+    // Count employees per branch
+    $employeesPerBranch = $employees
+    ->groupBy('branch_entity_id')
+    ->map(function ($group) {
+        return $group->pluck('employee_id')->unique()->count();
+    });
+
+    $leaveDataByMonth = [];
+    $plCarryForward = []; // For PL carry forward
+
+    foreach ($employees as $employee) {
+        $monthName = Carbon::parse($employee->monthly_start_date)->format('F');
+        $monthIndex = Carbon::parse($employee->monthly_start_date)->format('n');
+        $empId = $employee->employee_id;
+        $empDetails = json_decode($employee->emp_details, true);
+
+        $pl_previous = $plCarryForward[$empId] ?? 0;
+
+        // CL carry forward logic
+        if ($monthIndex == 1) {
+            $cl_previous = 1; // January starts fresh
+        } else {
+            $prevMonthName = Carbon::parse($employee->monthly_start_date)->subMonth()->format('F');
+            $cl_previous = ($leaveDataByMonth[$prevMonthName][$empId]['cl_balance_end_of_month'] ?? 0) + 1;
+        }
+
+        $leaveStats = $this->calculateLeaveFromJSON($empDetails, $pl_previous, $cl_previous);
+        $plCarryForward[$empId] = $leaveStats['pl_balance_end_of_month'];
+
+        $nominationReceived = ($employeesPerBranch[$employee->branch_entity_id] > 10) ? 'Yes' : 'No';
+
+        $leaveDataByMonth[$monthName][$empId] = array_merge([
+            'employee_id' => $empId,
+            'fullname' => $employee->fullname,
+            'company_name' => $employee->company_name,
+            'branch_address' => $employee->branch_address,
+            'emp_name' => $employee->emp_name,
+            'location_code' => $employee->location_code,
+            'state_name' => $employee->state_name,
+            'state_id' => $employee->id,
+            'attendance_reg_id' => $employee->attendance_reg_id,
+            'monthly_start_date' => $employee->monthly_start_date,
+            'monthly_end_date' => $employee->monthly_end_date,
+            'gratuity_amount' => $employee->GRATUITY_AMOUNT,
+            'nomination_received' => $nominationReceived,
+        ], $leaveStats);
+    }
+
+    return $leaveDataByMonth;
+}
+
+
+public function calculateLeaveFromJSON($empDetails, $pl_previous, $cl_previous)
+{
+    $totalDaysWorked = 0;
+    $plDays = 0;
+    $clDays = 0;
+    $slDays = 0;
+
+    $nonPayable = ['A', 'L', '0', 'E'];
+    $halfDayStatuses = ['P/A', 'A/P', 'H/P', 'P/H', 'P:A', 'A:P'];
+
+    foreach ($empDetails as $date => $status) {
+        if (!in_array($status, $nonPayable)) {
+            $totalDaysWorked += in_array($status, $halfDayStatuses) ? 0.5 : 1;
+        }
+
+        if ($status === 'PL') {
+            $plDays++;
+        } elseif ($status === 'CL') {
+            $clDays++;
+        } elseif ($status === 'SL') {
+            $slDays++;
+        }
+    }
+
+    $pl_earned = ($totalDaysWorked >= 30) ? 1.5 : (($totalDaysWorked >= 20) ? 1 : 0);
+    $pl_balance_end = $pl_previous + $pl_earned - $plDays;
+
+    // ✅ SL reduces CL balance
+    $cl_balance_end = $cl_previous - $clDays - $slDays;
+
+    return [
+        'pl_balance_previous_month' => $pl_previous,
+        'pl_earned_current_month' => $pl_earned,
+        'pl_availed_current_month' => $plDays,
+        'pl_balance_end_of_month' => $pl_balance_end,
+        'cl_balance_previous_month' => $cl_previous,
+        'cl_availed_current_month' => $clDays,
+        'sl_availed_current_month' => $slDays, // just for display
+        'cl_balance_end_of_month' => $cl_balance_end
+    ];
+}
+
+
+
+
+
+public function getLeaveBalances($empDetailsJson, $employeeId, $date)
+{
+    // Decode the JSON to retrieve attendance data
+    $empDetails = json_decode($empDetailsJson, true);
+    $leaveDetails = [];
+
+    // Initialize variables for leave balances
+    $pl_balance_previous_month = 0;
+    $cl_balance_previous_month = 1; // Assuming 1 CL at the start of the year
+    $totalPLDays = 0;
+    $totalDaysWorked = 0;
+    $plDays = [];
+    $clDays = [];
+
+    // Loop through each day's attendance status in the employee details
+    foreach ($empDetails as $date => $status) {
+        $formattedDate = trim($date);  // Format date (e.g., "01-12-2024")
+        $nonPayable = ['A', 'L', '0', 'E']; // Non-payable statuses
+        $halfDayStatuses = ['P/A', 'A/P', 'H/P', 'P/H', 'P:A', 'A:P']; // Half-day statuses
+
+        // Count the days worked, considering half-days
+        if (!in_array($status, $nonPayable)) {
+            $totalDaysWorked += in_array($status, $halfDayStatuses) ? 0.5 : 1;
+        }
+
+        // Track the PL and CL days
+        if ($status === 'PL') {
+            $totalPLDays++;
+            $plDays[] = $formattedDate;
+        } elseif ($status === 'CL') {
+            $clDays[] = $formattedDate;
+        }
+    }
+
+    // Calculate the earned PL for the current month based on days worked
+    $pl_earned_current_month = ($totalDaysWorked >= 20) ? 1.5 : (($totalDaysWorked > 0) ? 1 : 0);
+    $pl_availed_current_month = count($plDays);  // PL days availed in the month
+    $pl_balance_end_of_month = $pl_balance_previous_month + $pl_earned_current_month - $pl_availed_current_month;
+
+    // For CL, we assume it resets at the start of the year, so it's 1 for January.
+    $cl_availed_current_month = count($clDays);
+    $cl_balance_end_of_month = $cl_balance_previous_month - $cl_availed_current_month;
+
+    // Prepare leave details for this employee
+    $leaveDetails = [
+        'employee_id' => $employeeId,
+        'pl_balance_previous_month' => $pl_balance_previous_month,
+        'pl_earned_current_month' => $pl_earned_current_month,
+        'pl_availed_current_month' => $pl_availed_current_month,
+        'pl_balance_end_of_month' => $pl_balance_end_of_month,
+        'cl_balance_previous_month' => $cl_balance_previous_month,
+        'cl_availed_current_month' => $cl_availed_current_month,
+        'cl_balance_end_of_month' => $cl_balance_end_of_month,
+    ];
+
+    return $leaveDetails;
 }
 
 

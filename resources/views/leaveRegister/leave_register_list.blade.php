@@ -106,21 +106,24 @@
                                                 <td>{{ $detail['branch_prefix'] ?? '--' }}</td>
                                                 <td>{{ $detail['branch_name'] ?? '--' }}</td>
                                                 <td>{{ $detail['fullname'] ?? '--' }}</td>
-                                                <td>{{ $detail['employee_id'] ?? '--' }}</td>
+                                                <td>
+                                                    @php
+                                                        $showEmployeeId = collect($detail['forms'] ?? [])->contains(function ($form) {
+                                                            return in_array($form['form_prefix'], ['KALR', 'KALH']);
+                                                        });
+                                                    @endphp
+
+                                                    {{ $showEmployeeId ? ($detail['employee_id'] ?? '--') : '--' }}
+                                                </td>
 
                                                 @php
                                                     $year = \Carbon\Carbon::parse($detail['month_year'])->format('Y');
                                                     $month = \Carbon\Carbon::parse($detail['month_year'])->format('m');
                                                     $formAvailable = false;
 
-                                                    // Check if form_prefix is KALR or KALH
-                                                    $isKALRorKALH = false;
-                                                    foreach ($detail['forms'] ?? [] as $form) {
-                                                        if (in_array($form['form_prefix'], ['KALR', 'KALH'])) {
-                                                            $isKALRorKALH = true;
-                                                            break;
-                                                        }
-                                                    }
+                                                    $isKALRorKALH = collect($detail['forms'] ?? [])->contains(function ($form) {
+                                                        return in_array($form['form_prefix'], ['KALR', 'KALH']);
+                                                    });
                                                 @endphp
 
                                                 <td>
@@ -134,24 +137,37 @@
                                                 <td>
                                                     @php
                                                         $buttonColors = ['btn-primary', 'btn-success', 'btn-warning', 'btn-info', 'btn-secondary', 'btn-dark'];
-                                                        $colorCount = is_array($buttonColors) ? count($buttonColors) : 1;
+                                                        $colorCount = count($buttonColors);
                                                         $colorIndex = 0;
                                                     @endphp
 
                                                     @foreach($detail['forms'] ?? [] as $form)
                                                         @php
                                                             $viewFile = $form['view_file_name'] ?? null;
+                                                            $formPrefix = $form['form_prefix'] ?? null;
 
                                                             if (!$viewFile) continue;
 
                                                             $buttonClass = $buttonColors[$colorIndex % $colorCount];
                                                             $colorIndex++;
 
-                                                            $url = url($viewFile . '/' . $detail['branch_entity_id'] . '/' . $detail['employee_id'] . '/' . $year . '/' . $month);
+                                                            if (in_array($formPrefix, ['KALR', 'KALH'])) {
+                                                                $url = url("$viewFile/{$detail['branch_entity_id']}/{$detail['employee_id']}/$year/$month");
+                                                            } else {
+                                                                $url = url("$viewFile/{$detail['branch_entity_id']}/$year/$month");
+                                                            }
                                                         @endphp
 
                                                         <a class="btn {{ $buttonClass }} btn-sm mb-1" href="{{ $url }}">
-                                                            Download
+                                                            @if ($formPrefix === 'KALH')
+                                                                Download (Form H)
+                                                            @elseif ($formPrefix === 'KALR')
+                                                                Download (Form F)
+                                                                @elseif ($formPrefix === 'TNLR')
+                                                                Download (Form X)
+                                                                @else
+                                                                Download 
+                                                            @endif
                                                         </a>
 
                                                         @php $formAvailable = true; @endphp
@@ -166,9 +182,6 @@
                                     @endforeach
                                 @endforeach
                             </tbody>
-
-  
-
 
                             </table>
                         </div>
