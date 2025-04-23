@@ -158,6 +158,8 @@ $(document).ready(function () {
                             <td><span class="editable-text" data-field="directory_name">${form.directory_name ? form.directory_name : ""}</span></td>
                             <td><span class="editable-text" data-field="view_file_name">${form.view_file_name ? form.view_file_name : ""}</span></td>
                             <td><span class="editable-text" data-field="function_url_name">${form.function_url_name ? form.function_url_name : ""}</span></td>
+                            <td><span class="editable-text" data-field="bulkss3pdfsave_functions">${form.bulkss3pdfsave_functions ? form.bulkss3pdfsave_functions : ""}</span></td>
+
                             <td>
                                 <button class="btn btn-success btn-sm edit-form" data-form-id="${formId}">Edit</button>
                                 <button class="btn btn-primary btn-sm save-form d-none" data-form-id="${formId}">Save</button>
@@ -222,6 +224,7 @@ $(document).on("click", ".save-form", function () {
         directory_name: row.find(".edit-input[data-field='directory_name']").val().trim(),
         view_file_name: row.find(".edit-input[data-field='view_file_name']").val().trim(),
         function_url_name: row.find(".edit-input[data-field='function_url_name']").val().trim(),
+        bulkss3pdfsave_functions: row.find(".edit-input[data-field='bulkss3pdfsave_functions']").val().trim(),
         _token: "{{ csrf_token() }}",
     };
 

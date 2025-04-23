@@ -117,6 +117,17 @@
                                             @enderror
                                         </div>
 
+                                        <div class="form-floating col-md-4 mt-3" style="margin-bottom: 15px;">
+                                            <input type="text" class="form-control @error('bulkss3pdfsave_functions') is-invalid @enderror" 
+                                                id="bulkss3pdfsave_functions" name="bulkss3pdfsave_functions" placeholder="Enter PDF Save Function"
+                                                value="{{ old('bulkss3pdfsave_functions', $statewise->bulkss3pdfsave_functions ?? '') }}">
+                                                <label for="bulkss3pdfsave_functions" class="ps-4">Bulk PDF Save Function</label>
+                                                @error('bulkss3pdfsave_functions')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+
+
                                     
 
 
