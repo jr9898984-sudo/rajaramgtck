@@ -169,7 +169,6 @@ $(document).ready(function () {
             contentType: false,
             success: function (response) {
                 $('#loader').fadeOut();
-
                 // Full success: offer to send email
                 offerEmailSend(form);
             },
@@ -196,6 +195,8 @@ $(document).ready(function () {
                     if (result.isConfirmed) {
                         $('#loader').fadeIn(); // Show loader for email
                         sendReportToEmail(form);
+                    } else {
+                        location.reload(); // Refresh page if user says "No"
                     }
                 });
 
@@ -215,6 +216,8 @@ $(document).ready(function () {
                 if (result.isConfirmed) {
                     $('#loader').fadeIn();
                     sendReportToEmail(form);
+                } else {
+                    location.reload(); // Refresh page if user says "No"
                 }
             });
         }
