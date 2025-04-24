@@ -30,29 +30,52 @@
                                             </th>
                                     </tr>
                                     <tr>
-                                        <th style= "text-align: left;"   colspan="3">Name and Address of the Establishment:</th>
-                                        <td style= "text-align: left;" colspan="8">
-                                        @if (isset($tnDetails) && count($tnDetails))
-                                                {{ $tnDetails[0]['company_name'] ?? ($tnDetails[0][0]['company_name'] ?? 'No company name available') }},<br>
-                                                {{ $tnDetails[0]['branch_address'] ?? ($tnDetails[0][0]['branch_address'] ?? 'No branch name available') }} - {{ $tnDetails[0]['location_code'] ?? ($tnDetails[0][0]['location_code'] ?? 'No location code available') }}, {{ $tnDetails[0]['state_name'] ?? ($tnDetails[0][0]['state_name'] ?? 'No State available')}}
-                                                @endif
-                                        </td>
-                                        <th style=" text-align: center;" colspan="4"><strong>Month:</strong> @if (isset($tnDetails) && count($tnDetails))
-                                                    {{ \Carbon\Carbon::parse($tnDetails[0]['monthly_start_date'])->format('F') }}
+                                    <th style="text-align: left;" colspan="3">Name and Address of the Establishment:</th>
+                                    <td style="text-align: left;" colspan="8">
+                                        @if (isset($tnDetails) && $tnDetails->isNotEmpty())
+                                            @php
+                                                $firstMonthDetails = $tnDetails->first(); // This is an array
+                                                $firstEmployee = reset($firstMonthDetails); // Use reset() instead of ->first()
+                                            @endphp
+                                            @if ($firstEmployee)
+                                                {{ $firstEmployee['company_name'] ?? 'No company name available' }},<br>
+                                                {{ $firstEmployee['branch_address'] ?? 'No branch address available' }} -
+                                                {{ $firstEmployee['location_code'] ?? 'No location code available' }},
+                                                {{ $firstEmployee['state_name'] ?? 'No state available' }}
+                                            @else
+                                                No employee details available.
+                                            @endif
+                                        @else
+                                            No details available.
+                                        @endif
+                                    </td>
 
-                                                @endif</th>
-                                        <th style="text-align: center;" colspan="9"> <strong>Year:</strong>@if (isset($tnDetails) && count($tnDetails))
-                                                    {{ \Carbon\Carbon::parse($tnDetails[0]['monthly_start_date'])->format('Y') }}
+                                    <th style="text-align: center;" colspan="4">
+                                        <strong>Month:</strong>
+                                        @if (isset($firstEmployee['monthly_start_date']))
+                                            {{ \Carbon\Carbon::parse($firstEmployee['monthly_start_date'])->format('F') }}
+                                        @else
+                                            No month available.
+                                        @endif
+                                    </th>
 
-                                                @endif</th>
+                                    <th style="text-align: center;" colspan="9">
+                                        <strong>Year:</strong>
+                                        @if (isset($firstEmployee['monthly_start_date']))
+                                            {{ \Carbon\Carbon::parse($firstEmployee['monthly_start_date'])->format('Y') }}
+                                        @else
+                                            No year available.
+                                        @endif
+                                    </th>
+                                </tr>
 
-                                            </tr>
-                                   
 
 
-                                    
-                                    
-                                  
+
+
+
+
+
                                     <tr style="text-align: center;">
                                         <th rowspan="2" >Serial Number</th>
                                         <th rowspan="2" >Name</th>
@@ -67,8 +90,8 @@
                                     </tr>
 
 
-                                    
-                                    
+
+
                                     <tr style="text-align: center;">
                                         <th >Leave at the beginning of the Month</th>
                                         <th >Leave earned during the Period</th>
@@ -90,10 +113,10 @@
                                         <th >Leave with Wages as per section 9 or 10 under Maternity Benefit Act, 1961</th>
                                         <th >Whether nomination received from the employee</th>
                                         <th >Amount paid as Gratuity in case of exit of the employee</th>
-                                        <th >Remarks</th> 
+                                        <th >Remarks</th>
                                     </tr>
-                                   
-                                   
+
+
                                 </thead>
                                 <tbody>
                                 <tr style="text-align: center;">
@@ -149,7 +172,7 @@
                                         <td>{{ $index + 1 }}</td>
                                         <td>{{ $item->fullname }}</td>
                                         <td>{{ $item->employee_id }}</td>
-                                        
+
                                         <!-- PL -->
                                         <td>{{ $displayPreviousBalance }}</td> <!-- Carry Forward Leave (January) or Previous PL Balance -->
                                         <td>{{ $leaveInfo['earned_leave'] ?? '-' }}</td>
