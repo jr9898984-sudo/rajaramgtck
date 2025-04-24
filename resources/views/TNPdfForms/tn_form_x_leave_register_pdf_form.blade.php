@@ -39,7 +39,7 @@
                                             @endphp
                                             @if ($firstEmployee)
                                                 {{ $firstEmployee['company_name'] ?? 'No company name available' }},<br>
-                                                {{ $firstEmployee['branch_address'] ?? 'No branch address available' }} -
+                                                {{ $firstEmployee['branch_address'] ?? 'No branch address available' }} - 
                                                 {{ $firstEmployee['location_code'] ?? 'No location code available' }},
                                                 {{ $firstEmployee['state_name'] ?? 'No state available' }}
                                             @else
@@ -70,12 +70,12 @@
                                 </tr>
 
 
+                                   
 
 
-
-
-
-
+                                    
+                                    
+                                  
                                     <tr style="text-align: center;">
                                         <th rowspan="2" >Serial Number</th>
                                         <th rowspan="2" >Name</th>
@@ -90,8 +90,8 @@
                                     </tr>
 
 
-
-
+                                    
+                                    
                                     <tr style="text-align: center;">
                                         <th >Leave at the beginning of the Month</th>
                                         <th >Leave earned during the Period</th>
@@ -113,10 +113,10 @@
                                         <th >Leave with Wages as per section 9 or 10 under Maternity Benefit Act, 1961</th>
                                         <th >Whether nomination received from the employee</th>
                                         <th >Amount paid as Gratuity in case of exit of the employee</th>
-                                        <th >Remarks</th>
+                                        <th >Remarks</th> 
                                     </tr>
-
-
+                                   
+                                   
                                 </thead>
                                 <tbody>
                                 <tr style="text-align: center;">
@@ -146,52 +146,47 @@
                                         <th>24</th>
                                     </tr>
                                     <?php $i = 1; ?>
-                                    @foreach ($tnDetails as $index => $item)
-                                    @php
-                                        // Get current employee's leave details for the selected month
-                                        $leaveInfo = collect($leaveData)->firstWhere('employee_id', $item->employee_id);
+                                    @foreach ($tnDetails as $month => $employees) <!-- Loop through each month -->
 
-                                        // Get previous month's PL balance
-                                        $previousPLBalance = $previousPLBalances[$item->employee_id] ?? 0;
+                                    @foreach ($employees as $index => $item) <!-- Loop through each employee in the month -->
+                                        <tr>
+                                            <td>{{ $i++ }}</td> <!-- Row index (starting from 1) -->
+                                            <td>{{ $item['fullname'] ?? 'No full name available' }}</td> <!-- Full name with fallback -->
+                                            <td>{{ $item['employee_id'] ?? 'No employee ID' }}</td> <!-- Employee ID with fallback -->
 
-                                        // Get carry forward leave for January from December
-                                        $carryForwardLeave = $carryForwardLeaves[$item->employee_id] ?? 0;
+                                            <!-- PL (Previous Leave Balance) -->
+                                            <td>{{ $item['pl_balance_previous_month'] ?? 0 }}</td> <!-- Carry Forward Leave (January) or Previous PL Balance -->
+                                            <td>{{ $item['pl_earned_current_month'] ?? 0 }}</td> <!-- PL Earned for Current Month -->
+                                            <td>{{ $item['pl_availed_current_month'] ?? 0 }}</td> <!-- PL Availed for Current Month -->
+                                            <td>{{ $item['pl_balance_end_of_month'] ?? 0 }}</td> <!-- PL Balance End of Current Month -->
 
-                                        // Determine PL balance display
-                                        $displayPreviousBalance = ($month == '01') ? $carryForwardLeave : $previousPLBalance;
+                                            <!-- SL (Sick Leave) -->
+                                            <td>0</td> <!-- Previous SL Balance or 1 in January -->
+                                            <td>{{ $item['sl_availed_current_month'] ?? 0 }}</td> <!-- SL Availed for Current Month -->
+                                            <td>0</td> <!-- SL Balance End of Current Month -->
 
-                                        // Get previous month's SL & CL balances (Allow negative values)
-                                        $previousSLBalance = $previousSLBalances[$item->employee_id] ?? 0;
-                                        $previousCLBalance = $previousCLBalances[$item->employee_id] ?? 0;
+                                            <!-- CL (Casual Leave) -->
+                                            <td>{{ $item['cl_balance_previous_month'] ?? 1 }}</td> <!-- Previous CL Balance or 1 in January -->
+                                            <td>{{ $item['cl_availed_current_month'] ?? 0 }}</td> <!-- CL Availed for Current Month -->
+                                            <td>{{ $item['cl_balance_end_of_month'] ?? 1 }}</td> <!-- CL Balance End of Current Month -->
 
-                                        // In January, SL & CL reset to 1 but do not ignore negative carry forward
-                                        $displayPreviousSLBalance = ($month == '01' && $previousSLBalance >= 0) ? 1 : $previousSLBalance;
-                                        $displayPreviousCLBalance = ($month == '01' && $previousCLBalance >= 0) ? 1 : $previousCLBalance;
-                                    @endphp
-                                    <tr>
-                                        <td>{{ $index + 1 }}</td>
-                                        <td>{{ $item->fullname }}</td>
-                                        <td>{{ $item->employee_id }}</td>
-
-                                        <!-- PL -->
-                                        <td>{{ $displayPreviousBalance }}</td> <!-- Carry Forward Leave (January) or Previous PL Balance -->
-                                        <td>{{ $leaveInfo['earned_leave'] ?? '-' }}</td>
-                                        <td>{{ $leaveInfo['total_pl_days'] ?? '-' }}</td>
-                                        <td>{{ $leaveInfo['pl_balance'] ?? '-' }}</td>
-
-                                        <!-- SL -->
-                                        <td>{{ $displayPreviousSLBalance }}</td> <!-- Previous SL Balance or 1 in Jan -->
-                                        <td>{{ $leaveInfo['total_sl_days'] ?? '-' }}</td>
-                                        <td>{{ $leaveInfo['sl_balance'] ?? '-' }}</td>
-
-                                        <!-- CL -->
-                                        <td>{{ $displayPreviousCLBalance }}</td> <!-- Previous CL Balance or 1 in Jan -->
-                                        <td>{{ $leaveInfo['total_cl_days'] ?? '-' }}</td>
-                                        <td>{{ $leaveInfo['cl_balance'] ?? '-' }}</td>
-
-                                        <td></td>
-                                    </tr>
+                                            <!-- Empty Columns -->
+                                            <td>0</td>
+                                            <td>0</td>
+                                            <td>0</td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td>{{ $item['nomination_received'] ?? 0}}</td>
+                                            <td>{{ $item['gratuity_amount'] ?? 0}}</td>
+                                            <td>Nill</td>
+                                        </tr>
+                                    @endforeach
                                 @endforeach
+
+
 
 
                                 </tbody>

@@ -24,13 +24,14 @@ class CompanyWiseBulkUploadController extends Controller
     protected $LeaveRegisterController;
 
     // Constructor for injecting dependencies
-    public function __construct(CompanyHierarchyController $CompanyHierarchyController, AllPdfGenrationForms $AllPdfGenrationForms, EaseCompliancePdfController $EaseCompliancePdfController,WorkmenForm1Controller $WorkmenForm1Controller, AccidentController $AccidentController)
+    public function __construct(CompanyHierarchyController $CompanyHierarchyController, AllPdfGenrationForms $AllPdfGenrationForms, EaseCompliancePdfController $EaseCompliancePdfController,WorkmenForm1Controller $WorkmenForm1Controller, AccidentController $AccidentController,LeaveRegisterController $LeaveRegisterController)
     {
         $this->CompanyHierarchyController = $CompanyHierarchyController;
         $this->AllPdfGenrationForms = $AllPdfGenrationForms;
         $this->EaseCompliancePdfController = $EaseCompliancePdfController;
         $this->WorkmenForm1Controller = $WorkmenForm1Controller;
         $this->AccidentController = $AccidentController;
+        $this->LeaveRegisterController = $LeaveRegisterController;
     }
 
     public function index(Request $request)
@@ -1339,7 +1340,7 @@ public function generateAttendancePdf($company, $entity, $branch, $month, $year,
         }
     }
 
-    public function generateFormUpdf($company, $entity, $branch, $year, $state_id)
+    public function generateFormUpdf($company, $entity, $branch,$month ,$year, $state_id)
     {
 
         // Fetching the form data
@@ -1531,6 +1532,7 @@ public function generateAttendancePdf($company, $entity, $branch, $month, $year,
         ->output();
         // Define the S3 path for the PDF
         $s3Path = "State_{$state_id}/Company_{$company}/Entity_{$entity}/Branch_{$branch}/year_{$year}/KAFormU.pdf";
+
         // Upload the PDF content to S3
         $uploadResult = S3UploadHelper::uploadToCustomBucket($pdfContent, $s3Path);
     
@@ -1646,107 +1648,187 @@ public function generateAccidentRegister($companyId, $entityId, $branchId, $mont
     }
 }
 
-public function generateLeaveRegisterFormH($name, $branchId, $employeeId, $date, $month)
-{
-    
-    // Fetch Attendance/Leave Register Data
-    $detailsData = $this->fetchLeaveRegister($branchId, $employeeId, $date);
-    
-    // Check if no records are found
-    if (empty($detailsData)) {
-        return back()->withErrors(['error' => 'No records found for the given date range.']);
-    }
 
-    // Convert to collection if not already
-    $detailsData = collect($detailsData);
-    
-    // Filter data for selected month
-    $filteredDataMonthly = $detailsData->filter(function ($item) use ($month) {
-        return Carbon::parse($item['monthly_start_date'])->format('m') == $month;
-    });
+    public function generateLeaveRegisterFormH($company, $entity, $branch, $month, $year, $state_id)
+        {
+            // Query to fetch all eligible female employees
+            $employees = DB::table('attendance_register')
+                ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
+                ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
+                ->leftJoin('maternity_benefit', 'maternity_benefit.employee_id', '=', 'attendance_register.employee_id')
+                ->join('company_branch', 'company_branch.branch_entity_id', '=', 'attendance_register.branch_entity_id')
+                ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
+                ->where('attendance_register.branch_entity_id', $branch)
+                ->where('company_branch.branch_state_id', $state_id)
+                ->select('emp_company_table.employee_id')
+                ->groupBy('emp_company_table.employee_id')
+                ->get();
+        
+            if ($employees->isEmpty()) {
+                return ['error' => 'No female employees found for maternity leave in this branch and state.'];
+            }
+        
+            // Get the active form template
+            $stwa = StateWiseAllForms::where('state_id', $state_id)
+                ->where('form_prefix', 'LIKE', '%KALH%')
+                ->where('is_active', 1)
+                ->first();
+        
+            if (!$stwa) {
+                return ['error' => 'No active maternity forms found for this state.'];
+            }
+        
+            $form_name = $stwa->html_form_name;
+            $directory_name = $stwa->directory_name;
+            $pdfViewName = "{$directory_name}.{$form_name}";
+        
+            if (!view()->exists($pdfViewName)) {
+                return ['error' => "The view '{$pdfViewName}' does not exist."];
+            }
+        
+            foreach ($employees as $employee) {
+                $employeeId = $employee->employee_id;
+        
+                // Get individual employee details for the maternity form
+                $detailsData = $this->LeaveRegisterController->fetchLeaveRegister($branch, $employeeId, $year);
+        
+                if ($detailsData->isEmpty()) {
+                    return ['error' => "No maternity form data found for employee ID {$employeeId}."];
+                }
+        
+                $pdfData = [
+                    'details' => $detailsData,
+                    'page' => $pdfViewName,
+                    'is_pdf' => true,
+                ];
+                // Generate the PDF content
+                $pdfContent = PDF::loadView($pdfViewName, $pdfData)
+                    ->setPaper('a4', 'landscape')
+                    ->output();
+        
+                // Define the S3 path for the PDF
+                $s3Path = "State_{$state_id}/Company_{$company}/Entity_{$entity}/Branch_{$branch}/year_{$year}/{$employeeId}_LeaveFormH.pdf";
+        
+                // Upload the PDF content to S3
+                $uploadResult = S3UploadHelper::uploadToCustomBucket($pdfContent, $s3Path);
+        
+                if ($uploadResult['success']) {
+                    // Insert a new record into the CompanyWiseBulkUpload table
+                    $CompanyWiseBulkUpload = CompanyWiseBulkUpload::create([
+                        'company_id'         => $company,
+                        'entity_id'          => $entity,
+                        'branch_id'          => $branch,
+                        'state_id'           => $state_id,
+                        'document_type'      => 'Leave FormH',
+                        'month_year'         => $year,
+                        'document_file_path' => $s3Path,
+                        'created_at'         => now(),
+                        'updated_at'         => now(),
+                    ]);
+        
+                    if (!$CompanyWiseBulkUpload) {
+                        return ['error' => 'Failed to insert data into CompanyWiseBulkUpload table.'];
+                    }
+        
+                } else {
+                    return ['error' => 'Failed to upload Leave formH form PDF to S3.'];
+                }
+            }
+        
+        }
 
-    // Optionally: filter data for year (if needed)
-    $filteredDataYearly = $detailsData; // Adjust if you want to filter yearly
-    $stateId = optional($filteredDataYearly->first())->id;
+        public function generateLeaveRegisterFormF($company, $entity, $branch, $month, $year, $state_id)
+        {
+            // Query to fetch all eligible female employees
+            $employees = DB::table('attendance_register')
+                ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
+                ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
+                ->leftJoin('maternity_benefit', 'maternity_benefit.employee_id', '=', 'attendance_register.employee_id')
+                ->join('company_branch', 'company_branch.branch_entity_id', '=', 'attendance_register.branch_entity_id')
+                ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
+                ->where('attendance_register.branch_entity_id', $branch)
+                ->where('company_branch.branch_state_id', $state_id)
+                ->select('emp_company_table.employee_id')
+                ->groupBy('emp_company_table.employee_id')
+                ->get();
+        
+            if ($employees->isEmpty()) {
+                return ['error' => 'No female employees found for maternity leave in this branch and state.'];
+            }
+        
+            // Get the active form template
+            $stwa = StateWiseAllForms::where('state_id', $state_id)
+                ->where('form_prefix', 'LIKE', '%KALR%')
+                ->where('is_active', 1)
+                ->first();
+        
+            if (!$stwa) {
+                return ['error' => 'No active maternity forms found for this state.'];
+            }
+        
+            $form_name = $stwa->html_form_name;
+            $directory_name = $stwa->directory_name;
+            $pdfViewName = "{$directory_name}.{$form_name}";
+        
+            if (!view()->exists($pdfViewName)) {
+                return ['error' => "The view '{$pdfViewName}' does not exist."];
+            }
+        
+            foreach ($employees as $employee) {
+                $employeeId = $employee->employee_id;
+        
+                // Get individual employee details for the maternity form
+                $detailsData = $this->LeaveRegisterController->fetchLeaveRegister($branch, $employeeId, $year);
+        
+                if ($detailsData->isEmpty()) {
+                    return ['error' => "No maternity form data found for employee ID {$employeeId}."];
+                }
+        
+                $pdfData = [
+                    'details' => $detailsData,
+                    'page' => $pdfViewName,
+                    'is_pdf' => true,
+                ];
+                // Generate the PDF content
+                $pdfContent = PDF::loadView($pdfViewName, $pdfData)
+                    ->setPaper('a4', 'landscape')
+                    ->output();
+        
+                // Define the S3 path for the PDF
+                $s3Path = "State_{$state_id}/Company_{$company}/Entity_{$entity}/Branch_{$branch}/year_{$year}/{$employeeId}_LeaveFormF.pdf";
+        
+                // Upload the PDF content to S3
+                $uploadResult = S3UploadHelper::uploadToCustomBucket($pdfContent, $s3Path);
+        
+                if ($uploadResult['success']) {
+                    // Insert a new record into the CompanyWiseBulkUpload table
+                    $CompanyWiseBulkUpload = CompanyWiseBulkUpload::create([
+                        'company_id'         => $company,
+                        'entity_id'          => $entity,
+                        'branch_id'          => $branch,
+                        'state_id'           => $state_id,
+                        'document_type'      => 'Leave FormF',
+                        'month_year'         => $year,
+                        'document_file_path' => $s3Path,
+                        'created_at'         => now(),
+                        'updated_at'         => now(),
+                    ]);
+        
+                    if (!$CompanyWiseBulkUpload) {
+                        return ['error' => 'Failed to insert data into CompanyWiseBulkUpload table.'];
+                    }
+        
+                } else {
+                    return ['error' => 'Failed to upload Leave formF form PDF to S3.'];
+                }
+            }
+        
+        }
 
-    $stateForm = StateWiseAllForms::where('state_id', $stateId)
-        ->where('form_prefix', 'LIKE', '%KALH%') // Adjust as needed
-        ->where('is_active', 1)
-        ->first();
-    
-    if (!$stateForm) {
-        return back()->withErrors(['error' => 'No active leave form found for this state.']);
-    }
-
-    // Form view name from database
-    $templateName = "{$stateForm->directory_name}.{$stateForm->html_form_name}";
-
-    // Prepare data for the PDF
-    $data = [
-        'details' => $filteredDataYearly,
-        'tnDetails' => $filteredDataMonthly,
-        'page' => $templateName,
-        'is_pdf' => true,
-    ];
-
-    // Generate PDF
-    $pdf = PDF::loadView($templateName, $data)->setPaper('a3', 'landscape');
-
-    return $pdf->stream('leave-register-form.pdf');
-}
-
-public function generateLeaveRegisterFormF($name, $branchId, $employeeId, $date, $month)
-{
-    
-    // Fetch Attendance/Leave Register Data
-    $detailsData = $this->fetchLeaveRegister($branchId, $employeeId, $date);
-    
-    // Check if no records are found
-    if (empty($detailsData)) {
-        return back()->withErrors(['error' => 'No records found for the given date range.']);
-    }
-
-    // Convert to collection if not already
-    $detailsData = collect($detailsData);
-    
-    // Filter data for selected month
-    $filteredDataMonthly = $detailsData->filter(function ($item) use ($month) {
-        return Carbon::parse($item['monthly_start_date'])->format('m') == $month;
-    });
-
-    // Optionally: filter data for year (if needed)
-    $filteredDataYearly = $detailsData; // Adjust if you want to filter yearly
-    $stateId = optional($filteredDataYearly->first())->id;
-
-    $stateForm = StateWiseAllForms::where('state_id', $stateId)
-        ->where('form_prefix', 'LIKE', '%KALR%') // Adjust as needed
-        ->where('is_active', 1)
-        ->first();
-    
-    if (!$stateForm) {
-        return back()->withErrors(['error' => 'No active leave form found for this state.']);
-    }
-
-    // Form view name from database
-    $templateName = "{$stateForm->directory_name}.{$stateForm->html_form_name}";
-
-    // Prepare data for the PDF
-    $data = [
-        'details' => $filteredDataYearly,
-        'tnDetails' => $filteredDataMonthly,
-        'page' => $templateName,
-        'is_pdf' => true,
-    ];
-
-    // Generate PDF
-    $pdf = PDF::loadView($templateName, $data)->setPaper('a3', 'landscape');
-
-    return $pdf->stream('leave-register-form.pdf');
-}
-public function generateLeaveRegisterFormX($name, $branchId, $year, $month)
+        public function generateLeaveRegisterFormX($company, $entity, $branch, $month, $year, $state_id)
 {
     // Fetch Attendance Data for the entire year or selected months
-    $detailsData = $this->fetchLeaveRegisterFormX($branchId, $year, $month);  // Call fetchLeaveRegisterFormX
+    $detailsData = $this->LeaveRegisterController->fetchLeaveRegisterFormX($branch, $year, $month);  // Call fetchLeaveRegisterFormX
     if (empty($detailsData)) {
         return back()->withErrors(['error' => 'No records found for the given date range.']);
     }
@@ -1766,7 +1848,7 @@ public function generateLeaveRegisterFormX($name, $branchId, $year, $month)
     // Now safely get the state ID
     $stateId = $firstEmployee['state_id'] ?? null;
     // Fetch template details from the statewise forms table
-    $stateForm = StateWiseAllForms::where('state_id',$stateId)
+    $stateForm = StateWiseAllForms::where('state_id',$state_id)
         ->where('form_prefix', 'LIKE', '%TNLR%') // Adjust prefix for FormX
         ->where('is_active', 1)
         ->first();
@@ -1777,19 +1859,46 @@ public function generateLeaveRegisterFormX($name, $branchId, $year, $month)
 
     // Compose the Blade view path from DB
     $templateName = "{$stateForm->directory_name}.{$stateForm->html_form_name}";
-
-    $data = [
+    $pdfData = [
         'tnDetails' => $filteredDetailsData,  // Pass only the selected month data
         'month' => $month,
         'page' => $templateName,
         'is_pdf' => true,
     ];
-    // Generate PDF
-    $pdf = PDF::loadView($templateName, $data)->setPaper('a3', 'landscape');
+    
+    // Generate the PDF content
+    $pdfContent = PDF::loadView($templateName, $pdfData)
+    ->setPaper('a4', 'landscape')
+    ->output();
 
-    return $pdf->stream('formx-leave-register.pdf');
+    // Define the S3 path for the PDF
+    $s3Path = "State_{$state_id}/Company_{$company}/Entity_{$entity}/Branch_{$branch}/month_{$month}/year_{$year}/LeaveFormX.pdf";
+
+    // Upload the PDF content to S3
+    $uploadResult = S3UploadHelper::uploadToCustomBucket($pdfContent, $s3Path);
+
+    if ($uploadResult['success']) {
+        // Insert a new record into the CompanyWiseBulkUpload table
+        $CompanyWiseBulkUpload = CompanyWiseBulkUpload::create([
+            'company_id'         => $company,
+            'entity_id'          => $entity,
+            'branch_id'          => $branch,
+            'state_id'           => $state_id,
+            'document_type'      => 'Leave FormX',
+            'month_year'         => "{$year}-" . sprintf('%02d', $month),
+            'document_file_path' => $s3Path,
+            'created_at'         => now(),
+            'updated_at'         => now(),
+        ]);
+
+        if (!$CompanyWiseBulkUpload) {
+            return ['error' => 'Failed to insert data into CompanyWiseBulkUpload table.'];
+        }
+
+    } else {
+        return ['error' => 'Failed to upload Leave formX PDF to S3.'];
+    }
 }
-
 
 
 

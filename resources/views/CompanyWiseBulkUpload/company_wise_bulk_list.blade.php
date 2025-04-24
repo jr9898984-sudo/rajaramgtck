@@ -1,7 +1,7 @@
 <!-- Wrapper Start -->
 <div class="wrapper">
     <!-- Loader -->
-    <div id="loader" style="display: none;">
+    <div id="loader">
         <div class="loader-content">
             <div class="spinner"></div>
             <div class="loader-text">Processing your request, please wait...</div>
@@ -23,16 +23,7 @@
             @endif
 
             <!-- Success and Error Messages -->
-            @if (session('success')) 
-                <div class="alert alert-success">{{ session('success') }} 
-                    @if(session('danger')) 
-                        <b class="alert alert-danger">{{ session('danger') }}</b> 
-                    @endif 
-                    @if(session()->has('exportData')) 
-                        <a href="{{ route('download.mismatchedEmployees') }}" class="btn btn-success">Download Excel</a> 
-                    @endif 
-                </div> 
-            @endif
+            
             @if ($errors->any())
                 <div class="alert alert-danger">
                     <ul>
@@ -132,13 +123,22 @@
     });
 
     $(document).ready(function () {
-        // Show loader when any "Download" button is clicked
-        $('.sendDataBtn').on('click', function () {
-            const form = $(this).closest('form');
-            $('#loader').show(); // Show loader
-            form.submit(); // Submit the form
+    $('.sendDataBtn').on('click', function () {
+        Swal.fire({
+            title: 'Processing...',
+            html: 'Please wait while we process your request.',
+            allowOutsideClick: false,
+            showConfirmButton: false,
+            didOpen: () => {
+                Swal.showLoading();
+            }
         });
+
+        const form = $(this).closest('form');
+        form.submit(); // Submit the form
     });
+});
+
 </script>
 
 <!-- Bootstrap CSS -->
@@ -152,3 +152,27 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <link href="assets/css/loader.css" rel="stylesheet">
+
+<script>
+    // Show SweetAlert if success exists
+    @if(session('success'))
+        Swal.fire({
+            icon: 'success',
+            title: 'Success',
+            text: "{{ session('success') }}",
+            confirmButtonColor: '#3085d6',
+            confirmButtonText: 'OK'
+        });
+    @endif
+
+    // Show SweetAlert if error exists
+    @if($errors->has('error'))
+        Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            html: `{!! implode('<br>', (array) $errors->get('error')) !!}`,
+            confirmButtonColor: '#d33'
+        });
+    @endif
+</script>
+
