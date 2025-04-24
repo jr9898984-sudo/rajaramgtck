@@ -44,7 +44,7 @@ class StateWiseFormsController extends Controller
     
         // Get the filtered results
         $data['statewise'] = $query->get();
-    
+
         // View files to include
         $data['page'] = "StateWisePdf.state_wise_list";
         $data['includeFiles'] = "StateWisePdf.statewiseformsfliternation";
@@ -100,6 +100,7 @@ public function storeOrUpdate(Request $request)
         'directory_name' => 'nullable|string|max:255',
         'view_file_name' => 'nullable|string|max:255',
         'function_url_name' => 'nullable|string|max:255',
+        'bulkss3pdfsave_functions'  => 'nullable|string|max:255'
     ]);
 
     if ($id) {
