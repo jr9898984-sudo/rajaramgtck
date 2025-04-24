@@ -84,7 +84,7 @@ class CompanyWiseBulkUploadController extends Controller
 
     public function generateChildLabourForm($company, $entity, $branch, $month, $year, $state_id)
 {
-    try {
+  
         // Prepare month-year string
         $month_year = $year . '-' . sprintf('%02d', $month);
 
@@ -153,10 +153,6 @@ class CompanyWiseBulkUploadController extends Controller
             // Handle the upload failure
             return ['error' => 'Failed to upload Child Labour form to S3.'];
         }
-    } catch (\Exception $e) {
-        // Catch any exception that occurs during the process
-        return ['error' => 'An error occurred: ' . $e->getMessage()];
-    }
 }
 
 public function generateAttendancePdf($company, $entity, $branch, $month, $year, $state_id)
@@ -409,7 +405,7 @@ public function generateAttendancePdf($company, $entity, $branch, $month, $year,
 
     public function generateadvanceAmount($companyId, $entityId, $branchId, $month, $year, $stateId,)
     {
-        try {
+       
             // Prepare the advance date
             $advanceDate = Carbon::createFromDate($year, $month)->format('Y-m');
     
@@ -480,11 +476,6 @@ public function generateAttendancePdf($company, $entity, $branch, $month, $year,
                 // Return error with a key
                 return ['error' => 'Failed to insert Advance Form PDF record into CompanyWiseBulkUpload.'];
             }
-    
-        } catch (\Exception $e) {
-            // Catch any general exceptions and return the error message with a key
-            return ['error' => 'An unexpected error occurred: ' . $e->getMessage()];
-        }
     }
 
     public function generateSuspesion($companyId, $entityId, $branchId, $month, $year ,$stateId)
@@ -495,21 +486,11 @@ public function generateAttendancePdf($company, $entity, $branch, $month, $year,
         $detailsData = $this->AllPdfGenrationForms->supensionData($branchId, $supensionDate);
         $data = $detailsData->first();
     
-
-    
-        if (!$data) {
-            return ['error' => 'No supensionData found for this state.'];
-        }
-    
         if ($data) {
             $detailsData = collect($detailsData);
             $data = ['details' => $detailsData];
         } else {
             $detailsnillData = $this->supensionNillData($branchId, $stateId);
-            if (!($detailsnillData && !empty($detailsnillData))) {
-                return ['error' => 'No suspension nill data found for this state.'];
-            }
-            
             $detailsnillData = collect($detailsnillData);
             $data = ['details' => $detailsnillData];
         }
@@ -529,7 +510,7 @@ public function generateAttendancePdf($company, $entity, $branch, $month, $year,
         $pdfViewName = "{$directory_name}.{$form_name}";
     
         if (!$pdfViewName) {
-            return ['error' => 'No matching form found.'];
+            return ['error' => 'No matching suspension prefix form found.'];
         }
     
         // Prepare PDF data
@@ -616,10 +597,6 @@ public function generateAttendancePdf($company, $entity, $branch, $month, $year,
                 ->groupBy('emp_company_table.employee_id')
                 ->get();
         
-            if ($employees->isEmpty()) {
-                return ['error' => 'No female employees found for maternity leave in this branch and state.'];
-            }
-        
             // Get the active form template
             $stwa = StateWiseAllForms::where('state_id', $state_id)
                 ->where('form_prefix', 'LIKE', '%MF%')
@@ -627,7 +604,7 @@ public function generateAttendancePdf($company, $entity, $branch, $month, $year,
                 ->first();
         
             if (!$stwa) {
-                return ['error' => 'No active maternity forms found for this state.'];
+                return ['error' => 'No active maternity forms prefix found for this state.'];
             }
         
             $form_name = $stwa->html_form_name;
@@ -643,10 +620,6 @@ public function generateAttendancePdf($company, $entity, $branch, $month, $year,
         
                 // Get individual employee details for the maternity form
                 $detailsData = $this->AllPdfGenrationForms->maternityFormData($branch, $employeeId, $year, $state_id);
-        
-                if ($detailsData->isEmpty()) {
-                    return ['error' => "No maternity form data found for employee ID {$employeeId}."];
-                }
         
                 $pdfData = [
                     'details' => $detailsData,
@@ -852,18 +825,9 @@ public function generateAttendancePdf($company, $entity, $branch, $month, $year,
     
     public function generatelwfpdf($companyId, $entityId, $branchId, $month, $year ,$stateId)
     {
-        // Ensure $stateId is valid before proceeding
-        if (!$stateId) {
-            return ['error' => 'State ID not found for the given branch.'];
-        }
-    
+
         // Fetch LWF form data
         $detailsData = $this->AllPdfGenrationForms->lwfFormData($branchId, $year, $month, $stateId); // Use $branchId instead of $branch_entity_id
-    
-        // Validate if data exists
-        if (empty($detailsData)) {
-            return ['error' => 'No form data available for the given parameters.'];
-        }
     
         // Fetch the active form details
         $stwa = StateWiseAllForms::where('state_id', $stateId)
@@ -875,7 +839,7 @@ public function generateAttendancePdf($company, $entity, $branch, $month, $year,
             ->first();
     
         if (!$stwa) {
-            return ['error' => 'No active forms found for this state.'];
+            return ['error' => '"No active forms LWF FormB found for this state.'];
         }
     
         // Construct view name
@@ -896,13 +860,10 @@ public function generateAttendancePdf($company, $entity, $branch, $month, $year,
         ];
     
         // Generate PDF content
-        try {
+        
             $pdfContent = PDF::loadView($pdfViewName, $pdfData)
                 ->setPaper('a4', 'landscape')
                 ->output();
-        } catch (\Exception $e) {
-            return ['error' => 'Error generating PDF: ' . $e->getMessage()];
-        }
     
         // Define the S3 path for the PDF
         $s3Path = "State_{$stateId}/Company_{$companyId}/Entity_{$entityId}/Branch_{$branchId}/month_{$month}/year_{$year}/FormALWF.pdf";
@@ -937,22 +898,14 @@ public function generateAttendancePdf($company, $entity, $branch, $month, $year,
             
         public function generateWorkmen($companyId, $entityId, $branchId, $month, $year ,$stateId)
         {   
-            try {
                 // Format the month-year for filtering purposes
                 $monthYear = Carbon::createFromDate($year, $month)->format('Y-m');
                 
                 // Fetch workmen data based on provided parameters
                 $detailsData = $this->WorkmenForm1Controller->workmenData($branchId, $monthYear, $stateId);
         
-                if ($detailsData->isEmpty()) {
-                    return ['error' => 'No form data available for the given parameters.'];
-                }
-        
                 $data = $detailsData->first(); 
-        
-                if (!isset($data->id)) {
-                    return ['error' => 'Invalid data received.'];
-                }
+         
         
                 // Fetch state-wise forms for the given state ID with the form prefix 'WM' (Workmen)
                 $stwa = StateWiseAllForms::where('state_id', $stateId)
@@ -961,7 +914,7 @@ public function generateAttendancePdf($company, $entity, $branch, $month, $year,
                     ->first();
                 
                 if (!$stwa) { // If no active form is found
-                    return ['error' => 'No active forms found for this state.'];
+                    return ['error' => 'No active forms workmen prefix found for this state.'];
                 }
         
                 // Prepare the form name and directory
@@ -1022,11 +975,6 @@ public function generateAttendancePdf($company, $entity, $branch, $month, $year,
                 } else {
                     return ['error' => 'Failed to upload Workmen form to S3.'];
                 }
-        
-            } catch (\Exception $e) {
-                // Catch any exceptions and return the error message
-                return ['error' => 'An error occurred while generating the Workmen form: ' . $e->getMessage()];
-            }
         }
     
         public function generatenfpdf($companyId, $entityId, $branchId, $month, $year, $stateId)
@@ -1041,7 +989,7 @@ public function generateAttendancePdf($company, $entity, $branch, $month, $year,
                 ->first();
         
             if (!$stwa) {
-                return ['error' => 'No active forms found for this state.'];
+                return ['error' => 'No active forms NFH prefix found for this state.'];
             }
         
             $form_name = $stwa->html_form_name;
@@ -1180,10 +1128,7 @@ public function generateAttendancePdf($company, $entity, $branch, $month, $year,
     // Step 1: Fetch OT form data
     $detailsData = $this->AllPdfGenrationForms->otFormData($branch, $year, $month, $state_id);
 
-    if ($detailsData->isEmpty()) {
-        return ['error' => 'No OT form data found for the given input.'];
-    }
-
+    
     // Step 2: Get form info from the StateWiseAllForms table
     $formInfo = StateWiseAllForms::where('state_id', $state_id)
         ->where('form_prefix', 'LIKE', '%OT%')
@@ -1191,7 +1136,7 @@ public function generateAttendancePdf($company, $entity, $branch, $month, $year,
         ->first();
 
     if (!$formInfo) {
-        return ['error' => 'No active OT form configuration found for this state.'];
+        return ['error' => 'No active OT form prefix found for this state.'];
     }
 
     // Step 3: Prepare view and data for PDF
@@ -1273,11 +1218,6 @@ public function generateAttendancePdf($company, $entity, $branch, $month, $year,
 
         // Fetching the form data
         $collectedData = $this->AllPdfGenrationForms->formUData($state_id, $branch, $year);
-        // Check if data is collected successfully
-
-        if (empty($collectedData)) {
-            return back()->withErrors(['message' => 'No collected data found.']);
-        }
         
         // Fetching holiday count from the database
         $holidayCount = DB::table('company_holidays_list')
@@ -1286,7 +1226,6 @@ public function generateAttendancePdf($company, $entity, $branch, $month, $year,
             ->where('company_holidays_list.is_active', 1)
             ->whereYear('master_holidays.date', $year)
             ->count();
-    // dd($holidayCount);
     
         // Total number of holidays
         $totalHolidays = $holidayCount;
@@ -1506,7 +1445,7 @@ public function generateAttendancePdf($company, $entity, $branch, $month, $year,
             ->first();
     
         if (!$stateWiseForm) {
-            return back()->withErrors(['error' => 'No active forms found for this state.']);
+            return back()->withErrors(['error' => 'No active forms FormU prefix found for this state.']);
         }
     
         // Extract form details
@@ -1521,10 +1460,6 @@ public function generateAttendancePdf($company, $entity, $branch, $month, $year,
         // Fetch data for Tamil Nadu-specific forms
         $fhedcData = $this->AllPdfGenrationForms->getDetailsTNFU($stateWiseForm->form_prefix, $branchId, $year, $stateId);
     
-        // Check if fetched data is empty
-        if ($fhedcData->isEmpty()) {
-            return ['error' => "No relevant {$stateName} Form U data found for PDF generation."]; 
-        }
     
         // Prepare data for PDF generation
         $data = [
@@ -1572,21 +1507,14 @@ public function generateAttendancePdf($company, $entity, $branch, $month, $year,
     
 public function generateAccidentRegister($companyId, $entityId, $branchId, $month, $year, $stateId)
 {
-    try {
+   
         $monthYear = Carbon::createFromDate($year, $month)->format('Y-m');
 
         // Fetch accident data
         $accidentData = $this->AccidentController->accidentData($branchId, $monthYear);
 
-        if ($accidentData->isEmpty()) {
-            return ['error' => 'No accident data found for the specified month and branch.'];
-        }
 
         $firstEntry = $accidentData->first();
-        if (empty($firstEntry->id)) {
-            return ['error' => 'Invalid accident data format received.'];
-        }
-
         // Fetch the appropriate state form configuration
         $formConfig = StateWiseAllForms::where('state_id', $stateId)
             ->where('form_prefix', 'LIKE', '%AAC%')
@@ -1594,7 +1522,7 @@ public function generateAccidentRegister($companyId, $entityId, $branchId, $mont
             ->first();
 
         if (!$formConfig) {
-            return ['error' => 'No active accident form found for the selected state.'];
+            return ['error' => 'No active accident form prefix found for the selected state.'];
         }
 
         $formName = $formConfig->html_form_name;
@@ -1644,10 +1572,6 @@ public function generateAccidentRegister($companyId, $entityId, $branchId, $mont
             return ['error' => 'Failed to log the PDF upload in the database.'];
         }
 
-
-    } catch (\Exception $e) {
-        return ['error' => 'An unexpected error occurred while generating the accident register: ' . $e->getMessage()];
-    }
 }
 
 
@@ -2085,7 +2009,8 @@ public function generateAccidentRegister($companyId, $entityId, $branchId, $mont
         $missingFunctions = [];
         if ($withFunction->isNotEmpty()) {
             $bulksfunctions =  $withFunction->pluck('bulkss3pdfsave_functions')->toArray();
-         
+            // Loop through each function in the array
+           
 
             // $bulksfunctions =  ['generateCompliancePdf'];
 
