@@ -1238,76 +1238,6 @@ public function generateAttendancePdf($company, $entity, $branch, $month, $year,
 }
 
 
-// public function generateAccidentRegister($companyId, $entityId, $branchId, $month, $year, $stateId)
-// {
-//     $monthYear = Carbon::createFromDate($year, $month)->format('Y-m');
-
-//     // Step 1: Fetch accident data
-//     $detailsData = $this->AccidentController->accidentData($branchId, $monthYear);
-//     if ($detailsData->isEmpty()) {
-//         return ['error' => 'No accident data available for the given parameters.'];
-//     }
-
-//     $data = $detailsData->first();
-//     if (!isset($data->id)) {
-//         return ['error' => 'Invalid accident data received.'];
-//     }
-
-//     // Step 2: Fetch form info
-//     $formInfo = StateWiseAllForms::where('state_id', $stateId)
-//         ->where('form_prefix', 'LIKE', '%AAC%')
-//         ->where('is_active', 1)
-//         ->first();
-
-//     if (!$formInfo) {
-//         return ['error' => 'No active AAC form found for this state.'];
-//     }
-
-//     $pdfViewName = "{$formInfo->directory_name}.{$formInfo->html_form_name}";
-
-//     // Step 3: Prepare data for the PDF
-//     $pdfData = [
-//         'details' => collect($detailsData), // Ensure it's a collection
-//         'page' => $pdfViewName,
-//         'is_pdf' => true,
-//     ];
-
-//     // Step 4: Generate PDF
-//     $pdfContent = PDF::loadView($pdfViewName, $pdfData)
-//         ->setPaper('a3', 'landscape')
-//         ->output();
-
-//     // Step 5: Define the S3 path
-//     $s3Path = "State_{$stateId}/Company_{$companyId}/Entity_{$entityId}/Branch_{$branchId}/month_{$month}/year_{$year}/Accident.pdf";
-
-//     // Step 6: Upload to S3
-//     $uploadResult = S3UploadHelper::uploadToCustomBucket($pdfContent, $s3Path);
-
-//     if (!$uploadResult['success']) {
-//         return ['error' => 'Failed to upload accident register PDF to S3.'];
-//     }
-
-//     // Step 7: Insert into CompanyWiseBulkUpload
-//     $bulkUpload = CompanyWiseBulkUpload::create([
-//         'company_id'         => $companyId,
-//         'entity_id'          => $entityId,
-//         'branch_id'          => $branchId,
-//         'state_id'           => $stateId,
-//         'document_type'      => 'Accident',
-//         'month_year'         => $year . '-' . sprintf('%02d', $month),
-//         'document_file_path' => $s3Path,
-//         'created_at'         => now(),
-//         'updated_at'         => now(),
-//     ]);
-
-//     if (!$bulkUpload) {
-//         return ['error' => 'Failed to record accident PDF info in the database.'];
-//     }
-
-// }
-
-
-
 
 
     public function mainFormU($company, $entity, $branch, $year, $state_id)
@@ -2155,8 +2085,7 @@ public function generateAccidentRegister($companyId, $entityId, $branchId, $mont
         $missingFunctions = [];
         if ($withFunction->isNotEmpty()) {
             $bulksfunctions =  $withFunction->pluck('bulkss3pdfsave_functions')->toArray();
-            // Loop through each function in the array
-           dd($bulksfunctions); 
+         
 
             // $bulksfunctions =  ['generateCompliancePdf'];
 
@@ -2173,7 +2102,6 @@ public function generateAccidentRegister($companyId, $entityId, $branchId, $mont
                 }
             }
         }
-    dd($errorsInFunctions); 
         // 6. Return appropriate response based on missing functions or errors
         if (!empty($missingFunctions)) {
             $allErrors = array_merge(
@@ -2208,12 +2136,12 @@ public function generateAccidentRegister($companyId, $entityId, $branchId, $mont
         
             return back()->with([
                 'success' => 'We processed the state-wise PDF successfully, except for some PDFs: ',
-                'danger'  => $errorString
+                'error'  => $errorString
             ]);
 
 
         }
-    
+
         // 7. If everything is processed successfully
         return back()->with('success', 'All forms processed successfully.');
     }
