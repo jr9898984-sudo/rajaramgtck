@@ -1083,36 +1083,6 @@ public function generateAttendancePdf($company, $entity, $branch, $month, $year,
 }
 
 
-
-
-    public function mainFormU($company, $entity, $branch, $year, $state_id)
-    {
-        try {
-            $formConfig = StateWiseAllForms::where('state_id', $state_id)
-                ->where('form_prefix', 'LIKE', '%KAFU%')
-                ->where('is_active', 1)
-                ->first();
-
-            if ($formConfig) {
-                $collectedData = $this->generateformUpdf($company, $entity, $branch, $year, $state_id);
-
-                if (isset($collectedData['error'])) {
-                    return ['error' => 'Failed to collect data in mainFormU from generateformUpdf.'];
-                }
-            } else {
-                $collectedData = $this->generateforformTNFUDate($company, $entity, $branch, $year, $state_id);
-
-                if (isset($collectedData['error'])) {
-                    return ['error' => 'Failed to collect data in mainFormU from generateforformTNFUDate.'];
-                }
-            }
-
-
-        } catch (\Exception $e) {
-            return ['error' => 'An unexpected error occurred in mainFormU: ' . $e->getMessage()];
-        }
-    }
-
     public function generateFormUpdf($company, $entity, $branch,$month ,$year, $state_id)
     {
 
