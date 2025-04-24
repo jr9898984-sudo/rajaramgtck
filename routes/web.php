@@ -535,7 +535,7 @@ Route::get('/nf-form-generate/{branchId}/{year}/{month}/{prefix}/{stateId}', [Al
 
 
         Route::post('/store-attendance-json', [CompanyWiseBulkUploadController::class, 'storeAttendanceJson'])->name('store.attendance.json');
-        Route::get('/store-s3-and-database-bulk-data', [CompanyWiseBulkUploadController::class, 'stores3anddatbase'])->name('store.s3-and-database-bulk-data');
+        Route::post('/store-s3-and-database-bulk-data', [CompanyWiseBulkUploadController::class, 'stores3anddatbase'])->name('store.s3-and-database-bulk-data');
 
 
     // Route::resource('formTpayRoll', FormTpayrollController::class);
