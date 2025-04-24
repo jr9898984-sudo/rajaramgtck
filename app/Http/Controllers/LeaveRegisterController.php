@@ -580,7 +580,7 @@ public function generateLeaveRegisterFormX($name, $branchId, $year, $month)
         ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
         ->join('emp_jobs_dept_detail as ej', 'emp_company_table.employee_personal_id', '=', 'ej.employee_personal_id')
         ->leftJoin('designation', 'designation.designation_id', '=', 'ej.designation')
-        ->leftJoin('sub_pay_reg', 'sub_pay_reg.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
+        ->leftJoin('sub_pay_reg', 'sub_pay_reg.employee_id', '=', 'emp_company_table.employee_id')
         ->leftJoin('pay_register', 'sub_pay_reg.pay_reg_id', '=', 'pay_register.pay_reg_id')
         ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
         ->where('attendance_register.branch_entity_id', $branchSelect)
@@ -598,8 +598,8 @@ public function generateLeaveRegisterFormX($name, $branchId, $year, $month)
             'attendance_register.monthly_end_date',
             'attendance_register.emp_details',
             'company.company_name',
-            'company_branch.branch_address',
             'company_branch.branch_entity_id',
+            'company_branch.branch_address',
             'company_branch.emp_name',
             'company_branch.location_code',
             'states.state_name',
