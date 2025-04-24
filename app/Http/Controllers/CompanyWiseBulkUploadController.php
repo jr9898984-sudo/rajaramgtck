@@ -739,87 +739,90 @@ public function generateAttendancePdf($company, $entity, $branch, $month, $year,
         
           
         }
+
+        public function generateFormB($company, $entity, $branch, $month, $year, $state_id)
+        {
+            // Step 1: Fetch all required data for Form B
+            $detailsData = $this->AllPdfGenrationForms->fetchFormBData($branch, $year);
+            // Step 2: Validate that 'pay_register_details' is available and is a Collection
+            if (
+                !isset($detailsData['pay_register_details']) ||
+                !$detailsData['pay_register_details'] instanceof \Illuminate\Support\Collection
+            ) {
+                return ['error' => 'Missing or invalid pay register details.'];
+            }
         
-    public function generateFormB($company, $entity, $branch, $month, $year, $state_id)
-    {
-        // Step 1: Fetch all required data for Form B
-        $detailsData = $this->AllPdfGenrationForms->fetchFormBData($branch, $year);
-
-        // Step 2: Validate that 'pay_register_details' is available and is a Collection
-        if (
-            !isset($detailsData['pay_register_details']) ||
-            !$detailsData['pay_register_details'] instanceof \Illuminate\Support\Collection
-        ) {
-            return ['error' => 'Missing or invalid pay register details.'];
-        }
-
-        // Step 3: Ensure the first item has an 'id' field (used for state validation)
-        $firstItem = $detailsData['pay_register_details']->first();
-        if (!$firstItem || !isset($firstItem->id)) {
-            return ['error' => 'Invalid data structure: missing ID in pay register entry.'];
-        }
-
-        // Step 4: Retrieve active Form B definition for the given state
-        $formDetails = StateWiseAllForms::where('state_id', $state_id)
-            ->where('form_prefix', 'LIKE', '%QF%') // Assuming QF is for Form B
-            ->where('is_active', 1)
-            ->first();
-
-        if (!$formDetails) {
-            return ['error' => 'No active Form B found for this state.'];
-        }
-
-        // Step 5: Prepare view name
-        $pdfViewName = "{$formDetails->directory_name}.{$formDetails->html_form_name}";
-        if (!view()->exists($pdfViewName)) {
-            return ['error' => "PDF view '{$pdfViewName}' not found."];
-        }
-
-        // Step 6: Set up data for the PDF view
-        $pdfData = [
-            'payRegisterDetails' => $detailsData['pay_register_details'],
-            'totals' => $detailsData['totals'] ?? [],
-            'page' => $pdfViewName,
-            'is_pdf' => true,
-        ];
-
-        // Step 7: Generate PDF content
-
-            $pdfContent = PDF::loadView($pdfViewName, $pdfData)
-                ->setPaper('a4', 'landscape')
-                ->output();
-
-        // Step 8: Define the S3 path for the PDF
-        $s3Path = "State_{$state_id}/Company_{$company}/Entity_{$entity}/Branch_{$branch}/month_{$month}/year_{$year}/FORMB.pdf";
-
-        // Step 9: Upload the PDF content to S3
+            // Step 3: Ensure the first item has an 'id' field (used for state validation)
+            $firstItem = $detailsData['pay_register_details']->first();
+            if (!$firstItem || !isset($firstItem->id)) {
+                return ['error' => 'Invalid data structure: missing ID in pay register entry.'];
+            }
         
-        $uploadResult = S3UploadHelper::uploadToCustomBucket($pdfContent, $s3Path);
         
-
-        // Step 10: Check if the upload was successful
-        if ($uploadResult['success']) {
-            // Step 11: Insert a new record into the CompanyWiseBulkUpload table
-           
-                $CompanyWiseBulkUpload = CompanyWiseBulkUpload::create([
-                    'company_id' => $company,
-                    'entity_id' => $entity,
-                    'branch_id' => $branch,
-                    'state_id' => $state_id,
-                    'document_type' => 'FormB',
-                    'month_year' => $year . '-' . sprintf('%02d', $month),
-                    'document_file_path' => $s3Path,
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ]);
-
-                if (!$CompanyWiseBulkUpload) {
-                    return ['error' => 'Failed to create CompanyWiseBulkUpload record.'];
-
-        } 
-    }
-}
-    
+            // Step 4: Retrieve active Form B definition for the given state
+            $formDetails = StateWiseAllForms::where('state_id', $state_id)
+                ->where('form_prefix', 'LIKE', '%QF%') // Assuming QF is for Form B
+                ->where('is_active', 1)
+                ->first();
+        
+            if (!$formDetails) {
+                return ['error' => 'No active Form B found for this state.'];
+            }
+        
+            // Step 5: Prepare view name
+            $pdfViewName = "{$formDetails->directory_name}.{$formDetails->html_form_name}";
+            if (!view()->exists($pdfViewName)) {
+                return ['error' => "PDF view '{$pdfViewName}' not found."];
+            }
+        
+            // Step 6: Set up data for the PDF view
+            $pdfData = [
+                'payRegisterDetails' => $detailsData['pay_register_details'],
+                'totals' => $detailsData['totals'] ?? [],
+                'page' => $pdfViewName,
+                'is_pdf' => true,
+            ];
+        
+            // Step 7: Generate PDF content
+        
+                $pdfContent = PDF::loadView($pdfViewName, $pdfData)
+                    ->setPaper('a4', 'landscape')
+                    ->output();
+        
+            // Step 8: Define the S3 path for the PDF
+            $s3Path = "State_{$state_id}/Company_{$company}/Entity_{$entity}/Branch_{$branch}/month_{$month}/year_{$year}/FORMB.pdf";
+        
+            // Step 9: Upload the PDF content to S3
+            
+            $uploadResult = S3UploadHelper::uploadToCustomBucket($pdfContent, $s3Path);
+            
+        
+            // Step 10: Check if the upload was successful
+            if ($uploadResult['success']) {
+                // Step 11: Insert a new record into the CompanyWiseBulkUpload table
+               
+                    $CompanyWiseBulkUpload = CompanyWiseBulkUpload::create([
+                        'company_id' => $company,
+                        'entity_id' => $entity,
+                        'branch_id' => $branch,
+                        'state_id' => $state_id,
+                        'document_type' => 'FormB',
+                        'month_year' => $year . '-' . sprintf('%02d', $month),
+                        'document_file_path' => $s3Path,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]); 
+        
+                    if (!$CompanyWiseBulkUpload) {
+                        return ['error' => 'Failed to create CompanyWiseBulkUpload record.'];
+        
+            } 
+        }
+        else {
+            // Handle the upload failure
+            return ['error' => 'Failed to upload Form B to S3.'];
+        }
+    }  
     public function generatelwfpdf($companyId, $entityId, $branchId, $month, $year ,$stateId)
     {
 
