@@ -304,108 +304,108 @@ public function generateAttendancePdf($company, $entity, $branch, $month, $year,
 }
 
     
-public function generatePayPdf($branchId, $date, $branchCode, $prefix)
-{
-    // Validate and process input parameters
-    $dateRange = str_replace('to', ' - ', $date);
-    $dateParts = explode(' - ', $dateRange);
+// public function generatePayPdf($branchId, $date, $branchCode, $prefix)
+// {
+//     // Validate and process input parameters
+//     $dateRange = str_replace('to', ' - ', $date);
+//     $dateParts = explode(' - ', $dateRange);
 
-    if (count($dateParts) !== 2) {
-        return ['error' => 'Invalid date range format.'];
-    }
+//     if (count($dateParts) !== 2) {
+//         return ['error' => 'Invalid date range format.'];
+//     }
 
-    try {
-        [$startDateCycle, $endDateCycle] = array_map(fn($d) => Carbon::parse(trim($d)), $dateParts);
-    } catch (\Exception $e) {
-        return ['error' => 'Invalid date format provided.'];
-    }
+//     try {
+//         [$startDateCycle, $endDateCycle] = array_map(fn($d) => Carbon::parse(trim($d)), $dateParts);
+//     } catch (\Exception $e) {
+//         return ['error' => 'Invalid date format provided.'];
+//     }
 
-    // Fetch pay data
-    $detailsData = collect($this->AllPdfGenrationForms->fetchPayData('pay', $branchId, $startDateCycle, $endDateCycle, $branchCode));
-    $totalPayableDays = 0;
-    $salaryData = 0;
-    $totalOtHours = 0;
+//     // Fetch pay data
+//     $detailsData = collect($this->AllPdfGenrationForms->fetchPayData('pay', $branchId, $startDateCycle, $endDateCycle, $branchCode));
+//     $totalPayableDays = 0;
+//     $salaryData = 0;
+//     $totalOtHours = 0;
 
-    if ($detailsData->isEmpty()) {
-        return ['error' => 'No pay data found for the given criteria.'];
-    }
+//     if ($detailsData->isEmpty()) {
+//         return ['error' => 'No pay data found for the given criteria.'];
+//     }
 
-    $data = $detailsData->first();
+//     $data = $detailsData->first();
 
-    // Fetch active state-wise forms
-    $stateWiseForm = StateWiseAllForms::where([
-        ['state_id', '=', $data['id']],
-        ['form_prefix', '=', $prefix],
-        ['is_active', '=', 1]
-    ])->first();
+//     // Fetch active state-wise forms
+//     $stateWiseForm = StateWiseAllForms::where([
+//         ['state_id', '=', $data['id']],
+//         ['form_prefix', '=', $prefix],
+//         ['is_active', '=', 1]
+//     ])->first();
 
-    if (!$stateWiseForm) {
-        return ['error' => 'No active forms found for this state.'];
-    }
+//     if (!$stateWiseForm) {
+//         return ['error' => 'No active forms found for this state.'];
+//     }
 
-    // Construct PDF view name
-    $pdfViewName = "{$stateWiseForm->directory_name}.{$stateWiseForm->html_form_name}";
+//     // Construct PDF view name
+//     $pdfViewName = "{$stateWiseForm->directory_name}.{$stateWiseForm->html_form_name}";
 
-    // Generate date range for PDF
-    $dates = [];
-    $tempDate = clone $startDateCycle;
-    while ($tempDate <= $endDateCycle) {
-        $dates[] = $tempDate->format('d-m-Y');
-        $tempDate->addDay();
-    }
+//     // Generate date range for PDF
+//     $dates = [];
+//     $tempDate = clone $startDateCycle;
+//     while ($tempDate <= $endDateCycle) {
+//         $dates[] = $tempDate->format('d-m-Y');
+//         $tempDate->addDay();
+//     }
 
-    // Prepare data for PDF
-    $pdfData = [
-        'details' => $detailsData,
-        'dates' => $dates,
-        'totalPayableDays' => $totalPayableDays,
-        'salaryData' => $salaryData,
-        'totalOtHours' => $totalOtHours,
-        'page' => $pdfViewName,
-        'is_pdf' => true,
-    ];
+//     // Prepare data for PDF
+//     $pdfData = [
+//         'details' => $detailsData,
+//         'dates' => $dates,
+//         'totalPayableDays' => $totalPayableDays,
+//         'salaryData' => $salaryData,
+//         'totalOtHours' => $totalOtHours,
+//         'page' => $pdfViewName,
+//         'is_pdf' => true,
+//     ];
 
-    // Generate PDF
-    $pdf = PDF::loadView($pdfData['page'], $pdfData)
-        ->setPaper('a1', 'landscape');
+//     // Generate PDF
+//     $pdf = PDF::loadView($pdfData['page'], $pdfData)
+//         ->setPaper('a1', 'landscape');
 
-    // Define file path and S3 upload path
-    $pdfPath = storage_path('app/temp_pdf_file.pdf');
-    file_put_contents($pdfPath, $pdf->output());
+//     // Define file path and S3 upload path
+//     $pdfPath = storage_path('app/temp_pdf_file.pdf');
+//     file_put_contents($pdfPath, $pdf->output());
 
-    $s3Path = "State_{$data['state_id']}/Company_{$branchCode}/Entity_{$prefix}/Branch_{$branchId}/month_{$startDateCycle->format('m')}/year_{$startDateCycle->format('Y')}Pay.pdf";
+//     $s3Path = "State_{$data['state_id']}/Company_{$branchCode}/Entity_{$prefix}/Branch_{$branchId}/month_{$startDateCycle->format('m')}/year_{$startDateCycle->format('Y')}Pay.pdf";
 
-    // Upload PDF to S3
-    $uploaded = Storage::disk('s3')->put($s3Path, file_get_contents($pdfPath));
+//     // Upload PDF to S3
+//     $uploaded = Storage::disk('s3')->put($s3Path, file_get_contents($pdfPath));
 
-    if ($uploaded) {
-        // Insert the record into the CompanyWiseBulkUpload table
-        $CompanyWiseBulkUpload = CompanyWiseBulkUpload::create([
-            'company_id'         => $company,
-            'entity_id'          => $entity,
-            'branch_id'          => $branchId,
-            'state_id'           => $data['state_id'],
-            'document_type'      => 'pay',
-            'month_year'         => $startDateCycle->format('Y-m'),
-            'document_file_path' => $s3Path,
-            'created_at'         => now(),
-            'updated_at'         => now(),
-        ]);
+//     if ($uploaded) {
+//         // Insert the record into the CompanyWiseBulkUpload table
+//         $CompanyWiseBulkUpload = CompanyWiseBulkUpload::create([
+//             'company_id'         => $company,
+//             'entity_id'          => $entity,
+//             'branch_id'          => $branchId,
+//             'state_id'           => $data['state_id'],
+//             'document_type'      => 'pay',
+//             'month_year'         => $startDateCycle->format('Y-m'),
+//             'document_file_path' => $s3Path,
+//             'created_at'         => now(),
+//             'updated_at'         => now(),
+//         ]);
 
-        // Check if the database entry was unsuccessful
-        if (!$CompanyWiseBulkUpload) {
-            return ['error' => 'Failed to save uploaded file information to the database.'];
-        }
-    } else {
-        // Handle upload failure
-        return ['error' => 'Failed to upload the PDF to S3.'];
-    }
+//         // Check if the database entry was unsuccessful
+//         if (!$CompanyWiseBulkUpload) {
+//             return ['error' => 'Failed to save uploaded file information to the database.'];
+//         }
+//     } else {
+//         // Handle upload failure
+//         return ['error' => 'Failed to upload the PDF to S3.'];
+//     }
 
-}
+// }
 
     
 
-    public function generateadvanceAmount($companyId, $entityId, $branchId, $stateId, $month, $year)
+    public function generateadvanceAmount($companyId, $entityId, $branchId, $month, $year, $stateId,)
     {
         try {
             // Prepare the advance date
@@ -485,7 +485,7 @@ public function generatePayPdf($branchId, $date, $branchCode, $prefix)
         }
     }
 
-    public function generateSuspesion($companyId, $entityId, $branchId, $stateId, $month, $year)
+    public function generateSuspesion($companyId, $entityId, $branchId, $month, $year ,$stateId)
     {
         $supensionDate = Carbon::createFromDate($year, $month)->format('Y-m');
     
@@ -689,7 +689,7 @@ public function generatePayPdf($branchId, $date, $branchCode, $prefix)
             }
         
         }
-        public function generateCompliancePdf($companyId, $entityId, $branchId, $stateId, $month, $year)
+        public function generateCompliancePdf($companyId, $entityId, $branchId, $month, $year ,$stateId)
         {
             $month_year = $year . '-' . sprintf('%02d', $month);
         
@@ -852,7 +852,7 @@ public function generatePayPdf($branchId, $date, $branchCode, $prefix)
         }
     }
     
-    public function generatelwfpdf($companyId, $entityId, $branchId, $stateId, $month, $year)
+    public function generatelwfpdf($companyId, $entityId, $branchId, $month, $year ,$stateId)
     {
         // Ensure $stateId is valid before proceeding
         if (!$stateId) {
@@ -937,7 +937,7 @@ public function generatePayPdf($branchId, $date, $branchCode, $prefix)
         }
     }
             
-        public function generateWorkmen($companyId, $entityId, $branchId, $stateId, $month, $year)
+        public function generateWorkmen($companyId, $entityId, $branchId, $month, $year ,$stateId)
         {   
             try {
                 // Format the month-year for filtering purposes
@@ -1673,7 +1673,7 @@ public function generateAccidentRegister($companyId, $entityId, $branchId, $mont
         ];
     
         // Advance PDF
-        $advance = $this->generateadvanceAmount($companyId, $entityId, $branchId, $stateId, $month, $year);
+        $advance = $this->generateadvanceAmount($companyId, $entityId, $branchId, $month, $year ,$stateId);
         if ($advance) {
             $results['success']['advance'] = $advance;
         } else {
@@ -1689,7 +1689,7 @@ public function generateAccidentRegister($companyId, $entityId, $branchId, $mont
         }
     
         // Suspension PDF
-        $suspension = $this->generateSuspesion($companyId, $entityId, $branchId, $stateId, $month, $year);
+        $suspension = $this->generateSuspesion($companyId, $entityId, $branchId, $month, $year ,$stateId);
         if ($suspension) {
             $results['success']['suspension'] = $suspension;
         } else {
@@ -1713,7 +1713,7 @@ public function generateAccidentRegister($companyId, $entityId, $branchId, $mont
         }
     
         // Ease of Compliances
-        $easeOfCompliances = $this->generateCompliancePdf($companyId, $entityId, $branchId, $stateId, $month, $year);
+        $easeOfCompliances = $this->generateCompliancePdf($companyId, $entityId, $branchId, $month, $year ,$stateId);
         if ($easeOfCompliances) {
             $results['success']['ease_of_compliances'] = $easeOfCompliances;
         } else {
@@ -1721,7 +1721,7 @@ public function generateAccidentRegister($companyId, $entityId, $branchId, $mont
         }
     
         // LWF Monthly
-        $lwfMonthly = $this->generatelwfpdf($companyId, $entityId, $branchId, $stateId, $month, $year);
+        $lwfMonthly = $this->generatelwfpdf($companyId, $entityId, $branchId, $month, $year ,$stateId);
         if ($lwfMonthly) {
             $results['success']['lwf_monthly'] = $lwfMonthly;
         } else {
@@ -1729,7 +1729,7 @@ public function generateAccidentRegister($companyId, $entityId, $branchId, $mont
         }
     
         // Workmen
-        $workmen = $this->generateWorkmen($companyId, $entityId, $branchId, $stateId, $month, $year);
+        $workmen = $this->generateWorkmen($companyId, $entityId, $branchId, $month, $year ,$stateId);
         if ($workmen) {
             $results['success']['workmen'] = $workmen;
         } else {
@@ -1836,8 +1836,8 @@ public function generateAccidentRegister($companyId, $entityId, $branchId, $mont
         $errorsInFunctions = [];
         $missingFunctions = [];
         if ($withFunction->isNotEmpty()) {
-            // $bulksfunctions =  $withFunction->pluck('bulkss3pdfsave_functions')->toArray();
-             $bulksfunctions =  ["generateAttendancePdf"];
+             $bulksfunctions =  $withFunction->pluck('bulkss3pdfsave_functions')->toArray();
+             //$bulksfunctions =  ["generateAttendancePdf"];
             // Loop through each function in the array
             foreach ($bulksfunctions as $bulk) {
                 if (method_exists($this, $bulk)) {
