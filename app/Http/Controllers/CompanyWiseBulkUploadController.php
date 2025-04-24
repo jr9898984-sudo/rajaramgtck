@@ -493,9 +493,7 @@ public function generateAttendancePdf($company, $entity, $branch, $month, $year,
         $detailsData = $this->AllPdfGenrationForms->supensionData($branchId, $supensionDate);
         $data = $detailsData->first();
     
-        if (!$detailsData) {
-            return ['error' => 'No supensionData found for this state.'];
-        }
+
     
         if (!$data) {
             return ['error' => 'No supensionData found for this state.'];
