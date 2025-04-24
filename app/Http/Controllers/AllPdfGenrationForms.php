@@ -2510,32 +2510,33 @@ private function calculatePL($detailsData, $month, $employeeId)
                 $totalDeductions = 0;
                 $totalnetpayable = 0;  // New total for earned wages
                 $countEmployeesWithDeductions = 0;
-            function getNumericValue($value) {
-            return is_numeric($value) ? (float) $value : 0;
-        }
+           
         // Loop through employees and compute totals
-        $payRegisterDetails->each(function ($item) use (&$totalEmolumentsPayable, &$totalFines, &$totalDeductions, &$totalnetpayable, &$countEmployeesWithDeductions) {
-            $empDetails = $item->emp_details;
+              // Loop through employees and compute totals
+            $payRegisterDetails->each(function ($item) use (&$totalEmolumentsPayable, &$totalFines, &$totalDeductions, &$totalnetpayable, &$countEmployeesWithDeductions) {
+                $empDetails = $item->emp_details;
 
-                            // Add to total emoluments payable
-                        $totalEmolumentsPayable += getNumericValue($item['BASIC'] ?? 0)
-                        + getNumericValue($item['DA_VDA'] ?? 0)
-                        + getNumericValue($item['OT'] ?? 0)
-                        + getNumericValue($item['ATTENDANCE_BONUS'] ?? 0);
+                // Add to total emoluments payable
+                $totalEmolumentsPayable += (is_numeric($item['BASIC'] ?? 0) ? (float) $item['BASIC'] : 0)
+                    + (is_numeric($item['DA_VDA'] ?? 0) ? (float) $item['DA_VDA'] : 0)
+                    + (is_numeric($item['OT'] ?? 0) ? (float) $item['OT'] : 0)
+                    + (is_numeric($item['ATTENDANCE_BONUS'] ?? 0) ? (float) $item['ATTENDANCE_BONUS'] : 0);
 
-                    // Add to total fines (ensure it's numeric)
-                    $totalFines += getNumericValue($item['FINES'] ?? 0);
+                // Add to total fines (ensure it's numeric)
+                $totalFines += (is_numeric($item['FINES'] ?? 0) ? (float) $item['FINES'] : 0);
 
-                    // Add to total deductions (ensure it's numeric)
-                    $totalDeductions += getNumericValue($item['DEDUCTIONS_TOTAL'] ?? 0);
+                // Add to total deductions (ensure it's numeric)
+                $totalDeductions += (is_numeric($item['DEDUCTIONS_TOTAL'] ?? 0) ? (float) $item['DEDUCTIONS_TOTAL'] : 0);
 
-                    // Add to total net payable (ensure it's numeric)
-                    $totalnetpayable += getNumericValue($item['NET_PAYABLE'] ?? 0);
-            // Count employees with non-zero deductions
-            if (($item['DEDUCTIONS_TOTAL'] ?? 0) > 0) {
-                $countEmployeesWithDeductions++;
-            }
-        });
+                // Add to total net payable (ensure it's numeric)
+                $totalnetpayable += (is_numeric($item['NET_PAYABLE'] ?? 0) ? (float) $item['NET_PAYABLE'] : 0);
+
+                // Count employees with non-zero deductions
+                if (($item['DEDUCTIONS_TOTAL'] ?? 0) > 0) {
+                    $countEmployeesWithDeductions++;
+                }
+            });
+
 
         // Get total employee count for the given state and month
         $employeeCountForState = PayRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
@@ -3611,20 +3612,20 @@ private function calculatePL($detailsData, $month, $employeeId)
 
 
 
-            return [
-                'Establishmentdetails' =>$Establishmentdetails,
-                'AdditionalLeaveANDMaternitybenefitpaid' =>$AdditionalLeaveANDMaternitybenefitpaid,
-                'womenworkers160daysAfter' =>$womenworkers160daysAfter,
-                'dischargedDismissedWomenWorkersCount'=>$dischargedDismissedWomenWorkersCount,
-                'payrollDataonlyforearned' =>$payrollDataonlyforearned,
-                'finalSuspendedandCompensationData' =>$finalSuspendedandCompensationData,
-                'finalDeductions' => $finalDeductions,
-                'payrollData' => $finalGroupedDataPay,
-                'attendanceData' => $finalGroupedDataAttendance,
-                'maternityBenefitmGSSum' => $monthlyGrossSalarySum,
-                'contractorLabourData' => $contractorLabourData,
-
-    ];
+                return [
+                    'Establishmentdetails' => $collectedData['Establishmentdetails'] ?? null,
+                    'AdditionalLeaveANDMaternitybenefitpaid' => $collectedData['AdditionalLeaveANDMaternitybenefitpaid'] ?? null,
+                    'womenworkers160daysAfter' => $collectedData['womenworkers160daysAfter'] ?? null,
+                    'dischargedDismissedWomenWorkersCount' => $collectedData['dischargedDismissedWomenWorkersCount'] ?? null,
+                    'payrollDataonlyforearned' => $collectedData['payrollDataonlyforearned'] ?? null,
+                    'finalSuspendedandCompensationData' => $collectedData['finalSuspendedandCompensationData'] ?? null,
+                    'finalDeductions' => $collectedData['finalDeductions'] ?? null,
+                    'payrollData' => $finalGroupedDataPay ?? null,
+                    'attendanceData' => $finalGroupedDataAttendance ?? null,
+                    'maternityBenefitmGSSum' => $monthlyGrossSalarySum ?? null,
+                    'contractorLabourData' => $collectedData['contractorLabourData'] ?? null,
+                ];
+                
 }
 
 public function otFormData($branchSelect, $year, $month)

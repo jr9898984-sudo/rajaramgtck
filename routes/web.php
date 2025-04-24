@@ -490,6 +490,7 @@ Route::get('/nf-form-generate/{branchId}/{year}/{month}/{prefix}/{stateId}', [Al
     // Route::get('/all-leave-register-list', [LeaveRegisterController::class, 'leaveRegisterAllStatesExceptKarnataka']);
     Route::get('/leave-register-formf-generate/{name}/{branchId}/{employeeId}/{date}/{month}', [LeaveRegisterController::class, 'generateLeaveRegisterFormF']);
     Route::get('/leave-register-formh-generate/{name}/{branchId}/{employeeId}/{date}/{month}', [LeaveRegisterController::class, 'generateLeaveRegisterFormH']);
+    Route::get('/leave-register-formf-generate/{name}/{branchId}/{date}/{month}', [LeaveRegisterController::class, 'generateLeaveRegisterFormX']);
 
     Route::get('/suspension-register-list', [AllPdfGenrationForms::class, 'suspensionRegisterData']);
     Route::get('/advance-register-list', [AllPdfGenrationForms::class, 'advanceRegisterData']);
@@ -534,6 +535,8 @@ Route::get('/nf-form-generate/{branchId}/{year}/{month}/{prefix}/{stateId}', [Al
 
 
         Route::post('/store-attendance-json', [CompanyWiseBulkUploadController::class, 'storeAttendanceJson'])->name('store.attendance.json');
+        Route::post('/store-s3-and-database-bulk-data', [CompanyWiseBulkUploadController::class, 'stores3anddatbase'])->name('store.s3-and-database-bulk-data');
+
 
     // Route::resource('formTpayRoll', FormTpayrollController::class);
     // Route::get('/formT-pay-roll', [FormTpayrollController::class, 'generateFormTPayRollPdf']);
