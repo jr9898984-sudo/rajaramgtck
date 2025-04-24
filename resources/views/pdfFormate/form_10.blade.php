@@ -92,66 +92,66 @@
                                         </tr>
 
                                         @php
-    use Carbon\Carbon;
+                            use Carbon\Carbon;
 
-    $empDetails = $details[0]->emp_details ?? [];
+                            $empDetails = $details[0]->emp_details ?? [];
 
-    // Get monthly start date
-    $monthlyStartDate = !empty($details[0]->monthly_start_date) ? Carbon::parse($details[0]->monthly_start_date) : now();
+                            // Get monthly start date
+                            $monthlyStartDate = !empty($details[0]->monthly_start_date) ? Carbon::parse($details[0]->monthly_start_date) : now();
 
-    // Get the year from the monthly start date
-    $year = $monthlyStartDate->format('Y');
+                            // Get the year from the monthly start date
+                            $year = $monthlyStartDate->format('Y');
 
-    // Optional: Keep maternity date logic for remarks
-    $maternityStartDate = !empty($details[0]->maternity_start_date) ? Carbon::parse($details[0]->maternity_start_date) : null;
-    $maternityEndDate = !empty($details[0]->maternity_end_date) ? Carbon::parse($details[0]->maternity_end_date) : null;
+                            // Optional: Keep maternity date logic for remarks
+                            $maternityStartDate = !empty($details[0]->maternity_start_date) ? Carbon::parse($details[0]->maternity_start_date) : null;
+                            $maternityEndDate = !empty($details[0]->maternity_end_date) ? Carbon::parse($details[0]->maternity_end_date) : null;
 
-    for ($i = 0; $i < 12; $i++) {
-        $currentMonth = Carbon::create($year, 1, 1)->addMonths($i);
-        $monthYear = $currentMonth->format('Y-m'); // e.g., 2025-01
-        $monthName = $currentMonth->format('M-Y'); // Jan-2025
+                            for ($i = 0; $i < 12; $i++) {
+                                $currentMonth = Carbon::create($year, 1, 1)->addMonths($i);
+                                $monthYear = $currentMonth->format('Y-m'); // e.g., 2025-01
+                                $monthName = $currentMonth->format('M-Y'); // Jan-2025
 
-        $laidOffDays = isset($empDetails[$monthYear]['laid_off_days']) ? $empDetails[$monthYear]['laid_off_days'] : null;
-        $loCount = isset($empDetails[$monthYear]['lo_count']) ? $empDetails[$monthYear]['lo_count'] : null;
+                                $laidOffDays = isset($empDetails[$monthYear]['laid_off_days']) ? $empDetails[$monthYear]['laid_off_days'] : null;
+                                $loCount = isset($empDetails[$monthYear]['lo_count']) ? $empDetails[$monthYear]['lo_count'] : null;
 
-        if ($laidOffDays === null || $loCount === null) {
-            $laidOffDays = "-";
-            $loCount = "-";
-        }
+                                if ($laidOffDays === null || $loCount === null) {
+                                    $laidOffDays = "-";
+                                    $loCount = "-";
+                                }
 
-        if ($loCount === 0) {
-            $loCount = "NIL";
-        }
+                                if ($loCount === 0) {
+                                    $loCount = "NIL";
+                                }
 
-        if ($laidOffDays !== "-" && $loCount !== "-") {
-            $laidOffDays = is_numeric($laidOffDays) ? (int) $laidOffDays : 0;
-            $loCount = is_numeric($loCount) ? (int) $loCount : 0;
-            $totalDays = $laidOffDays + $loCount;
-        } else {
-            $totalDays = "-";
-        }
+                                if ($laidOffDays !== "-" && $loCount !== "-") {
+                                    $laidOffDays = is_numeric($laidOffDays) ? (int) $laidOffDays : 0;
+                                    $loCount = is_numeric($loCount) ? (int) $loCount : 0;
+                                    $totalDays = $laidOffDays + $loCount;
+                                } else {
+                                    $totalDays = "-";
+                                }
 
-        if ($maternityEndDate && $currentMonth->gt($maternityEndDate)) {
-            $laidOffDays = "-";
-            $loCount = "-";
-            $totalDays = "-";
-            $remarks = "";
-        } else {
-            $isMaternity = $maternityStartDate && $maternityEndDate && $currentMonth->between($maternityStartDate, $maternityEndDate);
-            $remarks = $isMaternity ? '' : '';
-        }
-@endphp
+                                if ($maternityEndDate && $currentMonth->gt($maternityEndDate)) {
+                                    $laidOffDays = "-";
+                                    $loCount = "-";
+                                    $totalDays = "-";
+                                    $remarks = "";
+                                } else {
+                                    $isMaternity = $maternityStartDate && $maternityEndDate && $currentMonth->between($maternityStartDate, $maternityEndDate);
+                                    $remarks = $isMaternity ? '' : '';
+                                }
+                                @endphp
 
-<tr style="text-align: center;">
-    <td></td>
-    <td>{{ $monthName }}</td>
-    <td>{{ $laidOffDays }}</td>
-    <td>{{ $loCount }}</td>
-    <td>-</td>
-    <td colspan="2">{{ $remarks }}</td>
-</tr>
+                                <tr style="text-align: center;">
+                                    <td></td>
+                                    <td>{{ $monthName }}</td>
+                                    <td>{{ $laidOffDays }}</td>
+                                    <td>{{ $loCount }}</td>
+                                    <td>-</td>
+                                    <td colspan="1">{{ $remarks }}</td>
+                                </tr>
 
-@php } @endphp
+                                @php } @endphp
                                     <tr>
                                         <td>6</td>
                                         <td colspan="4">Date on which the woman gives notice under section 6</td>
@@ -185,29 +185,92 @@
                                     <tr>
                                         <td>12</td>
                                         <td colspan="4">Date with amount of maternity benefit paid in advance of expected delivery</td>
-                                        <td>{{ ($date = data_get($details, '0.maternit_benefit_paid_date', data_get($details, '0.0.maternit_benefit_paid_date'))) ? \Carbon\Carbon::parse($date)->format('d-M-Y') : 'NIL' }}</td>
+                                        <td>
+                                            {{ 
+                                                ($date = data_get($details, '0.maternit_benefit_paid_date', data_get($details, '0.0.maternit_benefit_paid_date'))) 
+                                                ? \Carbon\Carbon::parse($date)->format('d-M-Y') 
+                                                : 'NIL' 
+                                            }}
+                                            <br>
+                                            {{ 
+                                                ($amount = data_get($details, '0.benefit_amount_paid', data_get($details, '0.0.benefit_amount_paid'))) 
+                                                ? number_format($amount, 2) 
+                                                : 'NIL' 
+                                            }}
+                                        </td>
                                     </tr>
+
                                     <tr>
                                         <td>13</td>
                                         <td colspan="4">Date with the amount of subsequent payment of maternity benefit</td>
-                                        <td>{{ ($date = data_get($details, '0.subsequent_payment_date', data_get($details, '0.0.subsequent_payment_date'))) ? \Carbon\Carbon::parse($date)->format('d-M-Y') : 'NIL' }}</td>
+                                        <td>
+                                            {{ 
+                                                ($date = data_get($details, '0.subsequent_payment_date', data_get($details, '0.0.subsequent_payment_date'))) 
+                                                ? \Carbon\Carbon::parse($date)->format('d-M-Y') 
+                                                : 'NIL' 
+                                            }}
+                                            <br>
+                                            {{ 
+                                                ($amount = data_get($details, '0.subsequent_amount_paid', data_get($details, '0.0.subsequent_amount_paid'))) 
+                                                ? number_format($amount, 2) 
+                                                : 'NIL' 
+                                            }}
+                                        </td>
                                     </tr>
+
                                     <tr>
                                         <td>14</td>
                                         <td colspan="4">Date with the amount of bonus, if paid under section 8</td>
-                                        <td>{{ ($date = data_get($details, '0.bonus_date', data_get($details, '0.0.bonus_date'))) ? \Carbon\Carbon::parse($date)->format('d-M-Y') : 'NIL' }}</td>
+                                        <td>
+                                            {{ 
+                                                ($date = data_get($details, '0.bonus_date', data_get($details, '0.0.bonus_date'))) 
+                                                ? \Carbon\Carbon::parse($date)->format('d-M-Y') 
+                                                : 'NIL' 
+                                            }}
+                                            <br>
+                                            {{ 
+                                                ($bonusAmount = data_get($details, '0.bonus_paid', data_get($details, '0.0.bonus_paid'))) 
+                                                ? number_format($bonusAmount, 2) 
+                                                : 'NIL' 
+                                            }}
+                                        </td>
                                     </tr>
+
+                                   
                                     <tr>
-                                        <td>15</td>
-                                        <td colspan="4">Date with the amount of wages paid on account of leave under section</td>
-                                        <td>{{ ($date = data_get($details, '0.wages_paid_date', data_get($details, '0.0.wages_paid_date'))) ? \Carbon\Carbon::parse($date)->format('d-M-Y') : 'NIL' }}</td>
-                                    </tr>
+                                        <td>14</td>
+                                        <td colspan="4">Date with the amount of wages paid on account of leave under section 9</td>
+                                        <td>
+                                            {{ 
+                                                ($date = data_get($details, '0.wages_paid_date', data_get($details, '0.0.wages_paid_date'))) 
+                                                ? \Carbon\Carbon::parse($date)->format('d-M-Y') 
+                                                : 'NIL' 
+                                            }}
+                                            <br>
+                                            {{ 
+                                                ($bonusAmount = data_get($details, '0.wages_paid_sec_9', data_get($details, '0.0.wages_paid_sec_9'))) 
+                                                ? number_format($bonusAmount, 2) 
+                                                : 'NIL' 
+                                            }}
+                                        </td>
+                                    </tr> 
                                     <tr>
-                                        <td>16</td>
+                                        <td>14</td>
                                         <td colspan="4">Date with the amount of wages paid on account of leave under section 10 and period of leave granted</td>
-                                        <td>{{ ($date = data_get($details, '0.leave_granted_date', data_get($details, '0.0.leave_granted_date'))) ? \Carbon\Carbon::parse($date)->format('d-M-Y') : 'NIL' }}</td>
-                                    </tr>
-                                    <tr>
+                                        <td>
+                                            {{ 
+                                                ($date = data_get($details, '0.leave_granted_date', data_get($details, '0.0.leave_granted_date'))) 
+                                                ? \Carbon\Carbon::parse($date)->format('d-M-Y') 
+                                                : 'NIL' 
+                                            }}
+                                            <br>
+                                            {{ 
+                                                ($bonusAmount = data_get($details, '0.wages_paid_sec_10', data_get($details, '0.0.wages_paid_sec_10'))) 
+                                                ? number_format($bonusAmount, 2) 
+                                                : 'NIL' 
+                                            }}
+                                        </td>
+                                    </tr>    <tr>
                                         <td>17</td>
                                         <td colspan="4">Name of the person nominated by the woman under section 6</td>
                                         <td>{{ data_get($details, '0.nominated_person_name', data_get($details, '0.0.nominated_person_name', 'NIL')) }}</td>

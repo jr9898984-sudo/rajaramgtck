@@ -229,10 +229,20 @@
                                             </tr>
 
                                             <tr>
+                                            <tr>
                                                 <th>(a)</th>
                                                 <th colspan="4" style="text-align: left;">Maternity benefit paid in advance, of expected delivery</th>
-                                                <td colspan="1">NIL</td>
-                                                <td colspan="1">
+
+                                                {{-- Amount Column --}}
+                                                <td>
+                                                    @php
+                                                        $amount = data_get($details, '0.benefit_amount_paid', data_get($details, '0.0.benefit_amount_paid'));
+                                                    @endphp
+                                                    {{ isset($amount) ? number_format($amount, 2) : 'NIL' }}
+                                                </td>
+
+                                                {{-- Date Column --}}
+                                                <td>
                                                     @php
                                                         $date = data_get($details, '0.maternit_benefit_paid_date', data_get($details, '0.0.maternit_benefit_paid_date'));
                                                     @endphp
@@ -240,11 +250,23 @@
                                                 </td>
                                             </tr>
 
+
+
+
                                             <tr>
                                                 <th>(b)</th>
                                                 <th colspan="4" style="text-align: left;">Subsequent payment of maternity benefit</th>
-                                                <td colspan="1">NIL</td>
-                                                <td colspan="1">
+
+                                                {{-- Amount Column --}}
+                                                <td>
+                                                    @php
+                                                        $amount = data_get($details, '0.subsequent_amount_paid', data_get($details, '0.0.subsequent_amount_paid'));
+                                                    @endphp
+                                                    {{ isset($amount) ? number_format($amount, 2) : 'NIL' }}
+                                                </td>
+
+                                                {{-- Date Column --}}
+                                                <td>
                                                     @php
                                                         $date = data_get($details, '0.subsequent_payment_date', data_get($details, '0.0.subsequent_payment_date'));
                                                     @endphp
@@ -255,8 +277,17 @@
                                             <tr>
                                                 <th>(c)</th>
                                                 <th colspan="4" style="text-align: left;">Bonus</th>
-                                                <td colspan="1">NIL</td>
-                                                <td colspan="1">
+
+                                                {{-- Amount Column --}}
+                                                <td>
+                                                    @php
+                                                        $amount = data_get($details, '0.bonus_paid', data_get($details, '0.0.bonus_paid'));
+                                                    @endphp
+                                                    {{ isset($amount) ? number_format($amount, 2) : 'NIL' }}
+                                                </td>
+
+                                                {{-- Date Column --}}
+                                                <td>
                                                     @php
                                                         $date = data_get($details, '0.bonus_date', data_get($details, '0.0.bonus_date'));
                                                     @endphp
@@ -264,29 +295,43 @@
                                                 </td>
                                             </tr>
 
-                                            <tr>
-                                                <th>(d)</th>
-                                                <th colspan="4" style="text-align: left;">Leave wages as per Section 9</th>
-                                                <td colspan="1">NIL</td>
-                                                <td colspan="1">
-                                                    @php
-                                                        $date = data_get($details, '0.wages_paid_date', data_get($details, '0.0.wages_paid_date'));
-                                                    @endphp
-                                                    {{ $date ? \Carbon\Carbon::parse($date)->format('d-M-Y') : 'NIL' }}
-                                                </td>
-                                            </tr>
 
                                             <tr>
-                                                <th>(e)</th>
-                                                <th colspan="4" style="text-align: left;">Leave wages as per Section 10</th>
-                                                <td colspan="1">NIL</td>
-                                                <td colspan="1">
-                                                    @php
-                                                        $date = data_get($details, '0.leave_granted_date', data_get($details, '0.0.leave_granted_date'));
-                                                    @endphp
-                                                    {{ $date ? \Carbon\Carbon::parse($date)->format('d-M-Y') : 'NIL' }}
-                                                </td>
-                                            </tr>
+                                        <th>(d)</th>
+                                        <th colspan="4" style="text-align: left;">Leave wages as per Section 9</th>
+                                        <td colspan="1">
+                                            {{ 
+                                                ($wagesPaidSec9 = data_get($details, '0.wages_paid_sec_9', data_get($details, '0.0.wages_paid_sec_9'))) 
+                                                ? number_format($wagesPaidSec9, 2) 
+                                                : 'NIL' 
+                                            }}
+                                        </td>
+                                        <td colspan="1">
+                                            @php
+                                                $date = data_get($details, '0.wages_paid_date', data_get($details, '0.0.wages_paid_date'));
+                                            @endphp
+                                            {{ $date ? \Carbon\Carbon::parse($date)->format('d-M-Y') : 'NIL' }}
+                                        </td>
+                                    </tr>
+
+                                    <tr>
+                                        <th>(e)</th>
+                                        <th colspan="4" style="text-align: left;">Leave wages as per Section 10</th>
+                                        <td colspan="1">
+                                            {{ 
+                                                ($wagesPaidSec10 = data_get($details, '0.wages_paid_sec_10', data_get($details, '0.0.wages_paid_sec_10'))) 
+                                                ? number_format($wagesPaidSec10, 2) 
+                                                : 'NIL' 
+                                            }}
+                                        </td>
+                                        <td colspan="1">
+                                            @php
+                                                $date = data_get($details, '0.leave_granted_date', data_get($details, '0.0.leave_granted_date'));
+                                            @endphp
+                                            {{ $date ? \Carbon\Carbon::parse($date)->format('d-M-Y') : 'NIL' }}
+                                        </td>
+                                    </tr>
+
 
                                         <td colspan="7" style="font-weight: bold;text-align: left;">Note * TF - Transfer From , TT - Transfer To , DOL - Date of Leaving</td>
                                     </tr>

@@ -176,7 +176,11 @@ class MaternitybenefitController extends Controller
           'leave_sanctioned_date' => 'nullable|date',
           'leave_rejected_date' => 'nullable|date',
           'leave_compensation_paid' => 'nullable|integer',
-        ]);
+            'benefit_amount_paid'=> 'nullable|integer',
+            'subsequent_amount_paid'=> 'nullable|integer',
+            'bonus_paid'=>'nullable|integer',
+            'wages_paid_sec_10'=>'nullable|integer',
+            'wages_paid_sec_9'=>'nullable|integer', ]);
        
         if ($maternity_id) {
             // Update the maternity record if maternity_id is provided

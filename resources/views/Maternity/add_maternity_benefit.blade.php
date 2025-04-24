@@ -178,7 +178,55 @@
                                             @enderror
                                         </div>
 
-                                       
+                                        <div class="form-floating col-md-4 mt-3" style="margin-bottom: 15px;">
+                                            <input type="text" class="form-control @error('benefit_amount_paid') is-invalid @enderror"
+                                                id="benefit_amount_paid" name="benefit_amount_paid" placeholder="Enter Benefit Amount Paid"
+                                                value="{{ old('benefit_amount_paid', $maternity->benefit_amount_paid ?? '') }}">
+                                            <label for="benefit_amount_paid" class="ps-4">Benefit Amount Paid</label>
+                                            @error('benefit_amount_paid')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+
+                                        <div class="form-floating col-md-4 mt-3" style="margin-bottom: 15px;">
+                                            <input type="text" class="form-control @error('subsequent_amount_paid') is-invalid @enderror"
+                                                id="subsequent_amount_paid" name="subsequent_amount_paid" placeholder="Enter Subsequent Amount Paid"
+                                                value="{{ old('subsequent_amount_paid', $maternity->subsequent_amount_paid ?? '') }}">
+                                            <label for="subsequent_amount_paid" class="ps-4">Subsequent Amount Paid</label>
+                                            @error('subsequent_amount_paid')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+
+                                        <div class="form-floating col-md-4 mt-3" style="margin-bottom: 15px;">
+                                            <input type="text" class="form-control @error('bonus_paid') is-invalid @enderror"
+                                                id="bonus_paid" name="bonus_paid" placeholder="Enter Bonus Paid"
+                                                value="{{ old('bonus_paid', $maternity->bonus_paid ?? '') }}">
+                                            <label for="bonus_paid" class="ps-4">Bonus Paid</label>
+                                            @error('bonus_paid')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+                                        <div class="form-floating col-md-4 mt-3" style="margin-bottom: 15px;">
+                                            <input type="text" class="form-control @error('wages_paid_sec_9') is-invalid @enderror"
+                                                id="wages_paid_sec_9" name="wages_paid_sec_9" placeholder="Enter Wages Paid Sec 9"
+                                                value="{{ old('wages_paid_sec_9', $maternity->wages_paid_sec_9 ?? '') }}">
+                                            <label for="wages_paid_sec_9" class="ps-4">Wages Paid Sec 9</label>
+                                            @error('wages_paid_sec_9')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+
+                                        <div class="form-floating col-md-4 mt-3" style="margin-bottom: 15px;">
+                                            <input type="text" class="form-control @error('wages_paid_sec_10') is-invalid @enderror"
+                                                id="wages_paid_sec_10" name="wages_paid_sec_10" placeholder="Enter Wages Paid Sec 10"
+                                                value="{{ old('wages_paid_sec_10', $maternity->wages_paid_sec_10 ?? '') }}">
+                                            <label for="wages_paid_sec_10" class="ps-4">Wages Paid Sec 10</label>
+                                            @error('wages_paid_sec_10')
+                                                <div class="invalid-feedback">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+
                                         <!-- Is Women Died During Pregnancy? (Select Dropdown) -->
                                         <div class="form-floating col-md-4 mt-3">
                                             <select class="form-control" id="women_died" name="women_died" required>
