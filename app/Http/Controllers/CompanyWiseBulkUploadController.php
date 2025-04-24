@@ -689,74 +689,82 @@ public function generateAttendancePdf($company, $entity, $branch, $month, $year,
             }
         
         }
-        public function generateCompliancePdf($companyId, $entityId, $branchId, $month, $year ,$stateId)
+
+
+        public function generateCompliancePdf($companyId, $entityId, $branchId, $month, $year, $stateId)
         {
+       
             $month_year = $year . '-' . sprintf('%02d', $month);
         
             // Fetch compliance data
             $detailsData = $this->EaseCompliancePdfController->fetchPayData($branchId, $month_year, $stateId);
         
+            // Check if compliance data is empty
             if ($detailsData->isEmpty()) {
-                return ['error' => 'No form data available for the given parameters.'];
+                return ['error' => 'No form data EaseCompliancePdf available for the given parameters.'];
             }
         
-            // Fetch the active form details
+            // Fetch active form details
             $stwa = StateWiseAllForms::where('state_id', $stateId)
                 ->where('form_prefix', 'LIKE', '%EC%')
                 ->where('is_active', 1)
                 ->first();
         
             if (!$stwa) {
-                return ['error' => 'No active forms found for this state.'];
+                return ['error' => 'No active EaseCompliancePdf forms found for this state.'];
             }
         
+            // Extract form details
             $form_name = $stwa->html_form_name;
             $directory_name = $stwa->directory_name;
             $pdfViewName = "{$directory_name}.{$form_name}";
         
+            // Check if the view exists
             if (!view()->exists($pdfViewName)) {
-                return ['error' => "The view '{$pdfViewName}' does not exist."];
+                return ['error' => "The view '{$pdfViewName}' EaseCompliancePdf does not exist."];
             }
         
-            $pdfData = [
+            // Prepare data for PDF generation
+        $pdfData = [
                 'details' => $detailsData,
                 'page' => $pdfViewName,
                 'is_pdf' => true,
             ];
         
-            try {
-                $pdfContent = PDF::loadView($pdfViewName, $pdfData)
-                    ->setPaper('a2', 'landscape')
-                    ->output();
-            } catch (\Throwable $e) {
-                return ['error' => 'PDF generation error: ' . $e->getMessage()];
-            }
-        
+            // Generate PDF content
+            $pdfContent = PDF::loadView($pdfViewName, $pdfData)
+                ->setPaper('a2', 'landscape')
+                ->output();
+     
             $s3Path = "State_{$stateId}/Company_{$companyId}/Entity_{$entityId}/Branch_{$branchId}/month_{$month}/year_{$year}/EaseOfCompliances.pdf";
         
+            // Upload the PDF to S3
             $uploadResult = S3UploadHelper::uploadToCustomBucket($pdfContent, $s3Path);
         
+            // Handle S3 upload failure
             if (!$uploadResult['success']) {
                 return ['error' => 'Failed to upload PDF to S3 for EaseOfCompliance.'];
             }
         
-            $CompanyWiseBulkUpload = CompanyWiseBulkUpload::create([
-                'company_id'     => $companyId,
-                'entity_id'      => $entityId,
-                'branch_id'      => $branchId,
-                'state_id'       => $stateId,
-                'document_type'  => 'EaseOfCompliance',
-                'month_year'     => $month_year,
+            // Save the record in the CompanyWiseBulkUpload table
+            $bulkUploadRecord = CompanyWiseBulkUpload::create([
+                'company_id' => $companyId,
+                'entity_id' => $entityId,
+                'branch_id' => $branchId,
+                'state_id' => $stateId,
+                'document_type' => 'EaseOfCompliance',
+                'month_year' => $month_year,
                 'document_file_path' => $s3Path,
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
         
-            if (!$CompanyWiseBulkUpload) {
+            // Handle record creation failure
+            if (!$bulkUploadRecord) {
                 return ['error' => 'Failed to save document record for EaseOfCompliance.'];
             }
         
-            return ['success' => true, 'message' => 'PDF generated and uploaded successfully.'];
+          
         }
         
     public function generateFormB($company, $entity, $branch, $month, $year, $state_id)
@@ -1527,6 +1535,7 @@ public function generateAttendancePdf($company, $entity, $branch, $month, $year,
                 'is_pdf' => true,
             ];
 
+
         $pdfContent = PDF::loadView('pdfFormate.pdfformU', $pdfData)
         ->setPaper('a2', 'landscape')
         ->output();
@@ -1564,7 +1573,80 @@ public function generateAttendancePdf($company, $entity, $branch, $month, $year,
     }
 
 
-
+    public function generateForFormTNFUDate($companyId, $entityId, $branchId, $month, $year, $stateId)
+    {
+       
+    
+        // First query to fetch the state-wise form along with state_name
+        $stateWiseForm = StateWiseAllForms::join('states', 'states.id', '=', 'state_wise_forms.state_id')
+            ->where('state_wise_forms.state_id', $stateId)
+            ->where('state_wise_forms.form_prefix', 'LIKE', '%FU%')
+            ->where('state_wise_forms.is_active', 1)
+            ->select('state_wise_forms.*', 'states.state_name') // Fetch form and state_name
+            ->first();
+    
+        if (!$stateWiseForm) {
+            return back()->withErrors(['error' => 'No active forms found for this state.']);
+        }
+    
+        // Extract form details
+        $formName = $stateWiseForm->html_form_name;
+        $directoryName = $stateWiseForm->directory_name;
+        $pdfViewName = "{$directoryName}.{$formName}";
+        $stateName = $stateWiseForm->state_name;
+    
+        if (!$pdfViewName) {
+            return ['error' => "No matching form found IN {$stateName}."];        }
+    
+        // Fetch data for Tamil Nadu-specific forms
+        $fhedcData = $this->AllPdfGenrationForms->getDetailsTNFU($stateWiseForm->form_prefix, $branchId, $year, $stateId);
+    
+        // Check if fetched data is empty
+        if ($fhedcData->isEmpty()) {
+            return ['error' => "No relevant {$stateName} Form U data found for PDF generation."]; 
+        }
+    
+        // Prepare data for PDF generation
+        $data = [
+            'page'      => $pdfViewName,
+            'FHEDCData' => $fhedcData->toArray(),
+            'is_pdf'    => true,
+        ];
+    
+        // Generate PDF content
+        $pdfContent = PDF::loadView($pdfViewName, $data)
+            ->setPaper('a2', 'landscape')
+            ->output();
+    
+        // Construct the S3 path
+        $s3Path = "State_{$stateId}/Company_{$companyId}/Entity_{$entityId}/Branch_{$branchId}/year_{$year}/{$stateWiseForm->form_prefix}FormU.pdf";
+    
+        // Upload the PDF to S3
+        $uploadResult = S3UploadHelper::uploadToCustomBucket($pdfContent, $s3Path);
+    
+        if (!$uploadResult['success']) {
+            return ['error' => ' generateForFormTNFU Failed to upload the PDF to S3  .'];
+        }
+    
+        // Save the upload record in the database
+        $bulkUploadRecord = CompanyWiseBulkUpload::create([
+            'company_id'         => $companyId,
+            'entity_id'          => $entityId,
+            'branch_id'          => $branchId,
+            'state_id'           => $stateId,
+            'document_type'      => "{$stateWiseForm->form_prefix}FormU",
+            'month_year'         => $year,
+            'document_file_path' => $s3Path,
+            'created_at'         => now(),
+            'updated_at'         => now(),
+        ]);
+    
+        if (!$bulkUploadRecord) {
+            return ['error' => ' generateForFormTNFU Failed to save the CompanyWiseBulkUpload record.'];
+        }
+    
+    }
+    
 
 
     
@@ -2042,6 +2124,7 @@ public function generateAccidentRegister($companyId, $entityId, $branchId, $mont
             ],
         ]);
     }
+
     public function stores3anddatbase(Request $request)
     {
         // 1. Validate input
@@ -2067,13 +2150,12 @@ public function generateAccidentRegister($companyId, $entityId, $branchId, $mont
             ->where('is_active', 1)
             ->select('form_name', 'state_id', 'form_prefix', 'html_form_name', 'directory_name', 'is_active', 'bulkss3pdfsave_functions')
             ->get();
-
     
         // 4. Separate those with and without function names
         $withFunction = $statewise->filter(function ($item) {
             return isset($item->bulkss3pdfsave_functions) && !empty($item->bulkss3pdfsave_functions);
         });
-
+    
         $withoutFunction = $statewise->filter(function ($item) {
             return empty($item->bulkss3pdfsave_functions);
         });
@@ -2082,40 +2164,65 @@ public function generateAccidentRegister($companyId, $entityId, $branchId, $mont
         $errorsInFunctions = [];
         $missingFunctions = [];
         if ($withFunction->isNotEmpty()) {
-             $bulksfunctions =  $withFunction->pluck('bulkss3pdfsave_functions')->toArray();
-             //$bulksfunctions =  ["generateAttendancePdf"];
+            $bulksfunctions =  $withFunction->pluck('bulkss3pdfsave_functions')->toArray();
             // Loop through each function in the array
+           // dd($bulksfunctions); 
+
+            // $bulksfunctions =  ['generateCompliancePdf'];
+
             foreach ($bulksfunctions as $bulk) {
                 if (method_exists($this, $bulk)) {
                     // Call the function dynamically
-                    $result = $this->$bulk($companyId, $entityId, $branchId,$month, $year, $stateId);
+                    $result = $this->$bulk($companyId, $entityId, $branchId, $month, $year, $stateId);
                     // Check if the result has an error
                     if (isset($result['error']) && $result['error']) {
-                        $errorsInFunctions[] = "Function {$bulk} returned an error: " . $result['error'];
+                        $errorsInFunctions[] =  $result['error'];
                     }
                 } else {
                     $missingFunctions[] = $bulk;
                 }
             }
         }
+    dd($errorsInFunctions); 
         // 6. Return appropriate response based on missing functions or errors
-        if (!empty($missingFunctions) || !empty($errorsInFunctions)) {
+        if (!empty($missingFunctions)) {
             $allErrors = array_merge(
                 !empty($missingFunctions) ? ['Missing functions: ' . implode(', ', $missingFunctions)] : [],
                 $errorsInFunctions
             );
-        
+    
             // Format as 1. error1, 2. error2...
             $formattedErrors = [];
             foreach ($allErrors as $index => $error) {
                 $formattedErrors[] = ($index + 1) . '. ' . $error;
             }
-        
+    
             return back()->withErrors([
                 'error' => implode(' | ', $formattedErrors)
             ]);
         }
+    
+        if (!empty($errorsInFunctions)) {
+            $allErrors = array_merge(
+                $errorsInFunctions
+            );
+    
+            // 2) Prefix each element with its position: 1. …, 2. …, …
+            $formattedErrors = [];
+            foreach ($allErrors as $index => $error) {
+                $formattedErrors[] = ($index + 1) . '. ' . $error;
+            }
+    
+            // 3) Turn the array into a single string separated by “ | ”
+            $errorString = implode(' | ', $formattedErrors);
         
+            return back()->with([
+                'success' => 'We processed the state-wise PDF successfully, except for some PDFs: ',
+                'danger'  => $errorString
+            ]);
+
+
+        }
     
         // 7. If everything is processed successfully
         return back()->with('success', 'All forms processed successfully.');
