@@ -816,10 +816,7 @@ public function generateAttendancePdf($company, $entity, $branch, $month, $year,
                 if (!$CompanyWiseBulkUpload) {
                     return ['error' => 'Failed to create CompanyWiseBulkUpload record.'];
 
-        } else {
-            // Handle the upload failure
-            return ['error' => 'Failed to upload Form B to S3.'];
-        }
+        } 
     }
 }
     
@@ -1058,7 +1055,7 @@ public function generateAttendancePdf($company, $entity, $branch, $month, $year,
                 ->get();
         
             if ($payCycles->isEmpty()) {
-                return ['error' => 'No pay cycles found for the given input.'];
+                return ['error' => 'Pay Register No pay cycles found for the given input.'];
             }
         
             foreach ($payCycles as $cycle) {
@@ -1069,7 +1066,7 @@ public function generateAttendancePdf($company, $entity, $branch, $month, $year,
                 $regData = collect($this->AllPdfGenrationForms->fetchPayData('payreg', $branch, $startDate, $endDate, $branchPrefix));
         
                 if ($regData->isEmpty()) {
-                    return ['error' => 'No data found in fetchPayData for the given input.'];
+                    return ['error' => 'Pay Register no data found'];
                 }
         
                 $stateForm = StateWiseAllForms::where('state_id', $state_id)
@@ -1078,7 +1075,7 @@ public function generateAttendancePdf($company, $entity, $branch, $month, $year,
                     ->first();
         
                 if (!$stateForm) {
-                    return ['error' => 'No active pay register form configuration found for the selected state.'];
+                    return ['error' => 'No active pay register form prefix found for the selected state.'];
                 }
         
                 $pdfViewName = "{$stateForm->directory_name}.{$stateForm->html_form_name}";
@@ -1970,104 +1967,84 @@ public function generateAccidentRegister($companyId, $entityId, $branchId, $mont
     }
 
     public function stores3anddatbase(Request $request)
-    {
-        // 1. Validate input
-        $validated = $request->validate([
-            'company_id'         => 'required|integer',
-            'company_entity_id'  => 'required|integer',
-            'branch_entity_id'   => 'required|integer',
-            'state_id'           => 'required|integer',
-            'month'              => 'required|digits:2',
-            'year'               => 'required|digits:4',
-        ]);
-    
-        // 2. Extract validated data
-        $companyId  = $validated['company_id'];
-        $entityId   = $validated['company_entity_id'];
-        $branchId   = $validated['branch_entity_id'];
-        $stateId    = $validated['state_id'];
-        $month      = $validated['month'];
-        $year       = $validated['year'];
-    
-        // 3. Fetch active forms for this state
-        $statewise = StateWiseAllForms::where('state_id', $stateId)
-            ->where('is_active', 1)
-            ->select('form_name', 'state_id', 'form_prefix', 'html_form_name', 'directory_name', 'is_active', 'bulkss3pdfsave_functions')
-            ->get();
-    
-        // 4. Separate those with and without function names
-        $withFunction = $statewise->filter(function ($item) {
-            return isset($item->bulkss3pdfsave_functions) && !empty($item->bulkss3pdfsave_functions);
-        });
-    
-        $withoutFunction = $statewise->filter(function ($item) {
-            return empty($item->bulkss3pdfsave_functions);
-        });
-    
-        // 5. Execute each valid function dynamically if functions exist
-        $errorsInFunctions = [];
-        $missingFunctions = [];
-        if ($withFunction->isNotEmpty()) {
-            $bulksfunctions =  $withFunction->pluck('bulkss3pdfsave_functions')->toArray();
-            // Loop through each function in the array
-           
+{
+    // Validate input
+    $validated = $request->validate([
+        'company_id'         => 'required|integer',
+        'company_entity_id'  => 'required|integer',
+        'branch_entity_id'   => 'required|integer',
+        'state_id'           => 'required|integer',
+        'month'              => 'required|digits:2',
+        'year'               => 'required|digits:4',
+    ]);
 
-            // $bulksfunctions =  ['generateCompliancePdf'];
+    // Extract validated data
+    $companyId  = $validated['company_id'];
+    $entityId   = $validated['company_entity_id'];
+    $branchId   = $validated['branch_entity_id'];
+    $stateId    = $validated['state_id'];
+    $month      = $validated['month'];
+    $year       = $validated['year'];
 
-            foreach ($bulksfunctions as $bulk) {
-                if (method_exists($this, $bulk)) {
-                    // Call the function dynamically
-                    $result = $this->$bulk($companyId, $entityId, $branchId, $month, $year, $stateId);
-                    // Check if the result has an error
-                    if (isset($result['error']) && $result['error']) {
-                        $errorsInFunctions[] =  $result['error'];
-                    }
-                } else {
-                    $missingFunctions[] = $bulk;
+    // Fetch active forms for this state
+    $statewise = StateWiseAllForms::where('state_id', $stateId)
+        ->where('is_active', 1)
+        ->select('form_name', 'state_id', 'form_prefix', 'html_form_name', 'directory_name', 'is_active', 'bulkss3pdfsave_functions')
+        ->get();
+
+    // Separate those with and without function names
+    $withFunction = $statewise->filter(function ($item) {
+        return isset($item->bulkss3pdfsave_functions) && !empty($item->bulkss3pdfsave_functions);
+    });
+
+    $withoutFunction = $statewise->filter(function ($item) {
+        return empty($item->bulkss3pdfsave_functions);
+    });
+
+    // Execute each valid function dynamically if functions exist
+    $errorsInFunctions = [];
+    $missingFunctions = [];
+    if ($withFunction->isNotEmpty()) {
+        $bulksfunctions =  $withFunction->pluck('bulkss3pdfsave_functions')->toArray();
+
+        foreach ($bulksfunctions as $bulk) {
+            if (method_exists($this, $bulk)) {
+                // Call the function dynamically
+                $result = $this->$bulk($companyId, $entityId, $branchId, $month, $year, $stateId);
+                
+                // Check if the result has an error
+                if (isset($result['error']) && $result['error']) {
+                    $errorsInFunctions[] =  $result['error'];
                 }
+            } else {
+                $missingFunctions[] = $bulk;
             }
         }
-        // 6. Return appropriate response based on missing functions or errors
-        if (!empty($missingFunctions)) {
-            $allErrors = array_merge(
-                !empty($missingFunctions) ? ['Missing functions: ' . implode(', ', $missingFunctions)] : [],
-                $errorsInFunctions
-            );
-    
-            // Format as 1. error1, 2. error2...
-            $formattedErrors = [];
-            foreach ($allErrors as $index => $error) {
-                $formattedErrors[] = ($index + 1) . '. ' . $error;
-            }
-    
-            return back()->withErrors([
-                'error' => implode(' | ', $formattedErrors)
-            ]);
-        }
-    
-        if (!empty($errorsInFunctions)) {
-            $allErrors = array_merge(
-                $errorsInFunctions
-            );
-    
-            // 2) Prefix each element with its position: 1. …, 2. …, …
-            $formattedErrors = [];
-            foreach ($allErrors as $index => $error) {
-                $formattedErrors[] = ($index + 1) . '. ' . $error;
-            }
-    
-            // 3) Turn the array into a single string separated by “ | ”
-            $errorString = implode(' | ', $formattedErrors);
-        
-            return back()->with([
-                'success' => 'We processed the state-wise PDF successfully, except for some PDFs: ',
-                'error'  => $errorString
-            ]);
-
-
-        }
-
-        // 7. If everything is processed successfully
-        return back()->with('success', 'All forms processed successfully.');
     }
+
+    // If there are errors or missing functions
+    if (!empty($missingFunctions) || !empty($errorsInFunctions)) {
+        $allErrors = array_merge(
+            !empty($missingFunctions) ? ['Missing functions: ' . implode(', ', $missingFunctions)] : [],
+            $errorsInFunctions
+        );
+
+        $formattedErrors = [];
+        foreach ($allErrors as $index => $error) {
+            $formattedErrors[] = ($index + 1) . '. ' . $error;
+        }
+
+        // Return JSON response with errors
+        return response()->json([
+            'errors' => implode(' | ', $formattedErrors),
+            'message' => 'We processed the state-wise PDF successfully, except for some PDFs:'
+        ], 400); // 400 Bad Request
+    }
+
+    // If everything is successful
+    return response()->json([
+        'success' => 'All forms processed successfully.'
+    ], 200); // 200 OK
+}
+
 }    
