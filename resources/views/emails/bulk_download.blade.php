@@ -19,7 +19,7 @@
     <table width="100%" cellpadding="0" cellspacing="0" style="max-width: 600px; background: #ffffff; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.05);">
         <tr>
             <td>
-                <h3 style="color: #2a9d8f;">Hi Sir and Madam,</h3>
+                <h3 style="color: #2a9d8f;">Hi Sir/Madam,</h3>
                 <p style="font-size: 16px; line-height: 1.6;">
                     {!! nl2br(e($messageContent)) !!}
                 </p>
