@@ -484,7 +484,7 @@
                                                     <th style="text-align: center; border: 1px solid black;" colspan="2">No. of employees suspended during the year</th>
                                                     <th style="text-align: center; border: 1px solid black;" colspan="2">Amount of subsistence allowance paid</th>
                                                 </tr>
-
+                                                @if(isset($finalSuspendedandCompensationData))
                                                 @foreach($finalSuspendedandCompensationData as $fscd)
                                                     <tr>
                                                         <!-- No. of employees discharged -->
@@ -508,6 +508,21 @@
                                                         </td>
                                                     </tr>
                                                 @endforeach
+                                                @else
+                                                <tr>
+                                                        <!-- No. of employees discharged -->
+                                                        <td style="text-align: center; border: 1px solid black;" colspan="4">Nill</td>
+
+                                                        <!-- Amount of Compensation paid -->
+                                                        <td style="text-align: center; border: 1px solid black;" colspan="1">Nill</td>
+
+                                                        <!-- No. of employees suspended -->
+                                                        <td style="text-align: center; border: 1px solid black;" colspan="2">Nill</td>
+
+                                                        <!-- Amount of subsistence allowance paid -->
+                                                        <td style="text-align: center; border: 1px solid black;" colspan="2">Nill</td>
+                                                    </tr>
+                                                @endif
 
                                                     <td style="" colspan="9"></td>
                                                 </tr>	
@@ -884,7 +899,7 @@
 
                                                     $romanIndex = 1;
                                                 @endphp
-
+                                                @if(isset($contractorLabourData))
                                                 @foreach ($contractorLabourData as $contractordetails)
                                                     <tr>
                                                         <td style="text-align: center; border: 1px solid black;" colspan="1">
@@ -912,6 +927,24 @@
                                                     </tr>
                                                     @php $romanIndex++; @endphp
                                                 @endforeach
+                                                @else
+                                                <tr>
+                                                        <!-- No. of employees discharged -->
+                                                        <td style="text-align: center; border: 1px solid black;" colspan="1">Nill</td>
+                                                        <td style="text-align: center; border: 1px solid black;" colspan="2">Nill</td>
+                                                        <td style="text-align: center; border: 1px solid black;" colspan="1">Nill</td>
+                                                        <!-- Amount of Compensation paid -->
+                                                        <td style="text-align: center; border: 1px solid black;" colspan="1">Nill</td>
+
+                                                        <!-- No. of employees suspended -->
+                                                        <td style="text-align: center; border: 1px solid black;" colspan="2">Nill</td>
+
+                                                        <!-- Amount of subsistence allowance paid -->
+                                                        <td style="text-align: center; border: 1px solid black;" colspan="1">Nill</td>
+                                                        <td style="text-align: center; border: 1px solid black;" colspan="1">Nill</td>
+
+                                                    </tr>
+                                                @endif
                                         </tbody>
                                     </table>
                                 </div> <!-- Table Responsive -->

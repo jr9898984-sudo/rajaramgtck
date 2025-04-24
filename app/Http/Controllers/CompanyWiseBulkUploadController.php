@@ -21,6 +21,7 @@ class CompanyWiseBulkUploadController extends Controller
     protected $EaseCompliancePdfController;
     protected $WorkmenForm1Controller;
     protected $AccidentController;
+    protected $LeaveRegisterController;
 
     // Constructor for injecting dependencies
     public function __construct(CompanyHierarchyController $CompanyHierarchyController, AllPdfGenrationForms $AllPdfGenrationForms, EaseCompliancePdfController $EaseCompliancePdfController,WorkmenForm1Controller $WorkmenForm1Controller, AccidentController $AccidentController)
@@ -492,7 +493,6 @@ public function generateAttendancePdf($company, $entity, $branch, $month, $year,
         // Fetch suspension data based on form (attendance or pay)
         $detailsData = $this->AllPdfGenrationForms->supensionData($branchId, $supensionDate);
         $data = $detailsData->first();
-    
         if (!$detailsData) {
             return ['error' => 'No supensionData found for this state.'];
         }
@@ -1358,11 +1358,7 @@ public function generateAttendancePdf($company, $entity, $branch, $month, $year,
             ->where('company_holidays_list.is_active', 1)
             ->whereYear('master_holidays.date', $year)
             ->count();
-    
-        // Check if holiday count is successfully retrieved
-        if ($holidayCount === 0) {
-            return ['error' => 'Failed to retrieve holiday count from the database in generateFormUpdf.'];
-        }
+    // dd($holidayCount);
     
         // Total number of holidays
         $totalHolidays = $holidayCount;
@@ -1408,10 +1404,7 @@ public function generateAttendancePdf($company, $entity, $branch, $month, $year,
                 ->map(fn($date) => Carbon::parse($date)->toDateString())
                 ->toArray();
 
-             // Ensure holiday dates were retrieved successfully
-                if (empty($holidayDates)) {
-                    return ['error' => 'Failed to retrieve holiday dates from the database in generateFormUpdf.'];
-                }
+             
             // Calculate working days (excluding weekends and holidays)
             $workingDays = [];
             for ($dayNumber = 0; $dayNumber < $totalDays; $dayNumber++) {
@@ -1530,11 +1523,11 @@ public function generateAttendancePdf($company, $entity, $branch, $month, $year,
                 'totalSaturdays' => $totalSaturdays,
                 'totalWorkingDays' => $totalWorkingDays,
                 'totalHolidays' => $totalHolidays,
-                'page' => 'pdfformate.pdfformU',
+                'page' => 'pdfFormate.pdfformU',
                 'is_pdf' => true,
             ];
 
-        $pdfContent = PDF::loadView('pdfformate.pdfformU', $pdfData)
+        $pdfContent = PDF::loadView('pdfFormate.pdfformU', $pdfData)
         ->setPaper('a2', 'landscape')
         ->output();
         // Define the S3 path for the PDF
@@ -1653,6 +1646,151 @@ public function generateAccidentRegister($companyId, $entityId, $branchId, $mont
         return ['error' => 'An unexpected error occurred while generating the accident register: ' . $e->getMessage()];
     }
 }
+
+public function generateLeaveRegisterFormH($name, $branchId, $employeeId, $date, $month)
+{
+    
+    // Fetch Attendance/Leave Register Data
+    $detailsData = $this->fetchLeaveRegister($branchId, $employeeId, $date);
+    
+    // Check if no records are found
+    if (empty($detailsData)) {
+        return back()->withErrors(['error' => 'No records found for the given date range.']);
+    }
+
+    // Convert to collection if not already
+    $detailsData = collect($detailsData);
+    
+    // Filter data for selected month
+    $filteredDataMonthly = $detailsData->filter(function ($item) use ($month) {
+        return Carbon::parse($item['monthly_start_date'])->format('m') == $month;
+    });
+
+    // Optionally: filter data for year (if needed)
+    $filteredDataYearly = $detailsData; // Adjust if you want to filter yearly
+    $stateId = optional($filteredDataYearly->first())->id;
+
+    $stateForm = StateWiseAllForms::where('state_id', $stateId)
+        ->where('form_prefix', 'LIKE', '%KALH%') // Adjust as needed
+        ->where('is_active', 1)
+        ->first();
+    
+    if (!$stateForm) {
+        return back()->withErrors(['error' => 'No active leave form found for this state.']);
+    }
+
+    // Form view name from database
+    $templateName = "{$stateForm->directory_name}.{$stateForm->html_form_name}";
+
+    // Prepare data for the PDF
+    $data = [
+        'details' => $filteredDataYearly,
+        'tnDetails' => $filteredDataMonthly,
+        'page' => $templateName,
+        'is_pdf' => true,
+    ];
+
+    // Generate PDF
+    $pdf = PDF::loadView($templateName, $data)->setPaper('a3', 'landscape');
+
+    return $pdf->stream('leave-register-form.pdf');
+}
+
+public function generateLeaveRegisterFormF($name, $branchId, $employeeId, $date, $month)
+{
+    
+    // Fetch Attendance/Leave Register Data
+    $detailsData = $this->fetchLeaveRegister($branchId, $employeeId, $date);
+    
+    // Check if no records are found
+    if (empty($detailsData)) {
+        return back()->withErrors(['error' => 'No records found for the given date range.']);
+    }
+
+    // Convert to collection if not already
+    $detailsData = collect($detailsData);
+    
+    // Filter data for selected month
+    $filteredDataMonthly = $detailsData->filter(function ($item) use ($month) {
+        return Carbon::parse($item['monthly_start_date'])->format('m') == $month;
+    });
+
+    // Optionally: filter data for year (if needed)
+    $filteredDataYearly = $detailsData; // Adjust if you want to filter yearly
+    $stateId = optional($filteredDataYearly->first())->id;
+
+    $stateForm = StateWiseAllForms::where('state_id', $stateId)
+        ->where('form_prefix', 'LIKE', '%KALR%') // Adjust as needed
+        ->where('is_active', 1)
+        ->first();
+    
+    if (!$stateForm) {
+        return back()->withErrors(['error' => 'No active leave form found for this state.']);
+    }
+
+    // Form view name from database
+    $templateName = "{$stateForm->directory_name}.{$stateForm->html_form_name}";
+
+    // Prepare data for the PDF
+    $data = [
+        'details' => $filteredDataYearly,
+        'tnDetails' => $filteredDataMonthly,
+        'page' => $templateName,
+        'is_pdf' => true,
+    ];
+
+    // Generate PDF
+    $pdf = PDF::loadView($templateName, $data)->setPaper('a3', 'landscape');
+
+    return $pdf->stream('leave-register-form.pdf');
+}
+public function generateLeaveRegisterFormX($name, $branchId, $year, $month)
+{
+    // Fetch Attendance Data for the entire year or selected months
+    $detailsData = $this->fetchLeaveRegisterFormX($branchId, $year, $month);  // Call fetchLeaveRegisterFormX
+    if (empty($detailsData)) {
+        return back()->withErrors(['error' => 'No records found for the given date range.']);
+    }
+
+    $detailsData = collect($detailsData);
+
+    // Get the month name from the month number using Carbon
+    $monthName = Carbon::createFromFormat('m', $month)->format('F');  // 'F' gives the full month name (e.g., 'March')
+
+    // Filter detailsData to only include data for the selected month
+    $filteredDetailsData = $detailsData->only([$monthName]);
+
+    // Safely get the first employee from the selected month's data
+    $firstMonthEmployees = $filteredDetailsData->first(); // This is an array of employees
+    $firstEmployee = is_array($firstMonthEmployees) ? reset($firstMonthEmployees) : null;
+
+    // Now safely get the state ID
+    $stateId = $firstEmployee['state_id'] ?? null;
+    // Fetch template details from the statewise forms table
+    $stateForm = StateWiseAllForms::where('state_id',$stateId)
+        ->where('form_prefix', 'LIKE', '%TNLR%') // Adjust prefix for FormX
+        ->where('is_active', 1)
+        ->first();
+
+    if (!$stateForm) {
+        return back()->withErrors(['error' => 'No active FormX found for this state.']);
+    }
+
+    // Compose the Blade view path from DB
+    $templateName = "{$stateForm->directory_name}.{$stateForm->html_form_name}";
+
+    $data = [
+        'tnDetails' => $filteredDetailsData,  // Pass only the selected month data
+        'month' => $month,
+        'page' => $templateName,
+        'is_pdf' => true,
+    ];
+    // Generate PDF
+    $pdf = PDF::loadView($templateName, $data)->setPaper('a3', 'landscape');
+
+    return $pdf->stream('formx-leave-register.pdf');
+}
+
 
 
 
@@ -1852,7 +1990,6 @@ public function generateAccidentRegister($companyId, $entityId, $branchId, $mont
                 }
             }
         }
-        dd($errorsInFunctions);
         // 6. Return appropriate response based on missing functions or errors
         if (!empty($missingFunctions) || !empty($errorsInFunctions)) {
             $allErrors = array_merge(
