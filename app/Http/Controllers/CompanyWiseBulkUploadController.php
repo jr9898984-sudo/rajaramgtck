@@ -1499,7 +1499,7 @@ public function generateAccidentRegister($companyId, $entityId, $branchId, $mont
                 ];
                 // Generate the PDF content
                 $pdfContent = PDF::loadView($pdfViewName, $pdfData)
-                    ->setPaper('a4', 'landscape')
+                    ->setPaper('a3', 'landscape')
                     ->output();
         
                 // Define the S3 path for the PDF
@@ -1587,7 +1587,7 @@ public function generateAccidentRegister($companyId, $entityId, $branchId, $mont
                 ];
                 // Generate the PDF content
                 $pdfContent = PDF::loadView($pdfViewName, $pdfData)
-                    ->setPaper('a4', 'landscape')
+                    ->setPaper('a3', 'landscape')
                     ->output();
         
                 // Define the S3 path for the PDF
@@ -1664,7 +1664,7 @@ public function generateAccidentRegister($companyId, $entityId, $branchId, $mont
     
     // Generate the PDF content
     $pdfContent = PDF::loadView($templateName, $pdfData)
-    ->setPaper('a4', 'landscape')
+    ->setPaper('a3', 'landscape')
     ->output();
 
     // Define the S3 path for the PDF
