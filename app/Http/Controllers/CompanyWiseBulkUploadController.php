@@ -811,28 +811,23 @@ public function generateAttendancePdf($company, $entity, $branch, $month, $year,
         ];
 
         // Step 7: Generate PDF content
-        try {
+
             $pdfContent = PDF::loadView($pdfViewName, $pdfData)
                 ->setPaper('a4', 'landscape')
                 ->output();
-        } catch (\Exception $e) {
-            return ['error' => 'Error generating the PDF: ' . $e->getMessage()];
-        }
 
         // Step 8: Define the S3 path for the PDF
         $s3Path = "State_{$state_id}/Company_{$company}/Entity_{$entity}/Branch_{$branch}/month_{$month}/year_{$year}/FORMB.pdf";
 
         // Step 9: Upload the PDF content to S3
-        try {
-            $uploadResult = S3UploadHelper::uploadToCustomBucket($pdfContent, $s3Path);
-        } catch (\Exception $e) {
-            return ['error' => 'Error uploading the PDF to S3: ' . $e->getMessage()];
-        }
+        
+        $uploadResult = S3UploadHelper::uploadToCustomBucket($pdfContent, $s3Path);
+        
 
         // Step 10: Check if the upload was successful
         if ($uploadResult['success']) {
             // Step 11: Insert a new record into the CompanyWiseBulkUpload table
-            try {
+           
                 $CompanyWiseBulkUpload = CompanyWiseBulkUpload::create([
                     'company_id' => $company,
                     'entity_id' => $entity,
@@ -847,18 +842,13 @@ public function generateAttendancePdf($company, $entity, $branch, $month, $year,
 
                 if (!$CompanyWiseBulkUpload) {
                     return ['error' => 'Failed to create CompanyWiseBulkUpload record.'];
-                }
 
-                return ['success' => 'Form B successfully generated and uploaded.'];
-
-            } catch (\Exception $e) {
-                return ['error' => 'Error saving to database: ' . $e->getMessage()];
-            }
         } else {
             // Handle the upload failure
             return ['error' => 'Failed to upload Form B to S3.'];
         }
     }
+}
     
     public function generatelwfpdf($companyId, $entityId, $branchId, $month, $year ,$stateId)
     {
@@ -2166,7 +2156,7 @@ public function generateAccidentRegister($companyId, $entityId, $branchId, $mont
         if ($withFunction->isNotEmpty()) {
             $bulksfunctions =  $withFunction->pluck('bulkss3pdfsave_functions')->toArray();
             // Loop through each function in the array
-           // dd($bulksfunctions); 
+           dd($bulksfunctions); 
 
             // $bulksfunctions =  ['generateCompliancePdf'];
 
