@@ -23,16 +23,19 @@
             @endif
 
             <!-- Success and Error Messages -->
-            @if (session('success')) 
-                <div class="alert alert-success">{{ session('success') }} 
-                    @if(session('danger')) 
-                        <b class="alert alert-danger">{{ session('danger') }}</b> 
-                    @endif 
-                    @if(session()->has('exportData')) 
-                        <a href="{{ route('download.mismatchedEmployees') }}" class="btn btn-success">Download Excel</a> 
-                    @endif 
-                </div> 
+            @if (session('success'))
+                <div class="alert alert-success">
+                    {{ session('success') }}
+                    @if (session('danger'))
+                    <div class="alert alert-danger">
+                        {{ session('danger') }}
+                    </div>
+                @endif
+                </div>
             @endif
+
+          
+
             @if ($errors->any())
                 <div class="alert alert-danger">
                     <ul>
