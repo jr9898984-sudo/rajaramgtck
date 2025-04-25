@@ -94,80 +94,73 @@ $colspan=12+sizeof($dates);
                                         </tr>
 
                                         <tr>
-                                        @foreach($dates as $index => $date)
-                                        <td>{{ \Carbon\Carbon::parse($date)->format('d') }}</td>
-                                        @endforeach
+                                            @foreach($dates as $index => $date)
+                                                <td>{{ \Carbon\Carbon::parse($date)->format('d') }}</td>
+                                            @endforeach
                                         </tr>
                                         <tr>
-                                                @foreach($dates as $index => $date)
+                                            @foreach($dates as $index => $date)
                                                 <td>{{ \Carbon\Carbon::parse($date)->format('D') }}</td>
+                                            @endforeach
+                                        </tr>
+
+                                        <?php $i = 1; ?>
+                                        @php
+                                            $totalWages = 0;
+                                        @endphp
+
+                                        @foreach($details as $detail)
+                                            @php
+                                                $employeeId = $detail->emp_comapny_job_id;
+
+                                                $employeeAttendance = isset($dailyAttendance[$employeeId]) ? $dailyAttendance[$employeeId] : collect();
+                                                $attendanceByDate = $employeeAttendance->keyBy(function($item) {
+                                                    return \Carbon\Carbon::parse($item->attendance_date)->format('d-m-Y');
+                                                });
+
+                                                $presentCount = $employeeAttendance->where('attendance_status', 'P')->count();
+
+                                                $wageInfo = isset($salaryData) ? $salaryData->firstWhere('employee_id', $employeeId) : null;
+                                                $wagesFixedIncludingVDA = isset($wageInfo->total_salary) ? $wageInfo->total_salary : '0';
+
+                                                $totalWages += $wagesFixedIncludingVDA;
+                                            @endphp
+
+                                            <tr>
+                                                <td>{{ $loop->iteration }}</td>
+                                                <td>{{ $detail->employee_id }}</td>
+                                                <td style="text-align: left;">{{ $detail->fullname }}</td>
+                                                <td style="text-align: left;">{{ $detail->father_name }}</td>
+                                                <td style="text-align: left;">{{ ucfirst($detail->gender) }}</td>
+                                                <td style="text-align: left;">{{ isset($detail->designation_name) ? $detail->designation_name : '-' }}</td>
+                                                <td>{{ \Carbon\Carbon::parse($detail->group_date_of_joining)->format('d M, Y') }}</td>
+
+                                                <td>{{ isset($detail->esi_no) ? $detail->esi_no : '-' }}</td>
+                                                <td>{{ isset($detail->pf_no) ? $detail->pf_no : '-' }}</td>
+                                                <td>{{ $wagesFixedIncludingVDA }}</td>
+
+                                                @foreach ($dates as $date)
+                                                    @php
+                                                        $attendanceRecord = isset($attendanceByDate[$date]) ? $attendanceByDate[$date] : null;
+                                                        $status = isset($attendanceRecord->attendance_status) ? $attendanceRecord->attendance_status : '-';
+                                                    @endphp
+                                                    <td>{{ $status }}</td>
                                                 @endforeach
 
-
+                                                <td>{{ isset($detail->noOfPayableDays) ? $detail->noOfPayableDays : 0 }}</td>
+                                                <td>{{ ceil(isset($detail->ot_hours) ? $detail->ot_hours : 0) }}</td>
                                             </tr>
+                                        @endforeach
 
-
-                                                <?php $i=1; ?>
-                                               
-                                    @php $i = 1; @endphp
-
-                                    @php
-                                        $totalWages = 0;
-                                    @endphp
-                                    @foreach($details as $detail)
-                                                @php
-                                                    $employeeId = $detail->emp_comapny_job_id;
-                                                    $employeeAttendance = $dailyAttendance[$employeeId] ?? collect();
-                                                    $attendanceByDate = $employeeAttendance->keyBy(fn($item) => \Carbon\Carbon::parse($item->attendance_date)->format('d-m-Y'));
-                                                    $presentCount = $employeeAttendance->where('attendance_status', 'P')->count();
-
-                                                    // Retrieve the wage information for the current employee
-                                                    $wageInfo = $salaryData->firstWhere('employee_id', $employeeId);
-                                                    $wagesFixedIncludingVDA = $wageInfo->total_salary ?? '0';
-                                                    $totalWages += $wagesFixedIncludingVDA;
-                                                @endphp
-
-                                                <tr>
-                                                    <td>{{ $loop->iteration }}</td>
-                                                    <td>{{ $detail->employee_id }}</td>
-                                                    <td style="text-align: left;">{{ $detail->fullname }}</td>
-                                                    <td style="text-align: left;">{{ $detail->father_name }}</td>
-                                                    <td style="text-align: left;">{{ ucfirst($detail->gender) }}</td>
-                                                    <td style="text-align: left;">{{ $detail->designation_name ?? '-' }}</td>
-                                                    <td>{{ \Carbon\Carbon::parse($detail->group_date_of_joining)->format('d M, Y') }}</td>
-
-                                                    <td>{{ $detail->esi_no ?? '-' }}</td> {{-- ESI NO --}}
-                                                    <td>{{ $detail->pf_no ?? '-' }}</td> {{-- PF NO --}}
-                                                    <td>{{ $wagesFixedIncludingVDA }}</td> {{-- Wages Fixed Including VDA --}}
-
-                                                    {{-- Daily Attendance Loop --}}
-                                                    @foreach ($dates as $date)
-                                                        @php
-                                                            $attendanceRecord = $attendanceByDate[$date] ?? null;
-                                                            $status = $attendanceRecord?->attendance_status ?? '-';
-                                                        @endphp
-                                                        <td>{{ $status }}</td>
-                                                    @endforeach
-
-                                                    <td>{{ $detail->noOfPayableDays }}</td>
-                                                    <td>{{ ceil($detail->ot_hours ?? 0) }}</td> {{-- TOTAL_OT_HOURS_WORKED --}}
-                                                </tr>
-                                            @endforeach
-
-
-                                                                            <!-- Display Totals Row -->
                                         <tr style="height: 80px;">
                                             <th colspan="9">Total</th>
                                             <td>{{ $totalWages }}</td>
                                             @foreach ($dates as $date)
-                                                <th>{{ $dailyPCounts[$date] ?? 0 }}</th>
+                                                <th>{{ isset($dailyPCounts[$date]) ? $dailyPCounts[$date] : 0 }}</th>
                                             @endforeach
-                                            <!-- Loop to display the count of 'P' for each date -->
-                                            
-                                            <th>{{$totalPayableDays }}</th> <!-- Total of NO_OF_PAYABLE_DAYS -->
-                                            <th>{{ ceil($totalOtHours) }}</th> <!-- OT Hours -->
+                                            <th>{{ isset($totalPayableDays) ? $totalPayableDays : 0 }}</th>
+                                            <th>{{ ceil(isset($totalOtHours) ? $totalOtHours : 0) }}</th>
                                         </tr>
-
 
 
                                     </tbody>

@@ -63,7 +63,7 @@
                                                 $holidayCount = 0;
                                             @endphp
 
-                                            @if(!empty($details[0]->holiday_details ?? ''))
+                                            @if(isset($details[0]->holiday_details) && !empty($details[0]->holiday_details))
                                                 @php
                                                     $holidayArray = explode(', ', $details[0]->holiday_details);
                                                     $holidayCount = count($holidayArray);
@@ -71,8 +71,8 @@
                                                 @foreach($holidayArray as $holiday)
                                                     @php
                                                         $holidayParts = explode(' - ', $holiday);
-                                                        $holidayDate = $holidayParts[0] ?? '';
-                                                        $holidayName = $holidayParts[1] ?? ''; // Get the holiday name
+                                                        $holidayDate = isset($holidayParts[0]) ? $holidayParts[0] : '';
+                                                        $holidayName = isset($holidayParts[1]) ? $holidayParts[1] : ''; // Get the holiday name
                                                     @endphp
                                                     <th>{{ $holidayName }}<br>({{ $holidayDate }})</th>
                                                 @endforeach
@@ -92,88 +92,84 @@
                                             @endfor
                                             <th></th>
                                         </tr>
-                                    </thead>
-                                    <tbody>
-                                        @if (isset($details) && count($details) > 0)
-                                            @php
-                                                $hasValidData = false; // Track if any employee meets the condition
-                                            @endphp
-                                            @foreach ($details as $index => $item)
+                                        </thead>
+                                        <tbody>
+                                            @if (isset($details) && count($details) > 0)
                                                 @php
-                                                    $empDetails = json_decode($item->emp_details, true); // Convert JSON to an array
-                                                    $holidayClassifications = $item->holiday_classification ?? [];
-                                                    $displayedColumns = 0;
-                                                    $remarks = $empDetails['remarks'] ?? 'N/A';
-                                                    $validHolidayFound = false;
+                                                    $hasValidData = false; // Track if any employee meets the condition
                                                 @endphp
+                                                @foreach ($details as $index => $item)
+                                                    @php
+                                                        $empDetails = isset($item->emp_details) ? json_decode($item->emp_details, true) : []; // Convert JSON to an array
+                                                        $holidayClassifications = isset($item->holiday_classification) ? $item->holiday_classification : [];
+                                                        $displayedColumns = 0;
+                                                        $remarks = isset($empDetails['remarks']) ? $empDetails['remarks'] : 'N/A';
+                                                        $validHolidayFound = false;
+                                                    @endphp
 
-                                                @foreach($holidayClassifications as $classification)
-                                                    @if(in_array($classification, ['H', 'W/D', 'W/H', 'N/E']))
-                                                        @php $validHolidayFound = true; $hasValidData = true; @endphp
-                                                        @break
+                                                    @foreach($holidayClassifications as $classification)
+                                                        @if(in_array($classification, ['H', 'W/D', 'W/H', 'N/E']))
+                                                            @php $validHolidayFound = true; $hasValidData = true; @endphp
+                                                            @break
+                                                        @endif
+                                                    @endforeach
+
+                                                    @if($validHolidayFound)
+                                                        <tr style="text-align: center;">
+                                                            <td>{{ $loop->iteration }}</td>
+                                                            <td style="text-align: left;">{{ isset($item->fullname) ? $item->fullname : 'Nill' }}</td> <!-- FIXED -->
+                                                            <td>{{ isset($item->employee_id) ? $item->employee_id : 'Nill' }}</td> <!-- FIXED -->
+
+                                                            @if (!empty($holidayArray))
+                                                                @foreach($holidayArray as $holiday)
+                                                                    @php
+                                                                        $holidayParts = explode(' - ', $holiday);
+                                                                        $holidayDate = isset($holidayParts[0]) ? $holidayParts[0] : null;
+                                                                        $classification = isset($holidayClassifications[$holidayDate]) ? $holidayClassifications[$holidayDate] : 'NIL';
+                                                                    @endphp
+                                                                    <td>{{ $classification }}</td>
+                                                                    @php $displayedColumns++; @endphp
+                                                                @endforeach
+                                                            @endif
+
+                                                            @for ($i = $displayedColumns; $i < 15; $i++)
+                                                                <td>NIL</td>
+                                                            @endfor
+
+                                                            <td>{{ $remarks }}</td>
+                                                        </tr>
                                                     @endif
                                                 @endforeach
 
-                                                @if($validHolidayFound)
-                                                    <tr style="text-align: center;">
-                                                        <td>{{ $loop->iteration }}</td>
-                                                        <td style="text-align: left;">{{ $item->fullname }}</td> <!-- FIXED: Using -> instead of [] -->
-                                                        <td>{{ $item->employee_id }}</td> <!-- FIXED -->
-
-                                                        @if (!empty($holidayArray))
-                                                            @foreach($holidayArray as $holiday)
-                                                                @php
-                                                                    $holidayParts = explode(' - ', $holiday);
-                                                                    $holidayDate = $holidayParts[0] ?? null;
-                                                                    $classification = $holidayClassifications[$holidayDate] ?? 'NIL';
-                                                                @endphp
-                                                                <td>{{ $classification }}</td>
-                                                                @php $displayedColumns++; @endphp
-                                                            @endforeach
-                                                        @endif
-
-                                                        @for ($i = $displayedColumns; $i < 15; $i++)
-                                                            <td>NIL</td>
-                                                        @endfor
-
-                                                        <td>{{ $remarks }}</td>
+                                                @if (!$hasValidData)
+                                                    <tr>
+                                                        <td colspan="1" style="text-align: center;">NIL</td>
+                                                        <td colspan="1" style="text-align: center;">NIL</td>
+                                                        <td colspan="1" style="text-align: center;">NIL</td>
+                                                        <td colspan="1" style="text-align: center;">NIL</td>
+                                                        <td colspan="1" style="text-align: center;">NIL</td>
+                                                        <td colspan="1" style="text-align: center;">NIL</td>
+                                                        <td colspan="1" style="text-align: center;">NIL</td>
+                                                        <td colspan="1" style="text-align: center;">NIL</td>
+                                                        <td colspan="1" style="text-align: center;">NIL</td>
+                                                        <td colspan="1" style="text-align: center;">NIL</td>
+                                                        <td colspan="1" style="text-align: center;">NIL</td>
+                                                        <td colspan="1" style="text-align: center;">NIL</td>
+                                                        <td colspan="1" style="text-align: center;">NIL</td>
+                                                        <td colspan="1" style="text-align: center;">NIL</td>
+                                                        <td colspan="1" style="text-align: center;">NIL</td>
+                                                        <td colspan="1" style="text-align: center;">NIL</td>
+                                                        <td colspan="1" style="text-align: center;">NIL</td>
+                                                        <td colspan="1" style="text-align: center;">NIL</td>
+                                                        <td colspan="1" style="text-align: center;">NIL</td>
                                                     </tr>
                                                 @endif
-                                            @endforeach
-
-                                            @if (!$hasValidData)
+                                            @else
                                                 <tr>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-                                                    <td colspan="1" style="text-align: center;">NIL</td>
-
-
-
+                                                    <td colspan="19" style="text-align: center;">No records found</td>
                                                 </tr>
                                             @endif
-                                        @else
-                                            <tr>
-                                                <td colspan="19" style="text-align: center;">No records found</td>
-                                            </tr>
-                                        @endif
-                                    </tbody>
-
+                                        </tbody>
 
 
                                     <tr>

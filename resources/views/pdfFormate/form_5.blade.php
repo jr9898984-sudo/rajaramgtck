@@ -46,11 +46,12 @@
                                         <tr>
                                         <th colspan="2">Month & Year</th>
                                         <td colspan="1">
-                                            {{ !empty($details[0]->monthly_start_date) 
+                                            {{ isset($details[0]->monthly_start_date) 
                                                 ? \Carbon\Carbon::parse($details[0]->monthly_start_date)->format('M - Y') 
                                                 : 'NIL' 
                                             }}
                                         </td>
+
 
                                             <th colspan="3">Place of Work</th>
                                             <td colspan="5">
@@ -77,11 +78,11 @@
                                     <tbody>
                                     <tr>
                                     <tr style="text-align: center;">
-                                        @for ($i = 1; $i <= 11; $i++)
-                                            <td>{{ $i }}</td>
-                                        @endfor
-                                    </tr>
+                                            @for ($i = 1; $i <= 11; $i++)
+                                                <td>{{ $i }}</td>
+                                            @endfor
                                         </tr>
+
                                         @if($details->isEmpty() || $details->every(function($item) {
                                             return empty($item->fullname) && 
                                                 empty($item->father_name) &&
@@ -104,28 +105,27 @@
                                             @foreach($details as $detailsValue)
                                                 <tr>
                                                     <td class="center-align" style="font-weight: bold;">{{ $i++ }}</td>
-                                                    <td class="left-align">{{ $detailsValue->fullname ?? 'NIL' }}</td>
-                                                    <td class="left-align">{{ $detailsValue->father_name ?? 'NIL' }}</td>
+                                                    <td class="left-align">{{ isset($detailsValue->fullname) ? $detailsValue->fullname : 'NIL' }}</td>
+                                                    <td class="left-align">{{ isset($detailsValue->father_name) ? $detailsValue->father_name : 'NIL' }}</td>
                                                     <td class="center-align">
-                                                        {{ !empty($detailsValue->date_of_birth) 
+                                                        {{ isset($detailsValue->date_of_birth) && !empty($detailsValue->date_of_birth) 
                                                             ? \Carbon\Carbon::parse($detailsValue->date_of_birth)->format('d M, Y') 
                                                             : 'NIL' }}
                                                     </td>
-                                                    <td class="center-align">{{ $detailsValue->permanent_address ?? 'NIL' }}</td>
+                                                    <td class="center-align">{{ isset($detailsValue->permanent_address) ? $detailsValue->permanent_address : 'NIL' }}</td>
                                                     <td class="center-align">
-                                                        {{ !empty($detailsValue->date_of_joining) 
+                                                        {{ isset($detailsValue->date_of_joining) && !empty($detailsValue->date_of_joining) 
                                                             ? \Carbon\Carbon::parse($detailsValue->date_of_joining)->format('d M, Y') 
                                                             : 'NIL' }}
                                                     </td>
-                                                    <td class="center-align">{{ $detailsValue->work ?? 'NIL' }}</td>
-                                                    <td class="center-align">{{ $detailsValue->daily_hours_of_work ?? 'NIL' }}</td>
-                                                    <td class="center-align">{{ $detailsValue->intervals_of_rest ?? 'NIL' }}</td>
-                                                    <td class="center-align">{{ $detailsValue->wages_paid ?? 'NIL' }}</td>
-                                                    <td class="center-align">{{ $detailsValue->remarks ?? 'NIL' }}</td>
+                                                    <td class="center-align">{{ isset($detailsValue->work) ? $detailsValue->work : 'NIL' }}</td>
+                                                    <td class="center-align">{{ isset($detailsValue->daily_hours_of_work) ? $detailsValue->daily_hours_of_work : 'NIL' }}</td>
+                                                    <td class="center-align">{{ isset($detailsValue->intervals_of_rest) ? $detailsValue->intervals_of_rest : 'NIL' }}</td>
+                                                    <td class="center-align">{{ isset($detailsValue->wages_paid) ? $detailsValue->wages_paid : 'NIL' }}</td>
+                                                    <td class="center-align">{{ isset($detailsValue->remarks) ? $detailsValue->remarks : 'NIL' }}</td>
                                                 </tr>
                                             @endforeach
                                         @endif
-
 
 
                                     </tbody>
