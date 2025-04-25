@@ -33,19 +33,37 @@
                                     </tr>
 
                                     <tr>
-                                        <th colspan="2" style="text-align: left;">Minimum Basic</th>
-                                        <td colspan="6"> @if (isset($details) && count($details))
-                                                    {{ $details[0]['highly_skilled'] }} <br>
-                                                @endif</td>
-                                        <td colspan="7"> @if (isset($details) && count($details))
-                                                    {{ $details[0]['skilled'] }} <br>
-                                                @endif</td>
-                                        <td colspan="7"> @if (isset($details) && count($details))
-                                                    {{ $details[0]['semi_skilled'] }} <br>
-                                                @endif</td>
-                                        <td colspan="6"> @if (isset($details) && count($details))
-                                                    {{ $details[0]['unskilled'] }} <br>
-                                                @endif</td>
+                                    <th colspan="2" style="text-align: left;">Minimum Basic</th>
+                                        <td colspan="6">
+                                            @isset($details[0]['highly_skilled'])
+                                            {{ isset($details[0]['highly_skilled']) ? $details[0]['highly_skilled'] : 'NIL' }}
+                                            <br>
+                                            @else
+                                                N/A
+                                            @endisset
+                                        </td>
+                                        <td colspan="7">
+                                            @isset($details[0]['skilled'])
+                                            {{ isset($details[0]['skilled']) ? $details[0]['skilled'] : 'NIL' }}<br>
+                                            @else
+                                                N/A
+                                            @endisset
+                                        </td>
+                                        <td colspan="7">
+                                            @isset($details[0]['semi_skilled'])
+                                            {{ isset($details[0]['semi_skilled']) ? $details[0]['semi_skilled'] : 'NIL' }}<br>
+                                            @else
+                                                N/A
+                                            @endisset
+                                        </td>
+                                        <td colspan="6">
+                                            @isset($details[0]['unskilled'])
+                                            {{ isset($details[0]['unskilled']) ? $details[0]['unskilled'] : 'NIL' }}<br>
+                                            @else
+                                                N/A
+                                            @endisset
+                                        </td>
+
                                     </tr>
                                     <tr>
                                         <th colspan="2" style="text-align: left;">DA</th>
@@ -72,30 +90,49 @@
                                     </tr>
                                     <tr>
                                         <td colspan="2">Name of Establishment</td>
-                                        <td colspan="13" style="font-weight: bold;"> @if (isset($details) && count($details))
-                                                    {{ $details[0]['company_name'] }}, <br>
-                                                    {{ $details[0]['branch_address'] }} - {{ $details[0]['location_code'] }}, {{ $details[0]['state_name'] }}
-                                                @endif</td>
+                                        <td colspan="13" style="font-weight: bold;"> @if (isset($details) && count($details) > 0)
+                                            {{ isset($details[0]['company_name']) ? $details[0]['company_name'] : 'Nill' }}, <br>
+                                            {{ isset($details[0]['branch_address']) ? $details[0]['branch_address'] : 'Nill' }} -
+                                            {{ isset($details[0]['location_code']) ? $details[0]['location_code'] : 'Nill' }},
+                                            {{ isset($details[0]['state_name']) ? $details[0]['state_name'] : 'Nill' }}
+                                        @endif</td>
                                         <td colspan="7">LIN</td>
-                                        <td colspan="6"> @if (isset($details) && count($details))
-                                                    {{ $details[0]['lin_number'] }}
-                                                @endif</td>
+                                        <td colspan="6"> @if (isset($details[0]['lin_number']))
+                                        {{ isset($details[0]['lin_number']) ? $details[0]['lin_number'] : 'NIL' }}
+                                            @else
+                                                Nill
+                                            @endif
+                                            </td>
                                     </tr>
                                     <tr>
                                         <td colspan="2">Name of Owner</td>
-                                        <td colspan="9"> @if (isset($details) && count($details))
-                                                    {{ $details[0]['emp_name'] }}, Director <br>
-                                                @endif</td>
+                                        <td colspan="9">
+                                            @if (isset($details[0]['emp_name']))
+                                            {{ isset($details[0]['emp_name']) ? $details[0]['emp_name'] : 'NIL' }}
+                                            , Director
+                                            @else
+                                                Nill
+                                            @endif
+                                            <br>
+                                        </td>
                                         <td colspan="2">Wage Period: Monthly</td>
-                                        <td colspan="3">Month: @if (isset($details) && count($details))
-                                                    {{ \Carbon\Carbon::parse($details[0]['monthly_start_date'])->format('F') }}
-
-                                                @endif</td>
-                                        <td colspan="12">Year: @if (isset($details) && count($details))
-                                                    {{ \Carbon\Carbon::parse($details[0]['monthly_start_date'])->format('Y') }}
-
-                                                @endif</td>
+                                        <td colspan="3">
+                                            @if (isset($details[0]['monthly_start_date']))
+                                            {{ isset($details[0]['monthly_start_date']) ? \Carbon\Carbon::parse($details[0]['monthly_start_date'])->format('F') : 'NIL' }}
+                                            @else
+                                                Nill
+                                            @endif
+                                        </td>
+                                        <td colspan="12">
+                                            Year:
+                                            @if (isset($details[0]['monthly_start_date']))
+                                            {{ isset($details[0]['monthly_start_date']) ? \Carbon\Carbon::parse($details[0]['monthly_start_date'])->format('Y') : 'NIL' }}
+                                            @else
+                                                Nill
+                                            @endif
+                                        </td>
                                     </tr>
+
                                     
                                     <tr style="text-align: center;">
                                         <td colspan="1" rowspan="2">SL No. in Employee Register</td>
@@ -176,8 +213,8 @@
                                         <th>{{ $details->sum('total_basic') }}</th>
                                         <th>{{ $details->sum('noOfPayableDays') }}</th>
                                         <th>{{ ceil($details->sum('otHours')) }}</th>
-                                        <th>{{ $details->sum('spl_all') }}</th>
                                         <th>{{ $details->sum('total_basic') }}</th>
+                                        <th>{{ $details->sum('spl_all') }}</th>
                                         <th>{{ $details->sum('da_vda') }}</th>
                                         <th>{{ $details->sum('ot') }}</th>
                                         <th>{{ $details->sum('hra') }}</th>

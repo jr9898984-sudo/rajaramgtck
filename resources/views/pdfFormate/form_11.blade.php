@@ -21,32 +21,44 @@
                                     <tr>
                                         <td colspan="4" class="text-left">Name and address of the Establishment</td>
                                         <th colspan="12" style="text-align: left;">
-                                        @if (isset($details) && count($details))
-                                            {{ $details[0]['branch_name'] }}, <br>
-                                            {{ $details[0]['branch_address'] }} - {{ $details[0]['location_code'] }}, {{ $details[0]['state_name'] }}
+                                        @if (isset($details) && count($details) > 0)
+                                            {{ isset($details[0]['company_name']) ? $details[0]['company_name'] : 'Nill' }}, <br>
+                                            {{ isset($details[0]['branch_address']) ? $details[0]['branch_address'] : 'Nill' }} -
+                                            {{ isset($details[0]['location_code']) ? $details[0]['location_code'] : 'Nill' }},
+                                            {{ isset($details[0]['state_name']) ? $details[0]['state_name'] : 'Nill' }}
                                         @endif
+
                                         </th>
                                             </tr>
                                             <tr>
                                                 <td colspan="4" class="text-left">1. Sl. No. in the register of adult / young person</td>
                                                 <td colspan="4" class="text-left"> @if (isset($details) && count($details))
-                                                    {{ $details[0]['employee_id'] }}<br>
+                                                {{ isset($details[0]['employee_id']) ? $details[0]['employee_id'] : 'Nill' }}
+                                                <br>
                                                 @endif</td>
                                                 <td colspan="3" class="text-left">3. Name of the person</td>
-                                                <td colspan="5" class="text-left"> @if (isset($details) && count($details))
-                                                    {{ $details[0]['fullname'] }}<br>
-                                                @endif</td>
+                                                <td colspan="5" class="text-left"> @if (isset($details[0]['fullname']))
+                                                        {{ isset($details[0]['fullname']) ? $details[0]['fullname'] : 'Nill' }}
+                                                    @else
+                                                        Nill
+                                                    @endif</td>
                                             </tr>
                                             <tr>
                                                 <td colspan="4" class="text-left">2. Date of entry into service</td>
-                                                <td colspan="4" class="text-left"> @if (isset($details) && count($details))
-                                                        {{ \Carbon\Carbon::parse($details[0]['group_date_of_joining'])->format('d M Y') }}<br>
-                                                    @endif
+                                                <td colspan="4" class="text-left">@if (isset($details[0]['group_date_of_joining']))
+                                                {{ isset($details[0]['group_date_of_joining']) ? \Carbon\Carbon::parse($details[0]['group_date_of_joining'])->format('d M Y') : 'Nill' }}
+                                                @else
+                                                    Nill
+                                                @endif
+
                                                     </td>
                                                 <td colspan="3" class="text-left">4. Father's / Husband's name</td>
-                                                <td colspan="5" class="text-left">@if (isset($details) && count($details))
-                                                    {{ $details[0]['father_name'] }}<br>
-                                                @endif</td>
+                                                <td colspan="5" class="text-left">@if (isset($details[0]['father_name']))
+                                                {{ isset($details[0]['father_name']) ? $details[0]['father_name'] : 'Nill' }}
+                                                @else
+                                                    Nill
+                                                @endif
+                                                </td>
                                             </tr>
                                             <tr>
                                                 <td colspan="13" style="text-align: center;">PART-I Earned Leave</td>
@@ -189,20 +201,38 @@
                                             @endphp
 
                                             <tr style="text-align: center;">
-                                                <td>{{ $index + 1 }}</td>
-                                                <td>{{ \Carbon\Carbon::parse($detail['monthly_start_date'])->format('d-m-Y') }}</td>
-                                                <td>{{ \Carbon\Carbon::parse($detail['monthly_end_date'])->format('d-m-Y') }}</td>
+                                            <td>{{ $index + 1 }}</td>
+                                                <td>
+                                                    @if(isset($detail['monthly_start_date']))
+                                                    {{ isset($detail['monthly_start_date']) ? \Carbon\Carbon::parse($detail['monthly_start_date'])->format('d-m-Y') : 'Nill' }}
+                                                    @else
+                                                        -
+                                                    @endif
+                                                </td>
+                                                <td>
+                                                    @if(isset($detail['monthly_end_date']))
+                                                        {{ isset($detail['monthly_end_date']) ? \Carbon\Carbon::parse($detail['monthly_end_date'])->format('d-m-Y') : 'Nill' }}
+                                                    @else
+                                                        -
+                                                    @endif
+                                                </td>
                                                 <td>{{ number_format($totalDaysWorked, 1) }}</td>
                                                 <td>{{ number_format($leaveEarned, 1) }}</td>
                                                 <td>{{ number_format(min(45, $leaveAtCredit), 1) }}</td>
-                                                <td>{{ implode(', ', $plDays) }}</td>
+                                                <td>{{ !empty($plDays) ? implode(', ', $plDays) : '-' }}</td>
                                                 <td>{{ $totalPLDays }}</td>
                                                 <td>{{ number_format($leaveEarned, 1) }}</td>
                                                 <td>{{ number_format($balancedLeaves, 1) }}</td>
 
                                                 @if($index % 12 == 0)
                                                     <td rowspan="{{ $groupCount }}">Leave wages paid along with salary</td>
-                                                    <td rowspan="{{ $groupCount }}">{{ \Carbon\Carbon::parse($detail['monthly_start_date'])->format('Y') }}</td>
+                                                    <td rowspan="{{ $groupCount }}">
+                                                        @if(isset($detail['monthly_start_date']))
+                                                            {{ \Carbon\Carbon::parse($detail['monthly_start_date'])->format('Y') }}
+                                                        @else
+                                                            -
+                                                        @endif
+                                                    </td>
                                                     <td rowspan="{{ $groupCount }}">12</td>
                                                 @endif
 

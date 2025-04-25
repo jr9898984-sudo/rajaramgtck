@@ -98,7 +98,7 @@ class CompanyWiseBulkUploadController extends Controller
             ->first();
 
         if (!$stwa) {
-            return ['error' => 'No active forms found for this state.'];
+            return ['error' => 'No active childlabour forms prefix found for this state.'];
         }
 
         // Generate view name
@@ -146,7 +146,7 @@ class CompanyWiseBulkUploadController extends Controller
 
             // Check if the record was created successfully
             if (!$CompanyWiseBulkUpload) {
-                return ['error' => 'Failed to create CompanyWiseBulkUpload record.'];
+                return ['error' => 'Failed to create Child Labour CompanyWiseBulkUpload record.'];
             }
 
         } else {
@@ -291,11 +291,11 @@ public function generateAttendancePdf($company, $entity, $branch, $month, $year,
 
             // Check if the database entry was unsuccessful
             if (!$CompanyWiseBulkUpload) {
-                return ['error' => 'Failed to save uploaded file information to the database.'];
+                return ['error' => 'Failed to save uploaded Attendance file information to the database.'];
             }
         } else {
             // Handle upload failure
-            return ['error' => 'Failed to upload the PDF to S3.'];
+            return ['error' => 'Failed to upload Attendance Data to PDF to S3.'];
         }
     }
 
@@ -320,7 +320,7 @@ public function generateAttendancePdf($company, $entity, $branch, $month, $year,
     
             if (!$stwa) {
                 // Return error with a key
-                return ['error' => 'No active forms found for this state.'];
+                return ['error' => 'No active advance form prefix found for this state.'];
             }
     
             // Generate the view name
@@ -402,7 +402,7 @@ public function generateAttendancePdf($company, $entity, $branch, $month, $year,
             ->first();
     
         if (!$stwa) {
-            return ['error' => 'No active forms found for this state.'];
+            return ['error' => 'No active suspension forms prefix found for this state.'];
         }
     
         $form_name = $stwa->html_form_name;
@@ -446,10 +446,10 @@ public function generateAttendancePdf($company, $entity, $branch, $month, $year,
             ]);
     
             if (!$CompanyWiseBulkUpload) {
-                return ['error' => 'CompanyWiseBulkUpload record creation failed.'];
+                return ['error' => 'CompanyWiseBulkUpload Suspension record creation failed.'];
             }
         } else {
-            return ['error' => 'S3 upload failed, form not saved.'];
+            return ['error' => 'S3 upload failed, Suspension form not saved.'];
         }
     
     }
@@ -553,7 +553,7 @@ public function generateAttendancePdf($company, $entity, $branch, $month, $year,
                     ]);
         
                     if (!$CompanyWiseBulkUpload) {
-                        return ['error' => 'Failed to insert data into CompanyWiseBulkUpload table.'];
+                        return ['error' => 'Failed to insert maternity data into CompanyWiseBulkUpload table.'];
                     }
         
                 } else {
@@ -714,7 +714,7 @@ public function generateAttendancePdf($company, $entity, $branch, $month, $year,
                     ]); 
         
                     if (!$CompanyWiseBulkUpload) {
-                        return ['error' => 'Failed to create CompanyWiseBulkUpload record.'];
+                        return ['error' => 'Failed to create Form B CompanyWiseBulkUpload record.'];
         
             } 
         }
@@ -1422,7 +1422,7 @@ public function generateAccidentRegister($companyId, $entityId, $branchId, $mont
         $uploadResult = S3UploadHelper::uploadToCustomBucket($pdfContent, $s3Path);
 
         if (!$uploadResult['success']) {
-            return ['error' => 'Failed to upload the PDF to the S3 bucket.'];
+            return ['error' => 'Failed to upload the Accident PDF to the S3 bucket.'];
         }
 
         // Log the upload
@@ -1439,7 +1439,7 @@ public function generateAccidentRegister($companyId, $entityId, $branchId, $mont
         ]);
 
         if (!$uploadLog) {
-            return ['error' => 'Failed to log the PDF upload in the database.'];
+            return ['error' => 'Failed to log the Accident PDF upload in the database.'];
         }
 
 }
@@ -1461,7 +1461,7 @@ public function generateAccidentRegister($companyId, $entityId, $branchId, $mont
                 ->get();
         
             if ($employees->isEmpty()) {
-                return ['error' => 'No female employees found for maternity leave in this branch and state.'];
+                return ['error' => 'No female employees found for Leave formH in this branch and state.'];
             }
         
             // Get the active form template
@@ -1471,7 +1471,7 @@ public function generateAccidentRegister($companyId, $entityId, $branchId, $mont
                 ->first();
         
             if (!$stwa) {
-                return ['error' => 'No active maternity forms found for this state.'];
+                return ['error' => 'No active Leave formH forms found for this state.'];
             }
         
             $form_name = $stwa->html_form_name;
@@ -1489,7 +1489,7 @@ public function generateAccidentRegister($companyId, $entityId, $branchId, $mont
                 $detailsData = $this->LeaveRegisterController->fetchLeaveRegister($branch, $employeeId, $year);
         
                 if ($detailsData->isEmpty()) {
-                    return ['error' => "No maternity form data found for employee ID {$employeeId}."];
+                    return ['error' => "No Leave formH form data found for employee ID {$employeeId}."];
                 }
         
                 $pdfData = [
@@ -1523,7 +1523,7 @@ public function generateAccidentRegister($companyId, $entityId, $branchId, $mont
                     ]);
         
                     if (!$CompanyWiseBulkUpload) {
-                        return ['error' => 'Failed to insert data into CompanyWiseBulkUpload table.'];
+                        return ['error' => 'Failed to insert Leave formH data into CompanyWiseBulkUpload table.'];
                     }
         
                 } else {
@@ -1548,10 +1548,6 @@ public function generateAccidentRegister($companyId, $entityId, $branchId, $mont
                 ->groupBy('emp_company_table.employee_id')
                 ->get();
         
-            if ($employees->isEmpty()) {
-                return ['error' => 'No female employees found for maternity leave in this branch and state.'];
-            }
-        
             // Get the active form template
             $stwa = StateWiseAllForms::where('state_id', $state_id)
                 ->where('form_prefix', 'LIKE', '%KALR%')
@@ -1559,7 +1555,7 @@ public function generateAccidentRegister($companyId, $entityId, $branchId, $mont
                 ->first();
         
             if (!$stwa) {
-                return ['error' => 'No active maternity forms found for this state.'];
+                return ['error' => 'No active Leave formF forms found for this state.'];
             }
         
             $form_name = $stwa->html_form_name;
@@ -1577,7 +1573,7 @@ public function generateAccidentRegister($companyId, $entityId, $branchId, $mont
                 $detailsData = $this->LeaveRegisterController->fetchLeaveRegister($branch, $employeeId, $year);
         
                 if ($detailsData->isEmpty()) {
-                    return ['error' => "No maternity form data found for employee ID {$employeeId}."];
+                    return ['error' => "No Leave formF form data found for employee ID {$employeeId}."];
                 }
         
                 $pdfData = [
@@ -1611,7 +1607,7 @@ public function generateAccidentRegister($companyId, $entityId, $branchId, $mont
                     ]);
         
                     if (!$CompanyWiseBulkUpload) {
-                        return ['error' => 'Failed to insert data into CompanyWiseBulkUpload table.'];
+                        return ['error' => 'Failed to insert Leave formF data into CompanyWiseBulkUpload table.'];
                     }
         
                 } else {
@@ -1688,7 +1684,7 @@ public function generateAccidentRegister($companyId, $entityId, $branchId, $mont
         ]);
 
         if (!$CompanyWiseBulkUpload) {
-            return ['error' => 'Failed to insert data into CompanyWiseBulkUpload table.'];
+            return ['error' => 'Failed to insert Leave formX data into CompanyWiseBulkUpload table.'];
         }
 
     } else {

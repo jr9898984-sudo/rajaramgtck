@@ -38,15 +38,19 @@ $colspan=12+sizeof($dates);
                                         <tr style="text-align: left;">
                                             <td colspan="5">Name and Address of the Establishment</td>
                                             <td colspan="{{ ($colspan-10)/2 }}" style="font-weight: bold;">
-                                                @if (isset($details) && count($details))
-                                                {{ $details[0]['company_name'] ?? ($details[0][0]['company_name'] ?? 'No company name available') }},<br>
-                                                {{ $details[0]['branch_address'] ?? ($details[0][0]['branch_address'] ?? 'No branch name available') }} - {{ $details[0]['location_code'] ?? ($details[0][0]['location_code'] ?? 'No location code available') }}, {{ $details[0]['state_name'] ?? ($details[0][0]['state_name'] ?? 'No State available')}}
-                                                @endif
+                                            @if (isset($details) && count($details) > 0)
+                                            {{ isset($details[0]['company_name']) ? $details[0]['company_name'] : 'Nill' }}, <br>
+                                            {{ isset($details[0]['branch_address']) ? $details[0]['branch_address'] : 'Nill' }} -
+                                            {{ isset($details[0]['location_code']) ? $details[0]['location_code'] : 'Nill' }},
+                                            {{ isset($details[0]['state_name']) ? $details[0]['state_name'] : 'Nill' }}
+                                        @endif
                                             </td>
                                             <td colspan="5">Name and Address of the Employer</td>
                                             <td colspan="{{ ($colspan-9)/2 }}">@if (isset($details) && count($details))
-                                                {{ $details[0]['emp_name'] ?? ($details[0][0]['emp_name'] ?? 'No Employer name available') }}, Director <br>
-                                                {{ $details[0]['branch_address'] ?? ($details[0][0]['branch_address'] ?? 'No branch name available') }} - {{ $details[0]['location_code'] ?? ($details[0][0]['location_code'] ?? 'No location code available') }}, {{ $details[0]['state_name'] ?? ($details[0][0]['state_name'] ?? 'No State available')}}
+                                                {{ isset($details[0]['emp_name']) ? $details[0]['emp_name'] : 'Nill' }} 
+                                                {{ isset($details[0]['branch_address']) ? $details[0]['branch_address'] : 'Nill' }} -
+                                                {{ isset($details[0]['location_code']) ? $details[0]['location_code'] : 'Nill' }},
+                                                {{ isset($details[0]['state_name']) ? $details[0]['state_name'] : 'Nill' }}
                                             @endif</td>
                                         </tr>
                                         <tr style="text-align: left;">
@@ -95,14 +99,27 @@ $colspan=12+sizeof($dates);
 
                                         <tr>
                                             @foreach($dates as $index => $date)
-                                                <td>{{ \Carbon\Carbon::parse($date)->format('d') }}</td>
+                                                <td>
+                                                    @if(isset($date))
+                                                        {{ \Carbon\Carbon::parse($date)->format('d') }}
+                                                    @else
+                                                        N/A
+                                                    @endif
+                                                </td>
                                             @endforeach
                                         </tr>
                                         <tr>
                                             @foreach($dates as $index => $date)
-                                                <td>{{ \Carbon\Carbon::parse($date)->format('D') }}</td>
+                                                <td>
+                                                    @if(isset($date))
+                                                        {{ \Carbon\Carbon::parse($date)->format('D') }}
+                                                    @else
+                                                        N/A
+                                                    @endif
+                                                </td>
                                             @endforeach
                                         </tr>
+
 
                                         <?php $i = 1; ?>
                                         @php
@@ -128,10 +145,11 @@ $colspan=12+sizeof($dates);
 
                                             <tr>
                                                 <td>{{ $loop->iteration }}</td>
-                                                <td>{{ $detail->employee_id }}</td>
-                                                <td style="text-align: left;">{{ $detail->fullname }}</td>
-                                                <td style="text-align: left;">{{ $detail->father_name }}</td>
-                                                <td style="text-align: left;">{{ ucfirst($detail->gender) }}</td>
+                                                <td>{{ isset($detail->employee_id) ? $detail->employee_id : 'Nill' }}</td>
+                                                <td style="text-align: left;">{{ isset($detail->fullname) ? $detail->fullname : 'Nill' }}</td>
+                                                <td style="text-align: left;">{{ isset($detail->father_name) ? $detail->father_name : 'Nill' }}</td>
+                                                <td style="text-align: left;">{{ isset($detail->gender) ? ucfirst($detail->gender) : 'Nill' }}</td>
+
                                                 <td style="text-align: left;">{{ isset($detail->designation_name) ? $detail->designation_name : '-' }}</td>
                                                 <td>{{ \Carbon\Carbon::parse($detail->group_date_of_joining)->format('d M, Y') }}</td>
 
