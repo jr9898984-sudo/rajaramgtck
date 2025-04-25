@@ -35,11 +35,15 @@
                                     <tr>
                                             <th colspan="3" style="text-align: left;">Name of Establishment and postal address</th>
                                             <td colspan="7" style="text-align: left;">
-                                                {{ isset($details[0]->company_name) ? $details[0]->company_name : 'No company name available' }},
-                                                <br>
-                                                {{ isset($details[0]->branch_address) ? $details[0]->branch_address : 'No branch address available' }} -
-                                                {{ isset($details[0]->location_code) ? $details[0]->location_code : 'No location code available' }},
-                                                {{ isset($details[0]->state_name) ? $details[0]->state_name : 'No state available' }}
+                                                @if (isset($details) && isset($details[0]))
+                                                    {{ isset($details[0]->company_name) ? $details[0]->company_name : 'No company name available' }},
+                                                    <br>
+                                                    {{ isset($details[0]->branch_address) ? $details[0]->branch_address : 'No branch address available' }} -
+                                                    {{ isset($details[0]->location_code) ? $details[0]->location_code : 'No location code available' }},
+                                                    {{ isset($details[0]->state_name) ? $details[0]->state_name : 'No state available' }}
+                                                @else
+                                                    Nil
+                                                @endif
                                             </td>
                                         </tr>
 
@@ -56,11 +60,11 @@
                                             <th>Signature of the workman with date (to attest the entries)</th>
                                         </tr>
 
-                                        @php 
-                                            $columns = [1, '1A', ...range(2, 9)]; 
-                                        @endphp
-
                                         <tr style="text-align: center;">
+                                            @php 
+                                                $columns = [1, '1A', ...range(2, 9)]; 
+                                            @endphp
+
                                             @foreach ($columns as $col) 
                                                 <th>{{ $col }}</th> 
                                             @endforeach
@@ -80,16 +84,28 @@
 
                                                 <!-- Joining Date -->
                                                 <td>
-                                                    {{ isset($detail->entity_date_of_joining) && $detail->entity_date_of_joining != 'NIL' ? \Carbon\Carbon::parse($detail->entity_date_of_joining)->format('d M, Y') : 'Nill' }}
+                                                    @if (isset($detail->entity_date_of_joining) && $detail->entity_date_of_joining != 'NIL')
+                                                        {{ \Carbon\Carbon::parse($detail->entity_date_of_joining)->format('d M, Y') }}
+                                                    @else
+                                                        Nill
+                                                    @endif
                                                 </td>
 
                                                 <!-- Completion of 480 Days -->
                                                 <td>
-                                                    {{ isset($detail->completion_480_days) && $detail->completion_480_days != 'NIL' ? \Carbon\Carbon::parse($detail->completion_480_days)->format('d M, Y') : 'Nill' }}
+                                                    @if (isset($detail->completion_480_days) && $detail->completion_480_days != 'NIL')
+                                                        {{ \Carbon\Carbon::parse($detail->completion_480_days)->format('d M, Y') }}
+                                                    @else
+                                                        Nill
+                                                    @endif
                                                 </td>
 
                                                 <td>
-                                                    {{ isset($detail->completion_480_days) && $detail->completion_480_days != 'NIL' ? \Carbon\Carbon::parse($detail->completion_480_days)->format('d M, Y') : 'Nill' }}
+                                                    @if (isset($detail->completion_480_days) && $detail->completion_480_days != 'NIL')
+                                                        {{ \Carbon\Carbon::parse($detail->completion_480_days)->format('d M, Y') }}
+                                                    @else
+                                                        Nill
+                                                    @endif
                                                 </td>
 
                                                 <td>Nill</td>
@@ -99,11 +115,7 @@
 
                                            </tr>                                  
                                 </thead>
-                                
-                            </table>
-
-
-
+                              </table>
                             </div> <!-- Table Responsive -->
                         </div> <!-- Card Body -->
                     </div> <!-- Card -->

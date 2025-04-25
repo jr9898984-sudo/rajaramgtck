@@ -37,11 +37,11 @@
                                                 $firstMonthDetails = $tnDetails->first(); // This is an array
                                                 $firstEmployee = reset($firstMonthDetails); // Use reset() instead of ->first()
                                             @endphp
-                                            @if ($firstEmployee)
-                                                {{ $firstEmployee['company_name'] ?? 'No company name available' }},<br>
-                                                {{ $firstEmployee['branch_address'] ?? 'No branch address available' }} - 
-                                                {{ $firstEmployee['location_code'] ?? 'No location code available' }},
-                                                {{ $firstEmployee['state_name'] ?? 'No state available' }}
+                                            @if (isset($firstEmployee))
+                                                {{ isset($firstEmployee['company_name']) ? $firstEmployee['company_name'] : 'No company name available' }},<br>
+                                                {{ isset($firstEmployee['branch_address']) ? $firstEmployee['branch_address'] : 'No branch address available' }} - 
+                                                {{ isset($firstEmployee['location_code']) ? $firstEmployee['location_code'] : 'No location code available' }},
+                                                {{ isset($firstEmployee['state_name']) ? $firstEmployee['state_name'] : 'No state available' }}
                                             @else
                                                 No employee details available.
                                             @endif
@@ -52,74 +52,55 @@
 
                                     <th style="text-align: center;" colspan="4">
                                         <strong>Month:</strong>
-                                        @if (isset($firstEmployee['monthly_start_date']))
-                                            {{ \Carbon\Carbon::parse($firstEmployee['monthly_start_date'])->format('F') }}
-                                        @else
-                                            No month available.
-                                        @endif
+                                        {{ isset($firstEmployee['monthly_start_date']) ? \Carbon\Carbon::parse($firstEmployee['monthly_start_date'])->format('F') : 'No month available.' }}
                                     </th>
 
                                     <th style="text-align: center;" colspan="9">
                                         <strong>Year:</strong>
-                                        @if (isset($firstEmployee['monthly_start_date']))
-                                            {{ \Carbon\Carbon::parse($firstEmployee['monthly_start_date'])->format('Y') }}
-                                        @else
-                                            No year available.
-                                        @endif
+                                        {{ isset($firstEmployee['monthly_start_date']) ? \Carbon\Carbon::parse($firstEmployee['monthly_start_date'])->format('Y') : 'No year available.' }}
                                     </th>
+
                                 </tr>
 
-
-                                   
-
-
-                                    
-                                    
-                                  
-                                    <tr style="text-align: center;">
-                                        <th rowspan="2" >Serial Number</th>
-                                        <th rowspan="2" >Name</th>
-                                        <th rowspan="2" >Employee Identification No</th>
-
-                                        <th colspan="4" >Earned Leave</th>
-                                        <th colspan="3" >Medical Leave</th>
-                                        <th colspan="3">Casual Leave</th>
-                                        <th colspan="3" >Other Leave</th>
-                                        <th colspan="5" >Maternity Benefits</th>
-                                        <th colspan="3" >Gratuity Benefits</th>
-                                    </tr>
-
-
-                                    
-                                    
-                                    <tr style="text-align: center;">
-                                        <th >Leave at the beginning of the Month</th>
-                                        <th >Leave earned during the Period</th>
-                                        <th >Leave availed during the Month</th>
-                                        <th >Leave balance at the end of the Month</th>
-                                        <th >Leave at the beginning of the Month</th>
-                                        <th >Leave availed during the Month</th>
-                                        <th >Leave balance at the end of the Month</th>
-                                        <th >Leave at the beginning of the Month</th>
-                                        <th >Leave availed during the Month</th>
-                                        <th >Leave balance at the end of the Month</th>
-                                        <th >Leave at the beginning of the Month</th>
-                                        <th >Leave availed during the Month</th>
-                                        <th >Leave balance at the end of the Month</th>
-                                        <th >Date of giving notice of pregnancy / delivery</th>
-                                        <th >Amount of Maternity Benefit paid in advance, of expected delivery and Date of Payment</th>
-                                        <th >Subsequent payment of Maternity Benefit and date of payment</th>
-                                        <th >Amount paid as Medical Bonus and Date of Payment</th>
-                                        <th >Leave with Wages as per section 9 or 10 under Maternity Benefit Act, 1961</th>
-                                        <th >Whether nomination received from the employee</th>
-                                        <th >Amount paid as Gratuity in case of exit of the employee</th>
-                                        <th >Remarks</th> 
-                                    </tr>
-                                   
-                                   
-                                </thead>
-                                <tbody>
                                 <tr style="text-align: center;">
+                                    <th rowspan="2">Serial Number</th>
+                                    <th rowspan="2">Name</th>
+                                    <th rowspan="2">Employee Identification No</th>
+
+                                    <th colspan="4">Earned Leave</th>
+                                    <th colspan="3">Medical Leave</th>
+                                    <th colspan="3">Casual Leave</th>
+                                    <th colspan="3">Other Leave</th>
+                                    <th colspan="5">Maternity Benefits</th>
+                                    <th colspan="3">Gratuity Benefits</th>
+                                </tr>
+
+                                <tr style="text-align: center;">
+                                    <th>Leave at the beginning of the Month</th>
+                                    <th>Leave earned during the Period</th>
+                                    <th>Leave availed during the Month</th>
+                                    <th>Leave balance at the end of the Month</th>
+                                    <th>Leave at the beginning of the Month</th>
+                                    <th>Leave availed during the Month</th>
+                                    <th>Leave balance at the end of the Month</th>
+                                    <th>Leave at the beginning of the Month</th>
+                                    <th>Leave availed during the Month</th>
+                                    <th>Leave balance at the end of the Month</th>
+                                    <th>Leave at the beginning of the Month</th>
+                                    <th>Leave availed during the Month</th>
+                                    <th>Leave balance at the end of the Month</th>
+                                    <th>Date of giving notice of pregnancy / delivery</th>
+                                    <th>Amount of Maternity Benefit paid in advance, of expected delivery and Date of Payment</th>
+                                    <th>Subsequent payment of Maternity Benefit and date of payment</th>
+                                    <th>Amount paid as Medical Bonus and Date of Payment</th>
+                                    <th>Leave with Wages as per section 9 or 10 under Maternity Benefit Act, 1961</th>
+                                    <th>Whether nomination received from the employee</th>
+                                    <th>Amount paid as Gratuity in case of exit of the employee</th>
+                                    <th>Remarks</th>
+                                </tr>
+
+                                <tbody>
+                                    <tr style="text-align: center;">
                                         <th>1</th>
                                         <th>2</th>
                                         <th>3</th>
@@ -147,49 +128,45 @@
                                     </tr>
                                     <?php $i = 1; ?>
                                     @foreach ($tnDetails as $month => $employees) <!-- Loop through each month -->
+                                        @foreach ($employees as $index => $item) <!-- Loop through each employee in the month -->
+                                            <tr>
+                                                <td>{{ $i++ }}</td> <!-- Row index (starting from 1) -->
+                                                <td>{{ isset($item['fullname']) ? $item['fullname'] : 'No full name available' }}</td> <!-- Full name with fallback -->
+                                                <td>{{ isset($item['employee_id']) ? $item['employee_id'] : 'No employee ID' }}</td> <!-- Employee ID with fallback -->
 
-                                    @foreach ($employees as $index => $item) <!-- Loop through each employee in the month -->
-                                        <tr>
-                                            <td>{{ $i++ }}</td> <!-- Row index (starting from 1) -->
-                                            <td>{{ $item['fullname'] ?? 'No full name available' }}</td> <!-- Full name with fallback -->
-                                            <td>{{ $item['employee_id'] ?? 'No employee ID' }}</td> <!-- Employee ID with fallback -->
+                                                <!-- PL (Previous Leave Balance) -->
+                                                <td>{{ isset($item['pl_balance_previous_month']) ? $item['pl_balance_previous_month'] : 0 }}</td> <!-- Carry Forward Leave (January) or Previous PL Balance -->
+                                                <td>{{ isset($item['pl_earned_current_month']) ? $item['pl_earned_current_month'] : 0 }}</td> <!-- PL Earned for Current Month -->
+                                                <td>{{ isset($item['pl_availed_current_month']) ? $item['pl_availed_current_month'] : 0 }}</td> <!-- PL Availed for Current Month -->
+                                                <td>{{ isset($item['pl_balance_end_of_month']) ? $item['pl_balance_end_of_month'] : 0 }}</td> <!-- PL Balance End of Current Month -->
 
-                                            <!-- PL (Previous Leave Balance) -->
-                                            <td>{{ $item['pl_balance_previous_month'] ?? 0 }}</td> <!-- Carry Forward Leave (January) or Previous PL Balance -->
-                                            <td>{{ $item['pl_earned_current_month'] ?? 0 }}</td> <!-- PL Earned for Current Month -->
-                                            <td>{{ $item['pl_availed_current_month'] ?? 0 }}</td> <!-- PL Availed for Current Month -->
-                                            <td>{{ $item['pl_balance_end_of_month'] ?? 0 }}</td> <!-- PL Balance End of Current Month -->
+                                                <!-- SL (Sick Leave) -->
+                                                <td>0</td> <!-- Previous SL Balance or 1 in January -->
+                                                <td>{{ isset($item['sl_availed_current_month']) ? $item['sl_availed_current_month'] : 0 }}</td> <!-- SL Availed for Current Month -->
+                                                <td>0</td> <!-- SL Balance End of Current Month -->
 
-                                            <!-- SL (Sick Leave) -->
-                                            <td>0</td> <!-- Previous SL Balance or 1 in January -->
-                                            <td>{{ $item['sl_availed_current_month'] ?? 0 }}</td> <!-- SL Availed for Current Month -->
-                                            <td>0</td> <!-- SL Balance End of Current Month -->
+                                                <!-- CL (Casual Leave) -->
+                                                <td>{{ isset($item['cl_balance_previous_month']) ? $item['cl_balance_previous_month'] : 1 }}</td> <!-- Previous CL Balance or 1 in January -->
+                                                <td>{{ isset($item['cl_availed_current_month']) ? $item['cl_availed_current_month'] : 0 }}</td> <!-- CL Availed for Current Month -->
+                                                <td>{{ isset($item['cl_balance_end_of_month']) ? $item['cl_balance_end_of_month'] : 1 }}</td> <!-- CL Balance End of Current Month -->
 
-                                            <!-- CL (Casual Leave) -->
-                                            <td>{{ $item['cl_balance_previous_month'] ?? 1 }}</td> <!-- Previous CL Balance or 1 in January -->
-                                            <td>{{ $item['cl_availed_current_month'] ?? 0 }}</td> <!-- CL Availed for Current Month -->
-                                            <td>{{ $item['cl_balance_end_of_month'] ?? 1 }}</td> <!-- CL Balance End of Current Month -->
-
-                                            <!-- Empty Columns -->
-                                            <td>0</td>
-                                            <td>0</td>
-                                            <td>0</td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td></td>
-                                            <td>{{ $item['nomination_received'] ?? 0}}</td>
-                                            <td>{{ $item['gratuity_amount'] ?? 0}}</td>
-                                            <td>Nill</td>
-                                        </tr>
+                                                <!-- Empty Columns -->
+                                                <td>0</td>
+                                                <td>0</td>
+                                                <td>0</td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td>{{ isset($item['nomination_received']) ? $item['nomination_received'] : 0 }}</td>
+                                                <td>{{ isset($item['gratuity_amount']) ? $item['gratuity_amount'] : 0 }}</td>
+                                                <td>Nill</td>
+                                            </tr>
+                                        @endforeach
                                     @endforeach
-                                @endforeach
-
-
-
-
                                 </tbody>
+
                             </table>
 
 

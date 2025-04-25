@@ -31,36 +31,14 @@
                                     </tr>
 
                                 <tbody>
-                                    <tr>
-                                        <td colspan="3"  style="font-weight: bold;text-align: left;" >Name and Address of Establishment</td>
-                                        <td colspan="4"  style=" text-align: left;"> @if (isset($details) && count($details))
-                                                <h2>{{ $details[0]->company_name ?? 'NIL' }}</h2>
-                                                {{ $details[0]->branch_address ?? 'NIL' }} - 
-                                                {{ $details[0]->location_code ?? 'NIL' }}, 
-                                                {{ $details[0]->state_name ?? 'NIL' }}
-                                            @endif
-                                            </td>
-                                    </tr>
-                                    <tr>
-                                    <th>1</th>
-                                    <th colspan="2"style="text-align: left;">Name of woman and age
-                                    </th>
-                                    <td colspan="4" style="text-align: left;">
-                                    @if (isset($details) && count($details))
-                                        {{ $details[0]->fullname ?? 'NIL' }} <br>
-                                        {{ $details[0]->father_name ?? 'NIL' }}
-                                    @endif
-
-                                    </td>
-                                </tr>
                                 <tr>
-                                                <th>1(a)</th>
-                                                <th colspan="2" style="text-align: left;">Emp. ID</th>
+                                                <td colspan="3" style="font-weight: bold;text-align: left;">Name and Address of Establishment</td>
                                                 <td colspan="4" style="text-align: left;">
-                                                    @if (!empty($details) && isset($details[0]->employee_id))
-                                                        {{ $details[0]->employee_id }}
-                                                    @elseif (isset($details[0][0]->employee_id))
-                                                        {{ $details[0][0]->employee_id }}
+                                                    @if (isset($details) && count($details))
+                                                        <h2>{{ isset($details[0]->company_name) ? $details[0]->company_name : 'NIL' }}</h2>
+                                                        {{ isset($details[0]->branch_address) ? $details[0]->branch_address : 'NIL' }} -
+                                                        {{ isset($details[0]->location_code) ? $details[0]->location_code : 'NIL' }},
+                                                        {{ isset($details[0]->state_name) ? $details[0]->state_name : 'NIL' }}
                                                     @else
                                                         NIL
                                                     @endif
@@ -68,13 +46,35 @@
                                             </tr>
 
                                             <tr>
+                                                <th>1</th>
+                                                <th colspan="2" style="text-align: left;">Name of woman and age</th>
+                                                <td colspan="4" style="text-align: left;">
+                                                    @if (isset($details) && count($details))
+                                                        {{ isset($details[0]->fullname) ? $details[0]->fullname : 'NIL' }} <br>
+                                                        {{ isset($details[0]->father_name) ? $details[0]->father_name : 'NIL' }}
+                                                    @else
+                                                        NIL
+                                                    @endif
+                                                </td>
+                                            </tr>
+
+                                            <tr>
+                                                <th>1(a)</th>
+                                                <th colspan="2" style="text-align: left;">Emp. ID</th>
+                                                <td colspan="4" style="text-align: left;">
+                                                @if (isset($details) && isset($details[0]->employee_id))
+                                                {{ !empty($details[0]->employee_id) ? $details[0]->employee_id : "NIL" }}
+                                                @else
+                                                    NIL
+                                                @endif
+                                                </td>
+                                            </tr>
+
+                                            <tr>
                                                 <th>2</th>
                                                 <th colspan="2" style="text-align: left;">Name of husband or father</th>
                                                 <td colspan="4" style="text-align: left;">
-                                                    @if (!empty($details) && isset($details[0]->father_name))
-                                                        {{ $details[0]->father_name }}
-                                                    @elseif (isset($details[0][0]->father_name))
-                                                        {{ $details[0][0]->father_name }}
+                                                    @if (isset($details) && isset($details[0]->father_name))  {{ !empty($details[0]->father_name) ? $details[0]->father_name : "NIL" }}
                                                     @else
                                                         NIL
                                                     @endif
@@ -85,10 +85,8 @@
                                                 <th>3</th>
                                                 <th colspan="2" style="text-align: left;">Nature of work</th>
                                                 <td colspan="4" style="text-align: left;">
-                                                    @if (!empty($details) && isset($details[0]->nature_of_work))
-                                                        {{ $details[0]->nature_of_work }}
-                                                    @elseif (isset($details[0][0]->nature_of_work))
-                                                        {{ $details[0][0]->nature_of_work }}
+                                                    @if (isset($details) && isset($details[0]->nature_of_work))
+                                                    {{ !empty($details[0]->nature_of_work) ? $details[0]->nature_of_work : "NIL" }}
                                                     @else
                                                         NIL
                                                     @endif
@@ -99,17 +97,17 @@
                                                 <td>4</td>
                                                 <th colspan="2" style="text-align: left;">Date on which employed</th>
                                                 <td colspan="4" style="text-align: left;">
-                                                    @php
-                                                        $joiningDate = null;
-                                                        if (!empty($details) && isset($details[0]->group_date_of_joining)) {
-                                                            $joiningDate = $details[0]->group_date_of_joining;
-                                                        } elseif (isset($details[0][0]->group_date_of_joining)) {
-                                                            $joiningDate = $details[0][0]->group_date_of_joining;
-                                                        }
-                                                    @endphp
-                                                    {{ $joiningDate ? \Carbon\Carbon::parse($joiningDate)->format('d-M-Y') : 'NIL' }}
+                                                    <strong>Date of Appointment:</strong>
+                                                    @if (isset($details) && isset($details[0]))
+                                                        {{ isset($details[0]->group_date_of_joining) && !empty($details[0]->group_date_of_joining) ? \Carbon\Carbon::parse($details[0]->group_date_of_joining)->format('d-M-Y') : 'NIL' }}
+                                                    @else
+                                                        NIL
+                                                    @endif
                                                 </td>
+
+
                                             </tr>
+
 
                                             <tr>
                                                 <td>5</td>

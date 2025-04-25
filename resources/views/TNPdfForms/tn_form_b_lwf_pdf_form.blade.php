@@ -40,75 +40,100 @@
                                         <th colspan="6" style="text-align: left;">Unskilled</th>
                                     </tr>
 
-                                    <tr >
-                                        <th colspan="2" style="text-align: left;">Minimum Basic<br> DA</th>
-                                        <td colspan="6" style="text-align: left;"> @if (isset($details) && count($details))
-                                                    {{ $details[0]['highly_skilled'] }} <br>
-                                                @endif
-                                                </td>
-                                        <td colspan="7" style="text-align: left;"> @if (isset($details) && count($details))
-                                                    {{ $details[0]['skilled'] }} <br>
+                                    <tr>
+                                            <th colspan="2" style="text-align: left;">Minimum Basic<br> DA</th>
+                                            <td colspan="6" style="text-align: left;">
+                                                @if (isset($details) && isset($details[0]))
+                                                    {{ isset($details[0]['highly_skilled']) ? $details[0]['highly_skilled'] : 'Nil' }}
+                                                @else
+                                                    Nil
                                                 @endif
                                             </td>
-                                        <td colspan="7" style="text-align: left;">  @if (isset($details) && count($details))
-                                                    {{ $details[0]['semi_skilled'] }} <br>
+                                            <td colspan="7" style="text-align: left;">
+                                                @if (isset($details) && isset($details[0]))
+                                                    {{ isset($details[0]['skilled']) ? $details[0]['skilled'] : 'Nil' }}
+                                                @else
+                                                    Nil
                                                 @endif
-                                                </td>
-                                        <td colspan="6" style="text-align: left;"> @if (isset($details) && count($details))
-                                                    {{ $details[0]['unskilled'] }} <br>
-                                                @endif
-                                              </td>
-                                    </tr>
-                                 
-                                    <tr>
-                                        <th colspan="2" style="text-align: left;">Overtime</th>
-                                        <th colspan="6" style="text-align: left;">Double the wages</th>
-                                        <th colspan="7" style="text-align: left;">Double the wages</th>
-                                        <th colspan="7" style="text-align: left;">Double the wages</th>
-                                        <th colspan="6" style="text-align: left;">Double the wages</th>
-                                    </tr>
-
-
-                                    <tr>
-                                        <th colspan="2" style="text-align: left;"></th>
-                                        <th colspan="6"></th>
-                                        <th colspan="7"></th>
-                                        <th colspan="7"></th>
-                                        <th colspan="6"></th>
-                                    </tr>
-                                    <tr>
-                                        <th colspan="2"style="text-align: left;">Name of Establishment</th>
-                                        <td colspan="13" style="font-weight: bold; text-align: left;"> 
-                                        @if (isset($details) && count($details))
-                                                    {{ $details[0]['company_name'] }}, <br>
-                                                    {{ $details[0]['branch_address'] }} - {{ $details[0]['location_code'] }}, {{ $details[0]['state_name'] }}
-                                                @endif
-
-                                                  
                                             </td>
-                                        <th colspan="7"style="text-align: left;">LIN</th>
-                                        <td colspan="6" style="text-align: left;">  @if (isset($details) && count($details))
-                                                    {{ $details[0]['lin_number'] }}
+                                            <td colspan="7" style="text-align: left;">
+                                                @if (isset($details) && isset($details[0]))
+                                                    {{ isset($details[0]['semi_skilled']) ? $details[0]['semi_skilled'] : 'Nil' }}
+                                                @else
+                                                    Nil
                                                 @endif
-                                              </td>
-                                    </tr>
-                                    <tr>
-                                        <th colspan="2"style="text-align: left;">Name of Owner</th>
-                                        <td colspan="9" style="text-align: left;">@if (isset($details) && count($details))
-                                                    {{ $details[0]['emp_name'] }}, Director <br>
+                                            </td>
+                                            <td colspan="6" style="text-align: left;">
+                                                @if (isset($details) && isset($details[0]))
+                                                    {{ isset($details[0]['unskilled']) ? $details[0]['unskilled'] : 'Nil' }}
+                                                @else
+                                                    Nil
                                                 @endif
-                                              </td>
-                                        <td colspan="2" style="text-align: left;"><strong>   Wage Period:</strong> Monthly</td>
-                                        <td colspan="3" style="text-align: left;"><strong>     Month:</strong> @if (isset($details) && count($details))
-                                                    {{ \Carbon\Carbon::parse($details[0]['monthly_start_date'])->format('F') }}
+                                            </td>
+                                        </tr>
 
-                                                @endif
-                                               </td>
-                                        <td colspan="12" style="text-align: left;"><strong>    Year: </strong>@if (isset($details) && count($details))
-                                                    {{ \Carbon\Carbon::parse($details[0]['monthly_start_date'])->format('Y') }}
+                                        <tr>
+                                            <th colspan="2" style="text-align: left;">Overtime</th>
+                                            <th colspan="6" style="text-align: left;">Double the wages</th>
+                                            <th colspan="7" style="text-align: left;">Double the wages</th>
+                                            <th colspan="7" style="text-align: left;">Double the wages</th>
+                                            <th colspan="6" style="text-align: left;">Double the wages</th>
+                                        </tr>
 
-                                                @endif</td>
-                                    </tr>
+                                        <tr>
+                                            <th colspan="2" style="text-align: left;"></th>
+                                            <th colspan="6"></th>
+                                            <th colspan="7"></th>
+                                            <th colspan="7"></th>
+                                            <th colspan="6"></th>
+                                        </tr>
+
+                                        <tr>
+                                            <th colspan="2" style="text-align: left;">Name of Establishment</th>
+                                            <td colspan="13" style="font-weight: bold; text-align: left;">
+                                                @if (isset($details) && isset($details[0]))
+                                                    {{ isset($details[0]['company_name']) ? $details[0]['company_name'] : 'Nil' }},
+                                                    <br>
+                                                    {{ isset($details[0]['branch_address']) ? $details[0]['branch_address'] : 'Nil' }} - 
+                                                    {{ isset($details[0]['location_code']) ? $details[0]['location_code'] : 'Nil' }},
+                                                    {{ isset($details[0]['state_name']) ? $details[0]['state_name'] : 'Nil' }}
+                                                @else
+                                                    Nil
+                                                @endif
+                                            </td>
+                                            <th colspan="7" style="text-align: left;">LIN</th>
+                                            <td colspan="6" style="text-align: left;">
+                                                @if (isset($details) && isset($details[0]))
+                                                    {{ isset($details[0]['lin_number']) ? $details[0]['lin_number'] : 'Nil' }}
+                                                @else
+                                                    Nil
+                                                @endif
+                                            </td>
+                                        </tr>
+
+                                        <tr>
+                                            <th colspan="2" style="text-align: left;">Name of Owner</th>
+                                            <td colspan="9" style="text-align: left;">
+                                                @if (isset($details) && isset($details[0]))
+                                                    {{ isset($details[0]['emp_name']) ? $details[0]['emp_name'] : 'Nil' }}, Director
+                                                @else
+                                                    Nil
+                                                @endif
+                                            </td>
+                                            <td colspan="2" style="text-align: left;"><strong>Wage Period:</strong> Monthly</td>
+
+                                            <td colspan="3" style="text-align: left;">
+                                                <strong>Month:</strong>
+                                                {{ isset($details) && isset($details[0]->monthly_start_date) ? \Carbon\Carbon::parse($details[0]->monthly_start_date)->format('F') : 'Nil' }}
+                                            </td>
+
+                                            <td colspan="12" style="text-align: left;">
+                                                <strong>Year:</strong>
+                                                {{ isset($details) && isset($details[0]->monthly_start_date) ? \Carbon\Carbon::parse($details[0]->monthly_start_date)->format('Y') : 'Nil' }}
+                                            </td>
+
+                                        </tr>
+
                                     
                                     <tr style="text-align: center;">
                                         <th colspan="1" rowspan="2">SL No. in Employee Register</th>

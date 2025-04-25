@@ -35,97 +35,116 @@
                                       
                                         
                                         <tr>
-                                        <th style="border: 1px solid black; text-align: left;"   colspan="2">Name and Address of the Establishment:</th>
-                                        <td style="border: 1px solid black; text-align: left;" colspan="8">
-                                        @if (isset($details) && count($details))
-                                                {{ $details[0]['company_name'] ?? ($details[0][0]['company_name'] ?? 'No company name available') }},<br>
-                                                {{ $details[0]['branch_address'] ?? ($details[0][0]['branch_address'] ?? 'No branch name available') }} - {{ $details[0]['location_code'] ?? ($details[0][0]['location_code'] ?? 'No location code available') }}, {{ $details[0]['state_name'] ?? ($details[0][0]['state_name'] ?? 'No State available')}}
-                                                @endif
-                                        </td>
-                                        <th style="border: 1px solid black; text-align: center;" colspan="20">Total Number of Persons employed :</th>
-                                         </tr>
-                                            <tr>
-                                        <tr>
-                                        <!-- Name and Address of the Employer -->
-                                        <th style="border: 1px solid black; text-align: left;"  colspan="3">
-                                            Name and Address of the Employer:
-                                        </th>
-                                        <td style="border: 1px solid black; text-align: left;"  colspan="8">
-                                        @if (isset($details) && count($details))
-                                                {{ $details[0]['emp_name'] ?? ($details[0][0]['emp_name'] ?? 'No Employer name available') }}, Director <br>
-                                                {{ $details[0]['branch_address'] ?? ($details[0][0]['branch_address'] ?? 'No branch name available') }} - {{ $details[0]['location_code'] ?? ($details[0][0]['location_code'] ?? 'No location code available') }}, {{ $details[0]['state_name'] ?? ($details[0][0]['state_name'] ?? 'No State available')}}
-                                            @endif
-                                        </td>
-
-                                        <!-- Festival Holidays Approval -->
-                                        <th style="border: 1px solid black; text-align: center;" colspan="4">
-                                            Men
-                                        </th>
-                                        <th style="border: 1px solid black; text-align: center;" colspan="4">
-                                            Women
-                                        </th>
-                                        <th style="border: 1px solid black; text-align: center;" colspan="4">
-                                        Male Young Person
-                                        </th>
-                                        <th style="border: 1px solid black; text-align: center;" colspan="7">
-                                        Female Young Person 
-                                        </th>
-                                        
-                                    </tr>
-
-                                   
-
-                                    
-
-                                                                
-                                    <tr>
-                                        <th style="border: 1px solid black; text-align: left;"   colspan="3">Name of the Manager/In charge:</th>
-                                        <td style="border: 1px solid black; text-align: left;" colspan="8">
-                                        @if (isset($details) && count($details))
-                                                {{ $details[0]['branch_manager'] ?? ($details[0][0]['branch_manager'] ?? 'No registered available') }}<br>
-                                            @endif                                        </td>
-                                         <!-- Festival Holidays Approval -->
-                                         <td style="border: 1px solid black; text-align: center;" colspan="4">
-                                         @if (isset($details) && count($details))
-                                                {{ $details[0]['male'] ?? ($details[0][0]['male'] ?? 'No registered available') }}<br>
-                                            @endif
-                                        </td>
-                                        <td style="border: 1px solid black; text-align: center;" colspan="4">
-                                        @if (isset($details) && count($details))
-                                                {{ $details[0]['woman'] ?? ($details[0][0]['woman'] ?? 'No registered available') }}<br>
-                                            @endif
-                                        </td>
-                                        <td style="border: 1px solid black; text-align: center;" colspan="4">
-                                        @if (isset($details) && count($details))
-                                                {{ $details[0]['young_male'] ?? ($details[0][0]['young_male'] ?? 'No registered available') }}<br>
-                                            @endif
-                                        </td>
-                                        <td style="border: 1px solid black; text-align: center;" colspan="7">
-                                        @if (isset($details) && count($details))
-                                                {{ $details[0]['young_female'] ?? ($details[0][0]['young_female'] ?? 'No registered available') }}<br>
-                                            @endif
-                                        </td>
+                                                <th style="border: 1px solid black; text-align: left;" colspan="2">Name and Address of the Establishment:</th>
+                                                <td style="border: 1px solid black; text-align: left;" colspan="8">
+                                                    @if (isset($details) && isset($details[0]))
+                                                        {{ isset($details[0]['company_name']) ? $details[0]['company_name'] : '' }},<br>
+                                                        {{ isset($details[0]['branch_address']) ? $details[0]['branch_address'] : '' }} - 
+                                                        {{ isset($details[0]['location_code']) ? $details[0]['location_code'] : '' }},
+                                                        {{ isset($details[0]['state_name']) ? $details[0]['state_name'] : '' }}
+                                                    @else
+                                                        Nil
+                                                    @endif
+                                                </td>
+                                                <th style="border: 1px solid black; text-align: center;" colspan="20">Total Number of Persons employed:</th>
                                             </tr>
+
                                             <tr>
-                                        <th style="border: 1px solid black; text-align: left;"   colspan="3"> Registration Cerificate No :</th>
-                                        <td style="border: 1px solid black; text-align: left;" colspan="8">
-                                        @if (isset($details) && count($details))
-                                                {{ $details[0]['reg_no'] ?? ($details[0][0]['reg_no'] ?? 'No registered available') }}  <br>
-                                                @endif                                        </td>
-                                        <td style="border: 1px solid black; text-align: left;" colspan="8">
-                                        <strong>Wage Period</strong>   Monthly
-                                        </td>
-                                        <td style="border: 1px solid black; text-align: left;" colspan="4">
-                                         <strong> Month :</strong> @if (isset($details) && count($details))
-                                        {{ \Carbon\Carbon::parse($details[0]['monthly_start_date'] ?? ($details[0][0]['monthly_start_date'] ?? 'No registered available'))->format('M') }}
-                                        @endif
-                                        </td>
-                                        <td style="border: 1px solid black; text-align: left;" colspan="7">
-                                        <strong>Year </strong> @if (isset($details) && count($details))
-                                        {{ \Carbon\Carbon::parse($details[0]['monthly_start_date'] ?? ($details[0][0]['monthly_start_date'] ?? 'No registered available'))->format('Y') }}
-                                        @endif 
-                                         </td>
+                                                <th style="border: 1px solid black; text-align: left;" colspan="3">Name and Address of the Employer:</th>
+                                                <td style="border: 1px solid black; text-align: left;" colspan="8">
+                                                    @if (isset($details) && isset($details[0]))
+                                                        {{ isset($details[0]['emp_name']) ? $details[0]['emp_name'] : '' }}, Director <br>
+                                                        {{ isset($details[0]['branch_address']) ? $details[0]['branch_address'] : '' }} - 
+                                                        {{ isset($details[0]['location_code']) ? $details[0]['location_code'] : '' }},
+                                                        {{ isset($details[0]['state_name']) ? $details[0]['state_name'] : '' }}
+                                                    @else
+                                                        Nil
+                                                    @endif
+                                                </td>
+
+                                                <th style="border: 1px solid black; text-align: center;" colspan="4">Men</th>
+                                                <th style="border: 1px solid black; text-align: center;" colspan="4">Women</th>
+                                                <th style="border: 1px solid black; text-align: center;" colspan="4">Male Young Person</th>
+                                                <th style="border: 1px solid black; text-align: center;" colspan="7">Female Young Person</th>
                                             </tr>
+
+                                            <tr>
+                                                <th style="border: 1px solid black; text-align: left;" colspan="3">Name of the Manager/In charge:</th>
+                                                <td style="border: 1px solid black; text-align: left;" colspan="8">
+                                                    @if (isset($details) && isset($details[0]))
+                                                        {{ isset($details[0]['branch_manager']) ? $details[0]['branch_manager'] : 'No registered available' }}
+                                                    @else
+                                                        Nil
+                                                    @endif
+                                                </td>
+
+                                                <td style="border: 1px solid black; text-align: center;" colspan="4">
+                                                    @if (isset($details) && isset($details[0]))
+                                                        {{ isset($details[0]['male']) ? $details[0]['male'] : 'No registered available' }}
+                                                    @else
+                                                        Nil
+                                                    @endif
+                                                </td>
+
+                                                <td style="border: 1px solid black; text-align: center;" colspan="4">
+                                                    @if (isset($details) && isset($details[0]))
+                                                        {{ isset($details[0]['woman']) ? $details[0]['woman'] : 'No registered available' }}
+                                                    @else
+                                                        Nil
+                                                    @endif
+                                                </td>
+
+                                                <td style="border: 1px solid black; text-align: center;" colspan="4">
+                                                    @if (isset($details) && isset($details[0]))
+                                                        {{ isset($details[0]['young_male']) ? $details[0]['young_male'] : 'No registered available' }}
+                                                    @else
+                                                        Nil
+                                                    @endif
+                                                </td>
+
+                                                <td style="border: 1px solid black; text-align: center;" colspan="7">
+                                                    @if (isset($details) && isset($details[0]))
+                                                        {{ isset($details[0]['young_female']) ? $details[0]['young_female'] : 'No registered available' }}
+                                                    @else
+                                                        Nil
+                                                    @endif
+                                                </td>
+                                            </tr>
+
+                                            <tr>
+                                                <th style="border: 1px solid black; text-align: left;" colspan="3">Registration Certificate No:</th>
+                                                <td style="border: 1px solid black; text-align: left;" colspan="8">
+                                                    @if (isset($details) && isset($details[0]))
+                                                        {{ isset($details[0]['reg_no']) ? $details[0]['reg_no'] : '' }} 
+                                                    @else
+                                                        Nil
+                                                    @endif
+                                                </td>
+                                                <td style="border: 1px solid black; text-align: left;" colspan="8">
+                                                    <strong>Wage Period</strong> Monthly
+                                                </td>
+                                                <td colspan="4" style="text-align: left;">
+                                                <td colspan="4" style="text-align: left;">
+                                                    <strong>Month:</strong> 
+                                                    @if (isset($details) && isset($details[0]))
+                                                        {{ isset($details[0]['monthly_start_date']) && !empty($details[0]['monthly_start_date']) ? \Carbon\Carbon::parse($details[0]['monthly_start_date'])->format('M') : 'Nil' }}
+                                                    @else
+                                                        Nil
+                                                    @endif
+                                                </td>
+
+                                                <td colspan="7" style="text-align: left;">
+                                                    <strong>Year:</strong> 
+                                                    @if (isset($details) && isset($details[0]))
+                                                        {{ isset($details[0]['monthly_start_date']) && !empty($details[0]['monthly_start_date']) ? \Carbon\Carbon::parse($details[0]['monthly_start_date'])->format('Y') : 'Nil' }}
+                                                    @else
+                                                        Nil
+                                                    @endif
+                                                </td>
+
+
+                                            </tr>
+
                                            
                                                                     
                                            
