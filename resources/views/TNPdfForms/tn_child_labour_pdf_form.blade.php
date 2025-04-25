@@ -29,37 +29,46 @@
                                     </tr>
                                  
                                     <tr>
-                                        <th  colspan="2"style="text-align: left;">Name of Establishment</th>
-                                        <td colspan="9"style="text-align: left;">
-                                        @if (isset($details) && count($details))
-                                            {{ $details[0]->company_name ?? 'NIL' }}, <br>
-                                            {{ $details[0]->branch_address ?? 'NIL' }} - 
-                                            {{ $details[0]->location_code ?? 'NIL' }}, 
-                                            {{ $details[0]->state_name ?? 'NIL' }}
-                                        @endif     
-                                    </td>
-                                      
-                                    </tr>
-                                    <tr>
-                                        <th  colspan="2" style="text-align: left;">Name and full postal address of the Employer</th>
+                                        <th colspan="2" style="text-align: left;">Name of Establishment</th>
                                         <td colspan="9" style="text-align: left;">
-                                        @if (isset($details) && count($details))
-                                            {{ $details[0]->emp_name ?? 'NIL' }} <br>
-                                            {{ $details[0]->branch_address ?? 'NIL' }} - 
-                                            {{ $details[0]->location_code ?? 'NIL' }}, 
-                                            {{ $details[0]->state_name ?? 'NIL' }}
-                                        @endif
-                                      </td>
+                                            @if (isset($details) && isset($details[0]))
+                                                {{ isset($details[0]->company_name) ? $details[0]->company_name : 'Nil' }}, <br>
+                                                {{ isset($details[0]->branch_address) ? $details[0]->branch_address : 'Nil' }} - 
+                                                {{ isset($details[0]->location_code) ? $details[0]->location_code : 'Nil' }}, 
+                                                {{ isset($details[0]->state_name) ? $details[0]->state_name : 'Nil' }}
+                                            @else
+                                                Nil
+                                            @endif     
+                                        </td>
                                     </tr>
-                                  
+
                                     <tr>
-                                        <th  colspan="2"style="text-align: left;">Month & Year</th>
-                                        <td colspan="9"style="text-align: left;">    {{ !empty($details[0]->monthly_start_date) 
-                                        ? \Carbon\Carbon::parse($details[0]->monthly_start_date)->format('M - Y') 
-                                        : 'NIL' 
-                                    }}</td>
-                                      
+                                        <th colspan="2" style="text-align: left;">Name and full postal address of the Employer</th>
+                                        <td colspan="9" style="text-align: left;">
+                                            @if (isset($details) && isset($details[0]))
+                                                {{ isset($details[0]->emp_name) ? $details[0]->emp_name : 'Nil' }} <br>
+                                                {{ isset($details[0]->branch_address) ? $details[0]->branch_address : 'Nil' }} - 
+                                                {{ isset($details[0]->location_code) ? $details[0]->location_code : 'Nil' }}, 
+                                                {{ isset($details[0]->state_name) ? $details[0]->state_name : 'Nil' }}
+                                            @else
+                                                Nil
+                                            @endif
+                                        </td>
                                     </tr>
+
+                                    <tr>
+                                        <th colspan="2" style="text-align: left;">Month & Year</th>
+                                        <td colspan="9" style="text-align: left;">
+                                            @if (isset($details) && isset($details[0]))
+                                                {{ !empty($details[0]->monthly_start_date) 
+                                                    ? \Carbon\Carbon::parse($details[0]->monthly_start_date)->format('M - Y') 
+                                                    : 'Nil' }}
+                                            @else
+                                                Nil
+                                            @endif
+                                        </td>
+                                    </tr>
+
                                                            
                                     
                                     <tr style="text-align: center;">
