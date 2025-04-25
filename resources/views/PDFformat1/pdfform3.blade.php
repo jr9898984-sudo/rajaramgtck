@@ -23,12 +23,16 @@
                                         <tr>
                                             <td colspan="4">Name and address of the Establishment</td>
                                             <th colspan="3" style="text-align: left;">
-                                                {{ $payRegisterDetails->isNotEmpty() ? $payRegisterDetails->first()->company_name : 'NIL' }},<br>
-                                                {{ $payRegisterDetails->isNotEmpty() ? $payRegisterDetails->first()->branch_address : 'NIL' }} -
-                                                {{ $payRegisterDetails->isNotEmpty() ? $payRegisterDetails->first()->location_code : 'NIL' }}<br>
-                                                {{ $payRegisterDetails->isNotEmpty() ? $payRegisterDetails->first()->state_name : 'NIL' }}
+                                                @php
+                                                    $firstDetail = isset($payRegisterDetails[0]) ? $payRegisterDetails[0] : null;
+                                                @endphp
+                                                {{ isset($firstDetail->company_name) ? $firstDetail->company_name : 'NIL' }},<br>
+                                                {{ isset($firstDetail->branch_address) ? $firstDetail->branch_address : 'NIL' }} -
+                                                {{ isset($firstDetail->location_code) ? $firstDetail->location_code : 'NIL' }}<br>
+                                                {{ isset($firstDetail->state_name) ? $firstDetail->state_name : 'NIL' }}
                                             </th>
                                         </tr>
+
                                     </thead>
                                     <tbody>
                                         <tr>

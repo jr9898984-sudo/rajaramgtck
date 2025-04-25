@@ -33,79 +33,69 @@
                                 </span>
                                     </tr>                                 
                                     <tr>
-                                        <th  colspan="3" style="text-align: left;">Name of Establishment and postal address</th>
-                                        <td colspan="7" style="text-align: left;"> {{ $details[0]->company_name ?? 'No company name available' }},<br>
-                                            {{ $details[0]->branch_address ?? 'No branch address available' }} - 
-                                            {{ $details[0]->location_code ?? 'No location code available' }}, 
-                                            {{ $details[0]->state_name ?? 'No state available' }}</td>                                                                    
-                                    </tr>                                       
-                                                <tr style="text-align: center;">
-                                                <th colspan="1">SL No.</th>
-                                                <th colspan="1">E.code </th>
-                                                <th>E Name and address of the workman</th>
-                                                <th>Designation of
-                                                the workman</th>
-                                                <th>Whether Temporary, casual, badli, or
-                                                    Apprentice (other than those covered under
-                                                    the Apprentices Act, 1961)
-                                                    </th>
-                                                <th>Date of first entry
-                                                into service</th>
-                                                <th>Date on which he
-                                                completed 480
-                                                days of service</th>
-                                                <th>Date on which
-                                                    made
-                                                    permanent</th>
-                                                <th>Remarks</th>
-                                                <th>Signature of the
-                                                        workman with date (to
-                                                        attest the entries)</th>
-                                            </tr>
-                                            @php $columns = [1, '1A', ...range(2, 9)]; @endphp
-                                            <tr style="text-align: center;">
-                                                @foreach ($columns as $col) <th>{{ $col }}</th> @endforeach
-                                            </tr>
+                                            <th colspan="3" style="text-align: left;">Name of Establishment and postal address</th>
+                                            <td colspan="7" style="text-align: left;">
+                                                {{ isset($details[0]->company_name) ? $details[0]->company_name : 'No company name available' }},
+                                                <br>
+                                                {{ isset($details[0]->branch_address) ? $details[0]->branch_address : 'No branch address available' }} -
+                                                {{ isset($details[0]->location_code) ? $details[0]->location_code : 'No location code available' }},
+                                                {{ isset($details[0]->state_name) ? $details[0]->state_name : 'No state available' }}
+                                            </td>
+                                        </tr>
 
-                                            <?php $i=1; ?>  
-                                            @foreach($details as $detail)
+                                        <tr style="text-align: center;">
+                                            <th colspan="1">SL No.</th>
+                                            <th colspan="1">E.code </th>
+                                            <th>E Name and address of the workman</th>
+                                            <th>Designation of the workman</th>
+                                            <th>Whether Temporary, casual, badli, or Apprentice (other than those covered under the Apprentices Act, 1961)</th>
+                                            <th>Date of first entry into service</th>
+                                            <th>Date on which he completed 480 days of service</th>
+                                            <th>Date on which made permanent</th>
+                                            <th>Remarks</th>
+                                            <th>Signature of the workman with date (to attest the entries)</th>
+                                        </tr>
+
+                                        @php 
+                                            $columns = [1, '1A', ...range(2, 9)]; 
+                                        @endphp
+
+                                        <tr style="text-align: center;">
+                                            @foreach ($columns as $col) 
+                                                <th>{{ $col }}</th> 
+                                            @endforeach
+                                        </tr>
+
+                                        <?php $i = 1; ?>  
+                                        @foreach($details as $detail)
                                             <tr style="text-align: center;">
                                                 <td>{{ $i++ }}</td>
-                                                <td>{{ $detail->employee_id ?? 'Nill' }}</td>
-                                                <td style="text-align: left;">{{ $detail->fullname ?? 'Nill' }} and {{ $detail->current_address_line1 ?? 'Nill' }}</td>
-                                                <td>{{ $detail->designation_name ?? 'Nill' }}</td>
+                                                <td>{{ isset($detail->employee_id) ? $detail->employee_id : 'Nill' }}</td>
+                                                <td style="text-align: left;">
+                                                    {{ isset($detail->fullname) ? $detail->fullname : 'Nill' }} and 
+                                                    {{ isset($detail->current_address_line1) ? $detail->current_address_line1 : 'Nill' }}
+                                                </td>
+                                                <td>{{ isset($detail->designation_name) ? $detail->designation_name : 'Nill' }}</td>
                                                 <td>{{ isset($detail->employment_type) ? ucwords(str_replace('_', ' ', $detail->employment_type)) : 'Nill' }}</td>
-                                                
+
                                                 <!-- Joining Date -->
                                                 <td>
-                                                    @if(!empty($detail->entity_date_of_joining) && $detail->entity_date_of_joining != 'NIL')
-                                                        {{ \Carbon\Carbon::parse($detail->entity_date_of_joining)->format('d M, Y') }}
-                                                    @else
-                                                        Nill
-                                                    @endif
+                                                    {{ isset($detail->entity_date_of_joining) && $detail->entity_date_of_joining != 'NIL' ? \Carbon\Carbon::parse($detail->entity_date_of_joining)->format('d M, Y') : 'Nill' }}
                                                 </td>
 
                                                 <!-- Completion of 480 Days -->
                                                 <td>
-                                                    @if(!empty($detail->completion_480_days) && $detail->completion_480_days != 'NIL')
-                                                        {{ \Carbon\Carbon::parse($detail->completion_480_days)->format('d M, Y') }}
-                                                    @else
-                                                        Nill
-                                                    @endif
+                                                    {{ isset($detail->completion_480_days) && $detail->completion_480_days != 'NIL' ? \Carbon\Carbon::parse($detail->completion_480_days)->format('d M, Y') : 'Nill' }}
                                                 </td>
 
                                                 <td>
-                                                    @if(!empty($detail->completion_480_days) && $detail->completion_480_days != 'NIL')
-                                                        {{ \Carbon\Carbon::parse($detail->completion_480_days)->format('d M, Y') }}
-                                                    @else
-                                                        Nill
-                                                    @endif
+                                                    {{ isset($detail->completion_480_days) && $detail->completion_480_days != 'NIL' ? \Carbon\Carbon::parse($detail->completion_480_days)->format('d M, Y') : 'Nill' }}
                                                 </td>
 
                                                 <td>Nill</td>
                                                 <td></td>
                                             </tr>
-                                            @endforeach
+                                        @endforeach
 
                                            </tr>                                  
                                 </thead>

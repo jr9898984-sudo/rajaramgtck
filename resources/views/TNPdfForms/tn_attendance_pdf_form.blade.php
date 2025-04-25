@@ -15,9 +15,9 @@
                             @endif
                         </div>
                         @php
-    $colspan = 12 + sizeof($dates); 
-    $holidayColspans = [3, ($colspan - 35) / 2, 4, 4, 5];
-@endphp                   
+                            $colspan = 12 + sizeof($dates); 
+                            $holidayColspans = [3, ($colspan - 35) / 2, 4, 4, 5];
+                        @endphp                   
 
                             <br>
                             <!-- Wage Register Table -->
@@ -189,13 +189,11 @@
                                     <tbody>
                                     <tbody>
                                     @php
-                                        // Initialize variables for totals
                                         $totalNationalWages = 0;
                                         $totalRegionalWages = 0;
                                         $totalAbsent = 0;
                                     @endphp
 
-                                    
                                     <!-- Header Row with Dates -->
                                     <tr>
                                         <td style="border: 1px solid black;">1</td>
@@ -211,8 +209,6 @@
                                             </td>
                                         @endforeach
 
-                            
-
                                         <td style="border: 1px solid black;">8</td>
                                         <td style="border: 1px solid black;">9</td>
                                         <td style="border: 1px solid black;">10</td>
@@ -224,58 +220,54 @@
                                     <!-- Employee Data Rows -->
                                     @foreach($details as $index => $detail)
                                         @php
-                                            
-                                            $dateCount = 0;
-                                                $employeeId = $detail->emp_comapny_job_id;
-                                                    $employeeAttendance = $dailyAttendance[$employeeId] ?? collect();
-                                                    $attendanceByDate = $employeeAttendance->keyBy(fn($item) => \Carbon\Carbon::parse($item->attendance_date)->format('d-m-Y'));
-                                                    $presentCount = $employeeAttendance->where('attendance_status', 'P')->count();
+                                            $employeeId = $detail->emp_comapny_job_id;
+                                            $employeeAttendance = isset($dailyAttendance[$employeeId]) ? $dailyAttendance[$employeeId] : collect();
+                                            $attendanceByDate = $employeeAttendance->keyBy(fn($item) => \Carbon\Carbon::parse($item->attendance_date)->format('d-m-Y'));
+                                            $presentCount = $employeeAttendance->where('attendance_status', 'P')->count();
 
-                                                    $totalNationalWages += $detail->totalWagesForNationalHolidays ?? 0;
-                                                    $totalRegionalWages += $detail->totalWagesForRegionalAndOptionalHolidays ?? 0;
-                                                    $totalAbsent += $detail->noOfAbsentDays ?? 0;
-
+                                            $totalNationalWages += $detail->totalWagesForNationalHolidays ?? 0;
+                                            $totalRegionalWages += $detail->totalWagesForRegionalAndOptionalHolidays ?? 0;
+                                            $totalAbsent += $detail->noOfAbsentDays ?? 0;
                                         @endphp
 
                                         <tr>
                                             <td style="border: 1px solid black; width: 40px; text-align: center;">{{ $index + 1 }}</td>
-                                            <td style="border: 1px solid black; text-align: left;">{{ $detail->fullname }}</td>
-                                            <td style="border: 1px solid black; text-align: center;">{{ $detail->employee_id }}</td>
-                                            <td style="border: 1px solid black; text-align: center;">@if (!empty($detail->shift_start_time))
-                                                    {{ \Carbon\Carbon::parse($detail->shift_start_time)->format('g:i A') }}
-                                                @else Nil @endif</td>
+                                            <td style="border: 1px solid black; text-align: left;">{{ $detail->fullname ?? 'N/A' }}</td>
+                                            <td style="border: 1px solid black; text-align: center;">{{ $detail->employee_id ?? 'N/A' }}</td>
+                                            <td style="border: 1px solid black; text-align: center;">
+                                                {{ !empty($detail->shift_start_time) ? \Carbon\Carbon::parse($detail->shift_start_time)->format('g:i A') : 'Nil' }}
+                                            </td>
                                             <td style="border: 1px solid black; text-align: center;">{{ $detail->total_break_hours ?? 'Nil' }}</td>
-                                            <td style="border: 1px solid black; text-align: center;">@if (!empty($detail->shift_start_time))
-                                                    {{ \Carbon\Carbon::parse($detail->shift_start_time)->format('g:i A') }}
-                                                @else Nil @endif</td>
+                                            <td style="border: 1px solid black; text-align: center;">
+                                                {{ !empty($detail->shift_start_time) ? \Carbon\Carbon::parse($detail->shift_start_time)->format('g:i A') : 'Nil' }}
+                                            </td>
 
-                                                    @foreach ($dates as $date)
-                                                        @php
-                                                            $attendanceRecord = $attendanceByDate[$date] ?? null;
-                                                            $status = $attendanceRecord?->attendance_status ?? '-';
-                                                        @endphp
-                                                        <td style="border: 1px solid black; text-align: center;">{{ $status }}</td>
-                                                    @endforeach
+                                            @foreach ($dates as $date)
+                                                @php
+                                                    $attendanceRecord = $attendanceByDate[$date] ?? null;
+                                                    $status = $attendanceRecord?->attendance_status ?? '-';
+                                                @endphp
+                                                <td style="border: 1px solid black; text-align: center;">{{ $status }}</td>
+                                            @endforeach
 
-
-                                            <td style="border: 1px solid black; text-align: center;">{{ $detail->noOfPayableDays }}</td>
+                                            <td style="border: 1px solid black; text-align: center;">{{ $detail->noOfPayableDays ?? 0 }}</td>
                                             <td style="border: 1px solid black; text-align: center;">{{ ceil($detail->ot_hours ?? 0) }}</td>
-                                            <td style="border: 1px solid black; text-align: center;">{{ $detail->noOfAbsentDays }}</td>
-                                            <td style="border: 1px solid black; text-align: center;">{{ number_format($detail->totalWagesForNationalHolidays, 2) }}</td>
-                                            <td style="border: 1px solid black; text-align: center;">{{ number_format($detail->totalWagesForRegionalAndOptionalHolidays, 2) }}</td>
+                                            <td style="border: 1px solid black; text-align: center;">{{ $detail->noOfAbsentDays ?? 0 }}</td>
+                                            <td style="border: 1px solid black; text-align: center;">{{ number_format($detail->totalWagesForNationalHolidays ?? 0, 2) }}</td>
+                                            <td style="border: 1px solid black; text-align: center;">{{ number_format($detail->totalWagesForRegionalAndOptionalHolidays ?? 0, 2) }}</td>
                                             <td style="border: 1px solid black; text-align: center;">Nil</td>
                                         </tr>
                                     @endforeach
 
                                     <!-- Totals Row -->
                                     <tr>
-                                        <th style="border: 1px solid black;" colspan="6">Total</th>$presentCount 
+                                        <th style="border: 1px solid black;" colspan="6">Total</th>
                                         @foreach ($dates as $date)
-                                                <th style="border: 1px solid black; text-align: center;">{{ $dailyPCounts[$date] ?? 0 }}</th>
-                                            @endforeach
+                                            <th style="border: 1px solid black; text-align: center;">{{ $dailyPCounts[$date] ?? 0 }}</th>
+                                        @endforeach
 
-                                        <td style="border: 1px solid black; text-align: center;">{{$totalPayableDays }}</td>
-                                        <td style="border: 1px solid black; text-align: center;">{{ ceil($totalOtHours) }}</td>
+                                        <td style="border: 1px solid black; text-align: center;">{{ $totalPayableDays ?? 0 }}</td>
+                                        <td style="border: 1px solid black; text-align: center;">{{ ceil($totalOtHours ?? 0) }}</td>
                                         <td style="border: 1px solid black; text-align: center;">{{ $totalAbsent }}</td>
                                         <td style="border: 1px solid black; text-align: center;">{{ number_format($totalNationalWages, 2) }}</td>
                                         <td style="border: 1px solid black; text-align: center;">{{ number_format($totalRegionalWages, 2) }}</td>
