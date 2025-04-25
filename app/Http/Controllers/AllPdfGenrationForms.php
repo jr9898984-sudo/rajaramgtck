@@ -1185,12 +1185,11 @@ class AllPdfGenrationForms extends Controller
         $data['page'] = "ChildLabourFormA.child_labour_pdf_form_list";
         $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
         $state = $request->input('state');
-        $branchSelect = $request->input('branch');
-
-        $year = $request->get('year');
         // Fetch company hierarchy
         $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+        $branch = $request->query('branch', null);
 
+       
         // Start the query for fetching the attendance data
         $query = DB::table('attendance_register')
         ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
@@ -1216,9 +1215,10 @@ class AllPdfGenrationForms extends Controller
                 'emp_company_table.employee_id',
             );
 
-
-            if (!empty($branchSelect)) {
-                $query->where('child_labour.branch_entity_id', $branchSelect);
+            $branch = $request->query('branch', null);
+             // Apply branch filter if provided
+            if ($branch) {
+                $query->where('attendance_register.branch_entity_id', $branch);
             }
 
             if (!empty($state)) {
@@ -2244,13 +2244,9 @@ private function calculatePL($detailsData, $month, $employeeId)
         $StatesData = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
         // Fetch company hierarchy data
         $companies = $this->CompanyHierarchyController->getCompanyHierarchy();
-        $companySelect = $request->input('company');
-        $entitySelect = $request->input('entity');
-        $branchSelect = $request->input('branch');
-
+        $company = $request->query('company', null);$entity = $request->query('entity', null);
             $state = $request->input('state');
-        $branchSelect = $request->input('branch');
-        $monthYear = $request->input('month');
+        $monthYear = $request->input('month');$branch = $request->query('branch', null);
         // Set default month and year as current
         $currentMonth = now()->month;
         $currentYear = now()->year;
@@ -2269,7 +2265,7 @@ private function calculatePL($detailsData, $month, $employeeId)
             ->select(
                 'suspension.date_of_suspension',
                 'suspension.branch_entity_id',
-                'company_branch.branch_name',
+                'company_branch.branch_name','company_branch.company_entity_id',
                 'company_branch.branch_prefix',
                 'company_branch.registration_date',
                 'states.state_name',
@@ -2279,20 +2275,17 @@ private function calculatePL($detailsData, $month, $employeeId)
             ->selectRaw('YEAR(suspension.date_of_suspension) as year')
             ->selectRaw("DATE_FORMAT(suspension.date_of_suspension, '%Y-%m') as month_year")
             ->groupBy('suspension.branch_entity_id', 'month', 'year');
+            if ($entity) {
+                $query->where('company_branch.company_entity_id', $entity);
+            }
 
-        // Apply filters based on user selection
-        if (!empty($branchSelect)) {
-            $query->where('suspension.branch_entity_id', $branchSelect);
-        }
-
-        if (!empty($state)) {
-            $query->where('company_branch.branch_state_id', $state);
-        }
-        if (!empty($monthYear)) {
-            $query->whereRaw('MONTH(suspension.date_of_suspension) = ?', [$currentMonth])
-                  ->whereRaw('YEAR(suspension.date_of_suspension) = ?', [$currentYear]);
-        }
-
+             // Apply branch filter if provided
+            if ($branch) {
+                $query->where('suspension.branch_entity_id', $branch);
+            }
+            if ($state) {
+                $query->where('states.id', $state);
+            }
         // Execute the query and fetch results
         $detailsData = $query->get();
 
