@@ -175,33 +175,51 @@ $(document).ready(function () {
             error: function (xhr) {
                 $('#loader').fadeOut(); // Hide loader
 
-                let errorMessage = 'Something went wrong.';
-                let errorTitle = 'Upload Failed';
+                let showCustomError = false;
+                console.error(xhr);
+               
+                if (xhr.status === 400  && xhr.responseJSON) {
+                    const response = xhr.responseJSON;
 
-                if (xhr.status === 400 && xhr.responseJSON) {
-                    errorTitle = xhr.responseJSON.message || errorTitle;
-                    errorMessage = xhr.responseJSON.errors || errorMessage;
+                    if (response.message && response.errors) {
+                        errorTitle = response.message;
+                        errorMessage = response.errors;
+                        showCustomError = true;
+                    }
                 }
 
-                // Show the error but still offer to send email
-                Swal.fire({
-                    icon: 'warning',
-                    title: errorTitle,
-                    html: `<div style="text-align:left;">${errorMessage}</div><br><b>Do you still want to send this report to email?</b>`,
-                    showCancelButton: true,
-                    confirmButtonText: 'Yes, Send Email',
-                    cancelButtonText: 'No'
-                }).then((result) => {
-                    if (result.isConfirmed) {
-                        $('#loader').fadeIn(); // Show loader for email
-                        sendReportToEmail(form);
-                    } else {
-                        location.reload(); // Refresh page if user says "No"
-                    }
-                });
+                if (showCustomError) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: errorTitle,
+                        html: `<div style="text-align:left;">${errorMessage}</div><br><b>Do you still want to send this report to email?</b>`,
+                        showCancelButton: true,
+                        confirmButtonText: 'Yes, Send Email',
+                        cancelButtonText: 'No'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            $('#loader').fadeIn(); // Show loader for email
+                            sendReportToEmail(form);
+                        } else {
+                            location.reload(); // Refresh page if user says "No"
+                        }
+                    });
+                } else {
+                    const response = xhr.responseJSON;
+
+                    errorMessage = response.message;
+
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Request Failed',
+                        html: `<div style="text-align:center;">${errorMessage}</div><br><b><span style="color:red;">Please Contact Admin</span></b>`,
+                        confirmButtonText: 'OK'
+                    });
+                }
 
                 console.error(xhr.responseText);
             }
+
         });
 
         function offerEmailSend(form) {
