@@ -20,28 +20,35 @@
                                         <tr>
                                             <td colspan="3" style="font-weight: bold;">Name and Address of Establishment</td>
                                             <td colspan="8">
-                                                @if (isset($details) && count($details))
-                                                    {{ $details[0]->company_name ?? 'NIL' }}, <br>
-                                                    {{ $details[0]->branch_address ?? 'NIL' }} - 
-                                                    {{ $details[0]->location_code ?? 'NIL' }}, 
-                                                    {{ $details[0]->state_name ?? 'NIL' }}
-                                                @endif
+                                            @if (isset($details[0]))
+                                                {{ isset($details[0]->company_name) ? $details[0]->company_name : 'NIL' }},<br>
+                                                {{ isset($details[0]->branch_address) ? $details[0]->branch_address : 'NIL' }} -
+                                                {{ isset($details[0]->location_code) ? $details[0]->location_code : 'NIL' }},
+                                                {{ isset($details[0]->state_name) ? $details[0]->state_name : 'NIL' }}
+                                            @else
+                                                NIL
+                                            @endif
+
                                             </td>
                                         </tr>
                                         <tr>
                                             <td colspan="3" style="font-weight: bold;">Name and address of the Employer</td>
                                             <td colspan="8">
-                                                @if (isset($details) && count($details))
-                                                    {{ $details[0]->emp_name ?? 'NIL' }} <br>
-                                                    {{ $details[0]->branch_address ?? 'NIL' }} - 
-                                                    {{ $details[0]->location_code ?? 'NIL' }}, 
-                                                    {{ $details[0]->state_name ?? 'NIL' }}
-                                                @endif
+                                            @if (isset($details[0]))
+                                                {{ isset($details[0]->emp_name) ? $details[0]->emp_name : 'NIL' }}<br>
+                                                {{ isset($details[0]->branch_address) ? $details[0]->branch_address : 'NIL' }} -
+                                                {{ isset($details[0]->location_code) ? $details[0]->location_code : 'NIL' }},
+                                                {{ isset($details[0]->state_name) ? $details[0]->state_name : 'NIL' }}
+                                            @else
+                                                NIL
+                                            @endif
+
                                             </td>
                                         </tr>
                                         <tr>
                                             <td colspan="3" style="font-weight: bold;">Nature of work done by the Establishment</td>
-                                            <td colspan="8">{{ $details[0]->nature_of_work ?? 'NIL' }}</td>
+                                            <td colspan="8">{{ isset($details[0]->nature_of_work) ? $details[0]->nature_of_work : 'NIL' }}
+                                            </td>
                                         </tr>
                                         <tr>
                                         <th colspan="2">Month & Year</th>
@@ -55,9 +62,12 @@
 
                                             <th colspan="3">Place of Work</th>
                                             <td colspan="5">
-                                                @if (isset($details) && count($details))
-                                                    {{ $details[0]->city_name ?? 'NIL' }}
+                                                @if (isset($details[0]) && isset($details[0]->city_name))
+                                                {{ isset($details[0]->city_name) ? $details[0]->city_name : 'NIL' }}
+                                                @else
+                                                    NIL
                                                 @endif
+
                                             </td>
                                         </tr>
 

@@ -3000,7 +3000,7 @@ private function calculatePL($detailsData, $month, $employeeId)
                         'totalSaturdays' => $totalSaturdays,
                         'totalWorkingDays' => $totalWorkingDays,
                         'totalHolidays' => $totalHolidays,
-                        'page' => 'pdfformate.pdfformU',
+                        'page' => 'pdfFormate.pdfformU',
                         'is_pdf' => true,
                     ];
 
