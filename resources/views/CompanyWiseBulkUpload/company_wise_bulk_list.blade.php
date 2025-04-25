@@ -1,7 +1,7 @@
 <!-- Wrapper Start -->
 <div class="wrapper">
     <!-- Loader -->
-    <div id="loader" style="display: none;">
+    <div id="loader">
         <div class="loader-content">
             <div class="spinner"></div>
             <div class="loader-text">Processing your request, please wait...</div>
@@ -90,8 +90,10 @@
                                             <td>{{ $regAttendance->branch_prefix }}</td>
                                             <td>{{ \Carbon\Carbon::parse($regAttendance->monthly_start_date)->format('M Y') }}</td>
                                             <td>
+                                               
                                                 <form class="bulkForm" action="{{ route('store.s3-and-database-bulk-data') }}" method="POST">
                                                     @csrf
+                                                    <!-- hidden inputs -->
                                                     <input type="hidden" name="company_id" value="{{ $regAttendance->company_id ?? '' }}">
                                                     <input type="hidden" name="company_entity_id" value="{{ $regAttendance->company_entity_id ?? '' }}">
                                                     <input type="hidden" name="branch_entity_id" value="{{ $regAttendance->branch_entity_id ?? '' }}">
@@ -99,8 +101,9 @@
                                                     <input type="hidden" name="month" value="{{ \Carbon\Carbon::parse($regAttendance->monthly_start_date)->format('m') }}">
                                                     <input type="hidden" name="year" value="{{ \Carbon\Carbon::parse($regAttendance->monthly_start_date)->format('Y') }}">
                                                     <input type="hidden" name="email" value="{{ $userEmail }}">
-                                                    <button type="button" class="btn btn-primary btn-sm sendDataBtn">Download</button>
+                                                    <button type="submit" class="btn btn-primary btn-sm sendDataBtn">Download</button>
                                                 </form>
+
                                             </td>
                                         </tr>
                                         @endforeach
@@ -131,14 +134,8 @@
         }
     });
 
-    $(document).ready(function () {
-        // Show loader when any "Download" button is clicked
-        $('.sendDataBtn').on('click', function () {
-            const form = $(this).closest('form');
-            $('#loader').show(); // Show loader
-            form.submit(); // Submit the form
-        });
-    });
+   
+
 </script>
 
 <!-- Bootstrap CSS -->
@@ -152,3 +149,123 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <link href="assets/css/loader.css" rel="stylesheet">
+
+
+<script>
+$(document).ready(function () {
+    $('.bulkForm').on('submit', function (e) {
+        e.preventDefault(); // Stop default form submission
+
+        const form = $(this);
+        const formData = new FormData(this);
+
+        $('#loader').fadeIn(); // Show loader during upload
+
+        $.ajax({
+            url: form.attr('action'),
+            type: form.attr('method'),
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function (response) {
+                $('#loader').fadeOut();
+                // Full success: offer to send email
+                offerEmailSend(form);
+            },
+            error: function (xhr) {
+                $('#loader').fadeOut(); // Hide loader
+
+                let errorMessage = 'Something went wrong.';
+                let errorTitle = 'Upload Failed';
+
+                if (xhr.status === 400 && xhr.responseJSON) {
+                    errorTitle = xhr.responseJSON.message || errorTitle;
+                    errorMessage = xhr.responseJSON.errors || errorMessage;
+                }
+
+                // Show the error but still offer to send email
+                Swal.fire({
+                    icon: 'warning',
+                    title: errorTitle,
+                    html: `<div style="text-align:left;">${errorMessage}</div><br><b>Do you still want to send this report to email?</b>`,
+                    showCancelButton: true,
+                    confirmButtonText: 'Yes, Send Email',
+                    cancelButtonText: 'No'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $('#loader').fadeIn(); // Show loader for email
+                        sendReportToEmail(form);
+                    } else {
+                        location.reload(); // Refresh page if user says "No"
+                    }
+                });
+
+                console.error(xhr.responseText);
+            }
+        });
+
+        function offerEmailSend(form) {
+            Swal.fire({
+                title: 'Send to Email?',
+                text: 'Do you want to send this document to the registered email?',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, Send',
+                cancelButtonText: 'No'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $('#loader').fadeIn();
+                    sendReportToEmail(form);
+                } else {
+                    location.reload(); // Refresh page if user says "No"
+                }
+            });
+        }
+
+        function sendReportToEmail(form) {
+            const reportData = {
+                company_id: form.find('[name="company_id"]').val(),
+                entity_id: form.find('[name="company_entity_id"]').val(),
+                branch_id: form.find('[name="branch_entity_id"]').val(),
+                state_id: form.find('[name="state_id"]').val(),
+                month: form.find('[name="month"]').val(),
+                year: form.find('[name="year"]').val(),
+                email: form.find('[name="email"]').val(),
+                _token: '{{ csrf_token() }}'
+            };
+
+            $.ajax({
+                url: '{{ route("send.bulk.report") }}',
+                method: 'POST',
+                data: reportData,
+                success: function () {
+                    $('#loader').fadeOut();
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Email Sent',
+                        text: 'Document sent successfully!',
+                        confirmButtonText: 'OK'
+                    });
+                },
+                error: function (xhr) {
+                    $('#loader').fadeOut();
+
+                    let errorMessage = 'Failed to send email.';
+                    if (xhr.responseJSON && xhr.responseJSON.errors) {
+                        errorMessage = xhr.responseJSON.errors;
+                    }
+
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Email Error',
+                        text: errorMessage,
+                        confirmButtonText: 'OK'
+                    });
+
+                    console.error(xhr.responseText);
+                }
+            });
+        }
+    });
+});
+</script>

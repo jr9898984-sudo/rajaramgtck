@@ -35,15 +35,16 @@
                                     <tr>
                                         <th colspan="4" style="text-align: left;">Name of Establishment and postal address</th>
                                         <td colspan="8" style="text-align: left;">
-                                            {{ optional($FHEDCData[0])->company_name ?: '-' }},<br>
-                                            {{ optional($FHEDCData[0])->branch_address ?: '-' }},
-                                            - {{ optional($FHEDCData[0])->location_code ?: '-' }},
-                                            {{ optional($FHEDCData[0])->state_name ?: '-' }}
+                                            {{ isset($FHEDCData[0]->company_name) ? $FHEDCData[0]->company_name : '-' }},<br>
+                                            {{ isset($FHEDCData[0]->branch_address) ? $FHEDCData[0]->branch_address : '-' }},
+                                            - {{ isset($FHEDCData[0]->location_code) ? $FHEDCData[0]->location_code : '-' }},
+                                            {{ isset($FHEDCData[0]->state_name) ? $FHEDCData[0]->state_name : '-' }}
                                         </td>
                                         <th colspan="4" style="text-align: left;">Registration Certificate No:</th>
                                         <td colspan="8" style="text-align: left;">
-                                            {{ optional($FHEDCData[0])->reg_no ?: '-' }}
+                                            {{ isset($FHEDCData[0]->reg_no) ? $FHEDCData[0]->reg_no : '-' }}
                                         </td>
+
                                     </tr>
 
 
@@ -92,35 +93,46 @@
 
                                     @foreach($FHEDCData as $index => $details)
                                         <tr>
-                                            <td>{{ $index + 1 }}</td>
-                                            <td style="text-align: left;">{{ formatValue(optional($details)->first_name) }} {{ formatValue(optional($details)->middle_name) }} {{ formatValue(optional($details)->last_name) }}</td>
-                                            <td>{{ formatValue(optional($details)->employee_id) }}</td>
-                                            <td style="text-align: left;">{{ formatValue(optional($details)->gender) }}</td>
-                                            <td style="text-align: left;">{{ formatValue(optional($details)->father_name ?: optional($details)->spouse_name) }}</td>
-                                            <td>{{ formatValue(optional($details)->date_of_birth) }}</td>
-                                            <td>{{ formatValue(optional($details)->entity_date_of_joining) }}</td>
-                                            <td>{{ formatValue(optional($details)->designation_name) }}</td>
-                                            <td>{{ formatValue(optional($details)->current_address_line1) }}</td>
-                                            <td>{{ formatValue(optional($details)->permanent_address_line1) }}</td>
-                                            <td>{{ formatValue(optional($details)->PF_NO) }}</td>
-                                            <td>{{ formatValue(optional($details)->ESI_NO) }}</td>
-                                            <td>{{ formatValue(optional($details)->aadhaar_card_number) }}</td>
-                                            <td>{{ \Carbon\Carbon::parse(optional($details)->completion_480_days)->format('d M Y') }}</td>
-                                            <td>{{ \Carbon\Carbon::parse(optional($details)->completion_480_days)->format('d M Y') }}</td>
-
-                                            <td>{{ formatValue(optional($details)->date_of_suspension) }}</td>
-                                            <td>{{ implode(', ', array_filter([
-                                                formatValue(optional($details)->bank_account_number), 
-                                                formatValue(optional($details)->bank_name), 
-                                                formatValue(optional($details)->ifsc_code)
-                                            ])) }}</td>
+                                        <td>{{ $index + 1 }}</td>
+                                            <td style="text-align: left;">
+                                                {{ isset($details->first_name) ? formatValue($details->first_name) : '' }}
+                                                {{ isset($details->middle_name) ? formatValue($details->middle_name) : '' }}
+                                                {{ isset($details->last_name) ? formatValue($details->last_name) : '' }}
+                                            </td>
+                                            <td>{{ isset($details->employee_id) ? formatValue($details->employee_id) : '' }}</td>
+                                            <td style="text-align: left;">{{ isset($details->gender) ? formatValue($details->gender) : '' }}</td>
+                                            <td style="text-align: left;">
+                                                {{ isset($details->father_name) ? formatValue($details->father_name) : (isset($details->spouse_name) ? formatValue($details->spouse_name) : '') }}
+                                            </td>
+                                            <td>{{ isset($details->date_of_birth) ? formatValue($details->date_of_birth) : '' }}</td>
+                                            <td>{{ isset($details->entity_date_of_joining) ? formatValue($details->entity_date_of_joining) : '' }}</td>
+                                            <td>{{ isset($details->designation_name) ? formatValue($details->designation_name) : '' }}</td>
+                                            <td>{{ isset($details->current_address_line1) ? formatValue($details->current_address_line1) : '' }}</td>
+                                            <td>{{ isset($details->permanent_address_line1) ? formatValue($details->permanent_address_line1) : '' }}</td>
+                                            <td>{{ isset($details->PF_NO) ? formatValue($details->PF_NO) : '' }}</td>
+                                            <td>{{ isset($details->ESI_NO) ? formatValue($details->ESI_NO) : '' }}</td>
+                                            <td>{{ isset($details->aadhaar_card_number) ? formatValue($details->aadhaar_card_number) : '' }}</td>
+                                            <td>
+                                                {{ isset($details->completion_480_days) ? \Carbon\Carbon::parse($details->completion_480_days)->format('d M Y') : '' }}
+                                            </td>
+                                            <td>
+                                                {{ isset($details->completion_480_days) ? \Carbon\Carbon::parse($details->completion_480_days)->format('d M Y') : '' }}
+                                            </td>
+                                            <td>{{ isset($details->date_of_suspension) ? formatValue($details->date_of_suspension) : '' }}</td>
+                                            <td>
+                                                {{ implode(', ', array_filter([
+                                                    isset($details->bank_account_number) ? formatValue($details->bank_account_number) : '',
+                                                    isset($details->bank_name) ? formatValue($details->bank_name) : '',
+                                                    isset($details->ifsc_code) ? formatValue($details->ifsc_code) : ''
+                                                ])) }}
+                                            </td>
                                             <td>NIL</td>
-                                            <td>{{ formatValue(optional($details)->mobile_number) }}</td>
-                                            <td>{{ formatValue(optional($details)->official_email) }}</td>
+                                            <td>{{ isset($details->mobile_number) ? formatValue($details->mobile_number) : '' }}</td>
+                                            <td>{{ isset($details->official_email) ? formatValue($details->official_email) : '' }}</td>
                                             <td>NIL</td>
-                                            <td>{{ formatValue(optional($details)->employee_status_date) }}</td>
-                                            <td>{{ formatValue(optional($details)->employee_status) }}</td>
-                                            <td>{{ formatValue(optional($details)->REMARKS) }}</td>
+                                            <td>{{ isset($details->employee_status_date) ? formatValue($details->employee_status_date) : '' }}</td>
+                                            <td>{{ isset($details->employee_status) ? formatValue($details->employee_status) : '' }}</td>
+                                            <td>{{ isset($details->REMARKS) ? formatValue($details->REMARKS) : '' }}</td>
                                         </tr>
                                     @endforeach
 
@@ -144,4 +156,3 @@
         </div> <!-- Container -->
     </div> <!-- Content Page -->
 </div> <!-- Wrapper -->
-
