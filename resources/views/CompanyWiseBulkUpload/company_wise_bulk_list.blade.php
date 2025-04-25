@@ -1,7 +1,7 @@
 <!-- Wrapper Start -->
 <div class="wrapper">
     <!-- Loader -->
-    <div id="loader">
+    <div id="loader" style="display: none;">
         <div class="loader-content">
             <div class="spinner"></div>
             <div class="loader-text">Processing your request, please wait...</div>
