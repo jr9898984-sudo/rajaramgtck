@@ -43,8 +43,7 @@ class LeaveRegisterController extends Controller
     $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
     
     $state = $request?->input('state');
-    // $branchSelect = $request?->input('branch');
-    // $year = $request?->get('year');
+    
     $branch = $request->query('branch', null);
 
     $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
