@@ -1,4 +1,5 @@
 <?php
+
 namespace App\Helpers;
 
 use Illuminate\Support\Facades\Storage;
@@ -15,19 +16,17 @@ class S3UploadHelper
      */
     public static function uploadToCustomBucket($fileContent, $destinationPath, $bucketName = 'greentickhrbulkdownload')
     {
-        // Build custom S3 disk with dynamic bucket name
         $disk = Storage::build([
             'driver' => 's3',
-            'key' => config('filesystems.disks.s3.key'),
-            'secret' => config('filesystems.disks.s3.secret'),
-            'region' => config('filesystems.disks.s3.region'),
+            'key' => env('AWS_ACCESS_KEY_ID'),
+            'secret' => env('AWS_SECRET_ACCESS_KEY'),
+            'region' => env('AWS_DEFAULT_REGION'),
             'bucket' => $bucketName,
-            'url' => 'https://' . $bucketName . '.s3.' . config('filesystems.disks.s3.region') . '.amazonaws.com',
-            'endpoint' => config('filesystems.disks.s3.endpoint'),
-            'use_path_style_endpoint' => config('filesystems.disks.s3.use_path_style_endpoint', false),
+            'url' => 'https://' . $bucketName . '.s3.' . env('AWS_DEFAULT_REGION') . '.amazonaws.com',
+            'endpoint' => env('AWS_ENDPOINT'),
+            'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
         ]);
 
-        // Upload the file content to the custom S3 bucket
         $uploaded = $disk->put($destinationPath, $fileContent);
 
         return [
@@ -46,19 +45,17 @@ class S3UploadHelper
      */
     public static function fileExistsInCustomBucket($filePath, $bucketName = 'greentickhrbulkdownload')
     {
-        // Build custom S3 disk with dynamic bucket name
         $disk = Storage::build([
             'driver' => 's3',
-            'key' => config('filesystems.disks.s3.key'),
-            'secret' => config('filesystems.disks.s3.secret'),
-            'region' => config('filesystems.disks.s3.region'),
+            'key' => env('AWS_ACCESS_KEY_ID'),
+            'secret' => env('AWS_SECRET_ACCESS_KEY'),
+            'region' => env('AWS_DEFAULT_REGION'),
             'bucket' => $bucketName,
-            'url' => 'https://' . $bucketName . '.s3.' . config('filesystems.disks.s3.region') . '.amazonaws.com',
-            'endpoint' => config('filesystems.disks.s3.endpoint'),
-            'use_path_style_endpoint' => config('filesystems.disks.s3.use_path_style_endpoint', false),
+            'url' => 'https://' . $bucketName . '.s3.' . env('AWS_DEFAULT_REGION') . '.amazonaws.com',
+            'endpoint' => env('AWS_ENDPOINT'),
+            'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
         ]);
 
-        // Check if the file exists in the custom S3 bucket
         return $disk->exists($filePath);
     }
 }
