@@ -30,32 +30,32 @@
                                     </tr>
                                   
                                     <tr>
-                                        <th colspan="5" style="text-align: left;">Name of Establishment and postal address</th>
-                                        <td colspan="8" style="text-align: left;">
-                                            @php 
-                                                $data = !empty($details) && isset($details[0]) ? $details[0] : (!empty($detailsnillData) && isset($detailsnillData[0]) ? $detailsnillData[0] : []);
-                                            @endphp
+                                                <th colspan="5" style="text-align: left;">Name of Establishment and postal address</th>
+                                                <td colspan="8" style="text-align: left;">
+                                                    @php 
+                                                        $data = isset($details[0]) ? $details[0] : (isset($detailsnillData[0]) ? $detailsnillData[0] : []);
+                                                    @endphp
 
-                                            {{ $data['company_name'] ?? 'No company name available' }},<br>
-                                            {{ $data['branch_address'] ?? 'No branch name available' }} - 
-                                            {{ $data['location_code'] ?? 'No location code available' }}, 
-                                            {{ $data['state_name'] ?? 'No State available' }}
-                                        </td>
-                                    </tr>
+                                                    {{ isset($data['company_name']) ? $data['company_name'] : 'No company name available' }},<br>
+                                                    {{ isset($data['branch_address']) ? $data['branch_address'] : 'No branch name available' }} - 
+                                                    {{ isset($data['location_code']) ? $data['location_code'] : 'No location code available' }}, 
+                                                    {{ isset($data['state_name']) ? $data['state_name'] : 'No State available' }}
+                                                </td>
+                                            </tr>
 
-                                    <tr>
-                                        <th colspan="5" style="text-align: left;">
-                                            Name and residential address of the employer including the Managing Agent / 
-                                            Managing Director in charge of day-to-day affairs of the establishment owned 
-                                            by a body corporate or Association
-                                        </th>
-                                        <td colspan="8" style="text-align: left;">
-                                            {{ $data['emp_name'] ?? 'No Employer name available' }}, Director <br>
-                                            {{ $data['branch_address'] ?? 'No branch name available' }} - 
-                                            {{ $data['location_code'] ?? 'No location code available' }}, 
-                                            {{ $data['state_name'] ?? 'No State available' }}
-                                        </td>
-                                    </tr>
+                                            <tr>
+                                                <th colspan="5" style="text-align: left;">
+                                                    Name and residential address of the employer including the Managing Agent / 
+                                                    Managing Director in charge of day-to-day affairs of the establishment owned 
+                                                    by a body corporate or Association
+                                                </th>
+                                                <td colspan="8" style="text-align: left;">
+                                                    {{ isset($data['emp_name']) ? $data['emp_name'] : 'No Employer name available' }}, Director <br>
+                                                    {{ isset($data['branch_address']) ? $data['branch_address'] : 'No branch name available' }} - 
+                                                    {{ isset($data['location_code']) ? $data['location_code'] : 'No location code available' }}, 
+                                                    {{ isset($data['state_name']) ? $data['state_name'] : 'No State available' }}
+                                                </td>
+                                            </tr>
 
                                             <tr>
                                                     <th colspan="5" style="text-align: left;">Month</th>

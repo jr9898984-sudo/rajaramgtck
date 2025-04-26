@@ -18,6 +18,8 @@
                             <th>Directory Name</th>
                             <th>View File Name</th>
                             <th>Function URL Name</th>
+                            <th>Bulk pdf save function</th>
+
                             <th>Actions</th>
                         </tr>
                     </thead>

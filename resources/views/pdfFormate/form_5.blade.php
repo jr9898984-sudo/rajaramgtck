@@ -20,43 +20,54 @@
                                         <tr>
                                             <td colspan="3" style="font-weight: bold;">Name and Address of Establishment</td>
                                             <td colspan="8">
-                                                @if (isset($details) && count($details))
-                                                    {{ $details[0]->company_name ?? 'NIL' }}, <br>
-                                                    {{ $details[0]->branch_address ?? 'NIL' }} - 
-                                                    {{ $details[0]->location_code ?? 'NIL' }}, 
-                                                    {{ $details[0]->state_name ?? 'NIL' }}
-                                                @endif
+                                            @if (isset($details[0]))
+                                                {{ isset($details[0]->company_name) ? $details[0]->company_name : 'NIL' }},<br>
+                                                {{ isset($details[0]->branch_address) ? $details[0]->branch_address : 'NIL' }} -
+                                                {{ isset($details[0]->location_code) ? $details[0]->location_code : 'NIL' }},
+                                                {{ isset($details[0]->state_name) ? $details[0]->state_name : 'NIL' }}
+                                            @else
+                                                NIL
+                                            @endif
+
                                             </td>
                                         </tr>
                                         <tr>
                                             <td colspan="3" style="font-weight: bold;">Name and address of the Employer</td>
                                             <td colspan="8">
-                                                @if (isset($details) && count($details))
-                                                    {{ $details[0]->emp_name ?? 'NIL' }} <br>
-                                                    {{ $details[0]->branch_address ?? 'NIL' }} - 
-                                                    {{ $details[0]->location_code ?? 'NIL' }}, 
-                                                    {{ $details[0]->state_name ?? 'NIL' }}
-                                                @endif
+                                            @if (isset($details[0]))
+                                                {{ isset($details[0]->emp_name) ? $details[0]->emp_name : 'NIL' }}<br>
+                                                {{ isset($details[0]->branch_address) ? $details[0]->branch_address : 'NIL' }} -
+                                                {{ isset($details[0]->location_code) ? $details[0]->location_code : 'NIL' }},
+                                                {{ isset($details[0]->state_name) ? $details[0]->state_name : 'NIL' }}
+                                            @else
+                                                NIL
+                                            @endif
+
                                             </td>
                                         </tr>
                                         <tr>
                                             <td colspan="3" style="font-weight: bold;">Nature of work done by the Establishment</td>
-                                            <td colspan="8">{{ $details[0]->nature_of_work ?? 'NIL' }}</td>
+                                            <td colspan="8">{{ isset($details[0]->nature_of_work) ? $details[0]->nature_of_work : 'NIL' }}
+                                            </td>
                                         </tr>
                                         <tr>
                                         <th colspan="2">Month & Year</th>
                                         <td colspan="1">
-                                            {{ !empty($details[0]->monthly_start_date) 
+                                            {{ isset($details[0]->monthly_start_date) 
                                                 ? \Carbon\Carbon::parse($details[0]->monthly_start_date)->format('M - Y') 
                                                 : 'NIL' 
                                             }}
                                         </td>
 
+
                                             <th colspan="3">Place of Work</th>
                                             <td colspan="5">
-                                                @if (isset($details) && count($details))
-                                                    {{ $details[0]->city_name ?? 'NIL' }}
+                                                @if (isset($details[0]) && isset($details[0]->city_name))
+                                                {{ isset($details[0]->city_name) ? $details[0]->city_name : 'NIL' }}
+                                                @else
+                                                    NIL
                                                 @endif
+
                                             </td>
                                         </tr>
 
@@ -77,11 +88,11 @@
                                     <tbody>
                                     <tr>
                                     <tr style="text-align: center;">
-                                        @for ($i = 1; $i <= 11; $i++)
-                                            <td>{{ $i }}</td>
-                                        @endfor
-                                    </tr>
+                                            @for ($i = 1; $i <= 11; $i++)
+                                                <td>{{ $i }}</td>
+                                            @endfor
                                         </tr>
+
                                         @if($details->isEmpty() || $details->every(function($item) {
                                             return empty($item->fullname) && 
                                                 empty($item->father_name) &&
@@ -104,28 +115,27 @@
                                             @foreach($details as $detailsValue)
                                                 <tr>
                                                     <td class="center-align" style="font-weight: bold;">{{ $i++ }}</td>
-                                                    <td class="left-align">{{ $detailsValue->fullname ?? 'NIL' }}</td>
-                                                    <td class="left-align">{{ $detailsValue->father_name ?? 'NIL' }}</td>
+                                                    <td class="left-align">{{ isset($detailsValue->fullname) ? $detailsValue->fullname : 'NIL' }}</td>
+                                                    <td class="left-align">{{ isset($detailsValue->father_name) ? $detailsValue->father_name : 'NIL' }}</td>
                                                     <td class="center-align">
-                                                        {{ !empty($detailsValue->date_of_birth) 
+                                                        {{ isset($detailsValue->date_of_birth) && !empty($detailsValue->date_of_birth) 
                                                             ? \Carbon\Carbon::parse($detailsValue->date_of_birth)->format('d M, Y') 
                                                             : 'NIL' }}
                                                     </td>
-                                                    <td class="center-align">{{ $detailsValue->permanent_address ?? 'NIL' }}</td>
+                                                    <td class="center-align">{{ isset($detailsValue->permanent_address) ? $detailsValue->permanent_address : 'NIL' }}</td>
                                                     <td class="center-align">
-                                                        {{ !empty($detailsValue->date_of_joining) 
+                                                        {{ isset($detailsValue->date_of_joining) && !empty($detailsValue->date_of_joining) 
                                                             ? \Carbon\Carbon::parse($detailsValue->date_of_joining)->format('d M, Y') 
                                                             : 'NIL' }}
                                                     </td>
-                                                    <td class="center-align">{{ $detailsValue->work ?? 'NIL' }}</td>
-                                                    <td class="center-align">{{ $detailsValue->daily_hours_of_work ?? 'NIL' }}</td>
-                                                    <td class="center-align">{{ $detailsValue->intervals_of_rest ?? 'NIL' }}</td>
-                                                    <td class="center-align">{{ $detailsValue->wages_paid ?? 'NIL' }}</td>
-                                                    <td class="center-align">{{ $detailsValue->remarks ?? 'NIL' }}</td>
+                                                    <td class="center-align">{{ isset($detailsValue->work) ? $detailsValue->work : 'NIL' }}</td>
+                                                    <td class="center-align">{{ isset($detailsValue->daily_hours_of_work) ? $detailsValue->daily_hours_of_work : 'NIL' }}</td>
+                                                    <td class="center-align">{{ isset($detailsValue->intervals_of_rest) ? $detailsValue->intervals_of_rest : 'NIL' }}</td>
+                                                    <td class="center-align">{{ isset($detailsValue->wages_paid) ? $detailsValue->wages_paid : 'NIL' }}</td>
+                                                    <td class="center-align">{{ isset($detailsValue->remarks) ? $detailsValue->remarks : 'NIL' }}</td>
                                                 </tr>
                                             @endforeach
                                         @endif
-
 
 
                                     </tbody>

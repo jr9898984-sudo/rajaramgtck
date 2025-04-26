@@ -92,77 +92,78 @@
 
                                     </thead>
                                     <tbody>
-    @php $hasData = false; @endphp
+                                        @php $hasData = false; @endphp
 
-    @foreach ($details as $index => $item)
-        @if (!empty($item['ot_dates']))
-            @php
-                $hasData = true;
+                                        @foreach ($details as $index => $item)
+                                            @if (isset($item['ot_dates']) && !empty($item['ot_dates']))
+                                                @php
+                                                    $hasData = true;
 
-                $earned_wages_total = (float) ($item['earned_wages_total'] ?? 0);
-                $no_of_payable_days = (float) ($item['payable_days'] ?? 0);
-                $total_ot_hours_worked = (float) ($item['ot_hours'] ?? 0);
+                                                    $earned_wages_total = isset($item['earned_wages_total']) ? (float) $item['earned_wages_total'] : 0;
+                                                    $no_of_payable_days = isset($item['payable_days']) ? (float) $item['payable_days'] : 0;
+                                                    $total_ot_hours_worked = isset($item['ot_hours']) ? (float) $item['ot_hours'] : 0;
 
-                if ($no_of_payable_days <= 0) {
-                    $normalrate = $overtimerate = $normalearnings = $overtimeearnings = $totalearnings = 'NIL';
-                } else {
-                    $normalrate = $earned_wages_total / ($no_of_payable_days * 8);
-                    $overtimerate = ($earned_wages_total * 2) / ($no_of_payable_days * 8);
-                    $normalearnings = $normalrate * 8;
-                    $overtimeearnings = $overtimerate * $total_ot_hours_worked;
-                    $totalearnings = $overtimeearnings;
-                }
-            @endphp
+                                                    if ($no_of_payable_days <= 0) {
+                                                        $normalrate = $overtimerate = $normalearnings = $overtimeearnings = $totalearnings = 'NIL';
+                                                    } else {
+                                                        $normalrate = $earned_wages_total / ($no_of_payable_days * 8);
+                                                        $overtimerate = ($earned_wages_total * 2) / ($no_of_payable_days * 8);
+                                                        $normalearnings = $normalrate * 8;
+                                                        $overtimeearnings = $overtimerate * $total_ot_hours_worked;
+                                                        $totalearnings = $overtimeearnings;
+                                                    }
+                                                @endphp
 
-            <tr style="text-align: center;">
-                <td>{{ $loop->iteration }}</td>
-                <td>{{ $item['employee_id'] ?? 'NIL' }}</td>
-                <td style="text-align: left;">{{ $item['employee_name'] ?? 'NIL' }}</td>
-                <td style="text-align: left;">{{ $item['father_name'] ?? 'NIL' }}</td>
-                <td style="text-align: left;">{{ $item['gender'] ?? 'NIL' }}</td>
-                <td style="text-align: left;">
-                    {{ ($item['designation'] ?? 'NIL') }} & {{ ($item['department'] ?? 'NIL') }}
-                </td>
+                                                <tr style="text-align: center;">
+                                                    <td>{{ $loop->iteration }}</td>
+                                                    <td>{{ isset($item['employee_id']) ? $item['employee_id'] : 'NIL' }}</td>
+                                                    <td style="text-align: left;">{{ isset($item['employee_name']) ? $item['employee_name'] : 'NIL' }}</td>
+                                                    <td style="text-align: left;">{{ isset($item['father_name']) ? $item['father_name'] : 'NIL' }}</td>
+                                                    <td style="text-align: left;">{{ isset($item['gender']) ? $item['gender'] : 'NIL' }}</td>
+                                                    <td style="text-align: left;">
+                                                        {{ isset($item['designation']) ? $item['designation'] : 'NIL' }} & {{ isset($item['department']) ? $item['department'] : 'NIL' }}
+                                                    </td>
 
-                <td>
-                    @foreach ($item['ot_dates'] as $date)
-                        {{ \Carbon\Carbon::parse($date)->format('d, M Y') }}<br>
-                    @endforeach
-                </td>
-                <td>{{ $total_ot_hours_worked ?: 'NIL' }}</td>
-                <td>{{ $total_ot_hours_worked ?: 'NIL' }}</td>
-                <td>8</td>
-                <td>{{ is_numeric($normalrate) ? number_format($normalrate, 2) : 'NIL' }}</td>
-                <td>{{ is_numeric($overtimerate) ? number_format($overtimerate, 2) : 'NIL' }}</td>
-                <td>{{ is_numeric($normalearnings) ? number_format($normalearnings, 2) : 'NIL' }}</td>
-                <td>{{ is_numeric($overtimeearnings) ? number_format($overtimeearnings, 2) : 'NIL' }}</td>
-                <td>{{ is_numeric($totalearnings) ? number_format($totalearnings, 2) : 'NIL' }}</td>
-                <td>-</td> <!-- date_of_payment not returned -->
-            </tr>
-        @endif
-    @endforeach
+                                                    <td>
+                                                        @foreach ($item['ot_dates'] as $date)
+                                                            {{ \Carbon\Carbon::parse($date)->format('d, M Y') }}<br>
+                                                        @endforeach
+                                                    </td>
+                                                    <td>{{ $total_ot_hours_worked ?: 'NIL' }}</td>
+                                                    <td>{{ $total_ot_hours_worked ?: 'NIL' }}</td>
+                                                    <td>8</td>
+                                                    <td>{{ is_numeric($normalrate) ? number_format($normalrate, 2) : 'NIL' }}</td>
+                                                    <td>{{ is_numeric($overtimerate) ? number_format($overtimerate, 2) : 'NIL' }}</td>
+                                                    <td>{{ is_numeric($normalearnings) ? number_format($normalearnings, 2) : 'NIL' }}</td>
+                                                    <td>{{ is_numeric($overtimeearnings) ? number_format($overtimeearnings, 2) : 'NIL' }}</td>
+                                                    <td>{{ is_numeric($totalearnings) ? number_format($totalearnings, 2) : 'NIL' }}</td>
+                                                    <td>-</td> <!-- date_of_payment not returned -->
+                                                </tr>
+                                            @endif
+                                        @endforeach
 
-    @if (!$hasData)
-        <tr style="text-align: center;">
-            <td>1</td>
-            <td>NIL</td>
-            <td style="text-align: left;">NIL</td>
-            <td style="text-align: left;">NIL</td>
-            <td style="text-align: left;">NIL</td>
-            <td style="text-align: left;">NIL & NIL</td>
-            <td>NIL</td>
-            <td>NIL</td>
-            <td>NIL</td>
-            <td>8</td>
-            <td>NIL</td>
-            <td>NIL</td>
-            <td>NIL</td>
-            <td>NIL</td>
-            <td>NIL</td>
-            <td>NIL</td>
-        </tr>
-    @endif
-</tbody>
+                                        @if (!$hasData)
+                                            <tr style="text-align: center;">
+                                                <td>1</td>
+                                                <td>NIL</td>
+                                                <td style="text-align: left;">NIL</td>
+                                                <td style="text-align: left;">NIL</td>
+                                                <td style="text-align: left;">NIL</td>
+                                                <td style="text-align: left;">NIL & NIL</td>
+                                                <td>NIL</td>
+                                                <td>NIL</td>
+                                                <td>NIL</td>
+                                                <td>8</td>
+                                                <td>NIL</td>
+                                                <td>NIL</td>
+                                                <td>NIL</td>
+                                                <td>NIL</td>
+                                                <td>NIL</td>
+                                                <td>NIL</td>
+                                            </tr>
+                                        @endif
+                                    </tbody>
+
 
                                 </table>
                             </div> <!-- Table Responsive -->

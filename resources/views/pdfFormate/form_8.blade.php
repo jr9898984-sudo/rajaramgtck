@@ -21,17 +21,21 @@
                                     </tr>
                                     <tr>
                                         <td colspan="3">Name of Factory/Industrial Establishment</td>
-                                        <td colspan="9"style="font-weight: bold;" >@if (isset($details) && count($details))
-                                                    {{ $details[0]['company_name'] }}, <br>
-                                                    {{ $details[0]['branch_address'] }} - {{ $details[0]['location_code'] }}, {{ $details[0]['state_name'] }}
-                                                @endif</td>
+                                        <td colspan="9"style="font-weight: bold;" >@if (isset($details) && count($details) > 0)
+                                            {{ isset($details[0]['company_name']) ? $details[0]['company_name'] : 'Nill' }}, <br>
+                                            {{ isset($details[0]['branch_address']) ? $details[0]['branch_address'] : 'Nill' }} -
+                                            {{ isset($details[0]['location_code']) ? $details[0]['location_code'] : 'Nill' }},
+                                            {{ isset($details[0]['state_name']) ? $details[0]['state_name'] : 'Nill' }}
+                                        @endif
+                                        </td>
 
                                     </tr>
                                     <tr>
                                         <td colspan="3">Month</td>
-                                        <td colspan="9">@if (isset($details) && count($details))
-                                                    {{ \Carbon\Carbon::parse($details[0]['monthly_start_date'])->format('F-Y') }}
-                                        @endif</td>
+                                        <td colspan="9">@if (isset($details[0]['monthly_start_date']))
+                                            {{ isset($details[0]['monthly_start_date']) ? \Carbon\Carbon::parse($details[0]['monthly_start_date'])->format('F-Y') : 'Nill' }}
+                                        @endif
+                                        </td>
                                     </tr>
                                     
                                     
@@ -54,26 +58,39 @@
 
                                 </thead>
                                 <tbody>
-                                <?php $i=1; ?>  
-                                @foreach($details as $detail)
-                                    <tr style="text-align: center;">
-                                        <td>{{ $i++ }}</td>
-                                        <td>{{ $detail['employee_id'] ?? 'Nil' }}</td>
-                                        <td style="text-align: left;">{{ $detail['fullname'] ?? 'Nil' }}</td>
-                                        <td style="text-align: left;">{{ $detail['father_name'] ?? 'Nil' }}</td>
-                                        <td style="text-align: left;">{{ $detail['department_name'] ?? 'Nil' }}</td>
-                                        <td>{{ $detail['advance_amount_paid'] ?? 'Nil' }} and {{ isset($detail['advance_amount_date']) && \Carbon\Carbon::hasFormat($detail['advance_amount_date'], 'Y-m-d') ? \Carbon\Carbon::parse($detail['advance_amount_date'])->format('d M, Y') : 'Nil' }}</td>
-                                        <td>{{ $detail['advance_purpose'] ?? 'Nil' }}</td>
-                                        <td>{{ $detail['no_of_advance_installment'] ?? 'Nil' }}</td>
-                                        <td>{{ isset($detail['postponements_advance_date']) && \Carbon\Carbon::hasFormat($detail['postponements_advance_date'], 'Y-m-d') ? \Carbon\Carbon::parse($detail['postponements_advance_date'])->format('d M, Y') : 'Nil' }}</td>
-                                        <td>{{ ucfirst($detail['postponements_granted'] ?? 'Nil') }}</td>
-                                        <td>{{ isset($detail['date_of_total_amount_repaid']) && \Carbon\Carbon::hasFormat($detail['date_of_total_amount_repaid'], 'Y-m-d') ? \Carbon\Carbon::parse($detail['date_of_total_amount_repaid'])->format('d M, Y') : 'Nil' }}</td>
-                                        <td>{{ $detail['remarks'] ?? 'Nil' }}</td>
-                                    </tr>
-                                @endforeach
+                                <?php $i = 1; ?>  
+                            @foreach($details as $detail)
+                            <tr style="text-align: center;">
+                                <td>{{ $i++ }}</td>
+                                <td>{{ isset($detail['employee_id']) ? $detail['employee_id'] : 'Nil' }}</td>
+                                <td style="text-align: left;">{{ isset($detail['fullname']) ? $detail['fullname'] : 'Nil' }}</td>
+                                <td style="text-align: left;">{{ isset($detail['father_name']) ? $detail['father_name'] : 'Nil' }}</td>
+                                <td style="text-align: left;">{{ isset($detail['department_name']) ? $detail['department_name'] : 'Nil' }}</td>
+                                <td>
+                                    {{ isset($detail['advance_amount_paid']) ? $detail['advance_amount_paid'] : 'Nil' }} and
+                                    {{ isset($detail['advance_amount_date']) && $detail['advance_amount_date'] != 'Nil' 
+                                        ? \Carbon\Carbon::parse($detail['advance_amount_date'])->format('d M, Y') 
+                                        : 'Nil' }}
+                                </td>
+                                <td>{{ isset($detail['advance_purpose']) ? $detail['advance_purpose'] : 'Nil' }}</td>
+                                <td>{{ isset($detail['no_of_advance_installment']) ? $detail['no_of_advance_installment'] : 'Nil' }}</td>
+                                <td>
+                                    {{ isset($detail['postponements_advance_date']) && $detail['postponements_advance_date'] != 'Nil' 
+                                        ? \Carbon\Carbon::parse($detail['postponements_advance_date'])->format('d M, Y') 
+                                        : 'Nil' }}
+                                </td>
+                                <td>{{ isset($detail['postponements_granted']) ? ucfirst($detail['postponements_granted']) : 'Nil' }}</td>
+                                <td>
+                                    {{ isset($detail['date_of_total_amount_repaid']) && $detail['date_of_total_amount_repaid'] != 'Nil' 
+                                        ? \Carbon\Carbon::parse($detail['date_of_total_amount_repaid'])->format('d M, Y') 
+                                        : 'Nil' }}
+                                </td>
+                                <td>{{ isset($detail['remarks']) ? $detail['remarks'] : 'Nil' }}</td>
+                            </tr>
 
- 
-                                </tbody>
+                            @endforeach
+
+
                             </table>
 
 

@@ -40,13 +40,11 @@
                         
                         <div class="card-body">
                        
-                        <form action="{{ url('/child-labour-pdf-list') }}" method="GET">
-                        @include('states.state_wise_format')
+                        
+                           <form action="{{ url('child-labour-pdf-list') }}" method="GET">
+                                @include('states.state_wise_format')
 
-
-
-                           </form>
-
+                                </form>
                             <div class="table-responsive">
                             <table id="childLabourPdf" class="table table-striped table-bordered mt-4">
                             <thead>

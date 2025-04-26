@@ -33,7 +33,12 @@ class Maternity_Benefit extends Model
     'post_natal_confinement_date',
     'branch_code',
     'women_died_date',
+   'benefit_amount_paid',
+   'subsequent_amount_paid',
+   'bonus_paid',
    'illness_start_date',
+   'wages_paid_sec_10',
+   'wages_paid_sec_9',
     'illness_end_date'];
  
   

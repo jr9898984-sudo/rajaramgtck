@@ -57,7 +57,7 @@
                                         <td colspan="5" style="text-align: left;">Month and Year</td>
                                         <td colspan="25" style="text-align: left;">
                                             @if (isset($details) && isset($details[0]) && isset($details[0]['monthly_start_date']))
-                                                {{ \Carbon\Carbon::parse($details[0]['monthly_start_date'])->format('F-Y') }}
+                                            {{ isset($details[0]['monthly_start_date']) ? \Carbon\Carbon::parse($details[0]['monthly_start_date'])->format('F-Y') : 'Nill' }}
                                             @else
                                                 Nil
                                             @endif
@@ -111,31 +111,31 @@
                                                     <td>{{ isset($item['employee_ids']) && !empty($item['employee_ids']) && $item['employee_ids'] !== '-' ? $item['employee_ids'] : 'Nil' }}</td>
                                                     <td style="text-align: left;">{{ isset($item['fullname']) && !empty($item['fullname']) && $item['fullname'] !== '-' ? $item['fullname'] : 'Nil' }}</td>
                                                     
-                                                    <td>{{ isset($item['BASIC']) && is_numeric($item['BASIC']) && $item['BASIC'] !== '-' && (float) $item['BASIC'] != 0 ? (int) round($item['BASIC']) : 'Nil' }}</td>
-                                                    <td>{{ isset($item['DA_VDA']) && is_numeric($item['DA_VDA']) && $item['DA_VDA'] !== '-' && (float) $item['DA_VDA'] != 0 ? (int) round($item['DA_VDA']) : 'Nil' }}</td>
-                                                    <td>{{ isset($item['H_R_A']) && is_numeric($item['H_R_A']) && $item['H_R_A'] !== '-' && (float) $item['H_R_A'] != 0 ? (int) round($item['H_R_A']) : 'Nil' }}</td>
-                                                    <td>{{ isset($item['CONV']) && is_numeric($item['CONV']) && $item['CONV'] !== '-' && (float) $item['CONV'] != 0 ? (int) round($item['CONV']) : 'Nil' }}</td>
-                                                    <td>{{ isset($item['MED_ALLOW']) && is_numeric($item['MED_ALLOW']) && $item['MED_ALLOW'] !== '-' && (float) $item['MED_ALLOW'] != 0 ? (int) round($item['MED_ALLOW']) : 'Nil' }}</td>
-                                                    <td>{{ isset($item['ATTENDANCE_BONUS']) && is_numeric($item['ATTENDANCE_BONUS']) && $item['ATTENDANCE_BONUS'] !== '-' && (float) $item['ATTENDANCE_BONUS'] != 0 ? (int) round($item['ATTENDANCE_BONUS']) : 'Nil' }}</td>
-                                                    <td>{{ isset($item['SPL_ALL']) && is_numeric($item['SPL_ALL']) && $item['SPL_ALL'] !== '-' && (float) $item['SPL_ALL'] != 0 ? (int) round($item['SPL_ALL']) : 'Nil' }}</td>
-                                                    <td>{{ isset($item['OT']) && is_numeric($item['OT']) && $item['OT'] !== '-' && (float) $item['OT'] != 0 ? (int) round($item['OT']) : 'Nil' }}</td>
-                                                    <td>{{ isset($item['NFT']) && is_numeric($item['NFT']) && $item['NFT'] !== '-' && (float) $item['NFT'] != 0 ? (int) round($item['NFT']) : 'Nil' }}</td>
-                                                    <td>{{ isset($item['MATERNITY_BENEFIT']) && is_numeric($item['MATERNITY_BENEFIT']) && $item['MATERNITY_BENEFIT'] !== '-' && (float) $item['MATERNITY_BENEFIT'] != 0 ? (int) round($item['MATERNITY_BENEFIT']) : 'Nil' }}</td>
+                                                    <td>{{ isset($item['BASIC']) && is_numeric($item['BASIC']) && $item['BASIC'] !== '-' && (float) $item['BASIC'] != 0 ? (int) round($item['BASIC']) : '0' }}</td>
+                                                    <td>{{ isset($item['DA_VDA']) && is_numeric($item['DA_VDA']) && $item['DA_VDA'] !== '-' && (float) $item['DA_VDA'] != 0 ? (int) round($item['DA_VDA']) : '0' }}</td>
+                                                    <td>{{ isset($item['H_R_A']) && is_numeric($item['H_R_A']) && $item['H_R_A'] !== '-' && (float) $item['H_R_A'] != 0 ? (int) round($item['H_R_A']) : '0' }}</td>
+                                                    <td>{{ isset($item['CONV']) && is_numeric($item['CONV']) && $item['CONV'] !== '-' && (float) $item['CONV'] != 0 ? (int) round($item['CONV']) : '0' }}</td>
+                                                    <td>{{ isset($item['MED_ALLOW']) && is_numeric($item['MED_ALLOW']) && $item['MED_ALLOW'] !== '-' && (float) $item['MED_ALLOW'] != 0 ? (int) round($item['MED_ALLOW']) : '0' }}</td>
+                                                    <td>{{ isset($item['ATTENDANCE_BONUS']) && is_numeric($item['ATTENDANCE_BONUS']) && $item['ATTENDANCE_BONUS'] !== '-' && (float) $item['ATTENDANCE_BONUS'] != 0 ? (int) round($item['ATTENDANCE_BONUS']) : '0' }}</td>
+                                                    <td>{{ isset($item['SPL_ALL']) && is_numeric($item['SPL_ALL']) && $item['SPL_ALL'] !== '-' && (float) $item['SPL_ALL'] != 0 ? (int) round($item['SPL_ALL']) : '0' }}</td>
+                                                    <td>{{ isset($item['OT']) && is_numeric($item['OT']) && $item['OT'] !== '-' && (float) $item['OT'] != 0 ? (int) round($item['OT']) : '0' }}</td>
+                                                    <td>{{ isset($item['NFT']) && is_numeric($item['NFT']) && $item['NFT'] !== '-' && (float) $item['NFT'] != 0 ? (int) round($item['NFT']) : '0' }}</td>
+                                                    <td>{{ isset($item['MATERNITY_BENEFIT']) && is_numeric($item['MATERNITY_BENEFIT']) && $item['MATERNITY_BENEFIT'] !== '-' && (float) $item['MATERNITY_BENEFIT'] != 0 ? (int) round($item['MATERNITY_BENEFIT']) : '0' }}</td>
                                                     <td>{{ isset($item['OTHERS']) && is_numeric($item['OTHERS']) && $item['OTHERS'] !== '-' && (float) $item['OTHERS'] != 0 ? (int) round($item['OTHERS']) : 'Nil' }}</td>
-                                                    <td>{{ isset($item['SUSBSITENCE_ALLOWANCE_IF_ANY']) && is_numeric($item['SUSBSITENCE_ALLOWANCE_IF_ANY']) && $item['SUSBSITENCE_ALLOWANCE_IF_ANY'] !== '-' && (float) $item['SUSBSITENCE_ALLOWANCE_IF_ANY'] != 0 ? (int) round($item['SUSBSITENCE_ALLOWANCE_IF_ANY']) : 'Nil' }}</td>
-                                                    <td>{{ isset($item['EARNED_WAGES_TOTAL']) && is_numeric($item['EARNED_WAGES_TOTAL']) && $item['EARNED_WAGES_TOTAL'] !== '-' && (float) $item['EARNED_WAGES_TOTAL'] != 0 ? (int) round($item['EARNED_WAGES_TOTAL']) : 'Nil' }}</td>
-                                                    <td>{{ isset($item['ESI']) && is_numeric($item['ESI']) && $item['ESI'] !== '-' && (float) $item['ESI'] != 0 ? (int) round($item['ESI']) : 'Nil' }}</td>
-                                                    <td>{{ isset($item['PF']) && is_numeric($item['PF']) && $item['PF'] !== '-' && (float) $item['PF'] != 0 ? (int) round($item['PF']) : 'Nil' }}</td>
-                                                    <td>{{ isset($item['PT']) && is_numeric($item['PT']) && $item['PT'] !== '-' && (float) $item['PT'] != 0 ? (int) round($item['PT']) : 'Nil' }}</td>
-                                                    <td>{{ isset($item['TDS']) && is_numeric($item['TDS']) && $item['TDS'] !== '-' && (float) $item['TDS'] != 0 ? (int) round($item['TDS']) : 'Nil' }}</td>
-                                                    <td>{{ isset($item['SOCIETY']) && is_numeric($item['SOCIETY']) && $item['SOCIETY'] !== '-' && (float) $item['SOCIETY'] != 0 ? (int) round($item['SOCIETY']) : 'Nil' }}</td>
-                                                    <td>{{ isset($item['INSURANCE']) && is_numeric($item['INSURANCE']) && $item['INSURANCE'] !== '-' && (float) $item['INSURANCE'] != 0 ? (int) round($item['INSURANCE']) : 'Nil' }}</td>
-                                                    <td>{{ isset($item['SAL_ADV']) && is_numeric($item['SAL_ADV']) && $item['SAL_ADV'] !== '-' && (float) $item['SAL_ADV'] != 0 ? (int) round($item['SAL_ADV']) : 'Nil' }}</td>
-                                                    <td>{{ isset($item['FINES']) && is_numeric($item['FINES']) && $item['FINES'] !== '-' && (float) $item['FINES'] != 0 ? (int) round($item['FINES']) : 'Nil' }}</td>
-                                                    <td>{{ isset($item['DAMAGES_LOSS']) && is_numeric($item['DAMAGES_LOSS']) && $item['DAMAGES_LOSS'] !== '-' && (float) $item['DAMAGES_LOSS'] != 0 ? (int) round($item['DAMAGES_LOSS']) : 'Nil' }}</td>
-                                                    <td>Nil</td>
-                                                    <td>{{ isset($item['DEDUCTIONS_TOTAL']) && is_numeric($item['DEDUCTIONS_TOTAL']) && $item['DEDUCTIONS_TOTAL'] !== '-' && (float) $item['DEDUCTIONS_TOTAL'] != 0 ? (int) round($item['DEDUCTIONS_TOTAL']) : 'Nil' }}</td>
-                                                    <td>{{ isset($item['NET_PAYABLE']) && is_numeric($item['NET_PAYABLE']) && $item['NET_PAYABLE'] !== '-' && (float) $item['NET_PAYABLE'] != 0 ? (int) round($item['NET_PAYABLE']) : 'Nil' }}</td>
+                                                    <td>{{ isset($item['SUSBSITENCE_ALLOWANCE_IF_ANY']) && is_numeric($item['SUSBSITENCE_ALLOWANCE_IF_ANY']) && $item['SUSBSITENCE_ALLOWANCE_IF_ANY'] !== '-' && (float) $item['SUSBSITENCE_ALLOWANCE_IF_ANY'] != 0 ? (int) round($item['SUSBSITENCE_ALLOWANCE_IF_ANY']) : '0' }}</td>
+                                                    <td>{{ isset($item['EARNED_WAGES_TOTAL']) && is_numeric($item['EARNED_WAGES_TOTAL']) && $item['EARNED_WAGES_TOTAL'] !== '-' && (float) $item['EARNED_WAGES_TOTAL'] != 0 ? (int) round($item['EARNED_WAGES_TOTAL']) : '0' }}</td>
+                                                    <td>{{ isset($item['ESI']) && is_numeric($item['ESI']) && $item['ESI'] !== '-' && (float) $item['ESI'] != 0 ? (int) round($item['ESI']) : '0' }}</td>
+                                                    <td>{{ isset($item['PF']) && is_numeric($item['PF']) && $item['PF'] !== '-' && (float) $item['PF'] != 0 ? (int) round($item['PF']) : '0' }}</td>
+                                                    <td>{{ isset($item['PT']) && is_numeric($item['PT']) && $item['PT'] !== '-' && (float) $item['PT'] != 0 ? (int) round($item['PT']) : '0' }}</td>
+                                                    <td>{{ isset($item['TDS']) && is_numeric($item['TDS']) && $item['TDS'] !== '-' && (float) $item['TDS'] != 0 ? (int) round($item['TDS']) : '0' }}</td>
+                                                    <td>{{ isset($item['SOCIETY']) && is_numeric($item['SOCIETY']) && $item['SOCIETY'] !== '-' && (float) $item['SOCIETY'] != 0 ? (int) round($item['SOCIETY']) : '0' }}</td>
+                                                    <td>{{ isset($item['INSURANCE']) && is_numeric($item['INSURANCE']) && $item['INSURANCE'] !== '-' && (float) $item['INSURANCE'] != 0 ? (int) round($item['INSURANCE']) : '0' }}</td>
+                                                    <td>{{ isset($item['SAL_ADV']) && is_numeric($item['SAL_ADV']) && $item['SAL_ADV'] !== '-' && (float) $item['SAL_ADV'] != 0 ? (int) round($item['SAL_ADV']) : '0' }}</td>
+                                                    <td>{{ isset($item['FINES']) && is_numeric($item['FINES']) && $item['FINES'] !== '-' && (float) $item['FINES'] != 0 ? (int) round($item['FINES']) : '0' }}</td>
+                                                    <td>{{ isset($item['DAMAGES_LOSS']) && is_numeric($item['DAMAGES_LOSS']) && $item['DAMAGES_LOSS'] !== '-' && (float) $item['DAMAGES_LOSS'] != 0 ? (int) round($item['DAMAGES_LOSS']) : '0' }}</td>
+                                                    <td>0</td>
+                                                    <td>{{ isset($item['DEDUCTIONS_TOTAL']) && is_numeric($item['DEDUCTIONS_TOTAL']) && $item['DEDUCTIONS_TOTAL'] !== '-' && (float) $item['DEDUCTIONS_TOTAL'] != 0 ? (int) round($item['DEDUCTIONS_TOTAL']) : '0' }}</td>
+                                                    <td>{{ isset($item['NET_PAYABLE']) && is_numeric($item['NET_PAYABLE']) && $item['NET_PAYABLE'] !== '-' && (float) $item['NET_PAYABLE'] != 0 ? (int) round($item['NET_PAYABLE']) : '0' }}</td>
                                                     <td>{{ isset($item['MODE_OF_PAYMENT_CASH_CHEQUE_NO']) && $item['MODE_OF_PAYMENT_CASH_CHEQUE_NO'] !== '-' && !empty($item['MODE_OF_PAYMENT_CASH_CHEQUE_NO']) ? $item['MODE_OF_PAYMENT_CASH_CHEQUE_NO'] : 'Nil' }}</td>
                                                     <td></td>
 

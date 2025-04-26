@@ -33,13 +33,17 @@
                                     </tr>
                                   
                                     <tr>
-                                        <th  colspan="3" style="text-align: left;">Name and Address of the establishment</th>
-                                        <td colspan="3" style="text-align: left;">{{ $payRegisterDetails->isNotEmpty() ? $payRegisterDetails->first()->company_name : 'NIL' }},<br>
-                                                {{ $payRegisterDetails->isNotEmpty() ? $payRegisterDetails->first()->branch_address : 'NIL' }} -
-                                                {{ $payRegisterDetails->isNotEmpty() ? $payRegisterDetails->first()->location_code : 'NIL' }}<br>
-                                                {{ $payRegisterDetails->isNotEmpty() ? $payRegisterDetails->first()->state_name : 'NIL' }} </td>
-                                      
-                                    </tr>
+                                            <th colspan="3" style="text-align: left;">Name and Address of the establishment</th>
+                                            <td colspan="3" style="text-align: left;">
+                                                {{ isset($payRegisterDetails) && $payRegisterDetails->isNotEmpty() ? $payRegisterDetails->first()->company_name : 'NIL' }},
+                                                <br>
+                                                {{ isset($payRegisterDetails) && $payRegisterDetails->isNotEmpty() ? $payRegisterDetails->first()->branch_address : 'NIL' }} -
+                                                {{ isset($payRegisterDetails) && $payRegisterDetails->isNotEmpty() ? $payRegisterDetails->first()->location_code : 'NIL' }}
+                                                <br>
+                                                {{ isset($payRegisterDetails) && $payRegisterDetails->isNotEmpty() ? $payRegisterDetails->first()->state_name : 'NIL' }}
+                                            </td>
+                                        </tr>
+
                                 
                                                 <tr style="text-align: center;">
                                                 <th colspan="1">SL No.</th>

@@ -182,6 +182,13 @@
                         Accident Report
                     </a>
 
+                    <div class="sb-sidenav-menu-heading">Bulk PDF Download</div>
+                    <a class="nav-link {{ Request::is('company-wise-bulk') ? 'active' : '' }}"
+                        href="{{ url('/company-wise-bulk') }}">
+                        <div class="sb-nav-link-icon"><i class="fas fa-file-pdf"></i></div>
+                        Company Wise Bulk PDF
+                    </a>
+
                     <!-- PDF Generation Section -->
                     <div class="sb-sidenav-menu-heading">PDF Generation Forms</div>
                     <a class="nav-link {{ Request::is('State-wise-form-generation') ? 'active' : '' }}"

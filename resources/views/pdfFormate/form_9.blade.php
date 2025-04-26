@@ -20,17 +20,22 @@
                                     </tr>
                                     <tr>
                                         <td colspan="4" >Name and Address of Establishment</td>
-                                        <td colspan="17" style="font-weight: bold;"> @if (isset($details) && count($details))
-                                                    {{ $details[0]['company_name'] }}, <br>
-                                                    {{ $details[0]['branch_address'] }} - {{ $details[0]['location_code'] }}, {{ $details[0]['state_name'] }}
-                                                @endif
+                                        <td colspan="17" style="font-weight: bold;"> @if (isset($details) && count($details) > 0)
+                                            {{ isset($details[0]['company_name']) ? $details[0]['company_name'] : 'Nill' }}, <br>
+                                            {{ isset($details[0]['branch_address']) ? $details[0]['branch_address'] : 'Nill' }} -
+                                            {{ isset($details[0]['location_code']) ? $details[0]['location_code'] : 'Nill' }},
+                                            {{ isset($details[0]['state_name']) ? $details[0]['state_name'] : 'Nill' }}
+                                        @endif
+
                                     </tr>
                                     <tr>
                                         <td colspan="4">For the month of</td>
-                                        <td colspan="17">@if (isset($details) && count($details))
-                                                    {{ \Carbon\Carbon::parse($details[0]['monthly_start_date'])->format('F-Y') }}
-
-                                                @endif</td>
+                                        <td colspan="17">@if (isset($details[0]['monthly_start_date']))
+                                        {{ isset($details[0]['monthly_start_date']) ? \Carbon\Carbon::parse($details[0]['monthly_start_date'])->format('F-Y') : 'Nill' }}
+                                        @else
+                                            Nill
+                                        @endif
+                                        </td>
                                     </tr>
                                     
                                    
@@ -73,52 +78,53 @@
 
                                     @if (isset($details) && count($details))
                                         @foreach ($details as $index => $item)
+                                        <tr style="text-align: center;">
+                                            <td>{{ $loop->iteration }}</td>
+                                            <td style="text-align: left;">{{ isset($item['fullname']) ? $item['fullname'] : 'Nil' }}</td>
+                                            <td>{{ isset($item['employee_id']) ? $item['employee_id'] : 'Nil' }}</td>
+                                            <td style="text-align: left;">{{ isset($item['designation_name']) ? $item['designation_name'] : 'Nil' }}</td>
+                                            <td>{{ isset($item['total_basic']) ? $item['total_basic'] : 0 }}</td>
+                                            <td>{{ isset($item['ot']) ? $item['ot'] : 0 }}</td>
+                                            <td>{{ isset($item['allowance']) ? $item['allowance'] : 0 }}</td>
+                                            <td>0</td>
+                                            <td>{{ isset($item['earned_wages_total']) ? $item['earned_wages_total'] : 0 }}</td>
+                                            <td>{{ isset($item['fines']) ? $item['fines'] : 0 }}</td>
+                                            <td>{{ isset($item['deductions_total']) ? $item['deductions_total'] : 0 }}</td>
+                                            <td>{{ isset($item['deductions_total']) ? $item['deductions_total'] : 0 }}</td>
+                                            <td>{{ isset($item['total_basic']) ? $item['total_basic'] : 0 }}</td>
+                                            <td>{{ isset($item['ot']) ? $item['ot'] : 0 }}</td>
+                                            <td>{{ isset($item['total_allowance_deductions']) ? $item['total_allowance_deductions'] : 0 }}</td>
+                                            <td>0</td>
+                                            <td>{{ isset($item['net_payable']) ? $item['net_payable'] : 0 }}</td>
+                                            <td>{{ isset($item['basicwagesbalance']) ? $item['basicwagesbalance'] : 0 }}</td>
+                                            <td>{{ isset($item['otbalance']) ? $item['otbalance'] : 0 }}</td>
+                                            <td>{{ isset($item['bonusbalance']) ? $item['bonusbalance'] : 0 }}</td>
+                                            <td>{{ isset($item['daVdabalance']) ? $item['daVdabalance'] : 0 }}</td>
+                                        </tr>
 
-                                            <tr style="text-align: center;">
-                                                <td>{{ $loop->iteration }}</td>
-                                                <td style="text-align: left;">{{ $item['fullname'] }}</td>
-                                                <td>{{ $item['employee_id'] }}</td>
-                                                <td style="text-align: left;">{{ $item['designation_name'] }}</td>
-                                                <td>{{ $item['total_basic'] }}</td>
-                                                <td>{{ $item['ot'] }}</td>
-                                                <td>{{ $item['allowance'] }}</td>
-                                                <td>0</td>
-                                                <td>{{ $item['earned_wages_total'] }}</td>
-                                                <td>{{ $item['fines'] }}</td>
-                                                <td>{{ $item['deductions_total'] }}</td>
-                                                <td>{{ $item['deductions_total'] }}</td>
-                                                <td>{{ $item['total_basic'] }}</td>
-                                                <td>{{ $item['ot'] }}</td>
-                                                <td>{{ $item['total_allowance_deductions'] }}</td>
-                                                <td>0</td>
-                                                <td>{{ $item['net_payable'] }}</td>
-                                                <td>{{ $item['basicwagesbalance'] }}</td>
-                                                <td>{{ $item['otbalance'] }}</td>
-                                                <td>{{ $item['bonusbalance'] }}</td>
-                                                <td>{{ $item['daVdabalance'] }}</td>
-                                            </tr>
                                         @endforeach
 
                                         <tr style="height: 80px;">
                                             <th colspan="4">Total</th>
-                                            <th>{{ $details->sum('total_basic') }}</th>
-                                            <th>{{ $details->sum(function ($item) { return is_numeric($item['ot']) ? $item['ot'] : 0; }) }}</th>
-                                            <th>{{ $details->sum('allowance') }}</th>
+                                            <th>{{ $details->sum(fn($item) => is_numeric($item['total_basic'] ?? null) ? (float)$item['total_basic'] : 0) }}</th>
+                                            <th>{{ $details->sum(fn($item) => is_numeric($item['ot'] ?? null) ? (float)$item['ot'] : 0) }}</th>
+                                            <th>{{ $details->sum(fn($item) => is_numeric($item['allowance'] ?? null) ? (float)$item['allowance'] : 0) }}</th>
                                             <th>0</th>
-                                            <th>{{ $details->sum('earned_wages_total') }}</th>
-                                            <th>{{ $details->sum(function ($item) { return is_numeric($item['fines']) ? $item['fines'] : 0; }) }}</th>
-                                            <th>{{ $details->sum('deductions_total') }}</th>
-                                            <th>{{ $details->sum('deductions_total') }}</th>
-                                            <th>{{ $details->sum('total_basic') }}</th>
-                                            <th>{{ $details->sum(function ($item) { return is_numeric($item['ot']) ? $item['ot'] : 0; }) }}</th>
-                                            <th>{{ $details->sum('total_allowance_deductions') }}</th>
+                                            <th>{{ $details->sum(fn($item) => is_numeric($item['earned_wages_total'] ?? null) ? (float)$item['earned_wages_total'] : 0) }}</th>
+                                            <th>{{ $details->sum(fn($item) => is_numeric($item['fines'] ?? null) ? (float)$item['fines'] : 0) }}</th>
+                                            <th>{{ $details->sum(fn($item) => is_numeric($item['deductions_total'] ?? null) ? (float)$item['deductions_total'] : 0) }}</th>
+                                            <th>{{ $details->sum(fn($item) => is_numeric($item['deductions_total'] ?? null) ? (float)$item['deductions_total'] : 0) }}</th>
+                                            <th>{{ $details->sum(fn($item) => is_numeric($item['total_basic'] ?? null) ? (float)$item['total_basic'] : 0) }}</th>
+                                            <th>{{ $details->sum(fn($item) => is_numeric($item['ot'] ?? null) ? (float)$item['ot'] : 0) }}</th>
+                                            <th>{{ $details->sum(fn($item) => is_numeric($item['total_allowance_deductions'] ?? null) ? (float)$item['total_allowance_deductions'] : 0) }}</th>
                                             <th>0</th>
-                                            <th>{{ $details->sum('net_payable') }}</th>
-                                            <th>{{ $details->sum(function ($item) { return is_numeric($item['basicwagesbalance']) ? $item['basicwagesbalance'] : 0; }) }}</th>
-                                            <th>{{ $details->sum(function ($item) { return is_numeric($item['otbalance']) ? $item['otbalance'] : 0; }) }}</th>
-                                            <th>{{ $details->sum(function ($item) { return is_numeric($item['bonusbalance']) ? $item['bonusbalance'] : 0; }) }}</th>
-                                            <th>{{ $details->sum(function ($item) { return is_numeric($item['daVdabalance']) ? $item['daVdabalance'] : 0; }) }}</th>
+                                            <th>{{ $details->sum(fn($item) => is_numeric($item['net_payable'] ?? null) ? (float)$item['net_payable'] : 0) }}</th>
+                                            <th>{{ $details->sum(fn($item) => is_numeric($item['basicwagesbalance'] ?? null) ? (float)$item['basicwagesbalance'] : 0) }}</th>
+                                            <th>{{ $details->sum(fn($item) => is_numeric($item['otbalance'] ?? null) ? (float)$item['otbalance'] : 0) }}</th>
+                                            <th>{{ $details->sum(fn($item) => is_numeric($item['bonusbalance'] ?? null) ? (float)$item['bonusbalance'] : 0) }}</th>
+                                            <th>{{ $details->sum(fn($item) => is_numeric($item['daVdabalance'] ?? null) ? (float)$item['daVdabalance'] : 0) }}</th>
                                         </tr>
+
                                     @endif
 
                                 </thead>
