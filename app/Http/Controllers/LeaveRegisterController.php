@@ -43,12 +43,11 @@ class LeaveRegisterController extends Controller
     $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
     
     $state = $request?->input('state');
-    $branchSelect = $request?->input('branch');
-    $year = $request?->get('year');
-
     
-    // Fetch company hierarchy
+    $branch = $request->query('branch', null);
+
     $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
+    // Fetch company hierarchy
 
     // Start the query for fetching the attendance data
     $query = AttendanceRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
@@ -73,9 +72,17 @@ class LeaveRegisterController extends Controller
                 'states.id as state_id', 
                 DB::raw('YEAR(attendance_register.monthly_start_date) as year') );
     
-    if ($branchSelect) {
-        $query->where('company_branch.branch_entity_id', $branchSelect);
-    }
+    // if ($branchSelect) {
+    //     $query->where('company_branch.branch_entity_id', $branchSelect);
+    $branch = $request->query('branch', null);
+             // Apply branch filter if provided
+            if ($branch) {
+                $query->where('attendance_register.branch_entity_id', $branch);
+            }
+
+            if (!empty($state)) {
+                $query->where('company_branch.branch_state_id', $state);
+             }
     $query->groupBy(
         'company.company_id',
         'attendance_register.employee_id',
