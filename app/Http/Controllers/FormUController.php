@@ -49,10 +49,12 @@ class FormUController extends Controller
                  ->whereRaw('YEAR(pay_register.monthly_start_date) = YEAR(attendance_register.monthly_start_date)'); 
         })
         ->join('company_branch', 'company_branch.branch_entity_id', '=', 'pay_register.branch_entity_id')
+        ->join('company', 'company.company_id', '=', 'company_branch.company_id')
         ->join('states', 'states.id', '=', 'company_branch.branch_state_id')
         ->where('attendance_register.is_active', 1)
         ->where('pay_register.is_active', 1)
         ->select(
+            'company.company_name',
             'states.state_name',
             'states.id as state_id',
             'company_branch.branch_name',
@@ -99,19 +101,23 @@ class FormUController extends Controller
     
             $stateForms = $stateWiseForms[$stateId] ?? collect();
             $firstForm = $stateForms->first(); // Get the first matching form
-            
+    
             return [
                 'state_id' => $stateId,
                 'state_name' => $branches->first()->state_name,
                 'branches' => $branches->groupBy('branch_entity_id')->map(function ($branchData) use ($firstForm, $stateId, $branches) {
                     return $branchData->map(function ($formu) use ($firstForm, $stateId, $branches) {
+                        // Replace "Granary" in the form name with the actual company name
+                        $form_name = str_replace('Granary', $formu->company_name, $firstForm->form_name);
+    
                         return [
                             'form_prefix' => $firstForm->form_prefix ?? null,
-                            'form_name' => $firstForm->form_name ?? null,
-                            'function_url_name'=> $firstForm->function_url_name?? null,
+                            'form_name' => $form_name,  // Updated form_name with company name
+                            'function_url_name' => $firstForm->function_url_name ?? null,
                             'branch_entity_id' => $formu->branch_entity_id,
-                            'branch_name'      => $formu->branch_name,
-                            'branch_prefix'    => $formu->branch_prefix,
+                            'branch_name' => $formu->branch_name,
+                            'company_name' => $formu->company_name,
+                            'branch_prefix' => $formu->branch_prefix,
                             'year' => Carbon::createFromFormat('Y', $formu->attendance_year)->format('Y'),
                             'state_id' => $stateId,
                             'state_name' => $branches->first()->state_name,
