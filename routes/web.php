@@ -617,11 +617,13 @@ Route::get('/nf-form-generate/{branchId}/{year}/{month}/{prefix}/{stateId}', [Al
 
     Route::get('/destroydirectors/{director_id}', [DirectorController::class, 'destroyDirectors']);
 
-    Route::get('/update-director/{director_id}', [DirectorController::class, 'updateDirector'])->name('update.director');
 
     // Route::post('/company/store',[CompanyController::class, 'store'])->name ('createCompany');
 
 });
+
+Route::post('/update-director/{director_id}', [DirectorController::class, 'updateDirector'])->name('update.director');
+
 
 
 

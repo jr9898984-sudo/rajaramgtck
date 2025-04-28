@@ -214,198 +214,215 @@ function performDeletion(company_entity_id) {
         }
     });
 }
+    // Handle "View Directors" button click
+    $(document).on('click', '#viewDirectorsBtn', function () {
+        var company_entity_id = $(this).data('company_entity_id');
+        var entity_name = $(this).data('entity_name');
 
-// Handle "View Directors" button click
-$(document).on('click', '#viewDirectorsBtn', function () {
-    var company_entity_id = $(this).data('company_entity_id');
-    var entity_name = $(this).data('entity_name');
+        // Set the modal title dynamically based on the entity_name
+        $('#editDirectorModal .modal-title').text('Edit Directors for ' + entity_name);
 
+        // Show the modal
+        $('#editDirectorModal').modal('show');
 
-    
-
-    // Set the modal title dynamically based on the entity_name
-    $('#editDirectorModal .modal-title').text('Edit Directors for ' + entity_name);
-
-    // Show the modal
-    $('#editDirectorModal').modal('show');
-
-    if (company_entity_id) {
-        $('#popAddDirector').attr('href', '/directors/' + company_entity_id);
-    }
-    // Fetch directors via AJAX
-    fetchDirectors(company_entity_id);
-});
-
-// Function to fetch directors list
-function fetchDirectors(company_entity_id) {
-    $.ajax({
-        url: '/get-directors/' + company_entity_id,
-        type: 'GET',
-        dataType: 'json',
-        beforeSend: function () {
-            $('#directorsTableBody').html('<tr><td colspan="6" class="text-center">Loading directors...</td></tr>');
-        },
-        success: function (response) {
-            if (response.message && response.directors && response.directors.length > 0) {
-                populateDirectorsTable(response.directors);
-            } else {
-                $('#directorsTableBody').html('<tr><td colspan="6" class="text-center">No directors found.</td></tr>');
-            }
-        },
-        error: function (xhr, status, error) {
-            console.error("Error fetching directors:", error);
-            $('#directorsTableBody').html('<tr><td colspan="6" class="text-center">Failed to load directors. Please try again later.</td></tr>');
+        if (company_entity_id) {
+            $('#popAddDirector').attr('href', '/directors/' + company_entity_id);
         }
-    });
-}
 
-// Function to populate directors table
-function populateDirectorsTable(directors) {
-    var tableRows = '';
-
-    directors.forEach(function (director, index) {
-        var formattedJoiningDate = director.dir_date_of_joining ? formatDate(director.dir_date_of_joining) : 'N/A';
-        var formattedLastWorkingDate = director.dir_last_working_date ? formatDate(director.dir_last_working_date) : 'N/A';
-
-        tableRows += `
-            <tr data-director-id="${director.id}">
-                <td>${index + 1}</td>
-                <td class="director-name">${director.director_names || 'N/A'}</td>
-                <td class="joining-date">${formattedJoiningDate}</td>
-                <td class="last-working-date">${formattedLastWorkingDate}</td>
-                <td>
-                    <button class="btn btn-primary btn-sm editDirectorBtn">Edit</button>
-                </td>
-            </tr>
-        `;
+        // Fetch directors via AJAX
+        fetchDirectors(company_entity_id);
     });
 
-    $('#directorsTableBody').html(tableRows);
-}
+    // Function to fetch directors list
+    function fetchDirectors(company_entity_id) {
+        $.ajax({
+            url: '/get-directors/' + company_entity_id,
+            type: 'GET',
+            dataType: 'json',
+            beforeSend: function () {
+                $('#directorsTableBody').html('<tr><td colspan="6" class="text-center">Loading directors...</td></tr>');
+            },
+            success: function (response) {
+                if (response.message && response.directors && response.directors.length > 0) {
+                    populateDirectorsTable(response.directors);
+                } else {
+                    $('#directorsTableBody').html('<tr><td colspan="6" class="text-center">No directors found.</td></tr>');
+                }
+            },
+            error: function (xhr, status, error) {
+                console.error("Error fetching directors:", error);
+                $('#directorsTableBody').html('<tr><td colspan="6" class="text-center">Failed to load directors. Please try again later.</td></tr>');
+            }
+        });
+    }
 
-// Format date to a readable format
-function formatDate(dateString) {
-    var date = new Date(dateString);
-    var day = date.getDate().toString().padStart(2, '0'); // Add leading zero
-    var month = date.toLocaleString('en-US', { month: 'short' }); // Get abbreviated month
-    var year = date.getFullYear(); // Get the year
+    // Function to populate directors table
+    function populateDirectorsTable(directors) {
+        var tableRows = '';
 
-    return `${day}, ${month}, ${year}`; // Combine the values
-}
+        directors.forEach(function (director, index) {
+            var formattedJoiningDate = director.dir_date_of_joining ? formatDate(director.dir_date_of_joining) : 'N/A';
+            var formattedLastWorkingDate = director.dir_last_working_date ? formatDate(director.dir_last_working_date) : 'N/A';
 
-// Handle "Edit" button click
-$(document).on('click', '.editDirectorBtn', function () {
-    var $row = $(this).closest('tr');
-    var directorId = $row.data('director-id');
+            tableRows += `
+                <tr data-director-id="${director.director_id}">
+                    <td>${index + 1}</td>
+                    <td class="director-name">${director.director_names || 'N/A'}</td>
+                    <td class="joining-date">${formattedJoiningDate}</td>
+                    <td class="last-working-date">${formattedLastWorkingDate}</td>
+                    <td>
+                        <button class="btn btn-primary btn-sm editDirectorBtn">Edit</button>
+                    </td>
+                </tr>
+            `;
+        });
 
+        $('#directorsTableBody').html(tableRows);
+    }
 
-    // Store original values in data attributes
-    $row.data('original-name', $row.find('.director-name').text().trim());
-    $row.data('original-joining-date', $row.find('.joining-date').text().trim());
-    $row.data('original-last-working-date', $row.find('.last-working-date').text().trim());
+    // Format date to a readable format
+    function formatDate(dateString) {
+        var date = new Date(dateString);
+        var day = date.getDate().toString().padStart(2, '0'); // Add leading zero
+        var month = date.toLocaleString('en-US', { month: 'short' }); // Get abbreviated month
+        var year = date.getFullYear(); // Get the year
 
-    // Replace data cells with input fields
-    enableEditMode($row);
-});
+        return `${day}, ${month}, ${year}`; // Combine the values
+    }
 
-// Enable edit mode for a specific row
-function enableEditMode($row) {
-    var currentDirectorName = $row.find('.director-name').text().trim();
-    var currentJoiningDate = $row.find('.joining-date').text().trim();
-    var currentLastWorkingDate = $row.find('.last-working-date').text().trim();
+    // Handle "Edit" button click
+    $(document).on('click', '.editDirectorBtn', function () {
+        var $row = $(this).closest('tr');
+        var directorId = $row.data('director-id');
 
-    $row.find('.director-name').html(`<input type="text" class="form-control director-name-input" value="${currentDirectorName}">`);
-    $row.find('.joining-date').html(`<input type="date" class="form-control joining-date-input" value="${currentJoiningDate}">`);
-    $row.find('.last-working-date').html(`<input type="date" class="form-control last-working-date-input" value="${currentLastWorkingDate}">`);
+        // Store original values in data attributes
+        $row.data('original-name', $row.find('.director-name').text().trim());
+        $row.data('original-joining-date', $row.find('.joining-date').text().trim());
+        $row.data('original-last-working-date', $row.find('.last-working-date').text().trim());
 
-    // Replace Edit button with Save and Cancel buttons
-    $row.find('.editDirectorBtn').replaceWith(`
-        <button class="btn btn-success btn-sm saveDirectorBtn">Save</button>
-        <button class="btn btn-dark btn-sm cancelEditBtn">Cancel</button>
-    `);
-}
+        // Replace data cells with input fields
+        enableEditMode($row);
+    });
 
-// Handle "Cancel" button click
-$(document).on('click', '.cancelEditBtn', function () {
-    var $row = $(this).closest('tr');
-    
-    // Reload original data from data attributes
-    revertRowToOriginal($row);
-});
+    function enableEditMode($row) {
+        const getInputDate = (d) => {
+            if (!d) return '';
+            const [day, mon, year] = d.split(',').map(x => x.trim());
+            const m = { Jan:'01', Feb:'02', Mar:'03', Apr:'04', May:'05', Jun:'06', Jul:'07', Aug:'08', Sep:'09', Oct:'10', Nov:'11', Dec:'12' }[mon];
+            return `${year}-${m}-${day.padStart(2, '0')}`;
+        };
 
-// Revert row to original state
-function revertRowToOriginal($row) {
-    var originalName = $row.data('original-name');
-    var originalJoiningDate = $row.data('original-joining-date');
-    var originalLastWorkingDate = $row.data('original-last-working-date');
+        const setInputField = (selector, value) => {
+            $row.find(selector).html(`<input type="date" class="form-control ${selector.substring(1)}-input" value="${getInputDate(value)}">`);
+        };
 
-    $row.find('.director-name').text(originalName);
-    $row.find('.joining-date').text(originalJoiningDate);
-    $row.find('.last-working-date').text(originalLastWorkingDate);
+        const name = $row.find('.director-name').text().trim();
+        $row.find('.director-name').html(`<input type="text" class="form-control director-name-input" value="${name}">`);
 
-    // Replace Save and Cancel buttons with Edit button
-    $row.find('.saveDirectorBtn').replaceWith('<button class="btn btn-primary btn-sm editDirectorBtn">Edit</button>');
-    $row.find('.cancelEditBtn').remove();
-}
+        setInputField('.joining-date', $row.find('.joining-date').text().trim());
+        setInputField('.last-working-date', $row.find('.last-working-date').text().trim());
 
-// Handle "Save" button click
-$(document).on('click', '.saveDirectorBtn', function () {
-    var $row = $(this).closest('tr');
-    var directorId = $row.data('director-id');
+        $row.find('.editDirectorBtn').replaceWith(`
+            <button class="btn btn-success btn-sm saveDirectorBtn">Save</button>
+            <button class="btn btn-dark btn-sm cancelEditBtn">Cancel</button>
+        `);
+    }
 
-    var newDirectorName = $row.find('.director-name-input').val();
-    var newJoiningDate = $row.find('.joining-date-input').val();
-    var newLastWorkingDate = $row.find('.last-working-date-input').val();
+    // Handle "Cancel" button click
+    $(document).on('click', '.cancelEditBtn', function () {
+        var $row = $(this).closest('tr');
+        
+        // Reload original data from data attributes
+        revertRowToOriginal($row);
+    });
 
-    saveDirectorDetails($row, directorId, newDirectorName, newJoiningDate, newLastWorkingDate);
-});
+    // Revert row to original state
+    function revertRowToOriginal($row) {
+        var originalName = $row.data('original-name');
+        var originalJoiningDate = $row.data('original-joining-date');
+        var originalLastWorkingDate = $row.data('original-last-working-date');
 
-// Save director details
-function saveDirectorDetails($row, directorId, name, joiningDate, lastWorkingDate) {
+        $row.find('.director-name').text(originalName);
+        $row.find('.joining-date').text(originalJoiningDate);
+        $row.find('.last-working-date').text(originalLastWorkingDate);
+
+        // Replace Save and Cancel buttons with Edit button
+        $row.find('.saveDirectorBtn').replaceWith('<button class="btn btn-primary btn-sm editDirectorBtn">Edit</button>');
+        $row.find('.cancelEditBtn').remove();
+    }
+
+    // Handle "Save" button click
+    $(document).on('click', '.saveDirectorBtn', function () {
+        event.preventDefault();  // Prevent the default button behavior (form submission or page reload)
+
+        var $row = $(this).closest('tr');
+        var directorId = $row.data('director-id');
+
+        var newDirectorName = $row.find('.director-name-input').val();
+        var newJoiningDate = $row.find('.joining-date-input').val();
+        var newLastWorkingDate = $row.find('.last-working-date-input').val();
+
+        saveDirectorDetails($row, directorId, newDirectorName, newJoiningDate, newLastWorkingDate);
+    });
+
+    // Save director details
+    function saveDirectorDetails($row, directorId, name, joiningDate, lastWorkingDate) {
+
+    let dataToSend = {
+        director_names: name, // ✅ correct key
+        dir_date_of_joining: joiningDate,
+        dir_last_working_date: lastWorkingDate,
+        _token: $('meta[name="csrf-token"]').attr('content')
+    };
+
+    // console.log(dataToSend); // ✅ Safe to log here before ajax starts
+
     $.ajax({
         url: '/update-director/' + directorId,
         type: 'POST',
-        data: {
-            director_name: name,
-            dir_date_of_joining: joiningDate,
-            dir_last_working_date: lastWorkingDate,
-            _token: $('meta[name="csrf-token"]').attr('content')
-        },
+        data: dataToSend,
         success: function (response) {
             if (response.success) {
-                // Update row with new values
+                // Update the table row if needed
                 updateRowWithNewValues($row, name, joiningDate, lastWorkingDate);
             } else {
                 alert('Failed to save changes.');
             }
         },
         error: function (xhr, status, error) {
-            console.error("Error saving director details:", error);
+            console.error("Error saving director details:", xhr.responseText);
             alert("Failed to save changes. Please try again.");
         }
     });
 }
 
-// Update row with new values and revert buttons
-function updateRowWithNewValues($row, name, joiningDate, lastWorkingDate) {
-    $row.find('.director-name').text(name);
-    $row.find('.joining-date').text(joiningDate);
-    $row.find('.last-working-date').text(lastWorkingDate);
 
-    $row.find('.saveDirectorBtn').replaceWith('<button class="btn btn-primary btn-sm editDirectorBtn">Edit</button>');
-    $row.find('.cancelEditBtn').remove();
-}
+    // Update row with new values and revert buttons
+    function updateRowWithNewValues($row, name, joiningDate, lastWorkingDate) {
+        const formatDisplayDate = (dateStr) => {
+            if (!dateStr) return 'N/A';
+            const date = new Date(dateStr);
+            const day = date.getDate().toString().padStart(2, '0');
+            const month = date.toLocaleString('en-US', { month: 'short' });
+            const year = date.getFullYear();
+            return `${day}, ${month}, ${year}`;
+        };
 
+        $row.find('.director-name').text(name);
+        $row.find('.joining-date').text(formatDisplayDate(joiningDate));
+        $row.find('.last-working-date').text(formatDisplayDate(lastWorkingDate));
+
+        $row.find('.saveDirectorBtn').replaceWith('<button class="btn btn-primary btn-sm editDirectorBtn">Edit</button>');
+        $row.find('.cancelEditBtn').remove();
+    }
 </script>
 
-
-
 <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
-        <script>window.addEventListener('DOMContentLoaded', event => {
-    
-    const datatablesSimple = document.getElementById('entityTable');
-    if (datatablesSimple) {
-        new simpleDatatables.DataTable(datatablesSimple);
-    }
-});
+<script>
+    window.addEventListener('DOMContentLoaded', event => {
+        const datatablesSimple = document.getElementById('entityTable');
+        if (datatablesSimple) {
+            new simpleDatatables.DataTable(datatablesSimple);
+        }
+    });
 </script>

@@ -8,10 +8,8 @@
                 <h5 class="modal-title" id="editDirectorModalLabel">Edit Directors</h5>
                 <button type="button" class="btn btn-dark" id="manualCloseBtn">
     <span aria-hidden="true">&times;</span>
-</button>
+    </button>
 
-                  
-               
             </div>
             <div class="modal-body">
                 <!-- Form for adding/editing director -->
