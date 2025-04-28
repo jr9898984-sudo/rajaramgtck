@@ -368,7 +368,7 @@ class AllPdfGenrationForms extends Controller
             'totalOtHours' => $totalOtHours,
             'page' => $pdfViewName,
             'is_pdf' => true,
-        ];
+        ];   
         // Generate and return the PDF
         $pdf = PDF::loadView($data['page'], $data)
         ->setPaper( 'a1' ,'landscape');
@@ -659,7 +659,7 @@ class AllPdfGenrationForms extends Controller
     public function fetchPayData($generateFormName, $branchSelect, $startDateCycle, $endDateCycle, $branchCode)
     {
         $year = date('Y', strtotime($startDateCycle));
-
+        $month = date('m', strtotime($startDateCycle));
 
         $payRegisterDetails = PayRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
             ->join('sub_pay_reg as spr', 'spr.pay_reg_id', '=', 'pay_register.pay_reg_id')
@@ -668,13 +668,18 @@ class AllPdfGenrationForms extends Controller
             ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
             ->join('attendance_register', 'attendance_register.employee_id', '=', 'pay_register.employee_id')
             ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
-            ->leftJoin('master_holidays', function ($join) use ($startDateCycle) {
-                $join->on('master_holidays.state_id', '=', 'states.id')
-                    ->whereMonth('master_holidays.date', '=', date('m', strtotime($startDateCycle)))
-                    ->whereYear('master_holidays.date', '=', date('Y', strtotime($startDateCycle)));
+            ->leftJoin('master_holidays', function ($join) use ($month, $year) {
+                $join->on(function ($query) {
+                    $query->on('master_holidays.state_id', '=', DB::raw('states.id'))
+                          ->orWhere('master_holidays.state_id', '=', 0); // Global holidays
+                })
+                ->whereMonth('master_holidays.date', '=', $month)
+                ->whereYear('master_holidays.date', '=', $year);
             })
-            ->leftJoin('company_holidays_list as chl1', 'chl1.holiday_id', '=', 'master_holidays.holiday_id')
-            ->leftJoin('company_holidays_list as chl2', 'chl2.branch_id', '=', 'attendance_register.branch_entity_id')
+            ->leftJoin('company_holidays_list as chl1', function($join) use ($branchSelect) {
+                $join->on('chl1.holiday_id', '=', 'master_holidays.holiday_id')
+                     ->where('chl1.branch_id', '=', $branchSelect);
+            })
             ->where('pay_register.branch_entity_id', $branchSelect)
             ->where('emp_company_table.is_active', 1)
             ->where('pay_register.is_active', 1)
@@ -688,6 +693,7 @@ class AllPdfGenrationForms extends Controller
                             IFNULL(employee_personal_details.last_name, '')
                         ) as fullname"),
                 'emp_company_table.employee_id as employee_ids',
+                'emp_company_table.emp_comapny_job_id',
                 'pay_register.pay_reg_id',
                 'spr.*',
                 'attendance_register.emp_details as attendance_details',
@@ -708,75 +714,164 @@ class AllPdfGenrationForms extends Controller
                           JOIN emp_company_table ect ON ect.employee_personal_id = employee_personal_details.emp_per_id
                           WHERE employee_personal_details.gender = "male"
                           AND ect.is_active = 1
-                          AND YEAR(CURDATE()) - YEAR(employee_personal_details.date_of_birth) > 14
+                          AND YEAR(CURDATE()) - YEAR(employee_personal_details.date_of_birth) >= 18
                           AND ect.company_branch_id = company_branch.branch_entity_id
                         ) AS male_over_14'),
                 DB::raw('(SELECT COUNT(*) FROM employee_personal_details
                           JOIN emp_company_table ect ON ect.employee_personal_id = employee_personal_details.emp_per_id
                           WHERE employee_personal_details.gender = "female"
                           AND ect.is_active = 1
-                          AND YEAR(CURDATE()) - YEAR(employee_personal_details.date_of_birth) > 14
+                          AND YEAR(CURDATE()) - YEAR(employee_personal_details.date_of_birth) >= 18
                           AND ect.company_branch_id = company_branch.branch_entity_id
                         ) AS female_over_14'),
                 DB::raw('(SELECT COUNT(*) FROM employee_personal_details
                           JOIN emp_company_table ect ON ect.employee_personal_id = employee_personal_details.emp_per_id
                           WHERE employee_personal_details.gender = "male"
                           AND ect.is_active = 1
-                          AND YEAR(CURDATE()) - YEAR(employee_personal_details.date_of_birth) BETWEEN 1 AND 14
+                          AND YEAR(CURDATE()) - YEAR(employee_personal_details.date_of_birth) < 18
                           AND ect.company_branch_id = company_branch.branch_entity_id
                         ) AS young_male'),
                 DB::raw('(SELECT COUNT(*) FROM employee_personal_details
                           JOIN emp_company_table ect ON ect.employee_personal_id = employee_personal_details.emp_per_id
                           WHERE employee_personal_details.gender = "female"
                           AND ect.is_active = 1
-                          AND YEAR(CURDATE()) - YEAR(employee_personal_details.date_of_birth) BETWEEN 1 AND 14
+                          AND YEAR(CURDATE()) - YEAR(employee_personal_details.date_of_birth) < 18
                           AND ect.company_branch_id = company_branch.branch_entity_id
                         ) AS young_female'),
-                DB::raw('GROUP_CONCAT(DISTINCT CONCAT(DATE_FORMAT(master_holidays.date, "%d-%m-%Y"), " - ", master_holidays.holiday_name, " - ", master_holidays.holiday_type) ORDER BY master_holidays.date ASC SEPARATOR ", ") as holiday_details')
-            )
+                        DB::raw('GROUP_CONCAT(DISTINCT
+                        IF(chl1.holiday_id IS NOT NULL,
+                            CONCAT(DATE_FORMAT(master_holidays.date, "%d-%m-%Y"), " - ", master_holidays.holiday_name, " - ", master_holidays.holiday_type),
+                            NULL
+                        )
+                        ORDER BY master_holidays.date ASC SEPARATOR ", ") as holiday_details')
+                                )
             ->groupBy('emp_company_table.employee_id')
             ->get();
+            $employeeIds = $payRegisterDetails->pluck('emp_comapny_job_id');
 
-        foreach ($payRegisterDetails as $data) {
-            $empDetails = json_decode($data->attendance_details, true);
+        $dailyAttendance = DB::table('daily_attendance_register')
+            ->whereIn('employee_id', $employeeIds)
+            ->whereMonth('attendance_date', $month)
+            ->whereYear('attendance_date', $year)
+            ->orderBy('employee_id')
+            ->orderBy('attendance_date')
+            ->get()
+            ->groupBy('employee_id');
 
+        $salaryData = DB::table('sub_pay_reg')
+            ->join('pay_register', 'sub_pay_reg.pay_reg_id', '=', 'pay_register.pay_reg_id')
+            ->where('pay_register.branch_entity_id', $branchSelect)
+            ->whereMonth('pay_register.monthly_start_date', $month)
+            ->whereYear('pay_register.monthly_start_date', $year)
+            ->select(
+                'sub_pay_reg.employee_id',
+                DB::raw('YEAR(pay_register.monthly_start_date) as year'),
+                DB::raw('MONTH(pay_register.monthly_start_date) as month'),
+                DB::raw('SUM(
+                    COALESCE(sub_pay_reg.BASIC, 0) +
+                    COALESCE(sub_pay_reg.DA_VDA, 0) +
+                    COALESCE(sub_pay_reg.H_R_A, 0) +
+                    COALESCE(sub_pay_reg.SPL_ALL, 0) +
+                    COALESCE(sub_pay_reg.OTHERS, 0)
+                ) as total_salary'),
+                DB::raw('SUM(COALESCE(sub_pay_reg.OT, 0)) as total_ot_amount')
+            )
+            ->groupBy('sub_pay_reg.employee_id', 'year', 'month')
+            ->orderBy('sub_pay_reg.employee_id')
+            ->orderBy('year')
+            ->orderBy('month')
+            ->get();
+            $dailyPCounts = collect();
+                $current = Carbon::parse($startDateCycle);
+                $end = Carbon::parse($endDateCycle);
+
+                while ($current <= $end) {
+                    $dateKey = $current->format('d-m-Y');
+                    $dailyPCounts->put($dateKey, 0);
+                    $current->addDay();
+                }
+
+
+        $salaryMap = $salaryData->keyBy('employee_id');
+        $partialStatuses = ['P/A', 'A/P', 'H/P', 'P/H', 'P:A', 'A:P'];
+
+        foreach ($dailyAttendance as $employeeId => $attendances) {
+            foreach ($attendances as $attendance) {
+                $dateKey = Carbon::parse($attendance->attendance_date)->format('d-m-Y');
+                $currentCount = $dailyPCounts->get($dateKey, 0);
+
+                if ($attendance->attendance_status === 'P') {
+                    $dailyPCounts->put($dateKey, $currentCount + 1);
+                } elseif (in_array($attendance->attendance_status, $partialStatuses)) {
+                    $dailyPCounts->put($dateKey, $currentCount + 0.5);
+                }
+            }
+        }
+
+            foreach ($payRegisterDetails as $data) {
+            $empId = $data->emp_comapny_job_id;
+            
             $year = date('Y', strtotime($startDateCycle));
             $month = date('m', strtotime($startDateCycle));
             $totalDaysInMonth = cal_days_in_month(CAL_GREGORIAN, $month, $year);
-            $perDayWage = isset($empDetails['EAGES_fIXED_INCLUDING_VDA']) ? ($empDetails['EAGES_fIXED_INCLUDING_VDA'] / $totalDaysInMonth) : 0;
 
-            $totalWagesForRegionalAndOptionalHolidays = 0;
+            // Retrieve the salary entry from the salaryMap
+            $salaryEntry = $salaryMap->get($empId);
+            $employeeSalary = $salaryEntry ? $salaryEntry->total_salary : 0;
+            $perDayWage = $totalDaysInMonth > 0 ? $employeeSalary / $totalDaysInMonth : 0;
+            
+            $totalWagesForNationalHolidays = 0;
+            $totalWagesForRegionalHolidays = 0;
+            $totalWagesForOptionalHolidays = 0;
 
-            if (!empty($data->holiday_details)) {
-                $holidayDetails = explode(', ', $data->holiday_details);
+            // Extract holiday details
+            $holidayDetails = explode(', ', $data->holiday_details);
+            foreach ($holidayDetails as $holidayDetail) {
+                $holidayParts = explode(' - ', $holidayDetail);
+                if (count($holidayParts) !== 3) {
+                    error_log("Skipping invalid holiday detail: " . $holidayDetail);
+                    continue;
+                }
 
-                foreach ($holidayDetails as $holidayDetail) {
-                    $holidayParts = explode(' - ', $holidayDetail);
+                list($holidayDate, $holidayName, $holidayType) = $holidayParts;
+                $holiday = \DateTime::createFromFormat('d-m-Y', $holidayDate);
+                if (!$holiday) {
+                    error_log("Invalid date format for holiday: " . $holidayDate);
+                    continue;
+                }
 
-                    if (count($holidayParts) !== 3) continue;
-
-                    list($holidayDate, $holidayName, $holidayType) = $holidayParts;
-                    $holiday = \DateTime::createFromFormat('d-m-Y', $holidayDate);
-                    if (!$holiday) continue;
-
-                    $startDate = new \DateTime($startDateCycle);
-                    $endDate = new \DateTime($endDateCycle);
-
-                    if ($holiday >= $startDate && $holiday <= $endDate) {
-                        $formattedHoliday = $holiday->format('d-m-Y');
-
-                        if (isset($empDetails[$formattedHoliday]) && $empDetails[$formattedHoliday] === 'P') {
-                            if (in_array($holidayType, ['National', 'Regional', 'Optional'])) {
-                                $totalWagesForRegionalAndOptionalHolidays += ($perDayWage * 2);
+                $startDate = new \DateTime($startDateCycle);
+                $endDate = new \DateTime($endDateCycle);
+                if ($holiday >= $startDate && $holiday <= $endDate) {
+                    $formattedHoliday = $holiday->format('Y-m-d');
+                    // Get the daily attendance record for this employee on the holiday date.
+                    $attendanceForEmp = $dailyAttendance[$empId] ?? collect();
+                    $attendanceOnHoliday = $attendanceForEmp->firstWhere('attendance_date', $formattedHoliday);
+                    if ($attendanceOnHoliday) {
+                        $status = $attendanceOnHoliday->attendance_status;
+                        $isPresent = $status === 'P' || in_array($status, $partialStatuses);
+                        if ($isPresent) {
+                            switch (strtolower(trim($holidayType))) {
+                                case 'national':
+                                    $totalWagesForNationalHolidays += ($perDayWage * 2);
+                                    break;
+                                case 'regional':
+                                    $totalWagesForRegionalHolidays += ($perDayWage * 2);
+                                    break;
+                                case 'optional':
+                                    $totalWagesForOptionalHolidays += ($perDayWage * 2);
+                                    break;
+                                default:
+                                    \Log::warning("Unknown holiday type for employee $empId: $holidayType");
                             }
+
                         }
                     }
                 }
             }
-
-            $data->totalWagesForRegionalAndOptionalHolidays = $totalWagesForRegionalAndOptionalHolidays;
+            // Attach the calculated holiday wages to the attendance record.
+            $data->totalWagesForNationalHolidays = $totalWagesForNationalHolidays;
         }
-
         return $payRegisterDetails->map(function ($item) use ($startDateCycle, $endDateCycle) {
             $current_salary_advance = isset($item->SAL_ADV) && is_numeric($item->SAL_ADV) ? (float)$item->SAL_ADV : 0;
             $current_damages = isset($item->DAMAGES_LOSS) && is_numeric($item->DAMAGES_LOSS) ? (float)$item->DAMAGES_LOSS : 0;
@@ -2583,7 +2678,7 @@ private function calculatePL($detailsData, $month, $employeeId)
                 'insurance' => $item['INSURANCE'] ?? 0,
                 'sal_adv' => $item['SAL_ADV'] ?? 0,
                 'fines' => $item['FINES'] ?? 0,
-                'damages_loss' => $item['DAMAGES_LOSS'] ?? 0,
+                'DAMAGES_LOSS' => $item['DAMAGES_LOSS'] ?? 0,
                 'deductions_total' => $item['DEDUCTIONS_TOTAL'] ?? 0,
                 'other_deduction' => $item['OTHER_DEDUCTION'] ?? 0,
                 'net_payable' => $item['NET_PAYABLE'] ?? 0,
@@ -2972,7 +3067,6 @@ private function calculatePL($detailsData, $month, $employeeId)
                     $AdditionalLeaveANDMaternitybenefitpaid =$collectedData['AdditionalLeaveANDMaternitybenefitpaid'] ;
                     $Establishmentdetails =$collectedData['Establishmentdetails'] ;
 
-
                     $data = [
                         'Establishmentdetails' =>$Establishmentdetails,
                         'AdditionalLeaveANDMaternitybenefitpaid' =>$AdditionalLeaveANDMaternitybenefitpaid,
@@ -2996,8 +3090,6 @@ private function calculatePL($detailsData, $month, $employeeId)
                         'page' => 'pdfFormate.pdfformU',
                         'is_pdf' => true,
                     ];
-
-
 
                     // Generate the PDF
                     $pdf = PDF::loadView($data['page'], $data)->setPaper('a4', 'landscape');
@@ -3185,7 +3277,6 @@ private function calculatePL($detailsData, $month, $employeeId)
                 ->get();
 
 
-
                 $dischargedDismissedWomenWorkersCount = EmployeeStatus::leftJoin('company_branch', 'employee_status.branch_entity_id', '=', 'company_branch.branch_entity_id')
                 ->leftJoin('maternity_benefit', 'employee_status.employee_id', '=', 'maternity_benefit.employee_id')
                 ->where('maternity_benefit.branch_entity_id', $branchId)
@@ -3351,6 +3442,7 @@ private function calculatePL($detailsData, $month, $employeeId)
                 });
 
 
+                
                 // Summarize Payroll Data by Month (monthly-wise total)
                 $monthlyGrossSalary = $filteredPayrollData->mapToGroups(function ($item) {
                     // Group by Year-Month (e.g., 2024-01, 2024-02)
@@ -3446,7 +3538,7 @@ private function calculatePL($detailsData, $month, $employeeId)
 
 
                 }//pay & att conditin is true
-
+                
             // Process Payroll Data: Gender counts and earned wages calculation
             $payrollDetails = $payrollData->map(function ($item) {
                 $empDetails = $item->emp_details;
@@ -3456,7 +3548,7 @@ private function calculatePL($detailsData, $month, $employeeId)
                 $maleCount = $gender === 'male' ? 1 : 0;
                 $femaleCount = $gender === 'female' ? 1 : 0;
 
-                $earnedWages = $empDetails['EARNED_WAGES_TOTAL'] ?? 0;
+                $earnedWages = $item['EARNED_WAGES_TOTAL'] ?? 0;
                 $maleWages = $gender === 'male' ? $earnedWages : 0;
                 $femaleWages = $gender === 'female' ? $earnedWages : 0;
 
@@ -3465,8 +3557,8 @@ private function calculatePL($detailsData, $month, $employeeId)
                 $fullDate = \Carbon\Carbon::parse($item->monthly_start_date)->format('Y-m-d');
 
                 return [
-                    'emp_details' => $empDetails,
-                    'total_basic' => $empDetails['BASIC'] ?? 0,
+                    'emp_details' => $item,
+                    'total_basic' => $item['BASIC'] ?? 0,
                     'earned_wages_total' => $earnedWages,
                     'male_earned_wages_total' => $maleWages,
                     'female_earned_wages_total' => $femaleWages,
@@ -3491,59 +3583,78 @@ private function calculatePL($detailsData, $month, $employeeId)
 
                             // Employees with non-null, non-zero, non-empty FINES
                             'employees_with_fines' => $items->filter(function ($item) {
-                                $empDetails = $item['emp_details'];
-                                return is_array($empDetails) && !empty($empDetails['FINES']) && $empDetails['FINES'] != 0 && $empDetails['FINES'] != 'Nil'&& $empDetails['FINES'] != 'NIL';
+                                $item = $item['emp_details'];
+                                return is_array($item) && !empty($item['FINES']) && $item['FINES'] != 0 && $item['FINES'] != 'Nil'&& $item['FINES'] != 'NIL';
                             })->count(),
 
                             // Employees with non-null, non-zero, non-empty DAMAGES_LOSS
                             'employees_with_damages' => $items->filter(function ($item) {
-                                $empDetails = $item['emp_details'];
-                                return is_array($empDetails) && !empty($empDetails['DAMAGES_LOSS']) && $empDetails['DAMAGES_LOSS'] != 0 && $empDetails['DAMAGES_LOSS'] != 'Nil' && $empDetails['DAMAGES_LOSS'] != 'NIL';
+                                $item = $item['emp_details'];
+
+                                return is_array($item) && !empty($item['DAMAGES_LOSS']) && $item['DAMAGES_LOSS'] != 0 && $item['DAMAGES_LOSS'] != 'Nil' && $item['DAMAGES_LOSS'] != 'NIL';
                             })->count(),
 
                             // Employees with non-null, non-zero, non-empty OTHERS
                             'employees_with_other_deductions' => $items->filter(function ($item) {
-                                $empDetails = $item['emp_details'];
-                                return is_array($empDetails) && !empty($empDetails['OTHERS']) && $empDetails['OTHERS'] != 0 && $empDetails['OTHERS'] != 'Nil' && $empDetails['OTHERS'] != 'NIL';
+                                $item = $item['emp_details'];
+                                return is_array($item) && !empty($item['OTHERS']) && $item['OTHERS'] != 0 && $item['OTHERS'] != 'Nil' && $item['OTHERS'] != 'NIL';
                             })->count(),
 
                             'details' => $items // Include detailed records
                         ];
                     });
                 });
-
-
+        
                     // **Group by Year for Fines, Damages, and Others (Ignoring Date)**
                 $groupedByYear = $payrollDetails->map(function ($item) {
                     $item['year'] = substr($item['month'], 0, 4); // Extract year from the month (assuming month format is YYYY-MM)
                     return $item;
                 })->groupBy('year'); // Only group by year
-
                 // **Aggregate Fines, Damages, and Other Deductions Year-wise (Unique Employee Count)**
                 $finalDeductions = $groupedByYear->map(function ($items) {
                     return [
-                        // Employees with non-null, non-zero, non-empty FINES (Unique employees)
-                        'employees_with_fines' => $items->filter(function ($item) {
-                            $empDetails = $item['emp_details'];
-                            return is_array($empDetails) && !empty($empDetails['FINES']) && $empDetails['FINES'] != 0 && $empDetails['FINES'] != 'Nil' && $empDetails['FINES'] != 'NIL';
+                        // FINES
+                        'employees_with_fines_count' => $items->filter(function ($item) {
+                            $empDetails = is_array($item['emp_details']) ? $item['emp_details'] : json_decode($item['emp_details'], true);
+                            $fine = $empDetails['FINES'] ?? null;
+                            return $fine !== null && $fine !== 0 && $fine !== '0' && strtolower($fine) !== 'nil';
                         })->pluck('employee_id')->unique()->count(),
-
-                        // Employees with non-null, non-zero, non-empty DAMAGES_LOSS (Unique employees)
-                        'employees_with_damages' => $items->filter(function ($item) {
-                            $empDetails = $item['emp_details'];
-                            return is_array($empDetails) && !empty($empDetails['DAMAGES_LOSS']) && $empDetails['DAMAGES_LOSS'] != 0 && $empDetails['DAMAGES_LOSS'] != 'Nil' && $empDetails['DAMAGES_LOSS'] != 'NIL';
+                
+                        'total_fines_amount' => $items->sum(function ($item) {
+                            $empDetails = is_array($item['emp_details']) ? $item['emp_details'] : json_decode($item['emp_details'], true);
+                            $fine = $empDetails['FINES'] ?? 0;
+                            return (is_numeric($fine)) ? (float) $fine : 0;
+                        }),
+                
+                        // DAMAGES_LOSS
+                        'employees_with_damages_count' => $items->filter(function ($item) {
+                            $empDetails = is_array($item['emp_details']) ? $item['emp_details'] : json_decode($item['emp_details'], true);
+                            $damage = $empDetails['DAMAGES_LOSS'] ?? null;
+                            return $damage !== null && $damage !== 0 && $damage !== '0' && strtolower($damage) !== 'nil';
                         })->pluck('employee_id')->unique()->count(),
-
-                        // Employees with non-null, non-zero, non-empty OTHERS (Unique employees)
-                        'employees_with_other_deductions' => $items->filter(function ($item) {
-                            $empDetails = $item['emp_details'];
-                            return is_array($empDetails) && !empty($empDetails['OTHERS']) && $empDetails['OTHERS'] != 0 && $empDetails['OTHERS'] != 'Nil' && $empDetails['OTHERS'] != 'NIL';
+                
+                        'total_damages_amount' => $items->sum(function ($item) {
+                            $empDetails = is_array($item['emp_details']) ? $item['emp_details'] : json_decode($item['emp_details'], true);
+                            $damage = $empDetails['DAMAGES_LOSS'] ?? 0;
+                            return (is_numeric($damage)) ? (float) $damage : 0;
+                        }),
+                
+                        // OTHERS
+                        'employees_with_other_deductions_count' => $items->filter(function ($item) {
+                            $empDetails = is_array($item['emp_details']) ? $item['emp_details'] : json_decode($item['emp_details'], true);
+                            $other = $empDetails['OTHERS'] ?? null;
+                            return $other !== null && $other !== 0 && $other !== '0' && strtolower($other) !== 'nil';
                         })->pluck('employee_id')->unique()->count(),
+                
+                        'total_others_amount' => $items->sum(function ($item) {
+                            $empDetails = is_array($item['emp_details']) ? $item['emp_details'] : json_decode($item['emp_details'], true);
+                            $other = $empDetails['OTHERS'] ?? 0;
+                            return (is_numeric($other)) ? (float) $other : 0;
+                        }),
                     ];
                 });
-
-
-
+                
+                
 
 
                 $attendanceDetails = $attendanceData->map(function ($item) {
@@ -3603,8 +3714,6 @@ private function calculatePL($detailsData, $month, $employeeId)
                 });
 
 
-
-
                 return [
                     'Establishmentdetails' => $collectedData['Establishmentdetails'] ?? null,
                     'AdditionalLeaveANDMaternitybenefitpaid' => $collectedData['AdditionalLeaveANDMaternitybenefitpaid'] ?? null,
@@ -3612,7 +3721,7 @@ private function calculatePL($detailsData, $month, $employeeId)
                     'dischargedDismissedWomenWorkersCount' => $collectedData['dischargedDismissedWomenWorkersCount'] ?? null,
                     'payrollDataonlyforearned' => $collectedData['payrollDataonlyforearned'] ?? null,
                     'finalSuspendedandCompensationData' => $collectedData['finalSuspendedandCompensationData'] ?? null,
-                    'finalDeductions' => $collectedData['finalDeductions'] ?? null,
+                    'finalDeductions' => $finalDeductions ?? null,
                     'payrollData' => $finalGroupedDataPay ?? null,
                     'attendanceData' => $finalGroupedDataAttendance ?? null,
                     'maternityBenefitmGSSum' => $monthlyGrossSalarySum ?? null,
