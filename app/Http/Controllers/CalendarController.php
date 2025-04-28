@@ -154,32 +154,38 @@ public function storeOrUpdate(Request $request)
              return back()->with('error', 'Uploaded file is empty or has invalid format.');
          }
      
-         // Extract and clean headers
-         $fileheaders = array_values(array_filter(array_map('trim', $sheet[0]), fn($value) => !empty($value)));
-     
-         // Get expected headers from DB
-         $contentRegister = ContentRegister::where('page_name', 'calender')
-             ->where('is_active', '1')
-             ->select('header_details')
-             ->first();
-     
-         $databaseHeaders = $contentRegister ? json_decode($contentRegister->header_details, true) : [];
-     
-         // Extract header keys
-         $databaseKeys = array_unique(array_merge(...array_map('array_keys', $databaseHeaders)));
-     
-         // Find mismatched headers
-         $mismatchedColumns = array_values(array_diff($fileheaders, $databaseKeys));
-     
-         if (!empty($mismatchedColumns)) {
-             return back()->with('error', 'Invalid header format. Mismatched columns: ' . implode(',', $mismatchedColumns));
-         }
-     
-         $filevalues = array_map(function ($row) use ($fileheaders) {
-             $filteredRow = array_values(array_filter($row, fn($value) => !is_null($value) && $value !== ''));
-             return array_combine($fileheaders, array_pad($filteredRow, count($fileheaders), null));
-         }, array_slice($sheet, 1));
-     
+     // Step 1: Extract and clean headers from the uploaded file
+        $fileHeaders = array_values(array_filter(array_map('trim', $sheet[0]), fn($value) => !empty($value)));
+
+        // Step 2: Retrieve expected headers from the database
+        $contentRegister = ContentRegister::where('page_name', 'calender')
+            ->where('is_active', '1')
+            ->select('header_details')
+            ->first();
+
+        $expectedHeaders = $contentRegister ? json_decode($contentRegister->header_details, true) : [];
+
+        $expectedKeys = array_keys($expectedHeaders);
+        
+        // Step 3: Identify any mismatched headers
+        $mismatchedColumns = array_diff($fileHeaders, $expectedKeys);
+
+        if (!empty($mismatchedColumns)) {
+            return back()->with('error', 'Invalid header format. Mismatched columns: ' . implode(', ', $mismatchedColumns));
+        }
+
+        // Step 4: Map the data rows to the corresponding headers
+        $filevalues = array_map(function ($row) use ($fileHeaders) {
+            // Trim and filter out empty values
+            $filteredRow = array_values(array_filter(array_map('trim', $row), fn($value) => $value !== ''));
+
+            // Pad the row if it has fewer values than headers
+            $paddedRow = array_pad($filteredRow, count($fileHeaders), null);
+
+            // Combine headers with row values
+            return array_combine($fileHeaders, $paddedRow);
+        }, array_slice($sheet, 1));
+        
          try {
              foreach ($filevalues as &$row) {
                  // Convert Excel date format to "YYYY-MM-DD"
@@ -197,7 +203,7 @@ public function storeOrUpdate(Request $request)
                  // Rename keys to match database column names
                  $row = [
                     'name_of_act' => isset($row['NAME_OF_ACT']) && trim($row['NAME_OF_ACT']) !== '' && trim($row['NAME_OF_ACT']) !== '-' ? trim($row['NAME_OF_ACT']) : null,
-                    'type_of_act' => isset($row['ACT']) && trim($row['ACT']) !== '' && trim($row['ACT']) !== '-' ? trim($row['ACT']) : null,
+                    'type_of_act' => isset($row['TYPE_OF_ACT']) && trim($row['TYPE_OF_ACT']) !== '' && trim($row['TYPE_OF_ACT']) !== '-' ? trim($row['TYPE_OF_ACT']) : null,
                     'description' => isset($row['DESCRIPTION']) && trim($row['DESCRIPTION']) !== '' && trim($row['DESCRIPTION']) !== '-' ? trim($row['DESCRIPTION']) : null,
                     'form_name_number' => isset($row['FORM_NAME_OR_NUMBER']) && trim($row['FORM_NAME_OR_NUMBER']) !== '' && trim($row['FORM_NAME_OR_NUMBER']) !== '-' ? trim($row['FORM_NAME_OR_NUMBER']) : null,
                     'stateId' => isset($row['Stateid']) && trim($row['Stateid']) !== '' && trim($row['Stateid']) !== '-' ? trim($row['Stateid']) : null,
