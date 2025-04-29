@@ -12,109 +12,65 @@ class PersonalandJobSampleExcel implements FromCollection, WithHeadings
     */
     public function collection()
     {
-        $contentRegisterValues = [];
-        $contentRegister = ContentRegister::where('page_name', 'employee-details')
-            ->where('is_active', '1')
-            ->first();
-
-        if ($contentRegister) {
-            // Convert model to array and store values
-            foreach ($contentRegister->toArray() as $key => $value) {
-                $contentRegisterValues[] = $value;
-            }
-        }
-
-        $decodedContents = [];
-        
-        // Decode JSON content and store in the array
-        foreach ($contentRegisterValues as $content) {
-            $decodedContent = json_decode($content, true);
-            $decodedContents[] = $decodedContent;
-        }
-
-        $decodedOneContents = [];
-        
-        // Process the third entry from decoded contents (assuming it's a multidimensional array)
-        foreach ($decodedContents[2] as $contentOne) {
-            $decodedOneContents[] = $contentOne;
-        }
-
-        $decodedContentsValues = [];
-        
-        // Combine personal and job details
-        foreach ($decodedOneContents as $content) {
-            $personalDetails = $content['personal_details'];
-            $jobDetails = $content['job_details'];
-            
-            // Merge personal and job details into one array
-            $mergedDetails = array_merge($personalDetails, $jobDetails);
-            
-            // Store the merged data
-            $decodedContentsValues[] = $mergedDetails;
-        }
-
-        // Add an empty row at the beginning (this will be row 0 in Excel)
-        array_unshift($decodedContentsValues, []); // Insert an empty array at the beginning
-
-        // Separate keys and values for better handling
-        $separatedValues = [];
-        foreach ($decodedContentsValues as $entry) {
-            $separatedValues[] = array_values($entry); // Get the values for that entry
-        }
-
-        // Return the collection of values
-        return collect($separatedValues);
+        return collect([]); // No data rows, just headers
     }
 
+
+
+    /**
+     * Extract and return headers grouped by section dynamically from the database.
+     */
     public function headings(): array
     {
-        $contentRegisterValues = [];
-        $contentRegister = ContentRegister::where('page_name', 'employee-details')
-            ->where('is_active', '1')
-            ->first();
+        // Define the pages that represent different sections
+        $pages = [
+            'personal-details',
+            'contact-details',
+            'address-details',
+            'bank-details',
+            'identity-information',
+            'job-details'
+        ];
 
-        if ($contentRegister) {
-            // Convert model to array and store values
-            foreach ($contentRegister->toArray() as $key => $value) {
-                $contentRegisterValues[] = $value;
+        $headers = [];
+        $sections = []; // To store section names
+
+        // Loop through each page to get headers
+        foreach ($pages as $page) {
+            // Query the database to fetch the content for each page
+            $contentRegister = ContentRegister::where('page_name', $page)
+                ->where('is_active', '1')
+                ->first();
+
+            // Check if the content exists and is valid
+            if ($contentRegister && !empty($contentRegister->header_details)) {
+                $decodedContent = json_decode($contentRegister->header_details, true);
+
+                if (is_array($decodedContent)) {
+                    // Extract the headers for each section (using keys from the decoded content)
+                    $headers[] = array_keys($decodedContent);
+                    $sections[] = strtoupper(str_replace('-', '_', $page)); // Convert page name to section header (e.g., 'PERSONAL_DETAILS')
+                }
             }
         }
 
-        $decodedContents = [];
-        
-        // Decode JSON content and store in the array
-        foreach ($contentRegisterValues as $content) {
-            $decodedContent = json_decode($content, true);
-            $decodedContents[] = $decodedContent;
+        // Prepare the first row (section headers)
+        $firstRow = [];
+        // Prepare the second row (actual column headers)
+        $secondRow = [];
+
+        // Loop through headers and section names to fill both rows
+        foreach ($headers as $index => $sectionHeaders) {
+            // Add section name to the first row and empty cells to align headers
+            $firstRow[] = $sections[$index];
+            $firstRow = array_merge($firstRow, array_fill(0, count($sectionHeaders) - 1, ''));
+
+            // Add the actual headers to the second row
+            $secondRow = array_merge($secondRow, $sectionHeaders);
         }
 
-        $decodedOneContents = [];
-        
-        // Process the third entry from decoded contents (assuming it's a multidimensional array)
-        foreach ($decodedContents[2] as $contentOne) {
-            $decodedOneContents[] = $contentOne;
-        }
-
-        $decodedHeaders = [];
-
-        // Get headers from the first content
-        $firstContent = $decodedOneContents[0];
-        $personalHeaders = array_keys($firstContent['personal_details']);  // Get personal details headers
-        $jobHeaders = array_keys($firstContent['job_details']);  // Get job details headers
-
-        // Create the first row (heading row) with "PERSONAL_DETAILS" and "JOB_DETAILS"
-        $firstRow = array_merge(
-            ['PERSONAL_DETAILS'],  // Personal details header
-            array_fill(0, count($personalHeaders) - 1, ''),
-            ['JOB_DETAILS'],  // Job details header
-            array_fill(0, count($jobHeaders) - 1, '')
-        );
-        
-        // Create the second row (sub-heading row) with actual headers
-        $secondRow = array_merge($personalHeaders, $jobHeaders);
-        
-        // Return both rows: first row for section headers, second row for the actual headers
-        return array_merge([$firstRow], [$secondRow]);
+        // Return the first and second rows: first for section names, second for actual headers
+        return [$firstRow, $secondRow];
     }
-    
+
 }
