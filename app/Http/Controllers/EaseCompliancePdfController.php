@@ -25,22 +25,22 @@ class EaseCompliancePdfController extends Controller
         $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
         $data['StatesData'] = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
         $state = $request->input('state');
-        $branchSelect = $request->input('branch');
-
-    
+        $branchSelect = $request->input('branch');   
         // Query to fetch pay register records with relevant joins
         $query = PayRegister::join('company_branch', 'company_branch.branch_entity_id', '=', 'pay_register.branch_entity_id')
             ->join('states', 'company_branch.branch_state_id', '=', 'states.id')
+            ->join('company', 'company.company_id', '=', 'company_branch.company_id')
             ->leftJoin('ease_compliance_lwf', function ($join) {
                 $join->on('ease_compliance_lwf.branch_entity_id', '=', 'pay_register.branch_entity_id')
                     ->whereRaw('MONTH(ease_compliance_lwf.ease_compliance_date) = MONTH(pay_register.monthly_start_date)');
-                    // ->whereRaw('YEAR(ease_compliance_lwf.ease_compliance_date) = YEAR(pay_register.monthly_start_date)');
+                    // ->whereRaw('YEAR(ease_compliance_lwf.ease_compliance_date) = YEAR(pay_register.monthly_start_date)'); 
             })
             ->where('pay_register.is_active', 1)
             ->select(
                 'pay_register.branch_entity_id',
                 'pay_register.monthly_start_date',
                 'company_branch.branch_name',
+                'company.company_name',
                 'company_branch.branch_entity_id',
                 'company_branch.branch_state_id',
                 'states.id as state_id',
@@ -48,19 +48,19 @@ class EaseCompliancePdfController extends Controller
                 'company_branch.branch_prefix',
                 // 'ease_compliance_lwf.ease_compliance_date',
             );
-            if (!empty($branchSelect)) {
-                $query->where('pay_register.branch_entity_id', $branchSelect);
-            }
-        
-            if (!empty($state)) {
-                $query->where('company_branch.branch_state_id', $state);
-            }  
+        if (!empty($branchSelect)) {
+            $query->where('pay_register.branch_entity_id', $branchSelect);
+        }
+    
+        if (!empty($state)) {
+            $query->where('company_branch.branch_state_id', $state);
+        }  
         // Execute query and get results, ensuring unique records per branch per month
         $payRegData = $query
             ->groupBy('pay_register.branch_entity_id', 'pay_register.monthly_start_date')
             ->orderBy('pay_register.monthly_start_date', 'desc')
             ->get();
-
+    
         // Fetch state-wise form prefixes
         $stateIds = $payRegData->pluck('state_id')->toArray();
         $stateWiseForms = StateWiseAllForms::whereIn('state_id', $stateIds)
@@ -68,7 +68,7 @@ class EaseCompliancePdfController extends Controller
             ->select('state_id', 'form_prefix', 'form_name')
             ->get()
             ->groupBy('state_id');
-    
+        
         // Organize data by state and branch
         $data['compliance'] = $payRegData->groupBy('state_id')->map(function ($branches, $stateId) use ($stateWiseForms) {
             $stateForms = $stateWiseForms[$stateId] ?? collect();
@@ -80,11 +80,18 @@ class EaseCompliancePdfController extends Controller
                     $firstForm = $stateForms->first();
                     
                     return $branchData->map(function ($record) use ($firstForm) {
+                        // Dynamically replace the word 'Granary' in form_name with the company's name
+                        $formName = $firstForm->form_name ?? 'N/A';
+                        if ($firstForm->form_name) {
+                            $formName = str_replace('Granary', $record->company_name, $firstForm->form_name);
+                        }
+    
                         return [
                             'form_prefix' => $firstForm->form_prefix ?? null,
-                            'form_name' => $firstForm->form_name ?? null,
+                            'form_name' => $formName,
                             'branch_entity_id' => $record->branch_entity_id,
                             'branch_name' => $record->branch_name ?? 'N/A',
+                            'company_name' => $record->company_name,
                             'branch_prefix' => $record->branch_prefix ?? 'N/A',
                             'branch_code' => $record->branch_code ?? 'N/A',
                             'month_year' => $record->monthly_start_date ?? null, // Make sure this field is set
@@ -95,7 +102,7 @@ class EaseCompliancePdfController extends Controller
                 }),
             ];
         });
-        
+    
         // Define the view page
         $data['page'] = "complianceRegister.ease_compliance_lwf_pdf_list";
     
@@ -105,7 +112,7 @@ class EaseCompliancePdfController extends Controller
     
         
     public function fetchPayData($branchSelect, $startDateCycle, $state_id)
-{
+co{
     // dd($startDateCycle);
     // Fetch pay register details with multiple joins
     $payRegisterDetails = PayRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
