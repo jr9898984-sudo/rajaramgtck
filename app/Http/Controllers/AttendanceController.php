@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Log;
 use App\Models\DailyAttendanceRegister;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
 
+
 class AttendanceController extends Controller
 {
     //
@@ -198,18 +199,43 @@ class AttendanceController extends Controller
         $expectedDates = collect(range(0, $selectedstartDate->diffInDays($selectedendDate)))
         ->map(fn($i) => $selectedstartDate->copy()->addDays($i)->format('d-m-Y'))
         ->all();
-    
-            $uploadedexceldatesOnly = collect($uploadsheet[0])
-            ->filter(fn($v) => is_numeric($v)) // filter Excel serial numbers
-            ->map(fn($excelDate) => Carbon::instance(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($excelDate))->format('d-m-Y'))
-            ->values()
-            ->all();
 
+    
+        $uploadedexceldatesOnly = collect($uploadsheet[0]);
+
+        $onlyValidDates = $uploadedexceldatesOnly
+            ->filter(function ($value) {
+                return is_numeric($value) || strtotime($value);
+            })
+            ->map(function ($value) {
+                try {
+                    if (is_numeric($value)) {
+                        return Carbon::instance(Date::excelToDateTimeObject($value))->format('d-m-Y');
+                    } else {
+                        return Carbon::parse($value)->format('d-m-Y');
+                    }
+                } catch (\Exception $e) {
+                    return null;
+                }
+            })
+            ->filter()
+            ->values();
         
-        if ($missingDates = array_diff($expectedDates, $uploadedexceldatesOnly)) {
+        $validDates = $onlyValidDates->toArray();
+
+        // Convert expected dates to d-m-Y as well
+        $expectedDatesFormatted = collect($expectedDates)->map(function ($date) {
+            return Carbon::parse($date)->format('d-m-Y');
+        })->toArray();
+
+        // Now safely compare
+        $missingDates = array_diff($expectedDatesFormatted, $validDates);
+
+        if (!empty($missingDates)) {
             return ['error' => 'Missing required Dates: ' . implode(', ', $missingDates)];
         }
 
+        
         $headers = array_shift($uploadsheet);
         return [
             'start_date' => $selectedstartDate->format('Y-m-d'),

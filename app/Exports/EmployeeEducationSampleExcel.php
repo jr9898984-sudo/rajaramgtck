@@ -12,62 +12,31 @@ class EmployeeEducationSampleExcel implements FromCollection, WithHeadings
     * @return \Illuminate\Support\Collection
     */
     public function collection()
-{
-    $contentRegister = ContentRegister::where('page_name', 'employee-education-details')
-        ->where('is_active', '1')
-        ->first();
-
-    if (!$contentRegister) {
-        return collect([]); // Return an empty collection if no data is found
+    {
+        return collect([]); // No data rows, just headers
     }
 
-    $decodedContents = json_decode($contentRegister->header_details, true);
+    /**
+     * Extract and return only the keys (headers) from JSON.
+     */
+    public function headings(): array
+    {
+        $contentRegister = ContentRegister::where('page_name', 'employee-education-details')
+            ->where('is_active', '1')
+            ->first();
 
-    if (!is_array($decodedContents) || empty($decodedContents)) {
-        return collect([]);
+        if (!$contentRegister || empty($contentRegister->header_details)) {
+            return []; // No content found
+        }
+
+        $decodedContent = json_decode($contentRegister->header_details, true);
+
+        if (!is_array($decodedContent)) {
+            return []; // Invalid JSON
+        }
+
+        return array_keys($decodedContent); // Only headers
     }
-
-    // Extract education details from all entries
-    $decodedContentsValues = array_map(function ($content) {
-        return $content['education_details'] ?? [];
-    }, $decodedContents); // Now iterating over all instead of assuming [2]
-
-    array_unshift($decodedContentsValues, []); // Insert an empty array at the beginning
-
-    return collect(array_map('array_values', $decodedContentsValues));
-}
-
-public function headings(): array
-{
-    $contentRegister = ContentRegister::where('page_name', 'employee-education-details')
-        ->where('is_active', '1')
-        ->first();
-
-    if (!$contentRegister) {
-        return [];
-    }
-
-    $decodedContents = json_decode($contentRegister->header_details, true);
-
-    if (!is_array($decodedContents) || empty($decodedContents)) {
-        return [];
-    }
-
-    // Get the first available entry
-    $firstContent = $decodedContents[0] ?? null;
-
-    if (!isset($firstContent['education_details']) || !is_array($firstContent['education_details'])) {
-        return [];
-    }
-
-    // Extract the education details headers
-    $educationHeaders = array_keys($firstContent['education_details']);
-
-    return [
-        ['EDUCATION_DETAILS'], // Main section heading
-        $educationHeaders       // Sub-heading with actual field names
-    ];
-}
 
 
 
