@@ -24,17 +24,17 @@ class WorkmenForm1Controller extends Controller
     {
         // Fetch company hierarchy data
         $companies = $this->CompanyHierarchyController->getCompanyHierarchy();
-        $StatesData = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
+        $StatesData = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();      
         // Retrieve inputs from the request
         $companySelect = $request->input('company');
         $entitySelect = $request->input('entity');
         $branchSelect = $request->input('branch');
         $monthYear = $request->input('month');
-    
+        
         // Initialize default current month and year
         $currentMonth = now()->month;
         $currentYear = now()->year;
-    
+        
         if ($monthYear) {
             // Parse monthYear into month and year
             $parsedDate = Carbon::createFromFormat('Y-m', $monthYear);
@@ -42,65 +42,73 @@ class WorkmenForm1Controller extends Controller
             $currentYear = $parsedDate->year;
         }
         $currentMonthYear = now()->format('Y-m'); // Current Year-Month
-
-            $query = DB::table('company_branch as cb')
-                ->leftJoin('emp_company_table as ec', 'cb.branch_entity_id', '=', 'ec.company_branch_id')
-                ->leftJoin('employee_personal_details as ep', 'ec.employee_personal_id', '=', 'ep.emp_per_id')
-                ->leftJoin('emp_jobs_dept_detail as ej', 'ec.employee_personal_id', '=', 'ej.employee_personal_id')
-                ->leftJoin('emp_work_location as ewk', 'ec.employee_personal_id', '=', 'ewk.employee_personal_id')
-                ->join('states as sta', 'cb.branch_state_id', '=', 'sta.id')
-                ->leftJoin('department as ed', 'ed.department_id', '=', 'ej.department')
-                ->leftJoin('designation as des', 'des.designation_id', '=', 'ej.designation')
-                ->whereRaw("DATE_FORMAT(cb.commencement_date, '%Y-%m') <= ?", [$currentMonthYear]) // Only fetch branches that started before or in the current month
-                ->selectRaw("
-                    sta.state_name,
-                    sta.id as state_id,
-                    DATE_FORMAT(cb.commencement_date + INTERVAL (months_sequence.n) MONTH, '%Y-%m') as month,
-                    cb.branch_entity_id, 
-                    cb.branch_name, 
-                    cb.branch_prefix
-                ")
-                ->crossJoin(DB::raw("(SELECT 0 as n UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 
-                                    UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 
-                                    UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 
-                                    UNION ALL SELECT 10 UNION ALL SELECT 11 UNION ALL SELECT 12 
-                                    UNION ALL SELECT 13 UNION ALL SELECT 14 UNION ALL SELECT 15 
-                                    UNION ALL SELECT 16 UNION ALL SELECT 17 UNION ALL SELECT 18 
-                                    UNION ALL SELECT 19 UNION ALL SELECT 20) as months_sequence")) // Generates months dynamically
-                ->whereRaw("DATE_FORMAT(cb.commencement_date + INTERVAL (months_sequence.n) MONTH, '%Y-%m') <= ?", [$currentMonthYear]) // Ensure we only go up to the current month
-                ->groupBy('month', 'cb.branch_entity_id')
-                ->orderBy('month', 'asc');
-
-                if ($branchSelect) {
-                    $query->where('cb.branch_entity_id', $branchSelect);
-                }
-            
-            // **Get Results**
-            $employees = $query->get();
-       
-           // Collect unique state IDs from employees data
-        $stateIds = $employees->pluck('state_id')->unique();
+    
+        $query = DB::table('company_branch as cb')
+            ->leftJoin('emp_company_table as ec', 'cb.branch_entity_id', '=', 'ec.company_branch_id')
+            ->leftJoin('employee_personal_details as ep', 'ec.employee_personal_id', '=', 'ep.emp_per_id')
+            ->leftJoin('emp_jobs_dept_detail as ej', 'ec.employee_personal_id', '=', 'ej.employee_personal_id')
+            ->leftJoin('emp_work_location as ewk', 'ec.employee_personal_id', '=', 'ewk.employee_personal_id')
+            ->join('company', 'company.company_id', '=', 'cb.company_id')
+            ->join('states as sta', 'cb.branch_state_id', '=', 'sta.id')
+            ->leftJoin('department as ed', 'ed.department_id', '=', 'ej.department')
+            ->leftJoin('designation as des', 'des.designation_id', '=', 'ej.designation')
+            ->whereRaw("DATE_FORMAT(cb.commencement_date, '%Y-%m') <= ?", [$currentMonthYear]) // Only fetch branches that started before or in the current month
+            ->selectRaw("
+                sta.state_name, 
+                company.company_name,
+                sta.id as state_id,
+                DATE_FORMAT(cb.commencement_date + INTERVAL (months_sequence.n) MONTH, '%Y-%m') as month,
+                cb.branch_entity_id, 
+                cb.branch_name, 
+                cb.branch_prefix
+            ")
+            ->crossJoin(DB::raw("(SELECT 0 as n UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 
+                                UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 
+                                UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 
+                                UNION ALL SELECT 10 UNION ALL SELECT 11 UNION ALL SELECT 12 
+                                UNION ALL SELECT 13 UNION ALL SELECT 14 UNION ALL SELECT 15 
+                                UNION ALL SELECT 16 UNION ALL SELECT 17 UNION ALL SELECT 18 
+                                UNION ALL SELECT 19 UNION ALL SELECT 20) as months_sequence")) // Generates months dynamically
+            ->whereRaw("DATE_FORMAT(cb.commencement_date + INTERVAL (months_sequence.n) MONTH, '%Y-%m') <= ?", [$currentMonthYear]) // Ensure we only go up to the current month
+            ->groupBy('month', 'cb.branch_entity_id')
+            ->orderBy('month', 'asc');
+    
+        if ($branchSelect) {
+            $query->where('cb.branch_entity_id', $branchSelect);
+        }
+    
+        // **Get Results**
+        $employees = $query->get();
+        
+        // Collect unique state IDs from employees data
+        $stateIds = $employees->pluck('state_id')->unique();   
         // Fetch state-wise forms efficiently in a single query
         $stateWiseForms = StateWiseAllForms::whereIn('state_id', $stateIds)
             ->where('form_prefix', 'LIKE', '%WM%')
             ->select('state_id', 'form_prefix', 'form_name')
             ->get()
             ->groupBy('state_id');
-
+    
         // Merge data and group by state and branch
         $detailsData = $employees->groupBy('state_id')->map(function ($branches, $stateId) use ($stateWiseForms) {
             $stateForms = $stateWiseForms[$stateId] ?? collect();
             $firstForm = $stateForms->first(); // Fetch first form for the state
-
+    
             return [
                 'state_id' => $stateId,
                 'state_name' => $branches->first()->state_name,
                 'branches' => $branches->groupBy('branch_entity_id')->map(function ($branchData) use ($firstForm) {
                     return $branchData->map(function ($workmen) use ($firstForm) {
+                        $companyName = $workmen->company_name;
+                        $formName = optional($firstForm)->form_name;
+                        // Dynamically replace "Granary" with the company name
+                        $updatedFormName = str_replace('Granary', $companyName, $formName);
+    
                         return [
                             'form_prefix'       => optional($firstForm)->form_prefix,
-                            'form_name'         => optional($firstForm)->form_name,
+                            'form_name'         => $updatedFormName, // Updated form name
                             'branch_entity_id'  => $workmen->branch_entity_id,
+                            'company_name'      => $workmen->company_name,
                             'branch_name'       => $workmen->branch_name,
                             'branch_prefix'     => $workmen->branch_prefix,
                             'state_id'          => $workmen->state_id,
@@ -117,7 +125,7 @@ class WorkmenForm1Controller extends Controller
         })->filter(function ($state) {
             return $state['branches']->isNotEmpty(); // Ensure states with no valid branches are removed
         });
-
+    
         // Prepare data to pass to the view
         $data = [
             'StatesData' => $StatesData,
@@ -125,10 +133,11 @@ class WorkmenForm1Controller extends Controller
             'companies' => $companies,
             'page' => "workmenForm1.workmen_pdf_list",
         ];
-
+    
         // Return view with data
         return view('admin-main-view')->with($data);
     }
+   
     public function workmenData($branchSelect, $monthYear,$stateid) {
         $currentMonthYear = $monthYear 
             ? Carbon::createFromFormat('Y-m', $monthYear)->format('Y-m')

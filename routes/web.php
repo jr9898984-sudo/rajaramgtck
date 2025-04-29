@@ -17,7 +17,7 @@ use App\Http\Controllers\LoginController;
 use App\Http\Controllers\ViewCompany;
 use App\Http\Controllers\StateController;
 use App\Http\Controllers\PaymentController;
-use App\Http\Controllers\CompanyWiseBulkUploadController; 
+use App\Http\Controllers\CompanyWiseBulkUploadController;
 use App\Http\Controllers\CityController;
 use App\Http\Controllers\ZoneController;
 use App\Http\Controllers\CompanyTypeController;
@@ -118,9 +118,9 @@ Route::get('/testroute', function(){
     Mail::to('n.raju@greentickhr.com')->send(new MyTestEmail($name));
 });
 
-Route::get('/', function () {
-    return view('website_view/header');
-});
+// Route::get('/', function () {
+//     return view('website_view/header');
+// });
 Route::get('/website', function () {
     return view('website.content_page');
 });
@@ -159,7 +159,7 @@ Route::get('/branch_list', function () {
 
 
 
-Route::get('/admin-login', [LoginController::class, 'index'])->name('admin-login');
+Route::get('/', [LoginController::class, 'index'])->name('admin-login');
 Route::post('/login', [LoginController::class, 'authenticate'])->name('login');
 
 Route::post('/sendDeatils', [FormController::class, 'index']);
@@ -617,11 +617,13 @@ Route::get('/nf-form-generate/{branchId}/{year}/{month}/{prefix}/{stateId}', [Al
 
     Route::get('/destroydirectors/{director_id}', [DirectorController::class, 'destroyDirectors']);
 
-    Route::get('/update-director/{director_id}', [DirectorController::class, 'updateDirector'])->name('update.director');
 
     // Route::post('/company/store',[CompanyController::class, 'store'])->name ('createCompany');
 
 });
+
+Route::post('/update-director/{director_id}', [DirectorController::class, 'updateDirector'])->name('update.director');
+
 
 
 

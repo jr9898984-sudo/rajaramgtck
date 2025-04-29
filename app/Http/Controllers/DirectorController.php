@@ -7,6 +7,8 @@ use App\Models\CompanyEntity;
 use App\Models\CompanyModel;
 use App\Models\Directors;
 use Illuminate\Http\Request;
+use Carbon\Carbon; 
+
 
 class DirectorController extends Controller
 {
@@ -190,43 +192,40 @@ class DirectorController extends Controller
         // If the director is not found
         return response()->json(['message' => 'Director not found'], 404);
     }
-    public function updateDirector(Request $request, $director_id)
-    {
-        // Validate the input data, with 'dir_last_working_date' being optional
-        $validatedData = $request->validate([
-            'director_names' => 'required|string',
-            'dir_date_of_joining' => 'required|date',
-            'dir_last_working_date' => 'nullable|date', // Optional field
-        ]);
-    
-        // Find the director by their ID
-        $director = Directors::find($director_id);
-    
-        // Check if the director exists
-        if (!$director) {
-            return response()->json(['success' => false, 'message' => 'Director not found.'], 404);
-        }
-    
-        // Update the required fields
-        $director->director_names = $validatedData['director_names'];
-        $director->dir_date_of_joining = $validatedData['dir_date_of_joining'];
-    
-        // Update the Last Working Date if it's provided
-        if (isset($validatedData['dir_last_working_date'])) {
-            $director->dir_last_working_date = $validatedData['dir_last_working_date'];
-        }
-    
-        // Save the director
-        $director->save();
-    
-        // Return a success response with the updated director data
-        return response()->json([
-            'success' => true,
-            'message' => 'Director details updated successfully!',
-            'director' => $director // Include the updated director object in the response
-        ]);
-    }
-    
 
+
+public function updateDirector(Request $request, $director_id)
+{
+    $validatedData = $request->validate([
+        'director_names' => 'required|string',
+        'dir_date_of_joining' => 'required',   // You can add format validation if needed
+        'dir_last_working_date' => 'nullable',
+    ]);
+
+    // Find the director
+    $director = Directors::where('director_id', $director_id)->first();
+
+    if (!$director) {
+        return response()->json(['success' => false, 'message' => 'Director not found.'], 404);
+    }
+
+    $director->director_names = $validatedData['director_names'];
+
+    // Format and assign date of joining
+    $director->dir_date_of_joining = Carbon::parse($validatedData['dir_date_of_joining'])->format('Y-m-d');
+
+    // Format and assign last working date if exists
+    $director->dir_last_working_date = isset($validatedData['dir_last_working_date']) && $validatedData['dir_last_working_date'] != ''
+        ? Carbon::parse($validatedData['dir_last_working_date'])->format('Y-m-d')
+        : null;
+
+    $director->save();
+
+    return response()->json([
+        'success' => true,
+        'message' => 'Director details updated successfully!',
+        'director' => $director
+    ]);
+}
 
 }
