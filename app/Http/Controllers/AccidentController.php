@@ -247,12 +247,13 @@ class AccidentController extends Controller
                 ->leftJoin('emp_company_table as ec', 'cb.branch_entity_id', '=', 'ec.company_branch_id')
                 ->leftJoin('employee_personal_details as ep', 'ec.employee_personal_id', '=', 'ep.emp_per_id')
                 ->join('attendance_register', 'attendance_register.employee_id', '=', 'ec.emp_comapny_job_id')
+                ->join('company', 'company.company_id', '=', 'cb.company_id')
                 ->join('states as sta', 'cb.branch_state_id', '=', 'sta.id')
                 ->select(
                     'sta.state_name',
                     'sta.id as state_id',
                     'cb.branch_entity_id',
-                    'cb.branch_name',
+                   'company.company_name', 'cb.branch_name',
                     'cb.branch_prefix',
                     'attendance_register.monthly_start_date',
                     DB::raw('COUNT(ec.employee_personal_id) as employee_count')
@@ -295,6 +296,7 @@ class AccidentController extends Controller
                             'form_name'         => optional($firstForm)->form_name,
                             'branch_entity_id'  => $workmen->branch_entity_id,
                             'branch_name'       => $workmen->branch_name,
+                            'company_name'  => $workmen->company_name,
                             'branch_prefix'     => $workmen->branch_prefix,
                             'state_id'          => $workmen->state_id,
                             'state_name'        => $workmen->state_name,
