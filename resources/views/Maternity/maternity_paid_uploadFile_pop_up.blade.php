@@ -9,14 +9,16 @@
                 </button>
             </div>
             <div class="modal-body">
+                
                 <form action="{{ url('maternity-paid-upload') }}" method="POST" enctype="multipart/form-data" id="uploadForm">
                     @csrf
                     <div class="row">
+
                     <div class="form-floating col-md-4 mb-3">
                         <!-- Company Dropdown -->
                         <x-company_hierarchy_dropdown
                             label="Group Names"
-                            name="companySelect"
+                            name="companyNames"
                             :options="$companies"
                             valueKey="company_id"
                             displayKey="company_name"
@@ -30,8 +32,8 @@
                         <!-- Entity Dropdown -->
                         <x-company_hierarchy_dropdown
                             label="Entity Names"
-                            name="entitySelect"
-                            :options="[]"
+                            name="entityNames"
+                            :options="[]"  
                             valueKey="company_entity_id"
                             displayKey="entity_name"
                             defaultOption="Select Entity Name"
@@ -45,8 +47,8 @@
                         <!-- Branch Dropdown -->
                         <x-company_hierarchy_dropdown
                             label="Branch Names"
-                            name="branchSelect"
-                            :options="[]"
+                            name="branchNames"
+                            :options="[]" 
                             valueKey="branch_entity_id"
                             displayKey="branch_name"
                             defaultOption="Select Branch Name"
@@ -56,8 +58,8 @@
                         />
                     </div>
                         <!-- File Input -->
-                        <div class="form-group col-md-6">
-                            <label for="fileInput">Upload File:</label>
+                        <div class="form-floating col-md-4 mb-3">
+                            <label for="fileInput"></label>
                             <input type="file"
                                    name="file"
                                    class="form-control-file @error('file') is-invalid @enderror"
@@ -74,8 +76,7 @@
                     <a href="{{ url('download-maternity-paid') }}" class="btn btn-danger mt-3" target="_blank">
                         Download Sample
                     </a>
-                </form>
-            </div>
+                </form>  </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-dark btn-sm" data-bs-dismiss="modal">Cancel</button>
             </div>
