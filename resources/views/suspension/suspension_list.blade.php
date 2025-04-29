@@ -61,33 +61,39 @@
                                     </thead>
                                     <tbody>
                                     <?php $i = 1; ?>
-                                            @foreach($suspension as $suspensions)
-                                                <tr>
-                                                <td>{{ $i++ }}</td>
-                                                    <td>{{ $suspensions->state_name ?? 'N/A' }}</td>
-                                                    <td>{{ $suspensions->branch_prefix ?? 'N/A' }}</td>
-                                                    <td>
-                                                    {{ optional($suspensions->branchEntity)->branch_name ?? 'No Branch' }}
-                                                    </td>
-                                                    <td>{{ $suspensions->employee_id ?? 'N/A' }}</td>
-                                                    <td>{{ $suspensions->title }} {{ $suspensions->first_name }} {{ $suspensions->middle_name }} {{ $suspensions->last_name }}</td>
-                                                    <td>{{ \Carbon\Carbon::parse($suspensions->date_of_suspension)->format('d M, Y') ?? 'N/A' }}</td>
-                                                    <td>{{ $suspensions->suspension_remarks ?? 'N/A' }}</td>
-                                                    <td>
-                                                        <button type="button" class="btn btn-primary btn-sm" id="ViewSuspension" data-suspension_id="{{ $suspensions->suspension_id }}">
-                                                            View All
-                                                        </button>
-                                                        <!-- Edit button -->
-                                                        <a href="{{ route('suspension.create', ['suspension_id' => $suspensions->suspension_id]) }}" class="btn btn-warning btn-sm">Edit</a>
+                                @if(isset($suspension) && !empty($suspension))
+                                    @foreach($suspension as $suspensions)
+                                        <tr>
+                                            <td>{{ $i++ }}</td>
+                                            <td>{{ $suspensions->state_name ?? 'N/A' }}</td>
+                                            <td>{{ $suspensions->branch_prefix ?? 'N/A' }}</td>
+                                            <td>
+                                                {{ optional($suspensions->branchEntity)->branch_name ?? 'No Branch' }}
+                                            </td>
+                                            <td>{{ $suspensions->employee_id ?? 'N/A' }}</td>
+                                            <td>{{ $suspensions->title }} {{ $suspensions->first_name }} {{ $suspensions->middle_name }} {{ $suspensions->last_name }}</td>
+                                            <td>{{ \Carbon\Carbon::parse($suspensions->date_of_suspension)->format('d M, Y') ?? 'N/A' }}</td>
+                                            <td>{{ $suspensions->suspension_remarks ?? 'N/A' }}</td>
+                                            <td>
+                                                <button type="button" class="btn btn-primary btn-sm" id="ViewSuspension" data-suspension_id="{{ $suspensions->suspension_id }}">
+                                                    View All
+                                                </button>
+                                                <!-- Edit button -->
+                                                <a href="{{ route('suspension.create', ['suspension_id' => $suspensions->suspension_id]) }}" class="btn btn-warning btn-sm">Edit</a>
 
-                                                        <!-- Delete button -->
-                                                        <button type="button" class="btn btn-danger btn-sm" onclick="deleteSuspension({{ $suspensions->suspension_id }}, '{{ $suspensions->employee_id }}')">
-                                                        Delete
-                                                         </button>
-                    
-                                                    </td>
-                                                </tr>
-                                            @endforeach
+                                                <!-- Delete button -->
+                                                <button type="button" class="btn btn-danger btn-sm" onclick="deleteSuspension({{ $suspensions->suspension_id }}, '{{ $suspensions->employee_id }}')">
+                                                    Delete
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                @else
+                                    <tr>
+                                        <td colspan="9" class="text-center">No Data Available</td>
+                                    </tr>
+                                @endif
+
                                         
                                     </tbody>
                                 </table>
