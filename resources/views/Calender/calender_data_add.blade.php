@@ -119,7 +119,7 @@
                                         <button class="btn btn-primary bg-dark" type="submit">
                                             {{ isset($childLabour) ? 'Update' : 'Submit' }}
                                         </button>
-                                        <a href="/child-labour" class="btn btn-danger">Cancel</a>
+                                        <a href="/calendar-list" class="btn btn-danger">Cancel</a>
                                     </div>
                                 </div> <!-- End Row -->
                             </form>

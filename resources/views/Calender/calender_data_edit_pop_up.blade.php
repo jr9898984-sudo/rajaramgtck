@@ -20,22 +20,22 @@
                             <div class="row">
                                 <div class="form-floating col-md-4 mb-3">
                                     <input type="text" class="form-control" id="name_of_act" name="name_of_act" placeholder="Name of the Act" required>
-                                    <label for="name_of_act">Name of Act <span class="requiredClass">*</span></label>
+                                    <label for="name_of_act" class="ps-4">Name of Act <span class="requiredClass">*</span></label>
                                 </div>
 
                                 <div class="form-floating col-md-4 mb-3">
                                     <input type="text" class="form-control" id="type_of_act" name="type_of_act" placeholder="Type of Act" required>
-                                    <label for="type_of_act">Type of Act <span class="requiredClass">*</span></label>
+                                    <label for="type_of_act" class="ps-4">Type of Act <span class="requiredClass">*</span></label>
                                 </div>
 
                                 <div class="form-floating col-md-4 mb-3">
                                     <textarea class="form-control" id="description" name="description" placeholder="Description" required></textarea>
-                                    <label for="description">Description <span class="requiredClass">*</span></label>
+                                    <label for="description" class="ps-4">Description <span class="requiredClass">*</span></label>
                                 </div>
 
                                 <div class="form-floating col-md-4 mb-3">
                                     <input type="text" class="form-control" id="form_name_number" name="form_name_number" placeholder="Form Name Number" required>
-                                    <label for="form_name_number">Form Name Number <span class="requiredClass">*</span></label>
+                                    <label for="form_name_number" class="ps-4">Form Name Number <span class="requiredClass">*</span></label>
                                 </div>
 
                                 <div class="form-floating col-md-4 mb-3">
@@ -49,7 +49,7 @@
                                     @endforeach
                                 </select>
 
-                                    <label for="stateId">State</label>
+                                    <label for="stateId" class="ps-4">State</label>
                                 </div>
                                         @php
                                             $fields = [
