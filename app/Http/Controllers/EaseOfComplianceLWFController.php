@@ -29,6 +29,7 @@ class EaseOfComplianceLWFController extends Controller
         // Build the compliance query
         $query = EaseComplianceLWFModel::join('emp_company_table', 'ease_compliance_lwf.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
             ->join('company_branch', 'ease_compliance_lwf.branch_entity_id', '=', 'company_branch.branch_entity_id')
+            ->join('sub_pay_reg', 'ease_compliance_lwf.branch_entity_id', '=', 'sub_pay_reg.branch_entity_id')
             ->join('states', 'company_branch.branch_state_id', '=', 'states.id') // Joining states table
             ->leftJoin('pay_register', function ($join) {
                 $join->on('pay_register.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
@@ -41,7 +42,7 @@ class EaseOfComplianceLWFController extends Controller
 
                 'emp_company_table.employee_id',
                 'company_branch.branch_name',
-                DB::raw("JSON_UNQUOTE(JSON_EXTRACT(pay_register.emp_details, '$.BRANCH_CODE')) as branch_code"), // Extracting BRANCH_CODE from JSON
+                'company_branch.branch_prefix',
                 'states.id as state_id',
                 'states.state_name'
             )
