@@ -11,33 +11,30 @@ class EmployeeExperienceSampleExcel implements FromCollection, WithHeadings
     /**
     * @return \Illuminate\Support\Collection
     */
-    public function collection()
-    {
-        return collect([]); // No data rows, just headers
-    }
-
-    /**
-     * Extract and return only the keys (headers) from JSON.
-     */
-    public function headings(): array
+    public function collection(): Collection
     {
         $contentRegister = ContentRegister::where('page_name', 'employee-experience-details')
             ->where('is_active', '1')
             ->first();
 
         if (!$contentRegister || empty($contentRegister->header_details)) {
-            return []; // No content found
+            return collect([]);
         }
 
         $decodedContent = json_decode($contentRegister->header_details, true);
 
-        if (!is_array($decodedContent)) {
-            return []; // Invalid JSON
+        if (!is_array($decodedContent) || !isset($decodedContent['experience_details'])) {
+            return collect([]);
         }
 
-        return array_keys($decodedContent); // Only headers
-    }
+        $experience = $decodedContent['experience_details'];
 
+        return collect([
+            ['experience_details'],      // First row (section label)
+            array_keys($experience),    // First row: headers
+            array_values($experience), // Second row: values
+        ]);
+    }
 
         
     }

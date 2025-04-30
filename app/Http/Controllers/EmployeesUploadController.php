@@ -12,6 +12,8 @@ use Illuminate\Support\Facades\Log;
 use App\Exports\EmployeeEducationSampleExcel;
 use App\Exports\EmployeeExperienceSampleExcel;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
+use PhpOffice\PhpSpreadsheet\Shared\Date as ExcelDate;
+
 
 class EmployeesUploadController extends Controller
 {
@@ -471,6 +473,7 @@ try {
             'entityNames' => 'required',
             'branchNames' => 'required',
         ]);
+    
         // Extract company, entity, and branch from the form
         $companyId = $request->input('companyNames');
         $entityId = $request->input('entityNames');
@@ -497,126 +500,122 @@ try {
             return back()->with('error', 'The file must contain a header row and at least one data row.');
         }
     
-        // Extract headers (First row)
-        $headers = array_map('strtoupper', array_map('trim', $sheet[1])); // Convert to uppercase
+        // Extract headers (Assuming second row contains headers)
+        $headers = array_filter(array_map('trim', $sheet[1]), function ($header) {
+            return $header !== '';
+        });
     
-        // Fetch the expected headers from ContentRegister
-        $databaseHeaders = [];
-        $contentRegister = ContentRegister::where('page_name', 'employee-education-details')
-            ->where('is_active', '1')
+        // Fetch expected headers from ContentRegister
+        $contentRegister = ContentRegister::select('header_details')
+            ->where('page_name', 'employee-education-details')
+            ->where('is_active', 1)
             ->first();
     
         if (!$contentRegister) {
-            return back()->with('error', 'Content register not found or inactive for the page "employee-details".');
+            return back()->with('error', 'Content register not found or inactive.');
         }
     
-        if (!empty($contentRegister->header_details)) {
-            $data = json_decode($contentRegister->header_details, true);
-            if ($data) {
-                foreach ($data as $entry) {
-                    foreach ($entry as $section => $values) {
-                        if (is_array($values)) {
-                            $databaseHeaders = array_merge($databaseHeaders, array_keys($values));
-                        }
+        $decoded = json_decode($contentRegister->header_details, true);
+        $databaseHeaders = array_keys($decoded['education_details'] ?? []);
+    
+        if (array_diff($databaseHeaders, $headers) || array_diff($headers, $databaseHeaders)) {
+            return back()->with('error', 'Excel headers do not match expected format.');
+        }
+    
+        // Uncomment if you want to inspect matched headers
+        // dd($databaseHeaders);
+    
+        $missingEmployees = [];
+        $formattedData = [];
+    
+        // Process data rows (starting from row 3)
+        foreach (array_slice($sheet, 2) as $row) {
+            $row = array_map(function ($value) {
+                return trim((string) $value);
+            }, array_slice($row, 0, count($headers)));
+    
+            if (!array_filter($row)) continue;
+    
+            $formattedData[] = array_combine($headers, $row);
+        }
+    
+        foreach ($formattedData as $row) {
+            $rowData = array_combine($headers, $row);
+            $employeeId = $rowData['EMPLOYEE_ID'] ?? null;
+    
+            $employeeRecord = DB::table('emp_company_table')
+                ->where('employee_id', $employeeId)
+                ->where('company_branch_id', $branchId)
+                ->first();
+    
+            if (!$employeeRecord) {
+                $missingEmployees[] = $employeeId;
+                continue;
+            }
+    
+            // Fetch emp_personal_id
+            $emp_personal_id = $employeeRecord->employee_personal_id;
+    
+            // Convert DEGREE_JOINING_DATE
+            $degreeJoiningDate = null;
+            if (!empty($rowData['DEGREE_JOINING_DATE'])) {
+                $dateVal = $rowData['DEGREE_JOINING_DATE'];
+                if (is_numeric($dateVal)) {
+                    $degreeJoiningDate = \PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($dateVal)->format('Y-m-d');
+                } else {
+                    try {
+                        $degreeJoiningDate = Carbon::parse($dateVal)->format('Y-m-d');
+                    } catch (\Exception $e) {
+                        $degreeJoiningDate = null;
                     }
                 }
             }
-        }
     
-        // Convert database headers to uppercase and remove duplicates
-        $databaseHeaders = array_unique(array_map('strtoupper', $databaseHeaders));
-        if (empty($databaseHeaders)) {
-            return back()->with('error', 'No headers found in the content register.');
-        }
-    
-        // Validate headers
-        $missingHeaders = array_diff($databaseHeaders, $headers);  
-        $extraHeaders = array_diff($headers, $databaseHeaders);
-        if (!empty($missingHeaders)) {
-            return back()->with('error', 'Missing headers in Excel file: ' . implode(', ', $missingHeaders));
-        }
-        if (!empty($extraHeaders)) {
-            return back()->with('error', 'Unexpected headers in Excel file: ' . implode(', ', $extraHeaders));
-        }
-    
-        $errors = [];
-
-        try {
-            $missingEmployees = [];
-            function convertToDate($dateValue) {
-                if (empty($dateValue)) {
-                    return null; // If null or empty, return null
-                }
-            
-                if (is_numeric($dateValue)) {
-                    // Convert from Excel serial number
-                    return Carbon::parse(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($dateValue))->format('Y-m-d');
-                } elseif (is_string($dateValue)) {
-                    if (Carbon::hasFormat($dateValue, 'd-m-Y')) {
-                        // Convert from DD-MM-YYYY format
-                        return Carbon::createFromFormat('d-m-Y', $dateValue)->format('Y-m-d');
-                    } elseif (Carbon::hasFormat($dateValue, 'Y-m-d')) {
-                        // Already in correct format, return as is
-                        return $dateValue;
+            // Convert DEGREE_ENDING_DATE
+            $degreeEndingDate = null;
+            if (!empty($rowData['DEGREE_ENDING_DATE'])) {
+                $dateVal = $rowData['DEGREE_ENDING_DATE'];
+                if (is_numeric($dateVal)) {
+                    $degreeEndingDate = \PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($dateVal)->format('Y-m-d');
+                } else {
+                    try {
+                        $degreeEndingDate = Carbon::parse($dateVal)->format('Y-m-d');
+                    } catch (\Exception $e) {
+                        $degreeEndingDate = null;
                     }
                 }
-            
-                return null; // Handle invalid values
             }
-
-            foreach (array_slice($sheet, 2) as $row) {
-                $rowData = array_combine($headers, $row); // Combine headers with row data
-                $employeeId = $rowData['EMPLOYEE_ID'] ?? null;
-
-                $employeeRecord = DB::table('emp_company_table')
-                    ->where('employee_id', $employeeId)
-                    ->where('company_branch_id', $branchId) // Ensure employee belongs to the selected branch
-                    ->first();
-
-                if (!$employeeRecord) {
-                    $missingEmployees[] = $employeeId;
-                    continue;
-                }
-
-                // Fetch emp_personal_id from emp_company_table
-                $emp_personal_id = $employeeRecord->employee_personal_id;
-                
-                $degreeJoiningDate = convertToDate($rowData['DEGREE_JOINING_DATE'] ?? null);
-                $degreeEndingDate = convertToDate($rowData['DEGREE_ENDING_DATE'] ?? null);
-                
-                // Prepare education details array
-                $educationData = [
-                    'employee_personal_id' => $emp_personal_id,
-                    'degree_name' => $rowData['DEGREE'],
-                    'college_name' => $rowData['COLLEGE'],
-                    'branch_name' => $rowData['BRANCH'],
-                    'degree_joining_date' => $degreeJoiningDate,
-                    'degree_ending_date' => $degreeEndingDate,
-                    'degree_status' => $rowData['DEGREE_STATUS'],
-                    'cgpa' => $rowData['CGPA'],
-                ];
-                // Insert or update the data
-                DB::table('emp_education_details')->insert($educationData);
-            }
-
-            // Handle errors after processing all rows
-            if (!empty($missingEmployees)) {
-                return back()->with('error', 'Employee ID(s) ' . implode(', ', $missingEmployees) . ' not found in the selected branch.');
-            }
-
-            return redirect()->route('view-employee')
-                ->with('success', 'Employee education details saved successfully!');
-
-        } catch (\Exception $e) {
-            return back()->with('error', 'An error occurred while processing the file: ' . $e->getMessage());
+    
+            // Prepare education details array
+            $educationData = [
+                'employee_personal_id' => $emp_personal_id,
+                'degree_name' => $rowData['DEGREE'],
+                'college_name' => $rowData['COLLEGE'],
+                'branch_name' => $rowData['BRANCH'],
+                'degree_joining_date' => $degreeJoiningDate,
+                'degree_ending_date' => $degreeEndingDate,
+                'degree_status' => $rowData['DEGREE_STATUS'],
+                'cgpa' => $rowData['CGPA'],
+            ];
+            // Insert into education table
+            DB::table('emp_education_details')->insert($educationData);
         }
+    
+        if (!empty($missingEmployees)) {
+            return back()->with('error', 'Employee ID(s) ' . implode(', ', $missingEmployees) . ' not found in the selected branch.');
+        }
+    
+        if (!empty($educationData)) {
+            return redirect()->route('view-employee')->with('success', 'Employee Education details saved successfully!');
+        }
+    
+        return redirect()->route('view-employee')->with('error', 'Employee Education details save failed.');
     }
-
+    
     public function uploadEmployeeExperience(Request $request)
     {
         $data['companies'] = $this->CompanyHierarchyController->getCompanyHierarchy();
     
-        // Validate the request
         $request->validate([
             'file' => 'required|mimes:csv,xlsx,xls|max:2048',
             'companyName' => 'required',
@@ -624,115 +623,73 @@ try {
             'branchName' => 'required',
         ]);
     
-        // Extract company, entity, and branch from the form
         $companyId = $request->input('companyName');
         $entityId = $request->input('entityName');
         $branchId = $request->input('branchName');
     
-        // Check if the file is uploaded
         if (!$request->hasFile('file')) {
             return back()->with('error', 'No file selected.');
         }
     
-        // Get the uploaded file
         $file = $request->file('file');
         $fileName = $file->getClientOriginalName();
-    
-        // Store the uploaded file
         $filePath = $file->storeAs('uploads', $fileName, 'public');
     
-        // Load the Excel file into an array
         $rows = Excel::toArray([], $file);
-        $sheet = $rows[0] ?? []; // Assuming a single sheet
+        $sheet = $rows[0] ?? [];
     
-        // Validate sheet content
         if (count($sheet) < 2) {
             return back()->with('error', 'The file must contain a header row and at least one data row.');
         }
     
-        // Extract headers (First row)
-        $headers = array_map('strtoupper', array_map('trim', $sheet[1])); // Convert to uppercase
+        $headers = array_filter(array_map('trim', $sheet[1]), function ($header) {
+            return $header !== '';
+        });
     
-        // Fetch the expected headers from ContentRegister
-        $databaseHeaders = [];
-        $contentRegister = ContentRegister::where('page_name', 'employee-experience-details')
-            ->where('is_active', '1')
+        $contentRegister = ContentRegister::select('header_details')
+            ->where('page_name', 'employee-experience-details')
+            ->where('is_active', 1)
             ->first();
+    
         if (!$contentRegister) {
-            return back()->with('error', 'Content register not found or inactive for the page "employee-details".');
+            return back()->with('error', 'Content register not found or inactive.');
         }
     
-        if (!empty($contentRegister->header_details)) {
-            $data = json_decode($contentRegister->header_details, true);
-            if ($data) {
-                foreach ($data as $entry) {
-                    foreach ($entry as $section => $values) {
-                        if (is_array($values)) {
-                            $databaseHeaders = array_merge($databaseHeaders, array_keys($values));
-                        }
-                    }
-                }
-            }
+        $decoded = json_decode($contentRegister->header_details, true);
+        $databaseHeaders = array_keys($decoded['experience_details'] ?? []);
+    
+        if (array_diff($databaseHeaders, $headers) || array_diff($headers, $databaseHeaders)) {
+            return back()->with('error', 'Excel headers do not match expected format.');
         }
     
-        // Convert database headers to uppercase and remove duplicates
-        $databaseHeaders = array_unique(array_map('strtoupper', $databaseHeaders));
-        if (empty($databaseHeaders)) {
-            return back()->with('error', 'No headers found in the content register.');
-        }
+        $missingEmployees = [];
+        $formattedData = [];
     
-        // Validate headers
-        $missingHeaders = array_diff($databaseHeaders, $headers);  
-        $extraHeaders = array_diff($headers, $databaseHeaders);
-        if (!empty($missingHeaders)) {
-            return back()->with('error', 'Missing headers in Excel file: ' . implode(', ', $missingHeaders));
-        }
-        if (!empty($extraHeaders)) {
-            return back()->with('error', 'Unexpected headers in Excel file: ' . implode(', ', $extraHeaders));
-        }
-    
-        $errors = [];
-    
-        try {
-            $missingEmployees = [];
-
-            function convertToDate($dateValue) {
-                if (empty($dateValue)) {
-                    return null; // If null or empty, return null
-                }
-            
-                if (is_numeric($dateValue)) {
-                    // Convert from Excel serial number
-                    return Carbon::parse(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($dateValue))->format('Y-m-d');
-                } elseif (is_string($dateValue)) {
-                    if (Carbon::hasFormat($dateValue, 'd-m-Y')) {
-                        // Convert from DD-MM-YYYY format
-                        return Carbon::createFromFormat('d-m-Y', $dateValue)->format('Y-m-d');
-                    } elseif (Carbon::hasFormat($dateValue, 'Y-m-d')) {
-                        // Already in correct format, return as is
-                        return $dateValue;
-                    }
-                }
-            
-                return null; // Handle invalid values
-            }
         foreach (array_slice($sheet, 2) as $row) {
-            $rowData = array_combine($headers, $row); // Combine headers with row data
+            $row = array_map(function ($value) {
+                return trim((string) $value);
+            }, array_slice($row, 0, count($headers)));
+    
+            if (!array_filter($row)) continue;
+    
+            $formattedData[] = array_combine($headers, $row);
+        }
+    
+        foreach ($formattedData as $rowData) {
             $employeeId = $rowData['EMPLOYEE_ID'] ?? null;
-
+    
             $employeeRecord = DB::table('emp_company_table')
                 ->where('employee_id', $employeeId)
-                ->where('company_branch_id', $branchId) // Ensure employee belongs to the selected branch
+                ->where('company_branch_id', $branchId)
                 ->first();
-
+    
             if (!$employeeRecord) {
                 $missingEmployees[] = $employeeId;
                 continue;
             }
-
-            // Fetch emp_personal_id from emp_company_table
+    
             $emp_personal_id = $employeeRecord->employee_personal_id;
-
+    
             $expStateId = DB::table('states')->where('state_name', $rowData['STATE'])->value('id');
             $expCityId = DB::table('cityes')
                 ->where('city_name', $rowData['CITY'])
@@ -741,10 +698,37 @@ try {
                           ->where('alternate_city_name', $rowData['CITY']);
                 })
                 ->value('id');
-
-            $JoiningDate = convertToDate($rowData['DATE_OF_JOINING'] ?? null);
-            $relievingDate = convertToDate($rowData['DATE_OF_RELIEVING'] ?? null);
-
+    
+            // Convert DATE_OF_JOINING
+            $JoiningDate = null;
+            if (!empty($rowData['DATE_OF_JOINING'])) {
+                $dateVal = $rowData['DATE_OF_JOINING'];
+                if (is_numeric($dateVal)) {
+                    $JoiningDate = ExcelDate::excelToDateTimeObject($dateVal)->format('Y-m-d');
+                } else {
+                    try {
+                        $JoiningDate = Carbon::parse($dateVal)->format('Y-m-d');
+                    } catch (\Exception $e) {
+                        $JoiningDate = null;
+                    }
+                }
+            }
+    
+            // Convert DATE_OF_RELIEVING
+            $relievingDate = null;
+            if (!empty($rowData['DATE_OF_RELIEVING'])) {
+                $dateVal = $rowData['DATE_OF_RELIEVING'];
+                if (is_numeric($dateVal)) {
+                    $relievingDate = ExcelDate::excelToDateTimeObject($dateVal)->format('Y-m-d');
+                } else {
+                    try {
+                        $relievingDate = Carbon::parse($dateVal)->format('Y-m-d');
+                    } catch (\Exception $e) {
+                        $relievingDate = null;
+                    }
+                }
+            }
+    
             $emp_experience_table = [
                 'employee_personal_id' => $emp_personal_id,
                 'company_name' => $rowData['COMPANY_NAME'],
@@ -755,22 +739,24 @@ try {
                 'state_id' => $expStateId,
                 'city_id' => $expCityId,
             ];
+    
             DB::table('emp_experience_details')->insert($emp_experience_table);
         }
-
-            // Handle errors after processing all rows
-            if (!empty($missingEmployees)) {
-                return back()->with('error', 'Employee ID(s) ' . implode(', ', $missingEmployees) . ' not found in the selected branch.');
-            }
-
-            return redirect()->route('view-employee')
-                ->with('success', 'Employee Experience details saved successfully!');
-
-        } catch (\Exception $e) {
-            return back()->with('error', 'An error occurred while processing the file: ' . $e->getMessage());
+    
+        if (!empty($missingEmployees)) {
+            return back()->with('error', 'Employee ID(s) ' . implode(', ', $missingEmployees) . ' not found in the selected branch.');
         }
+    
+        if ($emp_experience_table) {
+            return redirect()->route('view-employee')->with('success', 'Employee Experience details saved successfully!');
+        }
+    
+        return redirect()->route('view-employee')->with('error', 'Employee Experience details saved successfully!');
     }
 
+        
+
+    
     public function educationSampleExcel()
     {
         return Excel::download(new EmployeeEducationSampleExcel, 'sample_employee_education_format.xlsx');

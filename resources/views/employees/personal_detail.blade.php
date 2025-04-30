@@ -6,16 +6,16 @@
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/Personal </li>
             </ol>
-            @if (session('success'))
-        <div class="alert alert-success">
-            {{ session('success') }}
-        </div>
-        @endif
-        @if(session('error'))
-                <div class="alert alert-danger">
-                    {{ session('error') }}
-                </div>
-        @endif
+                @if (session('success'))
+            <div class="alert alert-success">
+                {{ session('success') }}
+            </div>
+            @endif
+            @if(session('error'))
+                    <div class="alert alert-danger">
+                        {{ session('error') }}
+                    </div>
+            @endif
         <div class="d-flex justify-content-end">
             <button class="btn bg-primary text-white mb-2 me-2" id="uploadFileButton" data-bs-toggle="modal" data-bs-target="#uploadModal">
                 Employees Details Upload File
