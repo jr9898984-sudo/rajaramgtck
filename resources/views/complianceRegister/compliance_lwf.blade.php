@@ -121,7 +121,7 @@
                                                 <td>{{ $i++ }}</td>
                                                 <td>{{ $lwf->state_name ?? 'N/A' }}</td>
                                                 <td>{{ $lwf->branch_name ?? 'N/A' }}</td>
-                                                <td>{{ $lwf->branch_code ?? 'N/A' }}</td>
+                                                <td>{{ $lwf->branch_prefix ?? 'N/A' }}</td>
                                                 <td>{{ $lwf->employee_id ?? 'N/A' }}</td>
                                                 <td>{{ $lwf->category ?? 'N/A' }}</td>                                                 
                                                 </tr>
