@@ -180,18 +180,30 @@ class AttendanceController extends Controller
             return ['error' => 'Uploaded file is empty'];
         }
     
-        $requiredHeaders = array_keys(collect(json_decode(ContentRegister::where('page_name', 'attendance-register')
+        $databaserequiredHeaders = array_keys(collect(json_decode(ContentRegister::where('page_name', 'attendance-register')
             ->where('is_active', '1')->value('header_details'), true))
             ->filter(fn($v) => $v === 'required')->all());
     
-        if (!$requiredHeaders) {
+        if (!$databaserequiredHeaders) {
             return ['error' => 'No active attendance register found'];
         }
     
-        if ($missingHeaders = array_diff($requiredHeaders, array_map('trim', $uploadsheet[0] ?? []))) {
-            return ['error' => 'Missing required headers: ' . implode(', ', $missingHeaders)];
+
+            // Normalize Excel headers (remove numeric keys, trim, remove empty, lowercase)
+        $excelrawHeaders = array_map('strtolower', array_filter(array_map('trim', $uploadsheet[0] ?? []), function ($header) {
+            return !is_numeric($header) && !empty($header);
+        }));
+
+        // Normalize required headers too
+        $databaserequiredHeaders = array_map('strtolower', $databaserequiredHeaders);
+
+        // Compare: check required headers exist in Excel
+        $missingHeaders = array_diff($databaserequiredHeaders, $excelrawHeaders);
+        if (!empty($missingHeaders)) {
+            return ['error' => 'Missing required headers in Excel: ' . implode(', ', $missingHeaders)];
         }
-    
+
+        
         [$selectedstartDate, $selectedendDate] = explode(' - ', str_replace(' to ', ' - ', $request->date_range));
         $selectedstartDate = Carbon::parse($selectedstartDate);
         $selectedendDate = Carbon::parse($selectedendDate);

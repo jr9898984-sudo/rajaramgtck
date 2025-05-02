@@ -606,7 +606,7 @@ foreach ($headers as $key => $header) {
 
     public function downloadSampleEmployee()
     {
-        return Excel::download(new SampleEmployeeExport, 'sample_employees_format.xlsx');
+        return Excel::download(new SampleEmployeeExport, 'sample_Attdence_format.xlsx');
     }
 
     private function processDetails($empDetails)
