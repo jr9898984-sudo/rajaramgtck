@@ -40,9 +40,9 @@ class PayRegReportController extends Controller
 
         // Step 3: Retrieve employees associated with the branch
         $employees = $this->getEmployeesByBranch($request); // This returns a Collection of employees
-    
         // Step 4: Compare the formatted data with existing employees
         $result = $this->compareEmployees($formattedData['data'], $employees);
+
         if ($result['error']) {
             return redirect()->back()->with('error', $result['message']);
         }
@@ -260,22 +260,33 @@ class PayRegReportController extends Controller
         
             return $employees;
         }
+
+
         private function compareEmployees(array $uploadedData, $employees)
         {
             $comparisonResults = [];
             $processedEmployeeIds = [];
         
             foreach ($uploadedData as $row) {
+                // Convert keys to uppercase
                 $row = array_change_key_case($row, CASE_UPPER);
-                // Check if EMPLOYEE_ID exists
-                // if (!isset($row['EMPLOYEE_ID']) || empty(trim($row['EMPLOYEE_ID']))) {
-                //     return [
-                //         'error' => true,
-                //         'message' => 'We fixed system employee ID. Not found Uploaded data.'
-                //     ];
-                // }
-                $employeeId = $row['EMPLOYEE_ID'];
-                $status = 'EmployeeNotFound';
+        
+                // ✅ Skip completely empty rows
+                if (collect($row)->filter(fn($v) => trim((string)$v) !== '')->isEmpty()) {
+                    continue;
+                }
+        
+                // Clean and normalize EMPLOYEE_ID
+                $employeeIdRaw = $row['EMPLOYEE_ID'] ?? '';
+                $employeeId = trim(preg_replace('/\s+/', ' ', $employeeIdRaw));
+        
+                // If EMPLOYEE_ID is missing after cleanup
+                if ($employeeId === '') {
+                    $comparisonResults[] = array_merge($row, ['status' => 'MissingEmployeeID']);
+                    continue;
+                }
+        
+                // Format DATE_OF_PAYMENT
                 if (!empty($row['DATE_OF_PAYMENT'])) {
                     try {
                         $dateString = trim($row['DATE_OF_PAYMENT']);
@@ -284,8 +295,9 @@ class PayRegReportController extends Controller
                     } catch (\Exception $e) {
                         $row['DATE_OF_PAYMENT'] = null;
                     }
-                }                
+                }
         
+                // Handle duplicates
                 if (in_array($employeeId, $processedEmployeeIds)) {
                     $comparisonResults[] = array_merge($row, ['status' => 'DuplicateEmployeeFound']);
                     continue;
@@ -293,18 +305,18 @@ class PayRegReportController extends Controller
         
                 $processedEmployeeIds[] = $employeeId;
         
+                // Check if employee exists
                 $employee = $employees->firstWhere('employee_id', $employeeId);
                 if ($employee) {
-                    $status = 'EmployeeFound';
                     $comparisonResults[] = array_merge(
                         $row,
                         [
-                            'emp_company_job_id' => $employee->emp_comapny_job_id,
-                            'status' => $status
+                            'emp_company_job_id' => $employee->emp_comapny_job_id ?? null,
+                            'status' => 'EmployeeFound'
                         ]
                     );
                 } else {
-                    $comparisonResults[] = array_merge($row, ['status' => $status]);
+                    $comparisonResults[] = array_merge($row, ['status' => 'EmployeeNotFound']);
                 }
             }
         

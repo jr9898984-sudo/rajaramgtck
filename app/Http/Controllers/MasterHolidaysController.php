@@ -158,74 +158,24 @@ class MasterHolidaysController extends Controller
     // Extract headers (First row)
     $headers = array_map('trim', $sheet[0]);
 
-     // Filter date and non-date columns
-     $dateColumnsExcel = array_filter($headers, fn($header) => preg_match('/^\d{2}-\d{2}-\d{4}$/', $header));
-     $nonDateColumnsExcel = array_diff($headers, $dateColumnsExcel);
 
-     // Merge headers: non-date first, followed by date columns
-     $totalHeaders = array_merge($nonDateColumnsExcel, $dateColumnsExcel);
-    $contentRegisterValues = [];
-        $contentRegister = ContentRegister::where('page_name', 'master-holidays')
-            ->where('is_active', '1')
-            ->first();
+    $contentRegister = ContentRegister::select('header_details')
+    ->where('page_name', 'master-holidays')
+    ->where('is_active', 1)
+    ->first();
+   
 
-        if ($contentRegister) {
-            // Convert model to array and store values
-            foreach ($contentRegister->toArray() as $key => $value) {
-                $contentRegisterValues[] = $value;
-            }
-        }
+     if (!$contentRegister) {
+         return back()->withErrors(['error' => 'Content register not found or inactive.']);
+     }
+ 
+     $databaseHeaders = array_keys(json_decode($contentRegister->header_details, true) ?? []);
+     if (array_diff($databaseHeaders, $headers) || array_diff($headers, $databaseHeaders)) {
+         return back()->withErrors(['error' => 'Excel headers do not match expected format.']);
+     }
 
-        $decodedContents = [];
 
-        // Decode JSON content and store in the array
-        foreach ($contentRegisterValues as $content) {
-            $decodedContent = json_decode($content, true);
-            $decodedContents[] = $decodedContent;
-        }
 
-        $decodedOneContents = [];
-
-        // Process the third entry from decoded contents (assuming it's a multidimensional array)
-        foreach ($decodedContents[2] as $contentOne) {
-            $decodedOneContents[] = $contentOne;
-        }
-
-        $decodedContentsValues = [];
-        $decodedHeaders = [];
-
-        // Loop through the decoded content and extract headers and values
-        foreach ($decodedOneContents as $index => $value) {
-            if ($index === 0) {
-                $decodedHeaders = array_keys($value); // Get the headers (keys)
-            }
-            $decodedContentsValues[] = $value; // Store the entire row of values
-        }
-
-        // Separate keys and values for better handling
-        $separatedKeys = [];
-        $separatedValues = [];
-
-        foreach ($decodedContentsValues as $entry) {
-            $separatedKeys[] = array_keys($entry);   // Get the keys (headers)
-            $separatedValues[] = array_values($entry); // Get the values for that entry
-        }
-
-        // Ensure decoded headers are not empty
-        if (empty($decodedHeaders)) {
-            return back()->with('error', 'No headers found in the sample file.');
-        }
-
-        $mismatchedColumns = array_diff($nonDateColumnsExcel, $decodedHeaders);
-        $mismatchedColumns = array_filter($mismatchedColumns, function($value) {
-            return !empty($value);
-        });
-
-        if ($mismatchedColumns) {
-            return back()->with('error', 'Invalid header format. Mismatched columns: ' . implode(',', $mismatchedColumns));
-        }
-
-        
         try {
             foreach (array_slice($sheet, 1) as $row) {
                 $rowData = array_combine($headers, $row);

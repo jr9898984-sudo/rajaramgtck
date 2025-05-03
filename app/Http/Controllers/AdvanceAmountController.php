@@ -176,243 +176,184 @@ class AdvanceAmountController extends Controller
         return Excel::download(new AdvanceAmountSampleExcel, 'sample_advance_amount_format.xlsx');
     }
 
+
+
     public function uploadAdvanceFile(Request $request)
-{
-    $request->validate([
-        'file' => 'required|mimes:csv,xlsx,xls|max:2048',
-        'companySelect' => 'required',
-        'entitySelect' => 'required',
-        'branchSelect' => 'required',
-    ]);
-
-    // Extract company, entity, and branch details
-    $companyId = $request->input('companySelect');
-    $entityId = $request->input('entitySelect');
-    $branchId = $request->input('branchSelect');
-
-    if (!$request->hasFile('file')) {
-        return back()->with('error', 'No file selected.');
-    }
-
-    // Get the uploaded file
-    $file = $request->file('file');
-    $fileName = $file->getClientOriginalName();
-    $filePath = $file->storeAs('uploads', $fileName, 'public');
-    $fullPath = storage_path('app/public/uploads/' . $fileName);
-
-    // Load Excel file into an array
-    $rows = Excel::toArray([], $file);
-    $sheet = $rows[0] ?? []; 
-
-    if (count($sheet) < 2) {
-        return back()->with('error', 'The file must contain a header row and at least one data row.');
-    }
-
-    // Extract headers (First row)
-    $headers = array_map('trim', $sheet[0]);
-    // Filter date and non-date columns
-    $dateColumnsExcel = array_filter($headers, fn($header) => preg_match('/^\d{2}-\d{2}-\d{4}$/', $header));
-    $nonDateColumnsExcel = array_diff($headers, $dateColumnsExcel);
+    {
+        $request->validate([
+            'file' => 'required|mimes:csv,xlsx,xls|max:2048',
+            'companySelect' => 'required',
+            'entitySelect' => 'required',
+            'branchSelect' => 'required',
+        ]);
     
-    // Merge headers: non-date first, followed by date columns
-    $totalHeaders = array_merge($nonDateColumnsExcel, $dateColumnsExcel);
-
-       $contentRegisterValues = [];
-       $contentRegister = ContentRegister::where('page_name', 'advance-amount')
-           ->where('is_active', '1')
-           ->first();
-
-       if ($contentRegister) {
-           // Convert model to array and store values
-           foreach ($contentRegister->toArray() as $key => $value) {
-               $contentRegisterValues[] = $value;
-           }
-       }
-       
-       $decodedContents = [];
-       
-       // Decode JSON content and store in the array
-       foreach ($contentRegisterValues as $content) {
-           $decodedContent = json_decode($content, true);
-           $decodedContents[] = $decodedContent;
-       }
-
-       $decodedOneContents = [];
-       
-       // Process the third entry from decoded contents (assuming it's a multidimensional array)
-       foreach ($decodedContents[2] as $contentOne) {
-           $decodedOneContents[] = $contentOne;
-       }
-
-       $decodedContentsValues = [];
-       $decodedHeaders = [];
-       
-       // Loop through the decoded content and extract headers and values
-       foreach ($decodedOneContents as $index => $value) {
-           if ($index === 0) {
-               $decodedHeaders = array_keys($value); // Get the headers (keys)
-           }
-           $decodedContentsValues[] = $value; // Store the entire row of values
-       }
-         
-
-       // Separate keys and values for better handling
-       $separatedKeys = [];
-       $separatedValues = [];
-       
-       foreach ($decodedContentsValues as $entry) {
-           $separatedKeys[] = array_keys($entry);   // Get the keys (headers)
-           $separatedValues[] = array_values($entry); // Get the values for that entry
-       }
-       
-       // Ensure decoded headers are not empty
-       if (empty($decodedHeaders)) {
-           return back()->with('error', 'No headers found in the sample file.');
-       }
-       
-       // Check for mismatched columns between the Excel data and the decoded content
-       $mismatchedColumns = array_diff($nonDateColumnsExcel, $decodedHeaders);
-       $mismatchedColumns = array_filter($mismatchedColumns, function($value) {
-           return !empty($value);
-       });
-
-       if ($mismatchedColumns) {
-           return back()->with('error', 'Invalid header format. Mismatched columns: ' . implode(',', $mismatchedColumns));
-       }
-
-
-    try {
-        // Fetch employee details
-        $employees = DB::table('emp_company_table as ec')
-            ->join('employee_personal_details as ep', 'ec.employee_personal_id', '=', 'ep.emp_per_id')
-            ->join('company_branch as cb', 'ec.company_branch_id', '=', 'cb.branch_entity_id')
-            ->join('emp_jobs_dept_detail as ej', 'ec.employee_personal_id', '=', 'ej.employee_personal_id')
-            ->join('emp_work_location as ewk', 'ec.employee_personal_id', '=', 'ewk.employee_personal_id')
-            ->where([
-                ['ec.company_id', $companyId],
-                ['ec.company_entity_id', $entityId],
-                ['ec.company_branch_id', $branchId],
-            ])
-            ->select('ec.emp_comapny_job_id', 'ec.employee_id', 'ec.company_branch_id', 'cb.branch_name')
-            ->get()
-            ->keyBy('employee_id');
-
-        if ($employees->isEmpty()) {
-            return back()->with('error', 'No employees found for this branch.');
+        $companyId = $request->input('companySelect');
+        $entityId = $request->input('entitySelect');
+        $branchId = $request->input('branchSelect');
+    
+        if (!$request->hasFile('file')) {
+            return back()->with('error', 'No file selected.');
         }
+    
+        $file = $request->file('file');
+        $fileName = $file->getClientOriginalName();
+        $filePath = $file->storeAs('uploads', $fileName, 'public');
+        $fullPath = storage_path('app/public/uploads/' . $fileName);
+    
+        $rows = Excel::toArray([], $file);
+        $sheet = $rows[0] ?? [];
+    
+        if (count($sheet) < 2) {
+            return back()->with('error', 'The file must contain a header row and at least one data row.');
+        }
+    
+        $headers = array_filter(array_map('trim', $sheet[0]), function ($header) {
+            return $header !== '';
+        });
+    
+        $contentRegister = ContentRegister::select('header_details')
+            ->where('page_name', 'advance-amount')
+            ->where('is_active', 1)
+            ->first();
+    
+        if (!$contentRegister) {
+            return back()->withErrors(['error' => 'Content register not found or inactive.']);
+        }
+    
+        $databaseHeaders = array_keys(json_decode($contentRegister->header_details, true) ?? []);
+        if (array_diff($databaseHeaders, $headers) || array_diff($headers, $databaseHeaders)) {
+            return back()->withErrors(['error' => 'Excel headers do not match expected format.']);
+        }
+    
+        $employees = DB::table('emp_company_table as ec')
+        ->join('employee_personal_details as ep', 'ec.employee_personal_id', '=', 'ep.emp_per_id')
+        ->join('company_branch as cb', 'ec.company_branch_id', '=', 'cb.branch_entity_id')
+        ->join('emp_jobs_dept_detail as ej', 'ec.employee_personal_id', '=', 'ej.employee_personal_id')
+        ->join('emp_work_location as ewk', 'ec.employee_personal_id', '=', 'ewk.employee_personal_id')
+        ->where([
+            ['ec.company_id', $companyId],
+            ['ec.company_entity_id', $entityId],
+            ['ec.company_branch_id', $branchId],
+        ])
+        ->select('ec.emp_comapny_job_id', 'ec.employee_id', 'ec.company_branch_id', 'cb.branch_name')
+        ->get()
+        ->keyBy('employee_id');
 
-        $processedEmployeeIds = [];
-        $duplicateEmployeeIds = [];
-        $notFoundEmployees = [];
-        $comparisonResults = [];
+ 
+            if ($employees->isEmpty()) {
+                return back()->with('error', 'No employees found for this branch.');
+            }
+    
+            $processedEmployeeIds = [];
+            $duplicateEmployeeIds = [];
+            $notFoundEmployees = [];
+            $comparisonResults = [];
+    
+            $formattedData = [];
+            foreach (array_slice($sheet, 1) as $row) {
+                $row = array_map(function ($value) {
+                    return trim((string) $value);
+                }, array_slice($row, 0, count($headers)));
+                if (!array_filter($row)) continue; // Skip empty row
+                $formattedData[] = array_combine($headers, $row);
+            }
+    
+            foreach ($formattedData as $rowData) {
+                $employeeId = $rowData['EMPLOYEE_ID'] ?? null;
+                if ($employeeId) {
+                    if (in_array($employeeId, $processedEmployeeIds)) {
+                        $duplicateEmployeeIds[] = $employeeId;
+                        continue;
+                    }
+                    $processedEmployeeIds[] = $employeeId;
+                }
+    
+                if ($employeeId && isset($employees[$employeeId])) {
+                    $employee = $employees[$employeeId];
+                    $emp_comapny_job_id = $employee->emp_comapny_job_id;
 
-        foreach (array_slice($sheet, 1) as $row) {
-            if (count($headers) !== count($row)) {
-                return back()->withErrors(['error' => 'Column mismatch between headers and data rows.']);
+                    $status = 'EmployeeFound';
+                    $comparisonResults[] = array_merge($rowData, ['emp_company_job_id' => $emp_comapny_job_id, 'status' => $status]);
+                } else {
+                    $comparisonResults[] = array_merge($rowData, ['status' => 'EmployeeNotFound']);
+                    $notFoundEmployees[] = $employeeId ?? 'Unknown';
+                }
             }
 
-            $rowData = array_combine($headers, $row);
-            $employeeId = $rowData['EMPLOYEE_ID'] ?? null;
 
-            if ($employeeId) {
-                if (in_array($employeeId, $processedEmployeeIds)) {
-                    $duplicateEmployeeIds[] = $employeeId;
+    
+            if (!empty($duplicateEmployeeIds) || !empty($notFoundEmployees)) {
+                $combinedResults = array_merge(
+                    array_map(fn($id) => ['EMPLOYEE_ID' => $id, 'status' => 'Duplicate'], $duplicateEmployeeIds),
+                    array_map(fn($id) => ['EMPLOYEE_ID' => $id, 'status' => 'EmployeeNotFound'], $notFoundEmployees)
+                );
+    
+                session()->flash('error', 'Duplicate or missing employees found.');
+                return Excel::download(new MismatchedEmployeeExport($combinedResults), 'mismatched_employees.xlsx');
+            }
+    
+            foreach ($formattedData as $rowData) {
+                $employeeId = $rowData['EMPLOYEE_ID'] ?? null;
+    
+                if (!$employeeId || !isset($employees[$employeeId])) {
                     continue;
                 }
-                $processedEmployeeIds[] = $employeeId;
-            }
-
-            if ($employeeId && isset($employees[$employeeId])) {
-                $employee = $employees[$employeeId];
-                $status = 'EmployeeFound';
-                $comparisonResults[] = array_merge($rowData, ['emp_company_job_id' => $employee->emp_comapny_job_id, 'status' => $status]);
-            } else {
-                $comparisonResults[] = array_merge($rowData, ['status' => 'EmployeeNotFound']);
-                $notFoundEmployees[] = $employeeId ?? 'Unknown';
-            }
-        }
-
-        if (!empty($duplicateEmployeeIds) || !empty($notFoundEmployees)) {
-            $combinedResults = array_merge(
-                array_map(fn($id) => ['EMPLOYEE_ID' => $id, 'status' => 'Duplicate'], $duplicateEmployeeIds),
-                array_map(fn($id) => ['EMPLOYEE_ID' => $id, 'status' => 'EmployeeNotFound'], $notFoundEmployees)
-            );
-
-            session()->flash('error', 'Duplicate or missing employees found.');
-            return Excel::download(new MismatchedEmployeeExport($combinedResults), 'mismatched_employees.xlsx');
-        }
-
-        foreach (array_slice($sheet, 1) as $row) {
-            $rowData = array_combine($headers, $row);
-            $employeeId = $rowData['EMPLOYEE_ID'] ?? null;
-
-            if (!$employeeId || !isset($employees[$employeeId])) {
-                continue;
-            }
-
-            $advance_amount_details = [
-                'employee_id' => $employees[$employeeId]->emp_comapny_job_id,
-                'company_id' => $companyId,
-                'company_entity_id' => $entityId,
-                'branch_entity_id' => $branchId,
-                'advance_amount_paid' => $rowData['ADVANCE_AMOUNT'],
-                'advance_purpose' => $rowData['ADVANCE_PURPOSE'],
-                'no_of_advance_installment' => $rowData['NO_OF_INSTALLMENT'],
-                'postponements_granted' => $rowData['POSTPONEMENT_GRANTED'],
-                'remarks' => $rowData['REMARKS'],
-            ];
-
-            // Handle `ADVANCE_MONTH`
-            if (!empty($rowData['ADVANCE_MONTH'])) {
-                if (is_numeric($rowData['ADVANCE_MONTH'])) {
-                    $advance_amount_details['month'] = Date::excelToDateTimeObject($rowData['ADVANCE_MONTH'])->format('Y-m');
-                } else {
-                    try {
-                        $advance_amount_details['month'] = Carbon::parse($rowData['ADVANCE_MONTH'])->format('Y-m');
-                    } catch (\Exception $e) {
-                        $advance_amount_details['month'] = null;
-                    }
-                }
-            } else {
-                $advance_amount_details['month'] = null;
-            }
-
-            // Handle Other Date Fields
-            $dateFields = [
-                'ADVANCE_AMOUNT_PAID_DATE' => 'advance_amount_date',
-                'POSTPONEMENT_DATE' => 'postponements_advance_date',
-                'DATE_OF_TOTAL_AMOUNT_PAID' => 'date_of_total_amount_repaid',
-            ];
-
-            foreach ($dateFields as $excelColumn => $arrayKey) {
-                if (!empty($rowData[$excelColumn])) {
-                    if (is_numeric($rowData[$excelColumn])) {
-                        $advance_amount_details[$arrayKey] = Date::excelToDateTimeObject($rowData[$excelColumn])->format('Y-m-d');
+                $advance_amount_details = [
+                    'employee_id' => $emp_comapny_job_id,
+                    'company_id' => $companyId,
+                    'company_entity_id' => $entityId,
+                    'branch_entity_id' => $branchId,
+                    'branch_code' => $rowData['BRANCH_CODE'],
+                    'advance_amount_paid' => $rowData['ADVANCE_AMOUNT'],
+                    'advance_purpose' => $rowData['ADVANCE_PURPOSE'],
+                    'no_of_advance_installment' => $rowData['NO_OF_INSTALLMENT'],
+                    'postponements_granted' => $rowData['POSTPONEMENT_GRANTED'],
+                    'remarks' => $rowData['REMARKS'],
+                ];
+    
+                if (!empty($rowData['ADVANCE_MONTH'])) {
+                    if (is_numeric($rowData['ADVANCE_MONTH'])) {
+                        $advance_amount_details['month'] = Date::excelToDateTimeObject($rowData['ADVANCE_MONTH'])->format('Y-m');
                     } else {
                         try {
-                            $advance_amount_details[$arrayKey] = Carbon::parse($rowData[$excelColumn])->format('Y-m-d');
+                            $advance_amount_details['month'] = Carbon::parse($rowData['ADVANCE_MONTH'])->format('Y-m');
                         } catch (\Exception $e) {
-                            $advance_amount_details[$arrayKey] = null;
+                            $advance_amount_details['month'] = null;
                         }
                     }
                 } else {
-                    $advance_amount_details[$arrayKey] = null;
+                    $advance_amount_details['month'] = null;
                 }
+    
+                $dateFields = [
+                    'ADVANCE_AMOUNT_PAID_DATE' => 'advance_amount_date',
+                    'POSTPONEMENT_DATE' => 'postponements_advance_date',
+                    'DATE_OF_TOTAL_AMOUNT_PAID' => 'date_of_total_amount_repaid',
+                ];
+
+                foreach ($dateFields as $excelKey => $dbColumn) {
+                    if (!empty($rowData[$excelKey])) {
+                        if (is_numeric($rowData[$excelKey])) {
+                            $advance_amount_details[$dbColumn] = Date::excelToDateTimeObject($rowData[$excelKey])->format('Y-m-d');
+                        } else {
+                            try {
+                                $advance_amount_details[$dbColumn] = Carbon::parse($rowData[$excelKey])->format('Y-m-d');
+                            } catch (\Exception $e) {
+                                $advance_amount_details[$dbColumn] = null;
+                            }
+                        }
+                    } else {
+                        $advance_amount_details[$dbColumn] = null;
+                    }
+                }
+
+    
+                DB::table('advance_amount')->insert($advance_amount_details);
             }
-
-            // Insert or update the record
-            DB::table('advance_amount')->insert(
-                $advance_amount_details
-            );
-        }
-
-        return redirect()->back()->with('success', 'File uploaded and processed successfully.');
-
-    } catch (\Exception $e) {
-        Log::error('Error during processing: ' . $e->getMessage());
-        return redirect()->back()->withErrors(['error' => $e->getMessage()]);
+    
+            return redirect()->back()->with('success', 'File uploaded and processed successfully.');
     }
-}
+    
 
 
 }
