@@ -9,19 +9,44 @@
                 <li class="breadcrumb-item active">Dashboard/Maternity </li>
             </ol>
             
-            <!-- Success and Error Messages -->
-            @if (session('success'))
-                <div class="alert alert-success">
-                    {{ session('success') }}
-                </div>
-            @endif
+            @if (session('error'))
+                    <div class="col-12 col-md-6 mb-2">
+                        <div class="alert alert-danger">
+                            {{ session('error') }}
+                        </div>
+                    </div>
+                @endif
 
-            @if(session('error'))
-                <div class="alert alert-danger">
-                    {{ session('error') }}
-                </div>
-            @endif
+                <!-- Success Alert -->
+                @if (session('success'))
+                    <div class="col-12 col-md-12 mb-2">
+                        <div class="alert alert-success">
+                            {{ session('success') }}
+                            
+                            @if(session('danger'))
+                                <b class="alert alert-danger">{{ session('danger') }}</b>
+                            @endif
+                            
+                            @if(session()->has('exportData') && session('danger'))
+                                <br><a href="{{ route('download.mismatchedEmployees') }}" class="btn btn-success mt-2">Download Excel</a>
+                            @endif
+                        </div>
+                    </div>
+                @endif
 
+                <!-- Errors List -->
+                @if ($errors->any())
+                    <div class="col-12 col-md-6 mb-2">
+                        <div class="alert alert-danger">
+                            <ul class="mb-0">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    </div>
+                @endif
+            
             <div class="row">
                 <div class="col-sm-12">
                     <div class="card">
