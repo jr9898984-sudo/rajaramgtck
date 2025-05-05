@@ -3,57 +3,39 @@
 namespace App\Exports;
 
 use Maatwebsite\Excel\Concerns\FromCollection;
+use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use App\Models\ContentRegister;
 
 class MaternitySampleExcel implements FromCollection, WithHeadings
 {
-    /**
-     * Collection method returns headers from both pages.
-     */
     public function collection()
     {
-        return collect([]); // No data rows, just headers
+        return collect([]);
     }
 
     /**
-     * Extract and return only the keys (headers) from JSON for both pages.
+     * Return both technical keys and user-friendly labels as header rows.
      */
     public function headings(): array
     {
-        // Fetch headers for 'master-holidays'
-        $masterHolidaysHeaders = $this->getHeaders('maternity-benefit');
+        $contentRegister = ContentRegister::where('page_name', 'maternity-benefit')
+            ->where('is_active', '1')
+            ->first();
 
-        // Process the third entry from decoded contents (assuming it's a multidimensional array)
-        foreach ($decodedContents[2] as $contentOne) {
-            $decodedOneContents[] = $contentOne;
+        if (!$contentRegister || empty($contentRegister->header_details)) {
+            return [];
         }
 
-        $decodedContentsValues = [];
-        $decodedHeaders = [];
+        $decodedContent = json_decode($contentRegister->header_details, true);
 
-        // Loop through the decoded content and extract headers and values
-        foreach ($decodedOneContents as $index => $value) {
-            if ($index === 0) {
-                $decodedHeaders = array_keys($value); // Get the headers (keys)
-            }
-            $decodedContentsValues[] = $value; // Store the entire row of values
+        if (!is_array($decodedContent)) {
+            return [];
         }
 
-
-        // Separate keys and values for better handling
-        $separatedValues = [];
-
-        foreach ($decodedContentsValues as $entry) {
-            $separatedValues[] = array_values($entry); // Get the values for that entry
-        }
-
-
-        // Return an empty collection if no data is found
-        return collect($separatedValues);
+        return [
+            array_keys($decodedContent),   // Row 1: Technical keys
+            array_values($decodedContent), // Row 2: User-facing labels
+        ];
     }
-
-
-    
-
 }

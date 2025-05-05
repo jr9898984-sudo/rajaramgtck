@@ -296,88 +296,109 @@ class MaternitybenefitController extends Controller
     }
 
 
-
-public function uploadMaternityFile(Request $request)
-{
-    $request->validate([
-        'file' => 'required|mimes:csv,xlsx,xls|max:2048',
-        'companySelect' => 'required',
-        'entitySelect' => 'required',
-        'branchSelect' => 'required',
-    ]);
-
-    $companyId = $request->input('companySelect');
-    $entityId = $request->input('entitySelect');
-    $branchId = $request->input('branchSelect');
-
-    if (!$request->hasFile('file')) {
-        return back()->with('error', 'No file selected.');
-    }
-
-    $file = $request->file('file');
-    $fileName = $file->getClientOriginalName();
-    $filePath = $file->storeAs('uploads', $fileName, 'public');
-    $rows = Excel::toArray([], $file);
-    $sheet = $rows[0] ?? [];
-
-    if (count($sheet) < 2) {
-        return back()->with('error', 'The file must contain a header row and at least one data row.');
-    }
-
-    $headers = array_map('trim', $sheet[0]);
-    $dateColumnsExcel = array_filter($headers, fn($h) => preg_match('/^\d{2}-\d{2}-\d{4}$/', $h));
-    $nonDateColumnsExcel = array_diff($headers, $dateColumnsExcel);
-    $totalHeaders = array_merge($nonDateColumnsExcel, $dateColumnsExcel);
-
-    $contentRegister = ContentRegister::where('page_name', 'maternity-benefit')->where('is_active', 1)->first();
-    if (!$contentRegister) {
-        return back()->with('error', 'Content register not found or inactive.');
-    }
-
-    $decoded = json_decode($contentRegister->header_details, true);
-    $expectedHeaders = array_keys($decoded ?? []);
-
-    if (array_diff(array_map('strtoupper', $expectedHeaders), array_map('strtoupper', $nonDateColumnsExcel))) {
-        return back()->with('error', 'Invalid header format. Headers do not match.');
-    }
-
-    $employees = DB::table('emp_company_table as ec')
-        ->join('employee_personal_details as ep', 'ec.employee_personal_id', '=', 'ep.emp_per_id')
-        ->join('company_branch as cb', 'ec.company_branch_id', '=', 'cb.branch_entity_id')
-        ->join('emp_jobs_dept_detail as ej', 'ec.employee_personal_id', '=', 'ej.employee_personal_id')
-        ->join('emp_work_location as ewk', 'ec.employee_personal_id', '=', 'ewk.employee_personal_id')
-        ->where([
-            ['ec.company_id', $companyId],
-            ['ec.company_entity_id', $entityId],
-            ['ec.company_branch_id', $branchId],
-        ])
-        ->select('ec.emp_comapny_job_id', 'ec.employee_id', 'ec.company_branch_id', 'cb.branch_name')
-        ->get()
-        ->keyBy('employee_id');
-
-    if ($employees->isEmpty()) {
-        return back()->with('error', 'No employees found for Branch.');
-    }
-
-    try {
+    public function uploadMaternityFile(Request $request)
+    {
+        // Validate incoming request
+        $request->validate([
+            'file' => 'required|mimes:csv,xlsx,xls|max:2048',
+            'companySelect' => 'required',
+            'entitySelect' => 'required',
+            'branchSelect' => 'required',
+        ]);
+    
+        $companyId = $request->input('companySelect');
+        $entityId = $request->input('entitySelect');
+        $branchId = $request->input('branchSelect');
+    
+        // Check if file is uploaded
+        if (!$request->hasFile('file')) {
+            return back()->with('error', 'No file selected.');
+        }
+    
+        // Handle file upload
+        $file = $request->file('file');
+        $fileName = $file->getClientOriginalName();
+        $filePath = $file->storeAs('uploads', $fileName, 'public');
+    
+        // Parse the file using Excel
+        $rows = Excel::toArray([], $file);
+        $sheet = $rows[0] ?? [];
+    
+        // Remove empty rows
+        $sheet = array_filter($sheet, fn($row) => collect($row)->filter()->isNotEmpty());
+    
+        // Validate that the file contains a header and data rows
+        if (count($sheet) < 2) {
+            return back()->with('error', 'The file must contain a header row and at least one data row.');
+        }
+    
+        // Extract and clean headers
+        $headers = array_filter(array_map('trim', $sheet[0]), fn($header) => $header !== '');
+    
+        // Fetch content register details
+        $contentRegister = ContentRegister::select('header_details')
+            ->where('page_name', 'maternity-benefit')
+            ->where('is_active', 1)
+            ->first();
+    
+        if (!$contentRegister) {
+            return back()->withErrors(['error' => 'Content register not found or inactive.']);
+        }
+    
+        // Check if the Excel headers match expected database headers
+        $databaseHeaders = array_keys(json_decode($contentRegister->header_details, true) ?? []);
+        if (array_diff($databaseHeaders, $headers) || array_diff($headers, $databaseHeaders)) {
+            return back()->withErrors(['error' => 'Excel headers do not match expected format.']);
+        }
+    
+        // Format data from the rows
+        $formattedData = [];
+        foreach (array_slice($sheet, 1) as $row) {
+            $row = array_map(fn($value) => trim((string) $value), array_slice($row, 0, count($headers)));
+            $formattedData[] = array_combine($headers, $row);
+        }
+    
+        // Fetch employees based on selected company, entity, and branch
+        $employees = DB::table('emp_company_table as ec')
+            ->join('employee_personal_details as ep', 'ec.employee_personal_id', '=', 'ep.emp_per_id')
+            ->join('company_branch as cb', 'ec.company_branch_id', '=', 'cb.branch_entity_id')
+            ->join('emp_jobs_dept_detail as ej', 'ec.employee_personal_id', '=', 'ej.employee_personal_id')
+            ->join('emp_work_location as ewk', 'ec.employee_personal_id', '=', 'ewk.employee_personal_id')
+            ->where([
+                ['ec.company_id', $companyId],
+                ['ec.company_entity_id', $entityId],
+                ['ec.company_branch_id', $branchId],
+            ])
+            ->select('ec.emp_comapny_job_id', 'ec.employee_id', 'ec.company_branch_id', 'cb.branch_name')
+            ->get()
+            ->keyBy('employee_id');
+    
+        if ($employees->isEmpty()) {
+            return back()->with('error', 'No employees found for Branch.');
+        }
+    
+        // Initialize result arrays for logging errors and processing employees
         $processedEmployeeIds = [];
         $duplicateEmployeeIds = [];
         $notFoundEmployees = [];
         $comparisonResults = [];
-
-        foreach (array_slice($sheet, 1) as $row) {
-            $rowData = array_combine($headers, $row);
+    
+        // Loop through formatted data and compare with employees
+        foreach ($formattedData as $rowData) {
             $employeeId = $rowData['EMPLOYEE_ID'] ?? null;
             $status = 'EmployeeNotFound';
-
+    
+            // Check for duplicate employee IDs
+            if ($employeeId && in_array($employeeId, $processedEmployeeIds)) {
+                $duplicateEmployeeIds[] = $employeeId;
+                continue;
+            }
+    
             if ($employeeId) {
-                if (in_array($employeeId, $processedEmployeeIds)) {
-                    $duplicateEmployeeIds[] = $employeeId;
-                    continue;
-                }
                 $processedEmployeeIds[] = $employeeId;
             }
-
+    
+            // Check if the employee exists
             if ($employeeId && isset($employees[$employeeId])) {
                 $employee = $employees[$employeeId];
                 $status = 'EmployeeFound';
@@ -387,35 +408,26 @@ public function uploadMaternityFile(Request $request)
                 $notFoundEmployees[] = $employeeId ?? 'Unknown';
             }
         }
-
-        if (!empty($duplicateEmployeeIds) || !empty($notFoundEmployees)) {
-            $combinedResults = array_merge(
-                array_map(fn($id) => ['EMPLOYEE_ID' => $id, 'status' => 'Duplicate'], $duplicateEmployeeIds),
-                array_map(fn($id) => ['EMPLOYEE_ID' => $id, 'status' => 'EmployeeNotFound'], $notFoundEmployees)
-            );
-            session()->flash('error', 'Duplicate or missing employees found.');
-            return Excel::download(new MismatchedEmployeeExport($combinedResults), 'mismatched_employees.xlsx');
-        }
-
-        // Now save all valid data
+    
+        // Save valid data to database
         foreach ($comparisonResults as $rowData) {
             if ($rowData['status'] !== 'EmployeeFound') {
                 continue;
             }
-
+    
+            // Prepare maternity benefit details for insertion
             $maternity_details = [
                 'employee_id' => $employees[$rowData['EMPLOYEE_ID']]->emp_comapny_job_id ?? null,
                 'company_id' => $companyId,
                 'company_entity_id' => $entityId,
                 'branch_entity_id' => $branchId,
-                // Non-date fields
                 'nominated_person_name' => $rowData['NOMINATED_PERSON_NAME'] ?? null,
                 'join_benefit_one_name' => $rowData['IF_WOMEN_DIES_MATERNITY_BENEFIT_PAID_TO_PERSON_ONE'] ?? null,
                 'join_benefit_two_name' => $rowData['IF_WOMEN_DIES_MATERNITY_BENEFIT_PAID_TO_PERSON_TWO'] ?? null,
                 'maternity_remarks' => $rowData['MATERNITY_REMARKS'] ?? null,
             ];
-
-            // Date field mapping
+    
+            // Map date fields
             $dateFields = [
                 'MATERNITY_START_DATE' => 'maternity_start_date',
                 'MATERNITY_END_DATE' => 'maternity_end_date',
@@ -432,7 +444,7 @@ public function uploadMaternityFile(Request $request)
                 'PREGNANCY_PROOF_DATE' => 'pregnancy_proof_date',
                 'DATE_OF_LEAVE_GRANTED' => 'date_of_leave_granted',
             ];
-
+    
             foreach ($dateFields as $excelColumn => $dbColumn) {
                 $value = $rowData[$excelColumn] ?? null;
                 if ($value) {
@@ -443,19 +455,35 @@ public function uploadMaternityFile(Request $request)
                     $maternity_details[$dbColumn] = null;
                 }
             }
-
-            // Save to database (example using a model)
-            Maternity_Benefit::updateOrCreate(
-                ['employee_id' => $maternity_details['employee_id']],
-                $maternity_details
-            );
+    
+            // Insert maternity benefit details
+            Maternity_Benefit::create($maternity_details);
         }
-
-        return back()->with('success', 'Maternity data uploaded successfully.');
-    } catch (\Exception $e) {
-        return back()->with('error', 'An error occurred while processing the file: ' . $e->getMessage());
+    
+        // Filter results with errors (e.g., employee not found, duplicates)
+        $filteredResults = array_filter($comparisonResults, fn($r) => in_array($r['status'], ['DuplicateEmployeeFound', 'EmployeeNotFound']));
+    
+        // If there are errors, prepare data for export
+        if (!empty($filteredResults)) {
+            $exportData = array_merge(
+                [['S.No', 'EMPLOYEE_ID', 'Status']],
+                array_map(fn($r, $i) => [$i + 1, $r['EMPLOYEE_ID'] ?? 'N/A', $r['status']], array_values($filteredResults), array_keys($filteredResults))
+            );
+    
+            session()->put('exportData', $exportData);
+    
+            return back()->with([
+                'success' => 'Data successfully inserted for matched employees only.',
+                'danger'  => 'We found some missed, duplicate, and mismatched employees.',
+            ]);
+        }
+    
+        // Success message if everything is processed correctly
+        return redirect()->back()->with('success', 'File uploaded and processed successfully.');
     }
-}
+          
+        
+
 
     public function downloadMaternitySample()
     {
@@ -469,6 +497,7 @@ public function uploadMaternityFile(Request $request)
 
     public function uploadMaternityPaidFile(Request $request)
 {
+    // Validate the incoming request
     $request->validate([
         'file' => 'required|mimes:csv,xlsx,xls|max:2048',
         'companyNames' => 'required',
@@ -476,165 +505,178 @@ public function uploadMaternityFile(Request $request)
         'branchNames' => 'required',
     ]);
 
-    // Extract company, entity, and branch from the form
+    // Retrieve input data from the request
     $companyId = $request->input('companyNames');
     $entityId = $request->input('entityNames');
     $branchId = $request->input('branchNames');
 
-    // Check if the file is uploaded
-    if (!$request->hasFile('file')) {
-        return back()->with('error', 'No file selected.');
-    }
-
-    // Get the uploaded file and its details
+    // Process the uploaded file
     $file = $request->file('file');
     $fileName = $file->getClientOriginalName();
-    $extension = $file->getClientOriginalExtension();
-
-    // Store the uploaded file
     $filePath = $file->storeAs('uploads', $fileName, 'public');
-    $fullPath = storage_path('app/public/uploads/' . $fileName);
 
-    // Load the Excel file into an array
+    // Read the data from the uploaded file using Excel
     $rows = Excel::toArray([], $file);
-    $sheet = $rows[0] ?? []; // Assuming single sheet
-    
-   
+    $sheet = $rows[0] ?? [];
+
+    // Filter out empty rows
+    $sheet = array_filter($sheet, fn($row) => collect($row)->filter()->isNotEmpty());
+
+    // Ensure the sheet contains data (header + at least one data row)
     if (count($sheet) < 2) {
-        return back()->with(['error' => 'The file must contain a header row and at least one data row.']);
+        return back()->with('error', 'The file must contain a header row and at least one data row.');
     }
 
-    $headers = array_map('trim', $sheet[0]);
+    // Extract and sanitize the header row
+    $headers = array_filter(array_map('trim', $sheet[0]), fn($h) => $h !== '');
 
-    // Fetch expected headers
-    $contentRegister = ContentRegister::where('page_name', 'maternity-benefit-paid')->where('is_active', 1)->first();
+    // Retrieve the expected headers from the database
+    $contentRegister = ContentRegister::where('page_name', 'maternity-benefit-paid')
+        ->where('is_active', 1)
+        ->first();
+
     if (!$contentRegister) {
         return back()->withErrors(['error' => 'Content register not found or inactive.']);
     }
 
+    // Get the expected header details from the content register
     $databaseHeaders = array_keys(json_decode($contentRegister->header_details, true) ?? []);
-
-    // Normalize header casing before comparing
-    $normalizedSheetHeaders = array_map('strtoupper', $headers);
-    $normalizedDBHeaders = array_map('strtoupper', $databaseHeaders);
-    if (array_diff($normalizedDBHeaders, $normalizedSheetHeaders) || array_diff($normalizedSheetHeaders, $normalizedDBHeaders)) {
+    
+    // Check if the uploaded headers match the expected headers
+    if (array_diff($databaseHeaders, $headers) || array_diff($headers, $databaseHeaders)) {
         return back()->withErrors(['error' => 'Excel headers do not match expected format.']);
     }
-              // Fetch employee details from the database
-              $employees = DB::table('emp_company_table as ec')
-              ->join('employee_personal_details as ep', 'ec.employee_personal_id', '=', 'ep.emp_per_id')
-              ->join('company_branch as cb', 'ec.company_branch_id', '=', 'cb.branch_entity_id')
-              ->join('emp_jobs_dept_detail as ej', 'ec.employee_personal_id', '=', 'ej.employee_personal_id')
-              ->join('emp_work_location as ewk', 'ec.employee_personal_id', '=', 'ewk.employee_personal_id')
-              ->where([
-                  ['ec.company_id', $companyId],
-                  ['ec.company_entity_id', $entityId],
-                  ['ec.company_branch_id', $branchId],
-              ])
-              ->select(
-                  'ec.emp_comapny_job_id',
-                  'ec.employee_id',
-                  'ec.company_branch_id',
-                  'cb.branch_name',
-              )
-              ->get()
-              ->keyBy('employee_id');
-              if ($employees->isEmpty()) {
-              return back()->with('error', 'No employees found for Branch.');
-              }     
-    
 
-    try {
-        $processedEmployeeIds = [];
-        $duplicateEmployeeIds = [];
-        $notFoundEmployees = [];
-        $comparisonResults = [];
-
+    // Format the data rows into a standardized array
+    $formattedData = [];
     foreach (array_slice($sheet, 1) as $row) {
-        $rowData = array_combine($headers, $row);
+        $row = array_map(fn($val) => trim((string)$val), array_slice($row, 0, count($headers)));
+        $formattedData[] = array_combine($headers, $row);
+    }
+
+    // Retrieve employee details based on the selected company, entity, and branch
+    $employees = DB::table('emp_company_table as ec')
+        ->join('employee_personal_details as ep', 'ec.employee_personal_id', '=', 'ep.emp_per_id')
+        ->join('company_branch as cb', 'ec.company_branch_id', '=', 'cb.branch_entity_id')
+        ->join('emp_jobs_dept_detail as ej', 'ec.employee_personal_id', '=', 'ej.employee_personal_id')
+        ->join('emp_work_location as ewk', 'ec.employee_personal_id', '=', 'ewk.employee_personal_id')
+        ->where([
+            ['ec.company_id', $companyId],
+            ['ec.company_entity_id', $entityId],
+            ['ec.company_branch_id', $branchId],
+        ])
+        ->select(
+            'ec.emp_comapny_job_id',
+            'ec.employee_id',
+            'ec.company_branch_id',
+            'cb.branch_name',
+        )
+        ->get()
+        ->keyBy('employee_id');
+
+    // Check if any employees were found for the given branch
+    if ($employees->isEmpty()) {
+        return back()->with('error', 'No employees found for the selected branch.');
+    }
+
+    // Initialize variables for tracking processed data
+    $processedEmployeeIds = [];
+    $comparisonResults = [];
+
+    // Loop through each row in the formatted data
+    foreach ($formattedData as $rowData) {
         $employeeId = $rowData['EMPLOYEE_ID'] ?? null;
         $status = 'EmployeeNotFound';
 
         if ($employeeId) {
+            // Skip duplicate employees
             if (in_array($employeeId, $processedEmployeeIds)) {
-                $duplicateEmployeeIds[] = $employeeId;
-                continue;
-            }
-            $processedEmployeeIds[] = $employeeId;
-        }
-
-        if ($employeeId && isset($employees[$employeeId])) {
-            $employee = $employees[$employeeId];
-            $status = 'EmployeeFound';
-            $comparisonResults[] = array_merge($rowData, ['emp_company_job_id' => $employee->emp_comapny_job_id, 'status' => $status]);
-        } else {
-            $comparisonResults[] = array_merge($rowData, ['status' => $status]);
-            $notFoundEmployees[] = $employeeId ?? 'Unknown';
-        }
-    }
-
-    if (!empty($duplicateEmployeeIds) || !empty($notFoundEmployees)) {
-        $combinedResults = array_merge(
-            array_map(fn($id) => ['EMPLOYEE_ID' => $id, 'status' => 'Duplicate'], $duplicateEmployeeIds),
-            array_map(fn($id) => ['EMPLOYEE_ID' => $id, 'status' => 'EmployeeNotFound'], $notFoundEmployees)
-        );
-        session()->flash('error', 'Duplicate or missing employees found.');
-        return Excel::download(new MismatchedEmployeeExport($combinedResults), 'mismatched_employees.xlsx');
-    }
-            
-            $dateFields = [
-                
-                    'CONFINEMENT_START_DATE' => 'confinement_start_date',
-                    'CONFINEMENT_END_DATE' => 'confinement_end_date',
-                    'MISCARRIAGE_START_DATE' => 'miscarriage_start_date',
-                    'MISCARRIAGE_END_DATE' => 'miscarriage_end_date',
-                    'ILLNESS_START_DATE' => 'illness_start_date',
-                    'ILLNESS_END_DATE' => 'illness_end_date',
-                ];
-          
-            
-            foreach ($dateFields as $excelColumn => $arrayKey) {
-                if (!empty($rowData[$excelColumn])) {
-                    if (is_numeric($rowData[$excelColumn])) {
-                        // Excel stores dates as numbers, convert them properly
-                        $maternity_details[$arrayKey] = Date::excelToDateTimeObject($rowData[$excelColumn])->format('Y-m-d');
-                    } else {
-                        // Try parsing as a string date
-                        $maternity_details[$arrayKey] = Carbon::parse($rowData[$excelColumn])->format('Y-m-d');
-                    }
-                } else {
-                    $maternity_details[$arrayKey] = null;
-                }
-            }
-          
-            foreach ($maternity_details as $key => $value) {
-                if (strpos($key, 'date') !== false && !is_null($value)) {
-                    $maternity_details[$key] = Carbon::parse($value)->format('Y-m-d');
-                }
-            }
-            
-            $maternity = DB::table('maternity_benefit')
-                ->where('employee_id', $employees[$rowData['EMPLOYEE_ID']]->emp_comapny_job_id ?? null)
-                ->first();
-            if ($maternity) {
-                // Update existing record
-                DB::table('maternity_benefit')
-                    ->where('employee_id', $maternity->employee_id)
-                    ->update($maternity_details);
+                $status = 'DuplicateEmployeeFound';
             } else {
-                // Insert new record
-                DB::table('maternity_benefit')->insert($maternity_details);
+                $processedEmployeeIds[] = $employeeId;
+
+                // Check if the employee exists in the employee data
+                if (isset($employees[$employeeId])) {
+                    $employee = $employees[$employeeId];
+                    $status = 'EmployeeFound';
+
+                    // Prepare maternity benefit details
+                    $maternity_details = ['employee_id' => $employee->emp_comapny_job_id];
+
+                    // Define fields that need date processing
+                    $dateFields = [
+                        'CONFINEMENT_START_DATE' => 'confinement_start_date',
+                        'CONFINEMENT_END_DATE' => 'confinement_end_date',
+                        'MISCARRIAGE_START_DATE' => 'miscarriage_start_date',
+                        'MISCARRIAGE_END_DATE' => 'miscarriage_end_date',
+                        'ILLNESS_START_DATE' => 'illness_start_date',
+                        'ILLNESS_END_DATE' => 'illness_end_date',
+                    ];
+
+                    // Process each date field from the row data
+                    foreach ($dateFields as $excelColumn => $arrayKey) {
+                        $value = $rowData[$excelColumn] ?? null;
+                        if (!empty($value) && $value !== '-') {
+                            // If the value is numeric (Excel date format)
+                            if (is_numeric($value)) {
+                                $maternity_details[$arrayKey] = Date::excelToDateTimeObject($value)->format('Y-m-d');
+                            } else {
+                                // Try to parse the string value as a date
+                                $parsedDate = Carbon::parse($value);
+                                if ($parsedDate && $parsedDate->isValid()) {
+                                    $maternity_details[$arrayKey] = $parsedDate->format('Y-m-d');
+                                } else {
+                                    // Invalid date, set to null
+                                    $maternity_details[$arrayKey] = null;
+                                }
+                            }
+                        } else {
+                            // Empty or invalid date, set to null
+                            $maternity_details[$arrayKey] = null;
+                        }
+                    }
+
+                    // Check if maternity benefit already exists and insert or update
+                    $existing = DB::table('maternity_benefit')->where('employee_id', $employee->emp_comapny_job_id)->first();
+                    if ($existing) {
+                        DB::table('maternity_benefit')->where('employee_id', $employee->emp_comapny_job_id)->update($maternity_details);
+                    } else {
+                        DB::table('maternity_benefit')->insert($maternity_details);
+                    }
+                }
             }
+        }
 
-        // Redirect with success message
-        return redirect()->back()->with('success', 'File uploaded and processed successfully.');
-
-    } catch (\Exception $e) {
-        Log::error('Error during processing: ' . $e->getMessage());
-        return redirect()->back()->withErrors(['error' => 'An unexpected error occurred. Please try again later.']);
+        // Append the status and employee data for comparison results
+        $comparisonResults[] = array_merge($rowData, [
+            'emp_company_job_id' => $employees[$employeeId]->emp_comapny_job_id ?? null,
+            'status' => $status,
+        ]);
     }
+
+    // Filter out rows that have errors (e.g., missing or duplicate employees)
+    $filteredResults = array_filter($comparisonResults, fn($r) => in_array($r['status'], ['DuplicateEmployeeFound', 'EmployeeNotFound']));
+
+    if (!empty($filteredResults)) {
+        // Prepare the data for export if needed
+        $exportData = array_merge(
+            [['S.No', 'EMPLOYEE_ID', 'Status']],
+            array_map(fn($r, $i) => [$i + 1, $r['EMPLOYEE_ID'] ?? 'N/A', $r['status']], array_values($filteredResults), array_keys($filteredResults))
+        );
+        // Store export data in session for later use
+        session()->put('exportData', $exportData);
+
+        // Return with success and error messages
+        return back()->with([
+            'success' => 'Data successfully inserted for matched employees only.',
+            'danger'  => 'We found some missed, duplicate, and mismatched employees.',
+        ]);
+    }
+
+    // Success message if everything is processed correctly
+    return redirect()->back()->with('success', 'File uploaded and processed successfully.');
+}
 
 }
     
 
-}

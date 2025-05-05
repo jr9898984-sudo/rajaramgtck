@@ -5,15 +5,17 @@ namespace App\Exports;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use App\Models\ContentRegister;
+
 class ContractLabourSampleExcel implements FromCollection, WithHeadings
 {
     public function collection()
     {
-        return collect([]); // No data rows, just headers
+        // No data rows, just headers
+        return collect([]);
     }
 
     /**
-     * Extract and return only the keys (headers) from JSON.
+     * Extract and return the keys (technical headers) from the JSON content.
      */
     public function headings(): array
     {
@@ -22,7 +24,7 @@ class ContractLabourSampleExcel implements FromCollection, WithHeadings
             ->first();
 
         if (!$contentRegister || empty($contentRegister->header_details)) {
-            return []; // No content found
+            return []; // No headers found
         }
 
         $decodedContent = json_decode($contentRegister->header_details, true);
@@ -31,8 +33,10 @@ class ContractLabourSampleExcel implements FromCollection, WithHeadings
             return []; // Invalid JSON
         }
 
-        return array_keys($decodedContent); // Only headers
+        // Return only the keys (e.g., emp_name, dob, etc.)
+        return [
+            array_keys($decodedContent),   // Row 1: Technical keys
+            array_values($decodedContent), // Row 2: User-facing labels
+        ];
     }
-
-
 }

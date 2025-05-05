@@ -92,24 +92,33 @@
                     </blockquote>
                     <p class="text-muted">{{ isset($personal_data['blood_group']) ? $personal_data['blood_group'] : 'Not set' }}</p>
                 </div>
+            </div>
+            <div class="row mt-2">
+
+
+                 
                 <div class="col-sm-6">
-               <blockquote class="blockquote">
-                 <h5>Marital Status</h5>
-              </blockquote>
-                <p class="text-muted">
-                {{ isset($personal_data['marital_status']) ? ucfirst($personal_data['marital_status']) : 'Not set' }}
-                 </p>
+                    <blockquote class="blockquote">
+                    <h5>Marital Status</h5>
+                    </blockquote>
+                    <p class="text-muted">  {{ isset($personal_data['marital_status']) ? ucfirst($personal_data['marital_status']) : 'Not set' }}</p>
+                </div>
 
              <!-- Show Spouse Name only if Marital Status is 'Married' -->
                @if(isset($personal_data['marital_status']) && $personal_data['marital_status'] === 'married')
-             <blockquote class="blockquote">
-            <h5>Spouse Name</h5>
-            </blockquote>
-           <p class="text-muted">
-              {{ isset($personal_data['spouse_name']) ? ucfirst($personal_data['spouse_name']) : 'Not set' }}
-            </p>
+          
+                           
+               <div class="col-sm-6">
+                    <blockquote class="blockquote">
+                    <h5>Spouse Name</h5>
+                    </blockquote>
+                    <p class="text-muted">  {{ isset($personal_data['spouse_name']) ? ucfirst($personal_data['spouse_name']) : 'Not set' }}</p>
+                </div>
+
+        
             @endif
              </div>
+        <div class="row mt-2">
 
                 <div class="col-sm-6">
                     <blockquote class="blockquote">
@@ -117,7 +126,6 @@
                     </blockquote>
                     <p class="text-muted">{{ isset($personal_data['physical_handicapped']) ? ucfirst($personal_data['physical_handicapped']) : 'Not set' }}</p>
                 </div>
-            </div>
             @if(isset($personal_data['emp_per_id']) && (isset($handicapped_img_path) && !empty($handicapped_img_path)) || (old('handicapped_img_path') && !empty(old('handicapped_img_path'))))
             <div class="col-md-4" style="height: 200px; bottom: 20px; padding-left: 6px; right: 70px;">
                 <div class="card-body image-thumb">
@@ -138,6 +146,18 @@
             </div>
 
             @endif
+            <div class="col-sm-6">
+            <blockquote class="blockquote">
+                <h5>Gender</h5>
+            </blockquote>
+            <p class="text-muted">{{ isset($personal_data['gender']) ? $personal_data['gender'] : 'Not set' }}</p>
+        </div>
+
+         
+
+
+
+
 
 
         </div>
