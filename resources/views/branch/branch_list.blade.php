@@ -129,7 +129,7 @@
                                                 </tr>
                                             @empty
                                                 <tr class="bg-info-light pl-3 pr-3 pt-2 pb-2 rounded">
-                                                    <td colspan="4" class="text-center">No Branch records found.</td>
+                                                    <td colspan="7" class="text-center">No Branch records found.</td>
                                                 </tr>
                                             @endforelse
                                         </tbody>

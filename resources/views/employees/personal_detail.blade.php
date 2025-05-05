@@ -6,16 +6,26 @@
             <ol class="breadcrumb mb-4">
                 <li class="breadcrumb-item active">Dashboard/Personal </li>
             </ol>
-            @if (session('success'))
-        <div class="alert alert-success">
-            {{ session('success') }}
-        </div>
-        @endif
-        @if(session('error'))
+
+            @if ($errors->any())
                 <div class="alert alert-danger">
-                    {{ session('error') }}
+                    @foreach ($errors->all() as $error)
+                        <div>{{ $error }}</div>
+                    @endforeach
                 </div>
-        @endif
+            @endif
+
+
+                @if (session('success'))
+            <div class="alert alert-success">
+                {{ session('success') }}
+            </div>
+            @endif
+            @if(session('error'))
+                    <div class="alert alert-danger">
+                        {{ session('error') }}
+                    </div>
+            @endif
         <div class="d-flex justify-content-end">
             <button class="btn bg-primary text-white mb-2 me-2" id="uploadFileButton" data-bs-toggle="modal" data-bs-target="#uploadModal">
                 Employees Details Upload File
@@ -148,7 +158,7 @@
                             <input type="text" class="form-control @error('mother_name') is-invalid @enderror" 
                                 id="mother_name" name="mother_name" placeholder="Enter Mother's Name" 
                                 value="{{ old('mother_name', $employeeData->mother_name ?? '') }}">
-                            <label for="mother_name" class="ps-4">Mother Name<span class="requiredClass">*</span>:</label>
+                            <label for="mother_name" class="ps-4">Mother Name:</label>
                             @error('mother_name')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
@@ -178,34 +188,30 @@
                              <input type="text" class="form-control @error('spouse_name') is-invalid @enderror" 
                              id="spouse_name" name="spouse_name" value="{{ old('spouse_name', $employeeData->spouse_name ?? '') }}"
                               placeholder="Enter Spouse Name">
-                           <label for="spouse_name" class="ps-4">Spouse Name:</label>
+                           <label for="spouse_name" class="ps-4">Spouse Name <span class="requiredClass">*</span> :</label>
                            @error('spouse_name')
                            <div class="invalid-feedback">{{ $message }}</div>
                           @enderror
                             </div>
 
 
-                                 <div class="form-floating col-md-4 mb-3">
-                                        <select class="form-control @error('religion') is-invalid @enderror" id="religion" name="religion">
-                                            <option value="">Select Religion</option>
-                                            @foreach ($religions as $religion)
-                                                <option value="{{ $religion->name }}" 
-                                                    {{ old('religion', $personal_data->religion ?? '') == $religion->name ? 'selected' : '' }}>
-                                                    {{ $religion->name }}
-                                                </option>
-                                            @endforeach
-                                        </select>                                  
-                                          <label for="religion" class="ps-4">Religion<span class="requiredClass"></span></label>
-                                        @error('religion')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
-
-<!-- Repeat the same for all other fields following the same structure -->
+                            <div class="form-floating col-md-4 mb-3">
+                                <select class="form-control @error('religion') is-invalid @enderror" id="religion" name="religion">
+                                    <option value="">Select Religion</option>
+                                    @foreach ($religions as $religion)
+                                        <option value="{{ $religion->name }}" 
+                                            {{ old('religion', $personal_data->religion ?? '') == $religion->name ? 'selected' : '' }}>
+                                            {{ $religion->name }}
+                                        </option>
+                                    @endforeach
+                                </select>                                  
+                                    <label for="religion" class="ps-4">Religion<span class="requiredClass"></span></label>
+                                @error('religion')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
 
 
-                                    <!-- Nationality -->
-                                                                <!-- Nationality -->
                                 <div class="form-floating col-md-4 mb-md-3">
                                     <select class="form-select @error('nationality') is-invalid @enderror" id="nationality" name="nationality">
                                         <option value="">Select Nationality</option>

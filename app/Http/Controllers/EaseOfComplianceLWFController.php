@@ -29,6 +29,7 @@ class EaseOfComplianceLWFController extends Controller
         // Build the compliance query
         $query = EaseComplianceLWFModel::join('emp_company_table', 'ease_compliance_lwf.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
             ->join('company_branch', 'ease_compliance_lwf.branch_entity_id', '=', 'company_branch.branch_entity_id')
+            ->join('sub_pay_reg', 'ease_compliance_lwf.branch_entity_id', '=', 'sub_pay_reg.branch_entity_id')
             ->join('states', 'company_branch.branch_state_id', '=', 'states.id') // Joining states table
             ->leftJoin('pay_register', function ($join) {
                 $join->on('pay_register.employee_id', '=', 'emp_company_table.emp_comapny_job_id')
@@ -41,7 +42,7 @@ class EaseOfComplianceLWFController extends Controller
 
                 'emp_company_table.employee_id',
                 'company_branch.branch_name',
-                DB::raw("JSON_UNQUOTE(JSON_EXTRACT(pay_register.emp_details, '$.BRANCH_CODE')) as branch_code"), // Extracting BRANCH_CODE from JSON
+                'company_branch.branch_prefix',
                 'states.id as state_id',
                 'states.state_name'
             )
@@ -104,12 +105,35 @@ class EaseOfComplianceLWFController extends Controller
             return back()->with('error', 'The file must contain a header row and at least one data row.');
         }
     
-        $headers = array_map('trim', $sheet[0]);
-        $formattedData = [];
-        foreach (array_slice($sheet, 1) as $row) {
-            $formattedData[] = array_combine($headers, $row);
+        $headers = array_filter(array_map('trim', $sheet[0]), function ($header) {
+            return $header !== '';
+        });
+
+            
+        $contentRegister = ContentRegister::select('header_details')
+        ->where('page_name', 'ease-compliance-lwf')
+        ->where('is_active', 1)
+        ->first();
+    
+        if (!$contentRegister) {
+            return back()->withErrors(['error' => 'Content register not found or inactive.']);
         }
     
+
+        $databaseHeaders = array_keys(json_decode($contentRegister->header_details, true) ?? []);
+        if (array_diff($databaseHeaders, $headers) || array_diff($headers, $databaseHeaders)) {
+            return back()->withErrors(['error' => 'Excel headers do not match expected format.']);
+        }    
+
+        $formattedData = [];
+        foreach (array_slice($sheet, 1) as $row) {
+            $row = array_map(function ($value) {
+                return trim((string) $value);
+            }, array_slice($row, 0, count($headers)));
+            
+            $formattedData[] = array_combine($headers, $row);
+        }
+ 
         // Fetch employees from the database
         $employees = DB::table('emp_company_table as ec')
             ->join('employee_personal_details as ep', 'ec.employee_personal_id', '=', 'ep.emp_per_id')
@@ -122,7 +146,7 @@ class EaseOfComplianceLWFController extends Controller
             ->select('ec.employee_id', 'cb.branch_state_id')
             ->get()
             ->keyBy('employee_id');
-    
+
         $comparisonResults = [];
         $errors = [];
         $processedEmployeeIds = [];
@@ -146,7 +170,7 @@ class EaseOfComplianceLWFController extends Controller
             }
     
             $processedEmployeeIds[] = $employeeId;
-    
+
             if ($employeeId && isset($employees[$employeeId])) {
                 $employee = $employees[$employeeId];
                 $stateId = $employee->branch_state_id;
@@ -162,6 +186,7 @@ class EaseOfComplianceLWFController extends Controller
                     'attendance_register.monthly_start_date' // <-- Added this line
                 )
                 ->first();
+
 
                 $empDetails = json_decode($attendanceRegister->emp_details ?? '{}', true);
                 $empBasicWages = $empDetails['EAGES_fIXED_INCLUDING_VDA'] ?? 0;

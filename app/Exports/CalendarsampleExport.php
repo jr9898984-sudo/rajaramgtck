@@ -14,49 +14,30 @@ class CalendarsampleExport implements FromCollection, WithHeadings
      * @return \Illuminate\Support\Collection
      */
     public function collection()
-{
-    $contentRegister = ContentRegister::where('page_name', 'calender')
-        ->where('is_active', '1')
-        ->first();
-
-    if (!$contentRegister || empty($contentRegister->header_details)) {
-        return collect([]); // Return an empty collection if no valid content is found
+    {
+        return collect([]); // No data rows, just headers
     }
 
-    // Decode JSON content
-    $decodedContent = json_decode($contentRegister->header_details, true);
-
-    // Check if JSON decoding was successful
-    if (!is_array($decodedContent)) {
-        return collect([]); // Return an empty collection if decoding failed
-    }
-
-    // Extract values
-    $separatedValues = array_values($decodedContent);
-
-    return collect([$separatedValues]); // Wrap values in an array to maintain structure
-}
-
+    /**
+     * Extract and return only the keys (headers) from JSON.
+     */
     public function headings(): array
-{
-    $contentRegister = ContentRegister::where('page_name', 'calender')
-        ->where('is_active', '1')
-        ->first();
+    {
+        $contentRegister = ContentRegister::where('page_name', 'calender')
+            ->where('is_active', '1')
+            ->first();
 
-    if (!$contentRegister || empty($contentRegister->header_details)) {
-        return []; // Return an empty array if no valid content is found
+        if (!$contentRegister || empty($contentRegister->header_details)) {
+            return []; // No content found
+        }
+
+        $decodedContent = json_decode($contentRegister->header_details, true);
+
+        if (!is_array($decodedContent)) {
+            return []; // Invalid JSON
+        }
+
+        return array_keys($decodedContent); // Only headers
     }
-
-    // Decode JSON content
-    $decodedContent = json_decode($contentRegister->header_details, true);
-
-    // Check if JSON decoding was successful
-    if (!is_array($decodedContent)) {
-        return []; // Return an empty array if decoding failed
-    }
-
-    // Return the keys (headers)
-    return array_keys($decodedContent);
-}
 
 }

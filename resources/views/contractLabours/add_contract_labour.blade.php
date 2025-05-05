@@ -69,16 +69,16 @@
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
                                     </div>
-                                    <div class="form-floating col-md-4 mt-3">
+                                    <!-- <div class="form-floating col-md-4 mt-3">
                                         <select id="branch_code" name="branch_code" class="form-control @error('branch_code') is-invalid @enderror">
-                                            <option value="">Select Branch Code</option>
+                                            <option value="">Select Branch Code</option> -->
                                             <!-- Branch options will be populated based on selected entity -->
-                                        </select>
+                                        <!-- </select>
                                         <label for="branch_code" class="ps-4">Branch Code<span class="requiredClass">*</span></label>
                                         @error('branch_code')
                                             <div class="invalid-feedback">{{ $message }}</div>
                                         @enderror
-                                    </div>
+                                    </div> -->
                                         <!-- Maternity Start Date -->
                                         <div class="form-floating col-md-4 mt-3" style="margin-bottom: 15px;">
                                             <input type="text" class="form-control @error('contract_labour_name') is-invalid @enderror" 

@@ -5,115 +5,58 @@ namespace App\Exports;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use App\Models\ContentRegister;
+use Carbon\Carbon;
+use PhpOffice\PhpSpreadsheet\Shared\Date;
 
 class SampleEmployeeExport implements FromCollection, WithHeadings
 {
     public function collection()
     {
-       
-   
-        $contentRegisterValues = [];
-        $contentRegister = ContentRegister::where('page_name', 'attendance-register')
-            ->where('is_active', '1')
-            ->first();
-        
-        if ($contentRegister) {
-            // Convert model to array and store values
-            foreach ($contentRegister->toArray() as $key => $value) {
-                $contentRegisterValues[] = $value;
-            }
-        }
-        
-        $decodedContents = [];
-        
-        // Decode JSON content and store in the array
-        foreach ($contentRegisterValues as $content) {
-            $decodedContent = json_decode($content, true);
-            $decodedContents[] = $decodedContent;
-        }
-        
-        $decodedOneContents = [];
-        
-        // Process the third entry from decoded contents (assuming it's a multidimensional array)
-        foreach ($decodedContents[2] as $contentOne) {
-            $decodedOneContents[] = $contentOne;
-        }
-        
-        $decodedContentsValues = [];
-        $decodedHeaders = [];
-        
-        // Loop through the decoded content and extract headers and values
-        foreach ($decodedOneContents as $index => $value) {
-            if ($index === 0) {
-                $decodedHeaders = array_keys($value); // Get the headers (keys)
-            }
-            $decodedContentsValues[] = $value; // Store the entire row of values
-        }
-
-         
-        // Separate keys and values for better handling
-        $separatedValues = [];
-        
-        foreach ($decodedContentsValues as $entry) {
-            $separatedValues[] = array_values($entry); // Get the values for that entry
-        }
-        
-    
-        // Return an empty collection if no data is found
-        return collect($separatedValues);
+        return collect([]); // No data rows, just headers
     }
-
     public function headings(): array
     {
-       
-   
-        $contentRegisterValues = [];
         $contentRegister = ContentRegister::where('page_name', 'attendance-register')
             ->where('is_active', '1')
             ->first();
-        
-        if ($contentRegister) {
-            // Convert model to array and store values
-            foreach ($contentRegister->toArray() as $key => $value) {
-                $contentRegisterValues[] = $value;
-            }
+    
+        if (!$contentRegister || empty($contentRegister->header_details)) {
+            return [];
         }
-        
-        $decodedContents = [];
-        
-        // Decode JSON content and store in the array
-        foreach ($contentRegisterValues as $content) {
-            $decodedContent = json_decode($content, true);
-            $decodedContents[] = $decodedContent;
+    
+        $decodedContent = json_decode($contentRegister->header_details, true);
+    
+        if (!is_array($decodedContent)) {
+            return [];
         }
-        
-        $decodedOneContents = [];
-        
-        foreach ($decodedContents[2] as $contentOne) {
-            $decodedOneContents[] = $contentOne;
+    
+        $keys = array_keys($decodedContent);
+    
+        // Keep all original static headers
+        $staticColumns = $keys;
+    
+        // Add date columns from 1 to 30 April 2024 (change month/year as needed)
+        $dateColumns = [];
+        $month = 4;
+        $year = 2024;
+        $daysInMonth = 30;
+    
+        for ($day = 1; $day <= $daysInMonth; $day++) {
+            $dateColumns[] = Carbon::create($year, $month, $day)->format('d-m-Y');
         }
-        
-        $decodedContentsValues = [];
-        $decodedHeaders = [];
-        
-        // Loop through the decoded content and extract headers and values
-        foreach ($decodedOneContents as $index => $value) {
-            if ($index === 0) {
-                $decodedHeaders = array_keys($value); // Get the headers (keys)
-            }
-            $decodedContentsValues[] = $value; // Store the entire row of values
+    
+        // Find the position of the column after which dates should appear
+        $position = array_search('EAGES_fIXED_INCLUDING_VDA', $staticColumns);
+        if ($position !== false) {
+            // Insert date columns after EAGES_fIXED_INCLUDING_VDA
+            $staticColumns = array_merge(
+                array_slice($staticColumns, 0, $position + 1),
+                $dateColumns,
+                array_slice($staticColumns, $position + 1)
+            );
         }
-
-         
-        // Separate keys and values for better handling
-        $separatedKeys = [];
-        
-        foreach ($decodedContentsValues as $entry) {
-            $separatedKeys[] = array_keys($entry);   // Get the keys (headers)
-        }
-
-        
-        // Return an empty array if no headers are found
-        return $separatedKeys[0];
+    
+        return $staticColumns;
     }
+    
 }

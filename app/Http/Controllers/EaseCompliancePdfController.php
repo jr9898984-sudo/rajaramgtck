@@ -112,7 +112,7 @@ class EaseCompliancePdfController extends Controller
     
         
     public function fetchPayData($branchSelect, $startDateCycle, $state_id)
-co{
+{
     // dd($startDateCycle);
     // Fetch pay register details with multiple joins
     $payRegisterDetails = PayRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')

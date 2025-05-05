@@ -128,91 +128,38 @@ class NewNotificationSkilledController extends Controller
         return back()->with('error', 'No file selected.');
     }
 
-    // Get the uploaded file
+    // Get the uploaded file and its details
     $file = $request->file('file');
     $fileName = $file->getClientOriginalName();
+
+    // Store the uploaded file
     $filePath = $file->storeAs('uploads', $fileName, 'public');
     $fullPath = storage_path('app/public/uploads/' . $fileName);
 
-    // Load Excel file into an array
+    // Load the Excel file into an array
     $rows = Excel::toArray([], $file);
-    $sheet = $rows[0] ?? []; 
+    $sheet = $rows[0] ?? []; // Assuming a single sheet
 
+    // Validate sheet content
     if (count($sheet) < 2) {
-        return back()->with('error', 'The file must contain a header row and at least one data row.');
+        return back()->with(['error'=>'The file must contain a header row and at least one data row.']);
     }
 
-    // Extract headers (First row)
     $headers = array_map('trim', $sheet[0]);
-    // Filter date and non-date columns
-    $dateColumnsExcel = array_filter($headers, fn($header) => preg_match('/^\d{2}-\d{2}-\d{4}$/', $header));
-    $nonDateColumnsExcel = array_diff($headers, $dateColumnsExcel);
-    
-    // Merge headers: non-date first, followed by date columns
-    $totalHeaders = array_merge($nonDateColumnsExcel, $dateColumnsExcel);
 
-       $contentRegisterValues = [];
-       $contentRegister = ContentRegister::where('page_name', 'compliance-skill-wages-range')
-           ->where('is_active', '1')
-           ->first();
+    // Fetch expected headers
+    $contentRegister = ContentRegister::where('page_name', 'compliance-skill-wages-range')->where('is_active', 1)->first();
+   
+    if (!$contentRegister) {
+        return back()->withErrors(['error' => 'Content register not found or inactive.']);
+    }
 
-       if ($contentRegister) {
-           // Convert model to array and store values
-           foreach ($contentRegister->toArray() as $key => $value) {
-               $contentRegisterValues[] = $value;
-           }
-       }
-       
-       $decodedContents = [];
-       
-       // Decode JSON content and store in the array
-       foreach ($contentRegisterValues as $content) {
-           $decodedContent = json_decode($content, true);
-           $decodedContents[] = $decodedContent;
-       }
+    $databaseHeaders = array_keys(json_decode($contentRegister->header_details, true) ?? []);
+    if (array_diff($databaseHeaders, $headers) || array_diff($headers, $databaseHeaders)) {
+        return back()->withErrors(['error' => 'Excel headers do not match expected format.']);
+    }
 
-       $decodedOneContents = [];
-       
-       // Process the third entry from decoded contents (assuming it's a multidimensional array)
-       foreach ($decodedContents[2] as $contentOne) {
-           $decodedOneContents[] = $contentOne;
-       }
 
-       $decodedContentsValues = [];
-       $decodedHeaders = [];
-       
-       // Loop through the decoded content and extract headers and values
-       foreach ($decodedOneContents as $index => $value) {
-           if ($index === 0) {
-               $decodedHeaders = array_keys($value); // Get the headers (keys)
-           }
-           $decodedContentsValues[] = $value; // Store the entire row of values
-       }
-         
-
-       // Separate keys and values for better handling
-       $separatedKeys = [];
-       $separatedValues = [];
-       
-       foreach ($decodedContentsValues as $entry) {
-           $separatedKeys[] = array_keys($entry);   // Get the keys (headers)
-           $separatedValues[] = array_values($entry); // Get the values for that entry
-       }
-       
-       // Ensure decoded headers are not empty
-       if (empty($decodedHeaders)) {
-           return back()->with('error', 'No headers found in the sample file.');
-       }
-       
-       // Check for mismatched columns between the Excel data and the decoded content
-       $mismatchedColumns = array_diff($nonDateColumnsExcel, $decodedHeaders);
-       $mismatchedColumns = array_filter($mismatchedColumns, function($value) {
-           return !empty($value);
-       });
-
-       if ($mismatchedColumns) {
-           return back()->with('error', 'Invalid header format. Mismatched columns: ' . implode(',', $mismatchedColumns));
-       }
 
     try {
       
