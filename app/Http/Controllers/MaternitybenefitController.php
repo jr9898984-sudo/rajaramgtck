@@ -318,27 +318,47 @@ public function uploadMaternityFile(Request $request)
     $fileName = $file->getClientOriginalName();
     $filePath = $file->storeAs('uploads', $fileName, 'public');
     $rows = Excel::toArray([], $file);
-    $sheet = $rows[0] ?? [];
 
+    // Get the first sheet
+    $sheet = $rows[0] ?? [];
+    
+    // Remove completely empty rows
+    $sheet = array_filter($sheet, function ($row) {
+        return collect($row)->filter()->isNotEmpty();
+    });
+    // Check if there's at least a header and one data row
     if (count($sheet) < 2) {
         return back()->with('error', 'The file must contain a header row and at least one data row.');
     }
+    
+    $headers = array_filter(array_map('trim', $sheet[0]), function ($header) {
+        return $header !== '';
+    });
 
-    $headers = array_map('trim', $sheet[0]);
-    $dateColumnsExcel = array_filter($headers, fn($h) => preg_match('/^\d{2}-\d{2}-\d{4}$/', $h));
-    $nonDateColumnsExcel = array_diff($headers, $dateColumnsExcel);
-    $totalHeaders = array_merge($nonDateColumnsExcel, $dateColumnsExcel);
+        
+    $contentRegister = ContentRegister::select('header_details')
+    ->where('page_name', 'maternity-benefit')
+    ->where('is_active', 1)
+    ->first();
 
-    $contentRegister = ContentRegister::where('page_name', 'maternity-benefit')->where('is_active', 1)->first();
     if (!$contentRegister) {
-        return back()->with('error', 'Content register not found or inactive.');
+        return back()->withErrors(['error' => 'Content register not found or inactive.']);
     }
 
-    $decoded = json_decode($contentRegister->header_details, true);
-    $expectedHeaders = array_keys($decoded ?? []);
 
-    if (array_diff(array_map('strtoupper', $expectedHeaders), array_map('strtoupper', $nonDateColumnsExcel))) {
-        return back()->with('error', 'Invalid header format. Headers do not match.');
+    $databaseHeaders = array_keys(json_decode($contentRegister->header_details, true) ?? []);
+    if (array_diff($databaseHeaders, $headers) || array_diff($headers, $databaseHeaders)) {
+        return back()->withErrors(['error' => 'Excel headers do not match expected format.']);
+    }    
+
+
+    $formattedData = [];
+    foreach (array_slice($sheet, 1) as $row) {
+        $row = array_map(function ($value) {
+            return trim((string) $value);
+        }, array_slice($row, 0, count($headers)));
+        
+        $formattedData[] = array_combine($headers, $row);
     }
 
     $employees = DB::table('emp_company_table as ec')
@@ -365,8 +385,7 @@ public function uploadMaternityFile(Request $request)
         $notFoundEmployees = [];
         $comparisonResults = [];
 
-        foreach (array_slice($sheet, 1) as $row) {
-            $rowData = array_combine($headers, $row);
+        foreach ($formattedData as $rowData) {
             $employeeId = $rowData['EMPLOYEE_ID'] ?? null;
             $status = 'EmployeeNotFound';
 
@@ -431,6 +450,7 @@ public function uploadMaternityFile(Request $request)
                 'LEAVE_GRANTED_DATE' => 'leave_granted_date',
                 'PREGNANCY_PROOF_DATE' => 'pregnancy_proof_date',
                 'DATE_OF_LEAVE_GRANTED' => 'date_of_leave_granted',
+
             ];
 
             foreach ($dateFields as $excelColumn => $dbColumn) {
@@ -444,11 +464,10 @@ public function uploadMaternityFile(Request $request)
                 }
             }
 
-            // Save to database (example using a model)
-            Maternity_Benefit::updateOrCreate(
-                ['employee_id' => $maternity_details['employee_id']],
-                $maternity_details
-            );
+            Maternity_Benefit::create($maternity_details);
+            
+            
+            
         }
 
         return back()->with('success', 'Maternity data uploaded successfully.');
@@ -497,29 +516,46 @@ public function uploadMaternityFile(Request $request)
 
     // Load the Excel file into an array
     $rows = Excel::toArray([], $file);
-    $sheet = $rows[0] ?? []; // Assuming single sheet
+        // Get the first sheet
+        $sheet = $rows[0] ?? [];
+        
+        // Remove completely empty rows
+        $sheet = array_filter($sheet, function ($row) {
+            return collect($row)->filter()->isNotEmpty();
+        });
+        // Check if there's at least a header and one data row
+        if (count($sheet) < 2) {
+            return back()->with('error', 'The file must contain a header row and at least one data row.');
+        }
+        
+        $headers = array_filter(array_map('trim', $sheet[0]), function ($header) {
+            return $header !== '';
+        });
+            
+        $contentRegister = ContentRegister::select('header_details')
+        ->where('page_name', 'maternity-benefit-paid')
+        ->where('is_active', 1)
+        ->first();
     
-   
-    if (count($sheet) < 2) {
-        return back()->with(['error' => 'The file must contain a header row and at least one data row.']);
-    }
-
-    $headers = array_map('trim', $sheet[0]);
-
-    // Fetch expected headers
-    $contentRegister = ContentRegister::where('page_name', 'maternity-benefit-paid')->where('is_active', 1)->first();
-    if (!$contentRegister) {
-        return back()->withErrors(['error' => 'Content register not found or inactive.']);
-    }
-
-    $databaseHeaders = array_keys(json_decode($contentRegister->header_details, true) ?? []);
-
-    // Normalize header casing before comparing
-    $normalizedSheetHeaders = array_map('strtoupper', $headers);
-    $normalizedDBHeaders = array_map('strtoupper', $databaseHeaders);
-    if (array_diff($normalizedDBHeaders, $normalizedSheetHeaders) || array_diff($normalizedSheetHeaders, $normalizedDBHeaders)) {
-        return back()->withErrors(['error' => 'Excel headers do not match expected format.']);
-    }
+        if (!$contentRegister) {
+            return back()->withErrors(['error' => 'Content register not found or inactive.']);
+        }
+    
+    
+        $databaseHeaders = array_keys(json_decode($contentRegister->header_details, true) ?? []);
+        if (array_diff($databaseHeaders, $headers) || array_diff($headers, $databaseHeaders)) {
+            return back()->withErrors(['error' => 'Excel headers do not match expected format.']);
+        }    
+    
+    
+        $formattedData = [];
+        foreach (array_slice($sheet, 1) as $row) {
+            $row = array_map(function ($value) {
+                return trim((string) $value);
+            }, array_slice($row, 0, count($headers)));
+            
+            $formattedData[] = array_combine($headers, $row);
+        }
               // Fetch employee details from the database
               $employees = DB::table('emp_company_table as ec')
               ->join('employee_personal_details as ep', 'ec.employee_personal_id', '=', 'ep.emp_per_id')
@@ -550,8 +586,7 @@ public function uploadMaternityFile(Request $request)
         $notFoundEmployees = [];
         $comparisonResults = [];
 
-    foreach (array_slice($sheet, 1) as $row) {
-        $rowData = array_combine($headers, $row);
+    foreach ($formattedData as  $rowData) {
         $employeeId = $rowData['EMPLOYEE_ID'] ?? null;
         $status = 'EmployeeNotFound';
 
