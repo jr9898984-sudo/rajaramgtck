@@ -2007,34 +2007,35 @@ $result = $mergedData->map(function ($stateGroup, $stateId) use ($stateForms) {
                $state = $request->input('state');
             $branchSelect = $request->input('branch');
 
-            // Query to fetch all maternity benefit records
             $query = DB::table('attendance_register')
-                ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
-                ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
-                ->leftJoin('maternity_benefit', 'maternity_benefit.employee_id', '=', 'attendance_register.employee_id')
-                ->join('company_branch', 'company_branch.branch_entity_id', '=', 'attendance_register.branch_entity_id')
-                ->join('company', 'company.company_id', '=', 'company_branch.company_id')
-                ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
-                ->where('employee_personal_details.gender', 'Female') // Only female employees
-                ->select(
-                    DB::raw("CONCAT(
-                        IFNULL(employee_personal_details.first_name, ''), ' ',
-                        IFNULL(employee_personal_details.middle_name, ''), ' ',
-                        IFNULL(employee_personal_details.last_name, '')
-                    ) as fullname"),
-                    'employee_personal_details.gender',
-                    DB::raw('COALESCE(maternity_benefit.branch_entity_id, attendance_register.branch_entity_id) as branch_entity_id'),
-                    'company_branch.branch_prefix',
-                    'states.state_name',
-                    'company.company_name',
-                    'attendance_register.monthly_start_date',
-                    'states.id as state_id',
-                    'maternity_benefit.maternity_start_date',
-                    'emp_company_table.employee_id',
-                    'company_branch.branch_name'
-                )
-                ->groupBy('emp_company_table.employee_id');
-
+            ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
+            ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
+            ->leftJoin('maternity_benefit', 'maternity_benefit.employee_id', '=', 'attendance_register.employee_id')
+            ->join('company_branch', 'company_branch.branch_entity_id', '=', 'attendance_register.branch_entity_id')
+            ->join('company', 'company.company_id', '=', 'company_branch.company_id')
+            ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
+            ->where('employee_personal_details.gender', 'Female') // Only female employees
+            ->whereNotNull('maternity_benefit.updated_at') // <-- only where updated_at has value
+            ->orderByDesc('maternity_benefit.updated_at')   // <-- latest first
+            ->select(
+                DB::raw("CONCAT(
+                    IFNULL(employee_personal_details.first_name, ''), ' ',
+                    IFNULL(employee_personal_details.middle_name, ''), ' ',
+                    IFNULL(employee_personal_details.last_name, '')
+                ) as fullname"),
+                'employee_personal_details.gender',
+                DB::raw('COALESCE(maternity_benefit.branch_entity_id, attendance_register.branch_entity_id) as branch_entity_id'),
+                'company_branch.branch_prefix',
+                'states.state_name',
+                'company.company_name',
+                'attendance_register.monthly_start_date',
+                'states.id as state_id',
+                'maternity_benefit.maternity_start_date',
+                'emp_company_table.employee_id',
+                'company_branch.branch_name'
+            )
+            ->groupBy('emp_company_table.employee_id');
+        
             if (!empty($branchSelect)) {
                 $query->where('attendance_register.branch_entity_id', $branchSelect);
             }

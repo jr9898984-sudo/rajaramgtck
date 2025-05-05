@@ -8,6 +8,8 @@ use Maatwebsite\Excel\Facades\Excel;
 use App\Models\ContentRegister;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+
 
 class ContractLabourController extends Controller
 {
@@ -140,100 +142,130 @@ class ContractLabourController extends Controller
         }
     }
 
+    
     public function uploadContractFile(Request $request)
-{
-    $request->validate([
-        'file' => 'required|mimes:csv,xlsx,xls|max:2048',
-        'companySelect' => 'required',
-        'entitySelect' => 'required',
-        'branchSelect' => 'required',
-    ]);
-
-    // Extract company, entity, and branch from the form
-    $companyId = $request->input('companySelect');
-    $entityId = $request->input('entitySelect');
-    $branchId = $request->input('branchSelect');
-
-    // Check if the file is uploaded
-    if (!$request->hasFile('file')) {
-        return back()->with('error', 'No file selected.');
-    }
-
-    // Get the uploaded file and its details
-    $file = $request->file('file');
-    $fileName = $file->getClientOriginalName();
-    $extension = $file->getClientOriginalExtension();
-
-    // Store the uploaded file
-    $filePath = $file->storeAs('uploads', $fileName, 'public');
-    $fullPath = storage_path('app/public/uploads/' . $fileName);
-
-    // Load the Excel file into an array
-    $rows = Excel::toArray([], $file);
-    $sheet = $rows[0] ?? []; // Assuming single sheet
-
-    // Validate sheet content
-    if (count($sheet) < 2) {
-        return back()->with('error', 'The file must contain a header row and at least one data row.');
-    }
+    {
+        $request->validate([
+            'file' => 'required|mimes:csv,xlsx,xls|max:2048',
+            'companySelect' => 'required',
+            'entitySelect' => 'required',
+            'branchSelect' => 'required',
+        ]);
     
-    // Extract headers (First row)
-    $headers = array_map('trim', $sheet[0]);     
+        // Extract company, entity, and branch from the form
+        $companyId = $request->input('companySelect');
+        $entityId = $request->input('entitySelect');
+        $branchId = $request->input('branchSelect');
     
-
+        // Check if the file is uploaded
+        if (!$request->hasFile('file')) {
+            return back()->with('error', 'No file selected.');
+        }
     
-    $contentRegister = ContentRegister::select('header_details')
-    ->where('page_name', 'contract-labour')
-    ->where('is_active', 1)
-    ->first();
-   
-
-     if (!$contentRegister) {
-         return back()->withErrors(['error' => 'Content register not found or inactive.']);
-     }
- 
-     $databaseHeaders = array_keys(json_decode($contentRegister->header_details, true) ?? []);
-     if (array_diff($databaseHeaders, $headers) || array_diff($headers, $databaseHeaders)) {
-         return back()->withErrors(['error' => 'Excel headers do not match expected format.']);
-     }
-
-     
-
-    try {
+        // Get the uploaded file
+        $file = $request->file('file');
+        $fileName = time() . '_' . $file->getClientOriginalName(); // Unique file name
+        $file->storeAs('uploads', $fileName, 'public');
+    
+        // Load the Excel file into an array
+        $rows = Excel::toArray([], $file);
+        $sheet = $rows[0] ?? [];
+    
+        // Remove completely empty rows
+        $sheet = array_filter($sheet, function ($row) {
+            return collect($row)->filter()->isNotEmpty();
+        });
+    
+        if (count($sheet) < 2) {
+            return back()->with('error', 'The file must contain a header row and at least one data row.');
+        }
+    
+        // Get and clean headers
+        $headers = array_filter(array_map('trim', $sheet[0]), function ($header) {
+            return $header !== '';
+        });
+    
+        // Get expected headers from ContentRegister
+        $contentRegister = ContentRegister::select('header_details')
+            ->where('page_name', 'contract-labour')
+            ->where('is_active', 1)
+            ->first();
+    
+        if (!$contentRegister) {
+            return back()->withErrors(['error' => 'Content register not found or inactive.']);
+        }
+    
+        $databaseHeaders = array_keys(json_decode($contentRegister->header_details, true) ?? []);
+    
+        // Validate headers match
+        if (array_diff($databaseHeaders, $headers) || array_diff($headers, $databaseHeaders)) {
+            return back()->withErrors(['error' => 'Excel headers do not match expected format.']);
+        }
+    
+        // Format data
+        $formattedData = [];
         foreach (array_slice($sheet, 1) as $row) {
-            $rowData = array_combine($headers, $row); // Combine headers with row data
+            $row = array_map('trim', array_slice($row, 0, count($headers)));
+            $formattedData[] = array_combine($headers, $row);
+        }
+    
+        $allSuccess = true;
+        $failures = [];
 
-            $startdate = isset($rowData['CONTRACT_START_DATE']) ? Carbon::parse($rowData['CONTRACT_START_DATE'])->format('Y-m-d') : null;
-            $enddDate = isset($rowData['CONTRACT_END_DATE']) ? Carbon::parse($rowData['CONTRACT_END_DATE'])->format('Y-m-d') : null;
-            // Prepare data for insertion or updating
+        foreach ($formattedData as $rowData) {
+            $startdate = $this->parseExcelDate($rowData['CONTRACT_START_DATE'] ?? null);
+            $endDate = $this->parseExcelDate($rowData['CONTRACT_END_DATE'] ?? null);
+
             $contract_labour_details = [
                 'company_id' => $companyId,
                 'company_entity_id' => $entityId,
-               'branch_entity_id' => $branchId,
-                'contract_labour_name' => $rowData['CONTRACT_LABOUR_NAME'],
-                'contract_labour_address' => $rowData['CONTRACT_LABOUR_ADDRESS'],
+                'branch_entity_id' => $branchId,
+                'contract_labour_name' => $rowData['CONTRACT_LABOUR_NAME'] ?? '',
+                'contract_labour_address' => $rowData['CONTRACT_LABOUR_ADDRESS'] ?? '',
                 'contract_start_date' => $startdate,
-                'contract_end_date' => $enddDate,
-                'nature_of_work' => $rowData['NATURE_OF_WORK'],
-                'no_of_contract_workmen_employed' => $rowData['NO_OF_CONTRACT_WORKMEN_EMPLOYED'],
-                'no_of_days_worked' => $rowData['NO_OF_DAYS_WORKED'],
-                'no_of_mandays_worked' => $rowData['NO_OF_MANDAYS_WORKED'],
+                'contract_end_date' => $endDate,
+                'nature_of_work' => $rowData['NATURE_OF_WORK'] ?? '',
+                'no_of_contract_workmen_employed' => $rowData['NO_OF_CONTRACT_WORKMEN_EMPLOYED'] ?? 0,
+                'no_of_days_worked' => $rowData['NO_OF_DAYS_WORKED'] ?? 0,
+                'no_of_mandays_worked' => $rowData['NO_OF_MANDAYS_WORKED'] ?? 0,
+                'created_at' => now(),
+                'updated_at' => now(),
             ];
-            // Check if record exists and update, otherwise insert
-            DB::table('contract_labour')->insert($contract_labour_details);
 
-            
+            $inserted = DB::table('contract_labour')->insert($contract_labour_details);
+
+            if (!$inserted) {
+                $allSuccess = false;
+                $failures[] = $rowData['CONTRACT_LABOUR_NAME'] ?? 'Unknown Name';
+            }
         }
 
-        // Redirect with success message
-        return redirect()->back()->with('success', 'File uploaded and processed successfully.');
+        // Final status
+        if ($allSuccess) {
+            return redirect()->back()->with('success', 'File uploaded and all rows inserted successfully.');
+        } else {
+            return redirect()->back()->with('error', 'Some rows failed to insert: ' . implode(', ', $failures));
+        }
 
-    } catch (\Exception $e) {
-        Log::error('Error during processing: ' . $e->getMessage());
-        return redirect()->back()->withErrors(['error' => 'An unexpected error occurred. Please try again later.']);
+    
     }
-
-}
+    
+    /**
+     * Parse Excel date (either Excel numeric or string format)
+     */
+    private static function parseExcelDate($value)
+    {
+        if (is_numeric($value)) {
+            return Carbon::createFromDate(1899, 12, 30)->addDays((int)$value)->format('Y-m-d');
+        }
+    
+        try {
+            return Carbon::parse($value)->format('Y-m-d');
+        } catch (\Exception $e) {
+            return null;
+        }
+    }
+    
     public function downloadContractLabour()
     {
         return Excel::download(new ContractLabourSampleExcel, 'sample_contract_labour_format.xlsx');

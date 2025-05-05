@@ -14,6 +14,9 @@ class PaidMaternitySampleExcel implements FromCollection, WithHeadings
     }
 
     /**
+     * Return both technical keys and user-friendly labels as header rows.
+     */
+    /**
      * Extract and return only the keys (headers) from JSON.
      */
     public function headings(): array
@@ -23,16 +26,20 @@ class PaidMaternitySampleExcel implements FromCollection, WithHeadings
             ->first();
 
         if (!$contentRegister || empty($contentRegister->header_details)) {
-            return []; // No content found
+            return [];
         }
 
         $decodedContent = json_decode($contentRegister->header_details, true);
 
         if (!is_array($decodedContent)) {
-            return []; // Invalid JSON
+            return [];
         }
 
-        return array_keys($decodedContent); // Only headers
+        return [
+            array_keys($decodedContent),   // Row 1: Technical keys
+            array_values($decodedContent), // Row 2: User-facing labels
+        ];
     }
+
 
 }
