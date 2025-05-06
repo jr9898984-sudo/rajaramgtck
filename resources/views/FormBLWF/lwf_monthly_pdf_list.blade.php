@@ -64,15 +64,20 @@
                                                         <td>{{ $branch['form_name'] ?? 'N/A' }}</td>
                                                         <td>{{ isset($branch['monthly_start_date']) ? \Carbon\Carbon::parse($branch['monthly_start_date'])->format('M Y') : 'N/A' }}</td>
                                                         <td>
-                                                            @if(!empty($branch['form_prefixes'])) {{-- Only show button if form_prefix exists --}}
-                                                                @foreach($branch['form_prefixes'] as $prefix)
-                                                                    <a class="btn btn-primary btn-sm" 
+                                                            @if (!empty($branch['form_prefixes']))
+                                                                <div class="d-flex flex-row flex-nowrap overflow-auto">
+                                                                    @foreach ($branch['form_prefixes'] as $prefix)
+                                                                        <a class="btn btn-primary btn-sm me-2"
                                                                         href="{{ url('lwf-form-generate/' . $branch['branch_entity_id'] . '/' . \Carbon\Carbon::parse($branch['monthly_start_date'])->year . '/' . \Carbon\Carbon::parse($branch['monthly_start_date'])->month . '/' . $prefix . '/' . $branch['state_id']) }}">
-                                                                        Download {{ $branch['form_names'][$prefix] ?? '' }}
+                                                                            Download {{ $branch['form_names'][$prefix] ?? '' }}
                                                                         </a>
-                                                                @endforeach
+                                                                    @endforeach
+                                                                </div>
                                                             @endif
                                                         </td>
+
+
+
                                                     </tr>
                                                 @endforeach
                                             @endforeach

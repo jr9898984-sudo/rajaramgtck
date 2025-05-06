@@ -47,7 +47,7 @@
                             <tr>
                             <th colspan="2" style="text-align: left;">For the year of</th>
                             <td colspan="5" style="text-align: left;">
-                                {{ isset($details) && isset($details[0]->monthly_start_date) ? \Carbon\Carbon::parse($details[0]->monthly_start_date)->format('Y') : 'Nil' }}
+                            {{ isset($details[0]['year']) ? $details[0]['year'] : 'Nil' }}
                             </td>
                         </tr>
 
