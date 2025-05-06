@@ -31,7 +31,7 @@
                                     <tr>
                                         <td colspan="4">For the month of</td>
                                         <td colspan="17">@if (isset($details[0]['monthly_start_date']))
-                                        {{ isset($details[0]['monthly_start_date']) ? \Carbon\Carbon::parse($details[0]['monthly_start_date'])->format('F-Y') : 'Nill' }}
+                                        {{ isset($details[0]['year']) ? $details[0]['year'] : 'Nil' }}
                                         @else
                                             Nill
                                         @endif
