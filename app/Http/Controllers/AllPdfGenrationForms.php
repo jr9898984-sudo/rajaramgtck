@@ -2950,8 +2950,24 @@ private function calculatePL($detailsData, $month, $employeeId)
                 $detailsData = $this->lwfFormData($branchId, $year, $month, $state_id); // Use $branchId instead of $branch_entity_id
                 // Validate if data exists
                 if ($detailsData->isEmpty()) {
-                    return back()->withErrors(['error' => 'No form data available for the given parameters.']);
+                    $detailsData = DB::table('company_branch as cb')
+                    ->join('company_entity as ce', 'cb.company_entity_id', '=', 'ce.company_entity_id')
+                    ->join('company as c', 'ce.company_id', '=', 'c.company_id')
+                    ->join('states as s', 'c.state_id', '=', 's.id')
+                    ->where('cb.branch_entity_id', $branchId) // Replace with actual variable
+                    ->where('s.id', $State)          // Replace with actual variable
+                    ->select(
+                        'c.company_name',
+                        'cb.branch_address',
+                        'cb.location_code',
+                        's.state_name',
+                        'cb.reg_no'
+                    )
+                    ->get();
+                
+
                 }
+
 
                 // Fetch the active form details
                 $stwa = StateWiseAllForms::where('state_id', $state_id)
