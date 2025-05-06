@@ -2379,6 +2379,8 @@ private function calculatePL($detailsData, $month, $employeeId)
     // Return the PDF as a stream
     return $pdf->stream('pdf-generation.pdf');
     }
+
+    
         public function suspensionRegisterData(Request $request)
     {
         $StatesData = $this->CompanyHierarchyController->getStateWiseCompanyHierarchy();
