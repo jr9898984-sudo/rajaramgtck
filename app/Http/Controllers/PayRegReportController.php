@@ -59,8 +59,11 @@ class PayRegReportController extends Controller
             return back()->with('error', $payCheck['error']);
         }
        
-        
-        $validEmployees = collect($payCheck['data'])->where('checkedstatus', 2);
+            
+
+        $validEmployees = collect($payCheck['data'])->filter(function ($emp) {
+            return in_array($emp['checkedstatus'], [1, 2]);
+        });
         
         if ($validEmployees->isNotEmpty()) {
             $branchEntityId = $employees->first()->company_branch_id ?? null;
@@ -68,59 +71,77 @@ class PayRegReportController extends Controller
             $endingDate     = $formattedData['end_date'] ?? null;
             $timestamp      = now();
         
-            $subPayRegRecords = [];
+            $insertSubPayRegRecords = [];
         
             foreach ($validEmployees as $emp) {
                 $employeeId = $emp['emp_company_job_id'] ?? null;
+                $checkedStatus = $emp['checkedstatus'];
         
-                // Clean employee data for JSON and DB insert
-                $empData = $emp;
-                unset(
-                    $empData['checkedstatus'],
-                    $empData['status'],
-                    $empData['emp_company_job_id']
-                );
-                // Insert to PayRegister table
-                $payRegister = PayRegister::create([
+                // Remove unnecessary fields
+                unset($emp['checkedstatus'], $emp['status'], $emp['emp_company_job_id']);
+        
+                // Filter fields that match SubPayReg fillable columns
+                $subPayRegColumns = (new SubPayReg())->getFillable();
+                $subPayRegData = Arr::only($emp, $subPayRegColumns);
+        
+                // Common fields for PayRegister
+                $payRegData = [
                     'employee_id'        => $employeeId,
                     'monthly_start_date' => $startingDate,
                     'monthly_end_date'   => $endingDate,
                     'branch_entity_id'   => $branchEntityId,
-                    'created_at'         => $timestamp,
                     'updated_at'         => $timestamp,
-                ]);
+                    'created_at'         => $timestamp,
+                ];
+        
+                if ($checkedStatus == 2) {
+                    // Insert new PayRegister
+                    $payRegister = PayRegister::create($payRegData);
+                } elseif ($checkedStatus == 1) {
+                    // Update or Insert PayRegister
+                    $payRegister = PayRegister::updateOrCreate(
+                        ['employee_id' => $employeeId, 'monthly_start_date' => $startingDate],
+                        $payRegData
+                    );
+                }
         
                 if (!$payRegister) {
-                    return back()->with('error', "Failed to insert PayRegister for employee ID: $employeeId");
+                    return back()->with('error', "PayRegister insert/update failed for employee ID: $employeeId");
                 }
-                // Filter only fields that exist in sub_pay_reg
-                $subPayRegColumns = (new SubPayReg())->getFillable();
-                $subPayRegData = Arr::only($empData, $subPayRegColumns);
         
-                // Add required IDs and timestamps
+                // Prepare SubPayReg data
                 $subPayRegData['employee_id']      = $employeeId;
                 $subPayRegData['pay_reg_id']       = $payRegister->pay_reg_id;
                 $subPayRegData['branch_entity_id'] = $branchEntityId;
                 $subPayRegData['created_at']       = $timestamp;
                 $subPayRegData['updated_at']       = $timestamp;
         
-                $subPayRegRecords[] = $subPayRegData;
+                if ($checkedStatus == 2) {
+                    // Collect for bulk insert
+                    $insertSubPayRegRecords[] = $subPayRegData;
+                } elseif ($checkedStatus == 1) {
+                    // Update or Insert SubPayReg
+                    SubPayReg::updateOrInsert(
+                        ['employee_id' => $employeeId, 'pay_reg_id' => $payRegister->pay_reg_id],
+                        $subPayRegData
+                    );
+                }
             }
-            // Bulk insert to sub_pay_reg
-            $subInserted = SubPayReg::insert($subPayRegRecords);
-
-            if (!$subInserted) {
-                return back()->with('error', 'Failed to insert SubPayRegister records.');
-            }
-        }
         
+            // Bulk insert all new SubPayReg entries
+            if (!empty($insertSubPayRegRecords)) {
+                SubPayReg::insert($insertSubPayRegRecords);
+            }
+        } else {
+            return back()->with('error', 'Uploaded file is empty or invalid.');
+        }
         
 
         // Step 6 & 7: Export employees with checkedstatus == 1 (already have payReg) and handle unmatched records
-        $employeesWithAttendance = collect($payCheck['data'])->where('checkedstatus', 1);
+        // $employeesWithAttendance = collect($payCheck['data'])->where('checkedstatus', 1);
         $filteredResults = array_filter($comparisonResults, fn($r) => in_array($r['status'], ['DuplicateEmployeeFound', 'EmployeeNotFound', 'MissingEmployee']));
-    
-        if ($employeesWithAttendance->isNotEmpty() || !empty($filteredResults)) {
+        // $employeesWithAttendance->isNotEmpty() || 
+        if (!empty($filteredResults)) {
             // Prepare export data
             $exportData = [['S.No', 'EMPLOYEE_ID', 'Status']]; // Header row
     
@@ -129,10 +150,10 @@ class PayRegReportController extends Controller
                 $exportData[] = [$index + 1, $emp['EMPLOYEE_ID'] ?? 'N/A', 'Already has PayReg'];
             }
     
-            // Add unmatched records
-            foreach ($filteredResults as $index => $r) {
-                $exportData[] = [count($exportData), $r['EMPLOYEE_ID'] ?? 'N/A', $r['status']];
-            }
+            // // Add unmatched records
+            // foreach ($filteredResults as $index => $r) {
+            //     $exportData[] = [count($exportData), $r['EMPLOYEE_ID'] ?? 'N/A', $r['status']];
+            // }
     
             // Store export data in session
             session()->put('exportData', $exportData);
@@ -267,6 +288,11 @@ class PayRegReportController extends Controller
             $comparisonResults = [];
             $processedEmployeeIds = [];
         
+            $uploadedData = array_filter($uploadedData, function ($row) {
+                // Remove rows where all values are null or empty
+                return array_filter($row, fn($value) => !is_null($value) && $value !== '') !== [];
+            });
+
             foreach ($uploadedData as $row) {
                 // Convert keys to uppercase
                 $row = array_change_key_case($row, CASE_UPPER);

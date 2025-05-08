@@ -28,6 +28,7 @@ class AttendanceController extends Controller
 
     // Step 2: Process the uploaded file and format the data
     $formattedData = $this->handleFileProcessing($request);
+
 // Check if the data is empty or invalid
     if (!empty($formattedData['error'])) {  
         return back()->with('error', $formattedData['error']);
@@ -40,96 +41,106 @@ class AttendanceController extends Controller
     // Step 3: Retrieve employees associated with the branch
     $employees = $this->getEmployeesByBranch($request); // This returns a Collection of employees
 
+
     // Step 4: Compare the formatted data with existing employees
     $comparisonResults = $this->compareEmployees($formattedData['data'], $employees);
 
     // Separate matched employees based on status
     $matchedResults = array_filter($comparisonResults, fn($result) => $result['status'] === 'EmployeeFound');
 
+
     // Step 5: Check if the attendance can be uploaded based on the comparison
     $attendanceCheck = $this->isAttendanceUploadAllowed($formattedData, $employees, $matchedResults);
+
     // Extract employees who can proceed (checkedstatus == 2)
-    $validEmployees = collect($attendanceCheck['data'])->where('checkedstatus', 2);
-    
+    $validEmployees = collect($attendanceCheck['data'])->filter(function ($emp) {
+        return in_array($emp['checkedstatus'], [1, 2]);
+    });
+
+
     if ($validEmployees->isNotEmpty()) {
         $branchEntityId = $employees->first()->company_branch_id ?? null;
         $startingDate = $formattedData['start_date'] ?? null;
         $endingDate = $formattedData['end_date'] ?? null;
-
-        $attendanceRecords = $validEmployees->map(function ($result) use ($startingDate, $endingDate, $branchEntityId) {
-            // Store employee_id before unsetting
+    
+        $insertRecords = [];
+        $updateRecords = [];
+    
+        foreach ($validEmployees as $result) {
             $employeeId = $result['emp_company_job_id'] ?? null;
-        
-            // Remove unwanted keys
+            $checkedStatus = $result['checkedstatus'];
             unset($result['checkedstatus'], $result['status'], $result['emp_company_job_id']);
-        
-
-            return [
-                'employee_id'       => $employeeId,  // Now it works correctly
-                'emp_details'       => json_encode($result, JSON_THROW_ON_ERROR), // Safe JSON encoding
-                'monthly_start_date'=> $startingDate,
-                'monthly_end_date'  => $endingDate,
-                'branch_entity_id'  => $branchEntityId,
+    
+            $data = [
+                'employee_id'        => $employeeId,
+                'emp_details'        => json_encode($result, JSON_THROW_ON_ERROR),
+                'monthly_start_date' => $startingDate,
+                'monthly_end_date'   => $endingDate,
+                'branch_entity_id'   => $branchEntityId,
             ];
-        })->toArray(); // Convert collection to array
-        
-        // Insert attendance records in bulk if there are multiple records
-        if (!empty($attendanceRecords)) {
-            $inserted = AttendanceRegister::insert($attendanceRecords);
-            if (!$inserted) {
-                return back()->with('error', 'Failed to insert attendance records.');
+    
+            if ($checkedStatus == 2) {
+                $insertRecords[] = $data;
+            } elseif ($checkedStatus == 1) {
+                // Update if exists
+                AttendanceRegister::updateOrInsert(
+                    ['employee_id' => $employeeId, 'monthly_start_date' => $startingDate],
+                    $data
+                );
             }
-            
-            $dailyAttendanceRecords = [];
-
-            foreach ($validEmployees as $employee) {
-                $employeeId = $employee['emp_company_job_id'];
-
-                foreach ($employee as $key => $value) {
-                    // Try to parse key as date
-                    try {
-                        $date = Carbon::parse($key);
-                    } catch (\Exception $e) {
-                        continue;
-                    }
-
-                    // Check if date is in range
-                    if ($date->between(Carbon::parse($startingDate), Carbon::parse($endingDate))) {
-                        $dailyAttendanceRecords[] = [
-                            'employee_id'       => $employeeId,
-                            'attendance_date'   => $date->format('Y-m-d'),
+        }
+    
+        // Bulk insert new records
+        if (!empty($insertRecords)) {
+            AttendanceRegister::insert($insertRecords);
+        }
+    
+        // Insert or update daily attendance
+        $dailyAttendanceRecords = [];
+    
+        foreach ($validEmployees as $employee) {
+            $employeeId = $employee['emp_company_job_id'];
+            foreach ($employee as $key => $value) {
+                try {
+                    $date = Carbon::parse($key);
+                } catch (\Exception $e) {
+                    continue;
+                }
+    
+                if ($date->between(Carbon::parse($startingDate), Carbon::parse($endingDate))) {
+                    // Either insert or update daily attendance
+                    DailyAttendanceRegister::updateOrInsert(
+                        [
+                            'employee_id'     => $employeeId,
+                            'attendance_date' => $date->format('Y-m-d'),
+                        ],
+                        [
                             'attendance_status' => $value,
-                            'created_at'        => now(),
                             'updated_at'        => now(),
-                        ];
-                    }
+                            'created_at'        => now(),
+                        ]
+                    );
                 }
             }
-
-            // 👉 Only insert if we have records
-            if (!empty($dailyAttendanceRecords)) {
-                DailyAttendanceRegister::insert($dailyAttendanceRecords); // Bulk insert
-            } else {
-                return back()->with('error', 'No daily attendance records to insert. Check data or date range.');
-            }
-
-            
         }
-        
+    
+    }else{
+        return back()->with('error', 'Uploaded file is empty or invalid.');
+
     }
-
+    
     // Step 6 & 7: Export employees with checkedstatus == 1 (already have attendance) and handle unmatched records
-    $employeesWithAttendance = collect($attendanceCheck['data'])->where('checkedstatus', 1);
+    // $employeesWithAttendance = collect($attendanceCheck['data'])->where('checkedstatus', 1);
     $filteredResults = array_filter($comparisonResults, fn($r) => in_array($r['status'], ['DuplicateEmployeeFound', 'EmployeeNotFound', 'MissingEmployee']));
-
-    if ($employeesWithAttendance->isNotEmpty() || !empty($filteredResults)) {
+    // $employeesWithAttendance->isNotEmpty() || 
+    if (!empty($filteredResults)) {
         // Prepare export data
         $exportData = [['S.No', 'EMPLOYEE_ID', 'Status']]; // Header row
 
         // Add already uploaded employees
-        foreach ($employeesWithAttendance as $index => $emp) {
-            $exportData[] = [$index + 1, $emp['EMPLOYEE_ID'] ?? 'N/A', 'Already has attendance'];
-        }
+        // foreach ($employeesWithAttendance as $index => $emp) {
+        //     $exportData[] = [$index + 1, $emp['EMPLOYEE_ID'] ?? 'N/A', 'Already has attendance'];
+        // }
 
         // Add unmatched records
         foreach ($filteredResults as $index => $r) {
@@ -190,10 +201,11 @@ class AttendanceController extends Controller
     
 
             // Normalize Excel headers (remove numeric keys, trim, remove empty, lowercase)
-        $excelrawHeaders = array_map('strtolower', array_filter(array_map('trim', $uploadsheet[0] ?? []), function ($header) {
-            return !is_numeric($header) && !empty($header);
-        }));
-
+            $excelrawHeaders = array_map('strtolower', array_filter(array_map('trim', $uploadsheet[0] ?? []), function ($header) {
+                return !is_numeric($header) && !empty($header);
+            }));
+            
+            $excelrawHeaders = array_filter(array_map('trim', $excelrawHeaders), fn($header) => $header !== '');
         // Normalize required headers too
         $databaserequiredHeaders = array_map('strtolower', $databaserequiredHeaders);
 
@@ -321,6 +333,10 @@ class AttendanceController extends Controller
     $comparisonResults = [];
     $processedEmployeeIds = [];
 
+    $uploadedData = array_filter($uploadedData, function ($row) {
+        // Remove rows where all values are null or empty
+        return array_filter($row, fn($value) => !is_null($value) && $value !== '') !== [];
+    });
     foreach ($uploadedData as $row) {
         $employeeId = $row['EMPLOYEE_ID'] ?? null;
         $status = 'EmployeeNotFound';
