@@ -327,6 +327,8 @@ class AllPdfGenrationForms extends Controller
                 $totalPayableDays = $dataFetched['totalPayableDays'];
                 $salaryData = $dataFetched['salaryData'];
                 $totalOtHours = $dataFetched['totalOtHours'];
+                $totalLeaveCount = $dataFetched['totalLeaveCount'];
+
 
                 break;
             case 'pay':
@@ -393,9 +395,12 @@ class AllPdfGenrationForms extends Controller
             'totalPayableDays' => $totalPayableDays,
             'salaryData' => $salaryData,
             'totalOtHours' => $totalOtHours,
+            'totalLeaveCount' =>$totalLeaveCount,
             'page' => $pdfViewName,
             'is_pdf' => true,
         ];
+
+        // dd($data);
         // Generate and return the PDF
         $pdf = PDF::loadView($data['page'], $data)
         ->setPaper( 'a1' ,'landscape');
@@ -414,6 +419,7 @@ class AllPdfGenrationForms extends Controller
         $attendanceData = AttendanceRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
             ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
             ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
+            ->join('company_entity', 'company_entity.company_id', '=', 'company.company_id')
             ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
             ->join('emp_jobs_dept_detail as ej', 'emp_company_table.employee_personal_id', '=', 'ej.employee_personal_id')
             ->leftJoin('designation', 'designation.designation_id', '=', 'ej.designation')
@@ -454,8 +460,10 @@ class AllPdfGenrationForms extends Controller
                 'states.id',
                 'employee_personal_details.father_name',
                 'employee_personal_details.gender',
+                'employee_personal_details.date_of_birth',
                 'ej.group_date_of_joining',
                 'designation.designation_name',
+                'company_entity.nature_of_work',
                 'company_branch.branch_prefix',
                 'company_branch.reg_no',
                 'company_branch.registration_date',
@@ -495,10 +503,17 @@ class AllPdfGenrationForms extends Controller
             $current->addDay();
         }
 
-        $partialStatuses = ['P/A', 'A/P', 'H/P', 'P/H', 'P:A', 'A:P'];
+        $totalLeaveCount = $dailyAttendance->reduce(function ($carry, $attendances) {
+            return $carry + $attendances->where('attendance_status', 'L')->count();
+        }, 0);
 
+
+        $partialStatuses = ['P/A', 'A/P', 'H/P', 'P/H', 'P:A', 'A:P'];
         foreach ($dailyAttendance as $employeeId => $attendances) {
             foreach ($attendances as $attendance) {
+            
+
+                
                 $dateKey = Carbon::parse($attendance->attendance_date)->format('d-m-Y');
                 $currentCount = $dailyPCounts->get($dateKey, 0);
 
@@ -507,6 +522,9 @@ class AllPdfGenrationForms extends Controller
                 } elseif (in_array($attendance->attendance_status, $partialStatuses)) {
                     $dailyPCounts->put($dateKey, $currentCount + 0.5);
                 }
+
+
+                
             }
         }
 
@@ -673,6 +691,7 @@ class AllPdfGenrationForms extends Controller
         $totalPayableDays = collect($attendanceData)->sum('noOfPayableDays');
         $totalOtHours = collect($attendanceData)->sum('ot_hours');
         return [
+            'totalLeaveCount' =>$totalLeaveCount,
             'attendanceData' => $attendanceData,
             'dailyPCounts' => collect($dailyPCounts),
             'totalPayableDays' => $totalPayableDays,
