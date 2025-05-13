@@ -328,15 +328,18 @@ class AllPdfGenrationForms extends Controller
                 $salaryData = $dataFetched['salaryData'];
                 $totalOtHours = $dataFetched['totalOtHours'];
                 $totalLeaveCount = $dataFetched['totalLeaveCount'];
-
+                $calculateTotalOvertime = $dataFetched['calculateTotalOvertime'];
 
                 break;
             case 'pay':
                 $detailsData = collect($this->fetchPayData($name, $branchId, $startDateCycle, $endDateCycle, $branchCode));
-
+// dd( $detailsData );
                 $totalPayableDays = 0;
                 $salaryData = 0;
                 $totalOtHours = 0;
+                $totalLeaveCount = 0;
+                $calculateTotalOvertime = 0;
+
                 break;
             default:
                 return back()->withErrors(['error' => 'Invalid form name provided.']);
@@ -396,10 +399,10 @@ class AllPdfGenrationForms extends Controller
             'salaryData' => $salaryData,
             'totalOtHours' => $totalOtHours,
             'totalLeaveCount' =>$totalLeaveCount,
+            'calculateTotalOvertime'=>$calculateTotalOvertime,
             'page' => $pdfViewName,
             'is_pdf' => true,
         ];
-
         // dd($data);
         // Generate and return the PDF
         $pdf = PDF::loadView($data['page'], $data)
@@ -452,6 +455,11 @@ class AllPdfGenrationForms extends Controller
                 'attendance_register.attendance_reg_id',
                 'attendance_register.monthly_start_date',
                 'attendance_register.monthly_end_date',
+                 'attendance_register.monthly_end_date',
+                DB::raw("JSON_UNQUOTE(JSON_EXTRACT(attendance_register.emp_details, '$.OT_FROM_TIME')) as Ot_from_time"),
+                DB::raw("JSON_UNQUOTE(JSON_EXTRACT(attendance_register.emp_details, '$.OT_TO_TIME')) as Ot_to_time"),
+                DB::raw("JSON_UNQUOTE(JSON_EXTRACT(attendance_register.emp_details, '$.TOTAL_OT_HOURS_WORKED')) as total_ot_hours_worked"),
+
                 'company.company_name',
                 'company_branch.branch_address',
                 'company_branch.emp_name',
@@ -459,6 +467,7 @@ class AllPdfGenrationForms extends Controller
                 'states.state_name',
                 'states.id',
                 'employee_personal_details.father_name',
+                'employee_personal_details.spouse_name',
                 'employee_personal_details.gender',
                 'employee_personal_details.date_of_birth',
                 'ej.group_date_of_joining',
@@ -482,6 +491,11 @@ class AllPdfGenrationForms extends Controller
                         )
             ->groupBy('emp_company_table.employee_id')
             ->get();
+
+
+
+         $calculateTotalOvertime =   $this->calculateTotalOvertime($attendanceData);
+            
         $employeeIds = $attendanceData->pluck('emp_comapny_job_id');
 
         $dailyAttendance = DB::table('daily_attendance_register')
@@ -682,23 +696,25 @@ class AllPdfGenrationForms extends Controller
                     }
                 }
             }
-    $totalWagesForRegionalAndOptionalHolidays = $totalWagesForRegionalHolidays + $totalWagesForOptionalHolidays;
+                $totalWagesForRegionalAndOptionalHolidays = $totalWagesForRegionalHolidays + $totalWagesForOptionalHolidays;
 
-    // Attach the calculated holiday wages to the attendance record.
-    $data->totalWagesForNationalHolidays = $totalWagesForNationalHolidays;
-    $data->totalWagesForRegionalAndOptionalHolidays = $totalWagesForRegionalAndOptionalHolidays;
-}
-        $totalPayableDays = collect($attendanceData)->sum('noOfPayableDays');
-        $totalOtHours = collect($attendanceData)->sum('ot_hours');
-        return [
-            'totalLeaveCount' =>$totalLeaveCount,
-            'attendanceData' => $attendanceData,
-            'dailyPCounts' => collect($dailyPCounts),
-            'totalPayableDays' => $totalPayableDays,
-            'salaryData' => $salaryData,
-            'totalOtHours' => $totalOtHours,
-        ];
-    }
+                // Attach the calculated holiday wages to the attendance record.
+                $data->totalWagesForNationalHolidays = $totalWagesForNationalHolidays;
+                $data->totalWagesForRegionalAndOptionalHolidays = $totalWagesForRegionalAndOptionalHolidays;
+            }
+                    $totalPayableDays = collect($attendanceData)->sum('noOfPayableDays');
+                    $totalOtHours = collect($attendanceData)->sum('ot_hours');
+                    return [
+                        'totalLeaveCount' =>$totalLeaveCount,
+                        'attendanceData' => $attendanceData,
+                        'dailyPCounts' => collect($dailyPCounts),
+                        'totalPayableDays' => $totalPayableDays,
+                        'salaryData' => $salaryData,
+                        'totalOtHours' => $totalOtHours,
+                        'calculateTotalOvertime' => $calculateTotalOvertime,
+
+                    ];
+                }
 
 
 
@@ -738,6 +754,9 @@ class AllPdfGenrationForms extends Controller
                             IFNULL(employee_personal_details.middle_name, ''), ' ',
                             IFNULL(employee_personal_details.last_name, '')
                         ) as fullname"),
+
+                'employee_personal_details.father_name',
+                'employee_personal_details.spouse_name',
                 'emp_company_table.employee_id as employee_ids',
                 'emp_company_table.emp_comapny_job_id',
                 'pay_register.pay_reg_id',
@@ -4467,6 +4486,37 @@ public function statewiseallforms($state_id = null, $branchSelect = null)
 
         return $StateWiseAllForms;
     }
+
+
+    public function calculateTotalOvertime($attendanceData)
+{
+    // Initialize total overtime minutes
+    $totalOvertimeMinutes = 0;
+
+    // Loop through each employee's overtime data and calculate the total overtime in minutes
+    foreach ($attendanceData as $employee) {
+        $overtimeWorked = $employee->total_ot_hours_worked;
+
+        // Parse hours and minutes from the overtime worked string
+        preg_match('/(\d+)-hours/', $overtimeWorked, $hoursMatches);
+        preg_match('/(\d+)-Minutes/', $overtimeWorked, $minutesMatches);
+
+        // Get hours and minutes, default to 0 if not found
+        $hours = isset($hoursMatches[1]) ? (int) $hoursMatches[1] : 0;
+        $minutes = isset($minutesMatches[1]) ? (int) $minutesMatches[1] : 0;
+
+        // Convert the hours and minutes to total minutes
+        $totalOvertimeMinutes += ($hours * 60) + $minutes;
+    }
+
+    // Convert total overtime minutes to hours and remaining minutes
+    $totalOvertimeHours = floor($totalOvertimeMinutes / 60);
+    $remainingMinutes = $totalOvertimeMinutes % 60;
+
+    // Format the result as a string
+    return "{$totalOvertimeHours} hours {$remainingMinutes} minutes";
+}
+
 
 
 }

@@ -24,8 +24,22 @@
                                             </th>                                        </tr>
                                         <tr>
                                             <th colspan="5" style="text-align: left; padding: 10px;">Wages Fixed</th>
+
+                                                    @php
+                                                        $totalalleployeeEARNED_WAGES_TOTAL = 0;
+                                                    @endphp
+
+                                                    @if (isset($details) && !empty($details))
+                                                        @foreach ($details as $index => $item)
+                                                            @php
+                                                                $totalalleployeeEARNED_WAGES_TOTAL += $item['EARNED_WAGES_TOTAL'];
+                                                            @endphp
+                                                        @endforeach
+                                                    @endif
+
+
                                             <!-- <th colspan="7" style="text-align: left; padding: 10px;">Rs. 20,000/-</th> -->
-                                            <th colspan="7" style="text-align: left; padding: 10px;">NULL</th>
+                                            <th colspan="7" style="text-align: left; padding: 10px;">    {{ $totalalleployeeEARNED_WAGES_TOTAL }}</th><!-- //For each employee. -->
 
                                         </tr>
                                         <tr>
@@ -51,19 +65,21 @@
                                             @foreach ($details as $index => $item)
                                                 <tr>
                                                     <td >{{ $loop->iteration }}</td>
-                                                    <td style="text-align: left;">{{ $item['fullname'] ?? 'Nil' }}</td>
-                                                    <td style="text-align: left;">{{ $item['father_name'] ?? 'Nil' }}</td>
-                                                    <td style="text-align: left;"></td>
-                                                    <td style="text-align: left;"></td>
+                                                    <td style="text-align: center;">{{ $item['fullname'] ?? 'Nil' }}</td>
+                                                    <td style="text-align: center;">
+                                                        {{ $item['father_name'] ?? ($item['spouse_name'] ?? 'Nil') }}
+                                                    </td>                                                 
+                                                    <td style="text-align: center;">  {{ $item['EARNED_WAGES_TOTAL'] ?? ($item['EARNED_WAGES_TOTAL'] ?? 'Nil') }}</td>
+                                                    <td style="text-align: center;">  {{ $item['OT'] ?? ($item['OT'] ?? 'Nil') }}</td>
 
                                                     <td>1</td>
-                                                    <td>2</td>
+                                                    <td style="text-align: center;">{{ ($item['SAL_ADV'] ?? 0) +  ($item['FINES'] ?? 0) + ($item['DAMAGES_LOSS'] ?? 0) + ($item['OTHER_DEDUCTION'] ?? 0) + ($item['DEDUCTIONS_TOTAL'] ?? 0) }} </td>
                                                     <td>3</td>
 
+                                                    <td style="text-align: center;">  {{ $item['MODE_OF_PAYMENT_CASH_CHEQUE_NO'] ?? ($item['MODE_OF_PAYMENT_CASH_CHEQUE_NO'] ?? 'Nil') }}</td>
                                                     <td></td>
                                                     <td></td>
-                                                    <td></td>
-                                                    <td></td>
+                                                    <td style="text-align: center;">  {{ $item['REMARKS'] ?? ($item['REMARKS'] ?? 'Nil') }}</td>
 
 
 
