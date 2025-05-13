@@ -34,8 +34,8 @@ use App\Http\Controllers\ChildLabourController;
 use App\Http\Controllers\ContractLabourController;
 use App\Http\Controllers\EmployeeStatusController;
 use App\Http\Controllers\WorkmenForm1Controller;
-use  App\Http\Controllers\CompanyHierarchyController;
-use  App\Http\Controllers\GeographicEntityController;
+use App\Http\Controllers\CompanyHierarchyController;
+use App\Http\Controllers\GeographicEntityController;
 use App\Http\Controllers\AccidentController;
 use App\Http\Controllers\LeavePolicyController;
 use App\Http\Controllers\TnPayRegisterPdfFormController;
@@ -89,7 +89,7 @@ use App\Http\Controllers\TnLwfQuarterlyFormCPdfFormController;
 use App\Http\Controllers\TnLwfFormBGranarayPdfFormController;
 use App\Http\Controllers\TnMaternityFormAPdfFormController;
 use App\Http\Controllers\TnNfHolidayFormPdfFormController;
-use App\Http\Controllers\TnRegisterEmpPdfFormController  ;
+use App\Http\Controllers\TnRegisterEmpPdfFormController;
 use App\Http\Controllers\TnWorkMenPdfFormController;
 use App\Http\Controllers\TnLwfFormBGranarayHalfPdfFormController;
 use App\Http\Controllers\CalendarController;
@@ -110,9 +110,9 @@ use App\Models\ServiceType;
 use Illuminate\Support\Facades\Route;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\MismatchedEmployeeExport;
- use App\Mail\MyTestEmail;
+use App\Mail\MyTestEmail;
 
-Route::get('/testroute', function(){
+Route::get('/testroute', function () {
 
     $name = "greentickhr";
     Mail::to('n.raju@greentickhr.com')->send(new MyTestEmail($name));
@@ -165,7 +165,7 @@ Route::post('/login', [LoginController::class, 'authenticate'])->name('login');
 Route::post('/sendDeatils', [FormController::class, 'index']);
 
 Route::middleware([LoginAuth::class])->group(function () {
-    Route::get('/logout',[DashboardController::class,'logout']);
+    Route::get('/logout', [DashboardController::class, 'logout']);
 
     Route::get('/dashboard', action: [DashboardController::class, 'index'])->name('dashboard');
 
@@ -208,7 +208,7 @@ Route::middleware([LoginAuth::class])->group(function () {
 
     Route::resources([
         'employee' => EmployeeController::class,
-        'posts' =>EmployeeController::class
+        'posts' => EmployeeController::class
     ]);
 
 
@@ -252,27 +252,27 @@ Route::middleware([LoginAuth::class])->group(function () {
 
     // Route::get('/all-pay-register-list', [PayRegisterController::class, 'allshowPayRegdata'])->name('all-show-PayReg-data');
 
-       // Display the file upload form
-       Route::get('/pay-register', [PayRegisterController::class, 'showPayRegForm'])->name('pay-register-list');
-       Route::get('/monthly-pay-register', [PayRegisterController::class, 'showmonthlyPayRegForm'])->name('file-display_view');
+    // Display the file upload form
+    Route::get('/pay-register', [PayRegisterController::class, 'showPayRegForm'])->name('pay-register-list');
+    Route::get('/monthly-pay-register', [PayRegisterController::class, 'showmonthlyPayRegForm'])->name('file-display_view');
 
 
-       Route::post('/pay-register-store', [PayRegisterController::class, 'storeHolidays'])->name('storePayRegister');
+    Route::post('/pay-register-store', [PayRegisterController::class, 'storeHolidays'])->name('storePayRegister');
 
-       Route::get('/download-payreg-sample', [FileUploadController::class, 'downloadPayregSample']);
-       Route::get('/download-attendancereg-sample', [FileUploadController::class, 'downloadAttendanceregSample']);
+    Route::get('/download-payreg-sample', [FileUploadController::class, 'downloadPayregSample']);
+    Route::get('/download-attendancereg-sample', [FileUploadController::class, 'downloadAttendanceregSample']);
 
-       Route::get('/salary/edit', [PayRegisterController::class, 'edit'])->name('salary.edit');
-       Route::put('/salary/update', [PayRegisterController::class, 'update'])->name('salary.update');
+    Route::get('/salary/edit', [PayRegisterController::class, 'edit'])->name('salary.edit');
+    Route::put('/salary/update', [PayRegisterController::class, 'update'])->name('salary.update');
 
-       Route::get('/salary', [PayRegisterController::class, 'showPayRegForm'])->name('salary.showPayRegForm');
+    Route::get('/salary', [PayRegisterController::class, 'showPayRegForm'])->name('salary.showPayRegForm');
 
 
-       // Handle the file upload
-       Route::post('/pay-register', [PayRegisterController::class, 'uploadFile'])->name('file.upload');
+    // Handle the file upload
+    Route::post('/pay-register', [PayRegisterController::class, 'uploadFile'])->name('file.upload');
 
-       // Route for deleting a master holiday
-       Route::get('/delete-pay-register/{pay_reg_id}', [PayRegisterController::class, 'deactivateHoliday'])->name('deletePayRegister');
+    // Route for deleting a master holiday
+    Route::get('/delete-pay-register/{pay_reg_id}', [PayRegisterController::class, 'deactivateHoliday'])->name('deletePayRegister');
 
     //  Route::get('/getEmployeeDetails/{payRegId}', [PayRegisterController::class, 'getEmployeeDetails']);
     // Route::get('/get-employee-details-branch/{payRegId}', [PayRegisterController::class, 'getEmployeeDetailsWithBranch']);
@@ -317,20 +317,20 @@ Route::middleware([LoginAuth::class])->group(function () {
     // Handle the file upload
     Route::post('/payroll', [PayrollUploadFileController::class, 'uploadPayrollFile'])->name('file.upload');
 
-// Route for deleting a master holiday
+    // Route for deleting a master holiday
     Route::get('/download-Attendance-record-sample', [FileUploadController::class, 'downloadSampleAttendanceRecord'])->name('download.Attendancesample');
 
-     // Display the file upload form
-     Route::get('/attendance', [MonthlyAttendanceController::class, 'showUploadForm'])->name('attendance-details');
-      Route::get('/attendance-month', [MonthlyAttendanceController::class, 'attendanceMonthData'])->name('file-display-view-month');
+    // Display the file upload form
+    Route::get('/attendance', [MonthlyAttendanceController::class, 'showUploadForm'])->name('attendance-details');
+    Route::get('/attendance-month', [MonthlyAttendanceController::class, 'attendanceMonthData'])->name('file-display-view-month');
 
-     Route::post('/attendance-store', [MonthlyAttendanceController::class, 'uploadAttendanceFile'])->name('uploadAttendanceFile');
-     Route::get('/attendance-edit/{id}', [MonthlyAttendanceController::class, 'edit'])->name('atten-reg-edit');
-     Route::put('/attendance/{id}', [MonthlyAttendanceController::class, 'update'])->name('atten-reg-update');
+    Route::post('/attendance-store', [MonthlyAttendanceController::class, 'uploadAttendanceFile'])->name('uploadAttendanceFile');
+    Route::get('/attendance-edit/{id}', [MonthlyAttendanceController::class, 'edit'])->name('atten-reg-edit');
+    Route::put('/attendance/{id}', [MonthlyAttendanceController::class, 'update'])->name('atten-reg-update');
 
 
-     // Handle the file upload
-     Route::post('/attendance', [MonthlyAttendanceController::class, 'uploadFile'])->name('file.upload');
+    // Handle the file upload
+    Route::post('/attendance', [MonthlyAttendanceController::class, 'uploadFile'])->name('file.upload');
 
 
     Route::get('/add-branch', [BranchController::class, 'create'])->name('add-branch');
@@ -381,22 +381,22 @@ Route::middleware([LoginAuth::class])->group(function () {
 
 
 
-        // List all child labour records
-        Route::get('/child-labour', [ChildLabourController::class, 'index'])->name('child_labour.index');
+    // List all child labour records
+    Route::get('/child-labour', [ChildLabourController::class, 'index'])->name('child_labour.index');
 
-        // Show the form to create a new record
-        Route::get('/child-labour/create', [ChildLabourController::class, 'create'])->name('child_labour.create');
+    // Show the form to create a new record
+    Route::get('/child-labour/create', [ChildLabourController::class, 'create'])->name('child_labour.create');
 
-        // Store the newly created record
-        Route::post('/child-labour/store-or-update/{child_labour_id?}', [ChildLabourController::class, 'storeOrUpdate'])->name('child_labour.storeOrUpdate');
+    // Store the newly created record
+    Route::post('/child-labour/store-or-update/{child_labour_id?}', [ChildLabourController::class, 'storeOrUpdate'])->name('child_labour.storeOrUpdate');
 
-        // Delete a record
-        Route::get('/child-labour/{id}', [ChildLabourController::class, 'destroy'])->name('child_labour.destroy');
-        Route::get('/get-childLabour-details/{child_labour_id}', [ChildLabourController::class, 'showDetails']);
+    // Delete a record
+    Route::get('/child-labour/{id}', [ChildLabourController::class, 'destroy'])->name('child_labour.destroy');
+    Route::get('/get-childLabour-details/{child_labour_id}', [ChildLabourController::class, 'showDetails']);
 
 
-        Route::get('/download-cl-sample', [ChildLabourController::class, 'downloadSampleCl'])->name('downloadSampleCl');
-        Route::post('/upload-cl-file', [ChildLabourController::class, 'uploadCLFile'])->name('uploadCLFile');
+    Route::get('/download-cl-sample', [ChildLabourController::class, 'downloadSampleCl'])->name('downloadSampleCl');
+    Route::post('/upload-cl-file', [ChildLabourController::class, 'uploadCLFile'])->name('uploadCLFile');
 
 
     Route::get('/pdf-generate/{name}/{branchId}/{date}/{branchCode}/{prefix}', [AllPdfGenrationForms::class, 'allPdfGenerate']);
@@ -410,19 +410,21 @@ Route::middleware([LoginAuth::class])->group(function () {
     Route::get('/child-labour-form-generate/{name}/{branchId}', [AllPdfGenrationForms::class, 'generateChildLabour']);
 
     Route::get('/maternity-form', [AllPdfGenrationForms::class, 'maternityFormData']);
-    Route::get('/maternity-form-generate/{prefix}/{branchId}/{employeeId}/{year}/{stateId}',
-    [AllPdfGenrationForms::class, 'generatematernitypdf']);
+    Route::get(
+        '/maternity-form-generate/{prefix}/{branchId}/{employeeId}/{year}/{stateId}',
+        [AllPdfGenrationForms::class, 'generatematernitypdf']
+    );
 
     Route::post('/get-branch-code-by-branch', [ChildLabourController::class, 'getBranchCodesByBranch']);
 
-   Route::get('/ot-register-list', [AllPdfGenrationForms::class, 'otlist']);
-   Route::get('/ot-form-generate/{branchId}/{year}/{month}/{prefix}/{stateid}', [AllPdfGenrationForms::class, 'generateotpdf']);
+    Route::get('/ot-register-list', [AllPdfGenrationForms::class, 'otlist']);
+    Route::get('/ot-form-generate/{branchId}/{year}/{month}/{prefix}/{stateid}', [AllPdfGenrationForms::class, 'generateotpdf']);
 
-//    Route::get('/nf-register-list', [AllPdfGenrationForms::class, 'NFlist']);
+    //    Route::get('/nf-register-list', [AllPdfGenrationForms::class, 'NFlist']);
 //    Route::get('/nf-form-generate/{branchId}/{year}/{month}/{prefix}', [AllPdfGenrationForms::class, 'generatenfpdf']);
 
-Route::get('/nf-register-list', [AllPdfGenrationForms::class, 'NFlist']);
-Route::get('/nf-form-generate/{branchId}/{year}/{month}/{prefix}/{stateId}', [AllPdfGenrationForms::class, 'generatenfpdf']);
+    Route::get('/nf-register-list', [AllPdfGenrationForms::class, 'NFlist']);
+    Route::get('/nf-form-generate/{branchId}/{year}/{month}/{prefix}/{stateId}', [AllPdfGenrationForms::class, 'generatenfpdf']);
 
 
     Route::get('/lwf-monthly-list', [AllPdfGenrationForms::class, 'lwfFormData']);
@@ -475,7 +477,7 @@ Route::get('/nf-form-generate/{branchId}/{year}/{month}/{prefix}/{stateId}', [Al
 
     Route::get('/Company-content-register', [CompanyContentRegisterController::class, 'index'])->name('Company-content-register.index');
     Route::get('/company-content-register/create', [CompanyContentRegisterController::class, 'create'])
-    ->name('company-content-register.create');
+        ->name('company-content-register.create');
     Route::get('/get-header-details/{page_id}', [CompanyContentRegisterController::class, 'getHeaderDetails']);
     Route::post('/company-content-register/store-or-update/{id?}', [CompanyContentRegisterController::class, 'storeOrUpdate'])->name('company-content-register.storeOrUpdate');
     Route::get('/get-entities-branches/{company_id}', [CompanyContentRegisterController::class, 'getEntitiesAndBranches']);
@@ -525,28 +527,26 @@ Route::get('/nf-form-generate/{branchId}/{year}/{month}/{prefix}/{stateId}', [Al
     Route::get('/download-accident-report', [AccidentController::class, 'downloadAccidentFile'])->name('downloadAccidentFle');
 
     Route::get('/accident-form', [AccidentController::class, 'accidentRegisterData']);
-    Route::get('/accident-form-generate/{branchEntityId}/{month}/{formPrefix}', [AccidentController::class, 'generateAccidentRegister'])->name('accident.form.generate');    ;
+    Route::get('/accident-form-generate/{branchEntityId}/{month}/{formPrefix}', [AccidentController::class, 'generateAccidentRegister'])->name('accident.form.generate');
+    ;
 
 
-    Route::resource(
-    'formats1', Format1Controller::class);
+    Route::resource('formats1', Format1Controller::class);
     Route::get('/table1-pdf', [Format1Controller::class, 'generateTablePdf']);
-        // In routes/web.php
+    // In routes/web.php
 
 
-        Route::post('/store-attendance-json', [CompanyWiseBulkUploadController::class, 'storeAttendanceJson'])->name('store.attendance.json');
-        Route::post('/store-s3-and-database-bulk-data', [CompanyWiseBulkUploadController::class, 'stores3anddatbase'])->name('store.s3-and-database-bulk-data');
 
 
     // Route::resource('formTpayRoll', FormTpayrollController::class);
     // Route::get('/formT-pay-roll', [FormTpayrollController::class, 'generateFormTPayRollPdf']);
 
 
-     Route::resource('formats2', Format2Controller::class);
-     Route::get('/table2-pdf', [Format2Controller::class, 'generateTablePdf']);
-     Route::resource( 'formats3', Format3Controller::class);
+    Route::resource('formats2', Format2Controller::class);
+    Route::get('/table2-pdf', [Format2Controller::class, 'generateTablePdf']);
+    Route::resource('formats3', Format3Controller::class);
     Route::get('/table3-pdf', [Format3Controller::class, 'generateTablePdf']);
-    Route::resource( 'formats4', Format4Controller::class);
+    Route::resource('formats4', Format4Controller::class);
     Route::get('/table4-pdf', [Format4Controller::class, 'generateTablePdf']);
     // Route::resource( 'format11',AccidentController::class);
     Route::get('/table11-pdf', [AccidentController::class, 'generateTablePdf']);
@@ -627,10 +627,10 @@ Route::post('/update-director/{director_id}', [DirectorController::class, 'updat
 
 
 
- // Route::get('/add-Employees', [EmployeeController::class, 'create'])->name('add_Employees');
+// Route::get('/add-Employees', [EmployeeController::class, 'create'])->name('add_Employees');
 //  Route::get('/employee-details', [EmployeeController::class, 'edit'])->name('employee-details');
- Route::get('/add-employee', [EmployeeController::class, 'create'])->name('add-employee');
- Route::get('/employee-all-details', [EmployeeController::class, 'showEmpinfo'])->name('employee-all-details');
+Route::get('/add-employee', [EmployeeController::class, 'create'])->name('add-employee');
+Route::get('/employee-all-details', [EmployeeController::class, 'showEmpinfo'])->name('employee-all-details');
 
 
 Route::get('/maternity-list', [AllPdfGenrationForms::class, 'maternitylist']);
@@ -665,8 +665,13 @@ Route::post('/maternity-benefit-upload', [MaternitybenefitController::class, 'up
 Route::get('/download-maternity-paid', [MaternitybenefitController::class, 'downloadMaternityPaidSample'])->name('downloadMaternityPaidSample');
 Route::post('/maternity-paid-upload', [MaternitybenefitController::class, 'uploadMaternityPaidFile'])->name('file.upload');
 
-  Route::get('/company-wise-bulk', [CompanyWiseBulkUploadController::class, 'index'])->name('company-wise-bulk-upload.index');
-  Route::resource('formU', FormUController::class);
+
+// CompanyWiseBulkUploadController
+Route::get('/company-wise-bulk', [CompanyWiseBulkUploadController::class, 'index'])->name('company-wise-bulk-upload.index');
+Route::post('/store-attendance-json', [CompanyWiseBulkUploadController::class, 'storeAttendanceJson'])->name('store.attendance.json');
+Route::post('/store-s3-and-database-bulk-data', [CompanyWiseBulkUploadController::class, 'stores3anddatbase'])->name('store.s3-and-database-bulk-data');
+
+Route::resource('formU', FormUController::class);
 Route::resource('tnattendanceform', TNAttendancePdfFormController::class);
 Route::get('/table-pdf-attendance', [TNAttendancePdfFormController::class, 'generateTablePdf']);
 
@@ -707,7 +712,7 @@ Route::get('/table-pdf-nfholiday', [TnNfHolidayFormPdfFormController::class, 'ge
 Route::resource('tnempregisterform', TnRegisterEmpPdfFormController::class);
 Route::get('/table-pdf-empreg', [TnRegisterEmpPdfFormController::class, 'generateTablePdf']);
 
-Route::resource('tnworkmenform', TnWorkMenPdfFormController ::class);
+Route::resource('tnworkmenform', TnWorkMenPdfFormController::class);
 Route::get('/table-pdf-workmen', [TnWorkMenPdfFormController::class, 'generateTablePdf']);
 
 
@@ -726,20 +731,20 @@ Route::get('/table-pdf-workmen', [TnWorkMenPdfFormController::class, 'generateTa
 
 
 
- Route::resource('form6', Form6Controller::class);
- Route::resource('form7', Form7Controller::class);
- Route::resource('form8', Form8Controller::class);
- Route::resource('form9', Form9Controller::class);
- Route::resource('form10', Form10Controller::class);
- Route::resource('form11', Form11Controller::class);
- Route::resource('form5', FormateController::class);
- Route::get('/table-pdf', [FormateController::class, 'generateTablePdf']);
- Route::get('/table-pdf-6', [Form6Controller::class, 'generateTablePdf']);
- Route::get('/table-pdf-7', [Form7Controller::class, 'generateTablePdf']);
- Route::get('/table-pdf-8', [Form8Controller::class, 'generateTablePdf']);
- Route::get('/table-pdf-9', [Form9Controller::class, 'generateTablePdf']);
- Route::get('/table-pdf-10', [Form10Controller::class, 'generateTablePdf']);
- Route::get('/table-pdf-11', [Form11Controller::class, 'generateTablePdf']);
+Route::resource('form6', Form6Controller::class);
+Route::resource('form7', Form7Controller::class);
+Route::resource('form8', Form8Controller::class);
+Route::resource('form9', Form9Controller::class);
+Route::resource('form10', Form10Controller::class);
+Route::resource('form11', Form11Controller::class);
+Route::resource('form5', FormateController::class);
+Route::get('/table-pdf', [FormateController::class, 'generateTablePdf']);
+Route::get('/table-pdf-6', [Form6Controller::class, 'generateTablePdf']);
+Route::get('/table-pdf-7', [Form7Controller::class, 'generateTablePdf']);
+Route::get('/table-pdf-8', [Form8Controller::class, 'generateTablePdf']);
+Route::get('/table-pdf-9', [Form9Controller::class, 'generateTablePdf']);
+Route::get('/table-pdf-10', [Form10Controller::class, 'generateTablePdf']);
+Route::get('/table-pdf-11', [Form11Controller::class, 'generateTablePdf']);
 
 
 Route::get('/get-all-company-entities', [EmployeeController::class, 'getAllEntities']);
@@ -804,12 +809,12 @@ Route::get('/download-bank-file/{bank_account_number}', [PaymentController::clas
 Route::get('/download-aadhaar-file/{aadhaar_card_number}', [PaymentController::class, 'downloadAadhaarFile'])->name('downloadAadhaarFile');
 Route::get('/download-pancard-file/{pan_card_number}', [PaymentController::class, 'downloadPanCardFile'])->name('downloadPanCardFile');
 Route::get('/download-handicapped-file/{emp_per_id}', [PaymentController::class, 'downloadHandicappedFile'])->name('downloadHandicappedFile');
- Route::get('/delete-viewEmployee/{emp_per_id}', [EmployeeController::class, 'deleteEmployee']);
+Route::get('/delete-viewEmployee/{emp_per_id}', [EmployeeController::class, 'deleteEmployee']);
 
- Route::get('/download-exp-file/{companyName}', [PaymentController::class, 'downloadExpFile'])->name('downloadExpFile');
+Route::get('/download-exp-file/{companyName}', [PaymentController::class, 'downloadExpFile'])->name('downloadExpFile');
 
- Route::get('/directors/{company_entity_id}', [DirectorController::class, 'setDirectors']);
- Route::post('/storedirectors/{company_entity_id}', [DirectorController::class, 'storeDirectors']);
+Route::get('/directors/{company_entity_id}', [DirectorController::class, 'setDirectors']);
+Route::post('/storedirectors/{company_entity_id}', [DirectorController::class, 'storeDirectors']);
 
 // Route::get('/get-all-companies', [Entity_controller::class, 'getAllCompany']);
 
@@ -840,14 +845,14 @@ Route::resource('designations', DesignationController::class);
 // Route::resource('forms', empyformdetailsController::class);
 Route::get('calendar-list', [CalendarController::class, 'index'])->name('calendar.list');
 
- Route::get('add-calendar-list',[CalendarController:: class, 'create']);
- Route::get('/download-sample-calender', [CalendarController::class, 'downloadSampleCalender'])->name('downloadSampleCalender');
- Route::post('/upload-file-calnder', [CalendarController::class, 'uploadFile'])->name('uploadFile');
- Route::post('calender-store-or-update/{calender_id?}', [CalendarController::class, 'storeOrUpdate'])->name('calender.storeOrUpdate');
+Route::get('add-calendar-list', [CalendarController::class, 'create']);
+Route::get('/download-sample-calender', [CalendarController::class, 'downloadSampleCalender'])->name('downloadSampleCalender');
+Route::post('/upload-file-calnder', [CalendarController::class, 'uploadFile'])->name('uploadFile');
+Route::post('calender-store-or-update/{calender_id?}', [CalendarController::class, 'storeOrUpdate'])->name('calender.storeOrUpdate');
 
- Route::get('/view-all-calendar', [CalendarController::class, 'getCalenderData'])->name('View-all-calendar.list');
+Route::get('/view-all-calendar', [CalendarController::class, 'getCalenderData'])->name('View-all-calendar.list');
 
- Route::get('/delete-calender_id_wise/{id}', [CalendarController::class, 'delete']);
+Route::get('/delete-calender_id_wise/{id}', [CalendarController::class, 'delete']);
 
 Route::get('/get-entities/{companyId}', [CompanyHierarchyController::class, 'getEntities']);
 Route::resource('directors', DirectorController::class);

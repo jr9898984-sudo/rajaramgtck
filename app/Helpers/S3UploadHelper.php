@@ -23,9 +23,9 @@ class S3UploadHelper
             'region' => env('AWS_DEFAULT_REGION'),
             'bucket' => $bucketName,
             'url' => 'https://' . $bucketName . '.s3.' . env('AWS_DEFAULT_REGION') . '.amazonaws.com',
-            'endpoint' => env('AWS_ENDPOINT'),
             'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
         ]);
+
 
         $uploaded = $disk->put($destinationPath, $fileContent);
 
