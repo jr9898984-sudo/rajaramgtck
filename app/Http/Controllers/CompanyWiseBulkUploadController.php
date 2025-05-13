@@ -127,7 +127,7 @@ class CompanyWiseBulkUploadController extends Controller
         $s3Path = "State_{$state_id}/Company_{$company}/Entity_{$entity}/Branch_{$branch}/month_{$month}/year_{$year}/ChildLabourForm.pdf";
 
         // Upload the PDF content to S3
-        $uploadResult = S3UploadHelper::uploadToCustomBucket($pdfContent, $s3Path);
+        $uploadResult = S3UploadHelper::uploadToCustomBucket($pdfContent, $s3Path,env('AWS_BUCKET_BULK_UPLOAD'));
 
         // Check if the upload was successful
         if ($uploadResult['success']) {
@@ -299,7 +299,7 @@ class CompanyWiseBulkUploadController extends Controller
                 }
             } else {
                 // Handle upload failure
-                return ['error' => 'Failed to upload Attendance Data to PDF to S3.'];
+                return ['error' => 'Failed to upload Attendance Data to PDF to S3.'.json_encode($uploaded)];
             }
         }
 
