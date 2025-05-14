@@ -73,7 +73,7 @@
                                                     <td style="text-align: center;">  {{ $item['OT'] ?? ($item['OT'] ?? 'Nil') }}</td>
 
                                                     <td>1</td>
-                                                    <td style="text-align: center;">{{ ($item['SAL_ADV'] ?? 0) +  ($item['FINES'] ?? 0) + ($item['DAMAGES_LOSS'] ?? 0) + ($item['OTHER_DEDUCTION'] ?? 0) + ($item['DEDUCTIONS_TOTAL'] ?? 0) }} </td>
+                                                    <td style="text-align: center;">{{   ($item['FINES'] ?? 0) + ($item['DAMAGES_LOSS'] ?? 0) + ($item['OTHER_DEDUCTION'] ?? 0) + ($item['DEDUCTIONS_TOTAL'] ?? 0) }} </td>
                                                     <td>3</td>
 
                                                     <td style="text-align: center;">  {{ $item['MODE_OF_PAYMENT_CASH_CHEQUE_NO'] ?? ($item['MODE_OF_PAYMENT_CASH_CHEQUE_NO'] ?? 'Nil') }}</td>

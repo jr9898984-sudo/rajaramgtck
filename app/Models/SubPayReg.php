@@ -52,5 +52,6 @@ class SubPayReg extends Model
         'is_active',
         'created_at',
         'updated_at',
+        'comp_off_remuneration',
     ];
 }

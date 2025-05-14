@@ -47,15 +47,15 @@
                                             <th colspan="5" style="text-align: left; padding: 10px;">
                                                 Whether employed on daily, monthly, contract or piece-rate wages, with rate
                                             </th>
-                                            <th colspan="19" style="text-align: left; padding: 10px;">NIL</th>
+                                            <th colspan="19" style="text-align: left; padding: 10px;">monthly</th>
                                         </tr>
                                         <!-- Column headers -->
                                         <tr>
-                                            <th rowspan="3">S.No</th>
-                                            <th rowspan="3">Name</th>
-                                            <th rowspan="3">Father/Husband</th>
-                                            <th rowspan="3">Age</th>
-                                            <th rowspan="3">Appointment</th>
+                                            <th rowspan="2">S.No</th>
+                                            <th rowspan="2">Name</th>
+                                            <th rowspan="2">Father/Husband</th>
+                                            <th rowspan="2">Age</th>
+                                            <th rowspan="2">Appointment</th>
 
                                             <th colspan="3">Spread Over</th>
                                             <th colspan="3">Interval for Rest & Meals</th>
@@ -64,14 +64,6 @@
                                             <th colspan="4">Leave</th>
                                             <th colspan="3">Signature of</th>
                                         </tr>
-
-
-                                        
-
-                                       <tr>
-                                            <th colspan="19" style="text-align: left; ">Date</th>
-                                           
-                                        </tr> 
 
                                         <tr>
                                             <th>From</th>
@@ -170,11 +162,30 @@
                                                                 0 hours 0 minutes
                                                             @endif
                                                         </td>
-                                                        <td style="text-align: center;">NULL</td>
-                                                        <td style="text-align: center;">NULL</td>
-                                                        <td style="text-align: center;">NULL</td>
-                                                        <td style="text-align: center;">NULL</td>
-                                                        <td style="text-align: center;"></td>
+
+                                                        <td style="text-align: center;">  {{ $item['comp_off_remuneration'] ?? ($item['comp_off_remuneration'] ?? 'Nil') }}</td>
+                                                        <td style="text-align: center;">  {{ $item['comp_off_count'] ?? ($item['comp_off_count'] ?? 'Nil') }}</td>
+                                                        <td style="text-align: center;">
+                                                            @if (!empty($item['comp_off_dates']) && is_array($item['comp_off_dates']))
+                                                                @foreach ($item['comp_off_dates'] as $date)
+                                                                <div>{{ \Carbon\Carbon::parse($date)->format('F d, Y') }}</div>
+                                                                @endforeach
+                                                            @else
+                                                                Nil
+                                                            @endif
+                                                        </td>
+
+                                                        <td style="text-align: center;">
+                                                            @if (!empty($item['comp_off_dates']) && is_array($item['comp_off_dates']))
+                                                                @foreach ($item['comp_off_dates'] as $date)
+                                                                <div>{{ \Carbon\Carbon::parse($date)->format('F d, Y') }}</div>
+                                                                @endforeach
+                                                            @else
+                                                                Nil
+                                                            @endif
+                                                        </td>
+
+                                                        <td style="text-align: center;">  {{ $item['REMARKS'] ?? ($item['REMARKS'] ?? 'Nil') }}</td>
                                                         <td style="text-align: center;"></td>
                                                         <td style="text-align: center;"></td>
                                                     </tr>

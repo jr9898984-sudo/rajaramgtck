@@ -30,10 +30,11 @@
                                                 @if (isset($details) && count($details))
                                                     {{ \Carbon\Carbon::parse($details[0]['monthly_start_date'] ?? '')->format('Y') }}
                                                 @endif
-                                            </th>                                        </tr>
+                                            </th>                                      
+                                          </tr>
                                         <tr>
                                             <th colspan="4" style="text-align: left; padding: 10px;">Acts and Omissions approved by the authorities</th>
-                                            <th colspan="11" style="text-align: left; padding: 10px;">NIL</th>
+                                            <th colspan="11" style="text-align: left; padding: 10px;"> </th>
                                         </tr>
                                         <tr>
                                             <th>S.No</th>
@@ -75,13 +76,12 @@
                                                     <td style="text-align: center;">
                                                         {{ ($item['FINES'] ?? 0) + ($item['DAMAGES_LOSS'] ?? 0) + ($item['OTHER_DEDUCTION'] ?? 0) + ($item['DEDUCTIONS_TOTAL'] ?? 0) }}
                                                     </td>
-                                                    <td style="text-align: center;">
-                                                        {{ ($item['FINES'] ?? 0) + ($item['DAMAGES_LOSS'] ?? 0) + ($item['OTHER_DEDUCTION'] ?? 0) + ($item['DEDUCTIONS_TOTAL'] ?? 0) }}
-                                                    </td>
+                                                    <td style="text-align: center;">  {{ $item['REMARKS'] ?? ($item['REMARKS'] ?? 'Nil') }}</td>
+
                                                     <td style="text-align: center;">{{ isset($item['DATE_OF_PAYMENT']) ? \Carbon\Carbon::parse($item['DATE_OF_PAYMENT'])->format('d M Y') : 'Nil' }} </td>
                                                     <td style="text-align: center;" >YES</td>
                                                     <td style="text-align: center;">
-                                                        {{ ($item['SAL_ADV'] ?? 0) +  ($item['FINES'] ?? 0) + ($item['DAMAGES_LOSS'] ?? 0) + ($item['OTHER_DEDUCTION'] ?? 0) + ($item['DEDUCTIONS_TOTAL'] ?? 0) }} AND  {{ $item['REMARKS'] ?? ($item['REMARKS'] ?? 'Nil') }}
+                                                        {{  ($item['FINES'] ?? 0) + ($item['DAMAGES_LOSS'] ?? 0) + ($item['OTHER_DEDUCTION'] ?? 0) + ($item['DEDUCTIONS_TOTAL'] ?? 0) }} AND  {{ $item['REMARKS'] ?? ($item['REMARKS'] ?? 'Nil') }}
                                                     </td>                                                    
                                                     <td style="text-align: center;">
                                                        {{ isset($item['FINES']) && $item['FINES'] 
@@ -91,11 +91,11 @@
                                                         : 'Nil' }}
 
                                                     </td>                                                  
-                                                      <td></td>
+                                                      <td style="text-align: center;">  {{ $item['balance_amount'] ?? ($item['balance_amount'] ?? 'Nil') }}</td>
                                                      <td></td>
 
                                                      <td></td>
-                                                    <td>  {{ $item['REMARKS'] ?? ($item['REMARKS'] ?? 'Nil') }}</td>
+                                                    <td style="text-align: center;">  {{ $item['REMARKS'] ?? ($item['REMARKS'] ?? 'Nil') }}</td>
 
 
 
