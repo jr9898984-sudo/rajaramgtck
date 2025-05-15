@@ -269,7 +269,7 @@ class LeaveRegisterController extends Controller
             }
         }
 
-         //dd($karnatakaData);
+        //dd($karnatakaData);
         return view('admin-main-view', [
             'page' => 'leaveRegister.form_h_f_view',
             'companies' => $karnatakaData['companies'],
@@ -310,8 +310,17 @@ class LeaveRegisterController extends Controller
 
     public function fetchLeaveRegister($branchSelect, $employeeId, $date)
     {
+        if ($date == date('Y')) {
+            $endDate = $date . date('-m-d');
+            $startDate = date('Y-m-d', strtotime($date . '-01-01'));
+        } else {
+            $endDate = $date . date('-12-31');
+            $startDate = date('Y-m-d', strtotime($date . '-01-01'));
+            echo $startDate, $endDate;
+        }
 
-        $attandence= AttendanceRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
+
+        $attandence = AttendanceRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
             ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
             ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
             ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
@@ -319,7 +328,7 @@ class LeaveRegisterController extends Controller
             ->leftJoin('designation', 'designation.designation_id', '=', 'ej.designation')
             ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
             ->where('attendance_register.branch_entity_id', $branchSelect)
-
+            ->whereBetween('attendance_register.monthly_start_date', [$startDate, $endDate])
             ->where('attendance_register.is_active', 1)
             ->where('attendance_register.is_active', 1)
 
@@ -349,35 +358,72 @@ class LeaveRegisterController extends Controller
             )
             ->groupBy('attendance_register.monthly_start_date', 'emp_company_table.employee_id')
             ->orderby('attendance_register.monthly_start_date')
-            ;
+        ;
 
-            if($employeeId!=0)
-            {
-                $attandence->where('emp_company_table.employee_id', $employeeId);
+        if ($employeeId != 0) {
+            $attandence->where('emp_company_table.employee_id', $employeeId);
+        }
+        $rawData = $attandence->get();
+
+        $grouped = [];
+
+        foreach ($rawData as $row) {
+            $empId = $row->employee_id;
+
+            if (!isset($grouped[$empId])) {
+                // First time seeing this employee
+                $grouped[$empId] = [
+                    'employee_id' => $empId,
+                    'fullname' => $row->fullname,
+                    'company_name' => $row->company_name,
+                    'branch_name' => $row->branch_name,
+                    'branch_address' => $row->branch_address,
+                    'prefix' => $row->prefix,
+                    'emp_name' => $row->emp_name,
+                    'location_code' => $row->location_code,
+                    'state_name' => $row->state_name,
+                    'state_id' => $row->state_id,
+                    'father_name' => $row->father_name,
+                    'gender' => $row->gender,
+                    'group_date_of_joining' => $row->group_date_of_joining,
+                    'designation_name' => $row->designation_name,
+                    'attendance_records' => []
+                ];
             }
-            return $attandence->get();
+
+            // Push attendance record
+            $grouped[$empId]['attendance_records'][] = [
+                'attendance_reg_id' => $row->attendance_reg_id,
+                'monthly_start_date' => $row->monthly_start_date,
+                'monthly_end_date' => $row->monthly_end_date,
+                'emp_details' => $row->emp_details,
+            ];
+        }
+
+        // Reset keys (optional)
+        $finalResult = array_values($grouped);
+
+        return $finalResult;
     }
 
 
 
-public function generateLeaveRegisterFormH($name, $branchId,$stateId, $employeeId, $date, $month)
-{
+    public function generateLeaveRegisterFormH($name, $branchId, $stateId, $employeeId, $date, $month)
+    {
 
-    // Fetch Attendance/Leave Register Data
-    $detailsData = $this->fetchLeaveRegister($branchId, $employeeId, $date);
+        // Fetch Attendance/Leave Register Data
+        $detailsData = $this->fetchLeaveRegister($branchId, $employeeId, $date);
 
-    // Check if no records are found
-    if (empty($detailsData)) {
-        return back()->withErrors(['error' => 'No records found for the given date range.']);
-    }
+        // Check if no records are found
+        if (empty($detailsData)) {
+            return back()->withErrors(['error' => 'No records found for the given date range.']);
+        }
 
         // Convert to collection if not already
         $detailsData = collect($detailsData);
 
         // Filter data for selected month
-        $filteredDataMonthly = $detailsData->filter(function ($item) use ($month) {
-            return Carbon::parse($item['monthly_start_date'])->format('m') == $month;
-        });
+
 
         // Optionally: filter data for year (if needed)
         $filteredDataYearly = $detailsData; // Adjust if you want to filter yearly
@@ -398,7 +444,6 @@ public function generateLeaveRegisterFormH($name, $branchId,$stateId, $employeeI
         // Prepare data for the PDF
         $data = [
             'details' => $filteredDataYearly,
-            'tnDetails' => $filteredDataMonthly,
             'page' => $templateName,
             'is_pdf' => true,
         ];
@@ -409,7 +454,7 @@ public function generateLeaveRegisterFormH($name, $branchId,$stateId, $employeeI
         return $pdf->stream('leave-register-form.pdf');
     }
 
-    public function generateLeaveRegisterFormF($name, $branchId, $stateId,$employeeId, $date, $month)
+    public function generateLeaveRegisterFormF($name, $branchId, $stateId, $employeeId, $date, $month)
     {
 
         // Fetch Attendance/Leave Register Data
@@ -424,9 +469,7 @@ public function generateLeaveRegisterFormH($name, $branchId,$stateId, $employeeI
         $detailsData = collect($detailsData);
 
         // Filter data for selected month
-        $filteredDataMonthly = $detailsData->filter(function ($item) use ($month) {
-            return Carbon::parse($item['monthly_start_date'])->format('m') == $month;
-        });
+
 
         // Optionally: filter data for year (if needed)
         $filteredDataYearly = $detailsData; // Adjust if you want to filter yearly
@@ -442,11 +485,10 @@ public function generateLeaveRegisterFormH($name, $branchId,$stateId, $employeeI
 
         // Form view name from database
         $templateName = "{$stateForm->directory_name}.{$stateForm->html_form_name}";
-        
+
         // Prepare data for the PDF
         $data = [
             'details' => $filteredDataYearly,
-            'tnDetails' => $filteredDataMonthly,
             'page' => $templateName,
             'is_pdf' => true,
         ];
@@ -557,11 +599,11 @@ public function generateLeaveRegisterFormH($name, $branchId,$stateId, $employeeI
         return [$leaveResults, $employeePLBalances];
     }
 
-    public function generateLeaveRegisterFormX($name, $branchId,$stateId, $year, $month)
+    public function generateLeaveRegisterFormX($name, $branchId, $stateId, $year, $month)
     {
         // Fetch Attendance Data for the entire year or selected months
         $detailsData = $this->fetchLeaveRegisterFormX($branchId, $year, $month);
-          // Call fetchLeaveRegisterFormX
+        // Call fetchLeaveRegisterFormX
         if (empty($detailsData)) {
             return back()->withErrors(['error' => 'No records found for the given date range.']);
         }
