@@ -1,4 +1,4 @@
-@foreach ($details as $index => $detail)
+@foreach ($details as $key => $detaill)
 <div class="wrapper">
     <div class="content-page">
         <div class="container-fluid">
@@ -24,11 +24,11 @@
                                             <tr>
                                                 <td colspan="4" class="text-left">Name and address of the Establishment</td>
                                                 <th colspan="12" class="text-left">
-                                                @if (isset($details[$index]))
-                                                    {{ isset($details[$index]['branch_name']) ? $details[$index]['branch_name'] : 'N/A' }},<br>
-                                                    {{ isset($details[$index]['branch_address']) ? $details[$index]['branch_address'] : 'N/A' }} -
-                                                    {{ isset($details[$index]['location_code']) ? $details[$index]['location_code'] : 'N/A' }},
-                                                    {{ isset($details[$index]['state_name']) ? $details[$index]['state_name'] : 'N/A' }}
+                                                @if (isset($details[$key]))
+                                                    {{ isset($details[$key]['branch_name']) ? $details[$key]['branch_name'] : 'N/A' }},<br>
+                                                    {{ isset($details[$key]['branch_address']) ? $details[$key]['branch_address'] : 'N/A' }} -
+                                                    {{ isset($details[$key]['location_code']) ? $details[$key]['location_code'] : 'N/A' }},
+                                                    {{ isset($details[$key]['state_name']) ? $details[$key]['state_name'] : 'N/A' }}
                                                 @else
                                                     Nill
                                                 @endif
@@ -37,15 +37,15 @@
                                             </tr>
                                             <tr>
                                                 <td colspan="4" class="text-left">1. Sl. No. in the register of adult / young person</td>
-                                                <td colspan="4" class="text-left"> @isset($details[$index]['employee_id'])
-                                                    {{ isset($details[$index]['employee_id']) ? $details[$index]['employee_id'] : 'Nill' }}
+                                                <td colspan="4" class="text-left"> @isset($details[$key]['employee_id'])
+                                                    {{ isset($details[$key]['employee_id']) ? $details[$key]['employee_id'] : 'Nill' }}
                                                 @else
                                                         Nill
                                                     @endisset
                                                     </td>
                                                 <td colspan="3" class="text-left">3. Name of the person</td>
-                                                <td colspan="5" class="text-left"> @if (isset($details[$index]['fullname']))
-                                                        {{ isset($details[$index]['fullname']) ? $details[$index]['fullname'] : 'Nill' }}
+                                                <td colspan="5" class="text-left"> @if (isset($details[$key]['fullname']))
+                                                        {{ isset($details[$key]['fullname']) ? $details[$key]['fullname'] : 'Nill' }}
 
                                                     @else
                                                         Nill
@@ -54,16 +54,16 @@
                                             </tr>
                                             <tr>
                                                 <td colspan="4" class="text-left">2. Date of entry into service</td>
-                                                <td colspan="4" class="text-left"> @if (isset($details[$index]['group_date_of_joining']))
-                                                {{ isset($details[$index]['group_date_of_joining']) ? \Carbon\Carbon::parse($details[$index]['group_date_of_joining'])->format('d M Y') : 'Nill' }}
+                                                <td colspan="4" class="text-left"> @if (isset($details[$key]['group_date_of_joining']))
+                                                {{ isset($details[$key]['group_date_of_joining']) ? \Carbon\Carbon::parse($details[$key]['group_date_of_joining'])->format('d M Y') : 'Nill' }}
                                                 @else
                                                     Nill
                                                 @endif
 
                                                     </td>
                                                 <td colspan="3" class="text-left">4. Father's / Husband's name</td>
-                                                <td colspan="5" class="text-left">@if (isset($details[$index]['father_name']))
-                                                                    {{ isset($details[$index]['father_name']) ? $details[$index]['father_name'] : 'Nill' }}
+                                                <td colspan="5" class="text-left">@if (isset($details[$key]['father_name']))
+                                                                    {{ isset($details[$key]['father_name']) ? $details[$key]['father_name'] : 'Nill' }}
                                                                 @else
                                                                     Nill
                                                                 @endif
@@ -133,11 +133,11 @@
                                             // Initialize SL/CL carry-forward balance
                                             $remainingSLCL = 0;
 
-                                            $groupCount = count($details) + 1;
+                                            $groupCount = count($detaill['attendance_records']) + 1;
                                         @endphp
 
-
-                                            @php
+                                        @foreach ($detaill['attendance_records'] as $index => $detail)
+                                        @php
                                                 $empDetails = isset($detail['emp_details']) ? json_decode($detail['emp_details'], true) : [];
                                                 $totalDaysWorked = 0;
                                                 $totalPLDays = 0;
@@ -147,7 +147,7 @@
 
                                                 $startDate = isset($detail['monthly_start_date']) ? new DateTime($detail['monthly_start_date']) : null;
                                                 $endDate = isset($detail['monthly_end_date']) ? new DateTime($detail['monthly_end_date']) : null;
-                                                $joiningDate = isset($detail['group_date_of_joining']) ? new DateTime($detail['group_date_of_joining']) : null;
+                                                $joiningDate = isset($detaill['group_date_of_joining']) ? new DateTime($detaill['group_date_of_joining']) : null;
 
                                                 if (!$startDate || !$endDate || !$joiningDate) continue;
 
@@ -191,7 +191,7 @@
                                                     }
                                                 }
 
-                                                $companyPrefix = isset($detail['prefix']) ? substr($detail['prefix'], 0, 4) : '';
+                                                $companyPrefix = isset($detaill['prefix']) ? substr($detaill['prefix'], 0, 4) : '';
 
                                                 if ($companyPrefix === 'CIPL') {
                                                     $leaveEarned = 0;
@@ -202,8 +202,8 @@
                                                 }
 
                                                 $balancedLeaves = $leaveEarned + $leaveAtCredit - $totalPLDays;
-                                                $cumulativeEarnedLeave = ($index > 0 && isset($details[$index - 1]['cumulative_leave']))
-                                                    ? $details[$index - 1]['cumulative_leave'] + $leaveEarned
+                                                $cumulativeEarnedLeave = ($index > 0 && isset($detaill['attendance_records'][$index - 1]['cumulative_leave']))
+                                                    ? $detaill['attendance_records'][$index - 1]['cumulative_leave'] + $leaveEarned
                                                     : $leaveEarned;
 
                                                 // Update cumulative totals
@@ -214,7 +214,7 @@
 
                                                 // Store for next iteration
                                                 $previousBalancedLeaves = $balancedLeaves;
-                                                $details[$index]['cumulative_leave'] = $cumulativeEarnedLeave;
+                                                $detaill['attendance_records'][$index]['cumulative_leave'] = $cumulativeEarnedLeave;
 
                                                 // SL/CL accumulation logic
                                                 $remainingSLCL += 1; // Every month 1 leave credited
@@ -269,6 +269,8 @@
                                                 <td>{{ number_format($remainingSLCL, 1) }}</td>
                                                 <td></td>
                                             </tr>
+                                        @endforeach
+
 
 
 
