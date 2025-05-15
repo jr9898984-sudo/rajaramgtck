@@ -243,7 +243,7 @@ class LeaveRegisterController extends Controller
 
         $yearData = DB::table('daily_attendance_register as a')
             ->join('emp_company_table as ec', 'a.employee_id', '=', 'ec.employee_personal_id')
-            ->select('company_entity_id', 'company_id', 'company_branch_id', DB::raw('YEAR(a.attendance_date) as attendance_year,MONTH(a.attendance_date) as attendance_month'))
+            ->select('company_entity_id', 'company_id', 'company_branch_id', DB::raw('date_format(a.attendance_date,"%m-%Y") as attendance_year_month,YEAR(a.attendance_date) as attendance_year'))
             ->distinct()
             ->get();
 
@@ -253,7 +253,7 @@ class LeaveRegisterController extends Controller
                 'entity_id' => $items->first()->company_entity_id,
                 'company_id' => $items->first()->company_id,
                 'attendance_years' => $items->pluck('attendance_year')->unique()->sort()->values()->all(),
-                'attendance_month' => $items->pluck('attendance_month')->unique()->sort()->values()->all(),
+                'attendance_month_year' => $items->pluck('attendance_year_month')->unique()->sort()->values()->all(),
             ];
         })->values();
         $attendanceMap = collect($grouped)->keyBy('branch_id');
@@ -264,12 +264,12 @@ class LeaveRegisterController extends Controller
                 foreach ($entity['branches'] as &$branch) {
                     $branchId = $branch['company_branch_id'];
                     $branch['attendance_years'] = $attendanceMap[$branchId]['attendance_years'] ?? [];
-                    $branch['attendance_month'] = $attendanceMap[$branchId]['attendance_month'] ?? [];
+                    $branch['attendance_month'] = $attendanceMap[$branchId]['attendance_month_year'] ?? [];
                 }
             }
         }
 
-        // dd($karnatakaData);
+         //dd($karnatakaData);
         return view('admin-main-view', [
             'page' => 'leaveRegister.form_h_f_view',
             'companies' => $karnatakaData['companies'],
@@ -360,7 +360,7 @@ class LeaveRegisterController extends Controller
 
 
 
-public function generateLeaveRegisterFormH($name, $branchId, $employeeId, $date, $month)
+public function generateLeaveRegisterFormH($name, $branchId,$stateId, $employeeId, $date, $month)
 {
 
     // Fetch Attendance/Leave Register Data
@@ -381,7 +381,6 @@ public function generateLeaveRegisterFormH($name, $branchId, $employeeId, $date,
 
         // Optionally: filter data for year (if needed)
         $filteredDataYearly = $detailsData; // Adjust if you want to filter yearly
-        $stateId = optional($filteredDataYearly->first())->id;
 
         $stateForm = StateWiseAllForms::where('state_id', $stateId)
             ->where('form_prefix', 'LIKE', '%KALH%') // Adjust as needed
@@ -410,7 +409,7 @@ public function generateLeaveRegisterFormH($name, $branchId, $employeeId, $date,
         return $pdf->stream('leave-register-form.pdf');
     }
 
-    public function generateLeaveRegisterFormF($name, $branchId, $employeeId, $date, $month)
+    public function generateLeaveRegisterFormF($name, $branchId, $stateId,$employeeId, $date, $month)
     {
 
         // Fetch Attendance/Leave Register Data
@@ -431,7 +430,6 @@ public function generateLeaveRegisterFormH($name, $branchId, $employeeId, $date,
 
         // Optionally: filter data for year (if needed)
         $filteredDataYearly = $detailsData; // Adjust if you want to filter yearly
-        $stateId = optional($filteredDataYearly->first())->id;
 
         $stateForm = StateWiseAllForms::where('state_id', $stateId)
             ->where('form_prefix', 'LIKE', '%KALR%') // Adjust as needed
@@ -444,7 +442,7 @@ public function generateLeaveRegisterFormH($name, $branchId, $employeeId, $date,
 
         // Form view name from database
         $templateName = "{$stateForm->directory_name}.{$stateForm->html_form_name}";
-
+        
         // Prepare data for the PDF
         $data = [
             'details' => $filteredDataYearly,
@@ -559,10 +557,11 @@ public function generateLeaveRegisterFormH($name, $branchId, $employeeId, $date,
         return [$leaveResults, $employeePLBalances];
     }
 
-    public function generateLeaveRegisterFormX($name, $branchId, $year, $month)
+    public function generateLeaveRegisterFormX($name, $branchId,$stateId, $year, $month)
     {
         // Fetch Attendance Data for the entire year or selected months
-        $detailsData = $this->fetchLeaveRegisterFormX($branchId, $year, $month);  // Call fetchLeaveRegisterFormX
+        $detailsData = $this->fetchLeaveRegisterFormX($branchId, $year, $month);
+          // Call fetchLeaveRegisterFormX
         if (empty($detailsData)) {
             return back()->withErrors(['error' => 'No records found for the given date range.']);
         }
@@ -576,11 +575,8 @@ public function generateLeaveRegisterFormH($name, $branchId, $employeeId, $date,
         $filteredDetailsData = $detailsData->only([$monthName]);
 
         // Safely get the first employee from the selected month's data
-        $firstMonthEmployees = $filteredDetailsData->first(); // This is an array of employees
-        $firstEmployee = is_array($firstMonthEmployees) ? reset($firstMonthEmployees) : null;
 
-        // Now safely get the state ID
-        $stateId = $firstEmployee['state_id'] ?? null;
+
         // Fetch template details from the statewise forms table
         $stateForm = StateWiseAllForms::where('state_id', $stateId)
             ->where('form_prefix', 'LIKE', '%TNLR%') // Adjust prefix for FormX

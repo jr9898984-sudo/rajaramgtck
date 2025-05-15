@@ -1,3 +1,4 @@
+@foreach ($details as $index => $detail)
 <div class="wrapper">
     <div class="content-page">
         <div class="container-fluid">
@@ -15,19 +16,19 @@
                                                         FORM F &nbsp; <br>[See Rule 8] <br>
                                                         The Karnataka Shops and Commercial Establishments Rules, 1963 <br>
                                                         Register of leave with wages
-                                                        
-                                                    
+
+
                                                     </div>
                                                 </th>
                                             </tr>
                                             <tr>
                                                 <td colspan="4" class="text-left">Name and address of the Establishment</td>
                                                 <th colspan="12" class="text-left">
-                                                @if (isset($details[0]))
-                                                    {{ isset($details[0]['branch_name']) ? $details[0]['branch_name'] : 'N/A' }},<br>
-                                                    {{ isset($details[0]['branch_address']) ? $details[0]['branch_address'] : 'N/A' }} - 
-                                                    {{ isset($details[0]['location_code']) ? $details[0]['location_code'] : 'N/A' }}, 
-                                                    {{ isset($details[0]['state_name']) ? $details[0]['state_name'] : 'N/A' }}
+                                                @if (isset($details[$index]))
+                                                    {{ isset($details[$index]['branch_name']) ? $details[$index]['branch_name'] : 'N/A' }},<br>
+                                                    {{ isset($details[$index]['branch_address']) ? $details[$index]['branch_address'] : 'N/A' }} -
+                                                    {{ isset($details[$index]['location_code']) ? $details[$index]['location_code'] : 'N/A' }},
+                                                    {{ isset($details[$index]['state_name']) ? $details[$index]['state_name'] : 'N/A' }}
                                                 @else
                                                     Nill
                                                 @endif
@@ -36,15 +37,15 @@
                                             </tr>
                                             <tr>
                                                 <td colspan="4" class="text-left">1. Sl. No. in the register of adult / young person</td>
-                                                <td colspan="4" class="text-left"> @isset($details[0]['employee_id'])
-                                                    {{ isset($details[0]['employee_id']) ? $details[0]['employee_id'] : 'Nill' }}
+                                                <td colspan="4" class="text-left"> @isset($details[$index]['employee_id'])
+                                                    {{ isset($details[$index]['employee_id']) ? $details[$index]['employee_id'] : 'Nill' }}
                                                 @else
                                                         Nill
                                                     @endisset
                                                     </td>
                                                 <td colspan="3" class="text-left">3. Name of the person</td>
-                                                <td colspan="5" class="text-left"> @if (isset($details[0]['fullname']))
-                                                        {{ isset($details[0]['fullname']) ? $details[0]['fullname'] : 'Nill' }}
+                                                <td colspan="5" class="text-left"> @if (isset($details[$index]['fullname']))
+                                                        {{ isset($details[$index]['fullname']) ? $details[$index]['fullname'] : 'Nill' }}
 
                                                     @else
                                                         Nill
@@ -53,16 +54,16 @@
                                             </tr>
                                             <tr>
                                                 <td colspan="4" class="text-left">2. Date of entry into service</td>
-                                                <td colspan="4" class="text-left"> @if (isset($details[0]['group_date_of_joining']))
-                                                {{ isset($details[0]['group_date_of_joining']) ? \Carbon\Carbon::parse($details[0]['group_date_of_joining'])->format('d M Y') : 'Nill' }}
+                                                <td colspan="4" class="text-left"> @if (isset($details[$index]['group_date_of_joining']))
+                                                {{ isset($details[$index]['group_date_of_joining']) ? \Carbon\Carbon::parse($details[$index]['group_date_of_joining'])->format('d M Y') : 'Nill' }}
                                                 @else
                                                     Nill
                                                 @endif
 
                                                     </td>
                                                 <td colspan="3" class="text-left">4. Father's / Husband's name</td>
-                                                <td colspan="5" class="text-left">@if (isset($details[0]['father_name']))
-                                                                    {{ isset($details[0]['father_name']) ? $details[0]['father_name'] : 'Nill' }}
+                                                <td colspan="5" class="text-left">@if (isset($details[$index]['father_name']))
+                                                                    {{ isset($details[$index]['father_name']) ? $details[$index]['father_name'] : 'Nill' }}
                                                                 @else
                                                                     Nill
                                                                 @endif
@@ -73,11 +74,11 @@
                                                 <td colspan="3" class="center-align">PART-II Sick / Accident Leave (with pay)</td>
                                             </tr>
 
-                                           
+
                                         </thead>
                                         <tbody>
-                                        
-                                                
+
+
                                            <tr>
                                                 <td rowspan="2">S.No</td>
                                                 <td colspan="3">No. of days worked for the year</td>
@@ -135,7 +136,7 @@
                                             $groupCount = count($details) + 1;
                                         @endphp
 
-                                        @foreach ($details as $index => $detail)
+
                                             @php
                                                 $empDetails = isset($detail['emp_details']) ? json_decode($detail['emp_details'], true) : [];
                                                 $totalDaysWorked = 0;
@@ -269,7 +270,7 @@
                                                 <td></td>
                                             </tr>
 
-                                        @endforeach
+
 
                                         <tr style="text-align: center;">
                                             <td colspan="4">Total</td>
@@ -286,7 +287,7 @@
 
 
 
-                                           
+
                                         </tbody>
                                     </table>
 
@@ -298,10 +299,13 @@
             </div> <!-- Row -->
         </div> <!-- Container -->
     </div> <!-- Content Page -->
-</div> <!-- Wrapper -->
+</div>
+<div class="page-break"></div>
+@endforeach
+<!-- Wrapper -->
 
 <style>
-  
+
     .center-align {
         text-align: center;
         vertical-align: middle;
@@ -309,5 +313,8 @@
 
     .text-left {
         text-align: left;
+    }
+     .page-break {
+        page-break-after: always;
     }
 </style>
