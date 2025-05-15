@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <title> {{env('APP_NAME')}}</title>
 
-    <!-- Favicon -->
+    <!-- Favicon --> 
     <link rel="shortcut icon" href="/assets/img/logo.ico" />
 
     <link rel="stylesheet" href="../assets/css/backend-plugin.min.css">

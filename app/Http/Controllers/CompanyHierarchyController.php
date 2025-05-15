@@ -21,7 +21,8 @@ class CompanyHierarchyController extends Controller
                 'company_entity.entity_name',
                 'company_branch.branch_name',
                 'company_entity.is_active as entity_isactive',
-                'company_branch.is_active as branch_isactive'
+                'company_branch.is_active as branch_isactive',
+                'company_branch.branch_state_id'
             )
             ->where('company.is_active', 1)
             ->get()
@@ -49,7 +50,7 @@ class CompanyHierarchyController extends Controller
                                     'company_branch_id' => $branch->branch_entity_id, // Access branch_entity_id correctly
                                     'branch_name' => $branch->branch_name, // Access branch_name correctly
                                     'branch_isactive' => $branch->branch_isactive, // Add branch is_active
-
+                                    'branch_state_id'=>$branch->branch_state_id
                                 ];
                             })->unique()->values()->toArray(), // Ensure unique branches
                         ];
@@ -88,14 +89,14 @@ class CompanyHierarchyController extends Controller
             ->map(function ($stateGroup) {
                 // Access first item in the stateGroup (it's an array of items)
                 $firstState = $stateGroup->first();
-    
+
                 return [
                     'state_id' => $firstState->id,
                     'state_name' => $firstState->state_name,
                     'companies' => $stateGroup->groupBy('company_id')->map(function ($companyGroup) {
                         // Access first item in the companyGroup
                         $firstCompany = $companyGroup->first();
-    
+
                         return [
                             'company_id' => $firstCompany->company_id,
                             'company_name' => $firstCompany->company_name,
@@ -103,7 +104,7 @@ class CompanyHierarchyController extends Controller
                             'entities' => $companyGroup->groupBy('company_entity_id')->map(function ($entityGroup) {
                                 // Access first item in the entityGroup
                                 $firstEntity = $entityGroup->first();
-    
+
                                 return [
                                     'company_entity_id' => $firstEntity->company_entity_id,
                                     'entity_name' => $firstEntity->entity_name,
@@ -122,7 +123,7 @@ class CompanyHierarchyController extends Controller
                     })->values()->toArray(),
                 ];
             })->values()->toArray();
-    
+
         return $data['StatesData']; // Corrected return statement
     }
 
@@ -204,6 +205,6 @@ public function getStateWiseForms()
 
 
 
-    
+
 
 }

@@ -32,9 +32,8 @@ class PayRegReportController extends Controller
             if (!empty($formattedData['error'])) {
                 return back()->with('error', $formattedData['error']);
             }
-
             if (empty($formattedData['data'])) {
-                return back()->with('error', 'Uploaded file is empty or invalid.');
+                return back()->with('error', 'Uploaded file is  empty or invalid.');
             }
 
 
@@ -313,15 +312,36 @@ class PayRegReportController extends Controller
                 }
         
                 // Format DATE_OF_PAYMENT
-                if (!empty($row['DATE_OF_PAYMENT'])) {
+              $dateFields = [
+                'DATE_OF_PAYMENT',
+                'SAL_ADV_DATE',
+                    // Add more date fields here if needed
+                ];
+
+            foreach ($dateFields as $field) {
+                if (!empty($row[$field])) {
                     try {
-                        $dateString = trim($row['DATE_OF_PAYMENT']);
-                        $date = Carbon::createFromFormat('d-m-Y', $dateString);
-                        $row['DATE_OF_PAYMENT'] = $date->format('Y-m-d');
+                        $dateString = trim($row[$field]);
+
+                        // Try parsing with common date formats
+                        $formats = ['d-m-Y', 'd/m/Y', 'Y-m-d'];
+                        $date = null;
+
+                        foreach ($formats as $format) {
+                            try {
+                                $date = Carbon::createFromFormat($format, $dateString);
+                                break;
+                            } catch (\Exception $e) {
+                                continue;
+                            }
+                        }
+
+                        $row[$field] = $date ? $date->format('Y-m-d') : null;
                     } catch (\Exception $e) {
-                        $row['DATE_OF_PAYMENT'] = null;
+                        $row[$field] = null;
                     }
                 }
+            }
         
                 // Handle duplicates
                 if (in_array($employeeId, $processedEmployeeIds)) {
