@@ -1,3 +1,9 @@
+<style>
+    .page-break {
+        page-break-after: always;
+    }
+</style>
+@foreach ($details as $index=>$detail )
 <div class="wrapper">
     <div class="content-page">
         <div class="container-fluid">
@@ -22,10 +28,10 @@
                                         <td colspan="4" class="text-left">Name and address of the Establishment</td>
                                         <th colspan="12" style="text-align: left;">
                                         @if (isset($details) && count($details) > 0)
-                                            {{ isset($details[0]['company_name']) ? $details[0]['company_name'] : 'Nill' }}, <br>
-                                            {{ isset($details[0]['branch_address']) ? $details[0]['branch_address'] : 'Nill' }} -
-                                            {{ isset($details[0]['location_code']) ? $details[0]['location_code'] : 'Nill' }},
-                                            {{ isset($details[0]['state_name']) ? $details[0]['state_name'] : 'Nill' }}
+                                            {{ isset($details[$index]['company_name']) ? $details[$index]['company_name'] : 'Nill' }}, <br>
+                                            {{ isset($details[$index]['branch_address']) ? $details[$index]['branch_address'] : 'Nill' }} -
+                                            {{ isset($details[$index]['location_code']) ? $details[$index]['location_code'] : 'Nill' }},
+                                            {{ isset($details[$index]['state_name']) ? $details[$index]['state_name'] : 'Nill' }}
                                         @endif
 
                                         </th>
@@ -33,12 +39,12 @@
                                             <tr>
                                                 <td colspan="4" class="text-left">1. Sl. No. in the register of adult / young person</td>
                                                 <td colspan="4" class="text-left"> @if (isset($details) && count($details))
-                                                {{ isset($details[0]['employee_id']) ? $details[0]['employee_id'] : 'Nill' }}
+                                                {{ isset($details[$index]['employee_id']) ? $details[$index]['employee_id'] : 'Nill' }}
                                                 <br>
                                                 @endif</td>
                                                 <td colspan="3" class="text-left">3. Name of the person</td>
-                                                <td colspan="5" class="text-left"> @if (isset($details[0]['fullname']))
-                                                        {{ isset($details[0]['fullname']) ? $details[0]['fullname'] : 'Nill' }}
+                                                <td colspan="5" class="text-left"> @if (isset($details[$index]['fullname']))
+                                                        {{ isset($details[$index]['fullname']) ? $details[$index]['fullname'] : 'Nill' }}
                                                     @else
                                                         Nill
                                                     @endif</td>
@@ -46,15 +52,15 @@
                                             <tr>
                                                 <td colspan="4" class="text-left">2. Date of entry into service</td>
                                                 <td colspan="4" class="text-left">@if (isset($details[0]['group_date_of_joining']))
-                                                {{ isset($details[0]['group_date_of_joining']) ? \Carbon\Carbon::parse($details[0]['group_date_of_joining'])->format('d M Y') : 'Nill' }}
+                                                {{ isset($details[$index]['group_date_of_joining']) ? \Carbon\Carbon::parse($details[$index]['group_date_of_joining'])->format('d M Y') : 'Nill' }}
                                                 @else
                                                     Nill
                                                 @endif
 
                                                     </td>
                                                 <td colspan="3" class="text-left">4. Father's / Husband's name</td>
-                                                <td colspan="5" class="text-left">@if (isset($details[0]['father_name']))
-                                                {{ isset($details[0]['father_name']) ? $details[0]['father_name'] : 'Nill' }}
+                                                <td colspan="5" class="text-left">@if (isset($details[$index]['father_name']))
+                                                {{ isset($details[$index]['father_name']) ? $details[$index]['father_name'] : 'Nill' }}
                                                 @else
                                                     Nill
                                                 @endif
@@ -65,7 +71,7 @@
                                                 <td colspan="3" style="text-align: center;">PART-II Sick / Accident Leave (with pay)</td>
                                             </tr>
 
-                                           
+
                                         </thead>
                                         <tbody>
                                         <tr style="text-align: center;">
@@ -112,8 +118,7 @@
                                             $groupCount = count($details) + 1;
                                         @endphp
 
-                                        @foreach ($details as $index => $detail)
-                                            @php
+                                       @php
                                                 $empDetails = isset($detail['emp_details']) ? json_decode($detail['emp_details'], true) : [];
                                                 $totalDaysWorked = 0;
                                                 $totalPLDays = 0;
@@ -241,8 +246,6 @@
                                                 <td></td>
                                             </tr>
 
-                                        @endforeach
-
                                         <!-- Add a final row for the totals -->
                                         <tr style="text-align: center;">
                                             <td colspan="4">Total</td>
@@ -268,5 +271,8 @@
             </div> <!-- Row -->
         </div> <!-- Container -->
     </div> <!-- Content Page -->
-</div> <!-- Wrapper -->
+</div>
+<div class="page-break"></div>
+@endforeach
+ <!-- Wrapper -->
 
