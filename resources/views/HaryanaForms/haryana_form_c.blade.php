@@ -47,15 +47,15 @@
                                             <th colspan="5" style="text-align: left; padding: 10px;">
                                                 Whether employed on daily, monthly, contract or piece-rate wages, with rate
                                             </th>
-                                            <th colspan="19" style="text-align: left; padding: 10px;">NIL</th>
+                                            <th colspan="19" style="text-align: left; padding: 10px;">monthly</th>
                                         </tr>
                                         <!-- Column headers -->
                                         <tr>
-                                            <th rowspan="3">S.No</th>
-                                            <th rowspan="3">Name</th>
-                                            <th rowspan="3">Father/Husband</th>
-                                            <th rowspan="3">Age</th>
-                                            <th rowspan="3">Appointment</th>
+                                            <th rowspan="2">S.No</th>
+                                            <th rowspan="2">Name</th>
+                                            <th rowspan="2">Father/Husband</th>
+                                            <th rowspan="2">Age</th>
+                                            <th rowspan="2">Appointment</th>
 
                                             <th colspan="3">Spread Over</th>
                                             <th colspan="3">Interval for Rest & Meals</th>
@@ -64,14 +64,6 @@
                                             <th colspan="4">Leave</th>
                                             <th colspan="3">Signature of</th>
                                         </tr>
-
-
-                                        
-
-                                       <tr>
-                                            <th colspan="19" style="text-align: left; ">Date</th>
-                                           
-                                        </tr> 
 
                                         <tr>
                                             <th>From</th>
@@ -98,139 +90,143 @@
                                             <th>Employer</th>
                                             <th>Employee</th>
                                         </tr>
+            
+                                    </thead>                                   
+                                        <tbody>
+                                            @php
+                                                use Carbon\Carbon;
+                                                use Carbon\CarbonInterval;
 
+                                                $totalOvertimeMinutes = 0;
+                                                $employeesWithOvertime = 0;
+                                            @endphp
 
-                                        
-                                        
-                                        
-                                    </thead>
+                                            @if (isset($details) && !empty($details))
+                                                @foreach ($details as $index => $item)
+                                                    @php
+                                                        $startTime = !empty($item['shift_start_time']) ? Carbon::parse($item['shift_start_time']) : Carbon::parse('09:00:00');
+                                                        $endTime = !empty($item['shift_end_time']) ? Carbon::parse($item['shift_end_time']) : Carbon::parse('17:00:00');
 
-                                                                
-                                    <tbody>
-                                        @php
-                                            use Carbon\Carbon;
+                                                        $overtimeStartTime = $item['Ot_from_time'] ?? null;
+                                                        $overtimeEndTime = $item['Ot_to_time'] ?? null;
 
-                                            $totalOvertimeMinutes = 0;
-                                            $employeesWithOvertime = 0;
-                                        @endphp
+                                                        $total_ot_hours_worked = $item['total_ot_hours_worked'] ?? null;
 
-                                        @if (isset($details) && !empty($details))
-                                            @foreach ($details as $index => $item)
-                                                @php
-                                                $startTime = !empty($item['shift_start_time']) ? Carbon::parse($item['shift_start_time']) : Carbon::parse('09:00:00');
-                                                $endTime = !empty($item['shift_end_time']) ? Carbon::parse($item['shift_end_time']) : Carbon::parse('17:00:00');
-
-                                                    $overtimeStartTime = null;
-                                                    $overtimeEndTime = null;
-                                                    $overtimeHours = 0;
-                                                    $overtimeMinutes = 0;
-
-                                                    if ($startTime && $endTime) {
-                                                        $durationInMinutes = $startTime->diffInMinutes($endTime);
-                                                        $standardShiftMinutes = 8 * 60;
-
-                                                        if ($durationInMinutes > $standardShiftMinutes) {
+                                                        // Count employees with OT
+                                                        if (!empty($total_ot_hours_worked)) {
                                                             $employeesWithOvertime++;
-                                                            $overtimeMinutes = $durationInMinutes - $standardShiftMinutes;
-                                                            $totalOvertimeMinutes += $overtimeMinutes;
 
-                                                            $overtimeHours = intdiv($overtimeMinutes, 60);
-                                                            $overtimeMinutes = $overtimeMinutes % 60;
+                                                            // Extract hours and minutes from the OT field
+                                                            preg_match('/(\d+)\s*hours?/', $total_ot_hours_worked, $hours);
+                                                            preg_match('/(\d+)\s*minutes?/', $total_ot_hours_worked, $minutes);
 
-                                                            $overtimeStartTime = $startTime->copy()->addHours(8)->format('h:i A');
-                                                            $overtimeEndTime = $endTime->format('h:i A');
+                                                            // Add to total overtime minutes
+                                                            $totalOvertimeMinutes += ($hours[1] ?? 0) * 60 + ($minutes[1] ?? 0);
                                                         }
-                                                    }
-                                                @endphp
+                                                    @endphp
 
-                                                <tr>
-                                                    <td>{{ $loop->iteration }}</td>
-                                                    <td style="text-align: center;">{{ $item['fullname'] ?? 'Nil' }}</td>
-                                                    <td style="text-align: center;">{{ $item['father_name'] ?? 'Nil' }}</td>
-                                                    <td style="text-align: center;">{{ !empty($item['date_of_birth']) ? Carbon::parse($item['date_of_birth'])->age . ' years' : 'Nil' }}</td>
-                                                    <td style="text-align: center;">{{ $item['group_date_of_joining'] ?? 'Nil' }}</td>
-                                                    <td style="text-align: center;">{{ $startTime ? $startTime->format('h:i A') : '00:00:00' }}</td>
-                                                    <td style="text-align: center;">{{ $endTime ? $endTime->format('h:i A') : '00:00:00' }}</td>
-                                                    <td style="text-align: center;">
-                                                        @if ($startTime && $endTime)
-                                                            {{ $totalspover  = $endTime->diff($startTime)->format('%H:%I:%S') }}
-                                                        @else
-                                                            00:00:00
-                                                        @endif
-                                                    </td>
-                                                    <td style="text-align: center;">{{ $startTime ? $startTime->copy()->addHours(4)->format('h:i A') : '00:00:00' }}</td>
-                                                    <td style="text-align: center;">{{ $startTime ? $startTime->copy()->addHours(5)->format('h:i A') : '00:00:00' }}</td>
-                                                    <td style="text-align: center;">{{ $startTime && $endTime ? '01:00:00' : '00:00:00' }}</td>
-                                                    <td colspan="3" style="text-align: center;">
-                                                        @if ($startTime && $endTime)
-                                                            @php
-                                                                $totalWithBreak = \Carbon\Carbon::parse($totalspover)->addHour()->format('H:i:s');
-                                                            @endphp
-                                                            {{ $totalWithBreak }}
-                                                        @else
-                                                            00:00:00
-                                                        @endif
-                                                    </td>
+                                                    <tr>
+                                                        <td>{{ $loop->iteration }}</td>
+                                                        <td style="text-align: center;">{{ $item['fullname'] ?? 'Nil' }}</td>
+                                                        <td style="text-align: center;">{{ $item['father_name'] ?? 'Nil' }} / {{ $item['spouse_name'] ?? 'Nil' }}</td>
+                                                        <td style="text-align: center;">{{ !empty($item['date_of_birth']) ? Carbon::parse($item['date_of_birth'])->age . ' years' : 'Nil' }}</td>
+                                                        <td style="text-align: center;">{{ $item['group_date_of_joining'] ?? 'Nil' }}</td>
+                                                        <td style="text-align: center;">{{ $startTime ? $startTime->format('h:i A') : '00:00:00' }}</td>
+                                                        <td style="text-align: center;">{{ $endTime ? $endTime->format('h:i A') : '00:00:00' }}</td>
+                                                        <td style="text-align: center;">
+                                                            @if ($startTime && $endTime)
+                                                                {{ $totalspover  = $endTime->diff($startTime)->format('%H:%I:%S') }}
+                                                            @else
+                                                                00:00:00
+                                                            @endif
+                                                        </td>
+                                                        <td style="text-align: center;">{{ $startTime ? $startTime->copy()->addHours(4)->format('h:i A') : '00:00:00' }}</td>
+                                                        <td style="text-align: center;">{{ $startTime ? $startTime->copy()->addHours(5)->format('h:i A') : '00:00:00' }}</td>
+                                                        <td style="text-align: center;">{{ $startTime && $endTime ? '01:00:00' : '00:00:00' }}</td>
+                                                        <td colspan="3" style="text-align: center;">
+                                                            @if ($startTime && $endTime)
+                                                                @php
+                                                                    $totalWithBreak = \Carbon\Carbon::parse($totalspover)->addHour()->format('H:i:s');
+                                                                @endphp
+                                                                {{ $totalWithBreak }}
+                                                            @else
+                                                                00:00:00
+                                                            @endif
+                                                        </td>
+                                                        <td style="text-align: center;">{{ $overtimeStartTime ?? '00:00:00' }}</td>
+                                                        <td style="text-align: center;">{{ $overtimeEndTime ?? '00:00:00' }}</td>
+                                                        <td style="text-align: center;">
+                                                            @if (!empty($total_ot_hours_worked))
+                                                                {{ $total_ot_hours_worked }}
+                                                            @else
+                                                                0 hours 0 minutes
+                                                            @endif
+                                                        </td>
 
+                                                        <td style="text-align: center;">  {{ $item['comp_off_remuneration'] ?? ($item['comp_off_remuneration'] ?? 'Nil') }}</td>
+                                                        <td style="text-align: center;">  {{ $item['comp_off_count'] ?? ($item['comp_off_count'] ?? 'Nil') }}</td>
+                                                        <td style="text-align: center;">
+                                                            @if (!empty($item['comp_off_dates']) && is_array($item['comp_off_dates']))
+                                                                @foreach ($item['comp_off_dates'] as $date)
+                                                                <div>{{ \Carbon\Carbon::parse($date)->format('F d, Y') }}</div>
+                                                                @endforeach
+                                                            @else
+                                                                Nil
+                                                            @endif
+                                                        </td>
 
-                                                    <td style="text-align: center;">{{ $overtimeStartTime ?? '00:00:00' }}</td>
-                                                    <td style="text-align: center;">{{ $overtimeEndTime ?? '00:00:00' }}</td>
-                                                    <td style="text-align: center;">
-                                                        @if (!empty($overtimeStartTime))
-                                                            {{ $overtimeHours }} hours {{ $overtimeMinutes }} minutes
-                                                        @else
-                                                            0 hours 0 minutes
-                                                        @endif
-                                                    </td>
-                                                    <td style="text-align: center;">NULL</td>
-                                                    <td style="text-align: center;">NULL</td>
-                                                    <td style="text-align: center;">NULL</td>
-                                                    <td style="text-align: center;">NULL</td>
-                                                    <td style="text-align: center;"></td>
-                                                    <td style="text-align: center;"></td>
-                                                    <td style="text-align: center;"></td>
-                                                </tr>
-                                            @endforeach
-                                        @endif
+                                                        <td style="text-align: center;">
+                                                            @if (!empty($item['comp_off_dates']) && is_array($item['comp_off_dates']))
+                                                                @foreach ($item['comp_off_dates'] as $date)
+                                                                <div>{{ \Carbon\Carbon::parse($date)->format('F d, Y') }}</div>
+                                                                @endforeach
+                                                            @else
+                                                                Nil
+                                                            @endif
+                                                        </td>
 
-                                        @php
-                                            $totalOvertimeHours = intdiv($totalOvertimeMinutes, 60);
-                                            $remainingMinutes = $totalOvertimeMinutes % 60;
-                                        @endphp
+                                                        <td style="text-align: center;">  {{ $item['REMARKS'] ?? ($item['REMARKS'] ?? 'Nil') }}</td>
+                                                        <td style="text-align: center;"></td>
+                                                        <td style="text-align: center;"></td>
+                                                    </tr>
+                                                @endforeach
+                                            @endif
 
-                                        <tr>
-                                            <td></td>
-                                            <td colspan="7" style="text-align: left;">
-                                                1. Total hours of over-time employment during the month
-                                            </td>
-                                            <td colspan="16" style="text-align: left;">
-                                                {{ $totalOvertimeHours }} hours {{ $remainingMinutes }} minutes
-                                            </td>
-                                        </tr>
+                                            {{-- Summary Rows --}}
+                                            <tr>
+                                                <td></td>
+                                                <td colspan="7" style="text-align: left;">
+                                                    1. Total hours of over-time employment during the month
+                                                </td>
+                                                <td colspan="16" style="text-align: left;">
+                                                
+                                                    {{ isset($calculateTotalOvertime) && !empty($calculateTotalOvertime) ? $calculateTotalOvertime : 'NULL' }}
 
-                                        <tr>
-                                            <td></td>
-                                            <td colspan="7" style="text-align: left;">2. Leave availed during the month</td>
-                                            <td colspan="16" style="text-align: left;">
-                                                {{ isset($totalLeaveCount) && !empty($totalLeaveCount) ? $totalLeaveCount : 'NULL' }}
-                                            </td>
-                                        </tr>
+                                                </td>
+                                            </tr>
 
-                                        <tr>
-                                            <td></td>
-                                            <th colspan="23" style="text-align: left;">
-                                                Note: If an employee has worked with a previous employer,
-                                                the hours worked with him may be shown in the ‘Remarks’ column.
-                                            </th>
-                                        </tr>
-                                    </tbody>
+                                            <tr>
+                                                <td></td>
+                                                <td colspan="7" style="text-align: left;">2. Leave availed during the month</td>
+                                                <td colspan="16" style="text-align: left;">
+                                                    {{ isset($totalLeaveCount) && !empty($totalLeaveCount) ? $totalLeaveCount : 'NULL' }}
+                                                </td>
+                                            </tr>
 
-                                </table>
-                            </div> <!-- .table-responsive -->
-                        </div> <!-- .card-body -->
-                    </div> <!-- .card -->
-                </div> <!-- .col-sm-12 -->
-            </div> <!-- .row -->
-        </div> <!-- .container-fluid -->
-    </div> <!-- .content-page -->
-</div> <!-- .wrapper -->
+                                            <tr>
+                                                <td></td>
+                                                <th colspan="23" style="text-align: left;">
+                                                    Note: If an employee has worked with a previous employer,
+                                                    the hours worked with him may be shown in the ‘Remarks’ column.
+                                                </th>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div> <!-- .table-responsive -->
+                            </div> <!-- .card-body -->
+                        </div> <!-- .card -->
+                    </div> <!-- .col-sm-12 -->
+                </div> <!-- .row -->
+            </div> <!-- .container-fluid -->
+            </div> <!-- .content-page -->
+            </div> <!-- .wrapper -->

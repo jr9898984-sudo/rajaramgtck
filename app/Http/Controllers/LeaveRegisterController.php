@@ -360,16 +360,16 @@ class LeaveRegisterController extends Controller
 
 
 
-    public function generateLeaveRegisterFormH($name, $branchId, $employeeId, $date, $month)
-    {
+public function generateLeaveRegisterFormH($name, $branchId, $employeeId, $date, $month)
+{
 
-        // Fetch Attendance/Leave Register Data
-        $detailsData = $this->fetchLeaveRegister($branchId, $employeeId, $date);
+    // Fetch Attendance/Leave Register Data
+    $detailsData = $this->fetchLeaveRegister($branchId, $employeeId, $date);
 
-        // Check if no records are found
-        if (empty($detailsData)) {
-            return back()->withErrors(['error' => 'No records found for the given date range.']);
-        }
+    // Check if no records are found
+    if (empty($detailsData)) {
+        return back()->withErrors(['error' => 'No records found for the given date range.']);
+    }
 
         // Convert to collection if not already
         $detailsData = collect($detailsData);
