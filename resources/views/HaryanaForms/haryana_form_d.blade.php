@@ -69,19 +69,18 @@
                                                     <td style="text-align: center;">
                                                         {{ $item['father_name'] ?? ($item['spouse_name'] ?? 'Nil') }}
                                                     </td>                                                 
-                                                    <td style="text-align: center;">  {{ $item['EARNED_WAGES_TOTAL'] ?? ($item['EARNED_WAGES_TOTAL'] ?? 'Nil') }}</td>
-                                                    <td style="text-align: center;">  {{ $item['OT'] ?? ($item['OT'] ?? 'Nil') }}</td>
+                                                    <td style="text-align: center;">  {{ $item['WAGES_ARREARS'] ?? ($item['WAGES_ARREARS'] ?? 'Nil') }}</td>
+                                                    <td style="text-align: center;">  {{ $item['OT_ARREARS'] ?? ($item['OT_ARREARS'] ?? 'Nil') }}</td>
 
-                                                    <td>1</td>
+                                                    <td style="text-align: center;">{{ !empty($item['WAGE_DUE']) ? round($item['WAGE_DUE']) : 'Nil' }}</td>
+
                                                     <td style="text-align: center;">{{   ($item['FINES'] ?? 0) + ($item['DAMAGES_LOSS'] ?? 0) + ($item['OTHER_DEDUCTION'] ?? 0) + ($item['DEDUCTIONS_TOTAL'] ?? 0) }} </td>
-                                                    <td>3</td>
+                                                    <td style="text-align: center;">{{ !empty($item['SAL_ADV_DATE']) ? \Carbon\Carbon::parse($item['SAL_ADV_DATE'])->format('M d Y') : 'Nil' }}</td>
 
                                                     <td style="text-align: center;">  {{ $item['MODE_OF_PAYMENT_CASH_CHEQUE_NO'] ?? ($item['MODE_OF_PAYMENT_CASH_CHEQUE_NO'] ?? 'Nil') }}</td>
                                                     <td></td>
                                                     <td></td>
                                                     <td style="text-align: center;">  {{ $item['REMARKS'] ?? ($item['REMARKS'] ?? 'Nil') }}</td>
-
-
 
                                                 </tr>
                                             @endforeach

@@ -37,11 +37,15 @@ class SubPayReg extends Model
         'SOCIETY',
         'INSURANCE',
         'SAL_ADV',
+        'SAL_ADV_DATE',
+        'WAGES_ARREARS',
+        'OT_ARREARS',
         'FINES',
         'DAMAGES_LOSS',
         'OTHER_DEDUCTION',
         'DEDUCTIONS_TOTAL',
         'NET_PAYABLE',
+        'WAGE_DUE',
         'MODE_OF_PAYMENT_CASH_CHEQUE_NO',
         'UNPAID_LWF',
         'EARNED_CASHLESS_FORWARD',
@@ -53,5 +57,6 @@ class SubPayReg extends Model
         'created_at',
         'updated_at',
         'comp_off_remuneration',
+        
     ];
 }

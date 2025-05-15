@@ -334,6 +334,7 @@ class AllPdfGenrationForms extends Controller
             case 'pay':
              $detailsData = collect($this->fetchPayData($name, $branchId, $startDateCycle, $endDateCycle, $branchCode));
              $detailsData = $this->harayaPayReg($detailsData);
+            //  dd(  $detailsData);
                 $totalPayableDays = 0;
                 $salaryData = 0;
                 $totalOtHours = 0;
@@ -1212,6 +1213,7 @@ class AllPdfGenrationForms extends Controller
                     $totals['Quarter_ending_december_unpaid_accumulations'] += $otherDeduction;
                 }
             }
+
 
             // Return the results along with totals
             return [
