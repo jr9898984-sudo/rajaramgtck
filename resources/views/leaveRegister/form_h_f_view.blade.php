@@ -31,9 +31,9 @@
                                                 if (!$viewFile)
                                                     continue;
                                                 if (in_array($formPrefix, ['KALR', 'KALH'])) {
-                                                    $url = url("$viewFile/{$entity['company_entity_id']}/0");
+                                                    $url = url("$viewFile/{$entity['company_entity_id']}/{$branch['branch_state_id']}/0");
                                                 } else {
-                                                    $url = url("$viewFile/{$entity['company_entity_id']}");
+                                                    $url = url("$viewFile/{$entity['company_entity_id']}/{$branch['branch_state_id']}");
                                                 }
 
                                             @endphp
@@ -42,24 +42,24 @@
                                                 <select onchange="openForm(this.value,'{{ $url }}')">
                                                     <option value="">Select Year Download (Form H)</option>
                                                     @for ($i = 0; $i < sizeof($branch['attendance_years']); $i++)
-                                                        <option value="{{ $branch['attendance_month'][$i] . '-' . $branch['attendance_years'][$i] }}">
-                                                            {{ $branch['attendance_years'][$i] }}</option>
+                                                        <option value="{{ '1-'.$branch['attendance_years'][$i]  }}">
+                                                            {{ $branch['attendance_years'][$i]}}</option>
                                                     @endfor
                                                 </select>
                                             @elseif ($formPrefix === 'KALR')
                                                 <select onchange="openForm(this.value,'{{ $url }}')">
                                                     <option value="">Select Year Download (Form F)</option>
                                                     @for ($i = 0; $i < sizeof($branch['attendance_years']); $i++)
-                                                        <option value="{{ $branch['attendance_month'][$i] . '-' . $branch['attendance_years'][$i] }}">
+                                                        <option value="{{  '1-'.$branch['attendance_years'][$i] }}">
                                                             {{ $branch['attendance_years'][$i] }}</option>
                                                     @endfor
                                                 </select>
                                             @elseif ($formPrefix === 'TNLR')
                                                 <select onchange="openForm(this.value,'{{ $url }}')">
                                                     <option value="">Select Year Download (Form X)</option>
-                                                    @for ($i = 0; $i < sizeof($branch['attendance_years']); $i++)
-                                                        <option value="{{ $branch['attendance_month'][$i] . '-' . $branch['attendance_years'][$i] }}">
-                                                            {{ $branch['attendance_years'][$i] }}</option>
+                                                    @for ($i = 0; $i < sizeof($branch['attendance_month']); $i++)
+                                                        <option value="{{  $branch['attendance_month'][$i] }}">
+                                                            {{ $branch['attendance_month'][$i] }}</option>
                                                     @endfor
                                                 </select>
                                             @else
