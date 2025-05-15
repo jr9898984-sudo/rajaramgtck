@@ -33,7 +33,6 @@ class AttendanceController extends Controller
     if (!empty($formattedData['error'])) {  
         return back()->with('error', $formattedData['error']);
     }
-    
     if (empty($formattedData['data'])) {
         return back()->with('error', 'Uploaded file is empty or invalid.');
     }
@@ -70,6 +69,7 @@ class AttendanceController extends Controller
             $employeeId = $result['emp_company_job_id'] ?? null;
             $checkedStatus = $result['checkedstatus'];
             unset($result['checkedstatus'], $result['status'], $result['emp_company_job_id']);
+
     
             $data = [
                 'employee_id'        => $employeeId,
@@ -333,10 +333,39 @@ class AttendanceController extends Controller
     $comparisonResults = [];
     $processedEmployeeIds = [];
 
+    // Trim all values first
+    $uploadedData = array_map(function ($row) {
+        return array_map(fn($value) => trim($value), $row);
+    }, $uploadedData);
+
+    // Remove rows where all values are empty
     $uploadedData = array_filter($uploadedData, function ($row) {
-        // Remove rows where all values are null or empty
-        return array_filter($row, fn($value) => !is_null($value) && $value !== '') !== [];
+        return array_filter($row, fn($value) => $value !== '') !== [];
     });
+
+
+
+    foreach ($uploadedData as &$row) {
+        foreach (['OT_FROM_TIME', 'OT_TO_TIME'] as $timeField) {
+            if (isset($row[$timeField]) && is_numeric($row[$timeField])) {
+                $excelTime = (float) $row[$timeField]; // e.g., 0.75
+
+                // Excel time is fraction of a 24-hour day
+                $totalMinutes = round($excelTime * 24 * 60);
+
+                $hours = floor($totalMinutes / 60);
+                $minutes = $totalMinutes % 60;
+
+                $carbonTime = Carbon::createFromTime($hours, $minutes);
+                $row[$timeField] = $carbonTime->format('g:i A'); // Replace original field
+            }
+        }
+    }
+    unset($row);
+
+
+
+    // Match employees
     foreach ($uploadedData as $row) {
         $employeeId = $row['EMPLOYEE_ID'] ?? null;
         $status = 'EmployeeNotFound';
@@ -345,12 +374,12 @@ class AttendanceController extends Controller
         if ($employeeId) {
             if (in_array($employeeId, $processedEmployeeIds)) {
                 $comparisonResults[] = array_merge($row, ['status' => 'DuplicateEmployeeFound']);
-                continue;  // Skip further processing for this row
+                continue;
             }
             $processedEmployeeIds[] = $employeeId;
         }
 
-        // Find employee in the collection
+        // Find employee
         $employee = $employees->firstWhere('employee_id', $employeeId);
         if ($employee) {
             $status = 'EmployeeFound';
@@ -368,6 +397,7 @@ class AttendanceController extends Controller
 
     return $comparisonResults;
 }
+
 
 private function isAttendanceUploadAllowed(array $formattedData, $employees, $matchedResults)
 {
