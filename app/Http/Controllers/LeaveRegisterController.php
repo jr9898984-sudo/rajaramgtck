@@ -299,7 +299,7 @@ public function fetchLeaveRegister($branchSelect, $employeeId, $date)
 
 public function generateLeaveRegisterFormH($name, $branchId, $employeeId, $date, $month)
 {
-    
+     
     // Fetch Attendance/Leave Register Data
     $detailsData = $this->fetchLeaveRegister($branchId, $employeeId, $date);
     
