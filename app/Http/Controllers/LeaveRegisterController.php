@@ -252,7 +252,7 @@ class LeaveRegisterController extends Controller
                 'branch_id' => $items->first()->company_branch_id,
                 'entity_id' => $items->first()->company_entity_id,
                 'company_id' => $items->first()->company_id,
-                'attendance_years' => $items->pluck('attendance_year')->unique()->sort()->values()->all(),
+
                 'attendance_month_year' => $items->pluck('attendance_year_month')->unique()->sort()->values()->all(),
             ];
         })->values();
@@ -263,7 +263,7 @@ class LeaveRegisterController extends Controller
             foreach ($company['entities'] as &$entity) {
                 foreach ($entity['branches'] as &$branch) {
                     $branchId = $branch['company_branch_id'];
-                    $branch['attendance_years'] = $attendanceMap[$branchId]['attendance_years'] ?? [];
+                    $branch['attendance_years'] = $attendanceMap[$branchId]['attendance_month_year'] ?? [];
                     $branch['attendance_month'] = $attendanceMap[$branchId]['attendance_month_year'] ?? [];
                 }
             }
