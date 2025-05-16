@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <title> {{env('APP_NAME')}}</title>
 
-    <!-- Favicon --> 
+    <!-- Favicon -->
     <link rel="shortcut icon" href="/assets/img/logo.ico" />
 
     <link rel="stylesheet" href="../assets/css/backend-plugin.min.css">
@@ -33,7 +33,7 @@
                     <div class="col-md-5 col-sm-12 col-12 align-self-center">
                         <div class="sign-user_card" style = "border: 2px solid white;">
 
-                            <img src="https://www.greentickhr.com/assets/img/logo.svg" class="mb-3 img-fluid rounded-normal light-logo logo" alt="logo">
+                            <img src="assets/img/logo.svg" class="mb-3 img-fluid rounded-normal light-logo logo" alt="logo">
                             <p style="color: white;">Admin Panel</p>
                             @if (session('error'))
                             <div class="alert alert-info" role="alert">
@@ -61,7 +61,7 @@
                                             <input class="floating-input form-control" name="password" type="password" placeholder=" " required>
                                             <label>Password</label>
                                         </div>
-                                    </div>  
+                                    </div>
                                 </div>
                                 <button type="submit" class="btn btn-primary">Sign In</button>
                             </form>
@@ -80,7 +80,7 @@
     <script src="../assets/js/customizer.js" defer></script>
     <script src="../assets/js/chart-custom.js" defer></script>
     <!--PDF-->
-   
+
     <script src="../assets/js/app.js" defer></script>
     <script src="../assets/js/doc-viewer.js" defer></script>
 </body>
