@@ -36,8 +36,8 @@
         <div class="iq-sidebar sidebar-default">
             <div class="iq-sidebar-logo d-flex align-items-center justify-content-between">
                 <a href="index.html" class="header-logo">
-                    <img src="https://www.greentickhr.com/assets/img/logo.svg" class="img-fluid rounded-normal light-logo" alt="logo">
-                    <img src="https://www.greentickhr.com/assets/img/logo.svg" class="img-fluid rounded-normal darkmode-logo" alt="logo">
+                    <img src="assets/img/logo.svg" class="img-fluid rounded-normal light-logo" alt="logo">
+                    <img src="assets/img/logo.svg" class="img-fluid rounded-normal darkmode-logo" alt="logo">
                 </a>
                 <div class="iq-menu-bt-sidebar">
                     <i class="las la-bars wrapper-menu"></i>
