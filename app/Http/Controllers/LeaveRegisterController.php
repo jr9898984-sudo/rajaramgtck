@@ -308,15 +308,17 @@ class LeaveRegisterController extends Controller
     }
 
 
-    public function fetchLeaveRegister($branchSelect, $employeeId, $date)
+    public function fetchLeaveRegister($branchSelect, $employeeId, $date,$month)
     {
-        if ($date == date('Y')) {
-            $endDate = $date . date('-m-d');
-            $startDate = date('Y-m-d', strtotime($date . '-01-01'));
+        if ($date == date('Y') && $month==date('m')-1) {
+            $endDate = $date .'-'.$month. date('-d');
+            $endDate=date('Y-m-t',strtotime($date .'-'.$month. date('-d')));
+            $startDate = date('Y-m-01', strtotime($date .'-'.$month. '-01'));
         } else {
-            $endDate = $date . date('-12-31');
-            $startDate = date('Y-m-d', strtotime($date . '-01-01'));
-            echo $startDate, $endDate;
+            $endDate = $date .'-'.$month. date('-01');
+            $endDate=date('Y-m-t',strtotime($date .'-'.$month. date('-d')));
+            $startDate = date('Y-m-d', strtotime($date .'-'.$month. '-01'));
+
         }
 
 
@@ -412,7 +414,7 @@ class LeaveRegisterController extends Controller
     {
 
         // Fetch Attendance/Leave Register Data
-        $detailsData = $this->fetchLeaveRegister($branchId, $employeeId, $date);
+        $detailsData = $this->fetchLeaveRegister($branchId, $employeeId, $date,$month);
 
         // Check if no records are found
         if (empty($detailsData)) {
@@ -458,7 +460,7 @@ class LeaveRegisterController extends Controller
     {
 
         // Fetch Attendance/Leave Register Data
-        $detailsData = $this->fetchLeaveRegister($branchId, $employeeId, $date);
+        $detailsData = $this->fetchLeaveRegister($branchId, $employeeId, $date,$month);
 
         // Check if no records are found
         if (empty($detailsData)) {
