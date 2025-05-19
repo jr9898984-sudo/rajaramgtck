@@ -31,9 +31,9 @@
                                                 if (!$viewFile)
                                                     continue;
                                                 if (in_array($formPrefix, ['KALR', 'KALH'])) {
-                                                    $url = url("$viewFile/{$entity['company_entity_id']}/{$branch['branch_state_id']}/0");
+                                                    $url = url("$viewFile/{$branch['company_branch_id']}/{$branch['branch_state_id']}/0");
                                                 } else {
-                                                    $url = url("$viewFile/{$entity['company_entity_id']}/{$branch['branch_state_id']}");
+                                                    $url = url("$viewFile/{$branch['company_branch_id']}/{$branch['branch_state_id']}");
                                                 }
 
                                             @endphp
