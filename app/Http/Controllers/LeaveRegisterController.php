@@ -310,14 +310,14 @@ class LeaveRegisterController extends Controller
 
     public function fetchLeaveRegister($branchSelect, $employeeId, $date,$month)
     {
-        if ($date == date('Y') && $month==date('m')-1) {
+        if ($date == date('Y')) {
             $endDate = $date .'-'.$month. date('-d');
             $endDate=date('Y-m-t',strtotime($date .'-'.$month. date('-d')));
-            $startDate = date('Y-m-01', strtotime($date .'-'.$month. '-01'));
+            $startDate = date('Y-01-01', strtotime($date .'-'.$month. '-01'));
         } else {
             $endDate = $date .'-'.$month. date('-01');
             $endDate=date('Y-m-t',strtotime($date .'-'.$month. date('-d')));
-            $startDate = date('Y-m-d', strtotime($date .'-'.$month. '-01'));
+            $startDate = date('Y-01-01', strtotime($date .'-'.$month. '-01'));
 
         }
 
