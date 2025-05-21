@@ -1,28 +1,25 @@
 <?php
+
 namespace App\Exports;
 
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
+use Maatwebsite\Excel\Concerns\WithEvents;
+use Maatwebsite\Excel\Events\AfterSheet;
 use App\Models\ContentRegister;
 
-class PersonalandJobSampleExcel implements FromCollection, WithHeadings
+class PersonalandJobSampleExcel implements FromCollection, WithHeadings, WithEvents
 {
-    /**
-    * @return \Illuminate\Support\Collection
-    */
+    protected $secondRowHeaders = [];
+    protected $requiredHeaderIndexes = [];
+
     public function collection()
     {
-        return collect([]); // No data rows, just headers
+        return collect([]);
     }
 
-
-
-    /**
-     * Extract and return headers grouped by section dynamically from the database.
-     */
     public function headings(): array
     {
-        // Define the pages that represent different sections
         $pages = [
             'personal-details',
             'contact-details',
@@ -33,44 +30,66 @@ class PersonalandJobSampleExcel implements FromCollection, WithHeadings
         ];
 
         $headers = [];
-        $sections = []; // To store section names
+        $sections = [];
 
-        // Loop through each page to get headers
+        $columnIndex = 0;
+
         foreach ($pages as $page) {
-            // Query the database to fetch the content for each page
             $contentRegister = ContentRegister::where('page_name', $page)
                 ->where('is_active', '1')
                 ->first();
 
-            // Check if the content exists and is valid
             if ($contentRegister && !empty($contentRegister->header_details)) {
                 $decodedContent = json_decode($contentRegister->header_details, true);
 
                 if (is_array($decodedContent)) {
-                    // Extract the headers for each section (using keys from the decoded content)
-                    $headers[] = array_keys($decodedContent);
-                    $sections[] = strtoupper(str_replace('-', '_', $page)); // Convert page name to section header (e.g., 'PERSONAL_DETAILS')
+                    $columnNames = array_keys($decodedContent);
+                    $headers[] = $columnNames;
+                    $sections[] = strtoupper(str_replace('-', '_', $page));
+
+                    // Store actual headers and track required ones
+                    foreach ($decodedContent as $field => $rule) {
+                        $this->secondRowHeaders[] = $field;
+                        if (strtolower($rule) === 'required') {
+                            $this->requiredHeaderIndexes[] = $columnIndex;
+                        }
+                        $columnIndex++;
+                    }
                 }
             }
         }
 
-        // Prepare the first row (section headers)
         $firstRow = [];
-        // Prepare the second row (actual column headers)
         $secondRow = [];
 
-        // Loop through headers and section names to fill both rows
         foreach ($headers as $index => $sectionHeaders) {
-            // Add section name to the first row and empty cells to align headers
             $firstRow[] = $sections[$index];
             $firstRow = array_merge($firstRow, array_fill(0, count($sectionHeaders) - 1, ''));
-
-            // Add the actual headers to the second row
             $secondRow = array_merge($secondRow, $sectionHeaders);
         }
 
-        // Return the first and second rows: first for section names, second for actual headers
+        // Save for use in styling
+        $this->secondRowHeaders = $secondRow;
+
         return [$firstRow, $secondRow];
     }
 
+    public function registerEvents(): array
+    {
+        return [
+            AfterSheet::class => function (AfterSheet $event) {
+                foreach ($this->requiredHeaderIndexes as $index) {
+                    $columnLetter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($index + 1);
+                    $cell = $columnLetter . '2'; // Second row is the actual header
+
+                    $event->sheet->getDelegate()->getStyle($cell)->applyFromArray([
+                        'font' => [
+                            'color' => ['rgb' => 'FF0000'],
+                            'bold' => true,
+                        ],
+                    ]);
+                }
+            }
+        ];
+    }
 }
