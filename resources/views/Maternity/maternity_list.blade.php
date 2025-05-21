@@ -74,7 +74,7 @@
                                                         <td>
                                                             @if(!empty($branch['form_prefix']))
                                                             <a class="btn btn-primary btn-sm" 
-                                                                href="{{ url('maternity-form-generate/' . ($branch['form_prefix'] ?? 'N/A') . '/' . $branch['branch_entity_id'] . '/' . ($branch['employee_id'] ?? 'N/A') . '/' . \Carbon\Carbon::parse($branch['maternity_start_date'])->year . '/' . ($branch['state_id'] ?? 'N/A')) }}">
+                                                                href="{{ url('maternity-form-generate/' . ($branch['form_prefix'] ?? 'N/A') . '/' . $branch['branch_entity_id'] . '/' . ($branch['employee_id'] ?? 'N/A') . '/' . \Carbon\Carbon::parse($branch['monthly_start_date'])->year . '/' . ($branch['state_id'] ?? 'N/A')) }}">
                                                                     Download
                                                                 </a>
 
