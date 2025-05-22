@@ -1930,6 +1930,7 @@ class AllPdfGenrationForms extends Controller
                     'mb.*',
                     'epd.father_name',
                     'epd.spouse_name',
+                    'epd.date_of_birth',
                     'ce.nature_of_work',
                     'ar.emp_details',
                     'ar.is_active as attendance_status',
@@ -1976,6 +1977,8 @@ class AllPdfGenrationForms extends Controller
                     'epd.middle_name',
                     'epd.last_name',
                     'epd.spouse_name',
+                    'epd.date_of_birth',
+
 
                     'ce.nature_of_work',
                     'ej.group_date_of_joining',
@@ -2028,6 +2031,9 @@ class AllPdfGenrationForms extends Controller
                     'branch_address' => $first->branch_address,
                     'location_code' => $first->location_code,
                     'state' => $first->state_name,
+                    'date_of_birth' => $first->date_of_birth,
+                    'age' => \Carbon\Carbon::parse($first->date_of_birth)->age,
+
 
                     // Properly mapped maternity benefit fields from $first
                     'maternity_start_date' => $first->maternity_start_date,
@@ -2111,68 +2117,75 @@ class AllPdfGenrationForms extends Controller
             $state = $request->input('state');
             $branchSelect = $request->input('branch');
 
-           $subQuery = DB::table('attendance_register')
-            ->select(
-                DB::raw('employee_id'),
-                DB::raw('YEAR(monthly_start_date) as year'),
-                DB::raw('MAX(monthly_start_date) as latest_month')
-            )
-            ->groupBy('employee_id', DB::raw('YEAR(monthly_start_date)'));
+          
 
-        $maternityRecords = DB::table('attendance_register')
-            ->joinSub($subQuery, 'latest_attendance', function ($join) {
-                $join->on('attendance_register.employee_id', '=', 'latest_attendance.employee_id')
-                    ->on(DB::raw('YEAR(attendance_register.monthly_start_date)'), '=', 'latest_attendance.year')
-                    ->on('attendance_register.monthly_start_date', '=', 'latest_attendance.latest_month');
-            })
-            ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
-            ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
-            ->join('company_branch', 'company_branch.branch_entity_id', '=', 'attendance_register.branch_entity_id')
-            ->join('company', 'company.company_id', '=', 'company_branch.company_id')
-            ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
-            ->where('employee_personal_details.gender', 'Female')
-            ->select(
-                DB::raw("CONCAT(
-                    IFNULL(employee_personal_details.first_name, ''), ' ',
-                    IFNULL(employee_personal_details.middle_name, ''), ' ',
-                    IFNULL(employee_personal_details.last_name, '')
-                ) as fullname"),
-                'employee_personal_details.gender',
-                'company_branch.branch_prefix',
-                'company_branch.branch_name',
-                'company_branch.branch_entity_id',
-                'states.state_name',
-                'states.id as state_id',
-                'company.company_name',
-                'attendance_register.monthly_start_date',
-                'attendance_register.branch_entity_id',
-                'emp_company_table.employee_id'
-            )
-            ->groupBy(
-                'employee_personal_details.first_name',
-                'employee_personal_details.middle_name',
-                'employee_personal_details.last_name',
-                'employee_personal_details.gender',
-                'company_branch.branch_prefix',
-                'company_branch.branch_name',
-                'company_branch.branch_entity_id',
-                'states.state_name',
-                'states.id',
-                'company.company_name',
-                'attendance_register.monthly_start_date',
-                'attendance_register.branch_entity_id',
-                'emp_company_table.employee_id'
-            )
-            ->get();
-            // Fetch state-wise forms with 'MF' prefix
+        $subQuery = DB::table('attendance_register')
+                ->select(
+                    DB::raw('employee_id'),
+                    DB::raw('YEAR(monthly_start_date) as year'),
+                    DB::raw('MAX(monthly_start_date) as latest_month')
+                )
+                ->groupBy('employee_id', DB::raw('YEAR(monthly_start_date)'))
+                ->havingRaw('MAX(monthly_start_date) >= "2024-01-01"'); // Only include records from 2024 onwards
+
+            // Step 2: Main query using the subquery
+            $maternityRecords = DB::table('attendance_register')
+                ->joinSub($subQuery, 'latest_attendance', function ($join) {
+                    $join->on('attendance_register.employee_id', '=', 'latest_attendance.employee_id')
+                        ->on(DB::raw('YEAR(attendance_register.monthly_start_date)'), '=', 'latest_attendance.year')
+                        ->on('attendance_register.monthly_start_date', '=', 'latest_attendance.latest_month');
+                })
+                ->join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
+                ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
+                ->join('company_branch', 'company_branch.branch_entity_id', '=', 'attendance_register.branch_entity_id')
+                ->join('company', 'company.company_id', '=', 'company_branch.company_id')
+                ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
+                ->where('employee_personal_details.gender', 'Female')
+                ->select(
+                    DB::raw("CONCAT(
+                        IFNULL(employee_personal_details.first_name, ''), ' ',
+                        IFNULL(employee_personal_details.middle_name, ''), ' ',
+                        IFNULL(employee_personal_details.last_name, '')
+                    ) as fullname"),
+                    'employee_personal_details.gender',
+                    'company_branch.branch_prefix',
+                    'company_branch.branch_name',
+                    'company_branch.branch_entity_id',
+                    'states.state_name',
+                    'states.id as state_id',
+                    'company.company_name',
+                    'attendance_register.monthly_start_date',
+                    'attendance_register.branch_entity_id',
+                    'emp_company_table.employee_id'
+                )
+                ->groupBy(
+                    'employee_personal_details.first_name',
+                    'employee_personal_details.middle_name',
+                    'employee_personal_details.last_name',
+                    'employee_personal_details.gender',
+                    'company_branch.branch_prefix',
+                    'company_branch.branch_name',
+                    'company_branch.branch_entity_id',
+                    'states.state_name',
+                    'states.id',
+                    'company.company_name',
+                    'attendance_register.monthly_start_date',
+                    'attendance_register.branch_entity_id',
+                    'emp_company_table.employee_id'
+                )
+                ->get();
+
+            // Step 3: Get unique state IDs
             $stateIds = $maternityRecords->pluck('state_id')->unique();
+
+            // Step 4: Fetch state-wise forms with 'MF' prefix
             $stateWiseForms = StateWiseAllForms::whereIn('state_id', $stateIds)
                 ->where('form_prefix', 'LIKE', '%MF%')
                 ->select('state_id', 'form_prefix', 'form_name')
                 ->get()
                 ->groupBy('state_id');
 
-            // Organize data by state and branch
+            // Step 5: Organize data by state and branch
             $data['maternity'] = $maternityRecords->groupBy('state_id')->map(function ($stateGroup, $stateId) use ($stateWiseForms) {
                 $stateForms = $stateWiseForms[$stateId] ?? collect();
                 $firstForm = $stateForms->first();
@@ -2185,6 +2198,7 @@ class AllPdfGenrationForms extends Controller
                             $formName = $firstForm->form_name ?? null;
                             $companyName = $record->company_name ?? '';
 
+                            // Replace 'Granary' in form_name with actual company name if applicable
                             if (!empty($formName) && str_contains($formName, 'Granary')) {
                                 $formName = str_replace('Granary', $companyName, $formName);
                             }
@@ -2207,8 +2221,6 @@ class AllPdfGenrationForms extends Controller
                 ];
             });
 
-            // Uncomment this to debug the final structured data
-             //dd($data);
 
             return view('admin-main-view', $data);
         }
