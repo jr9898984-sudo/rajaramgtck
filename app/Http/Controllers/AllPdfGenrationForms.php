@@ -4216,6 +4216,7 @@ public function otFormData($branchSelect, $year, $month)
         $fallback = PayRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
             ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
             ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
+            ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
             ->where('pay_register.branch_entity_id', $branchSelect)
             ->whereYear('pay_register.monthly_start_date', $year)
             ->whereMonth('pay_register.monthly_start_date', $month)
@@ -4223,7 +4224,9 @@ public function otFormData($branchSelect, $year, $month)
                 'company_branch.branch_address',
                 'company.company_name',
                 'company_branch.location_code',
-                'pay_register.monthly_start_date'
+                'pay_register.monthly_start_date',
+                'states.state_name'
+
             )
             ->first();
 
@@ -4237,7 +4240,7 @@ public function otFormData($branchSelect, $year, $month)
             'department' => 'NIL',
             'earned_wages_total' => 'NIL',
             'payable_days' => 'NIL',
-            'state_name' => 'NIL',
+            'state_name' => $fallback->state_name ?? 'NIL',
             'monthly_start_date' => $fallback->monthly_start_date ?? 'NIL',
             'ot_hours' => 'NIL',
             'ot_dates' => [],
@@ -4406,6 +4409,7 @@ public function otFormData($branchSelect, $year, $month)
         public function generateotpdf($branchId, $year, $month, $prefix, $state_id) {
             // Fetch OT form data
             $detailsData = $this->otFormData($branchId, $year, $month, $state_id);
+            //dd($detailsData);
             // If no data, return error
             if ($detailsData->isEmpty()) {
                 return back()->withErrors(['error' => 'No form data available for the given parameters.']);
