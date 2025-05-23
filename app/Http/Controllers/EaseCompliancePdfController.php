@@ -223,6 +223,8 @@ class EaseCompliancePdfController extends Controller
             return $item;
         }
 
+            $month = date('M', strtotime($startDateCycle)); // e.g. "Jan", "Nov", "Feb"
+            $year = date('Y', strtotime($startDateCycle));
         // Step 1: Filter date keys that match dd-MM-yyyy format
         $dateKeys = array_filter(array_keys($attendanceEmpDetails), function ($key) {
             return preg_match('/^\d{2}-\d{2}-\d{4}$/', $key);
@@ -329,6 +331,8 @@ class EaseCompliancePdfController extends Controller
             'company_name' => $item->company_name,
             'branch_address' => $item->branch_address,
             'emp_name' => $item->emp_name,
+            'month' =>$month,
+            'year' =>$year,
             'monthly_start_date' => $item->monthly_start_date,
             'location_code' => $item->location_code,
             'state_name' => $item->state_name,
@@ -385,7 +389,6 @@ class EaseCompliancePdfController extends Controller
             'page' => $pdfViewName,
             'is_pdf' => true,
         ];
-    
         // Generate PDF using DomPDF
         $pdf = PDF::loadView($data['page'], $data)->setPaper('a2', 'landscape');
     

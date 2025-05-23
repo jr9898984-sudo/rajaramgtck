@@ -104,7 +104,7 @@
                                             <th colspan="7" style="text-align: left;">LIN</th>
                                             <td colspan="6" style="text-align: left;">
                                                 @if (isset($details) && isset($details[0]))
-                                                    {{ isset($details[0]['lin_number']) ? $details[0]['lin_number'] : 'Nil' }}
+                                                    {{ isset($details[0]['lin_number']) ? $details[0]['lin_number'] : 'NIL' }}
                                                 @else
                                                     Nil
                                                 @endif
@@ -115,7 +115,7 @@
                                             <th colspan="2" style="text-align: left;">Name of Owner</th>
                                             <td colspan="9" style="text-align: left;">
                                                 @if (isset($details) && isset($details[0]))
-                                                    {{ isset($details[0]['emp_name']) ? $details[0]['emp_name'] : 'Nil' }}, Director
+                                                    {{ isset($details[0]['emp_name']) ? $details[0]['emp_name'] : 'NIL' }}, Director
                                                 @else
                                                     Nil
                                                 @endif
@@ -124,12 +124,12 @@
 
                                             <td colspan="3" style="text-align: left;">
                                                 <strong>Month:</strong>
-                                                {{ isset($details) && isset($details[0]->monthly_start_date) ? \Carbon\Carbon::parse($details[0]->monthly_start_date)->format('F') : 'Nil' }}
+                                                {{ isset($details) && isset($details[0]['month']) ? $details[0]['month'] : 'NIl' }}
                                             </td>
 
                                             <td colspan="12" style="text-align: left;">
                                                 <strong>Year:</strong>
-                                                {{ isset($details) && isset($details[0]->monthly_start_date) ? \Carbon\Carbon::parse($details[0]->monthly_start_date)->format('Y') : 'Nil' }}
+                                                {{ isset($details) && isset($details[0]['year']) ? $details[0]['year'] : 'NIl' }}
                                             </td>
 
                                         </tr>

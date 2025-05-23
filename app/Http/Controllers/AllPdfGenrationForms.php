@@ -1066,10 +1066,16 @@ class AllPdfGenrationForms extends Controller
             return $item;
         });
     }
-
-        public function fetchFormBData($branchSelect, $year)
+    
+            public function fetchFormBData($branchSelect, $year)
         {
-            // Fetch pay register details with necessary joins
+            $quarterMonths = [
+                'Quarter_ending_march' => [1, 2, 3],
+                'Quarter_ending_june' => [4, 5, 6],
+                'Quarter_ending_september' => [7, 8, 9],
+                'Quarter_ending_december' => [10, 11, 12],
+            ];
+
             $payRegisterDetails = PayRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
                 ->join('sub_pay_reg as spr', 'spr.pay_reg_id', '=', 'pay_register.pay_reg_id')
                 ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
@@ -1077,175 +1083,274 @@ class AllPdfGenrationForms extends Controller
                 ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
                 ->where('pay_register.branch_entity_id', $branchSelect)
                 ->whereYear('pay_register.monthly_start_date', $year)
-
                 ->where('emp_company_table.is_active', 1)
                 ->select(
                     'pay_register.employee_id',
-                    'company.company_name',
-                    'company_branch.location_code',
-                    'states.state_name',
-                    'spr.*',
-                    'states.id',
-                    'company_branch.branch_address',
-                    'company_branch.branch_entity_id',
                     'pay_register.monthly_start_date',
-                    'pay_register.monthly_end_date'
+                    'spr.BASIC',
+                    'spr.OT',
+                    'spr.DA_VDA',
+                    'spr.UNPAID_LWF',
+                    'spr.GRATUITY_AMOUNT',
+                    'spr.PT',
+                    'spr.PF',
+                    'spr.ESI',
+                    'spr.TDS',
+                    'spr.FINES',
+                    'spr.DAMAGES_LOSS',
+                    'spr.OTHER_DEDUCTION',
+                    'spr.ATTENDANCE_BONUS',
+                    'company.company_name',
+                    'company_branch.branch_address',
+                    'company_branch.location_code',
+                    'states.id as state_id',
+                    'states.state_name'
                 )
-                ->selectRaw('YEAR(pay_register.monthly_start_date) as year')
-                ->groupBy('pay_register.employee_id', 'company.company_name', 'company_branch.location_code', 'states.state_name', 'company_branch.branch_address')
                 ->get();
 
-            // Initialize totals
-            $totals = [
-                'Quarter_ending_march_total' => 0,
-                'Quarter_ending_june_total' => 0,
-                'Quarter_ending_september_total' => 0,
-                'Quarter_ending_december_total' => 0,
-                'Quarter_ending_march_OT' => 0,
-                'Quarter_ending_june_OT' => 0,
-                'Quarter_ending_september_OT' => 0,
-                'Quarter_ending_december_OT' => 0,
-                'Quarter_ending_marchtotal_DA_VDA' => 0,
-                'Quarter_ending_june_DA_VDA' => 0,
-                'Quarter_ending_september_DA_VDA' => 0,
-                'Quarter_ending_december_DA_VDA' => 0,
-                'Quarter_ending_marchtotal_basic' => 0,
-                'Quarter_ending_june_total_basic' => 0,
-                'Quarter_ending_september_total_basic' => 0,
-                'Quarter_ending_december_total_basic' => 0,
-                'Quarter_ending_marchtotal_LWF' => 0,
-                'Quarter_ending_june_LWF' => 0,
-                'Quarter_ending_september_LWF' => 0,
-                'Quarter_ending_december_LWF' => 0,
-                'Quarter_ending_marchtotal_gratuity' =>0,
-                'Quarter_ending_june_gratuity' =>0,
-                'Quarter_ending_september_gratuity' =>0,
-                'Quarter_ending_december_gratuity' =>0,
-                'Quarter_ending_march_standard_order' =>0,
-                'Quarter_ending_june_standard_order' =>0,
-                'Quarter_ending_september_standard_order' =>0,
-                'Quarter_ending_december_standard_order' =>0,
-                'Quarter_ending_march_deduction_wages' =>0,
-                'Quarter_ending_june_deduction_wages' =>0,
-                'Quarter_ending_september_deduction_wages' =>0,
-                'Quarter_ending_december_deduction_wages' =>0,
-                'Quarter_ending_march_bonus' =>0,
-                'Quarter_ending_june_bonus' =>0,
-                'Quarter_ending_september_bonus' =>0,
-                'Quarter_ending_december_bonus' =>0,
-                'Quarter_ending_march_unpaid_accumulations' =>0,
-                'Quarter_ending_june_unpaid_accumulations' =>0,
-                'Quarter_ending_september_unpaid_accumulations' =>0,
-                'Quarter_ending_december_unpaid_accumulations' =>0,
+            $firstRecord = $payRegisterDetails->first();
+            $company_name = $firstRecord->company_name ?? 'NIL';
+            $branch_address = $firstRecord->branch_address ?? 'NIL';
+            $location_code = $firstRecord->location_code ?? 'NIL';
+            $state_name = $firstRecord->state_name ?? 'NIL';
+            $state_id = $firstRecord->state_id ?? 'NIL';
 
-            ];
 
-            // Iterate over each pay register detail to calculate totals
-            foreach ($payRegisterDetails as $payRegister) {
-                    $basic = (float) ($payRegister->BASIC ?? 0);
-                    $ot = (float) ($payRegister->OT ?? 0);
-                    $daVda = (float) ($payRegister->DA_VDA ?? 0);
-                    $lwf = (float) ($payRegister->UNPAID_LWF ?? 0);
-                    $gratuity = (float) ($payRegister->GRATUITY_AMOUNT ?? 0);
-                    $pt = (float) ($payRegister->PT ?? 0);
-                    $pf = (float) ($payRegister->PF ?? 0);
-                    $esi = (float) ($payRegister->ESI ?? 0);
-                    $tds = (float) ($payRegister->TDS ?? 0);
-                    $fines = (float) ($payRegister->FINES ?? 0);
-                    $damages = (float) ($payRegister->DAMAGES_LOSS ?? 0);
-                    $otherDeduction = (float) ($payRegister->OTHER_DEDUCTION ?? 0);
-                    $bonus = (float) ($payRegister->ATTENDANCE_BONUS ?? 0);
+            $totals = [];
 
-                // Determine which quarter the entry belongs to
-                $startMonth = \Carbon\Carbon::parse($payRegister->monthly_start_date)->month;
-                $endMonth = \Carbon\Carbon::parse($payRegister->monthly_end_date)->month;
+            foreach ($quarterMonths as $quarterKey => $months) {
+                $filtered = $payRegisterDetails->filter(function ($item) use ($months) {
+                    $month = (int) date('n', strtotime($item->monthly_start_date));
+                    return in_array($month, $months);
+                });
 
-                // Accumulate totals based on the quarter
-                if ($startMonth <= 3 && $endMonth >= 3) {
-                    $totals['Quarter_ending_march_total'] += $basic + $ot + $daVda + $lwf + $pt + $pf + $esi + $tds + $fines + $damages + $otherDeduction;
-                    $totals['Quarter_ending_marchtotal_basic'] += $basic;
-                    $totals['Quarter_ending_march_OT'] += $ot;
-                    $totals['Quarter_ending_marchtotal_DA_VDA'] += $daVda;
-                    $totals['Quarter_ending_marchtotal_LWF'] += $lwf;
-                    $totals['Quarter_ending_marchtotal_gratuity'] += $gratuity;
-                    $totals['Quarter_ending_march_standard_order'] += $pt + $pf + $esi + $tds + $lwf;
-                    $totals['Quarter_ending_march_deduction_wages'] += $fines + $damages + $otherDeduction;
-                    $totals['Quarter_ending_march_bonus'] += $bonus;
-                    $totals['Quarter_ending_march_unpaid_accumulations'] += $otherDeduction;
-                }
+                foreach ($filtered as $item) {
+                    // Cast all numeric fields to float to avoid null issues
+                    $basic = (float) ($item->BASIC ?? 0);
+                    $ot = (float) ($item->OT ?? 0);
+                    $daVda = (float) ($item->DA_VDA ?? 0);
+                    $lwf = (float) ($item->UNPAID_LWF ?? 0);
+                    $gratuity = (float) ($item->GRATUITY_AMOUNT ?? 0);
+                    $pt = (float) ($item->PT ?? 0);
+                    $pf = (float) ($item->PF ?? 0);
+                    $esi = (float) ($item->ESI ?? 0);
+                    $tds = (float) ($item->TDS ?? 0);
+                    $fines = (float) ($item->FINES ?? 0);
+                    $damages = (float) ($item->DAMAGES_LOSS ?? 0);
+                    $otherDeduction = (float) ($item->OTHER_DEDUCTION ?? 0);
+                    $bonus = (float) ($item->ATTENDANCE_BONUS ?? 0);
 
-                if ($startMonth <= 6 && $endMonth >= 6) {
-                    $totals['Quarter_ending_june_total'] += $basic + $ot + $daVda + $lwf + $pt + $pf + $esi + $tds + $fines + $damages + $otherDeduction;
-                    $totals['Quarter_ending_june_total_basic'] += $basic;
-                    $totals['Quarter_ending_june_OT'] += $ot;
-                    $totals['Quarter_ending_june_DA_VDA'] += $daVda;
-                    $totals['Quarter_ending_june_LWF'] += $lwf;
-                    $totals['Quarter_ending_june_gratuity'] += $gratuity;
-                    $totals['Quarter_ending_june_standard_order'] += $pt + $pf + $esi + $tds + $lwf;
-                    $totals['Quarter_ending_june_deduction_wages'] += $fines + $damages + $otherDeduction;
-                    $totals['Quarter_ending_june_bonus'] += $bonus;
-                    $totals['Quarter_ending_june_unpaid_accumulations'] += $otherDeduction;
-                }
+                    $totals["{$quarterKey}_total"] = ($totals["{$quarterKey}_total"] ?? 0) + $basic + $ot + $daVda + $lwf + $pt + $pf + $esi + $tds + $fines + $damages + $otherDeduction;
+                    $totals["{$quarterKey}total_basic"] = ($totals["{$quarterKey}total_basic"] ?? 0) + $basic;
+                    $totals["{$quarterKey}_OT"] = ($totals["{$quarterKey}_OT"] ?? 0) + $ot;
+                    $totals["{$quarterKey}total_DA_VDA"] = ($totals["{$quarterKey}total_DA_VDA"] ?? 0) + $daVda;
+                    $totals["{$quarterKey}total_LWF"] = ($totals["{$quarterKey}total_LWF"] ?? 0) + $lwf;
+                    $totals["{$quarterKey}total_gratuity"] = ($totals["{$quarterKey}total_gratuity"] ?? 0) + $gratuity;
+                    $totals["{$quarterKey}_standard_order"] = ($totals["{$quarterKey}_standard_order"] ?? 0) + $pt + $pf + $esi + $tds + $lwf;
+                    $totals["{$quarterKey}_deduction_wages"] = ($totals["{$quarterKey}_deduction_wages"] ?? 0) + $fines + $damages + $otherDeduction;
+                    $totals["{$quarterKey}_bonus"] = ($totals["{$quarterKey}_bonus"] ?? 0) + $bonus;
+                    $totals["{$quarterKey}_unpaid_accumulations"] = ($totals["{$quarterKey}_unpaid_accumulations"] ?? 0) + $otherDeduction;
 
-                if ($startMonth <= 9 && $endMonth >= 9) {
-                    $totals['Quarter_ending_september_total'] += $basic + $ot + $daVda + $lwf + $pt + $pf + $esi + $tds + $fines + $damages + $otherDeduction;
-                    $totals['Quarter_ending_september_total_basic'] += $basic;
-                    $totals['Quarter_ending_september_OT'] += $ot;
-                    $totals['Quarter_ending_september_DA_VDA'] += $daVda;
-                    $totals['Quarter_ending_september_LWF'] += $lwf;
-                    $totals['Quarter_ending_september_gratuity'] += $gratuity;
-                    $totals['Quarter_ending_september_standard_order'] += $pt + $pf + $esi + $tds + $lwf;
-                    $totals['Quarter_ending_september_deduction_wages'] += $fines + $damages + $otherDeduction;
-                    $totals['Quarter_ending_september_bonus'] += $bonus;
-                    $totals['Quarter_ending_september_unpaid_accumulations'] += $otherDeduction;
-                }
 
-                if ($startMonth <= 12 && $endMonth >= 12) {
-                    $totals['Quarter_ending_december_total'] += $basic + $ot + $daVda + $lwf + $pt + $pf + $esi + $tds + $fines + $damages + $otherDeduction;
-                    $totals['Quarter_ending_december_total_basic'] += $basic;
-                    $totals['Quarter_ending_december_OT'] += $ot;
-                    $totals['Quarter_ending_december_DA_VDA'] += $daVda;
-                    $totals['Quarter_ending_december_LWF'] += $lwf;
-                    $totals['Quarter_ending_december_gratuity'] += $gratuity;
-                    $totals['Quarter_ending_december_standard_order'] += $pt + $pf + $esi + $tds + $lwf;
-                    $totals['Quarter_ending_december_deduction_wages'] += $fines + $damages + $otherDeduction;
-                    $totals['Quarter_ending_december_bonus'] += $bonus;
-                    $totals['Quarter_ending_december_unpaid_accumulations'] += $otherDeduction;
                 }
             }
 
+            $quartersMap = [
+                'Quarter_ending_march' => 'q1',
+                'Quarter_ending_june' => 'q2',
+                'Quarter_ending_september' => 'q3',
+                'Quarter_ending_december' => 'q4',
+            ];
 
-            // Return the results along with totals
+            $groupedQuarters = [];
+
+            foreach ($quartersMap as $quarterPrefix => $quarterKey) {
+                foreach ($totals as $key => $value) {
+                    if (str_starts_with($key, $quarterPrefix)) {
+                        $groupedQuarters[$quarterKey][$key] = $value;
+                    }
+                }
+            }
+
             return [
-                'pay_register_details' => $payRegisterDetails,
-                'totals' => $totals,
+                'company_name' => $company_name,
+                'branch_address' => $branch_address,
+                'location_code' => $location_code,
+                'state_name' => $state_name,
+                'state_id' => $state_id,
+                'quarterly_totals' => $groupedQuarters,
             ];
         }
 
+
+
+
+        
+        // public function fetchFormBData($branchSelect, $year)
+        // {
+        //     // Fetch pay register details with necessary joins
+        //     $payRegisterDetails = PayRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
+        //         ->join('sub_pay_reg as spr', 'spr.pay_reg_id', '=', 'pay_register.pay_reg_id')
+        //         ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
+        //         ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
+        //         ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
+        //         ->where('pay_register.branch_entity_id', $branchSelect)
+        //         ->whereYear('pay_register.monthly_start_date', $year)
+
+        //         ->where('emp_company_table.is_active', 1)
+        //         ->select(
+        //             'pay_register.employee_id',
+        //             'company.company_name',
+        //             'company_branch.location_code',
+        //             'states.state_name',
+        //             'spr.*',
+        //             'states.id',
+        //             'company_branch.branch_address',
+        //             'company_branch.branch_entity_id',
+        //             'pay_register.monthly_start_date',
+        //             'pay_register.monthly_end_date'
+        //         )
+        //         ->selectRaw('YEAR(pay_register.monthly_start_date) as year')
+        //         ->groupBy('pay_register.employee_id', 'company.company_name', 'company_branch.location_code', 'states.state_name', 'company_branch.branch_address')
+        //         ->get();
+
+        //     // Initialize totals
+        //     $totals = [
+        //         'Quarter_ending_march_total' => 0,
+        //         'Quarter_ending_june_total' => 0,
+        //         'Quarter_ending_september_total' => 0,
+        //         'Quarter_ending_december_total' => 0,
+        //         'Quarter_ending_march_OT' => 0,
+        //         'Quarter_ending_june_OT' => 0,
+        //         'Quarter_ending_september_OT' => 0,
+        //         'Quarter_ending_december_OT' => 0,
+        //         'Quarter_ending_marchtotal_DA_VDA' => 0,
+        //         'Quarter_ending_june_DA_VDA' => 0,
+        //         'Quarter_ending_september_DA_VDA' => 0,
+        //         'Quarter_ending_december_DA_VDA' => 0,
+        //         'Quarter_ending_marchtotal_basic' => 0,
+        //         'Quarter_ending_june_total_basic' => 0,
+        //         'Quarter_ending_september_total_basic' => 0,
+        //         'Quarter_ending_december_total_basic' => 0,
+        //         'Quarter_ending_marchtotal_LWF' => 0,
+        //         'Quarter_ending_june_LWF' => 0,
+        //         'Quarter_ending_september_LWF' => 0,
+        //         'Quarter_ending_december_LWF' => 0,
+        //         'Quarter_ending_marchtotal_gratuity' =>0,
+        //         'Quarter_ending_june_gratuity' =>0,
+        //         'Quarter_ending_september_gratuity' =>0,
+        //         'Quarter_ending_december_gratuity' =>0,
+        //         'Quarter_ending_march_standard_order' =>0,
+        //         'Quarter_ending_june_standard_order' =>0,
+        //         'Quarter_ending_september_standard_order' =>0,
+        //         'Quarter_ending_december_standard_order' =>0,
+        //         'Quarter_ending_march_deduction_wages' =>0,
+        //         'Quarter_ending_june_deduction_wages' =>0,
+        //         'Quarter_ending_september_deduction_wages' =>0,
+        //         'Quarter_ending_december_deduction_wages' =>0,
+        //         'Quarter_ending_march_bonus' =>0,
+        //         'Quarter_ending_june_bonus' =>0,
+        //         'Quarter_ending_september_bonus' =>0,
+        //         'Quarter_ending_december_bonus' =>0,
+        //         'Quarter_ending_march_unpaid_accumulations' =>0,
+        //         'Quarter_ending_june_unpaid_accumulations' =>0,
+        //         'Quarter_ending_september_unpaid_accumulations' =>0,
+        //         'Quarter_ending_december_unpaid_accumulations' =>0,
+
+        //     ];
+
+        //     // Iterate over each pay register detail to calculate totals
+        //     foreach ($payRegisterDetails as $payRegister) {
+        //             $basic = (float) ($payRegister->BASIC ?? 0);
+        //             $ot = (float) ($payRegister->OT ?? 0);
+        //             $daVda = (float) ($payRegister->DA_VDA ?? 0);
+        //             $lwf = (float) ($payRegister->UNPAID_LWF ?? 0);
+        //             $gratuity = (float) ($payRegister->GRATUITY_AMOUNT ?? 0);
+        //             $pt = (float) ($payRegister->PT ?? 0);
+        //             $pf = (float) ($payRegister->PF ?? 0);
+        //             $esi = (float) ($payRegister->ESI ?? 0);
+        //             $tds = (float) ($payRegister->TDS ?? 0);
+        //             $fines = (float) ($payRegister->FINES ?? 0);
+        //             $damages = (float) ($payRegister->DAMAGES_LOSS ?? 0);
+        //             $otherDeduction = (float) ($payRegister->OTHER_DEDUCTION ?? 0);
+        //             $bonus = (float) ($payRegister->ATTENDANCE_BONUS ?? 0);
+
+        //         // Determine which quarter the entry belongs to
+        //         $startMonth = \Carbon\Carbon::parse($payRegister->monthly_start_date)->month;
+        //         $endMonth = \Carbon\Carbon::parse($payRegister->monthly_end_date)->month;
+
+        //         // Accumulate totals based on the quarter
+        //         if ($startMonth <= 3 && $endMonth >= 3) {
+        //             $totals['Quarter_ending_march_total'] += $basic + $ot + $daVda + $lwf + $pt + $pf + $esi + $tds + $fines + $damages + $otherDeduction;
+        //             $totals['Quarter_ending_marchtotal_basic'] += $basic;
+        //             $totals['Quarter_ending_march_OT'] += $ot;
+        //             $totals['Quarter_ending_marchtotal_DA_VDA'] += $daVda;
+        //             $totals['Quarter_ending_marchtotal_LWF'] += $lwf;
+        //             $totals['Quarter_ending_marchtotal_gratuity'] += $gratuity;
+        //             $totals['Quarter_ending_march_standard_order'] += $pt + $pf + $esi + $tds + $lwf;
+        //             $totals['Quarter_ending_march_deduction_wages'] += $fines + $damages + $otherDeduction;
+        //             $totals['Quarter_ending_march_bonus'] += $bonus;
+        //             $totals['Quarter_ending_march_unpaid_accumulations'] += $otherDeduction;
+        //         }
+
+        //         if ($startMonth <= 6 && $endMonth >= 6) {
+        //             $totals['Quarter_ending_june_total'] += $basic + $ot + $daVda + $lwf + $pt + $pf + $esi + $tds + $fines + $damages + $otherDeduction;
+        //             $totals['Quarter_ending_june_total_basic'] += $basic;
+        //             $totals['Quarter_ending_june_OT'] += $ot;
+        //             $totals['Quarter_ending_june_DA_VDA'] += $daVda;
+        //             $totals['Quarter_ending_june_LWF'] += $lwf;
+        //             $totals['Quarter_ending_june_gratuity'] += $gratuity;
+        //             $totals['Quarter_ending_june_standard_order'] += $pt + $pf + $esi + $tds + $lwf;
+        //             $totals['Quarter_ending_june_deduction_wages'] += $fines + $damages + $otherDeduction;
+        //             $totals['Quarter_ending_june_bonus'] += $bonus;
+        //             $totals['Quarter_ending_june_unpaid_accumulations'] += $otherDeduction;
+        //         }
+
+        //         if ($startMonth <= 9 && $endMonth >= 9) {
+        //             $totals['Quarter_ending_september_total'] += $basic + $ot + $daVda + $lwf + $pt + $pf + $esi + $tds + $fines + $damages + $otherDeduction;
+        //             $totals['Quarter_ending_september_total_basic'] += $basic;
+        //             $totals['Quarter_ending_september_OT'] += $ot;
+        //             $totals['Quarter_ending_september_DA_VDA'] += $daVda;
+        //             $totals['Quarter_ending_september_LWF'] += $lwf;
+        //             $totals['Quarter_ending_september_gratuity'] += $gratuity;
+        //             $totals['Quarter_ending_september_standard_order'] += $pt + $pf + $esi + $tds + $lwf;
+        //             $totals['Quarter_ending_september_deduction_wages'] += $fines + $damages + $otherDeduction;
+        //             $totals['Quarter_ending_september_bonus'] += $bonus;
+        //             $totals['Quarter_ending_september_unpaid_accumulations'] += $otherDeduction;
+        //         }
+
+        //         if ($startMonth <= 12 && $endMonth >= 12) {
+        //             $totals['Quarter_ending_december_total'] += $basic + $ot + $daVda + $lwf + $pt + $pf + $esi + $tds + $fines + $damages + $otherDeduction;
+        //             $totals['Quarter_ending_december_total_basic'] += $basic;
+        //             $totals['Quarter_ending_december_OT'] += $ot;
+        //             $totals['Quarter_ending_december_DA_VDA'] += $daVda;
+        //             $totals['Quarter_ending_december_LWF'] += $lwf;
+        //             $totals['Quarter_ending_december_gratuity'] += $gratuity;
+        //             $totals['Quarter_ending_december_standard_order'] += $pt + $pf + $esi + $tds + $lwf;
+        //             $totals['Quarter_ending_december_deduction_wages'] += $fines + $damages + $otherDeduction;
+        //             $totals['Quarter_ending_december_bonus'] += $bonus;
+        //             $totals['Quarter_ending_december_unpaid_accumulations'] += $otherDeduction;
+        //         }
+        //     }
+
+
+        //     // Return the results along with totals
+        //     return [
+        //         'pay_register_details' => $payRegisterDetails,
+        //         'totals' => $totals,
+        //     ];
+        // }
         public function generateFormB($branch_entity_id, $year, $prefix)
 {
 
     // Fetch the data for form B
     $detailsData = $this->fetchFormBData($branch_entity_id, $year);
-
-    // Ensure 'pay_register_details' is present and is a collection
-    if (!isset($detailsData['pay_register_details']) || !$detailsData['pay_register_details'] instanceof \Illuminate\Support\Collection) {
-        return back()->withErrors(['error' => 'Invalid data received: Missing pay register details.']);
-    }
-
-    // Retrieve the first item from the collection
-    $firstItem = $detailsData['pay_register_details']->first();
-
-    // Check if 'id' exists in the first item
-    if (!isset($firstItem->id)) {
-        return back()->withErrors(['error' => 'Invalid data received: Missing state ID.']);
-    }
-
+//dd($detailsData);
     // Fetch state-wise forms for the given state ID and prefix
-    $stwa = StateWiseAllForms::where('state_id', $firstItem->id)
-        ->where('form_prefix', $prefix)
-        ->where('is_active', 1)
-        ->first();
+    $stwa = StateWiseAllForms::where('state_id', $detailsData['state_id'])
+            ->where('form_prefix', $prefix)
+            ->where('is_active', 1)
+            ->first();
 
     if (!$stwa) {
         return back()->withErrors(['error' => 'No active forms found for this state.']);
@@ -1256,11 +1361,12 @@ class AllPdfGenrationForms extends Controller
 
     // Prepare data for the PDF view
     $data = [
-        'payRegisterDetails' => $detailsData['pay_register_details'],
-        'totals' => $detailsData['totals'],
+        'detailsData' => $detailsData,
+        'year' =>$year,
         'page' => $pdfViewName,
         'is_pdf' => true,
     ];
+       //  dd($data);
     // Generate the PDF using DomPDF
     $pdf = PDF::loadView($data['page'], $data)->setPaper('a4', 'landscape');
 
@@ -4110,6 +4216,7 @@ public function otFormData($branchSelect, $year, $month)
         $fallback = PayRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'pay_register.employee_id')
             ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
             ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
+            ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
             ->where('pay_register.branch_entity_id', $branchSelect)
             ->whereYear('pay_register.monthly_start_date', $year)
             ->whereMonth('pay_register.monthly_start_date', $month)
@@ -4117,7 +4224,9 @@ public function otFormData($branchSelect, $year, $month)
                 'company_branch.branch_address',
                 'company.company_name',
                 'company_branch.location_code',
-                'pay_register.monthly_start_date'
+                'pay_register.monthly_start_date',
+                'states.state_name'
+
             )
             ->first();
 
@@ -4131,7 +4240,7 @@ public function otFormData($branchSelect, $year, $month)
             'department' => 'NIL',
             'earned_wages_total' => 'NIL',
             'payable_days' => 'NIL',
-            'state_name' => 'NIL',
+            'state_name' => $fallback->state_name ?? 'NIL',
             'monthly_start_date' => $fallback->monthly_start_date ?? 'NIL',
             'ot_hours' => 'NIL',
             'ot_dates' => [],
@@ -4300,6 +4409,7 @@ public function otFormData($branchSelect, $year, $month)
         public function generateotpdf($branchId, $year, $month, $prefix, $state_id) {
             // Fetch OT form data
             $detailsData = $this->otFormData($branchId, $year, $month, $state_id);
+            //dd($detailsData);
             // If no data, return error
             if ($detailsData->isEmpty()) {
                 return back()->withErrors(['error' => 'No form data available for the given parameters.']);
