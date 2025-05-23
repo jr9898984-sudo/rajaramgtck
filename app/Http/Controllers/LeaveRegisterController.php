@@ -605,7 +605,7 @@ class LeaveRegisterController extends Controller
     {
         // Fetch Attendance Data for the entire year or selected months
         $detailsData = $this->fetchLeaveRegisterFormX($branchId, $year, $month);
-        dd($detailsData);
+       // dd($detailsData);
         // Call fetchLeaveRegisterFormX
         if (empty($detailsData)) {
             return back()->withErrors(['error' => 'No records found for the given date range.']);
