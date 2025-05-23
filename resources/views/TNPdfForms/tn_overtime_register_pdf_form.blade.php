@@ -117,10 +117,10 @@
                                                 <tr style="text-align: center;">
                                                     <td>{{ $loop->iteration }}</td>
                                                     <td>{{ isset($item['employee_id']) ? $item['employee_id'] : 'NIL' }}</td>
-                                                    <td style="text-align: left;">{{ isset($item['employee_name']) ? $item['employee_name'] : 'NIL' }}</td>
-                                                    <td style="text-align: left;">{{ isset($item['father_name']) ? $item['father_name'] : 'NIL' }}</td>
-                                                    <td style="text-align: left;">{{ isset($item['gender']) ? $item['gender'] : 'NIL' }}</td>
-                                                    <td style="text-align: left;">
+                                                    <td style="text-align: center;">{{ isset($item['employee_name']) ? $item['employee_name'] : 'NIL' }}</td>
+                                                    <td style="text-align: center;">{{ isset($item['father_name']) ? $item['father_name'] : 'NIL' }}</td>
+                                                    <td style="text-align: center;">{{ isset($item['gender']) ? $item['gender'] : 'NIL' }}</td>
+                                                    <td style="text-align: center;">
                                                         {{ isset($item['designation']) ? $item['designation'] : 'NIL' }} & {{ isset($item['department']) ? $item['department'] : 'NIL' }}
                                                     </td>
 
@@ -146,10 +146,10 @@
                                             <tr style="text-align: center;">
                                                 <td>1</td>
                                                 <td>NIL</td>
-                                                <td style="text-align: left;">NIL</td>
-                                                <td style="text-align: left;">NIL</td>
-                                                <td style="text-align: left;">NIL</td>
-                                                <td style="text-align: left;">NIL & NIL</td>
+                                                <td style="text-align: center;">NIL</td>
+                                                <td style="text-align: center;">NIL</td>
+                                                <td style="text-align: center;">NIL</td>
+                                                <td style="text-align: center;">NIL & NIL</td>
                                                 <td>NIL</td>
                                                 <td>NIL</td>
                                                 <td>NIL</td>
