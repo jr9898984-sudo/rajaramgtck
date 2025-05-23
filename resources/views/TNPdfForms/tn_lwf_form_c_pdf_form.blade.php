@@ -5,7 +5,7 @@
                 <div class="col-sm-12">
                     <div class="card">
                         <div class="card-body">
-                        <style>
+                            <style>
                                 table, th, td {
                                     border: 1px solid black;
                                     border-collapse: collapse;
@@ -15,180 +15,235 @@
                                     text-align: center;
                                 }
                             </style>
-                            <!-- Wage Register Table -->
-                            <div class="table-responsive">
-                            <table border="1" style="border-collapse: collapse; width: 100%; font-size: 12px;">
-                                <thead>
-                                    <tr>
-                                    <th colspan="6" style="text-align: center; font-weight: bold; font-size: 18px; line-height: 1.5;">
-                                    FORM " C "<br>&nbsp;(See rule 29)
-                                    <br>
-                                    Register of fines and unpaid accumulations for the year 2023
-                                    <br>
-                                    <span style="font-weight: normal; font-size: 14px; font-weight: bold;">
 
-                                    Tamilnadu Labour Welfare Fund Act, 1972 and Rules, 1973
-                                    </th>
-                            </span>
-                                    </tr>
-                                  
-                                    <tr>
+                            <!-- Form C Table -->
+                            <div class="table-responsive">
+                                <table style="width: 100%; font-size: 12px;">
+                                    <thead>
+                                        <tr>
+                                            <th colspan="6" style="text-align: center; font-weight: bold; font-size: 18px; line-height: 1.5;">
+                                                FORM " C "<br>
+                                                (See rule 29)<br>
+                                                Register of fines and unpaid accumulations for the year {{ date('Y') }}<br>
+                                                <span style="font-size: 14px;">Tamilnadu Labour Welfare Fund Act, 1972 and Rules, 1973</span>
+                                            </th>
+                                        </tr>
+                                        <tr>
                                             <th colspan="3" style="text-align: left;">Name and Address of the establishment</th>
                                             <td colspan="3" style="text-align: left;">
-                                                {{ isset($payRegisterDetails) && $payRegisterDetails->isNotEmpty() ? $payRegisterDetails->first()->company_name : 'NIL' }},
-                                                <br>
-                                                {{ isset($payRegisterDetails) && $payRegisterDetails->isNotEmpty() ? $payRegisterDetails->first()->branch_address : 'NIL' }} -
-                                                {{ isset($payRegisterDetails) && $payRegisterDetails->isNotEmpty() ? $payRegisterDetails->first()->location_code : 'NIL' }}
-                                                <br>
-                                                {{ isset($payRegisterDetails) && $payRegisterDetails->isNotEmpty() ? $payRegisterDetails->first()->state_name : 'NIL' }}
+                                                {{ $detailsData['company_name'] ?? 'NIL' }},<br>
+                                                {{ $detailsData['branch_address'] ?? 'NIL' }}, {{ $detailsData['location_code'] ?? 'NIL' }}<br>
+                                                {{ $detailsData['state_name'] ?? 'NIL' }}
                                             </td>
                                         </tr>
+                                        <tr>
+                                            <th>SL No.</th>
+                                            <th>Details of fine and unpaid accumulations</th>
+                                            <th>Quarter ending 31st March</th>
+                                            <th>Quarter ending 30th June</th>
+                                            <th>Quarter ending 30th September</th>
+                                            <th>Quarter ending 31st December</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @php
+                                            // Quarterly data array (fallback empty array if not present)
+                                            $q = $detailsData['quarterly_totals']['q4'] ?? [];
 
-                                
-                                                <tr style="text-align: center;">
-                                                <th colspan="1">SL No.</th>
-                                                <th colspan="1">Details of fine and unpaid accumulations</th>
-                                                <th>Quarter ending 31st March</th>
-                                                <th>Quarter ending 30th June</th>
-                                                <th>Quarter ending 30th September</th>
-                                                <th>Quarter ending 31st December</th>
-                                               
-                                            </tr>
-                                            <tr style="text-align: center;">
-                                                @for ($i = 1; $i <= 6; $i++)
-                                                    <td>{{ $i }}</td>
-                                                @endfor
-                                            </tr>
-                                            @php
-                                                $currentMonth = date('n'); // 1 to 12
-                                                $currentYear = date('Y');  // 2025, etc.
-                                            @endphp
-                                            <tr style="text-align: center;">
-                                                <th colspan="1">1</th>
-                                                <th style="text-align: left;">Total realisations under fines:</th>
-                                                <td> {{ isset($totals['Quarter_ending_march_LWF']) && $totals['Quarter_ending_march_LWF'] != 0 ? number_format((float)$totals['Quarter_ending_march_LWF'], 2) : 'NIL' }}
-                                                </td>
-                                                <td>@if($currentMonth >= 6){{ isset($totals['Quarter_ending_june_LWF']) && $totals['Quarter_ending_june_LWF'] != 0 ? number_format((float)$totals['Quarter_ending_june_LWF'], 2) : 'NIL' }} @else - @endif </td>
-                                                <td>@if($currentMonth >= 9){{ isset($totals['Quarter_ending_september_LWF']) && $totals['Quarter_ending_september_LWF'] != 0 ? number_format((float)$totals['Quarter_ending_september_LWF'], 2) : 'NIL' }} @else - @endif </td>
-                                                <td>@if($currentMonth >= 12) {{ isset($totals['Quarter_ending_december_LWF']) && $totals['Quarter_ending_december_LWF'] != 0 ? number_format((float)$totals['Quarter_ending_december_LWF'], 2) : 'NIL' }} @else - @endif</td>
-                                            </tr>
-                                            <tr style="text-align: center;">
-                                                <th colspan="1">2</th>
-                                                <th  colspan="5" style="text-align: left;">Total amount being unpaid accumulations of </th>
-                                              
-                                               
-                                            </tr>
-                                            <tr style="text-align: center;">
-                                                <th colspan="1">i</th>
-                                                <th style="text-align: left;">Basic Wages</th>
-                                                    <td> @if($currentMonth >= 3) {{ isset($totals['Quarter_ending_march_total_basic']) && $totals['Quarter_ending_march_total_basic'] != 0 ? number_format($totals['Quarter_ending_march_total_basic'], 2) : 'NIL' }} @else -@endif</td>
-                                                    <td> @if($currentMonth >= 6) {{ isset($totals['Quarter_ending_june_total_basic']) && $totals['Quarter_ending_june_total_basic'] != 0 ? number_format($totals['Quarter_ending_june_total_basic'], 2) : 'NIL' }}@else - @endif </td>
-                                                    <td> @if($currentMonth >= 9) {{ isset($totals['Quarter_ending_september_total_basic']) && $totals['Quarter_ending_september_total_basic'] != 0 ? number_format($totals['Quarter_ending_september_total_basic'], 2) : 'NIL' }} @else - @endif</td>
-                                                    <td> @if($currentMonth >= 12) {{ isset($totals['Quarter_ending_december_total_basic']) && $totals['Quarter_ending_december_total_basic'] != 0 ? number_format($totals['Quarter_ending_december_total_basic'], 2) : 'NIL' }} @else - @endif
-                                                    </td>
-                                               
-                                            </tr>
-                                            <tr style="text-align: center;">
-                                                <th colspan="1">ii</th>
-                                                <th style="text-align: left;">Overtime</th>
-                                                <td>@if($currentMonth >= 3) {{ isset($totals['Quarter_ending_march_OT']) && $totals['Quarter_ending_march_OT'] != 0 ? number_format($totals['Quarter_ending_march_OT'], 2) : 'NIL' }} @else - @endif
-                                                    </td>
-                                                    <td>@if($currentMonth >= 6){{ isset($totals['Quarter_ending_june_OT']) && $totals['Quarter_ending_june_OT'] != 0 ? number_format($totals['Quarter_ending_june_OT'], 2) : 'NIL' }} @else - @endif</td>
-                                                    <td>@if($currentMonth >= 9) {{ isset($totals['Quarter_ending_september_OT']) && $totals['Quarter_ending_september_OT'] != 0 ? number_format($totals['Quarter_ending_september_OT'], 2) : 'NIL' }} @else -@endif
-                                                    </td>
-                                                    <td>@if($currentMonth >= 12) {{ isset($totals['Quarter_ending_december_OT']) && $totals['Quarter_ending_december_OT'] != 0 ? number_format($totals['Quarter_ending_december_OT'], 2) : 'NIL' }}  @else- @endif
-                                                    </td>
-                                            
-                                            </tr>
-                                            <tr style="text-align: center;">
-                                                <th colspan="1">iii</th>
-                                                <th style="text-align: left;">Dearness Allowance &
-                                                Other Allowances</th>
-                                                <td>@if($currentMonth >= 3) {{ isset($totals['Quarter_ending_march_DA_VDA']) && $totals['Quarter_ending_march_DA_VDA'] != 0 ? number_format($totals['Quarter_ending_march_DA_VDA'], 2) : 'NIL' }}@else -
-                                                @endif
-                                            </td>
-                                            <td> @if($currentMonth >= 6){{ isset($totals['Quarter_ending_june_DA_VDA']) && $totals['Quarter_ending_june_DA_VDA'] != 0 ? number_format($totals['Quarter_ending_june_DA_VDA'], 2) : 'NIL' }}@else -
-                                                @endif
-                                            </td>
-                                            <td>@if($currentMonth >= 9){{ isset($totals['Quarter_ending_september_DA_VDA']) && $totals['Quarter_ending_september_DA_VDA'] != 0 ? number_format($totals['Quarter_ending_september_DA_VDA'], 2) : 'NIL' }}@else -
-                                                @endif
-                                            </td>
-                                            <td>@if($currentMonth >= 12) {{ isset($totals['Quarter_ending_december_DA_VDA']) && $totals['Quarter_ending_december_DA_VDA'] != 0 ? number_format($totals['Quarter_ending_december_DA_VDA'], 2) : 'NIL' }} @else -@endif
-                                            </td>
-                                               
-                                            </tr>
-                                            <tr style="text-align: center;">
-                                                <th colspan="1">iv</th>
-                                                <th style="text-align: left;">Bonus </th>
-                                                <td>@if($currentMonth >= 3) {{ isset($totals['Quarter_ending_march_bonus']) && $totals['Quarter_ending_march_bonus'] != 0 ? number_format($totals['Quarter_ending_march_bonus'], 2) : 'NIL' }}@else -
-                                                @endif
-                                            </td>
-                                            <td> @if($currentMonth >= 6){{ isset($totals['Quarter_ending_june_bonus']) && $totals['Quarter_ending_june_bonus'] != 0 ? number_format($totals['Quarter_ending_june_bonus'], 2) : 'NIL' }}@else -
-                                                @endif
-                                            </td>
-                                            <td>@if($currentMonth >= 9){{ isset($totals['Quarter_ending_september_bonus']) && $totals['Quarter_ending_september_bonus'] != 0 ? number_format($totals['Quarter_ending_september_bonus'], 2) : 'NIL' }}@else -
-                                                @endif
-                                            </td>
-                                            <td>@if($currentMonth >= 12) {{ isset($totals['Quarter_ending_december_bonus']) && $totals['Quarter_ending_december_bonus'] != 0 ? number_format($totals['Quarter_ending_december_bonus'], 2) : 'NIL' }} @else -@endif
-                                            </td>
-                                            </tr>
-                                            <tr style="text-align: center;">
-                                                <th colspan="1">v</th>
-                                                <th style="text-align: left;">Gratuity</th>
-                                               
-                                                    <td> @if($currentMonth >= 3) {{ isset($totals['Quarter_ending_marchtotal_gratuity']) && $totals['Quarter_ending_marchtotal_gratuity'] != 0 ? number_format($totals['Quarter_ending_marchtotal_gratuity'], 2) : 'NIL' }} @else -@endif</td>
-                                                    <td> @if($currentMonth >= 6) {{ isset($totals['Quarter_ending_june_gratuity']) && $totals['Quarter_ending_june_gratuity'] != 0 ? number_format($totals['Quarter_ending_june_gratuity'], 2) : 'NIL' }}@else - @endif </td>
-                                                    <td> @if($currentMonth >= 9) {{ isset($totals['Quarter_ending_september_gratuity']) && $totals['Quarter_ending_september_gratuity'] != 0 ? number_format($totals['Quarter_ending_september_gratuity'], 2) : 'NIL' }} @else - @endif</td>
-                                                    <td> @if($currentMonth >= 12) {{ isset($totals['Quarter_ending_december_gratuity']) && $totals['Quarter_ending_december_gratuity'] != 0 ? number_format($totals['Quarter_ending_december_gratuity'], 2) : 'NIL' }} @else - @endif
-                                            </tr>
-                                            <tr style="text-align: center;">
-                                                <th colspan="1">vi</th>
-                                                <th style="text-align: left;">Any other item of unpaid
-                                                accumulations.
-                                                </th>
-                                    
-                                                    <td> @if($currentMonth >= 3) {{ isset($totals['Quarter_ending_march_unpaid_accumulations']) && $totals['Quarter_ending_march_unpaid_accumulations'] != 0 ? number_format($totals['Quarter_ending_march_unpaid_accumulations'], 2) : 'NIL' }} @else -@endif</td>
-                                                    <td> @if($currentMonth >= 6) {{ isset($totals['Quarter_ending_june_unpaid_accumulations']) && $totals['Quarter_ending_june_unpaid_accumulations'] != 0 ? number_format($totals['Quarter_ending_june_unpaid_accumulations'], 2) : 'NIL' }}@else - @endif </td>
-                                                    <td> @if($currentMonth >= 9) {{ isset($totals['Quarter_ending_september_unpaid_accumulations']) && $totals['Quarter_ending_september_unpaid_accumulations'] != 0 ? number_format($totals['Quarter_ending_september_unpaid_accumulations'], 2) : 'NIL' }} @else - @endif</td>
-                                                    <td> @if($currentMonth >= 12) {{ isset($totals['Quarter_ending_december_unpaid_accumulations']) && $totals['Quarter_ending_december_unpaid_accumulations'] != 0 ? number_format($totals['Quarter_ending_december_unpaid_accumulations'], 2) : 'NIL' }} @else - @endif
-                                            </tr>
-                                            <tr style="text-align: center;">
-                                                <th colspan="1">3</th>
-                                                <th style="text-align: left;">Deductions under Standing Orders</th>
-                                                <td> @if($currentMonth >= 3) {{ isset($totals['Quarter_ending_march_standard_order']) && $totals['Quarter_ending_march_standard_order'] != 0 ? number_format($totals['Quarter_ending_march_standard_order'], 2) : 'NIL' }} @else -@endif</td>
-                                                    <td> @if($currentMonth >= 6) {{ isset($totals['Quarter_ending_june_standard_order']) && $totals['Quarter_ending_june_standard_order'] != 0 ? number_format($totals['Quarter_ending_june_standard_order'], 2) : 'NIL' }}@else - @endif </td>
-                                                    <td> @if($currentMonth >= 9) {{ isset($totals['Quarter_ending_september_standard_order']) && $totals['Quarter_ending_september_standard_order'] != 0 ? number_format($totals['Quarter_ending_september_standard_order'], 2) : 'NIL' }} @else - @endif</td>
-                                                    <td> @if($currentMonth >= 12) {{ isset($totals['Quarter_ending_december_standard_order']) && $totals['Quarter_ending_december_standard_order'] != 0 ? number_format($totals['Quarter_ending_december_standard_order'], 2) : 'NIL' }} @else - @endif
-                                            </tr>
-                                            <tr style="text-align: center;">
-                                                <th colspan="1">4</th>
-                                                <th style="text-align: left;">Deductions under Payment of
-                                                Wages Act</th>
-                                                <td> @if($currentMonth >= 3) {{ isset($totals['Quarter_ending_march_deduction_wages']) && $totals['Quarter_ending_march_deduction_wages'] != 0 ? number_format($totals['Quarter_ending_mQuarter_ending_march_deduction_wagesarch_standard_order'], 2) : 'NIL' }} @else -@endif</td>
-                                                    <td> @if($currentMonth >= 6) {{ isset($totals['Quarter_ending_june_deduction_wages']) && $totals['Quarter_ending_june_deduction_wages'] != 0 ? number_format($totals['Quarter_ending_june_deduction_wages'], 2) : 'NIL' }}@else - @endif </td>
-                                                    <td> @if($currentMonth >= 9) {{ isset($totals['Quarter_ending_september_deduction_wages']) && $totals['Quarter_ending_september_deduction_wages'] != 0 ? number_format($totals['Quarter_ending_september_deduction_wages'], 2) : 'NIL' }} @else - @endif</td>
-                                                    <td> @if($currentMonth >= 12) {{ isset($totals['Quarter_ending_december_deduction_wages']) && $totals['Quarter_ending_december_deduction_wages'] != 0 ? number_format($totals['Quarter_ending_december_deduction_wages'], 2) : 'NIL' }} @else - @endif
-                                            </tr>
+                                            // Helper to show number formatted or 'NIL'
+                                            function getVal($q, $key) {
+                                                return isset($q[$key]) && $q[$key] != 0 ? number_format($q[$key], 2) : 'NIL';
+                                            }
 
-                                            <tr style="text-align: center;">
-                                                <th colspan="2" >Total</th>
-                                                        <td> @if($currentMonth >= 3) {{ isset($totals['Quarter_ending_march_total']) && $totals['Quarter_ending_march_total'] != 0 ? number_format($totals['Quarter_ending_march_total'], 2) : 'NIL' }} @else -@endif</td>
-                                                    <td> @if($currentMonth >= 6) {{ isset($totals['Quarter_ending_june_total']) && $totals['Quarter_ending_june_total'] != 0 ? number_format($totals['Quarter_ending_june_total'], 2) : 'NIL' }}@else - @endif </td>
-                                                    <td> @if($currentMonth >= 9) {{ isset($totals['Quarter_ending_september_total']) && $totals['Quarter_ending_september_total'] != 0 ? number_format($totals['Quarter_ending_september_total'], 2) : 'NIL' }} @else - @endif</td>
-                                                    <td> @if($currentMonth >= 12) {{ isset($totals['Quarter_ending_december_total']) && $totals['Quarter_ending_december_total'] != 0 ? number_format($totals['Quarter_ending_december_total'], 2) : 'NIL' }} @else - @endif                                 
-                                                        
-                                            </tr>   
-                                </thead>                  
-                            </table>
+                                            // Keys to sum per quarter for total row
+                                            $totalKeys = [
+                                                'Quarter_ending_march_LWF',
+                                                'Quarter_ending_june_LWF',
+                                                'Quarter_ending_september_LWF',
+                                                'Quarter_ending_december_LWF',
 
+                                                'Quarter_ending_march_total_basic',
+                                                'Quarter_ending_june_total_basic',
+                                                'Quarter_ending_september_total_basic',
+                                                'Quarter_ending_december_total_basic',
 
+                                                'Quarter_ending_march_OT',
+                                                'Quarter_ending_june_OT',
+                                                'Quarter_ending_september_OT',
+                                                'Quarter_ending_december_OT',
 
-                            </div> <!-- Table Responsive -->
-                        </div> <!-- Card Body -->
-                    </div> <!-- Card -->
-                </div> <!-- Column -->
-            </div> <!-- Row -->
-        </div> <!-- Container -->
-    </div> <!-- Content Page -->
-</div> <!-- Wrapper -->
+                                                'Quarter_ending_march_DA_VDA',
+                                                'Quarter_ending_june_DA_VDA',
+                                                'Quarter_ending_september_DA_VDA',
+                                                'Quarter_ending_december_DA_VDA',
 
+                                                'Quarter_ending_march_bonus',
+                                                'Quarter_ending_june_bonus',
+                                                'Quarter_ending_september_bonus',
+                                                'Quarter_ending_december_bonus',
+
+                                                'Quarter_ending_march_gratuity',
+                                                'Quarter_ending_june_gratuity',
+                                                'Quarter_ending_september_gratuity',
+                                                'Quarter_ending_december_gratuity',
+
+                                                'Quarter_ending_march_unpaid_accumulations',
+                                                'Quarter_ending_june_unpaid_accumulations',
+                                                'Quarter_ending_september_unpaid_accumulations',
+                                                'Quarter_ending_december_unpaid_accumulations',
+
+                                                'Quarter_ending_march_standing_orders',
+                                                'Quarter_ending_june_standing_orders',
+                                                'Quarter_ending_september_standing_orders',
+                                                'Quarter_ending_december_standing_orders',
+
+                                                'Quarter_ending_march_payment_wages',
+                                                'Quarter_ending_june_payment_wages',
+                                                'Quarter_ending_september_payment_wages',
+                                                'Quarter_ending_december_payment_wages',
+                                            ];
+
+                                            // Initialize totals
+                                            $totals = [
+                                                'march' => 0,
+                                                'june' => 0,
+                                                'september' => 0,
+                                                'december' => 0,
+                                            ];
+
+                                            // Sum totals by quarter
+                                            foreach ($totalKeys as $key) {
+                                                if (isset($q[$key]) && is_numeric($q[$key])) {
+                                                    if (str_contains($key, 'march')) {
+                                                        $totals['march'] += $q[$key];
+                                                    } elseif (str_contains($key, 'june')) {
+                                                        $totals['june'] += $q[$key];
+                                                    } elseif (str_contains($key, 'september')) {
+                                                        $totals['september'] += $q[$key];
+                                                    } elseif (str_contains($key, 'december')) {
+                                                        $totals['december'] += $q[$key];
+                                                    }
+                                                }
+                                            }
+
+                                            // Format total or 'NIL'
+                                            function formatTotal($val) {
+                                                return $val > 0 ? number_format($val, 2) : 'NIL';
+                                            }
+                                        @endphp
+
+                                        <!-- 1 -->
+                                        <tr>
+                                            <td>1</td>
+                                            <td style="text-align: left; font-weight: bold;">Total realisations under fines:</td>
+                                            <td>{{ getVal($q, 'Quarter_ending_march_LWF') }}</td>
+                                            <td>{{ getVal($q, 'Quarter_ending_june_LWF') }}</td>
+                                            <td>{{ getVal($q, 'Quarter_ending_september_LWF') }}</td>
+                                            <td>{{ getVal($q, 'Quarter_ending_december_LWF') }}</td>
+                                        </tr>
+
+                                        <!-- 2 -->
+                                        <tr>
+                                            <td>2</td>
+                                            <td colspan="5" style="text-align: left; font-weight: bold;">Total amount being unpaid accumulations of</td>
+                                        </tr>
+
+                                        <!-- 2.i -->
+                                        <tr>
+                                            <td>i</td>
+                                            <td style="text-align: left; font-weight: bold;">Basic Wages</td>
+                                            <td>{{ getVal($q, 'Quarter_ending_march_total_basic') }}</td>
+                                            <td>{{ getVal($q, 'Quarter_ending_june_total_basic') }}</td>
+                                            <td>{{ getVal($q, 'Quarter_ending_september_total_basic') }}</td>
+                                            <td>{{ getVal($q, 'Quarter_ending_december_total_basic') }}</td>
+                                        </tr>
+
+                                        <!-- 2.ii -->
+                                        <tr>
+                                            <td>ii</td>
+                                            <td style="text-align: left; font-weight: bold;">Overtime</td>
+                                            <td>{{ getVal($q, 'Quarter_ending_march_OT') }}</td>
+                                            <td>{{ getVal($q, 'Quarter_ending_june_OT') }}</td>
+                                            <td>{{ getVal($q, 'Quarter_ending_september_OT') }}</td>
+                                            <td>{{ getVal($q, 'Quarter_ending_december_OT') }}</td>
+                                        </tr>
+
+                                        <!-- 2.iii -->
+                                        <tr>
+                                            <td>iii</td>
+                                            <td style="text-align: left; font-weight: bold;">Dearness Allowance & Other Allowances</td>
+                                            <td>{{ getVal($q, 'Quarter_ending_march_DA_VDA') }}</td>
+                                            <td>{{ getVal($q, 'Quarter_ending_june_DA_VDA') }}</td>
+                                            <td>{{ getVal($q, 'Quarter_ending_september_DA_VDA') }}</td>
+                                            <td>{{ getVal($q, 'Quarter_ending_december_DA_VDA') }}</td>
+                                        </tr>
+
+                                        <!-- 2.iv -->
+                                        <tr>
+                                            <td>iv</td>
+                                            <td style="text-align: left; font-weight: bold;">Bonus</td>
+                                            <td>{{ getVal($q, 'Quarter_ending_march_bonus') }}</td>
+                                            <td>{{ getVal($q, 'Quarter_ending_june_bonus') }}</td>
+                                            <td>{{ getVal($q, 'Quarter_ending_september_bonus') }}</td>
+                                            <td>{{ getVal($q, 'Quarter_ending_december_bonus') }}</td>
+                                        </tr>
+
+                                        <!-- 2.v -->
+                                        <tr>
+                                            <td>v</td>
+                                            <td style="text-align: left; font-weight: bold;">Gratuity</td>
+                                            <td>{{ getVal($q, 'Quarter_ending_march_gratuity') }}</td>
+                                            <td>{{ getVal($q, 'Quarter_ending_june_gratuity') }}</td>
+                                            <td>{{ getVal($q, 'Quarter_ending_september_gratuity') }}</td>
+                                            <td>{{ getVal($q, 'Quarter_ending_december_gratuity') }}</td>
+                                        </tr>
+
+                                        <!-- 2.vi -->
+                                        <tr>
+                                            <td>vi</td>
+                                            <td style="text-align: left; font-weight: bold;">Unpaid Accumulations (including leave wages)</td>
+                                            <td>{{ getVal($q, 'Quarter_ending_march_unpaid_accumulations') }}</td>
+                                            <td>{{ getVal($q, 'Quarter_ending_june_unpaid_accumulations') }}</td>
+                                            <td>{{ getVal($q, 'Quarter_ending_september_unpaid_accumulations') }}</td>
+                                            <td>{{ getVal($q, 'Quarter_ending_december_unpaid_accumulations') }}</td>
+                                        </tr>
+
+                                        <!-- 2.vii -->
+                                        <tr>
+                                            <td>3</td>
+                                            <td style="text-align: left; font-weight: bold;">Deductions under Standing Orders</td>
+                                            <td>{{ getVal($q, 'Quarter_ending_march_standing_orders') }}</td>
+                                            <td>{{ getVal($q, 'Quarter_ending_june_standing_orders') }}</td>
+                                            <td>{{ getVal($q, 'Quarter_ending_september_standing_orders') }}</td>
+                                            <td>{{ getVal($q, 'Quarter_ending_december_standing_orders') }}</td>
+                                        </tr>
+
+                                        <!-- 2.viii -->
+                                        <tr>
+                                            <td>4</td>
+                                            <td style="text-align: left; font-weight: bold;">Payments for wages for work done but not paid on the due date</td>
+                                            <td>{{ getVal($q, 'Quarter_ending_march_payment_wages') }}</td>
+                                            <td>{{ getVal($q, 'Quarter_ending_june_payment_wages') }}</td>
+                                            <td>{{ getVal($q, 'Quarter_ending_september_payment_wages') }}</td>
+                                            <td>{{ getVal($q, 'Quarter_ending_december_payment_wages') }}</td>
+                                        </tr>
+
+                                        <!-- Total Row -->
+                                        <tr>
+                                            <td colspan="2" style="font-weight: bold; text-align: center;">Total</td>
+                                            <td><strong>{{ formatTotal($totals['march']) }}</strong></td>
+                                            <td><strong>{{ formatTotal($totals['june']) }}</strong></td>
+                                            <td><strong>{{ formatTotal($totals['september']) }}</strong></td>
+                                            <td><strong>{{ formatTotal($totals['december']) }}</strong></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                        </div> <!-- card-body -->
+                    </div> <!-- card -->
+                </div> <!-- col-sm-12 -->
+            </div> <!-- row -->
+        </div> <!-- container-fluid -->
+    </div> <!-- content-page -->
+</div> <!-- wrapper -->
