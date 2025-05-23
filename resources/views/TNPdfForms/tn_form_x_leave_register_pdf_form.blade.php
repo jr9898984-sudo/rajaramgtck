@@ -154,11 +154,16 @@
                                                 <td>0</td>
                                                 <td>0</td>
                                                 <td>0</td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
-                                                <td></td>
+
+                                                <td>{{ isset($item['pregnancy_proof_date']) ? $item['pregnancy_proof_date'] : 'NIL' }} / {{ isset($item['proof_of_delivery_date']) ? $item['proof_of_delivery_date'] : 'NIL' }}</td>
+
+                                                <td>{{ isset($item['benefit_amount_paid']) ? $item['benefit_amount_paid'] : 'NIL' }}, {{ isset($item['proof_of_delivery_date']) ? $item['proof_of_delivery_date'] : 'NIL' }} and {{ isset($item['wages_paid_date']) ? $item['wages_paid_date'] : 'NIL' }}</td>
+
+                                                <td>{{ isset($item['subsequent_amount_paid']) ? $item['subsequent_amount_paid'] : 'NIL' }} And {{ isset($item['subsequent_payment_date']) ? $item['subsequent_payment_date'] : 'NIL' }}</td>
+
+                                                <td>NIL</td>
+
+                                                <td>{{ isset($item['wages_paid_sec_9']) ? $item['wages_paid_sec_9'] : (isset($item['wages_paid_sec_10']) ? $item['wages_paid_sec_10'] : 'NIL') }}</td>
                                                 <td>{{ isset($item['nomination_received']) ? $item['nomination_received'] : 0 }}</td>
                                                 <td>{{ isset($item['gratuity_amount']) ? $item['gratuity_amount'] : 0 }}</td>
                                                 <td>Nill</td>
