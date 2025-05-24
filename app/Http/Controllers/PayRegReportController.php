@@ -135,24 +135,24 @@ class PayRegReportController extends Controller
             return back()->with('error', 'Uploaded file is empty or invalid.');
         }
         
-
         // Step 6 & 7: Export employees with checkedstatus == 1 (already have payReg) and handle unmatched records
-        // $employeesWithAttendance = collect($payCheck['data'])->where('checkedstatus', 1);
+       //  $employeesWithAttendance = collect($payCheck['data'])->where('checkedstatus', 1);
         $filteredResults = array_filter($comparisonResults, fn($r) => in_array($r['status'], ['DuplicateEmployeeFound', 'EmployeeNotFound', 'MissingEmployee']));
+        // dd( $filteredResults);
         // $employeesWithAttendance->isNotEmpty() || 
         if (!empty($filteredResults)) {
             // Prepare export data
             $exportData = [['S.No', 'EMPLOYEE_ID', 'Status']]; // Header row
     
             // Add already uploaded employees
-            foreach ($employeesWithAttendance as $index => $emp) {
-                $exportData[] = [$index + 1, $emp['EMPLOYEE_ID'] ?? 'N/A', 'Already has PayReg'];
-            }
+            // foreach ($employeesWithAttendance as $index => $emp) {
+            //     $exportData[] = [$index + 1, $emp['EMPLOYEE_ID'] ?? 'N/A', 'Already has PayReg'];
+            // }
     
             // // Add unmatched records
-            // foreach ($filteredResults as $index => $r) {
-            //     $exportData[] = [count($exportData), $r['EMPLOYEE_ID'] ?? 'N/A', $r['status']];
-            // }
+             foreach ($filteredResults as $index => $r) {
+                 $exportData[] = [count($exportData), $r['EMPLOYEE_ID'] ?? 'N/A', $r['status']];
+             }
     
             // Store export data in session
             session()->put('exportData', $exportData);

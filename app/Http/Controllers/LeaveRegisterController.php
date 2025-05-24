@@ -605,7 +605,7 @@ class LeaveRegisterController extends Controller
     {
         // Fetch Attendance Data for the entire year or selected months
         $detailsData = $this->fetchLeaveRegisterFormX($branchId, $year, $month);
-       // dd($detailsData);
+        //dd($detailsData);
         // Call fetchLeaveRegisterFormX
         if (empty($detailsData)) {
             return back()->withErrors(['error' => 'No records found for the given date range.']);
@@ -649,41 +649,66 @@ class LeaveRegisterController extends Controller
 
     public function fetchLeaveRegisterFormX($branchSelect, $year)
     {
-        $employees = AttendanceRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
-            ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
-            ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
-            ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
-            ->join('emp_jobs_dept_detail as ej', 'emp_company_table.employee_personal_id', '=', 'ej.employee_personal_id')
-            ->leftJoin('designation', 'designation.designation_id', '=', 'ej.designation')
-            ->leftJoin('sub_pay_reg', 'sub_pay_reg.employee_id', '=', 'emp_company_table.employee_id')
-            ->leftJoin('pay_register', 'sub_pay_reg.pay_reg_id', '=', 'pay_register.pay_reg_id')
-            ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
-            ->where('attendance_register.branch_entity_id', $branchSelect)
-            ->whereYear('attendance_register.monthly_start_date', $year)
-            ->where('attendance_register.is_active', 1)
-            ->select(
-                DB::raw("CONCAT(
-                IFNULL(employee_personal_details.first_name, ''), ' ',
-                IFNULL(employee_personal_details.middle_name, ''), ' ',
-                IFNULL(employee_personal_details.last_name, '')
-            ) as fullname"),
-                'emp_company_table.employee_id',
-                'attendance_register.attendance_reg_id',
-                'attendance_register.monthly_start_date',
-                'attendance_register.monthly_end_date',
-                'attendance_register.emp_details',
-                'company.company_name',
-                'company_branch.branch_entity_id',
-                'company_branch.branch_address',
-                'company_branch.emp_name',
-                'company_branch.location_code',
-                'states.state_name',
-                'states.id',
-                'sub_pay_reg.GRATUITY_AMOUNT'
-            )
-            ->orderBy('attendance_register.monthly_start_date')
-            ->get();
+        
+     $employees = AttendanceRegister::join('emp_company_table', 'emp_company_table.emp_comapny_job_id', '=', 'attendance_register.employee_id')
+    ->join('employee_personal_details', 'employee_personal_details.emp_per_id', '=', 'emp_company_table.employee_personal_id')
+    ->join('company', 'company.company_id', '=', 'emp_company_table.company_id')
+    ->join('company_branch', 'company_branch.branch_entity_id', '=', 'emp_company_table.company_branch_id')
+    ->join('emp_jobs_dept_detail as ej', 'emp_company_table.employee_personal_id', '=', 'ej.employee_personal_id')
+    ->leftJoin('designation', 'designation.designation_id', '=', 'ej.designation')
+    ->leftJoin('sub_pay_reg', 'sub_pay_reg.employee_id', '=', 'emp_company_table.employee_id')
+    ->leftJoin('pay_register', 'sub_pay_reg.pay_reg_id', '=', 'pay_register.pay_reg_id')
+    ->leftJoin('maternity_benefit', 'attendance_register.employee_id', '=', 'maternity_benefit.employee_id')
+    ->leftJoin('states', 'company_branch.branch_state_id', '=', 'states.id')
+    
+    ->where('attendance_register.branch_entity_id', $branchSelect)
+    ->whereYear('attendance_register.monthly_start_date', $year)
+    
+    // ✅ Only filter maternity if it exists
+    ->where(function ($query) use ($branchSelect, $year) {
+        $query->whereNull('maternity_benefit.employee_id')
+            ->orWhere(function ($q) use ($branchSelect, $year) {
+                $q->where('maternity_benefit.branch_entity_id', $branchSelect)
+                  ->whereYear('maternity_benefit.maternity_start_date', $year)
+                  ->where('maternity_benefit.is_active', 1);
+            });
+    })
 
+    ->where('attendance_register.is_active', 1)
+    ->select(
+        DB::raw("CONCAT(
+            IFNULL(employee_personal_details.first_name, ''), ' ',
+            IFNULL(employee_personal_details.middle_name, ''), ' ',
+            IFNULL(employee_personal_details.last_name, '')
+        ) as fullname"),
+        'emp_company_table.employee_id',
+        'attendance_register.attendance_reg_id',
+        'attendance_register.monthly_start_date',
+        'attendance_register.monthly_end_date',
+        'attendance_register.emp_details',
+        'company.company_name',
+        'company_branch.branch_entity_id',
+        'company_branch.branch_address',
+        'company_branch.emp_name',
+        'company_branch.location_code',
+        'states.state_name',
+        'states.id as state_id',
+        'sub_pay_reg.GRATUITY_AMOUNT',
+        'maternity_benefit.maternity_start_date',
+        'maternity_benefit.pregnancy_proof_date',
+        'maternity_benefit.proof_of_delivery_date',
+        'maternity_benefit.subsequent_payment_date',
+        'maternity_benefit.subsequent_amount_paid',
+        'maternity_benefit.benefit_amount_paid',
+        'maternity_benefit.wages_paid_date',
+        'maternity_benefit.wages_paid_sec_9',
+        'maternity_benefit.wages_paid_sec_10'
+    )
+    ->orderBy('attendance_register.monthly_start_date')
+    ->get();
+
+
+      
         // Count employees per branch
         $employeesPerBranch = $employees
             ->groupBy('branch_entity_id')
@@ -715,23 +740,34 @@ class LeaveRegisterController extends Controller
 
             $nominationReceived = ($employeesPerBranch[$employee->branch_entity_id] > 10) ? 'Yes' : 'No';
 
-            $leaveDataByMonth[$monthName][$empId] = array_merge([
-                'employee_id' => $empId,
-                'fullname' => $employee->fullname,
-                'company_name' => $employee->company_name,
-                'branch_address' => $employee->branch_address,
-                'emp_name' => $employee->emp_name,
-                'location_code' => $employee->location_code,
-                'state_name' => $employee->state_name,
-                'state_id' => $employee->id,
-                'attendance_reg_id' => $employee->attendance_reg_id,
-                'monthly_start_date' => $employee->monthly_start_date,
-                'monthly_end_date' => $employee->monthly_end_date,
-                'gratuity_amount' => $employee->GRATUITY_AMOUNT,
-                'nomination_received' => $nominationReceived,
-            ], $leaveStats);
+               $leaveDataByMonth[$monthName][$empId] = array_merge([
+                    'employee_id' => $empId,
+                    'fullname' => $employee->fullname,
+                    'maternity_start_date' => $employee->maternity_start_date,
+                    'pregnancy_proof_date' => $employee->pregnancy_proof_date,
+                    'proof_of_delivery_date' => $employee->proof_of_delivery_date,
+                    'subsequent_payment_date' => $employee->subsequent_payment_date,
+                    'subsequent_amount_paid' => $employee->subsequent_amount_paid,
+                    'benefit_amount_paid' => $employee->benefit_amount_paid,
+                    'wages_paid_date' => $employee->wages_paid_date,
+                    'wages_paid_sec_9' => $employee->wages_paid_sec_9,
+                    'wages_paid_sec_10' => $employee->wages_paid_sec_10,
+                    'company_name' => $employee->company_name,
+                    'branch_address' => $employee->branch_address,
+                    'emp_name' => $employee->emp_name,
+                    'location_code' => $employee->location_code,
+                    'state_name' => $employee->state_name,
+                    'state_id' => $employee->id,
+                    'attendance_reg_id' => $employee->attendance_reg_id,
+                    'monthly_start_date' => $employee->monthly_start_date,
+                    'monthly_end_date' => $employee->monthly_end_date,
+                    'gratuity_amount' => $employee->GRATUITY_AMOUNT,
+                    'nomination_received' => $nominationReceived,
+                ], $leaveStats);
+
         }
 
+        //dd($leaveDataByMonth);
         return $leaveDataByMonth;
     }
 
